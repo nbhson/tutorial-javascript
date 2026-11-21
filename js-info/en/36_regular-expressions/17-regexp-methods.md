@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-In this article we’ll cover various methods that work with regexps in-depth.
+This article walks through the methods that work with regexps — the toolkit for "finding a piece of text inside another text".
 
 ## [str.match(regexp)](#str-match-regexp)
 
-The method `str.match(regexp)` finds matches for `regexp` in the string `str`.
+This section covers `str.match`, the first and most familiar search tool. The method `str.match(regexp)` finds matches for `regexp` in the string `str`.
 
 It has 3 modes:
 
@@ -39,7 +39,7 @@ It has 3 modes:
    ```
 3. If there are no matches, no matter if there’s flag `g` or not, `null` is returned.
 
-   That’s an important nuance. If there are no matches, we don’t get an empty array, but `null`. It’s easy to make a mistake forgetting about it, e.g.:
+   That's an important nuance. If there are no matches, we don't get an empty array, but `null` — like a report that says "no report" instead of "nothing found". It's easy to forget and trip over, e.g.:
 
    ```
    let str = "I love JavaScript";
@@ -56,22 +56,26 @@ It has 3 modes:
    let result = str.match(regexp) || [];
    ```
 
+> **One-line summary:** `str.match` returns the first match (with groups) without flag `g`, all matches with flag `g`, and `null` — not an empty array — when there's no match.
+
 ## [str.matchAll(regexp)](#str-matchall-regexp)
+
+This section introduces the upgraded sibling of `match` for grabbing all matches at once. A quick look before you use it:
 
 A recent addition
 
 This is a recent addition to the language.
 Old browsers may need [polyfills](https://javascript.info/polyfills).
 
-The method `str.matchAll(regexp)` is a “newer, improved” variant of `str.match`.
+The method `str.matchAll(regexp)` is a "newer, improved" variant of `str.match`.
 
-It’s used mainly to search for all matches with all groups.
+It's used mainly to search for all matches with all groups.
 
 There are 3 differences from `match`:
 
-1. It returns an iterable object with matches instead of an array. We can make a regular array from it using `Array.from`.
+1. It returns an iterable object with matches instead of an array. "Iterable" means you can walk over it with `for..of` — like a row of chairs you sit through one by one, not a ready-made list. Use `Array.from` to get a regular array.
 2. Every match is returned as an array with capturing groups (the same format as `str.match` without flag `g`).
-3. If there are no results, it returns an empty iterable object instead of `null`.
+3. If there are no results, it returns an empty iterable object instead of `null` — no special "nothing found" case to handle.
 
 Usage example:
 
@@ -92,11 +96,13 @@ alert( firstMatch.index );  // 0
 alert( firstMatch.input );  // <h1>Hello, world!</h1>
 ```
 
-If we use `for..of` to loop over `matchAll` matches, then we don’t need `Array.from` any more.
+If we use `for..of` to loop over `matchAll` matches, then we don't need `Array.from` any more.
+
+> **One-line summary:** `str.matchAll` returns an iterable of all matches with groups, and an empty iterable instead of `null` when nothing matches.
 
 ## [str.split(regexp|substr, limit)](#str-split-regexp-substr-limit)
 
-Splits the string using the regexp (or a substring) as a delimiter.
+This section covers `split` — the "scissors" that cut a string into pieces. Splits the string using the regexp (or a substring) as a delimiter.
 
 We can use `split` with strings, like this:
 
@@ -110,9 +116,11 @@ But we can split by a regular expression, the same way:
 alert('12, 34, 56'.split(/,\s*/)) // array of ['12', '34', '56']
 ```
 
+> **One-line summary:** `split` cuts the string at every delimiter, and the delimiter can be a plain string or a regexp.
+
 ## [str.search(regexp)](#str-search-regexp)
 
-The method `str.search(regexp)` returns the position of the first match or `-1` if none found:
+This section covers `search` — for when you only need "where is it", not the matched text itself. The method `str.search(regexp)` returns the position of the first match or `-1` if none found:
 
 ```
 let str = "A drop of ink may make a million think";
@@ -124,9 +132,11 @@ alert( str.search( /ink/i ) ); // 10 (first match position)
 
 If we need positions of further matches, we should use other means, such as finding them all with `str.matchAll(regexp)`.
 
+> **One-line summary:** `str.search` only returns the position of the first match (or `-1`), nothing more.
+
 ## [str.replace(str|regexp, str|func)](#str-replace-str-regexp-str-func)
 
-This is a generic method for searching and replacing, one of most useful ones. The swiss army knife for searching and replacing.
+This section covers `replace`, the most useful method of this family — a swiss army knife for searching and replacing, one tool that does almost everything.
 
 We can use it without regexps, to search and replace a substring:
 
@@ -141,7 +151,7 @@ There’s a pitfall though.
 
 You can see that in the example above: only the first `"-"` is replaced by `":"`.
 
-To find all hyphens, we need to use not the string `"-"`, but a regexp `/-/g`, with the obligatory `g` flag:
+To find all hyphens, we need to use not the string `"-"`, but a regexp `/-/g`, with the obligatory `g` flag — remember it like flipping the "do all of them" switch.
 
 ```
 // replace all dashes by a colon
@@ -159,6 +169,8 @@ The second argument is a replacement string. We can use special characters in it
 | `$<name>` | inserts the contents of the parentheses with the given `name`, for details see [Capturing groups](/regexp-groups) |
 | `$$` | inserts character `$` |
 
+> **How to read it:** The "Symbols" column lists the special characters you type into the replacement string; the right column says what each one becomes at runtime. For example, `$&` means "insert the whole match here".
+
 For instance:
 
 ```
@@ -168,9 +180,9 @@ let str = "John Smith";
 alert(str.replace(/(john) (smith)/i, '$2, $1')) // Smith, John
 ```
 
-**For situations that require “smart” replacements, the second argument can be a function.**
+**For situations that require "smart" replacements, the second argument can be a function.**
 
-It will be called for each match, and the returned value will be inserted as a replacement.
+Think of hiring a craftsman per item instead of buying ready-made goods: the function is called for each match, and whatever it "delivers" (its return value) is inserted as the replacement.
 
 The function is called with arguments `func(match, p1, p2, ..., pn, offset, input, groups)`:
 
@@ -234,7 +246,11 @@ alert(result); // Smith, John
 
 Using a function gives us the ultimate replacement power, because it gets all the information about the match, has access to outer variables and can do everything.
 
+> **One-line summary:** `replace` swaps a string or regexp match; a plain string only swaps the first match, and passing a function lets you replace however you like.
+
 ## [str.replaceAll(str|regexp, str|func)](#str-replaceall-str-regexp-str-func)
+
+This section covers `replaceAll` — the "replace everything" version of `replace`, swapping all occurrences in one go.
 
 This method is essentially the same as `str.replace`, with two major differences:
 
@@ -250,7 +266,11 @@ Like this:
 alert('12-34-56'.replaceAll("-", ":")) // 12:34:56
 ```
 
+> **One-line summary:** `replaceAll` works like `replace` but replaces every occurrence, and the regexp must have flag `g`.
+
 ## [regexp.exec(str)](#regexp-exec-str)
+
+This section covers `exec`, which works "backwards" from the previous methods: called on a regexp instead of a string, and able to fetch matches one at a time across calls.
 
 The `regexp.exec(str)` method returns a match for `regexp` in the string `str`. Unlike previous methods, it’s called on a regexp, not on a string.
 
@@ -265,7 +285,7 @@ But if there’s flag `g`, then:
 - …And so on.
 - If there are no matches, `regexp.exec` returns `null` and resets `regexp.lastIndex` to `0`.
 
-So, repeated calls return all matches one after another, using property `regexp.lastIndex` to keep track of the current search position.
+So, repeated calls return all matches one after another, using property `regexp.lastIndex` to keep track of the current search position. Picture reading a book with a bookmark: every time you reopen it, you continue from the bookmark (`lastIndex`).
 
 In the past, before the method `str.matchAll` was added to JavaScript, calls of `regexp.exec` were used in the loop to get all matches with groups:
 
@@ -310,11 +330,13 @@ regexp.lastIndex = 5; // search exactly at position 5
 alert( regexp.exec(str) ); // null
 ```
 
-That’s convenient for situations when we need to “read” something from the string by a regexp at the exact position, not somewhere further.
+That's convenient for situations when we need to "read" something from the string by a regexp at the exact position, not somewhere further.
+
+> **One-line summary:** `regexp.exec` returns matches one per call (using `lastIndex` with flag `g`) and `null` when there are none left.
 
 ## [regexp.test(str)](#regexp-test-str)
 
-The method `regexp.test(str)` looks for a match and returns `true/false` whether it exists.
+This section covers `test`, the simplest yes/no question: "does this string match?". The method `regexp.test(str)` looks for a match and returns `true/false` whether it exists.
 
 For instance:
 
@@ -351,7 +373,7 @@ alert( regexp.test(str) ); // false (no match)
 
 Same global regexp tested repeatedly on different sources may fail
 
-If we apply the same global regexp to different inputs, it may lead to wrong result, because `regexp.test` call advances `regexp.lastIndex` property, so the search in another string may start from non-zero position.
+If we apply the same global regexp to different inputs, it may lead to wrong result, because `regexp.test` call advances `regexp.lastIndex` property, so the search in another string may start from non-zero position. It's like leaving the bookmark in one book, then starting to read another book from the middle of the story.
 
 For instance, here we call `regexp.test` twice on the same text, and the second time fails:
 
@@ -364,4 +386,6 @@ alert( regexp.test("javascript") ); // false
 
 That’s exactly because `regexp.lastIndex` is non-zero in the second test.
 
-To work around that, we can set `regexp.lastIndex = 0` before each search. Or instead of calling methods on regexp, use string methods `str.match/search/...`, they don’t use `lastIndex`.
+To work around that, we can set `regexp.lastIndex = 0` before each search. Or instead of calling methods on regexp, use string methods `str.match/search/...`, they don't use `lastIndex`.
+
+> **One-line summary:** `regexp.test` just answers "is there a match?", but with flag `g` it also moves `lastIndex` — reset `lastIndex = 0` or use string methods to avoid wrong results.

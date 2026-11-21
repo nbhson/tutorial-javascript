@@ -4,20 +4,22 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This section answers "how does comparing two values in JS actually work" — sounds easy, but JavaScript has a few traps hiding here.
+
 We know many comparison operators from maths.
 
 In JavaScript they are written like this:
 
 - Greater/less than: `a > b`, `a < b`.
 - Greater/less than or equals: `a >= b`, `a <= b`.
-- Equals: `a == b`, please note the double equality sign `==` means the equality test, while a single one `a = b` means an assignment.
+- Equals: `a == b`, please note the double equality sign `==` means the equality test, while a single one `a = b` means an assignment. Mixing these up is a classic mistake — like mixing up "checking the scale" with "resetting the scale".
 - Not equals: In maths the notation is `≠`, but in JavaScript it’s written as `a != b`.
 
-In this article we’ll learn more about different types of comparisons, how JavaScript makes them, including important peculiarities.
-
-At the end you’ll find a good recipe to avoid “JavaScript quirks”-related issues.
+In this article we’ll see how JavaScript compares values, including the odd cases. At the end there is a short recipe to stay out of trouble.
 
 ## [Boolean is the result](#boolean-is-the-result)
+
+This section covers what a comparison gives back: only two options, yes or no.
 
 All comparison operators return a boolean value:
 
@@ -32,14 +34,18 @@ alert( 2 == 1 ); // false (wrong)
 alert( 2 != 1 ); // true (correct)
 ```
 
-A comparison result can be assigned to a variable, just like any value:
+A comparison result can be assigned to a variable, just like any value — think of it as a receipt you can pocket:
 
 ```
 let result = 5 > 4; // assign the result of the comparison
 alert( result ); // true
 ```
 
+> **One-line summary:** Every comparison returns `true` or `false`, and you can store that result in a variable like any other value.
+
 ## [String comparison](#string-comparison)
+
+This section explains how JS compares text — spoiler: letter by letter, like flipping through a dictionary.
 
 To see whether a string is greater than another, JavaScript uses the so-called “dictionary” or “lexicographical” order.
 
@@ -71,11 +77,15 @@ The second comparison `'Glow'` and `'Glee'` needs more steps as strings are comp
 
 Not a real dictionary, but Unicode order
 
-The comparison algorithm given above is roughly equivalent to the one used in dictionaries or phone books, but it’s not exactly the same.
+The algorithm above works roughly like a dictionary or a phone book, but not exactly.
 
-For instance, case matters. A capital letter `"A"` is not equal to the lowercase `"a"`. Which one is greater? The lowercase `"a"`. Why? Because the lowercase character has a greater index in the internal encoding table JavaScript uses (Unicode). We’ll get back to specific details and consequences of this in the chapter [Strings](/string).
+For instance, case matters. A capital letter `"A"` is not equal to the lowercase `"a"`. Which one is greater? The lowercase `"a"`. Why? Because the lowercase character has a greater index in the internal encoding table JavaScript uses (Unicode). Think of capitals as "formal dress" — they come first in the phone book. We’ll get back to the details in the chapter [Strings](/string).
+
+> **One-line summary:** JS compares strings letter-by-letter using Unicode order — like a dictionary, except lowercase `"a"` counts as greater than capital `"A"`.
 
 ## [Comparison of different types](#comparison-of-different-types)
+
+This section covers the biggest trap: when values have different types, JS converts both to numbers first — like converting dollars and yen to one currency before adding.
 
 When comparing values of different types, JavaScript converts the values to numbers.
 
@@ -114,9 +124,13 @@ alert( Boolean(b) ); // true
 alert(a == b); // true!
 ```
 
-From JavaScript’s standpoint, this result is quite normal. An equality check converts values using the numeric conversion (hence `"0"` becomes `0`), while the explicit `Boolean` conversion uses another set of rules.
+From JavaScript’s standpoint, this result is quite normal. An equality check converts values using the numeric conversion (hence `"0"` becomes `0`), while the explicit `Boolean` conversion uses another set of rules — a non-empty string like `"0"` counts as "something is there", so it’s `true`.
+
+> **One-line summary:** When types differ, JS converts both values to numbers — so `0 == "0"` is true, even though `Boolean(0)` is false while `Boolean("0")` is true.
 
 ## [Strict equality](#strict-equality)
+
+This section introduces the fix for the trap above: the `===` operator — an equality check that refuses to convert types.
 
 A regular equality check `==` has a problem. It cannot differentiate `0` from `false`:
 
@@ -136,7 +150,7 @@ What to do if we’d like to differentiate `0` from `false`?
 
 **A strict equality operator `===` checks the equality without type conversion.**
 
-In other words, if `a` and `b` are of different types, then `a === b` immediately returns `false` without an attempt to convert them.
+In other words, if `a` and `b` are of different types, then `a === b` immediately returns `false` without an attempt to convert them. Think of it like checking two coins: `==` asks "same value?", while `===` asks "same value AND same metal?".
 
 Let’s try it:
 
@@ -148,7 +162,11 @@ There is also a “strict non-equality” operator `!==` analogous to `!=`.
 
 The strict equality operator is a bit longer to write, but makes it obvious what’s going on and leaves less room for errors.
 
+> **One-line summary:** `==` converts types, so `0 == false` is true; `===` doesn’t convert and tells them apart — make `===` your default.
+
 ## [Comparison with null and undefined](#comparison-with-null-and-undefined)
+
+This section is the "monster zone" of the article: `null` and `undefined` behave oddly in comparisons — read carefully to save debugging time later.
 
 There’s a non-intuitive behavior when `null` or `undefined` are compared to other values.
 
@@ -171,7 +189,11 @@ For maths and other comparisons `< > <= >=`
 
 Now let’s see some funny things that happen when we apply these rules. And, what’s more important, how to not fall into a trap with them.
 
+> **One-line summary:** `===` says `null` differs from `undefined`, `==` says they’re equal, and in `< >` comparisons `null` becomes `0` while `undefined` becomes `NaN`.
+
 ### [Strange result: null vs 0](#strange-result-null-vs-0)
+
+This part proves a result that sounds illogical: `null` is neither equal to 0 nor greater than 0, yet it is "greater than or equal to" 0.
 
 Let’s compare `null` with a zero:
 
@@ -187,7 +209,11 @@ The reason is that an equality check `==` and comparisons `> < >= <=` work diffe
 
 On the other hand, the equality check `==` for `undefined` and `null` is defined such that, without any conversions, they equal each other and don’t equal anything else. That’s why (2) `null == 0` is false.
 
+> **One-line summary:** `null >= 0` is true but `null == 0` is false — comparisons turn `null` into `0`, while `==` has a special rule just for the null/undefined pair.
+
 ### [An incomparable undefined](#an-incomparable-undefined)
+
+This part is about `undefined`, the pickiest guest: compared to 0 in any way, the answer is always false.
 
 The value `undefined` shouldn’t be compared to other values:
 
@@ -201,15 +227,21 @@ Why does it dislike zero so much? Always false!
 
 We get these results because:
 
-- Comparisons `(1)` and `(2)` return `false` because `undefined` gets converted to `NaN` and `NaN` is a special numeric value which returns `false` for all comparisons.
+- Comparisons `(1)` and `(2)` return `false` because `undefined` gets converted to `NaN`, and `NaN` is a special numeric value that "plays with no one": every comparison with it returns `false`.
 - The equality check `(3)` returns `false` because `undefined` only equals `null`, `undefined`, and no other value.
 
+> **One-line summary:** `undefined` compared to 0 is false in every direction — it becomes `NaN` in numeric comparisons, and `==` only accepts `null`.
+
 ### [Avoid problems](#avoid-problems)
+
+This part is your emergency exit — how to use comparisons without memorizing every odd case above.
 
 Why did we go over these examples? Should we remember these peculiarities all the time? Well, not really. Actually, these tricky things will gradually become familiar over time, but there’s a solid way to avoid problems with them:
 
 - Treat any comparison with `undefined/null` except the strict equality `===` with exceptional care.
 - Don’t use comparisons `>= > < <=` with a variable which may be `null/undefined`, unless you’re really sure of what you’re doing. If a variable can have these values, check for them separately.
+
+> **One-line summary:** Survival rule: trust only `===`, and check for `null/undefined` separately before doing any `< >` comparison.
 
 ## [Summary](#summary)
 
@@ -218,6 +250,8 @@ Why did we go over these examples? Should we remember these peculiarities all th
 - When values of different types are compared, they get converted to numbers (with the exclusion of a strict equality check).
 - The values `null` and `undefined` are equal `==` to themselves and each other, but do not equal any other value.
 - Be careful when using comparisons like `>` or `<` with variables that can occasionally be `null/undefined`. Checking for `null/undefined` separately is a good idea.
+
+> **One-line summary:** Four things to remember: booleans, letter-by-letter strings, numeric conversion, and careful handling of null/undefined.
 
 ---
 
@@ -231,7 +265,7 @@ Why did we go over these examples? Should we remember these peculiarities all th
 
 importance: 5
 
-What will be the result for these expressions?
+Exercise: guess the result before reading the solution — each line is a mini quiz:
 
 ```
 5 > 4
@@ -264,3 +298,5 @@ Some of the reasons:
 5. Strict equality is strict. Different types from both sides lead to false.
 6. Similar to `(4)`, `null` only equals `undefined`.
 7. Strict equality of different types.
+
+> **One-line summary:** These 7 lines touch every trap in the article — strings, numbers, and the null/undefined pair.

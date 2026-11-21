@@ -2,13 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**IIFE** (Immediately Invoked Function Expression) là một hàm được **định nghĩa và gọi ngay lập tức** trong cùng một biểu thức. Cú pháp điển hình:
+**IIFE** (Immediately Invoked Function Expression) là một hàm được **định nghĩa và gọi ngay lập tức** trong cùng một biểu thức — như nồi cơm điện vừa cắm là vừa nấu luôn: định nghĩa xong là chạy ngay, không cần gọi lần hai. Cú pháp điển hình:
 
-```js
-(function () {
-  console.log("NOW NOW");
-})();
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Giải thích các phần:
 - `(function () { ... })` — bọc hàm trong `()` để nó được hiểu là một **expression** (không phải khai báo hàm thông thường).
@@ -20,77 +16,29 @@ Ví dụ mạnh nhất trong README — mô-đun `app2` bằng IIFE: biến `car
 
 **Cơ chế**: IIFE tạo một execution context mới, push lên call stack, thực thi, rồi pop ra. Biến local trong IIFE bị discard sau khi hàm return — chỉ những gì được trả về qua closure mới sống sót.
 
+> **Tóm gọn 1 câu:** IIFE là "hàm bốc cháy": định nghĩa và chạy ngay một lần, để lại đúng những gì nó trả về — còn lại thì biến bên trong biến mất sạch.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi từ cú pháp cơ bản đến module pattern với IIFE — đọc để nắm hai dấu `()` (bọc và gọi) là hai "chìa khóa" của IIFE.
+
 ### Cú pháp cơ bản
-```js
-// Parentheses wrap
-(function() {
-  console.log("IIFE runs immediately");
-})();
-
-// Arrow IIFE
-(() => {
-  console.log("Arrow IIFE");
-})();
-
-// Newton's binomial (alternative wrapping)
-!function() { console.log("Exclamation IIFE"); }();
-+function() { console.log("Plus IIFE"); }();
--function() { console.log("Minus IIFE"); }();
-~function() { console.log("Tilde IIFE"); }();
-```
+> 📄 **Code ví dụ:** [`examples/02-cu-phap-co-ban.js`](examples/02-cu-phap-co-ban.js)
 
 ### IIFE với parameters
-```js
-(function(greeting, name) {
-  console.log(greeting, name);
-})("Hello", "Sơn"); // "Hello Sơn"
-```
+> 📄 **Code ví dụ:** [`examples/03-iife-voi-parameters.js`](examples/03-iife-voi-parameters.js)
 
 ### IIFE trả về giá trị — module pattern
-```js
-const module = (function() {
-  // Private variables
-  let privateCount = 0;
-  const privateItems = [];
-
-  // Private method
-  function helper() { return privateCount * 2; }
-
-  // Public API
-  return {
-    increment() { return ++privateCount; },
-    addItem(item) { privateItems.push(item); },
-    getCount() { return privateCount; },
-    getAll() { return [...privateItems]; } // return copy, not reference
-  };
-})();
-
-module.increment(); // 1
-module.increment(); // 2
-console.log(module.getCount()); // 2
-// console.log(module.privateCount); // undefined — private!
-```
+> 📄 **Code ví dụ:** [`examples/04-iife-tra-ve-gia-tri-module-pattern.js`](examples/04-iife-tra-ve-gia-tri-module-pattern.js)
 
 ### IIFE với return object (enhanced)
-```js
-const counter = (function(initial = 0) {
-  let count = initial;
-  return {
-    get() { return count; },
-    inc() { return ++count; },
-    dec() { return --count; },
-    reset(val = 0) { count = val; return count; }
-  };
-})(10); // start from 10
+> 📄 **Code ví dụ:** [`examples/05-iife-voi-return-object-enhanced.js`](examples/05-iife-voi-return-object-enhanced.js)
 
-console.log(counter.get()); // 10
-console.log(counter.inc()); // 11
-console.log(counter.dec()); // 10
-```
+> **Tóm gọn 1 câu:** IIFE = bọc hàm trong `()` + gọi ngay bằng `()` — và mọi thứ bên trong "đóng cửa" với thế giới bên ngoài trừ phần return.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao IIFE từng là "vua đóng gói" trước thời ES modules — private scope thật sự không cần thư viện.
 
 1. **Tạo phạm vi riêng** — không tạo biến global, không xung đột tên khi dùng nhiều thư viện — solve namespace pollution problem.
 2. **Private dữ liệu thật sự** — dễ dàng giấu trạng thái nội bộ và chỉ lộ API cần thiết qua returned object.
@@ -103,43 +51,31 @@ console.log(counter.dec()); // 10
 9. **Self-documenting** — IIFE structure signals "this is a module, here's its public API".
 10. **Works in all JS environments** — browser, Node.js, strict/non-strict mode đều hoạt động.
 
+> **Tóm gọn 1 câu:** IIFE là "phòng kín chạy một lần": không rò rỉ biến ra ngoài, chỉ giao API qua return — đúng chất đóng gói.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của IIFE — đọc để biết dấu `;` và dấu `()` gọi là hai chỗ dễ mất ngủ nhất.
+
 1. **Phải có dấu `;` trước IIFE** — nếu dòng trước kết thúc bằng biểu thức (tự động chèn `;` bị bỏ qua), dễ gây lỗi ghép hai câu lệnh lại với nhau.
-   ```js
-   const x = 1
-   (function() { console.log("iife"); })();
-   // ❌ Có thể gây SyntaxError hoặc unexpected behavior
-   // ✅ Luôn có ;
-   const x = 1;
-   (function() { console.log("iife"); })();
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **Có thể ép bằng toán tử khác** thay `()` như `!function(){...}()`, `+`, `-`... nhưng kém đọc — không khuyến khích.
-   ```js
-   // Tất cả đều valid IIFE patterns
-   !function() {}();
-   +function() {}();
-   -function() {}();
-   ~function() {}();
-   // ✅ Nhưng () là clear nhất — dùng parentheses
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **IIFE tạo ra một phạm vi qua mỗi lần gọi** — tạo quá nhiều thì tốn bộ nhớ như các hàm thường (mỗi execution context tốn memory).
 4. **Bản thân nó không giải quyết hoàn toàn việc chia module lớn** — hiện đại nên dùng ES modules (`import`/`export`) thay IIFE.
 5. **Cú pháp dễ quên dấu `()` gọi** — viết sai thành khai báo thường (function declaration) thay vì expression.
-   ```js
-   // ❌ Function declaration — không phải IIFE
-   function() { console.log("wrong"); }(); // SyntaxError
-
-   // ✅ IIFE — có () wrap
-   (function() { console.log("right"); })();
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 6. **IIFE không có tên** — khó debug, stack trace sẽ hiện `anonymous`.
 7. **Cannot be hoisted** — phải định nghĩa trước khi gọi (nhưng vì gọi ngay nên không có vấn đề).
 8. **Return value lost if not assigned** — `(function(){ return 42; })(); // 42 lost!`
 
+> **Tóm gọn 1 câu:** Bẫy số một của IIFE là "quên `;` phía trước" — dòng code ngay trên nó có thể nuốt luôn cả IIFE.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — chủ yếu xoay quanh code một lần chạy, đóng gói privacy và môi trường không có module system.
 
 1. **Bọc code khởi tạo/khởi tạo một lần** (hide helpers, khởi tạo state) — setup code chạy một lần duy nhất.
 2. **Tạo module "private"** cho dữ liệu nhạy cảm — như ví dụ `app2` với `cars` được giữ kín.
@@ -149,256 +85,47 @@ console.log(counter.dec()); // 10
 6. **One-time configuration** — read config from DOM/server, compute derived state, return initialized object.
 7. **Avoiding global namespace pollution** — trong page có nhiều scripts từ nhiều sources.
 
+> **Tóm gọn 1 câu:** IIFE là lựa chọn số một khi cần "phòng kín nhanh" mà không có hệ thống module — nhưng code mới thì nên ưu tiên ES modules.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ IIFE thuần đến security sandbox.
+
 ### Ví dụ 1: Cơ bản IIFE (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-const callNow = function() {
-  console.log("NOW");
-};
-callNow();                    // gọi thường, cần ; trước IIFE
-
-(function() {
-  console.log("NOW NOW");
-})();                         // IIFE — gọi ngay khi tạo
-
-(function PrintMessage(message) {
-  console.log("Message:", message);
-  return message;
-})("Chao ban");               // Message: Chao ban
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-iife-file-app.js`](examples/09-vi-du-1-co-ban-iife-file-app.js)
 
 ### Ví dụ 2: Module private bằng IIFE (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-const app2 = (function() {
-  const cars = []; // private — ngoài không truy cập được
-
-  return {
-    all() { return cars; },
-    add(car) { cars.push(car); },
-    update(index) { cars.splice(index, 1); },
-    // Không expose delete/remove — chỉ thông qua update
-  };
-})();
-
-app2.add("Winner 2022");
-console.log(app2.all()); // ["Winner 2022"]
-// console.log(app2.cars); // undefined — private!
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-module-private-bang-iife-file.js`](examples/10-vi-du-2-module-private-bang-iife-file.js)
 
 ### Ví dụ 3: IIFE so sánh với regular object — privacy
-```js
-// ❌ Regular object — properties accessible
-const app = {
-  cars: [],
-  add(car) { this.cars.push(car); },
-  all() { return this.cars; }
-};
-app.cars = null; // ⚠️ Có thể phá hủy data từ outside!
-
-// ✅ IIFE — private closure
-const appIIFE = (function() {
-  const cars = []; // private
-  return {
-    add(car) { cars.push(car); },
-    all() { return cars; } // return copy or reference? careful!
-  };
-})();
-appIIFE.cars = null; // không ảnh hưởng — cars vẫn an toàn trong closure
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-iife-so-sanh-voi-regular.js`](examples/11-vi-du-3-iife-so-sanh-voi-regular.js)
 
 ### Ví dụ 4: IIFE với params — module factory
-```js
-const createStore = (function() {
-  let storeId = 0; // private counter
-
-  return function(name) {
-    storeId++;
-    const data = {};
-    return {
-      name,
-      id: storeId,
-      set(key, value) { data[key] = value; },
-      get(key) { return data[key]; },
-      getAll() { return { ...data }; } // return copy
-    };
-  };
-})();
-
-const store1 = createStore("Shop A");
-const store2 = createStore("Shop B");
-store1.set("item", "book");
-console.log(store1.get("item")); // "book"
-console.log(store2.get("item")); // undefined — separate instances
-console.log(store1.id); // 1
-console.log(store2.id); // 2 — storeId được closure giữ
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-iife-voi-params-module-factory.js`](examples/12-vi-du-4-iife-voi-params-module-factory.js)
 
 ### Ví dụ 5: IIFE return function — counter pattern
-```js
-// Tạo counter với closure
-const createCounter = (function() {
-  let id = 0; // private ID counter
-
-  return function(label = "counter") {
-    id++;
-    let count = 0;
-    return {
-      label: `${label}_${id}`,
-      get() { return count; },
-      inc() { return ++count; },
-      dec() { return --count; }
-    };
-  };
-})();
-
-const c1 = createCounter("A");
-const c2 = createCounter("B");
-console.log(c1.inc()); // 1
-console.log(c2.inc()); // 1
-console.log(c1.label); // "A_1"
-console.log(c2.label); // "B_2"
-// id và count của mỗi counter độc lập — closure đảm bảo
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-iife-return-function-counter-pattern.js`](examples/13-vi-du-5-iife-return-function-counter-pattern.js)
 
 ### Ví dụ 6: IIFE — one-time setup
-```js
-const app = (function() {
-  // One-time initialization
-  const config = { debug: false, version: "1.0.0" };
-  const events = {};
-
-  // Private helper
-  function emit(event, data) {
-    if (events[event]) {
-      events[event].forEach(fn => fn(data));
-    }
-  }
-
-  // Public API
-  return {
-    on(event, fn) {
-      (events[event] = events[event] || []).push(fn);
-      return this; // chainable
-    },
-    off(event, fn) {
-      if (events[event]) {
-        events[event] = events[event].filter(f => f !== fn);
-      }
-    },
-    emit,
-    getConfig() { return { ...config }; }
-  };
-})();
-
-app.on("click", (data) => console.log("clicked", data));
-app.emit("click", { x: 10, y: 20 }); // "clicked { x: 10, y: 20 }"
-// events và config không accessible từ outside
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-iife-one-time-setup.js`](examples/14-vi-du-6-iife-one-time-setup.js)
 
 ### Ví dụ 7: IIFE với arrow function
-```js
-// Arrow IIFE — lưu ý: không có arguments riêng
-const result = (() => {
-  const secret = 42;
-  return secret;
-})();
-console.log(result); // 42
-
-// Arrow IIFE với params
-const greet = ((name) => `Hello, ${name}!`)("Sơn");
-console.log(greet); // "Hello, Sơn!"
-
-// ❌ Arrow IIFE không có this binding — cẩn thận
-const obj = {
-  value: 10,
-  // ❌ Arrow IIFE — this không trỏ obj
-  // getValue: (() => this.value)(),
-  // ✅ Function expression IIFE — this trỏ obj
-  getValue() {
-    return (function() { return this.value; }).call(this);
-  }
-};
-console.log(obj.getValue()); // 10
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-iife-voi-arrow-function.js`](examples/15-vi-du-7-iife-voi-arrow-function.js)
 
 ### Ví dụ 8: IIFE — avoiding global pollution
-```js
-// Script 1 — library A
-(function(global) {
-  global.LibA = {
-    name: "Library A",
-    version: "1.0"
-  };
-})(window || global);
-
-// Script 2 — library B
-(function(global) {
-  global.LibB = {
-    name: "Library B",
-    version: "2.0"
-  };
-})(window || global);
-
-// Global scope chỉ có LibA và LibB — không có biến rogue
-console.log(LibA.name); // "Library A"
-console.log(LibB.name); // "Library B"
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-iife-avoiding-global-pollution.js`](examples/16-vi-du-8-iife-avoiding-global-pollution.js)
 
 ### Ví dụ 9: IIFE với AMD/UMD pattern (legacy module systems)
-```js
-// UMD — Universal Module Definition
-(function(root, factory) {
-  if (typeof define === "function" && define.amd) {
-    // AMD (RequireJS)
-    define([], factory);
-  } else if (typeof module === "object" && module.exports) {
-    // CommonJS (Node.js)
-    module.exports = factory();
-  } else {
-    // Browser global
-    root.myModule = factory();
-  }
-})(typeof self !== "undefined" ? self : this, function() {
-  // Module implementation
-  function privateFn() { return "private"; }
-  return {
-    publicFn() { return privateFn(); }
-  };
-});
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-iife-voi-amd-umd-pattern.js`](examples/17-vi-du-9-iife-voi-amd-umd-pattern.js)
 
 ### Ví dụ 10: IIFE — security sandbox
-```js
-// IIFE tạo sandbox — cách thức hoạt động của một số JS sandbox tools
-const sandbox = (function() {
-  const dangerous = {
-    eval: eval,
-    Function: Function,
-    process: process // Node.js
-  };
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-iife-security-sandbox.js`](examples/18-vi-du-10-iife-security-sandbox.js)
 
-  return function(code) {
-    // In real sandbox, you'd restrict access to dangerous globals
-    // Here we just demonstrate the pattern
-    try {
-      return new Function(
-        "console",
-        `"use strict"; return (${code});`
-      )(console);
-    } catch (e) {
-      return { error: e.message };
-    }
-  };
-})();
-
-console.log(sandbox("2 + 2")); // 4
-console.log(sandbox("window.location")); // error (no window in Function scope)
-```
+> **Tóm gọn 1 câu:** Từ "nồi cơm nấu ngay" đến security sandbox — mỗi ví dụ là một cách tận dụng phạm vi kín của IIFE.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt IIFE cạnh các phương án đóng gói hiện đại hơn — đọc để biết IIFE còn "đứng vững" ở đâu.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |---|---|---|---|
@@ -408,7 +135,11 @@ console.log(sandbox("window.location")); // error (no window in Function scope)
 | **Object literal** | Simple, no boilerplate | No privacy, all public | Simple data containers |
 | **Module pattern (Crockford)** | Proven, well-known | Verbose IIFE wrapper | Legacy codebases |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách đóng gói code; cột **Ưu điểm / Nhược điểm** cân nhắc giúp bạn, cột **Phù hợp khi** trả lời trực tiếp "dùng dòng này lúc nào". Dòng ES Modules là hướng khuyến nghị cho code mới.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về chi phí bộ nhớ và thói quen viết tốt — đọc để dùng IIFE đúng chỗ mà không nhớt rộng.
 
 **Performance**:
 - IIFE có overhead tương đương function call — negligible.
@@ -434,6 +165,8 @@ console.log(sandbox("window.location")); // error (no window in Function scope)
 - ❌ Không nên dùng IIFE thay ES modules trong project mới.
 - ❌ Không nên quên `;` trước IIFE — risk syntax error.
 - ❌ Không nên expose internal references qua returned object.
+
+> **Tóm gọn 1 câu:** IIFE là "phòng kín nhanh": nhớ dấu `;` phía trước, gán kết quả vào biến có tên, và để ES modules đảm nhiệm việc đóng gói lớn.
 
 ## 🔗 Liên kết chéo
 

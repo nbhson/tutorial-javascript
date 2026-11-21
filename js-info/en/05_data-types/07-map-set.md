@@ -4,16 +4,24 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This chapter introduces two data structures: `Map` and `Set`. You need them because objects and arrays can't cover every storage problem.
+
 Till now, we’ve learned about the following complex data structures:
 
-- Objects are used for storing keyed collections.
-- Arrays are used for storing ordered collections.
+- Objects are used for storing keyed collections. Think of a phone book: each name comes with one piece of info.
+- Arrays are used for storing ordered collections. Like numbered lockers in a row.
 
 But that’s not enough for real life. That’s why `Map` and `Set` also exist.
 
+> **One-line summary:** Objects and arrays are not always enough; `Map` and `Set` cover the cases they can't handle.
+
 ## [Map](#map)
 
+Here we meet `Map`, the first new structure of this chapter. You need it when a key must be something other than a string.
+
 [Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) is a collection of keyed data items, just like an `Object`. But the main difference is that `Map` allows keys of any type.
+
+Picture `Map` as supermarket lockers. A locker ticket can be paper, plastic, or a QR code — the locker accepts them all. A plain object only accepts "string tickets".
 
 Methods and properties are:
 
@@ -52,6 +60,8 @@ So we should use `map` methods: `set`, `get` and so on.
 
 **Map can also use objects as keys.**
 
+This is the headline feature of `Map`. A whole object can act as the label on a locker.
+
 For instance:
 
 ```
@@ -83,13 +93,13 @@ visitsCountObj[john] = 123; // try to use john object as the key, ben object wil
 alert( visitsCountObj["[object Object]"] ); // 123
 ```
 
-As `visitsCountObj` is an object, it converts all `Object` keys, such as `john` and `ben` above, to same string `"[object Object]"`. Definitely not what we want.
+As `visitsCountObj` is an object, it converts all `Object` keys, such as `john` and `ben` above, to same string `"[object Object]"`. Definitely not what we want. It is like a post office slapping the same label on two different letters, so the second letter overwrites the first.
 
 How `Map` compares keys
 
 To test keys for equivalence, `Map` uses the algorithm [SameValueZero](https://tc39.github.io/ecma262/#sec-samevaluezero). It is roughly the same as strict equality `===`, but the difference is that `NaN` is considered equal to `NaN`. So `NaN` can be used as the key as well.
 
-This algorithm can’t be changed or customized.
+This algorithm can’t be changed or customized. It comes fixed with the language, like the rules of chess.
 
 Chaining
 
@@ -101,7 +111,11 @@ map.set('1', 'str1')
   .set(true, 'bool1');
 ```
 
+> **One-line summary:** `Map` is an "upgraded object" — keys can be numbers, booleans, even objects, not just strings.
+
 ## [Iteration over Map](#iteration-over-map)
+
+This section covers the three ways to loop over a map: keys, values, and entries. You need them to get data out for processing or display.
 
 For looping over a `map`, there are 3 methods:
 
@@ -136,7 +150,7 @@ for (let entry of recipeMap) { // the same as of recipeMap.entries()
 
 The insertion order is used
 
-The iteration goes in the same order as the values were inserted. `Map` preserves this order, unlike a regular `Object`.
+The iteration goes in the same order as the values were inserted. `Map` preserves this order, unlike a regular `Object`. Think of a queue: first come, first served.
 
 Besides that, `Map` has a built-in `forEach` method, similar to `Array`:
 
@@ -147,7 +161,11 @@ recipeMap.forEach( (value, key, map) => {
 });
 ```
 
+> **One-line summary:** Map offers three loops — `keys()`, `values()`, `entries()` — and always walks in insertion order.
+
 ## [Object.entries: Map from Object](#object-entries-map-from-object)
+
+This section shows how to turn a plain object into a `Map`. You need it when you want to upgrade existing object data to any-type keys.
 
 When a `Map` is created, we can pass an array (or another iterable) with key/value pairs for initialization, like this:
 
@@ -179,7 +197,11 @@ alert( map.get('name') ); // John
 
 Here, `Object.entries` returns the array of key/value pairs: `[ ["name","John"], ["age", 30] ]`. That’s what `Map` needs.
 
+> **One-line summary:** `Object.entries(obj)` wraps an object into `[key, value]` pairs, ready for `new Map()`.
+
 ## [Object.fromEntries: Object from Map](#object-fromentries-object-from-map)
+
+Now the reverse trip: turn a `Map` (or any pair array) back into a plain object. You need it when outside code only accepts objects.
 
 We’ve just seen how to create `Map` from a plain object with `Object.entries(obj)`.
 
@@ -227,7 +249,11 @@ let obj = Object.fromEntries(map); // omit .entries()
 
 That’s the same, because `Object.fromEntries` expects an iterable object as the argument. Not necessarily an array. And the standard iteration for `map` returns same key/value pairs as `map.entries()`. So we get a plain object with same key/values as the `map`.
 
+> **One-line summary:** `Object.fromEntries(map)` turns a Map back into a plain object — no need to call `.entries()` first.
+
 ## [Set](#set)
+
+This section introduces `Set` — a home for values with no duplicates. You need it whenever repeated items must be dropped.
 
 A [`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) is a special type collection – “set of values” (without keys), where each value may occur only once.
 
@@ -240,7 +266,7 @@ Its main methods are:
 - [`set.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/clear) – removes everything from the set.
 - [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – is the elements count.
 
-The main feature is that repeated calls of `set.add(value)` with the same value don’t do anything. That’s the reason why each value appears in a `Set` only once.
+The main feature is that repeated calls of `set.add(value)` with the same value don’t do anything. That’s the reason why each value appears in a `Set` only once. Think of a guest list: a name already on it is not written down again.
 
 For example, we have visitors coming, and we’d like to remember everyone. But repeated visits should not lead to duplicates. A visitor must be “counted” only once.
 
@@ -270,7 +296,11 @@ for (let user of set) {
 
 The alternative to `Set` could be an array of users, and the code to check for duplicates on every insertion using [arr.find](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find). But the performance would be much worse, because this method walks through the whole array checking every element. `Set` is much better optimized internally for uniqueness checks.
 
+> **One-line summary:** Set is a "guest list" — duplicates never get in twice, so each value exists only once.
+
 ## [Iteration over Set](#iteration-over-set)
+
+This section shows how to loop over a set. It works much like looping over an array.
 
 We can loop over a set either with `for..of` or using `forEach`:
 
@@ -295,7 +325,11 @@ The same methods `Map` has for iterators are also supported:
 - [`set.values()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/values) – same as `set.keys()`, for compatibility with `Map`,
 - [`set.entries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/entries) – returns an iterable object for entries `[value, value]`, exists for compatibility with `Map`.
 
+> **One-line summary:** Loop over a Set with `for..of` or `forEach`, always in insertion order — just like an array.
+
 ## [Summary](#summary)
+
+This section recaps the key points of `Map` and `Set`. Use it as a quick cheat sheet.
 
 [`Map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) – is a collection of keyed values.
 
@@ -326,6 +360,8 @@ Methods and properties:
 - [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – is the elements count.
 
 Iteration over `Map` and `Set` is always in the insertion order, so we can’t say that these collections are unordered, but we can’t reorder elements or directly get an element by its number.
+
+> **One-line summary:** Map = any-type keys, Set = unique values, and both always iterate in insertion order.
 
 ---
 
@@ -373,11 +409,13 @@ function unique(arr) {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/DleyXtQPkKBcDyzX?p=preview)
 
+> **One-line summary:** Wrap the array in `new Set()` to drop duplicates, then `Array.from` to return an array.
+
 ### [Filter anagrams](#filter-anagrams)
 
 importance: 4
 
-[Anagrams](https://en.wikipedia.org/wiki/Anagram) are words that have the same number of same letters, but in different order.
+[Anagrams](https://en.wikipedia.org/wiki/Anagram) are words that have the same number of same letters, but in different order. For example, "nap" and "pan" are an anagram pair.
 
 For instance:
 
@@ -481,11 +519,13 @@ alert( aclean(arr) );
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/tWiX38HZvDfrwGnC?p=preview)
 
+> **One-line summary:** Letter-sort each word so anagrams collapse into one key, then keep one word per key with Map or Set.
+
 ### [Iterable keys](#iterable-keys)
 
 importance: 5
 
-We’d like to get an array of `map.keys()` in a variable and then apply array-specific methods to it, e.g. `.push`.
+We’d like to get an array of `map.keys()` in a variable and then apply array-specific methods to it, e.g. `.push`. The task is to find out why that fails and how to fix it.
 
 But that doesn’t work:
 
@@ -504,7 +544,7 @@ Why? How can we fix the code to make `keys.push` work?
 
 solution
 
-That’s because `map.keys()` returns an iterable, but not an array.
+That’s because `map.keys()` returns an iterable, but not an array. An iterable is like a book you can only read page by page. An array is a shelf where you can grab any item.
 
 We can convert it into an array using `Array.from`:
 
@@ -519,3 +559,5 @@ keys.push("more");
 
 alert(keys); // name, more
 ```
+
+> **One-line summary:** `map.keys()` is an iterable, not an array — wrap it in `Array.from` before using `.push`.

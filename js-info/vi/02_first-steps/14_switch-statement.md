@@ -4,11 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Câu lệnh `switch` có thể thay thế nhiều câu lệnh `if` kiểm tra.
+Câu lệnh `switch` là gì? Hãy tưởng tượng nó như bánh xe xoay chọn kênh trên máy cũ: bánh xe quay tới đúng "nấc" khớp giá trị thì máy chạy từ nấc đó.
 
-Nó cung cấp một cách mô tả hơn để so sánh một giá trị với nhiều biến thể.
+Cụ thể, `switch` có thể thay thế nhiều câu lệnh `if` kiểm tra.
+
+Nó cung cấp một cách viết gọn gàng, dễ đọc hơn để so sánh một giá trị với nhiều biến thể. Thay một chuỗi `if...else if...else if` dài loằng ngoằng, bạn được một danh sách các "nấc" nhìn vào là hiểu ngay.
 
 ## [Cú pháp](#the-syntax)
+
+Mục này cho bạn thấy khung sườn của `switch`: có những bộ phận nào, mỗi bộ phận làm gì. Nắm khung trước, xem ví dụ sau sẽ dễ hơn.
 
 `switch` có một hoặc nhiều khối `case` và một `default` tùy chọn.
 
@@ -30,11 +34,15 @@ switch(x) {
 }
 ```
 
-- Giá trị của `x` được kiểm tra bằng strict equality với giá trị từ `case` đầu tiên (tức là, `value1`) sau đó đến `case` thứ hai (`value2`) và cứ thế.
-- NếuEquality được tìm thấy, `switch` bắt đầu thực thi mã bắt đầu từ `case` tương ứng, cho đến `break` gần nhất (hoặc cho đến hết `switch`).
-- Nếu không có `case` nào được khớp thì mã `default` được thực thi (nếu có).
+- Giá trị của `x` được kiểm tra bằng strict equality với giá trị từ `case` đầu tiên (tức là, `value1`) sau đó đến `case` thứ hai (`value2`) và cứ thế. Strict equality (so sánh nghiêm ngặt) là `===`: phải khớp cả giá trị lẫn kiểu dữ liệu, giống so dù Cờ Tướng — hai quân phải cùng loại mới ăn được quân đó.
+- NếuEquality được tìm thấy, `switch` bắt đầu thực thi mã bắt đầu từ `case` tương ứng, cho đến `break` gần nhất (hoặc cho đến hết `switch`). `break` như công tắc phanh: gặp là dừng, không gặp thì chạy trôi tiếp.
+- Nếu không có `case` nào được khớp thì mã `default` được thực thi (nếu có). `default` chính là "nấc dự phòng" cho mọi giá trị khác.
+
+> **Tóm gọn 1 câu:** `switch` so sánh giá trị bằng `===` lần lượt từng `case`, chạy từ chỗ khớp cho tới `break`, còn `default` là phương án dự phòng khi không nấc nào khớp.
 
 ## [Một ví dụ](#an-example)
+
+Mục này chạy thử `switch` với số cụ thể để bạn thấy "bánh xe" quay và dừng thế nào, kể cả khi quên phanh (`break`).
 
 Một ví dụ về `switch` (mã được thực thi được làm nổi bật):
 
@@ -89,9 +97,9 @@ alert( "Tôi không biết giá trị như vậy" );
 
 Bất kỳ biểu thức nào cũng có thể là đối số `switch/case`
 
-Cả `switch` và `case` đều cho phép các biểu thức tùy ý.
+Cả `switch` và `case` đều cho phép các biểu thức tùy ý. Nghĩa là bên trong không nhất thiết là số hay chuỗi "cứng", mà có thể là phép tính — như cho máy tự tính ra nấc để so, chứ không phải bạn dán sẵn nhãn.
 
-Vígiụ:
+Ví dụ:
 
 ```
 let a = "1";
@@ -109,11 +117,15 @@ switch (+a) {
 
 Ở đây `+a` cho `1`, được so sánh với `b + 1` trong `case`, và mã tương ứng được thực thi.
 
+> **Tóm gọn 1 câu:** Khớp `case` nào thì chạy từ đó tới `break`; quên `break` là trôi tiếp các case dưới; và `switch`/`case` đều nhận biểu thức tính toán được.
+
 ## [Nhóm các "case"](#grouping-of-case)
+
+Mục này dạy một mẹo hay: nhiều `case` dùng chung một đoạn code thì gộp chúng lại, khỏi viết lặp.
 
 Nhiều biến thể của `case` chia sẻ cùng mã có thể được nhóm lại.
 
-Vígiụ, nếu chúng ta muốn cùng mã chạy cho `case 3` và `case 5`:
+Ví dụ, nếu chúng ta muốn cùng mã chạy cho `case 3` và `case 5`:
 
 ```
 let a = 3;
@@ -138,11 +150,15 @@ Bây giờ cả `3` và `5` đều hiển thị cùng thông điệp.
 
 Khả năng "nhóm" các cases là một tác dụng phụ của cách `switch/case` hoạt động mà không có `break`. Ở đây, việc thực thi của `case 3` bắt đầu từ dòng `(*)` và đi qua `case 5`, vì không có `break`.
 
+> **Tóm gọn 1 câu:** Muốn nhiều giá trị dùng chung một đoạn code, xếp các `case` chồng lên nhau rồi để trôi xuống phần code chung bên dưới.
+
 ## [Kiểu quan trọng](#type-matters)
 
-Hãy nhấn mạnh rằng phép kiểm tra bằng luôn là strict. Các giá trị phải cùng kiểu để khớp.
+Mục này là cái bẫy lớn nhất của `switch`: so sánh luôn nghiêm ngặt về kiểu, và đây là chỗ nhiều người ngã xe. Đọc kỹ để không dính bẫy.
 
-Vígiụ, hãy xem xét mã:
+Hãy nhấn mạnh rằng phép kiểm tra bằng luôn là strict. Các giá trị phải cùng kiểu để khớp. Như so tiền giấy: tờ 1.000 đồng giấy và tờ 1.000 đồng xu tuy cùng giá trị nhưng là hai thứ khác nhau — strict cũng chênh nhau có mỗi kiểu dữ liệu là không khớp rồi.
+
+Ví dụ, hãy xem xét mã:
 
 ```
 let arg = prompt("Nhập một giá trị?");
@@ -168,6 +184,8 @@ switch (arg) {
 2. Đối với `2` thì `alert` thứ hai chạy.
 3. Nhưng đối với `3`, kết quả của `prompt` là chuỗi `"3"`, không bằng strict `===` với số `3`. Vì vậy chúng ta có mã chết trong `case 3`! Biến thể `default` sẽ thực thi.
 
+> **Tóm gọn 1 câu:** `switch` so sánh bằng `===` nên chuỗi `"3"` không khớp số `3` — cẩn thận kiểu dữ liệu từ `prompt` khi viết `case`.
+
 ---
 
 ---
@@ -175,6 +193,8 @@ switch (arg) {
 ## Các bài tập
 
 ## [Các bài tập](#tasks)
+
+Phần này là luyện tay: hai bài chuyển đổi qua lại giữa `if` và `switch`. Làm được cả hai là bạn thành thạo cú pháp rồi.
 
 ### [Viết lại "switch" thành "if"](#rewrite-the-switch-into-an-if)
 
@@ -223,6 +243,8 @@ Xin lưu ý: cấu trúc `browser == 'Chrome' || browser == 'Firefox' …` đư�
 
 Nhưng cấu trúc `switch` vẫn sạch sẽ và mô tả hơn.
 
+> **Tóm gọn 1 câu:** Bài 1: `switch` đổi được sang `if..else if` tương đương — nhưng `switch` vẫn gọn và dễ nhìn hơn.
+
 ### [Viết lại "if" thành "switch"](#rewrite-if-into-switch)
 
 mức độ quan trọng: 4
@@ -270,3 +292,5 @@ switch (a) {
 Xin lưu ý: `break` ở cuối không bắt buộc. Nhưng chúng ta đặt nó để làm cho mã an toàn về sau.
 
 Trong tương lai, có khả năng chúng ta sẽ muốn thêm một `case` nữa, ví dụ `case 4`. Và nếu chúng ta quên thêm break trước nó, ở cuối `case 3`, sẽ có lỗi. Đó là một dạng tự bảo vệ.
+
+> **Tóm gọn 1 câu:** Bài 2: gộp `if` thành `switch` với `case 2`, `case 3` chồng nhau — và cứ đặt `break` cuối mỗi `case` để phòng khi thêm case mới về sau.

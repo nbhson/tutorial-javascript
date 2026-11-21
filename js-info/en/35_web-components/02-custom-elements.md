@@ -4,24 +4,24 @@
 
 <!-- fetched: 2026-09-14 -->
 
-We can create custom HTML elements, described by our class, with its own methods and properties, events and so on.
+HTML has many ready-made tags. But the list is not endless. There is no `<easy-tabs>` or `<sliding-carousel>`.
 
-Once a custom element is defined, we can use it on par with built-in HTML elements.
+Custom elements fix this. We describe an element with our own class. The class gives it methods, properties, and events. After that, we can use the new tag like any built-in tag.
 
-That’s great, as HTML dictionary is rich, but not infinite. There are no `<easy-tabs>`, `<sliding-carousel>`, `<beautiful-upload>`… Just think of any other tag we might need.
-
-We can define them with a special class, and then use as if they were always a part of HTML.
+Think of it like installing a new app on your phone: the phone works fine by default, but a new app adds new abilities.
 
 There are two kinds of custom elements:
 
 1. **Autonomous custom elements** – “all-new” elements, extending the abstract `HTMLElement` class.
 2. **Customized built-in elements** – extending built-in elements, like a customized button, based on `HTMLButtonElement` etc.
 
+A simple picture: autonomous means building a new tool from scratch. Customized built-in means upgrading a tool you already own, like adding a better handle to your existing hammer.
+
 First we’ll cover autonomous elements, and then move to customized built-in ones.
 
 To create a custom element, we need to tell the browser several details about it: how to show it, what to do when the element is added or removed to page, etc.
 
-That’s done by making a class with special methods. That’s easy, as there are only few methods, and all of them are optional.
+That’s done by making a class with special methods. Think of these methods as a checklist the browser reads: “what to do when you meet this tag?”.
 
 Here’s a sketch with the full list:
 
@@ -66,7 +66,17 @@ After that, we need to register the element:
 customElements.define("my-element", MyElement);
 ```
 
-Now for any HTML elements with tag `<my-element>`, an instance of `MyElement` is created, and the aforementioned methods are called. We also can `document.createElement('my-element')` in JavaScript.
+Now the browser knows the tag `<my-element>`. It creates an instance of `MyElement` for each one, and calls the methods listed above. We can also make one in JavaScript with `document.createElement('my-element')`.
+
+Custom element name must contain a hyphen `-`
+
+Custom element name must have a hyphen `-`, e.g. `my-element` and `super-button` are valid names, but `myelement` is not.
+
+That’s to ensure that there are no name conflicts between built-in and custom HTML elements.
+
+It works like a surname rule. Two people named “Nguyen” can live apart, but everyone in one family list must share it. The hyphen marks a tag as “custom”, so it can never clash with a built-in tag.
+
+> **One-line summary:** A custom element is just a class with optional callback methods, registered via `customElements.define`, and its tag name must contain a hyphen.
 
 Custom element name must contain a hyphen `-`
 
@@ -76,7 +86,9 @@ That’s to ensure that there are no name conflicts between built-in and custom 
 
 ## [Example: “time-formatted”](#example-time-formatted)
 
-For example, there already exists `<time>` element in HTML, for date/time. But it doesn’t do any formatting by itself.
+Let’s build something real. This section shows a full custom element in action.
+
+HTML already has a `<time>` element for dates and times. But it does no formatting by itself. It is like a plain notebook that stores a number, but never writes it nicely for you.
 
 Let’s create `<time-formatted>` element that displays the time in a nice, language-aware format:
 
@@ -115,9 +127,13 @@ customElements.define("time-formatted", TimeFormatted); // (2)
 2. We need to register our new element by `customElements.define(tag, class)`.
 3. And then we can use it everywhere.
 
+`Intl.DateTimeFormat` is a built-in “translator” for dates. Give it a date and options, and it prints “December 1, 2019” in the reader’s language. No external library needed.
+
 Custom elements upgrade
 
 If the browser encounters any `<time-formatted>` elements before `customElements.define`, that’s not an error. But the element is yet unknown, just like any non-standard tag.
+
+Picture a restaurant getting an order for a dish that is not on the menu yet. It doesn’t crash. It just waits until the chef adds the recipe.
 
 Such “undefined” elements can be styled with CSS selector `:not(:defined)`.
 
@@ -129,6 +145,8 @@ To get the information about custom elements, there are methods:
 - `customElements.get(name)` – returns the class for a custom element with the given `name`,
 - `customElements.whenDefined(name)` – returns a promise that resolves (without value) when a custom element with the given `name` becomes defined.
 
+> **One-line summary:** Elements found before `define` are inert placeholders; once defined they get “upgraded”, and `customElements.get`/`whenDefined` let you check that state.
+
 Rendering in `connectedCallback`, not in `constructor`
 
 In the example above, element content is rendered (created) in `connectedCallback`.
@@ -137,15 +155,23 @@ Why not in the `constructor`?
 
 The reason is simple: when `constructor` is called, it’s yet too early. The element is created, but the browser did not yet process/assign attributes at this stage: calls to `getAttribute` would return `null`. So we can’t really render there.
 
+It is like decorating a cake before it comes out of the oven. Wait until it exists fully, then decorate.
+
 Besides, if you think about it, that’s better performance-wise – to delay the work until it’s really needed.
 
 The `connectedCallback` triggers when the element is added to the document. Not just appended to another element as a child, but actually becomes a part of the page. So we can build detached DOM, create elements and prepare them for later use. They will only be actually rendered when they make it into the page.
 
+> **One-line summary:** Render in `connectedCallback`, because in the `constructor` attributes are not assigned yet and any work there may be wasted.
+
 ## [Observing attributes](#observing-attributes)
+
+This section makes the element respond to attribute changes — a normal expectation for any HTML element.
 
 In the current implementation of `<time-formatted>`, after the element is rendered, further attribute changes don’t have any effect. That’s strange for an HTML element. Usually, when we change an attribute, like `a.href`, we expect the change to be immediately visible. So let’s fix this.
 
 We can observe attributes by providing their list in `observedAttributes()` static getter. For such attributes, `attributeChangedCallback` is called when they are modified. It doesn’t trigger for other, unlisted attributes (that’s for performance reasons).
+
+The list is a “watchlist”, like CCTV cameras installed only on chosen doors. Attributes on the watchlist trigger the callback; the rest stay unwatched to save effort.
 
 Here’s a new `<time-formatted>`, that auto-updates when attributes change:
 
@@ -200,9 +226,15 @@ setInterval(() => elem.setAttribute('datetime', new Date()), 1000); // (5)
 4. …and re-renders the element.
 5. At the end, we can easily make a live timer.
 
+> **One-line summary:** Put attribute names in `observedAttributes()` and the browser will call `attributeChangedCallback` — and re-render — every time one of them changes.
+
 ## [Rendering order](#rendering-order)
 
+This section explains a timing trap: parents are always built before children, and callbacks run during that build.
+
 When HTML parser builds the DOM, elements are processed one after another, parents before children. E.g. if we have `<outer><inner></inner></outer>`, then `<outer>` element is created and connected to DOM first, and then `<inner>`.
+
+It is like assembling furniture: the cabinet frame is set up before the shelves go inside.
 
 That leads to important consequences for custom elements.
 
@@ -230,6 +262,8 @@ If we’d like to pass information to custom element, we can use attributes. The
 
 Or, if we really need the children, we can defer access to them with zero-delay `setTimeout`.
 
+`setTimeout(..., 0)` means: “run this later, when the current work is done”. The parser finishes its job first, then our code runs.
+
 This works:
 
 ```
@@ -251,6 +285,8 @@ Now the `alert` in line `(*)` shows “John”, as we run it asynchronously, aft
 On the other hand, this solution is also not perfect. If nested custom elements also use `setTimeout` to initialize themselves, then they queue up: the outer `setTimeout` triggers first, and then the inner one.
 
 So the outer element finishes the initialization before the inner one.
+
+Think of a line at a single cashier: the outer element joins the queue first, so it is served first too.
 
 Let’s demonstrate that on example:
 
@@ -280,11 +316,17 @@ We can clearly see that the outer element finishes initialization `(3)` before t
 
 There’s no built-in callback that triggers after nested elements are ready. If needed, we can implement such thing on our own. For instance, inner elements can dispatch events like `initialized`, and outer ones can listen and react on them.
 
+> **One-line summary:** Parents are connected before children, so `innerHTML` is empty in `connectedCallback`; use attributes immediately or `setTimeout(..., 0)` — which still inits outer elements first.
+
 ## [Customized built-in elements](#customized-built-in-elements)
+
+This section covers the second kind of custom element: upgrading a tag that already exists.
 
 New elements that we create, such as `<time-formatted>`, don’t have any associated semantics. They are unknown to search engines, and accessibility devices can’t handle them.
 
 But such things can be important. E.g, a search engine would be interested to know that we actually show a time. And if we’re making a special kind of button, why not reuse the existing `<button>` functionality?
+
+“Semantics” means meaning. To a search engine or a screen reader, `<time-formatted>` is just a strange word. A real `<button>`, in contrast, announces itself: “I am clickable, I can be disabled”. Starting from a built-in element is like renovating a house with water and electricity already installed, instead of building on an empty lot.
 
 We can extend and customize built-in HTML elements by inheriting from their classes.
 
@@ -330,12 +372,16 @@ customElements.define('hello-button', HelloButton, {extends: 'button'});
 
 Our new button extends the built-in one. So it keeps the same styles and standard features like `disabled` attribute.
 
+> **One-line summary:** Inherit from the built-in class, pass `{extends: 'tag'}` to `define`, and use the tag with `is="..."` to keep all built-in behavior.
+
 ## [References](#references)
 
 - HTML Living Standard: <https://html.spec.whatwg.org/#custom-elements>.
 - Compatiblity: <https://caniuse.com/#feat=custom-elementsv1>.
 
 ## [Summary](#summary)
+
+Quick recap with the two recipes side by side.
 
 Custom elements can be of two types:
 
@@ -367,6 +413,10 @@ Custom elements can be of two types:
 
 Custom elements are well-supported among browsers. There’s a polyfill <https://github.com/webcomponents/polyfills/tree/master/packages/webcomponentsjs>.
 
+A polyfill is a “patch kit” for old browsers: it adds missing features in JavaScript, so your code runs even where support is missing.
+
+> **One-line summary:** Two recipes: extend `HTMLElement` for a brand-new tag, or extend a built-in class with `{extends: ...}` + `is="..."` to upgrade an existing one.
+
 ---
 
 ---
@@ -376,6 +426,8 @@ Custom elements are well-supported among browsers. There’s a polyfill <https:/
 ## [Tasks](#tasks)
 
 ### [Live timer element](#live-timer-element)
+
+Here is a practice task. It combines everything above: callbacks, attributes, and custom events.
 
 We already have `<time-formatted>` element to show a nicely formatted time.
 
@@ -406,4 +458,8 @@ Please note:
 1. We clear `setInterval` timer when the element is removed from the document. That’s important, otherwise it continues ticking even if not needed any more. And the browser can’t clear the memory from this element and referenced by it.
 2. We can access current date as `elem.date` property. All class methods and properties are naturally element methods and properties.
 
+The first note is about a leak: a timer that keeps running is like an alarm clock ringing after everyone left the room. Clean it up in `disconnectedCallback`.
+
 [Open the solution in a sandbox.](https://plnkr.co/edit/0gsHybZRfaKxKkOm?p=preview)
+
+> **One-line summary:** Reuse `<time-formatted>` inside, tick every second with `setInterval`, fire a `tick` event — and clear the timer on removal.

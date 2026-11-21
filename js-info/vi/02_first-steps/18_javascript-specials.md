@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Chương này tóm tắt nhanh các tính năng của JavaScript mà chúng ta đã học cho đến nay, đặc biệt chú ý đến các thời điểm tinh tế.
+Chương này tóm tắt nhanh các tính năng của JavaScript mà chúng ta đã học cho đến nay, đặc biệt chú ý đến các thời điểm tinh tế. Coi như một "tờ ghi chú ôn thi": mọi thứ đã học được gói lại thành một trang, kèm mấy chỗ hay sai.
 
 ## [Cấu trúc mã](#code-structure)
+
+Mục này nhắc lại cách viết câu lệnh trong JavaScript. Quan trọng nhất là quy tắc dấu chấm phẩy — vì nó hay gây lỗi ở chỗ không ngờ.
 
 Các câu lệnh được phân tách bằng dấu chấm phẩy:
 
@@ -21,7 +23,9 @@ alert('Xin chào')
 alert('Thế giới')
 ```
 
-Điều đó được gọi là "automatic semicolon insertion". Đôi khi nó không hoạt động, vígiụ:
+Điều đó được gọi là "automatic semicolon insertion". Đôi khi nó không hoạt động, ví dụ:
+
+JavaScript tự chèn dấu chấm phẩy giống như nhân viên siêu thị tự tính tiền cho từng món bạn đặt lên băng chuyền — nhưng có món bị kẹt, máy bỏ sót và hóa đơn sai. Code với `[1, 2]` ở dòng kế chính là "món bị kẹt" đó: dòng trên bị chèn chấm phẩy, khiến `[1, 2]` bị hiểu là truy cập phần tử chứ không phải mảng mới.
 
 ```
 alert("Sẽ có lỗi sau thông điệp này")
@@ -47,7 +51,11 @@ for(;;) {
 
 Thêm trong: [Cấu trúc mã](/structure).
 
+> **Tóm gọn 1 câu:** Đặt dấu chấm phẩy sau mỗi câu lệnh — máy tự chèn được nhưng đôi khi chèn sai chỗ.
+
 ## [Chế độ strict](#strict-mode)
+
+Mục này giải thích "công tắc hiện đại" của JavaScript. Bật nó lên là ngôn ngữ chạy theo luật mới nghiêm ngặt hơn, ít bẫy hơn.
 
 Để kích hoạt đầy đủ tất cả các tính năng của JavaScript hiện đại, chúng ta nên bắt đầu scripts với `"use strict"`.
 
@@ -65,7 +73,11 @@ Một số tính năng hiện đại của ngôn ngữ (như classes mà chúng 
 
 Thêm trong: [Chế độ hiện đại, "use strict"](/strict-mode).
 
+> **Tóm gọn 1 câu:** Mở đầu script bằng `"use strict"` để bật hành vi hiện đại — nhiều tính năng mới còn tự bật ngầm khi dùng.
+
 ## [Biến](#variables)
+
+Mục này ôn lại cách khai báo và đặt tên biến. Đây là nền móng — đặt sai tên hay hiểu sai kiểu dữ liệu là lỗi muôn thuở của người mới.
 
 Có thể được khai báo bằng:
 
@@ -79,7 +91,7 @@ Tên biến có thể bao gồm:
 - Các ký tự `$` và `_` là bình thường, ngang hàng với chữ cái.
 - Bảng chữ cái không Latin và hieroglyphs cũng được phép, nhưng thường không được sử dụng.
 
-Các biến được gõ động. Chúng có thể lưu trữ bất kỳ giá trị nào:
+Các biến được gõ động. Chúng có thể lưu trữ bất kỳ giá trị nào — như cái túi không hạn chế đồ: hôm nay đựng điện thoại, mai bỏ đôi giày vào cũng được.
 
 ```
 let x = 5;
@@ -105,7 +117,11 @@ typeof function(){} == "function" // các hàm được xử lý đặc biệt
 
 Thêm trong: [Biến](/variables) và [Kiểu dữ liệu](/types).
 
+> **Tóm gọn 1 câu:** Biến khai bằng `let`/`const` (`var` là đồ cũ), gõ động như túi đựng được mọi thứ, và nhớ 2 ngoại lệ của `typeof`.
+
 ## [Tương tác](#interaction)
+
+Mục này ôn 3 hàm nói chuyện với người dùng trong trình duyệt. Cả 3 đều "dừng mọi thứ" chờ bạn trả lời — gọi là modal.
 
 Chúng ta đang sử dụng trình duyệt như một môi trường làm việc, vì vậy các hàm UI cơ bản sẽ là:
 
@@ -118,9 +134,9 @@ Chúng ta đang sử dụng trình duyệt như một môi trường làm việc
 [`alert(message)`](https://developer.mozilla.org/en-US/docs/Web/API/Window/alert)
 :   Xuất một `message`.
 
-Tất cả các hàm này là *modal*, chúng tạm dừng việc thực thi mã và ngăn người truy cập tương tác với trang cho đến khi họ trả lời.
+Tất cả các hàm này là *modal*, chúng tạm dừng việc thực thi mã và ngăn người truy cập tương tác với trang cho đến khi họ trả lời. Giống bưu điện bắt bạn lấy số và ngồi đợi — mọi việc khác phải ngừng lại cho tới khi xong việc của bạn.
 
-Vígiụ:
+Ví dụ:
 
 ```
 let userName = prompt("Tên của bạn?", "Alice");
@@ -132,7 +148,11 @@ alert( "Trà muốn: " + isTeaWanted ); // true
 
 Thêm trong: [Tương tác: alert, prompt, confirm](/alert-prompt-confirm).
 
+> **Tóm gọn 1 câu:** `prompt` hỏi và trả về chữ nhập (hoặc `null`), `confirm` trả về đúng/sai, `alert` chỉ hiển thị — cả 3 đều dừng trang chờ trả lời.
+
 ## [Các toán tử](#operators)
+
+Mục này liệt kê các nhóm toán tử kèm bẫy của từng nhóm. Quan trọng nhất: dấu `+` nối chuỗi và phép so sánh `==` hay "biến hình" kiểu dữ liệu.
 
 JavaScript hỗ trợ các toán tử sau:
 
@@ -159,7 +179,7 @@ Logical operators
 :   Logical AND `&&` và OR `||` thực hiện short-circuit evaluation và sau đó trả về giá trị nơi nó dừng lại (không cần thiết `true`/`false`). Logical NOT `!` chuyển đổi toán hạng sang kiểu boolean và trả về giá trị đảo ngược.
 
 Nullish coalescing operator
-:   Toán tử `??` cung cấp một cách để chọn một giá trị có giá trị từ một danh sách các biến. Kết quả của `a ?? b` là `a` trừ khi nó là `null/undefined`, sau đó là `b`.
+:   Toán tử `??` cung cấp một cách để chọn một giá trị có giá trị từ một danh sách các biến. Kết quả của `a ?? b` là `a` trừ khi nó là `null/undefined`, sau đó là `b`. Ví dụ đời thường: dùng tiền của bạn nếu có, không thì dùng tiền dự phòng của bạn thân.
 
 Comparisons
 :   Phép kiểm tra bằng `==` cho các giá trị của các kiểu khác nhau chuyển đổi chúng thành số (ngoại trừ `null` và `undefined` bằng nhau và không bằng bất kỳ giá trị nào khác), vì vậy những cái này bằng nhau:
@@ -171,7 +191,7 @@ Comparisons
 
     Các phép so sánh khác cũng chuyển đổi sang số.
 
-    Toán tử bằngstrict `===` không thực hiện chuyển đổi: các kiểu khác nhau luôn có nghĩa là các giá trị khác nhau đối với nó.
+    Toán tử bằngstrict `===` không thực hiện chuyển đổi: các kiểu khác nhau luôn có nghĩa là các giá trị khác nhau đối với nó. Nói cách khác, `===` là "kiểm tra kỹ như hải quan": không phải cùng một loại và cùng một giá trị thì không qua.
 
     Các giá trị `null` và `undefined` là đặc biệt: chúng bằng `==` nhau và không bằng bất kỳ giá trị nào khác.
 
@@ -182,7 +202,11 @@ Other operators
 
 Thêm trong: [Các toán tử cơ bản, toán học](/operators), [So sánh](/comparison), [Các toán tử logic](/logical-operators), [Toán tử ghép không rỗng '??']( /nullish-coalescing-operator).
 
+> **Tóm gọn 1 câu:** Nhớ 2 bẫy lớn: `+` với chuỗi sẽ nối chuỗi thay vì cộng số, và `==` tự chuyển kiểu nên luôn ưu tiên `===`.
+
 ## [Các vòng lặp](#loops)
+
+Mục này ôn 3 kiểu vòng lặp và 2 lệnh thoát vòng lặp. Vòng lặp là "cơm bữa" của lập trình — lặp đúng cách thì code ngắn mà rõ.
 
 - Chúng ta đã bao quát 3 loại vòng lặp:
 
@@ -207,13 +231,17 @@ Thêm trong: [Các toán tử cơ bản, toán học](/operators), [So sánh](/c
 
 Chi tiết trong: [Các vòng lặp: while và for](/while-for).
 
+> **Tóm gọn 1 câu:** Ba vòng lặp `while`, `do..while`, `for` và hai lệnh thoát `break`/`continue` — đủ để xoay xở mọi vòng lặp lúc này.
+
 Sau đó chúng ta sẽ nghiên cứu thêm các loại vòng lặp để xử lý các object.
 
 ## [Cấu trúc "switch"](#the-switch-construct)
 
+Mục này giới thiệu `switch`: thay vì xếp chồng nhiều `if`, bạn xếp các "ca trực" — giá trị nào rơi vào ca nào thì ca đó làm việc.
+
 Cấu trúc "switch" có thể thay thế nhiều câu lệnh `if` kiểm tra. Nó sử dụng `===` (bằngstrict) cho các phép so sánh.
 
-Vígiụ:
+Ví dụ:
 
 ```
 let age = prompt('Tuổi của bạn?', 18);
@@ -234,7 +262,11 @@ switch (age) {
 
 Chi tiết trong: [Câu lệnh "switch"]( /switch).
 
+> **Tóm gọn 1 câu:** `switch` thay chuỗi `if` dài và so sánh kiểu strict `===` — chú ý `prompt` trả về chuỗi nên phải khớp `case "18"` chứ không phải `18`.
+
 ## [Hàm](#functions)
+
+Mục này ôn 3 cách khai báo hàm và vài quy tắc nhỏ về biến cục bộ, tham số mặc định, giá trị trả về.
 
 Chúng ta đã bao quát ba cách để tạo một hàm trong JavaScript:
 
@@ -281,6 +313,12 @@ Chúng ta đã bao quát ba cách để tạo một hàm trong JavaScript:
 
 Chi tiết: xem [Hàm](/function-basics), [Arrow functions, các cơ bản](/arrow-functions-basics).
 
+> **Tóm gọn 1 câu:** Ba cách tạo hàm — declaration, expression, arrow — biến cục bộ chỉ sống trong hàm, và hàm không `return` vẫn trả về `undefined`.
+
 ## [Nhiều hơn sắp tới](#more-to-come)
 
+Mục này chỉ là lời chào ở cửa tiếp theo. Bạn vừa ôn xong phần cơ bản, phía trước là những tính năng sâu và thú vị hơn.
+
 Đó là một danh sách ngắn gọn về các tính năng của JavaScript. Tính đến nay chúng ta đã chỉ học các cơ bản. Tiếp theo trong hướng dẫn, bạn sẽ tìm thấy nhiều điểm đặc biệt và tính năng nâng cao hơn của JavaScript.
+
+> **Tóm gọn 1 câu:** Đây là bản tóm tắt ôn tập toàn bộ phần cơ bản — nếu chỗ nào còn mờ, quay lại bài chi tiết tương ứng rồi mới đi tiếp.

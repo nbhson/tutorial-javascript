@@ -4,20 +4,22 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Sự kiện `submit` kích hoạt khi form được gửi, thường được dùng để validate form trước khi gửi lên server hoặc để hủy submission và xử lý nó trong JavaScript.
+Sự kiện `submit` kích hoạt khi form được gửi, thường được dùng để validate form trước khi gửi lên server hoặc để hủy submission và xử lý nó trong JavaScript. Hãy hình dung: trước khi bưu điện mang đơn đi, bạn có một cơ hội cuối cùng xem lại đơn — đó chính là `submit`.
 
 Phương thức `form.submit()` cho phép khởi tạo việc gửi form từ JavaScript. Ta có thể dùng nó để tạo động và gửi form của mình lên server.
 
-Hãy xem chi tiết hơn về chúng.
+Mục này nói về hai "lối ra" của một form: sự kiện `submit` (cửa chính, có người soát vé) và phương thức `submit()` (đi thẳng vào, không qua soát vé). Hãy xem chi tiết hơn về chúng.
 
 ## [Event: submit](#event-submit)
+
+Mục này nói về sự kiện `submit`: nó bắn ra khi nào, và cách dùng `event.preventDefault()` để giữ form lại làm kiểm tra dữ liệu trước khi thật sự gửi đi.
 
 Có hai cách chính để submit một form:
 
 1. Cách đầu – click `<input type="submit">` hoặc `<input type="image">`.
 2. Cách thứ hai – nhấn `Enter` trên một input field.
 
-Cả hai hành động đều dẫn đến sự kiện `submit` trên form. Handler có thể kiểm tra dữ liệu, và nếu có lỗi, hiện lỗi và gọi `event.preventDefault()`, thì form sẽ không được gửi lên server.
+Cả hai hành động đều dẫn đến sự kiện `submit` trên form. Handler có thể kiểm tra dữ liệu, và nếu có lỗi, hiện lỗi và gọi `event.preventDefault()`, thì form sẽ không được gửi lên server — như nhân viên soát vé giữ bạn lại vì phát hiện tờ khai thiếu chữ ký.
 
 Trong form dưới đây:
 
@@ -39,6 +41,8 @@ Khi form được gửi bằng `Enter` trên một input field, sự kiện `cli
 
 Điều đó khá vui vì không có click thực sự nào.
 
+> **Tóm gọn 1 câu:** `submit` là "trạm soát vé cuối" trước khi form rời trang — nhấn Enter hay click nút đều đi qua trạm này, và `preventDefault()` là cách giữ vé lại.
+
 Demo:
 
 ```
@@ -50,9 +54,13 @@ Demo:
 
 ## [Method: submit](#method-submit)
 
+Mục này nói về phương thức `form.submit()` — cách gửi form "đi cửa sau": không bắn sự kiện `submit`, không ai soát vé, cứ gọi là đi ngay.
+
 Để submit form lên server một cách thủ công, ta có thể gọi `form.submit()`.
 
-Sau đó sự kiện `submit` không được tạo ra. Giả định là nếu programmer gọi `form.submit()`, thì script đã xử lý tất cả các việc liên quan rồi.
+Sau đó sự kiện `submit` không được tạo ra. Giả định là nếu programmer gọi `form.submit()`, thì script đã xử lý tất cả các việc liên quan rồi — như tự lái xe đến bưu điện thay vì nhờ bưu tá đến tận nhà lấy đơn: không ai soát vé nữa, bạn tự chịu trách nhiệm.
+
+> **Tóm gọn 1 câu:** `form.submit()` gửi thẳng không qua trạm `submit` — tiện khi cần gửi động, nhưng mọi kiểm tra phải tự lo trước đó.
 
 Đôi khi cái đó được dùng để tạo thủ công và gửi một form, như sau:
 

@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Cả hai đều là "chuyển đổi kiểu dữ liệu", nhưng khác nhau ở **ai là người chủ động làm**:
+Cả hai đều là "chuyển đổi kiểu dữ liệu", nhưng khác nhau ở **ai là người chủ động làm**: conversion là bạn tự nấu ăn (chọn nguyên liệu, quyết định món), coercion là nhà hàng tự chế biến theo công thức nội bộ (bạn chỉ đặt món, món gì ra thì chịu). Bảng dưới đây đối chiếu 2 "vũ trụ" này:
 
 | Tiêu chí | **Conversion** (Explicit — Tường minh) | **Coercion** (Implicit — Ngầm định) |
 |----------|----------------------------------------|--------------------------------------|
@@ -12,45 +12,33 @@ Cả hai đều là "chuyển đổi kiểu dữ liệu", nhưng khác nhau ở 
 | **Đọc code** | Rõ ràng, dễ hiểu intent | Phải nắm quy tắc thì mới đoán được |
 | **Rủi ro bug** | Thấp | Cao nếu không hiểu luật |
 
+> **Cách đọc bảng này:** mỗi hàng là một tiêu chí so sánh — đọc cột Conversion trước (dễ hiểu), rồi ngược sang cột Coercion để thấy "mặt tối" của sự tự động.
+
+> **Tóm gọn 1 câu:** Conversion là bạn tự ép kiểu, coercion là engine tự ép kiểu — sự khác biệt nằm ở quyền quyết định, và quyền quyết định quyết định cả độ rủi ro bug.
+
 ### Conversion (explicit) — bạn chủ động quyết định kiểu đích
 
-```js
-// Bạn GỌI hàm chuyển đổi — kết quả 100% đoán trước
-String(123);           // "123"
-Number("42");          // 42
-Boolean(0);            // false
-BigInt("9007199254740993"); // 9007199254740993n
-parseInt("12px", 10);  // 12
-```
+Mục này cho thấy cách "ra lệnh" cho JavaScript đổi kiểu: bạn gọi hàm, engine nghe lệnh — kết quả luôn đoán trước được.
+
+> 📄 **Code ví dụ:** [`examples/01-conversion-explicit-ban-chu-ong-quyet-inh-kieu.js`](examples/01-conversion-explicit-ban-chu-ong-quyet-inh-kieu.js)
 
 ### Coercion (implicit) — engine tự ép khi cần
 
 Engine tự ép kiểu trong 4 bối cảnh chính:
 
 1. **Toán tử `==` (loose equality)** — nếu hai vế khác kiểu, engine ép kiểu trước khi so sánh:
-   ```js
-   "5" == 5;    // true — engine ép "5" → 5 rồi so sánh
-   null == undefined; // true — rule đặc biệt trong spec
-   ```
+   > 📄 **Code ví dụ:** [`examples/02-coercion-implicit-engine-tu-ep-khi-can.js`](examples/02-coercion-implicit-engine-tu-ep-khi-can.js)
 
 2. **Toán tử `+` với có string** — `+` ưu tiên nối chuỗi nếu có ít nhất một operand là string:
-   ```js
-   1 + "2";     // "12" — string wins, concat
-   "a" + true;  // "atrue"
-   ```
+   > 📄 **Code ví dụ:** [`examples/03-coercion-implicit-engine-tu-ep-khi-can.js`](examples/03-coercion-implicit-engine-tu-ep-khi-can.js)
 
 3. **Toán tử số học `-`, `*`, `/`** — luôn ép sang number:
-   ```js
-   "5" - 3;     // 2
-   "5" * 2;     // 10
-   "abc" / 2;   // NaN
-   ```
+   > 📄 **Code ví dụ:** [`examples/04-coercion-implicit-engine-tu-ep-khi-can.js`](examples/04-coercion-implicit-engine-tu-ep-khi-can.js)
 
 4. **Ngữ cảnh điều kiện (`if`, `&&`, `||`, `!`)** — mọi giá trị bị quy về boolean theo bảng truthy/falsy:
-   ```js
-   if ("") { /* không chạy */ }  // "" → false (falsy)
-   if ([]) { /* chạy */ }        // [] → true  (truthy)
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-coercion-implicit-engine-tu-ep-khi-can.js`](examples/05-coercion-implicit-engine-tu-ep-khi-can.js)
+
+> **Tóm gọn 1 câu:** Coercion "rình rập" ở 4 chỗ: `==`, `+`, toán tử số học, và điều kiện if — nhớ 4 cửa ngõ này là đoán được engine đang làm gì sau lưng bạn.
 
 ## 📐 Cấu trúc nhóm
 
@@ -63,6 +51,8 @@ Engine tự ép kiểu trong 4 bối cảnh chính:
 
 ## ✅ Điểm mạnh — Tại sao nên phân biệt rõ
 
+Mục này lý giải vì sao kiến thức "ai làm chủ việc ép kiểu" đáng giá: nó quyết định cả cách bạn viết lẫn tốc độ bạn debug.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Nắm được "quyền chủ động"** | Bạn kiểm soát kết quả khi dùng explicit, không bị bất ngờ bởi implicit |
@@ -71,7 +61,13 @@ Engine tự ép kiểu trong 4 bối cảnh chính:
 | 4 | **Phân biệt rõ 2 khái niệm** | Trả lời được câu hỏi phỏng vấn kinh điển: "Conversion vs Coercion là gì?" |
 | 5 | **Debug nhanh hơn** | Khi thấy `"abc" - 1` trả `NaN` → nhận ra engine đã coerce string → number (và thất bại) |
 
+> **Cách đọc bảng này:** mỗi dòng là một "cổ tức" bạn nhận khi hiểu bài; dòng 3 thú vị nhất — biết luật coercion giúp code ngắn mà vẫn an toàn.
+
+> **Tóm gọn 1 câu:** Phân biệt conversion/coercion là biết lúc nào mình lái xe, lúc nào xe tự lái — và vá được bug "khó hiểu" nhanh gấp đôi.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này phơi bày 4 "cái bẫy chụp ảnh" kinh điển của coercion — đọc để nhận diện chứ không cần học thuộc.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -80,7 +76,13 @@ Engine tự ép kiểu trong 4 bối cảnh chính:
 | 3 | **`==` ép kiểu phức tạp** | `0 == false` → true, `"" == 0` → true | Dùng `===` trừ khi chủ đích dùng `==` |
 | 4 | **Đọc code có coercion khó cho người mới** | Junior dev khó đoán kết quả implicit | Thêm comment giải thích intent |
 
+> **Cách đọc bảng này:** cột Ví dụ là "câu đố" — thử đoán kết quả trước khi đọc cột Bẫy; đúng hết thì bạn đã nắm bài.
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của coercion là hai toán tử cùng toán hạng cho hai kết quả khác nhau — luật nằm ở toán tử, không nằm ở giá trị.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra 5 tình huống "dùng cái nào, khi nào" — chia làm 2 nhóm: chủ động ép kiểu, và chủ động *không* ép kiểu.
 
 1. **Muốn kiểm soát hoàn toàn kiểu** → **explicit**: `Number(input)`, `String(id)`.
 2. **Viết điều kiện "có giá trị trả về hay không"** → **implicit/truthy** có chủ đích: `if (data)`.
@@ -90,121 +92,31 @@ Engine tự ép kiểu trong 4 bối cảnh chính:
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+5 ví dụ dưới đây đi từ "kiểm soát" sang "thử thách": ví dụ 1 là thế giới tường minh, ví dụ 4–5 là những case study debug thật.
+
 ### Ví dụ 1: Explicit conversion — kiểm soát 100%
 
-```js
-// String conversion
-console.log(String(123), typeof String(123));   // "123" string
-console.log(String(null), typeof String(null)); // "null" string
-
-// Number conversion
-console.log(Number("42"), typeof Number("42")); // 42 number
-console.log(Number("  "), typeof Number("  ")); // 0    number — whitespace → 0!
-console.log(Number("abc"), typeof Number("abc"));// NaN  number — not a number!
-
-// Boolean conversion
-console.log(Boolean(0), typeof Boolean(0));    // false boolean
-console.log(Boolean(""), typeof Boolean(""));  // false boolean
-console.log(Boolean([]), typeof Boolean([]));   // true  boolean — array rỗng vẫn truthy!
-console.log(Boolean("0"), typeof Boolean("0")); // true  boolean — string "0" không rỗng!
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-explicit-conversion-kiem-soat-100.js`](examples/06-vi-du-1-explicit-conversion-kiem-soat-100.js)
 
 ### Ví dụ 2: Implicit coercion — engine tự động
 
-```js
-// + operator: có string → concat, không có → add
-console.log("5" + 3);         // "53" — string wins (concat)
-console.log(5 + "3");         // "53" — same, concat
-console.log("5" - 3);         // 2    — subtraction always coerces to number
-console.log("5" * 2);         // 10   — multiplication always coerces to number
-console.log(true + 1);        // 2    — true coerced to 1 (number context)
-console.log(false - 1);       // -1   — false coerced to 0
-
-// == operator: coerces both sides
-console.log("5" == 5);        // true  — "5" coerced to 5
-console.log(null == undefined); // true — special rule in spec
-console.log(0 == false);      // true  — 0 == false (both become 0)
-console.log("" == 0);         // true  — "" → 0
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-implicit-coercion-engine-tu-ong.js`](examples/07-vi-du-2-implicit-coercion-engine-tu-ong.js)
 
 ### Ví dụ 3: Truthy/Falsy context — implicit boolean coercion
 
-```js
-// if (...) automatically coerces to boolean
-if ("") console.log("truthy"); else console.log("falsy empty string");
-// → "falsy empty string"
-
-if ([]) console.log("truthy"); else console.log("falsy");
-// → "truthy" (mảng rỗng vẫn truthy!)
-
-if ({}) console.log("truthy"); else console.log("falsy");
-// → "truthy" (object rỗng vẫn truthy!)
-
-if (0) console.log("truthy"); else console.log("falsy zero");
-// → "falsy zero"
-
-// Logical operators
-console.log("hello" || "world");       // "hello" — first truthy short-circuits
-console.log("" || "world");            // "world" — "" is falsy, returns second
-console.log("hello" && "world");       // "world" — first truthy, returns second
-console.log("" && "world");            // "" — first falsy, short-circuits
-console.log(!undefined);               // true   — ! coerces to boolean, then negates
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-truthy-falsy-context-implicit-boolean.js`](examples/08-vi-du-3-truthy-falsy-context-implicit-boolean.js)
 
 ### Ví dụ 4: Phân biệt rõ ràng — cùng giá trị, kết quả khác nhau
 
-```js
-const value = "5";
-
-// Explicit: bạn gọi Number() → kết quả 5
-const explicit = Number(value);
-console.log(explicit);         // 5 — number type
-console.log(typeof explicit);  // "number"
-
-// Implicit: engine tự ép trong phép - → kết quả 5
-const implicit = value - 0;   // coerce "5" to 5
-console.log(implicit);         // 5 — number type
-console.log(typeof implicit);  // "number"
-
-// Cùng kết quả số, nhưng:
-// Explicit: readable, predictable, intent clear
-// Implicit: magical, hard to trace, easy to miss in review
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-phan-biet-ro-rang-cung.js`](examples/09-vi-du-4-phan-biet-ro-rang-cung.js)
 
 ### Ví dụ 5: Debug coercion bug — case study thực tế
 
-```js
-// Bug report: form returns NaN even when user enters "42"
-function calculateTotal(price, quantity) {
-  const total = price * quantity;  // implicit coercion happens here
-  return total;
-}
-
-// Scenario 1: Both strings — works (coerced to numbers)
-console.log(calculateTotal("10", "5"));   // 50 ✓
-
-// Scenario 2: One string, one NaN — fails silently
-console.log(calculateTotal("10", NaN));    // NaN ✗
-
-// Scenario 3: String with non-numeric — fails silently
-console.log(calculateTotal("10", "abc"));  // NaN ✗
-
-// Fix: explicit conversion + validation
-function calculateTotalFixed(price, quantity) {
-  const p = Number(price);
-  const q = Number(quantity);
-
-  if (Number.isNaN(p) || Number.isNaN(q)) {
-    throw new Error(`Invalid inputs: price=${price}, qty=${quantity}`);
-  }
-  return p * q;
-}
-
-console.log(calculateTotalFixed("10", "5"));     // 50 ✓
-console.log(calculateTotalFixed("10", "abc"));   // throws Error ✓
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-debug-coercion-bug-case-study.js`](examples/10-vi-du-5-debug-coercion-bug-case-study.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này cho bạn thấy có 4 "trường phái" xử lý kiểu dữ liệu — không phải chỉ explicit/implicit mà còn có vũ khí nặng như TypeScript.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -213,7 +125,13 @@ console.log(calculateTotalFixed("10", "abc"));   // throws Error ✓
 | **TypeScript** | Compile-time safety, no runtime coercion surprises | Build step, learning curve |
 | **Runtime type guards** | Explicit at point of use | Boilerplate code |
 
+> **Cách đọc bảng này:** bảng 4 dòng, so sánh theo cặp ưu/nhược — chấp nhận "verbose" là cái giá của sự "predictable" và ngược lại.
+
+> **Tóm gọn 1 câu:** Dùng explicit làm mặc định, coercion có chủ đích ở vài chỗ quen thuộc, và tăng cấp lên TypeScript khi dự án lớn.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "quy tắc ứng xử" 6 điều khi làm việc với conversion/coercion trong code production.
 
 - **Trong production, ưu tiên explicit** — `Number(value)` thay vì `+value` — rõ intent, dễ debug.
 - **Hiểu coercion rules** — biết `+` concat khi có string, `-` luôn coerce to number.

@@ -8,6 +8,8 @@ Thứ chúng ta sẽ nghiên cứu đầu tiên là các khối xây dựng củ
 
 ## [Câu lệnh](#statements)
 
+Mục này nói về "câu" của ngôn ngữ JavaScript — đọc để hiểu một lệnh gồm những gì và các lệnh ngăn cách nhau bằng gì.
+
 Các câu lệnh là các cấu trúc cú pháp và lệnh thực hiện các hành động.
 
 Chúng ta đã thấy một câu lệnh, `alert('Hello, world!')`, hiển thị thông báo “Xin chào, thế giới!”.
@@ -28,6 +30,8 @@ alert('World');
 ```
 
 ## [Dấu chấm phẩy](#semicolon)
+
+Mục này nói về "dấu chấm câu" của JavaScript — đọc để biết khi nào được lược bỏ và cái giá của việc lười dùng nó.
 
 Dấu chấm phẩy có thể bị bỏ qua trong hầu hết các trường hợp khi có dấu ngắt dòng.
 
@@ -94,7 +98,11 @@ Có vẻ lạ, phải không? Sự hợp nhất như vậy trong trường hợp
 
 Chúng ta khuyến nghị đặt dấu chấm phẩy giữa các câu lệnh ngay cả khi chúng được phân tách bằng newline. Quy tắc này được cộng đồng chấp nhận rộng rãi. Hãy ghi chú lần nữa – *có thể* bỏ qua dấu chấm phẩy trong hầu hết thời gian. Nhưng an toàn hơn – đặc biệt là đối với người mới bắt đầu – là sử dụng chúng.
 
+> **Tóm gọn 1 câu:** JavaScript tự "đoán" dấu chấm phẩy thay bạn, nhưng nó thỉnh thoảng đoán sai — nên tự chấm câu rõ ràng vẫn an toàn hơn nhiều, giống tự khóa cửa thay vì trông cậy vào khóa tự đóng.
+
 ## [Comment](#code-comments)
+
+Mục này nói về "ghi chú dán trên tường" trong mã — đọc để biết cách viết comment, mẹo phím nóng, và vì sao comment không hề làm chậm chương trình.
 
 Khi thời gian trôi qua, các chương trình trở nên phức tạp hơn. Điều này trở nên cần thiết để thêm *comment* mô tả mã làm gì và tại sao.
 
@@ -156,5 +164,7 @@ alert( 'World' );
 Xin đừng ngại comment mã của bạn.
 
 Comment làm tăng tổng kích thước mã, nhưng đó không phải là vấn đề gì. Có nhiều công cụ sẽ minify mã trước khi xuất bản lên máy chủ production. Chúng loại bỏ các comment, vì vậy chúng không xuất hiện trong các script đang hoạt động. Do đó, comment không có tác động tiêu cực nào đến production.
+
+> **Tóm gọn 1 câu:** Comment là "tờ ghi chú cho con người sau 6 tháng" — máy bỏ qua hoàn toàn, nên đừng ngại viết.
 
 Sau này trong khóa học sẽ có một chương [Chất lượng mã](/code-quality) cũng giải thích cách viết comment tốt hơn.

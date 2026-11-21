@@ -28,9 +28,13 @@ if(...) {
 
 That’s because `import`/`export` aim to provide a backbone for the code structure. That’s a good thing, as code structure can be analyzed, modules can be gathered and bundled into one file by special tools, unused exports can be removed (“tree-shaken”). That’s possible only because the structure of imports/exports is simple and fixed.
 
+Think of static imports as the fixed electrical wiring of a house: installed once, known in advance, impossible to rearrange at dinner time. Reliable — but sometimes you need to plug in a device *right now*, and that’s what dynamic import is for.
+
 But how can we import a module dynamically, on-demand?
 
 ## [The import() expression](#the-import-expression)
+
+This section covers the on-demand form — read it to learn how `import(module)` returns a promise that you can call from anywhere in the code.
 
 The `import(module)` expression loads the module and returns a promise that resolves into a module object that contains all its exports. It can be called from any place in the code.
 
@@ -131,3 +135,5 @@ Please note:
 Although `import()` looks like a function call, it’s a special syntax that just happens to use parentheses (similar to `super()`).
 
 So we can’t copy `import` to a variable or use `call/apply` with it. It’s not a function.
+
+> **One-line summary:** `import(module)` is the on-demand loader: callable anywhere, returns a promise resolving to the module object — but it’s special syntax, not a real function.

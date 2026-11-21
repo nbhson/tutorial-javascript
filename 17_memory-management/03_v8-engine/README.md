@@ -2,12 +2,14 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này mở nắp ca-pô để xem V8 chạy code của bạn qua các tầng nào — đọc để hiểu vì sao cùng một đoạn code, có lúc nhanh có lúc chậm.
+
 **JavaScript engine** là chương trình/thông dịch viên thực thi mã JavaScript. Có nhiều engine: **V8** (Google, mã nguồn mở, viết bằng C++, dùng cho Chrome và Node.js), **JavaScriptCore/Nitro** (Apple/Safari), **SpiderMonkey** (Mozilla/Firefox), **Chakra** (IE/Edge cũ), **JerryScript** (IoT).
 
-**Tại sao V8 ra đời?** Để tăng tốc JS trong trình duyệt, V8 **biên dịch JS thành machine code** thay vì chỉ thông dịch. Với thời đại hiện tại, V8 chạy theo pipeline 3 tầng:
+**Tại sao V8 ra đời?** Để tăng tốc JS trong trình duyệt, V8 **biên dịch JS thành machine code** thay vì chỉ thông dịch — giống như thay vì đọc bản dịch song ngữ từng câu, người ta dịch nguyên cuốn sách ra tiếng mẹ đẻ để đọc một phát hiểu hết. Với thời đại hiện tại, V8 chạy theo pipeline 3 tầng:
 
 ### Tầng 1: Parser
-Đọc mã nguồn → dựng **AST** (Abstract Syntax Tree — cây cú pháp trừu tượng). AST là biểu diễn cấu trúc code, không phải giá trị.
+Đọc mã nguồn → dựng **AST** (Abstract Syntax Tree — cây cú pháp trừu tượng). AST là biểu diễn cấu trúc code, không phải giá trị — như tách một bài văn ra thành sơ đồ câu trước khi hiểu nội dung.
 
 ### Tầng 2: Ignition (Interpreter → Bytecode)
 Interpreter **Ignition** đọc AST và sinh **bytecode** — mã trung gian nhẹ hơn source code ~2 lần bộ nhớ. Bytecode chạy trên V8's custom bytecode interpreter. Lý do có tầng bytecode: mobile devices có RAM hạn chế, bytecode nhẹ hơn AST nhiều.
@@ -18,12 +20,15 @@ Interpreter **Ignition** đọc AST và sinh **bytecode** — mã trung gian nh�
 Pipeline này thay thế Full-codegen và Crankshaft cũ, cho cân bằng giữa tốc độ khởi động (ignition nhanh) và tốc độ chạy lâu (TurboFan tối ưu).
 
 ### Hidden Class (Class ẩn)
+Mục này nói về "thủ thuật" giúp V8 truy cập property nhanh như ngôn ngữ tĩnh — đọc để hiểu vì sao cách tạo object cũng ảnh hưởng tới tốc độ. Hãy ví von hidden class như sơ đồ bố trí kho: mọi cửa hàng cùng nhãn hàng dùng chung một sơ đồ, nên nhân viên không cần tra sổ từng lần.
+
 Để truy cập property **nhanh như ngôn ngữ tĩnh**, V8 dùng hidden class:
 - Mỗi lần thêm property vào object đồng dạng, V8 tạo **hidden class mới** với **offset cố định** cho property đó.
 - Các object cùng shape (cùng property names, cùng thứ tự) **chia sẻ hidden class** → truy cập như "fixed offset" thay vì tra cứu dictionary.
 - Thêm/xóa property theo thứ tự khác nhau tạo **nhánh hidden class riêng** (kém tối ưu).
 
 ### Inline Cache (IC)
+IC giống như ghi chú dán ngay bàn làm việc: lần đầu tra cứu thì chép lại "hàng này nằm ở kệ nào", lần sau nhìn ghi chú là lấy ngay.
 - Ghi nhớ hidden class của object ở mỗi điểm truy cập property.
 - Lần sau nếu cùng loại, bỏ qua quá trình tra cứu và nhảy thẳng tới offset — **cache hit**.
 - Khi kiểu đổi, IC miss → V8 phải lookup lại hidden class mới, sau đó cập nhật IC.
@@ -35,7 +40,11 @@ Các ảnh trong thư mục minh họa:
 - `wr2012-inline-cache.png` — cơ chế inline cache: cache hit vs cache miss.
 - `workflow.jpeg`, `zJeoQML.png`, `code.png` — pipeline Ignition → TurboFan → machine code.
 
+> **Tóm gọn 1 câu:** V8 đọc code thành AST, dịch sang bytecode rồi tối ưu thành machine code — và nhờ hidden class + inline cache mà truy cập property nhanh gần ngang C++.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này tóm tắt pipeline V8 và hai khái niệm tối ưu cốt lõi — đọc để có bản đồ định vị trước khi xem code ví dụ.
 
 ### Pipeline V8 (high-level)
 ```
@@ -51,33 +60,10 @@ Source Code
 ```
 
 ### Hidden Class illustration
-```js
-// Cùng shape → cùng hidden class → fast access
-function Idol(firstName, lastName) {
-  this.firstName = firstName;  // offset 0
-  this.lastName  = lastName;   // offset 1
-}
-const a = new Idol('Takizawa', 'Laura');
-const b = new Idol('Ivana', 'Baquero');
-// a và b share hidden class → property access qua fixed offset
-
-// Khác shape → khác hidden class → slower (cache miss)
-const p1 = new Idol('Carol');
-p1.city = 'Hanoi';   // thêm property thứ 3 → hidden class mới
-const p2 = new Idol('Dave');
-p2.city = 'HCMC';    // cùng property order → cùng hidden class mới ✅
-const p3 = new Idol('Eve');
-p3.age = 25;         // property thứ 3 khác tên → hidden class branch ❌
-```
+> 📄 **Code ví dụ:** [`examples/01-hidden-class-illustration.js`](examples/01-hidden-class-illustration.js)
 
 ### Inline Cache mechanism
-```js
-function getFirstName(obj) {
-  // Lần 1: IC miss → lookup hidden class → store offset
-  // Lần 2+: IC hit → jump direct to offset (much faster)
-  return obj.firstName;
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-inline-cache-mechanism.js`](examples/02-inline-cache-mechanism.js)
 
 ## ✅ Điểm mạnh
 
@@ -112,110 +98,29 @@ function getFirstName(obj) {
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Tạo object đồng dạng → shared hidden class
-```js
-// ✅ TỐT: cùng shape → cùng hidden class → truy cập nhanh
-function Idol(firstName, lastName) {
-  this.firstName = firstName;   // tạo hidden class mới, offset 0
-  this.lastName  = lastName;    // tạo hidden class mới, offset 1
-}
-const a = new Idol('Takizawa', 'Laura');
-const b = new Idol('Ivana', 'Baquero');
-// a và b cùng shape → chia sẻ hidden class
-// IC nhảy thẳng tới offset → fast property access
-console.log(a.firstName); // fast
-console.log(b.lastName);  // fast
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-tao-object-ong-dang-shared.js`](examples/03-vi-du-1-tao-object-ong-dang-shared.js)
 
 ### Ví dụ 2: Hỏng shape → hidden class branch → deopt
-```js
-// ❌ XẤU: thêm property khác nhau → nhánh hidden class riêng
-function flaky(x) { this.a = x; }
-const p1 = new flaky(1);
-p1.b = 2;  // thêm property thứ 2
-p1.c = 3;  // thêm property thứ 3
-
-const p2 = new flaky(1);
-p2.c = 2;  // property thứ 2 là 'c', khác p1 (b)
-p2.b = 3;  // property thứ 3 là 'b', khác p1 (c)
-// p1 và p2 có cùng properties {a, b, c} nhưng khác thứ tự → khác hidden class
-// → inline cache miss khi swap giữa p1 và p2
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-hong-shape-hidden-class-branch.js`](examples/04-vi-du-2-hong-shape-hidden-class-branch.js)
 
 ### Ví dụ 3: Monomorphic vs Polymorphic vs Megamorphic
-```js
-// Monomorphic: cùng 1 shape → IC hit 100% → fastest
-function fast(arr) {
-  let sum = 0;
-  for (let i = 0; i < arr.length; i++) {
-    sum += arr[i].value; // tất cả obj có cùng shape {value}
-  }
-  return sum;
-}
-
-// Polymorphic: 2-3 shapes → IC hit اکثر → okay
-function medium(arr) {
-  let sum = 0;
-  for (let i = 0; i < arr.length; i++) {
-    sum += arr[i].value; // một số có {value}, một số có {value, extra}
-  }
-  return sum;
-}
-
-// Megamorphic: nhiều shapes → IC miss nhiều → slowest
-function slow(objs) {
-  for (const obj of objs) {
-    obj.doSomething(); // mỗi obj khác shape hoàn toàn
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-monomorphic-vs-polymorphic-vs-megamorphic.js`](examples/05-vi-du-3-monomorphic-vs-polymorphic-vs-megamorphic.js)
 
 ### Ví dụ 4: Avoid dictionary mode
-```js
-// ❌ Dictionary mode — property thêm sau khai báo → V8 không tạo hidden class
-const obj = {};
-obj.first = 1;
-obj.second = 2;
-obj.third = Math.random() > 0.5 ? 3 : 'three'; // conditional → dictionary
-
-// ✅ Fixed offset mode — property cùng thứ tự, cùng kiểu
-const obj2 = { first: 1, second: 2, third: 3 }; // hidden class optimization
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-avoid-dictionary-mode.js`](examples/06-vi-du-4-avoid-dictionary-mode.js)
 
 ### Ví dụ 5: Type feedback warm-up
-```js
-function add(a, b) {
-  return a + b;
-}
-
-// Lần gọi đầu: interpreter chạy
-add(1, 2);       // int + int
-add(1.5, 2.5);   // double + double
-add("a", "b");   // string + string
-
-// Sau vài lần, TurboFan compile specialized version
-// Nếu cùng type lặp lại → optimized machine code
-// Nếu type thay đổi liên tục → deopt quay về bytecode
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-type-feedback-warm-up.js`](examples/07-vi-du-5-type-feedback-warm-up.js)
 
 ### Ví dụ 6: Benchmark với --trace-opt và --trace-deopt
-```bash
-# Chạy Node với trace flags
-node --trace-opt --trace-deopt script.js
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-6-benchmark-voi-trace-opt-va.sh`](examples/08-vi-du-6-benchmark-voi-trace-opt-va.sh)
 Output sẽ hiện:
 - `[Marking optimized: ...]` — hàm được compile thành optimized code
 - `[Deoptimizing ...]` — hàm bị deopt vì type mismatch
 - `[Failed to optimize ...]` — hàm không đủ "hot" để optimize
 
 ### Ví dụ 7: Inline cache visualized
-```js
-// IC tại position `obj.prop`
-// Cache state: { expected_class: ClassA, offset: 8 }
-
-// Call 1: obj có ClassA → IC hit → direct offset 8 access (fast)
-// Call 2: obj có ClassB → IC miss → lookup ClassB → update IC → slower
-// Call 3: obj có ClassA → IC hit again → fast
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-7-inline-cache-visualized.js`](examples/09-vi-du-7-inline-cache-visualized.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -227,7 +132,11 @@ Output sẽ hiện:
 | **Chakra** (Edge/IE cũ) | N/A | Tiered JIT | ✅ Có | Đã discontinued |
 | **JSCore (Nitro)** | Machine code | DFG + FTL | ✅ Có | Apple's optimization |
 
+> **Cách đọc bảng này:** mỗi dòng là một engine; cột "Hidden class" cho biết engine có tối ưu truy cập property kiểu này hay không — nếu bạn đang chọn nền tảng đích cho code hot path, cột "JIT strategy" là điểm nhấn cần đọc kỹ.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "luật chơi" để code của bạn hợp tác với V8 thay vì chống lại nó — đọc trước khi tối ưu hot path.
 
 - **Keep object shapes consistent** — tạo object cùng property order → hidden class reuse → faster access.
 - **Avoid adding properties after creation** — `obj.newProp = x` sau khi tạo có thể tạo hidden class branch.
@@ -239,6 +148,8 @@ Output sẽ hiện:
 - **Don't fight the engine** — micro-optimization counter-productive nếu engine đã có path tốt hơn.
 - **Batch object creation** — tạo object đồng dạng cùng lúc → shared hidden class.
 - **Avoid `delete` on object properties** — `delete obj.prop` có thể chuyển object sang dictionary mode.
+
+> **Tóm gọn 1 câu:** Giữ shape object nhất quán + đo bằng profiler trước khi tối ưu — hai nguyên tắc này đưa bạn 90% đường tới code "thân thiện V8".
 
 ## 🔗 Liên kết chéo
 

@@ -6,11 +6,13 @@
 
 Shadow DOM có thể bao gồm cả các thẻ `<style>` và `<link rel="stylesheet" href="…">`. Trong trường hợp sau, các stylesheet được HTTP-cache, nên chúng không được tải lại cho nhiều component sử dụng cùng một template.
 
+Mục này trả lời câu hỏi: style của component "đụng độ" với style ngoài trang thì ai thắng? Bạn cần nó để component không bị xấu đi khi nhúng vào trang lạ.
+
 Như một quy tắc chung, các style cục bộ chỉ hoạt động bên trong shadow tree, và style document hoạt động ở bên ngoài nó. Nhưng có một số ngoại lệ.
 
 ## [:host](#host)
 
-Selector `:host` cho phép chọn shadow host (phần tử chứa shadow tree).
+Selector `:host` cho phép chọn shadow host (phần tử chứa shadow tree). Hãy hình dung shadow host như cái bọc kẹo. Shadow tree là phần kẹo bên trong. `:host` là cách kẹo "tự trang trí" chính cái vỏ bọc của mình.
 
 Ví dụ, chúng ta đang tạo phần tử `<custom-dialog>` nên được căn giữa. Để làm điều đó, chúng ta cần định style chính phần tử `<custom-dialog>`.
 
@@ -46,7 +48,11 @@ customElements.define('custom-dialog', class extends HTMLElement {
 </custom-dialog>
 ```
 
+> **Tóm gọn 1 câu:** `:host` là selector để component tự định style cho chính phần tử gốc của nó từ bên trong.
+
 ## [Cascading](#cascading)
+
+Mục này giải thích khi style trong và ngoài "giẫm chân nhau" thì ai thắng. Bạn cần nó để dự đoán đúng giao diện cuối cùng.
 
 Shadow host (chính `<custom-dialog>`), nằm trong light DOM, nên bị ảnh hưởng bởi các quy tắc CSS của document.
 
@@ -66,11 +72,15 @@ custom-dialog {
 
 Điều đó rất tiện lợi, vì chúng ta có thể thiết lập các style “mặc định” của component trong quy tắc `:host` của nó, và sau đó dễ dàng ghi đè chúng trong document.
 
-Ngoại lệ là khi một thuộc tính cục bộ được gắn nhãn `!important`, đối với các thuộc tính như vậy, style cục bộ được ưu tiên.
+Ngoại lệ là khi một thuộc tính cục bộ được gắn nhãn `!important`, đối với các thuộc tính như vậy, style cục bộ được ưu tiên. Giống như dòng "không bán riêng lẻ" dán trên kệ hàng — bên ngoài đòi thế nào cũng không được.
+
+> **Tóm gọn 1 câu:** Document thắng `:host` khi cả hai cùng style một thuộc tính; trừ khi style trong gắn `!important`.
 
 ## [:host(selector)](#host-selector)
 
-Giống như `:host`, nhưng chỉ được áp dụng nếu shadow host khớp với `selector`.
+Mục này nâng cấp `:host` thành phiên bản có điều kiện. Bạn cần nó khi muốn style host chỉ trong một số tình huống.
+
+Giống như `:host`, nhưng chỉ được áp dụng nếu shadow host khớp với `selector`. Cứ như kiểu "chỉ trang trí quán vào dịp lễ" — không phải ngày lễ thì thôi.
 
 Ví dụ, chúng ta muốn căn giữa `<custom-dialog>` chỉ khi nó có attribute `centered`:
 
@@ -115,7 +125,11 @@ Giờ các style căn giữa bổ sung chỉ được áp dụng cho dialog đ�
 
 Tóm lại, chúng ta có thể sử dụng họ selector `:host` để định style phần tử chính của component. Các style này (trừ khi `!important`) có thể bị document ghi đè.
 
+> **Tóm gọn 1 câu:** `:host(selector)` chỉ chạy khi host khớp điều kiện — kiểu style "có điều kiện" cho phần tử gốc.
+
 ## [Định style nội dung slotted](#styling-slotted-content)
+
+Mục này nói về việc "chấm điểm" nội dung người dùng nhét vào slot. Bạn cần nó vì slotted content không chịu style cục bộ.
 
 Giờ hãy xem xét tình huống với slots.
 
@@ -218,9 +232,13 @@ Xin lưu ý, selector `::slotted` không thể đi sâu hơn nữa vào slot. C�
 
 Ngoài ra, `::slotted` chỉ có thể được sử dụng trong CSS. Chúng ta không thể sử dụng nó trong `querySelector`.
 
+> **Tóm gọn 1 câu:** Nội dung slotted theo style document; muốn can thiệp từ component thì dùng style kế thừa của `<slot>` hoặc `::slotted(selector)`.
+
 ## CSS hooks với custom properties
 
 Làm thế nào chúng ta định style các phần tử nội bộ của một component từ document chính?
+
+Hãy nghĩ như mở cửa sổ cho khách. Tường trong nhà khóa kín (shadow DOM), nhưng bạn mở sẵn vài cửa sổ (biến CSS). Khách muốn đổi màu rèm chỉ cần thò tay qua cửa sổ đó.
 
 Các selector như `:host` áp dụng các quy tắc cho phần tử `<custom-dialog>` hoặc `<user-card>`, nhưng làm thế nào để định style các phần tử shadow DOM bên trong chúng?
 
@@ -285,7 +303,11 @@ customElements.define('user-card', class extends HTMLElement {
 </user-card>
 ```
 
+> **Tóm gọn 1 câu:** Custom CSS property là "cửa sổ" xuyên qua shadow DOM: bên trong dùng `var(--tên, mặc-định)`, bên ngoài gán giá trị vào.
+
 ## [Tóm tắt](#summary)
+
+Phần này gói lại cả bài về style của Shadow DOM. Đọc nhanh để nhớ các "con đường" style đi được.
 
 Shadow DOM có thể bao gồm các style, như `<style>` hoặc `<link rel="stylesheet">`.
 
@@ -308,3 +330,5 @@ Các custom CSS properties xuyên qua shadow DOM. Chúng được sử dụng nh
 2. Tác giả component công bố các thuộc tính này cho các nhà phát triển, chúng quan trọng ngang với các method công khai khác của component.
 3. Khi một nhà phát triển muốn định style tiêu đề, họ gán thuộc tính CSS `--component-name-title` cho shadow host hoặc cao hơn.
 4. Lợi nhuận!
+
+> **Tóm gọn 1 câu:** Style cục bộ và style document chia nhau lãnh địa, xung đột thì document thắng; muốn "mở cửa" cho ngoài tùy chỉnh thì dùng custom CSS properties.

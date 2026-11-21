@@ -4,15 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-When passing object methods as callbacks, for instance to `setTimeout`, there’s a known problem: “losing `this`”.
+When you pass an object's method as a callback — say to `setTimeout` — you hit a famous problem: "losing `this`".
 
-In this chapter we’ll see the ways to fix it.
+In this chapter, we'll look at the ways to fix it.
 
 ## [Losing “this”](#losing-this)
 
-We’ve already seen examples of losing `this`. Once a method is passed somewhere separately from the object – `this` is lost.
+This section shows *why* `this` disappears — you need to see the problem before the fixes make sense.
 
-Here’s how it may happen with `setTimeout`:
+We've seen this before. Once a method travels away from its object, `this` is lost.
+
+Think of it like this: a method is a recipe card that lives in a kitchen. Copy the card and cook in another house — the card no longer knows which kitchen's stove to use.
+
+Here is how it happens with `setTimeout`:
 
 ```
 let user = {
@@ -25,22 +29,26 @@ let user = {
 setTimeout(user.sayHi, 1000); // Hello, undefined!
 ```
 
-As we can see, the output shows not “John” as `this.firstName`, but `undefined`!
+As you can see, the output is `undefined`, not “John”.
 
-That’s because `setTimeout` got the function `user.sayHi`, separately from the object. The last line can be rewritten as:
+Why? `setTimeout` received the function `user.sayHi` alone, without the object. The last line works exactly like this:
 
 ```
 let f = user.sayHi;
 setTimeout(f, 1000); // lost user context
 ```
 
-The method `setTimeout` in-browser is a little special: it sets `this=window` for the function call (for Node.js, `this` becomes the timer object, but doesn’t really matter here). So for `this.firstName` it tries to get `window.firstName`, which does not exist. In other similar cases, usually `this` just becomes `undefined`.
+In a browser, `setTimeout` is a bit special: it calls the function with `this=window` (in Node.js, `this` becomes the timer object — not important here). So `this.firstName` looks for `window.firstName`, which does not exist. In most other cases, `this` simply becomes `undefined`.
 
-The task is quite typical – we want to pass an object method somewhere else (here – to the scheduler) where it will be called. How to make sure that it will be called in the right context?
+The task is common: you pass an object method somewhere else (here — to the scheduler), and it gets called there. How do we keep it attached to the right object?
+
+> **One-line summary:** A method sent away from its object forgets what `this` was, so it reads the wrong (or no) name.
 
 ## [Solution 1: a wrapper](#solution-1-a-wrapper)
 
-The simplest solution is to use a wrapping function:
+Here we try the simplest fix first: wrap the call in another function. It works, but it has a hidden trap.
+
+The simplest solution is a wrapping function:
 
 ```
 let user = {
@@ -55,7 +63,7 @@ setTimeout(function() {
 }, 1000);
 ```
 
-Now it works, because it receives `user` from the outer lexical environment, and then calls the method normally.
+Now it works, because the wrapper reads `user` from the outer environment and calls the method in the normal way.
 
 The same, but shorter:
 
@@ -63,9 +71,9 @@ The same, but shorter:
 setTimeout(() => user.sayHi(), 1000); // Hello, John!
 ```
 
-Looks fine, but a slight vulnerability appears in our code structure.
+Looks fine, but there's a small hole in this design.
 
-What if before `setTimeout` triggers (there’s one second delay!) `user` changes value? Then, suddenly, it will call the wrong object!
+What if `user` changes value before `setTimeout` fires (there's a one-second delay)? Then the wrapper suddenly calls the wrong object.
 
 ```
 let user = {
@@ -85,11 +93,15 @@ user = {
 // Another user in setTimeout!
 ```
 
-The next solution guarantees that such thing won’t happen.
+The next solution guarantees this can't happen.
+
+> **One-line summary:** A wrapper calls the method through the variable, which works — but the call follows whatever the variable holds later.
 
 ## [Solution 2: bind](#solution-2-bind)
 
-Functions provide a built-in method [bind](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind) that allows to fix `this`.
+This section introduces `bind` — the built-in tool that glues a function to its object permanently.
+
+Functions provide a built-in method, [bind](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind), that lets you fix `this` once and for all. Think of it like stamping a delivery address on a package: no matter who carries it, it always goes to the same place.
 
 The basic syntax is:
 
@@ -98,9 +110,9 @@ The basic syntax is:
 let boundFunc = func.bind(context);
 ```
 
-The result of `func.bind(context)` is a special function-like “exotic object”, that is callable as function and transparently passes the call to `func` setting `this=context`.
+The result of `func.bind(context)` is a special function-like “exotic object”: you can call it like a function, and it silently forwards every call to `func` with `this=context`.
 
-In other words, calling `boundFunc` is like `func` with fixed `this`.
+In other words, calling `boundFunc` works like calling `func`, but with `this` locked in.
 
 For instance, here `funcUser` passes a call to `func` with `this=user`:
 
@@ -117,7 +129,7 @@ let funcUser = func.bind(user);
 funcUser(); // John
 ```
 
-Here `func.bind(user)` is a “bound variant” of `func`, with fixed `this=user`.
+Here `func.bind(user)` is a “bound variant” of `func`, with `this=user` fixed.
 
 All arguments are passed to the original `func` “as is”, for instance:
 
@@ -160,9 +172,9 @@ user = {
 };
 ```
 
-In the line `(*)` we take the method `user.sayHi` and bind it to `user`. The `sayHi` is a “bound” function, that can be called alone or passed to `setTimeout` – doesn’t matter, the context will be right.
+In the line `(*)` we take the method `user.sayHi` and bind it to `user`. The result, `sayHi`, is a “bound” function: call it alone or pass it to `setTimeout` — either way, the context stays right.
 
-Here we can see that arguments are passed “as is”, only `this` is fixed by `bind`:
+Here we can see that arguments pass through “as is”; only `this` is fixed by `bind`:
 
 ```
 let user = {
@@ -180,7 +192,7 @@ say("Bye"); // Bye, John! ("Bye" is passed to say)
 
 Convenience method: `bindAll`
 
-If an object has many methods and we plan to actively pass it around, then we could bind them all in a loop:
+What if an object has many methods? Binding them one by one is boring. This trick binds every method in a loop:
 
 ```
 for (let key in user) {
@@ -190,13 +202,15 @@ for (let key in user) {
 }
 ```
 
-JavaScript libraries also provide functions for convenient mass binding , e.g. [\_.bindAll(object, methodNames)](https://lodash.com/docs#bindAll) in lodash.
+JavaScript libraries also provide functions for convenient mass binding, e.g. [\_.bindAll(object, methodNames)](https://lodash.com/docs#bindAll) in lodash.
+
+> **One-line summary:** `bind` returns a copy of the function with `this` permanently attached to the object you choose.
 
 ## [Partial functions](#partial-functions)
 
-Until now we have only been talking about binding `this`. Let’s take it a step further.
+This section goes one step further: `bind` can fix not only `this`, but also the first arguments.
 
-We can bind not only `this`, but also arguments. That’s rarely done, but sometimes can be handy.
+We can bind not only `this`, but also arguments. It's rarely done, but sometimes handy.
 
 The full syntax of `bind`:
 
@@ -204,7 +218,7 @@ The full syntax of `bind`:
 let bound = func.bind(context, [arg1], [arg2], ...);
 ```
 
-It allows to bind context as `this` and starting arguments of the function.
+It allows you to fix the context as `this` plus the first arguments of the function.
 
 For instance, we have a multiplication function `mul(a, b)`:
 
@@ -228,11 +242,11 @@ alert( double(4) ); // = mul(2, 4) = 8
 alert( double(5) ); // = mul(2, 5) = 10
 ```
 
-The call to `mul.bind(null, 2)` creates a new function `double` that passes calls to `mul`, fixing `null` as the context and `2` as the first argument. Further arguments are passed “as is”.
+The call `mul.bind(null, 2)` creates a new function `double`. It forwards calls to `mul`, fixing `null` as the context and `2` as the first argument. Further arguments pass through “as is”.
 
-That’s called [partial function application](https://en.wikipedia.org/wiki/Partial_application) – we create a new function by fixing some parameters of the existing one.
+That's called [partial function application](https://en.wikipedia.org/wiki/Partial_application) — you create a new function by locking in some parameters of an existing one. Like ordering a coffee and saying “always with milk”: the barista only asks about the remaining options.
 
-Please note that we actually don’t use `this` here. But `bind` requires it, so we must put in something like `null`.
+Note that we don't actually use `this` here. But `bind` requires a context, so we must put something in, like `null`.
 
 The function `triple` in the code below triples the value:
 
@@ -248,21 +262,25 @@ alert( triple(4) ); // = mul(3, 4) = 12
 alert( triple(5) ); // = mul(3, 5) = 15
 ```
 
-Why do we usually make a partial function?
+Why make a partial function at all?
 
-The benefit is that we can create an independent function with a readable name (`double`, `triple`). We can use it and not provide the first argument every time as it’s fixed with `bind`.
+The benefit: you get an independent function with a readable name (`double`, `triple`). You use it without repeating the first argument, because `bind` fixed it already.
 
-In other cases, partial application is useful when we have a very generic function and want a less universal variant of it for convenience.
+In other cases, partial application helps when you have a very generic function and want a narrower, more convenient variant.
 
-For instance, we have a function `send(from, to, text)`. Then, inside a `user` object we may want to use a partial variant of it: `sendTo(to, text)` that sends from the current user.
+For instance, you have a function `send(from, to, text)`. Inside a `user` object, you may want a partial variant: `sendTo(to, text)`, which always sends from the current user.
+
+> **One-line summary:** Partial application uses `bind` to lock in some arguments, giving you a smaller, ready-made function.
 
 ## [Going partial without context](#going-partial-without-context)
 
-What if we’d like to fix some arguments, but not the context `this`? For example, for an object method.
+This section answers a follow-up question: what if you want to fix arguments but *not* `this`?
 
-The native `bind` does not allow that. We can’t just omit the context and jump to arguments.
+What if you'd like to fix some arguments, but not the context `this`? For example, for an object method.
 
-Fortunately, a function `partial` for binding only arguments can be easily implemented.
+The native `bind` does not allow that. You can't just skip the context and jump to arguments.
+
+Fortunately, a `partial` function that binds only arguments is easy to build.
 
 Like this:
 
@@ -289,25 +307,29 @@ user.sayNow("Hello");
 // [10:00] John: Hello!
 ```
 
-The result of `partial(func[, arg1, arg2...])` call is a wrapper `(*)` that calls `func` with:
+The call `partial(func[, arg1, arg2...])` returns the wrapper `(*)`, which calls `func` with:
 
-- Same `this` as it gets (for `user.sayNow` call it’s `user`)
-- Then gives it `...argsBound` – arguments from the `partial` call (`"10:00"`)
-- Then gives it `...args` – arguments given to the wrapper (`"Hello"`)
+- Same `this` as it received (for the `user.sayNow` call, that's `user`)
+- Then `...argsBound` — the arguments from the `partial` call (`"10:00"`)
+- Then `...args` — the arguments given to the wrapper (`"Hello"`)
 
-So easy to do it with the spread syntax, right?
+Pretty easy with the spread syntax, right?
 
-Also there’s a ready [\_.partial](https://lodash.com/docs#partial) implementation from lodash library.
+There's also a ready-made [\_.partial](https://lodash.com/docs#partial) from the lodash library.
+
+> **One-line summary:** `partial` is a small hand-written wrapper that fixes only the arguments and leaves `this` alone.
 
 ## [Summary](#summary)
 
-Method `func.bind(context, ...args)` returns a “bound variant” of function `func` that fixes the context `this` and first arguments if given.
+Method `func.bind(context, ...args)` returns a “bound variant” of `func` that fixes the context `this` — and the first arguments, if given.
 
-Usually we apply `bind` to fix `this` for an object method, so that we can pass it somewhere. For example, to `setTimeout`.
+Usually, we apply `bind` to fix `this` for an object method, so we can pass it somewhere. For example, to `setTimeout`.
 
 When we fix some arguments of an existing function, the resulting (less universal) function is called *partially applied* or *partial*.
 
-Partials are convenient when we don’t want to repeat the same argument over and over again. Like if we have a `send(from, to)` function, and `from` should always be the same for our task, we can get a partial and go on with it.
+Partials are convenient when you don't want to repeat the same argument over and over. For example, with a `send(from, to)` function where `from` is always the same for your task, make a partial and move on.
+
+> **One-line summary:** `bind` fixes `this` (and optionally the first arguments), making methods safe to pass around.
 
 ---
 
@@ -351,9 +373,11 @@ let user = {
 user.g();
 ```
 
-The context of a bound function is hard-fixed. There’s just no way to further change it.
+The context of a bound function is hard-fixed. There's just no way to change it later.
 
-So even while we run `user.g()`, the original function is called with `this=null`.
+So even though we run `user.g()`, the original function is called with `this=null`.
+
+> **One-line summary:** Calling a bound function through an object changes nothing — its `this` is locked at creation.
 
 ### [Second bind](#second-bind)
 
@@ -387,9 +411,11 @@ f = f.bind( {name: "John"} ).bind( {name: "Pete"} );
 f(); // John
 ```
 
-The exotic [bound function](https://tc39.github.io/ecma262/#sec-bound-function-exotic-objects) object returned by `f.bind(...)` remembers the context (and arguments if provided) only at creation time.
+The exotic [bound function](https://tc39.github.io/ecma262/#sec-bound-function-exotic-objects) object returned by `f.bind(...)` remembers the context (and arguments, if provided) only at creation time.
 
-A function cannot be re-bound.
+A function cannot be re-bound. It's like a stamped envelope: a second stamp doesn't change the address.
+
+> **One-line summary:** Binding twice keeps the first context; the second `bind` is ignored.
 
 ### [Function property after bind](#function-property-after-bind)
 
@@ -415,6 +441,8 @@ solution
 The answer: `undefined`.
 
 The result of `bind` is another object. It does not have the `test` property.
+
+> **One-line summary:** `bind` returns a brand-new function object, so custom properties of the original don't carry over.
 
 ### [Fix a function that loses "this"](#fix-a-function-that-loses-this)
 
@@ -451,11 +479,11 @@ askPassword(user.loginOk, user.loginFail);
 
 solution
 
-The error occurs because `askPassword` gets functions `loginOk/loginFail` without the object.
+The error occurs because `askPassword` gets the functions `loginOk/loginFail` without the object.
 
 When it calls them, they naturally assume `this=undefined`.
 
-Let’s `bind` the context:
+Let's `bind` the context:
 
 ```
 function askPassword(ok, fail) {
@@ -491,7 +519,9 @@ askPassword(() => user.loginOk(), () => user.loginFail());
 
 Usually that also works and looks good.
 
-It’s a bit less reliable though in more complex situations where `user` variable might change *after* `askPassword` is called, but *before* the visitor answers and calls `() => user.loginOk()`.
+It's a bit less reliable, though, in complex situations where the `user` variable might change *after* `askPassword` is called, but *before* the visitor answers and `() => user.loginOk()` runs.
+
+> **One-line summary:** The fix is to `bind` (or wrap) the methods so they keep the right `this` when called later.
 
 ### [Partial application for login](#partial-application-for-login)
 
@@ -532,8 +562,10 @@ solution
    ```
 
    Now it gets `user` from outer variables and runs it the normal way.
-2. Or create a partial function from `user.login` that uses `user` as the context and has the correct first argument:
+2. Or create a partial function from `user.login`, using `user` as the context with the correct first argument:
 
    ```
    askPassword(user.login.bind(user, true), user.login.bind(user, false));
    ```
+
+> **One-line summary:** Either wrap the call in arrows or build partials with `bind(user, true/false)`.

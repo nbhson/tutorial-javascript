@@ -6,7 +6,11 @@
 
 Let’s see what’s so special about JavaScript, what we can achieve with it, and what other technologies play well with it.
 
+Think of this article as a "guided tour" before you start building: what JavaScript is, what it's allowed to do in your browser, and where it fits among other tools.
+
 ## [What is JavaScript?](#what-is-javascript)
+
+This section covers what JavaScript actually is, where the name came from, and how the engine runs your code. Read it to understand the landscape before writing your first script.
 
 *JavaScript* was initially created to “make web pages alive”.
 
@@ -14,7 +18,7 @@ The programs in this language are called *scripts*. They can be written right in
 
 Scripts are provided and executed as plain text. They don’t need special preparation or compilation to run.
 
-In this aspect, JavaScript is very different from another language called [Java](https://en.wikipedia.org/wiki/Java_(programming_language)).
+In this aspect, JavaScript is very different from another language called [Java](https://en.wikipedia.org/wiki/Java_(programming_language)). Think of it like this: "car" and "carpet" share a word, but they're completely different things — same story with Java and JavaScript.
 
 Why is it called JavaScript?
 
@@ -44,7 +48,13 @@ Engines are complicated. But the basics are easy.
 
 The engine applies optimizations at each step of the process. It even watches the compiled script as it runs, analyzes the data that flows through it, and further optimizes the machine code based on that knowledge.
 
+Picture the engine as a personal chef: first it reads your recipe (parses), then converts it into precise cooking steps (compiles), and finally keeps tasting the dish while cooking, adjusting the seasoning (optimizing) as it learns your preferences.
+
+> **One-line summary:** JavaScript started as a way to "make web pages alive"; today its engine (V8, SpiderMonkey...) parses, compiles, and even re-optimizes your code while it runs — in the browser and beyond.
+
 ## [What can in-browser JavaScript do?](#what-can-in-browser-javascript-do)
+
+This section covers what browser JavaScript is *allowed* to do. Read it to know the toolbox you have when working on a webpage.
 
 Modern JavaScript is a “safe” programming language. It does not provide low-level access to memory or the CPU, because it was initially created for browsers which do not require it.
 
@@ -60,9 +70,15 @@ For instance, in-browser JavaScript is able to:
 - Get and set cookies, ask questions to the visitor, show messages.
 - Remember the data on the client-side (“local storage”).
 
+> **One-line summary:** In-browser JavaScript can reshape the page, react to the user, talk to servers, and store data — but only through what the browser hands it.
+
 ## [What CAN’T in-browser JavaScript do?](#what-can-t-in-browser-javascript-do)
 
+This section covers the "fences" around browser JavaScript. Read it to understand why certain things simply don't work in the browser — it's by design, not a bug.
+
 JavaScript’s abilities in the browser are limited to protect the user’s safety. The aim is to prevent an evil webpage from accessing private information or harming the user’s data.
+
+Think of the browser as a hotel room: as a guest (webpage), you can use the room freely, but you can't walk into other rooms (other tabs), nor open the building's electrical panel (the OS). The fences protect the guests, not annoy the hotel.
 
 Examples of such restrictions include:
 
@@ -82,7 +98,11 @@ Examples of such restrictions include:
 
 Such limitations do not exist if JavaScript is used outside of the browser, for example on a server. Modern browsers also allow plugins/extensions which may ask for extended permissions.
 
+> **One-line summary:** The browser's restrictions (no arbitrary file access, no cross-tab snooping, limited cross-domain reads) exist to protect users — outside the browser, on a server, those fences come down.
+
 ## [What makes JavaScript unique?](#what-makes-javascript-unique)
+
+This section covers why JavaScript stands alone among browser technologies. Read it to know why it's worth your investment.
 
 There are at least *three* great things about JavaScript:
 
@@ -96,7 +116,11 @@ That’s what makes JavaScript unique. That’s why it’s the most widespread t
 
 That said, JavaScript can be used to create servers, mobile applications, etc.
 
+> **One-line summary:** JavaScript is the only technology combining full HTML/CSS integration, simple-by-default syntax, and universal browser support — which is exactly why it runs everywhere.
+
 ## [Languages “over” JavaScript](#languages-over-javascript)
+
+This section covers languages that compile down to JavaScript. Read it to know the ecosystem around the language — and why plain JavaScript still matters.
 
 The syntax of JavaScript does not suit everyone’s needs. Different people want different features.
 
@@ -117,8 +141,14 @@ Examples of such languages:
 
 There are more. Of course, even if we use one of these transpiled languages, we should also know JavaScript to really understand what we’re doing.
 
+> **One-line summary:** Languages like TypeScript or CoffeeScript are "outer coats" that transpile down to JavaScript — however you dress, the body underneath is still JavaScript, so learn it well.
+
 ## [Summary](#summary)
+
+This section wraps the whole article into a few bullet points — a quick memory refresh.
 
 - JavaScript was initially created as a browser-only language, but it is now used in many other environments as well.
 - Today, JavaScript has a unique position as the most widely-adopted browser language, fully integrated with HTML/CSS.
 - There are many languages that get “transpiled” to JavaScript and provide certain features. It is recommended to take a look at them, at least briefly, after mastering JavaScript.
+
+> **One-line summary:** JavaScript: born in the browser, now everywhere; unique in its HTML/CSS integration; and the foundation under a whole family of transpiled languages.

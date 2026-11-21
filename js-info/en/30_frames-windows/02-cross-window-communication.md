@@ -4,13 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The “Same Origin” (same site) policy limits access of windows and frames to each other.
+The "Same Origin" (same site) policy limits access of windows and frames to each other.
 
-The idea is that if a user has two pages open: one from `john-smith.com`, and another one is `gmail.com`, then they wouldn’t want a script from `john-smith.com` to read our mail from `gmail.com`. So, the purpose of the “Same Origin” policy is to protect users from information theft.
+Think of it as apartment building rules. Residents of one tower cannot just walk into the next one.
+
+Why does this rule exist? Picture a user with two tabs open: one from `john-smith.com`, one from `gmail.com`. Nobody wants a script from `john-smith.com` snooping through their `gmail.com` mail. So the purpose of this policy is to protect users from information theft.
 
 ## [Same Origin](#same-origin)
 
-Two URLs are said to have the “same origin” if they have the same protocol, domain and port.
+This section answers a simple question: when do two pages count as "family"? You need it to guess which script may touch which.
+
+Two URLs are said to have the "same origin" if they match on 3 things: protocol, domain and port.
+
+Think of origin as a postal address. One mismatched part means a different house.
 
 These URLs all share the same origin:
 
@@ -25,21 +31,23 @@ These ones do not:
 - `https://site.com` (another protocol: `https`)
 - `http://site.com:8080` (another port: `8080`)
 
-The “Same Origin” policy states that:
+The "Same Origin" policy states that:
 
-- if we have a reference to another window, e.g. a popup created by `window.open` or a window inside `<iframe>`, and that window comes from the same origin, then we have full access to that window.
-- otherwise, if it comes from another origin, then we can’t access the content of that window: variables, document, anything. The only exception is `location`: we can change it (thus redirecting the user). But we cannot *read* location (so we can’t see where the user is now, no information leak).
+- Have a reference to another window, e.g. a popup from `window.open` or a window inside `<iframe>`? If it shares your origin, you can do anything with it.
+- A different origin means the opposite. You can touch nothing: variables, document, whatever. The only exception is `location`: you may *write* it (redirecting the user), but you cannot *read* it. So you never learn where the user is. No information leak.
 
 ### [In action: iframe](#in-action-iframe)
 
-An `<iframe>` tag hosts a separate embedded window, with its own separate `document` and `window` objects.
+This section shows how Same Origin plays out with `<iframe>`. You will meet iframes a lot when embedding other pages.
+
+An `<iframe>` tag is like a glass box placed inside the page. Inside lives a separate window, with its own `document` and `window` objects.
 
 We can access them using properties:
 
 - `iframe.contentWindow` to get the window inside the `<iframe>`.
 - `iframe.contentDocument` to get the document inside the `<iframe>`, shorthand for `iframe.contentWindow.document`.
 
-When we access something inside the embedded window, the browser checks if the iframe has the same origin. If that’s not so then the access is denied (writing to `location` is an exception, it’s still permitted).
+Whenever you reach into the glass box, the browser checks the iframe's origin. A mismatch means access denied (writing to `location` stays allowed).
 
 For instance, let’s try reading and writing to `<iframe>` from another origin:
 
@@ -73,12 +81,12 @@ For instance, let’s try reading and writing to `<iframe>` from another origin:
 </script>
 ```
 
-The code above shows errors for any operations except:
+The code above throws errors for every operation except:
 
-- Getting the reference to the inner window `iframe.contentWindow` – that’s allowed.
+- Getting the reference to the inner window `iframe.contentWindow` – that's allowed.
 - Writing to `location`.
 
-Contrary to that, if the `<iframe>` has the same origin, we can do anything with it:
+The other way around, if the `<iframe>` has the same origin, we are free to do anything with it:
 
 ```
 <!-- iframe from the same site -->
@@ -94,15 +102,19 @@ Contrary to that, if the `<iframe>` has the same origin, we can do anything with
 
 `iframe.onload` vs `iframe.contentWindow.onload`
 
-The `iframe.onload` event (on the `<iframe>` tag) is essentially the same as `iframe.contentWindow.onload` (on the embedded window object). It triggers when the embedded window fully loads with all resources.
+The `iframe.onload` event (on the `<iframe>` tag) is essentially the same as `iframe.contentWindow.onload` (on the embedded window object). Both fire when the iframe fully loads with all resources.
 
-…But we can’t access `iframe.contentWindow.onload` for an iframe from another origin, so using `iframe.onload`.
+…But for an iframe from another origin, we cannot touch `iframe.contentWindow.onload`. So stick to `iframe.onload` to be safe.
+
+> **One-line summary:** Same origin means windows act like family; different origin means only a write-only `location` knock on the door — and origin = protocol + domain + port.
 
 ## [Windows on subdomains: document.domain](#windows-on-subdomains-document-domain)
 
+This section shows how to bring subdomains closer together. You need it when several sub-sites of one big site must talk to each other.
+
 By definition, two URLs with different domains have different origins.
 
-But if windows share the same second-level domain, for instance `john.site.com`, `peter.site.com` and `site.com` (so that their common second-level domain is `site.com`), we can make the browser ignore that difference, so that they can be treated as coming from the “same origin” for the purposes of cross-window communication.
+But if windows share the same second-level domain, for instance `john.site.com`, `peter.site.com` and `site.com` (their common second-level domain is `site.com`), we can ask the browser to look the other way. The windows are then treated as "same origin" for talking to each other.
 
 To make it work, each such window should run the code:
 
@@ -110,21 +122,27 @@ To make it work, each such window should run the code:
 document.domain = 'site.com';
 ```
 
-That’s all. Now they can interact without limitations. Again, that’s only possible for pages with the same second-level domain.
+That's all. Now they interact without limitations. Again, only pages with the same second-level domain get this deal.
 
 Deprecated, but still working
 
-The `document.domain` property is in the process of being removed from the [specification](https://html.spec.whatwg.org/multipage/origin.html#relaxing-the-same-origin-restriction). The cross-window messaging (explained soon below) is the suggested replacement.
+The `document.domain` property is in the process of being removed from the [specification](https://html.spec.whatwg.org/multipage/origin.html#relaxing-the-same-origin-restriction). Cross-window messaging (postMessage, explained below) is the suggested replacement.
 
-That said, as of now all browsers support it. And the support will be kept for the future, not to break old code that relies on `document.domain`.
+That said, as of now all browsers support it. And the support will be kept in the future, not to break old code that relies on `document.domain`.
+
+> **One-line summary:** Subdomains sharing a second-level domain can set the same `document.domain` and become "same origin" — but this trick is deprecated.
 
 ## [Iframe: wrong document pitfall](#iframe-wrong-document-pitfall)
 
-When an iframe comes from the same origin, and we may access its `document`, there’s a pitfall. It’s not related to cross-origin things, but important to know.
+This section warns about a classic trap with same-origin iframes: grabbing the "wrong document". Knowing it saves you from very confusing bugs.
 
-Upon its creation an iframe immediately has a document. But that document is different from the one that loads into it!
+When an iframe comes from the same origin, we may access its `document`. But there's a pitfall, unrelated to cross-origin stuff, and important to know.
 
-So if we do something with the document immediately, that will probably be lost.
+Right upon creation, an iframe immediately has a document. But that's not the document you are waiting for — the real one loads in later!
+
+It's like arriving at a restaurant too early: the table is set, but for someone else.
+
+So if we do something with the document immediately, that work will probably be lost.
 
 Here, look:
 
@@ -141,13 +159,13 @@ Here, look:
 </script>
 ```
 
-We shouldn’t work with the document of a not-yet-loaded iframe, because that’s the *wrong document*. If we set any event handlers on it, they will be ignored.
+We shouldn't work with the document of a not-yet-loaded iframe. That's the *wrong document*. Any event handlers set on it will be ignored.
 
-How to detect the moment when the document is there?
+How to detect the moment when the right document is there?
 
-The right document is definitely at place when `iframe.onload` triggers. But it only triggers when the whole iframe with all resources is loaded.
+The safe answer: when `iframe.onload` fires. But it only fires when the whole iframe with all resources is loaded.
 
-We can try to catch the moment earlier using checks in `setInterval`:
+Want to catch the moment earlier? Use checks inside `setInterval`:
 
 ```
 <iframe src="/" id="iframe"></iframe>
@@ -167,7 +185,11 @@ We can try to catch the moment earlier using checks in `setInterval`:
 </script>
 ```
 
+> **One-line summary:** Never touch the `document` of a not-yet-loaded iframe — it's the fake one; wait for `iframe.onload` or poll with `setInterval` to catch the real one.
+
 ## [Collection: window.frames](#collection-window-frames)
+
+This section introduces `window.frames` — a phone book for frames. It helps you find a child window by number or by name.
 
 An alternative way to get a window object for `<iframe>` – is to get it from the named collection `window.frames`:
 
@@ -185,13 +207,13 @@ For instance:
 </script>
 ```
 
-An iframe may have other iframes inside. The corresponding `window` objects form a hierarchy.
+An iframe may have other iframes inside. The corresponding `window` objects form a family tree.
 
-Navigation links are:
+The three useful "contacts" in that tree are:
 
-- `window.frames` – the collection of “children” windows (for nested frames).
-- `window.parent` – the reference to the “parent” (outer) window.
-- `window.top` – the reference to the topmost parent window.
+- `window.frames` – the collection of "children" windows (for nested frames).
+- `window.parent` – the reference to the "parent" (outer) window.
+- `window.top` – the reference to the topmost parent window, the family patriarch.
 
 For instance:
 
@@ -199,7 +221,7 @@ For instance:
 window.frames[0].parent === window; // true
 ```
 
-We can use the `top` property to check if the current document is open inside a frame or not:
+The `top` property also checks whether the page is running inside a frame or not:
 
 ```
 if (window == top) { // current window == window.top?
@@ -209,18 +231,22 @@ if (window == top) { // current window == window.top?
 }
 ```
 
+> **One-line summary:** `window.frames`, `window.parent` and `window.top` are the three "contacts" for walking up and down the frame family tree.
+
 ## [The “sandbox” iframe attribute](#the-sandbox-iframe-attribute)
 
-The `sandbox` attribute allows for the exclusion of certain actions inside an `<iframe>` in order to prevent it executing untrusted code. It “sandboxes” the iframe by treating it as coming from another origin and/or applying other limitations.
+This section explains the `sandbox` attribute — a "holding cell" for iframes. Use it when you must embed untrusted code.
 
-There’s a “default set” of restrictions applied for `<iframe sandbox src="...">`. But it can be relaxed if we provide a space-separated list of restrictions that should not be applied as a value of the attribute, like this: `<iframe sandbox="allow-forms allow-popups">`.
+The `sandbox` attribute lets you lock away certain actions inside an `<iframe>`, so it cannot run shady code. It "sandboxes" the iframe by treating it as coming from another origin and/or applying other limitations.
 
-In other words, an empty `"sandbox"` attribute puts the strictest limitations possible, but we can put a space-delimited list of those that we want to lift.
+There's a "default set" of restrictions applied for `<iframe sandbox src="...">`. To relax specific ones, list them space-separated: `<iframe sandbox="allow-forms allow-popups">`.
 
-Here’s a list of limitations:
+In other words: an empty `"sandbox"` is the strictest lock possible. The list after it names the locks we choose to lift.
+
+Here's a list of limitations:
 
 `allow-same-origin`
-:   By default `"sandbox"` forces the “different origin” policy for the iframe. In other words, it makes the browser to treat the `iframe` as coming from another origin, even if its `src` points to the same site. With all implied restrictions for scripts. This option removes that feature.
+:   By default `"sandbox"` forces the "different origin" state on the iframe, even if its `src` points to the same site. Scripts inside inherit all the implied restrictions. This option removes that lock.
 
 `allow-top-navigation`
 :   Allows the `iframe` to change `parent.location`.
@@ -289,29 +315,37 @@ Please note:
 
 The purpose of the `"sandbox"` attribute is only to *add more* restrictions. It cannot remove them. In particular, it can’t relax same-origin restrictions if the iframe comes from another origin.
 
+Please note:
+
+The purpose of the `"sandbox"` attribute is only to *add more* restrictions. It cannot remove them. In particular, it can't relax same-origin restrictions if the iframe comes from another origin.
+
+> **One-line summary:** `sandbox` is a holding cell for iframes: locked tight by default, and you may only lift specific locks by listing them — never add fewer than before.
+
 ## [Cross-window messaging](#cross-window-messaging)
+
+This section teaches `postMessage` — a "mail service" between windows. It works even across origins, as long as both sides agree.
 
 The `postMessage` interface allows windows to talk to each other no matter which origin they are from.
 
-So, it’s a way around the “Same Origin” policy. It allows a window from `john-smith.com` to talk to `gmail.com` and exchange information, but only if they both agree and call corresponding JavaScript functions. That makes it safe for users.
+So, it's a way around the "Same Origin" policy. A window from `john-smith.com` can talk to `gmail.com` and exchange information. But only if both sides agree and call the corresponding JavaScript functions. That keeps it safe for users.
 
 The interface has two parts.
 
 ### [postMessage](#postmessage)
 
-The window that wants to send a message calls [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window.postMessage) method of the receiving window. In other words, if we want to send the message to `win`, we should call `win.postMessage(data, targetOrigin)`.
+The window that wants to send a message calls the [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window.postMessage) method of the receiving window. In other words, to send a message to `win`, call `win.postMessage(data, targetOrigin)`.
 
 Arguments:
 
 `data`
-:   The data to send. Can be any object, the data is cloned using the “structured serialization algorithm”. IE supports only strings, so we should `JSON.stringify` complex objects to support that browser.
+:   The data to send. Any object works. The data is cloned using the "structured serialization algorithm" — like a notarized photocopy: the receiver gets its own copy, not your original. IE supports only strings, so `JSON.stringify` complex objects to support that browser.
 
 `targetOrigin`
-:   Specifies the origin for the target window, so that only a window from the given origin will get the message.
+:   Specifies the origin the receiving window must have. Only a window from the given origin gets the message.
 
-The `targetOrigin` is a safety measure. Remember, if the target window comes from another origin, we can’t read its `location` in the sender window. So we can’t be sure which site is open in the intended window right now: the user could navigate away, and the sender window has no idea about it.
+The `targetOrigin` is a safety measure. Remember: if the target window is from another origin, we can't read its `location`. So we can't be sure which site is open in it right now. The user could have navigated away, and the sender window has no idea.
 
-Specifying `targetOrigin` ensures that the window only receives the data if it’s still at the right site. Important when the data is sensitive.
+Specifying `targetOrigin` ensures that the window only receives the data if it's still at the right site. Important when the data is sensitive.
 
 For instance, here `win` will only receive the message if it has a document from the origin `http://example.com`:
 
@@ -325,7 +359,7 @@ For instance, here `win` will only receive the message if it has a document from
 </script>
 ```
 
-If we don’t want that check, we can set `targetOrigin` to `*`.
+If we don't want that check, set `targetOrigin` to `*`.
 
 ```
 <iframe src="http://example.com" name="example">
@@ -337,22 +371,26 @@ If we don’t want that check, we can set `targetOrigin` to `*`.
 </script>
 ```
 
+> **One-line summary:** Send with `win.postMessage(data, targetOrigin)` — `targetOrigin` is the checkpoint that verifies the receiver is really who you think.
+
 ### [onmessage](#onmessage)
 
-To receive a message, the target window should have a handler on the `message` event. It triggers when `postMessage` is called (and `targetOrigin` check is successful).
+This section covers the receiving side. The target window needs a handler on the `message` event, and should check who sent the mail.
+
+To receive a message, the target window should have a handler on the `message` event. It triggers when `postMessage` is called (and the `targetOrigin` check passes).
 
 The event object has special properties:
 
 `data`
-:   The data from `postMessage`.
+:   The data from `postMessage` — the parcel inside the mailbox.
 
 `origin`
 :   The origin of the sender, for instance `http://javascript.info`.
 
 `source`
-:   The reference to the sender window. We can immediately `source.postMessage(...)` back if we want.
+:   The reference to the sender window. To reply, call `source.postMessage(...)` right away.
 
-To assign that handler, we should use `addEventListener`, a short syntax `window.onmessage` does not work.
+To assign that handler, use `addEventListener`. The short syntax `window.onmessage` does not work.
 
 Here’s an example:
 
@@ -426,9 +464,11 @@ index.html
 </html>
 ```
 
+> **One-line summary:** The receiver listens with `addEventListener("message", ...)`, reads `event.data`, and checks `event.origin` before trusting anything.
+
 ## [Summary](#summary)
 
-To call methods and access the content of another window, we should first have a reference to it.
+To call methods and access the content of another window, we first need its "name tag" — a reference to it.
 
 For popups we have these references:
 
@@ -441,7 +481,7 @@ For iframes, we can access parent/children windows using:
 - `window.parent`, `window.top` are the references to parent and top windows,
 - `iframe.contentWindow` is the window inside an `<iframe>` tag.
 
-If windows share the same origin (host, port, protocol), then windows can do whatever they want with each other.
+If windows share the same origin (host, port, protocol), they are one family. Anything goes between them.
 
 Otherwise, only possible actions are:
 
@@ -450,8 +490,8 @@ Otherwise, only possible actions are:
 
 Exceptions are:
 
-- Windows that share the same second-level domain: `a.site.com` and `b.site.com`. Then setting `document.domain='site.com'` in both of them puts them into the “same origin” state.
-- If an iframe has a `sandbox` attribute, it is forcefully put into the “different origin” state, unless the `allow-same-origin` is specified in the attribute value. That can be used to run untrusted code in iframes from the same site.
+- Windows that share the same second-level domain: `a.site.com` and `b.site.com`. Then setting `document.domain='site.com'` in both of them puts them into the "same origin" state.
+- If an iframe has a `sandbox` attribute, it is forcefully put into the "different origin" state, unless the `allow-same-origin` is specified in the attribute value. That can be used to run untrusted code in iframes from the same site.
 
 The `postMessage` interface allows two windows with any origins to talk:
 
@@ -464,3 +504,5 @@ The `postMessage` interface allows two windows with any origins to talk:
    - `data` – the data, any object in everywhere except IE that supports only strings.
 
    We should use `addEventListener` to set the handler for this event inside the target window.
+
+> **One-line summary:** With a reference and the same origin, anything goes; otherwise only write `location` or send mail via `postMessage`.

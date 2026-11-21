@@ -10,6 +10,8 @@ In the previous chapter we saw methods `map.keys()`, `map.values()`, `map.entrie
 
 These methods are generic, there is a common agreement to use them for data structures. If we ever create a data structure of our own, we should implement them too.
 
+Think of `keys`, `values` and `entries` as three standard “viewing windows” every well-behaved data structure offers: one shows the labels, one shows the contents, one shows label-and-content together.
+
 They are supported for:
 
 - `Map`
@@ -19,6 +21,8 @@ They are supported for:
 Plain objects also support similar methods, but the syntax is a bit different.
 
 ## [Object.keys, values, entries](#object-keys-values-entries)
+
+This section covers the plain-object versions of the three methods — read it to learn the exact call syntax and what each one returns.
 
 For plain objects, the following methods are available:
 
@@ -32,6 +36,8 @@ Please note the distinctions (compared to map for example):
 | --- | --- | --- |
 | Call syntax | `map.keys()` | `Object.keys(obj)`, but not `obj.keys()` |
 | Returns | iterable | “real” Array |
+
+> **How to read this table:** each row is one difference between Map and Object. The “Call syntax” row shows *where* the method hangs (on the map itself vs. on `Object`), and the “Returns” row shows what you get back — an iterable you may need to spread, or a ready-made array.
 
 The first difference is that we have to call `Object.keys(obj)`, and not `obj.keys()`.
 
@@ -72,7 +78,11 @@ Just like a `for..in` loop, these methods ignore properties that use `Symbol(...
 
 Usually that’s convenient. But if we want symbolic keys too, then there’s a separate method [Object.getOwnPropertySymbols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) that returns an array of only symbolic keys. Also, there exist a method [Reflect.ownKeys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) that returns *all* keys.
 
+> **One-line summary:** `Object.keys/values/entries` give plain objects the same three “viewing windows” as Map — called as `Object.*`, returning real arrays, and skipping `Symbol` keys.
+
 ## [Transforming objects](#transforming-objects)
+
+This section covers the “object ↔ array round trip” — read it to learn how to borrow array methods like `map` and `filter` for plain objects.
 
 Objects lack many methods that exist for arrays, e.g. `map`, `filter` and others.
 
@@ -101,6 +111,10 @@ alert(doublePrices.meat); // 8
 ```
 
 It may look difficult at first sight, but becomes easy to understand after you use it once or twice. We can make powerful chains of transforms this way.
+
+Think of it as a laundering cycle for data: the object checks itself in as an array (`entries`), gets a full makeover with array tools (`map`), and checks out as a fresh object (`fromEntries`).
+
+> **One-line summary:** To run array methods over an object: `entries` → transform → `fromEntries` — out of the object, through the array tools, back into an object.
 
 ---
 

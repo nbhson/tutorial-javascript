@@ -2,15 +2,19 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**`Math`** là một built-in object "namespace" chứa **hàm toán học và hằng số** dùng ngay mà không cần khởi tạo. Đặc điểm riêng độc nhất: `Math` **không có constructor** — gọi `new Math()` sẽ ném `TypeError`. Bạn chỉ truy cập `Math.hàm` hoặc `Math.hằng_số`.
+**`Math`** là một built-in object "namespace" chứa **hàm toán học và hằng số** dùng ngay mà không cần khởi tạo. Ví von: `Math` là một tủ dụng cụ treo tường — mở ngăn nào dùng dụng cụ đó, không phải "mua thêm bộ nào". Đặc điểm riêng độc nhất: `Math` **không có constructor** — gọi `new Math()` sẽ ném `TypeError`. Bạn chỉ truy cập `Math.hàm` hoặc `Math.hằng_số`.
 
 ### Vì sao Math không có constructor?
 
-Trong ECMAScript spec, `Math` được định nghĩa là một **ordinary object** bình thường (không phải function object) — nó không có internal slot `[[Construct]]` nên không thể `new`. Đây là thiết kế có chủ đích: không có lý do gì để tạo "một instance Math" — các hàm toán học là **pure functions** dùng chung toàn cục.
+Mục này giải thích một điều có vẻ vô lý ("sao không `new` được?") — nhưng hóa ra là thiết kế rất hợp lý của spec.
+
+Trong ECMAScript spec, `Math` được định nghĩa là một **ordinary object** bình thường (không phải function object) — nó không có internal slot `[[Construct]]` nên không thể `new`. Đây là thiết kế có chủ đích: không có lý do gì để tạo "một instance Math" — các hàm toán học là **pure functions** dùng chung toàn cục. Giống như bảng cửu chương: không ai "mua thêm một cuốn bảng cửu chương riêng" — ai cũng dùng chung một bản.
 
 Ngược lại, `Date`, `RegExp`, `Error` là constructor vì chúng tạo instance đại diện cho giá trị cụ thể.
 
 ### Các hằng số & hàm thường dùng
+
+Mục này là "menu chính" của tủ dụng cụ Math — 17 thành viên dùng nhiều nhất, kèm ví dụ kết quả ngay tại chỗ.
 
 | Thành viên | Ý nghĩa | Ví dụ |
 |---|---|---|
@@ -32,22 +36,17 @@ Ngược lại, `Date`, `RegExp`, `Error` là constructor vì chúng tạo insta
 | `Math.log(x)` | logarit tự nhiên | `Math.log(Math.E)` → 1 |
 | `Math.sin/cos/tan(x)` | lượng giác (radian) | `Math.sin(Math.PI / 2)` → 1 |
 
-```js
-console.log(Math.PI, Math.max(1,5,3), Math.floor(1.9), Math.random());
-// 3.141592653589793 5 1 <số ngẫu nhiên 0≤r<1>
-```
+> **Cách đọc bảng này:** bảng chia tự nhiên thành 3 nhóm đọc: hằng số (PI, E), nhóm làm tròn (`round/ceil/floor/trunc` — hay bị nhầm nhất), và nhóm tính toán (sqrt, pow, random...). Cột Ví dụ cho kết quả chính xác — hãy đọc kỹ 4 dòng nhóm làm tròn vì chúng khác nhau chỉ ở "chiều làm tròn".
+
+> 📄 **Code ví dụ:** [`examples/01-cac-hang-so-ham-thuong-dung.js`](examples/01-cac-hang-so-ham-thuong-dung.js)
 
 ### Công thức random integer trong khoảng `[min, max]`
 
-```js
-function randomInt(min, max) {
-  // Math.random()       → [0, 1)
-  // * (max - min + 1)   → [0, max - min + 1)
-  // Math.floor()        → [0, max - min]
-  // + min               → [min, max] ✓ inclusive cả hai đầu
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-```
+Mục này trao cho bạn công thức "quốc dân" nhất của Math.random — dùng mọi lúc cần xúc xắc, random màu, random vị trí.
+
+> 📄 **Code ví dụ:** [`examples/02-cong-thuc-random-integer-trong-khoang-min-max.js`](examples/02-cong-thuc-random-integer-trong-khoang-min-max.js)
+
+> **Tóm gọn 1 câu:** `Math` là tủ dụng cụ toán dùng chung không cần `new` — nhớ nhóm 4 hàm làm tròn và công thức random integer là giải quyết 80% công việc.
 
 ## 📐 Cấu trúc nhóm
 
@@ -60,6 +59,8 @@ function randomInt(min, max) {
 
 ## ✅ Điểm mạnh — Tại sao dùng Math
 
+Mục này nói về vì sao nên dùng Math có sẵn thay vì tự viết hoặc kéo thư viện — câu trả lời ngắn: nhanh, chuẩn, không tốn một byte dependency.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Không cần cài thư viện** | Math có sẵn ở mọi môi trường JS — browser, Node, Deno, Bun |
@@ -70,7 +71,13 @@ function randomInt(min, max) {
 | 6 | **Hằng số chuẩn** | `Math.PI`, `Math.E` chính xác double-precision |
 | 7 | **`Math.hypot` tránh overflow** | Tính khoảng cách an toàn hơn `sqrt(x²+y²)` thủ công |
 
+> **Cách đọc bảng này:** 7 dòng đều thuộc nhóm "miễn phí dùng ngay" — chỉ cần quét cột Điểm mạnh, không cần đọc kỹ lý do trừ khi bạn đang tối ưu hiệu năng.
+
+> **Tóm gọn 1 câu:** Math là "tiện ích được tặng sẵn" — nhanh, chuẩn, miễn phí; chỉ khi cần số học nâng cao (matrix, decimal chính xác) bạn mới cần thư viện.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "cảnh báo an toàn lao động" của Math: 8 bẫy, nặng nhất là nhóm `Math.random()` (không an toàn mật mã, không bao giờ trả 1) và giới hạn mảng lớn.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -83,19 +90,15 @@ function randomInt(min, max) {
 | 7 | **Không hoạt động với BigInt** | `Math.abs(10n)` → `TypeError` | Convert `Number()` hoặc xử lý tay |
 | 8 | **Float precision** | `Math.round(0.49999999999999994 + 0.5)` → 1 sai | Cộng epsilon nhỏ trước khi round |
 
-```js
-// Bẫy 4: round với số âm
-console.log(Math.round(-1.5));   // -1 — "lên" là về phía +∞
-console.log(Math.floor(-1.5));   // -2 — "xuống" là về phía -∞
-console.log(Math.trunc(-1.5));   // -1 — cắt thập phân, tiến về 0
+> **Cách đọc bảng này:** 2 bẫy đầu là "bảo mật + logic", 6 bẫy sau là "kiểu dữ liệu + giới hạn kỹ thuật" — nếu bạn làm tính năng random, đọc dòng 1–2 là bắt buộc.
 
-// Bẫy 6: mảng lớn
-const huge = new Array(200000).fill(0).map((_, i) => i);
-// Math.max(...huge);            // ❌ RangeError: Maximum call stack size exceeded
-console.log(huge.reduce((a, b) => (a > b ? a : b))); // ✅ 199999
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Math nhanh và chuẩn, nhưng `Math.random()` không dùng được cho bảo mật và mảng lớn làm `Math.max` sập — biết giới hạn để dùng đúng chỗ.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê 8 "công việc nhà" mà Math xử lý hằng ngày — từ giá tiền, pagination cho tới vẽ canvas.
 
 1. **Hiển thị giá tiền** — `Math.round(price * 100) / 100` giữ number type, `toFixed(2)` khi cần string.
 2. **Max/min trong danh sách** — `Math.max(...scores)` với mảng nhỏ; `reduce` với mảng lớn.
@@ -108,148 +111,39 @@ console.log(huge.reduce((a, b) => (a > b ? a : b))); // ✅ 199999
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+7 ví dụ đi từ "dao thớt" (làm tròn, random) tới "món ăn nhà hàng" (canvas, crypto, đo hiệu năng).
+
 ### Ví dụ 1: Các hàm làm tròn — phân biệt rõ
 
-```js
-console.log(Math.round(3.4));     // 3  — làm tròn chuẩn
-console.log(Math.round(3.5));     // 4  — .5 luôn lên
-console.log(Math.round(-3.5));    // -3 — "lên" theo hướng +∞!
-console.log(Math.ceil(3.1));      // 4  — trần
-console.log(Math.ceil(-3.9));     // -3 — trần của -3.9 là -3
-console.log(Math.floor(3.9));     // 3  — sàn
-console.log(Math.floor(-3.1));    // -4 — sàn của -3.1 là -4
-console.log(Math.trunc(3.9));     // 3  — cắt phần thập phân
-console.log(Math.trunc(-3.9));    // -3 — cắt về phía 0
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-cac-ham-lam-tron-phan.js`](examples/04-vi-du-1-cac-ham-lam-tron-phan.js)
 
 ### Ví dụ 2: Random integer — công thức chuẩn + kiểm chứng
 
-```js
-function randomInt(min, max) {
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-// Xúc xắc: [1, 6]
-for (let i = 0; i < 5; i++) console.log(randomInt(1, 6));
-
-// Kiểm chứng bounds: chạy 10000 lần luôn trong [10, 20]
-let ok = true;
-for (let i = 0; i < 10000; i++) {
-  const r = randomInt(10, 20);
-  if (r < 10 || r > 20) ok = false;
-}
-console.log("All in [10,20]:", ok); // true
-
-// Chọn phần tử ngẫu nhiên từ mảng
-const fruits = ["🍎", "🍌", "🍇", "🍊"];
-const pick = fruits[randomInt(0, fruits.length - 1)];
-console.log("Fruit:", pick);
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-random-integer-cong-thuc-chuan.js`](examples/05-vi-du-2-random-integer-cong-thuc-chuan.js)
 
 ### Ví dụ 3: Max/min với nhiều nguồn dữ liệu
 
-```js
-const scores = [88, 95, 72, 91, 79];
-
-// Cách 1: spread (mảng nhỏ — OK)
-console.log(Math.max(...scores));            // 95
-console.log(Math.min(...scores));            // 72
-
-// Cách 2: reduce (an toàn mọi kích thước)
-const max = scores.reduce((a, b) => Math.max(a, b), -Infinity);
-const min = scores.reduce((a, b) => Math.min(a, b), Infinity);
-console.log(max, min);                       // 95 72
-
-// Cách 3: tìm object theo field
-const students = [
-  { name: "An", score: 85 },
-  { name: "Bình", score: 92 },
-  { name: "Cường", score: 78 },
-];
-const top = students.reduce((a, b) => (a.score > b.score ? a : b));
-console.log(top.name);                       // "Bình"
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-max-min-voi-nhieu-nguon.js`](examples/06-vi-du-3-max-min-voi-nhieu-nguon.js)
 
 ### Ví dụ 4: Clamp + format — utility functions thực tế
 
-```js
-// Clamp: giới hạn giá trị trong [min, max]
-function clamp(value, min, max) {
-  return Math.min(Math.max(value, min), max);
-}
-console.log(clamp(150, 0, 100));  // 100
-console.log(clamp(-10, 0, 100));  // 0
-console.log(clamp(50, 0, 100));   // 50
-
-// Format phần trăm
-function pct(value, total, decimals = 1) {
-  return ((value / total) * 100).toFixed(decimals) + "%";
-}
-console.log(pct(3, 7));           // "42.9%"
-
-// Khoảng cách Euclidean — hypot an toàn hơn sqrt(x²+y²)
-function distance(p1, p2) {
-  return Math.hypot(p2.x - p1.x, p2.y - p1.y);
-}
-console.log(distance({x:0,y:0}, {x:3,y:4})); // 5
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-clamp-format-utility-functions-thuc.js`](examples/07-vi-du-4-clamp-format-utility-functions-thuc.js)
 
 ### Ví dụ 5: Lượng giác — vẽ đa giác đều trên Canvas
 
-```js
-// Tính tọa độ n đỉnh của đa giác đều bán kính r, tâm (cx, cy)
-function polygonPoints(cx, cy, r, n) {
-  const points = [];
-  for (let i = 0; i < n; i++) {
-    const angle = (2 * Math.PI * i) / n - Math.PI / 2; // bắt đầu từ đỉnh trên
-    points.push({
-      x: cx + r * Math.cos(angle),
-      y: cy + r * Math.sin(angle),
-    });
-  }
-  return points;
-}
-
-const hexagon = polygonPoints(100, 100, 50, 6);
-console.log(hexagon[0]); // { x: 100, y: 50 } — đỉnh đầu tiên
-console.log(hexagon.length); // 6
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-5-luong-giac-ve-a-giac.js`](examples/08-vi-du-5-luong-giac-ve-a-giac.js)
 
 ### Ví dụ 6: Random secure — crypto thay Math.random
 
-```js
-// ❌ Math.random() — predict được seed, KHÔNG dùng cho bảo mật
-// ✅ crypto.getRandomValues() — CSPRNG
-
-function secureRandomInt(min, max) {
-  const range = max - min + 1;
-  const limit = Math.floor(0xFFFFFFFF / range) * range;
-  const arr = new Uint32Array(1);
-  let value;
-  do {
-    crypto.getRandomValues(arr);
-    value = arr[0];
-  } while (value >= limit); // reject sampling — tránh modulo bias
-  return (value % range) + min;
-}
-
-console.log(secureRandomInt(1, 100)); // random an toàn mật mã
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-6-random-secure-crypto-thay-math.js`](examples/09-vi-du-6-random-secure-crypto-thay-math.js)
 
 ### Ví dụ 7: Đo hiệu năng với timestamp
 
-```js
-const start = performance.now();     // độ chính xác sub-ms
-
-// Đoán thuật cần test
-let sum = 0;
-for (let i = 0; i < 1e7; i++) sum += Math.sqrt(i);
-
-const elapsed = performance.now() - start;
-console.log(`10M sqrt: ${elapsed.toFixed(2)}ms`);
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-7-o-hieu-nang-voi-timestamp.js`](examples/10-vi-du-7-o-hieu-nang-voi-timestamp.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này trả lời câu hỏi "khi nào Math không đủ": 5 phương án thay thế, chỉ cần nâng cấp khi bạn chạm tới scientific computing hoặc tiền tệ chính xác cao.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -259,7 +153,13 @@ console.log(`10M sqrt: ${elapsed.toFixed(2)}ms`);
 | **WebAssembly SIMD** | Tính vector cực nhanh | Phức tạp, cần toolchain | ML, xử lý ảnh bulk |
 | **Tự viết (`x*x` thay `pow(x,2)`)** | Nhanh hơn cho phép lặp | Duplicate logic | Hot loop micro-optimization |
 
+> **Cách đọc bảng này:** bảng xếp từ "nhẹ" (native Math) xuống "nặng" (WebAssembly) — dòng đầu đáp ứng được đa số nhu cầu, các dòng dưới chỉ gọi khi có bài toán đặc thù.
+
+> **Tóm gọn 1 câu:** Mặc định dùng native Math — chỉ rước thư viện về khi bài toán vượt qua "vùng an toàn" của Math (matrix, decimal chính xác, vector lớn).
+
 ## 📊 Performance & Best Practices
+
+Mục này là "túy quyền" của Math: 7 mẹo micro-optimization và lưu ý hiệu năng — dành cho lúc bạn cần vắt thêm từng chút tốc độ.
 
 - **`x * x` nhanh hơn `Math.pow(x, 2)`** — JIT inline multiplication; dùng `**` hoặc `pow` cho số mũ khác.
 - **`Math.hypot(x, y)` thay `Math.sqrt(x*x + y*y)`** — an toàn overflow/underflow, engine tối ưu riêng.

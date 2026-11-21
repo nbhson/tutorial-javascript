@@ -8,7 +8,9 @@ Hãy tìm hiểu các sự kiện khác nhau đi kèm việc cập nhật dữ l
 
 ## [Sự kiện: change](#event-change)
 
-Sự kiện `change` kích hoạt khi phần tử đã hoàn tất thay đổi.
+Mục này nói về sự kiện `change` — kích hoạt khi phần tử đã "chốt" xong thay đổi. Đọc để biết nó bắn ra đúng lúc nào, vì thời điểm bắn khác nhau theo loại phần tử.
+
+Sự kiện `change` kích hoạt khi phần tử đã hoàn tất thay đổi. Hãy hình dung như bạn điền xong một ô trong tờ khai và rút bút ra — mọi người chỉ ghi nhận "đã xong" khi bạn rời tay, chứ không phải trong lúc bạn còn đang viết.
 
 Đối với text input, điều đó có nghĩa là sự kiện xảy ra khi nó mất focus.
 
@@ -30,9 +32,13 @@ Ví dụ, trong khi ta đang gõ trong trường text bên dưới – không c�
 </select>
 ```
 
+> **Tóm gọn 1 câu:** `change` là sự kiện "rút bút chốt sổ" — text input chờ đến lúc mất focus, còn `select`/checkbox/radio báo ngay khi lựa chọn đổi.
+
 ## [Sự kiện: input](#event-input)
 
-Sự kiện `input` kích hoạt mỗi lần sau khi giá trị bị sửa đổi bởi người dùng.
+Mục này nói về sự kiện `input` — "quét sạch" mọi thay đổi giá trị do người dùng tạo ra. Đọc để biết vì sao nó là lựa chọn mặc định khi bạn cần phản ứng với từng keystroke, từng lần paste.
+
+Sự kiện `input` kích hoạt mỗi lần sau khi giá trị bị sửa đổi bởi người dùng — như một camera quay liên tục, không bỏ sót khoảnh khắc nào.
 
 Khác với keyboard events, nó kích hoạt sau mọi thay đổi giá trị, kể cả những thay đổi không liên quan đến hành động bàn phím: paste bằng chuột hoặc dùng speech recognition để nói văn bản.
 
@@ -55,9 +61,11 @@ Không thể ngăn chặn gì trong `oninput`
 
 Sự kiện `input` xảy ra sau khi giá trị đã bị sửa đổi.
 
-Vậy ta không thể dùng `event.preventDefault()` ở đó – quá muộn, sẽ không có hiệu ứng.
+Vậy ta không thể dùng `event.preventDefault()` ở đó – quá muộn, sẽ không có hiệu ứng — giống như muốn cấm khách vào nhà sau khi khách đã bước chân qua cửa rồi.
 
 ## [Sự kiện: cut, copy, paste](#events-cut-copy-paste)
+
+Mục này nói về bộ ba sự kiện clipboard. Đọc để biết cách chặn hay can thiệp vào hành động cắt/sao chép/dán của người dùng, và những giới hạn bảo mật đi kèm.
 
 Các sự kiện này xảy ra khi cắt/sao/chép/dán giá trị.
 
@@ -108,6 +116,8 @@ Mặt khác, [navigator.clipboard](https://www.w3.org/TR/clipboard-apis/#h-navig
 
 ## [Tóm tắt](#summary)
 
+Mục này gom lại cả bài thành một bảng ôn nhanh — sự kiện nào bắn lúc nào, có chặn được hay không.
+
 Các sự kiện thay đổi dữ liệu:
 
 | Event | Description | Specials |
@@ -115,6 +125,10 @@ Các sự kiện thay đổi dữ liệu:
 | `change` | Giá trị đã thay đổi. | Đối với text inputs, kích hoạt khi mất focus. |
 | `input` | Đối với text inputs trên mọi thay đổi. | Kích hoạt ngay lập tức khác với `change`. |
 | `cut/copy/paste` | Hành động cut/copy/paste. | Hành động có thể bị ngăn. Thuộc tính `event.clipboardData` cho quyền truy cập vào clipboard. Mọi trình duyệt trừ Firefox cũng hỗ trợ `navigator.clipboard`. |
+
+> **Cách đọc bảng này:** mỗi dòng là một sự kiện; cột Description cho biết sự kiện báo hiệu điều gì, cột Specials là những điểm "đặc sản" cần nhớ — thời điểm kích hoạt và khả năng chặn. Đọc theo hướng: chọn sự kiện trước, tra cột Specials để né bẫy sau.
+
+> **Tóm gọn 1 câu:** `input` cho mọi thay đổi tức thời, `change` chỉ báo khi đã "chốt sổ", còn bộ cut/copy/paste cho bạn chạm tay vào clipboard — nhưng trong giới hạn bảo mật của trình duyệt.
 
 ---
 

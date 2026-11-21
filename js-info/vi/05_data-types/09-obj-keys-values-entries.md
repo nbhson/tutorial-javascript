@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy step away khỏi individual data structures và talk về iterations qua chúng.
+Hãy step away khỏi individual data structures và talk về iterations qua chúng. Mục này trả lời câu hỏi: làm sao lấy ra danh sách keys, values, hay cặp key/value từ một object?
 
 Trong previous chapter chúng ta đã thấy methods `map.keys()`, `map.values()`, `map.entries()`.
 
@@ -20,26 +20,30 @@ Plain objects cũng support similar methods, nhưng syntax là một little diff
 
 ## [Object.keys, values, entries](#object-keys-values-entries)
 
+Mục này giới thiệu bộ ba `Object.keys/values/entries` cho plain objects, và hai điểm khác biệt so với Map mà bạn cần nhớ.
+
 Cho plain objects, following methods là available:
 
 - [Object.keys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) – trả về một array của keys.
 - [Object.values(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/values) – trả về một array của values.
 - [Object.entries(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) – trả về một array của `[key, value]` pairs.
 
-Xin lưu ý distinctions (so với map ví例):
+Xin lưu ý distinctions (so với map ví dụ):
 
 |  | Map | Object |
 | --- | --- | --- |
 | Call syntax | `map.keys()` | `Object.keys(obj)`, nhưng không phải `obj.keys()` |
 | Returns | iterable | "real" Array |
 
+> **Cách đọc bảng này:** mỗi dòng là một điểm khác biệt cần nhớ — dòng "Call syntax" nói về *cách gọi*, dòng "Returns" nói về *kiểu dữ liệu trả về*. So sánh theo cột: cột Map là cách làm của Map, cột Object là cách làm của object thường.
+
 Difference đầu tiên là chúng ta phải gọi `Object.keys(obj)`, và không phải `obj.keys()`.
 
 Tại sao vậy? Main reason là flexibility. Remember, objects là base của tất cả complex structures trong JavaScript. Vì vậy chúng ta có thể có một object của riêng như `data` mà implement `data.values()` method của nó. Và chúng ta vẫn có thể gọi `Object.values(data)` trên nó.
 
-Difference thứ hai là `Object.*` methods trả về "real" array objects, không chỉ là iterable. Đó là chủ yếu vì historical reasons.
+Difference thứ hai là `Object.*` methods trả về "real" array objects, không chỉ là iterable. Đó là chủ yếu vì historical reasons. Nghĩa là bạn dùng ngay được `push`, `length`, `map`... mà không cần chuyển đổi gì thêm.
 
-Ví例:
+Ví dụ:
 
 ```
 let user = {
@@ -52,7 +56,7 @@ let user = {
 - `Object.values(user) = ["John", 30]`
 - `Object.entries(user) = [ ["name","John"], ["age",30] ]`
 
-Đây là một ví例 của sử dụng `Object.values` để loop qua property values:
+Đây là một ví dụ của sử dụng `Object.values` để loop qua property values:
 
 ```
 let user = {
@@ -72,17 +76,21 @@ Giống như một `for..in` loop, các methods này ignore properties mà sử 
 
 Thông thường điều đó là convenient. Nhưng nếu chúng ta muốn symbolic keys too, sau đó có một separate method [Object.getOwnPropertySymbols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) mà trả về một array của chỉ symbolic keys. Cũng, có tồn tại một method [Reflect.ownKeys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) mà trả về *tất cả* keys.
 
+> **Tóm gọn 1 câu:** `Object.keys/values/entries` là "cửa vòm" lấy keys, values hay cặp key/value từ object thường — gọi qua `Object.*`, trả về array thật, và bỏ qua symbolic keys.
+
 ## [Transforming objects](#transforming-objects)
 
-Objects thiếu nhiều methods tồn tại cho arrays, ví例 `map`, `filter` và others.
+Mục này dạy một "công thức ba bước" để dùng được các array methods (`map`, `filter`...) trên object — vì object vốn không có sẵn chúng.
+
+Objects thiếu nhiều methods tồn tại cho arrays, ví dụ `map`, `filter` và others.
 
 Nếu chúng ta muốn áp dụng chúng, sau đó chúng ta có thể sử dụng `Object.entries` followed bởi `Object.fromEntries`:
 
 1. Sử dụng `Object.entries(obj)` để get một array của key/value pairs từ `obj`.
-2. Sử dụng array methods trên array đó, ví例 `map`, để transform这些 key/value pairs.
+2. Sử dụng array methods trên array đó, ví dụ `map`, để transform các key/value pairs.
 3. Sử dụng `Object.fromEntries(array)` trên resulting array để turn nó trở lại thành một object.
 
-Ví例, chúng ta có một object với prices, và muốn double chúng:
+Ví dụ, chúng ta có một object với prices, và muốn double chúng:
 
 ```
 let prices = {
@@ -100,7 +108,9 @@ let doublePrices = Object.fromEntries(
 alert(doublePrices.meat); // 8
 ```
 
-Nó có thể看起来 difficult tại first sight, nhưng become easy để understand sau khi bạn sử dụng nó một hoặc hai lần. Chúng ta có thể make powerful chains của transforms theo cách này.
+Nó có thể trông khó tại first sight, nhưng become easy để understand sau khi bạn sử dụng nó một hoặc hai lần. Chúng ta có thể make powerful chains của transforms theo cách này. Hãy hình dung như băng chuyền: object được tháo rã thành từng cặp (entries), đi qua máy chế biến (map), rồi đóng gói lại thành object (fromEntries).
+
+> **Tóm gọn 1 câu:** Muốn `map`/`filter` trên object: `entries` → array, xử lý bằng array methods, rồi `fromEntries` → object lại như cũ.
 
 ---
 
@@ -120,7 +130,7 @@ Viết function `sumSalaries(salaries)` mà trả về sum của tất cả sala
 
 Nếu `salaries` là empty, sau đó result phải là `0`.
 
-Ví例:
+Ví dụ:
 
 ```
 let salaries = {

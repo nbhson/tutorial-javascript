@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Shadow DOM** là công nghệ Web Components cho phép **gắn một cây DOM con riêng biệt** vào một element (gọi là **Shadow Host**) và bao nó trong **Shadow Boundary** — ranh giới cách ly:
+Mục này giải thích Shadow DOM là gì và vì sao nó gọi là "công nghệ đóng gói". Đọc nó để hiểu cách tạo một khu DOM "phòng kín" không bị CSS bên ngoài xen vào.
+
+**Shadow DOM** là công nghệ Web Components cho phép **gắn một cây DOM con riêng biệt** vào một element (gọi là **Shadow Host**) và bao nó trong **Shadow Boundary** — ranh giới cách ly. Ví von dễ nhớ nhất: như **bọc đồ trong hộp kín có niêm phong** — đồ trong hộp không bị bẩn bên ngoài dính vào, và bạn cũng không nhìn xuyên được vào trong hộp:
 
 - **Shadow Host**: phần tử thường của trang mà bạn gắn Shadow DOM vào (`host.attachShadow({ mode: 'open'|'closed' })`).
 - **Shadow Tree**: cây DOM ẩn bên trong host — bao gồm style và các element riêng.
@@ -17,93 +19,40 @@ Mục tiêu: **encapsulation (đóng gói)** — build UI component **tái sử 
 | `open` | `host.shadowRoot` truy cập được từ bên ngoài — thuận tiện cho debug |
 | `closed` | `host.shadowRoot` trả về `null` — encapsulation strict hơn |
 
+> **Cách đọc bảng này:** bảng chỉ 2 dòng, mỗi dòng một "mức độ khóa cửa": `open` là cửa hở (ai cũng vào được), `closed` là cửa khóa (bên ngoài không thấy). Mới học thì chọn `open` cho dễ debug.
+
 **Lưu ý quan trọng**: `closed` mode không tuyệt đối — vẫn có thể leak qua `inspect()` trong DevTools. Đây là security qua obscurity, không phải encryption.
 
 ### Slot — content projection
-`<slot>` cho phép content từ **light DOM** (bên ngoài) được đưa vào **shadow DOM** — gọi là **content projection**. Tương tự React's `props.children`.
+`<slot>` cho phép content từ **light DOM** (bên ngoài) được đưa vào **shadow DOM** — gọi là **content projection**. Ví von: như **khe cắm thẻ** trên hộp kín — hộp vẫn kín, nhưng bạn có thể thả nội dung từ ngoài vào đúng khe đó. Tương tự React's `props.children`.
 
-```html
-<!-- Light DOM (user của component) -->
-<my-card>
-  <img slot="media" src="photo.jpg">
-  <h3>Card Title</h3>
-</my-card>
-
-<!-- Shadow DOM template -->
-<div class="card">
-  <slot name="media"></slot>
-  <slot></slot> <!-- default slot -->
-</div>
-```
+> 📄 **Code ví dụ:** [`examples/01-slot-content-projection.html`](examples/01-slot-content-projection.html)
 
 Thư mục này có 2 ví dụ:
 - `example1/app.js` — tạo shadow DOM **mode `closed`** trên `#appContainer`, thêm một `<div>` chữ "Hello from Shadow DOM!" cùng class `red_color`.
 - `example2/app.js` — định nghĩa **custom element** `<custom-widget>` với shadow root **mode `open`**, style qua `:host`, đăng ký bằng `customElements.define`.
 
+> **Tóm gọn 1 câu:** Shadow DOM là "hộp kín có niêm phong" gắn vào element — CSS và DOM bên trong không ai đụng được, và `<slot>` là khe thả nội dung từ ngoài vào.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn tới các file ví dụ chia theo chủ đề: shadow DOM cơ bản, custom element, slot và CSS scoping.
+
 ### Basic shadow DOM
-```js
-const host = document.getElementById('appContainer');
-const shadowRoot = host.attachShadow({ mode: 'closed' }); // hoặc 'open'
-const el = document.createElement('div');
-el.textContent = 'Hello from Shadow DOM!';
-el.classList.add('red_color');
-shadowRoot.appendChild(el);
-// Với mode closed: host.shadowRoot === null (không truy cập được từ ngoài)
-```
+> 📄 **Code ví dụ:** [`examples/02-basic-shadow-dom.js`](examples/02-basic-shadow-dom.js)
 
 ### Custom element với shadow DOM
-```js
-class CustomWidget extends HTMLElement {
-  constructor() {
-    super();
-    const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = `
-      <style>
-        :host { display:block; border:2px solid green; padding:10px; }
-        p { color: blue; }
-      </style>
-      <p>I'm a custom widget!</p>
-    `;
-  }
-}
-customElements.define('custom-widget', CustomWidget);
-// Dùng: <custom-widget></custom-widget>
-```
+> 📄 **Code ví dụ:** [`examples/03-custom-element-voi-shadow-dom.js`](examples/03-custom-element-voi-shadow-dom.js)
 
 ### Slot content projection
-```js
-class MyCard extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>
-        :host { display: block; border: 1px solid #ccc; border-radius: 8px; }
-        .card { padding: 16px; }
-        ::slotted(img) { width: 100%; border-radius: 8px 8px 0 0; }
-      </style>
-      <div class="card">
-        <slot name="media"></slot>
-        <slot></slot>
-      </div>
-    `;
-  }
-}
-customElements.define('my-card', MyCard);
-```
+> 📄 **Code ví dụ:** [`examples/04-slot-content-projection.js`](examples/04-slot-content-projection.js)
 
 ### CSS scoping trong shadow DOM
-```css
-/* Trong shadow root — chỉ ảnh hưởng nội bộ */
-:host { display: block; }           /* target chính host element */
-::slotted(*) { color: red; }        /* target projected content */
-::part(custom-element) { ... }      /* target Light DOM part */
-
-/* CSS ngoài trang KHÔNG ảnh hưởng được vào shadow DOM */
-/* CSS trong shadow DOM KHÔNG leak ra ngoài */
-```
+> 📄 **Code ví dụ:** [`examples/05-css-scoping-trong-shadow-dom.css`](examples/05-css-scoping-trong-shadow-dom.css)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lợi ích của encapsulation kiểu Shadow DOM — từ cô lập CSS đến khả năng chạy xuyên framework.
 
 1. **Cô lập CSS triệt để** — style component không "tràn" ra trang, không bị trang làm hỏng.
 2. **Che giấu cấu trúc nội bộ** — logic/DOM bên trong là chi tiết cài đặt — truy cập bên ngoài bị hạn chế.
@@ -116,6 +65,8 @@ customElements.define('my-card', MyCard);
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này nói về cái giá của "hộp kín": khi tường quá dày, chính bạn cũng khó gửi dữ liệu, sự kiện và debug qua nó.
+
 1. **Giao tiếp ngoài-trong khó hơn** — cần cẩn thận để truyền dữ liệu/sự kiện qua boundary (thường qua attributes, events, hoặc `composed: true`).
 2. **Mode `closed` hạn chế debug** — DevTools và code ngoài không "mở khóa" được shadowRoot để xem bên trong.
 3. **Style slider/các pseudo-class** trình duyệt bên trong shadow tree hoạt động giới hạn hơn.
@@ -124,7 +75,11 @@ customElements.define('my-card', MyCard);
 6. **Event composed** — sự kiện không composed mặc định không vượt qua shadow boundary lên document.
 7. **Third-party library integration** — một số thư viện (chart, map) không hoạt động tốt bên trong shadow DOM.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Shadow DOM đóng càng kín càng an toàn — nhưng event, style và thư viện bên ngoài muốn "qua cửa" thì phải đi đúng lối (composed event, `:host`, slot).
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra các tình huống cần cách ly style thật sự: widget bán trên marketplace, plugin nhiều app chung trang, design system.
 
 1. **Xây dựng thư viện/marketplace UI widget** cần bọc kín style và hành vi.
 2. **Tổ chức multiple apps / plugin** trên cùng trang mà không được xung đột CSS.
@@ -136,119 +91,29 @@ customElements.define('my-card', MyCard);
 
 ## 🎯 Ví dụ minh họa
 
+Mục này đi từ shadow DOM cơ bản đến custom element, slot và so sánh open/closed — mỗi ví dụ một file chạy được.
+
 ### Ví dụ 1: Shadow DOM basic (example1 pattern)
-```js
-const host = document.getElementById('appContainer');
-const shadowRoot = host.attachShadow({ mode: 'closed' });
-const el = document.createElement('div');
-el.textContent = 'Hello from Shadow DOM!';
-el.classList.add('red_color');
-shadowRoot.appendChild(el);
-// Ngoài không truy cập được shadowRoot (mode closed)
-// Console: appContainer.shadowRoot → null
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-shadow-dom-basic-example1-pattern.js`](examples/06-vi-du-1-shadow-dom-basic-example1-pattern.js)
 
 ### Ví dụ 2: Custom element (example2 pattern)
-```js
-class CustomWidget extends HTMLElement {
-  constructor() {
-    super();
-    const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = `
-      <style>
-        :host { display:block; border:2px solid green; padding:10px; }
-        p { color: blue; font-weight: bold; }
-      </style>
-      <div>I'm a custom widget!</div>`;
-  }
-}
-customElements.define('custom-widget', CustomWidget);
-// HTML: <custom-widget></custom-widget>
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-custom-element-example2-pattern.js`](examples/07-vi-du-2-custom-element-example2-pattern.js)
 
 ### Ví dụ 3: Slot content projection
-```js
-class AlertBox extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>
-        :host { display: block; padding: 12px; border-radius: 4px; }
-        .info { background: #e3f2fd; }
-        .error { background: #ffebee; }
-        ::slotted(*) { margin: 0; }
-      </style>
-      <div class="alert">
-        <slot></slot>
-      </div>
-    `;
-    // Set theme based on attribute
-    const theme = this.getAttribute('type') || 'info';
-    this.shadowRoot.querySelector('.alert').className = `alert ${theme}`;
-  }
-}
-customElements.define('alert-box', AlertBox);
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-slot-content-projection.js`](examples/08-vi-du-3-slot-content-projection.js)
 
 ### Ví dụ 4: Read attribute in custom element
-```js
-class Greeting extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>:host { display:block; padding:8px; }</style>
-      <span class="greeting"></span>
-    `;
-  }
-  connectedCallback() {
-    const name = this.getAttribute('name') || 'World';
-    this.shadowRoot.querySelector('.greeting').textContent = `Hello, ${name}!`;
-  }
-}
-customElements.define('greeting-element', Greeting);
-// <greeting-element name="Sơn"></greeting-element>
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-read-attribute-in-custom-element.js`](examples/09-vi-du-4-read-attribute-in-custom-element.js)
 
 ### Ví dụ 5: Open vs Closed mode comparison
-```js
-// Mode open
-const openHost = document.getElementById('open-host');
-const openRoot = openHost.attachShadow({ mode: 'open' });
-openRoot.innerHTML = '<p>Open mode</p>';
-console.log(openHost.shadowRoot); // ShadowRoot { ... } ✅ accessible
-
-// Mode closed
-const closedHost = document.getElementById('closed-host');
-const closedRoot = closedHost.attachShadow({ mode: 'closed' });
-closedRoot.innerHTML = '<p>Closed mode</p>';
-console.log(closedHost.shadowRoot); // null ❌ not accessible from outside
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-open-vs-closed-mode-comparison.js`](examples/10-vi-du-5-open-vs-closed-mode-comparison.js)
 
 ### Ví dụ 6: Event passing through shadow boundary
-```js
-class ParentComponent extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <button id="btn">Click me</button>
-    `;
-    this.shadowRoot.getElementById('btn').addEventListener('click', () => {
-      // Custom event với composed: true để vượt qua shadow boundary
-      this.dispatchEvent(new CustomEvent('item-click', { 
-        detail: { message: 'clicked!' },
-        bubbles: true,
-        composed: true 
-      }));
-    });
-  }
-}
-customElements.define('parent-comp', ParentComponent);
-
-// External listener
-document.querySelector('parent-comp').addEventListener('item-click', (e) => {
-  console.log(e.detail.message); // "clicked!"
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-event-passing-through-shadow-boundary.js`](examples/11-vi-du-6-event-passing-through-shadow-boundary.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt Shadow DOM cạnh các cách cách ly CSS khác để bạn chọn đúng "mức đóng gói" cho nhu cầu.
 
 | Approach | Encapsulation | Browser Support | Complexity | Bundle Size |
 |---|---|---|---|---|
@@ -259,7 +124,11 @@ document.querySelector('parent-comp').addEventListener('item-click', (e) => {
 | **BEM naming** | ⚠️ Convention only | ✅ Tất cả | Thấp | 0KB |
 | **Inline styles** | ⚠️ Partial | ✅ Tất cả | Thấp | 0KB |
 
+> **Cách đọc bảng này:** cột **Encapsulation** là cột quan trọng nhất — nó nói mức cách ly thật sự (✅) hay chỉ là "cam kết hứa suông" (⚠️ convention). So Shadow DOM với iframe để thấy hai mức đóng gói mạnh nhất, và với BEM để thấy khác biệt giữa chuẩn và quy ước.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các thói quen tốt khi làm việc với Shadow DOM: chọn mode, style đúng chỗ, và kết hợp với Custom Elements.
 
 - **Prefer `mode: 'open'`** trong development — dễ debug qua DevTools.
 - **Use `:host` selector** để style host element từ trong shadow — cleanest approach.
@@ -269,6 +138,8 @@ document.querySelector('parent-comp').addEventListener('item-click', (e) => {
 - **Test cross-browser** — Shadow DOM support tốt trên modern browsers, nhưng IE không support.
 - **Combine with Custom Elements** — Shadow DOM + Custom Elements + HTML Templates = đầy đủ Web Components.
 - **Avoid deep nesting** — shadow DOM trong shadow DOM (nested shadow) rarely needed, phức tạp hóa debug.
+
+> **Tóm gọn 1 câu:** Dùng Shadow DOM như dùng tủ khóa: dev thì để `open` cho tiện soi, lên production mới nghĩ tới `closed`, và đừng lồng tủ trong tủ nếu không cần.
 
 ## 🔗 Liên kết chéo
 

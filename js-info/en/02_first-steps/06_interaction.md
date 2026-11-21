@@ -6,7 +6,11 @@
 
 As we’ll be using the browser as our demo environment, let’s see a couple of functions to interact with the user: `alert`, `prompt` and `confirm`.
 
+Think of these three as the browser's built-in "front desk": a notice board (alert), a sign-up sheet (prompt), and a yes/no stamp (confirm). Basic, but always available.
+
 ## [alert](#alert)
+
+This section covers `alert` — the simplest of the three. Read it to show a message and understand what "modal" means.
 
 This one we’ve seen already. It shows a message and waits for the user to press “OK”.
 
@@ -18,7 +22,15 @@ alert("Hello");
 
 The mini-window with the message is called a *modal window*. The word “modal” means that the visitor can’t interact with the rest of the page, press other buttons, etc, until they have dealt with the window. In this case – until they press “OK”.
 
+The mini-window with the message is called a *modal window*. The word “modal” means that the visitor can’t interact with the rest of the page, press other buttons, etc, until they have dealt with the window. In this case – until they press “OK”.
+
+Analogy: a modal window is like a shop assistant who stands in front of the whole shelf — you must deal with them (press OK) before you can reach anything else in the store.
+
+> **One-line summary:** `alert` shows a modal message and blocks the page until the user presses "OK".
+
 ## [prompt](#prompt)
+
+This section covers `prompt` — the one that collects input. Read it to ask the user a question and get their text back.
 
 The function `prompt` accepts two arguments:
 
@@ -66,7 +78,11 @@ So, for prompts to look good in IE, we recommend always providing the second arg
 let test = prompt("Test", ''); // <-- for IE
 ```
 
+> **One-line summary:** `prompt(title, default)` asks for text and returns it — or `null` if cancelled; always pass a default to keep old browsers (IE) from showing "undefined".
+
 ## [confirm](#confirm)
+
+This section covers `confirm` — the yes/no question. Read it to get a boolean answer from the user.
 
 The syntax:
 
@@ -86,7 +102,17 @@ let isBoss = confirm("Are you the boss?");
 alert( isBoss ); // true if OK is pressed
 ```
 
+```
+let isBoss = confirm("Are you the boss?");
+
+alert( isBoss ); // true if OK is pressed
+```
+
+> **One-line summary:** `confirm(question)` returns `true` for OK and `false` for Cancel/Esc — a built-in yes/no stamp.
+
 ## [Summary](#summary)
+
+This section wraps the three functions into one memory card — plus the limitations they all share.
 
 We covered 3 browser-specific functions to interact with visitors:
 
@@ -107,6 +133,8 @@ There are two limitations shared by all the methods above:
 2. The exact look of the window also depends on the browser. We can’t modify it.
 
 That is the price for simplicity. There are other ways to show nicer windows and richer interaction with the visitor, but if “bells and whistles” do not matter much, these methods work just fine.
+
+> **One-line summary:** `alert` informs, `prompt` collects text, `confirm` asks yes/no — all three are modal, unstyled, but ready everywhere with zero setup.
 
 ---
 

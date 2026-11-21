@@ -4,31 +4,33 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Khi chúng ta phát triển thứ gì đó, chúng ta thường cần các error classes riêng để phản ánh những điều cụ thể có thể sai trong tasks của chúng ta. Cho errors trong network operations chúng ta có thể cần `HttpError`, cho database operations `DbError`, cho searching operations `NotFoundError` v.v.
+Khi phát triển ứng dụng, ta thường cần tự tạo error class riêng để mô tả đúng những gì có thể hỏng trong công việc của mình. "Error class" giống như nhãn phân loại sự cố — y như bệnh viện chia bệnh nhân: đau đầu một loại, gãy chân một loại, để xử lý đúng cách. Làm việc với mạng thì cần `HttpError`. Làm với database thì cần `DbError`. Tìm kiếm thì có `NotFoundError`.
 
-Các errors của chúng ta nên hỗ trợ các basic error properties như `message`, `name` và, ưu tiên, `stack`. Nhưng chúng cũng có thể có các properties riêng, ví dụ objects `HttpError` có thể có property `statusCode` với giá trị như `404` hoặc `403` hoặc `500`.
+Mỗi error nên có đủ ba thuộc tính cơ bản: `message` (nội dung lỗi — như lời bạn mô tả cơn đau cho bác sĩ), `name` (tên loại lỗi) và nếu được là `stack` (dấu vết các bước code đã đi qua). Ngoài ra error có thể mang thêm dữ liệu riêng. Ví dụ object `HttpError` có thể có property `statusCode` với giá trị như `404`, `403` hay `500`.
 
-JavaScript cho phép dùng `throw` với bất kỳ argument nào, vì vậy về mặt kỹ thuật các custom error classes của chúng ta không cần inherit từ `Error`. Nhưng nếu chúng ta inherit, thì sẽ có thể dùng `obj instanceof Error` để identify error objects. Vì vậy tốt hơn là inherit từ nó.
+JavaScript cho phép `throw` bất cứ thứ gì — nên kỹ thuật thì custom error class không cần kế thừa từ `Error`. "Kế thừa" (inherit) giống như nhận căn nhà sẵn có của cha mẹ rồi sửa thêm theo ý mình, thay vì xây lại từ nền. Nếu có kế thừa, ta dùng được `obj instanceof Error` để nhận diện error object. Nên cứ kế thừa cho chắc.
 
-Khi application lớn dần, các errors của chúng ta tự nhiên hình thành một hierarchy. Ví dụ, `HttpTimeoutError` có thể inherit từ `HttpError`, và vân vân.
+Ứng dụng lớn dần thì các lỗi tự tạo thành "gia đình" có tầng lớp. Ví dụ `HttpTimeoutError` kế thừa từ `HttpError`, và cứ thế.
 
 ## [Extending Error](#extending-error)
 
-Làm một ví dụ, hãy xem xét function `readUser(json)` nên đọc JSON với user data.
+Mục này cho ta biết cách tự tạo một error class dựa trên `Error` có sẵn — đây là nền để mọi custom error phía sau hoạt động. Lấy ví dụ cụ thể cho dễ hình dung.
 
-Đây là ví dụ về một `json` valid có thể trông như thế nào:
+Giả sử ta có hàm `readUser(json)`, việc của nó là đọc JSON chứa thông tin user.
+
+Một `json` hợp lệ có thể trông như thế này:
 
 ```
 let json = `{ "name": "John", "age": 30 }`;
 ```
 
-Bên trong, chúng ta sẽ dùng `JSON.parse`. Nếu nó nhận malformed `json`, thì nó throw `SyntaxError`. Nhưng ngay cả khi `json` về mặt cú pháp đúng, đó cũng không có nghĩa là nó là một user valid, đúng không? Nó có thể thiếu data cần thiết. Ví dụ, nó có thể không có properties `name` và `age` mà là essential cho users của chúng ta.
+Bên trong, ta sẽ dùng `JSON.parse`. Hãy nghĩ nó như người nhận hàng: trước khi mở kiện, họ kiểm tra vỏ kiện. Nếu kiện bị bẹp (JSON sai cú pháp), họ hét lên `SyntaxError` ngay. Nhưng kiện còn nguyên chưa chắc bên trong đủ đồ. JSON đúng cú pháp vẫn có thể thiếu `name` hay `age` — những thông tin bắt buộc của user.
 
-Function `readUser(json)` của chúng ta sẽ không chỉ đọc JSON, mà còn kiểm tra ("validate") data. Nếu không có required fields, hoặc format sai, thì đó là một lỗi. Và đó không phải là `SyntaxError`, vì data về mặt cú pháp đúng, nhưng một loại lỗi khác. Chúng ta sẽ gọi nó là `ValidationError` và tạo một class cho nó. Một error loại đó cũng nên mang thông tin về offending field.
+Vậy `readUser(json)` không chỉ đọc JSON mà còn kiểm tra ("validate") dữ liệu. Thiếu field bắt buộc hay format sai đều là lỗi. Lỗi này không phải `SyntaxError`, vì cú pháp vẫn đúng — nó là một loại khác. Ta gọi nó là `ValidationError` và tạo class riêng cho nó. Lỗi này cũng nên cho biết chính xác field nào gây ra vấn đề.
 
-Class `ValidationError` của chúng ta nên inherit từ class `Error`.
+Class `ValidationError` nên kế thừa từ class `Error` — nhận nguyên bộ đồ sẵn có thay vì đan lại từ đầu.
 
-Class `Error` là built-in, nhưng đây là mã giả định của nó để chúng ta hiểu những gì chúng ta đang extend:
+Class `Error` là built-in (có sẵn trong JavaScript), nhưng đây là mã giả để ta hiểu mình đang mở rộng cái gì:
 
 ```
 // The "pseudocode" for the built-in Error class defined by JavaScript itself
@@ -41,7 +43,7 @@ class Error {
 }
 ```
 
-Bây giờ hãy inherit `ValidationError` từ nó và thử nó trong action:
+Giờ hãy cho `ValidationError` kế thừa từ nó và chạy thử:
 
 ```
 class ValidationError extends Error {
@@ -64,11 +66,11 @@ try {
 }
 ```
 
-Xin lưu ý: ở dòng `(1)` chúng ta gọi parent constructor. JavaScript yêu cầu chúng ta gọi `super` trong child constructor, vì vậy đó là bắt buộc. Parent constructor thiết lập property `message`.
+Lưu ý: ở dòng `(1)` ta gọi constructor của cha. JavaScript bắt buộc phải gọi `super` trong constructor con, không thoát được. Cha lo việc gán property `message`.
 
-Parent constructor cũng thiết lập property `name` thành `"Error"`, vì vậy ở dòng `(2)` chúng ta reset nó về giá trị đúng.
+Nhưng cha cũng gán luôn property `name` thành `"Error"`, nên ở dòng `(2)` ta phải gán lại cho đúng.
 
-Hãy thử dùng nó trong `readUser(json)`:
+Thử dùng trong `readUser(json)` nhé:
 
 ```
 class ValidationError extends Error {
@@ -107,11 +109,11 @@ try {
 }
 ```
 
-Block `try..catch` trong mã trên xử lý cả `ValidationError` của chúng ta và built-in `SyntaxError` từ `JSON.parse`.
+Khối `try..catch` ở trên xử lý được cả `ValidationError` của ta lẫn `SyntaxError` built-in từ `JSON.parse`.
 
-Xin lưu ý xem chúng ta dùng `instanceof` để kiểm tra specific error type ở dòng `(*)`.
+Để ý dòng `(*)`: ta dùng `instanceof` để hỏi "lỗi này có phải loại X không?".
 
-Chúng ta cũng có thể nhìn vào `err.name`, như thế này:
+Ta cũng có thể xem `err.name`, như vầy:
 
 ```
 // ...
@@ -120,13 +122,15 @@ Chúng ta cũng có thể nhìn vào `err.name`, như thế này:
 // ...
 ```
 
-Phiên bản `instanceof` tốt hơn nhiều, vì trong tương lai chúng ta sẽ extend `ValidationError`, tạo subtypes của nó, như `PropertyRequiredError`. Và `instanceof` check sẽ tiếp tục hoạt động cho các inheriting classes mới. Vì vậy đó là future-proof.
+Cách `instanceof` tốt hơn hẳn. Sau này ta sẽ tạo các class con của `ValidationError`, ví dụ `PropertyRequiredError`. `instanceof` vẫn nhận ra được các class con mới — như vé gia đình vẫn dùng được cho thành viên mới thêm vào. Nên đây là lựa chọn "đáng tương lai" (future-proof).
 
-Cũng quan trọng là nếu `catch` gặp một unknown error, thì nó rethrow nó ở line `(**)`. Block `catch` chỉ biết cách xử lý validation và syntax errors, các loại khác (do typo trong code hoặc các lý do unknown khác) nên fall through.
+Cũng quan trọng: nếu `catch` gặp lỗi lạ, nó ném lại (`rethrow`) ở dòng `(**)`. `catch` chỉ cầm được lỗi validation và lỗi cú pháp; các loại khác (do gõ nhầm code hay lý do lạ) nên để lọt qua, kẻo giấu mất lỗi thật.
+
+> **Tóm gọn 1 câu:** Tạo custom error chỉ cần kế thừa từ `Error`, gọi `super`, đặt lại `name`, rồi dùng `instanceof` để bắt đúng loại lỗi.
 
 ## [Further inheritance](#further-inheritance)
 
-Class `ValidationError` rất generic. Nhiều thứ có thể sai. Property có thể vắng mặt hoặc có thể ở wrong format (như string value cho `age` thay vì number). Hãy tạo một class cụ thể hơn `PropertyRequiredError`, chính xác cho absent properties. Nó sẽ mang thêm thông tin về property bị thiếu.
+Class `ValidationError` đang rất chung chung, mà nhiều thứ có thể hỏng. Property có thể vắng mặt, hoặc sai format (ví dụ `age` là chuỗi thay vì số). Ta tạo một class cụ thể hơn: `PropertyRequiredError`, chuyên cho property bị thiếu. Nó mang thêm thông tin property nào đang thiếu.
 
 ```
 class ValidationError extends Error {
@@ -175,13 +179,13 @@ try {
 }
 ```
 
-Class mới `PropertyRequiredError` dễ sử dụng: chúng ta chỉ cần truyền property name: `new PropertyRequiredError(property)`. Human-readable `message` được tạo bởi constructor.
+Class mới `PropertyRequiredError` dễ xài: chỉ cần đưa tên property vào `new PropertyRequiredError(property)`. Câu `message` dễ đọc được tự sinh trong constructor.
 
-Xin lưu ý rằng `this.name` trong `PropertyRequiredError` constructor lại được gán thủ công. Điều đó có thể trở nên hơi tedious – để gán `this.name = <class name>` trong mọi custom error class. Chúng ta có thể tránh nó bằng cách tạo một "basic error" class riêng gán `this.name = this.constructor.name`. Và sau đó inherit tất cả custom errors của chúng ta từ nó.
+Lưu ý `this.name` trong constructor của `PropertyRequiredError` lại phải gán tay. Gõ `this.name = <tên class>` trong từng class thì lười chết được. Ta tránh được việc này bằng cách làm một class "lỗi nền" gán sẵn `this.name = this.constructor.name`. Rồi cho mọi custom error kế thừa từ nó.
 
-Hãy gọi nó là `MyError`.
+Ta gọi nó là `MyError`.
 
-Đây là mã với `MyError` và các custom error classes khác, được đơn giản hóa:
+Đây là mã với `MyError` và các custom error class khác, đã gọn hơn:
 
 ```
 class MyError extends Error {
@@ -204,15 +208,17 @@ class PropertyRequiredError extends ValidationError {
 alert( new PropertyRequiredError("field").name ); // PropertyRequiredError
 ```
 
-Bây giờ custom errors ngắn gọn hơn nhiều, đặc biệt `ValidationError`, vì chúng ta đã loại bỏ dòng `"this.name = ..."` trong constructor.
+Giờ các custom error ngắn hẳn, nhất là `ValidationError`, vì đã bỏ được dòng `"this.name = ..."` trong constructor.
+
+> **Tóm gọn 1 câu:** Tạo một class lỗi nền gán sẵn `this.name = this.constructor.name`, mọi custom error kế thừa từ đó là khỏi gán tay.
 
 ## [Wrapping exceptions](#wrapping-exceptions)
 
-Mục đích của function `readUser` trong mã trên là "đọc user data". Có thể xảy ra nhiều loại errors trong quá trình đó. Hiện tại chúng ta có `SyntaxError` và `ValidationError`, nhưng trong tương lai function `readUser` có thể lớn dần và có thể generate các loại errors khác.
+Mục này trả lời câu hỏi: khi một hàm sinh ra nhiều loại lỗi, làm sao người gọi khỏi phải kiểm tra từng loại một? Nhiệm vụ của `readUser` ở trên là "đọc dữ liệu user". Trong lúc đọc có thể hỏng đủ kiểu. Hiện tại có `SyntaxError` và `ValidationError`, nhưng sau này `readUser` lớn lên chắc chắn sinh thêm lỗi mới.
 
-Code gọi `readUser` nên handle những errors này. Hiện tại nó dùng nhiều `if`s trong `catch` block, check class và handle known errors và rethrow unknown ones.
+Code gọi `readUser` phải xử lý các lỗi này. Hiện tại nó phải bày nhiều `if` trong `catch` block: từng loại lỗi kiểm tra một, lỗi lạ thì ném lại.
 
-Scheme như thế này:
+Sơ đồ thế này:
 
 ```
 try {
@@ -230,21 +236,21 @@ try {
 }
 ```
 
-Trong mã trên chúng ta thấy hai types errors, nhưng có thể nhiều hơn.
+Ở trên mới có 2 loại lỗi, nhưng có thể nhiều hơn.
 
-Nếu function `readUser` generate nhiều loại errors, thì chúng ta nên tự hỏi: chúng ta có thực sự muốn check cho tất cả error types one-by-one mỗi lần không?
+Nếu `readUser` sinh ra nhiều loại lỗi, ta phải tự hỏi: thật sự muốn mỗi lần gọi đều check từng loại một à?
 
-Thường câu trả lời là "Không": chúng ta muốn "one level above all that". Chỉ muốn biết có "data reading error" không – tại sao chính xác nó xảy ra thường irrelevant (error message describes it). Hoặc, thậm chí tốt hơn, chúng ta muốn có cách lấy error details, nhưng chỉ khi chúng ta cần.
+Thường câu trả lời là "Không": ta chỉ muốn đứng "một tầng cao hơn". Chỉ cần biết là "có lỗi khi đọc dữ liệu" thôi — chi tiết tại sao thì message lỗi đã nói rồi. Hoặc tốt hơn nữa: có cách xem chi tiết, nhưng chỉ khi cần.
 
-Kỹ thuật chúng ta mô tả ở đây được gọi là "wrapping exceptions".
+Kỹ thuật này gọi là "wrapping exceptions" — gói lỗi. Nghĩ như thầu xây nhà: thay vì báo từng sự cố nhỏ lên chủ nhà, thầu chỉ báo một câu "nhà có vấn đề", còn chi tiết nằm trong hồ sơ đính kèm. Cụ thể:
 
-1. Chúng ta sẽ tạo một class mới `ReadError` để đại diện cho generic "data reading" error.
-2. Function `readUser` sẽ bắt data reading errors xảy ra bên trong nó, như `ValidationError` và `SyntaxError`, và generate `ReadError` thay thế.
-3. Object `ReadError` sẽ giữ reference đến original error trong property `cause` của nó.
+1. Ta tạo class mới `ReadError` đại diện cho lỗi "đọc dữ liệu" chung chung.
+2. `readUser` sẽ bắt các lỗi đọc dữ liệu xảy ra bên trong nó, như `ValidationError` và `SyntaxError`, rồi ném `ReadError` ra thay thế.
+3. Object `ReadError` giữ tham chiếu tới lỗi gốc trong property `cause`.
 
-Sau đó code gọi `readUser` chỉ phải check `ReadError`, không phải mọi loại data reading errors. Và nếu nó cần thêm chi tiết của error, nó có thể check property `cause`.
+Sau đó code gọi `readUser` chỉ cần check `ReadError`, khỏi liệt kê mọi loại lỗi đọc dữ liệu. Cần chi tiết thì xem property `cause`.
 
-Đây là code định nghĩa `ReadError` và demo việc dùng nó trong `readUser` và `try..catch`:
+Đây là code định nghĩa `ReadError` và demo cách dùng trong `readUser` và `try..catch`:
 
 ```
 class ReadError extends Error {
@@ -306,17 +312,21 @@ try {
 }
 ```
 
-Trong mã trên, `readUser` hoạt động chính xác như mô tả – catches syntax và validation errors và throw `ReadError` errors thay thế (unknown errors được rethrow như thường lệ).
+`readUser` ở trên hoạt động đúng như mô tả — bắt lỗi syntax và validation, ném `ReadError` thay thế (lỗi lạ vẫn ném lại như thường).
 
-Vì vậy outer code chỉ check `instanceof ReadError` và thế là xong. Không cần liệt kê tất cả các possible error types.
+Vậy code bên ngoài chỉ check `instanceof ReadError` là xong. Không cần liệt kê hết các loại lỗi.
 
-Cách tiếp cận này được gọi là "wrapping exceptions", vì chúng ta lấy "low level" exceptions và "wrap" chúng vào `ReadError` abstract hơn. Nó được sử dụng rộng rãi trong object-oriented programming.
+Cách này gọi là "wrapping exceptions": lấy lỗi "tầng thấp" rồi "gói" vào `ReadError` trừu tượng hơn. Kỹ thuật này được dùng rất nhiều trong lập trình hướng đối tượng.
+
+> **Tóm gọn 1 câu:** Wrapping exceptions = gói mọi lỗi tầng thấp vào một lỗi chung (giữ lỗi gốc trong `cause`) để người gọi chỉ cần check một loại duy nhất.
 
 ## [Summary](#summary)
 
-- Chúng ta có thể inherit từ `Error` và các built-in error classes khác bình thường. Chúng ta chỉ cần chú ý property `name` và đừng quên gọi `super`.
-- Chúng ta có thể dùng `instanceof` để check cho particular errors. Nó cũng hoạt động với inheritance. Nhưng đôi khi chúng ta có một error object từ 3rd-party library và không có cách dễ dàng để lấy class của nó. Lúc đó property `name` có thể dùng cho các checks như vậy.
-- Wrapping exceptions là một kỹ thuật phổ biến: một function xử lý low-level exceptions và tạo higher-level errors thay vì các low-level ones khác nhau. Low-level exceptions đôi khi trở thành properties của object đó như `err.cause` trong các ví dụ trên, nhưng không bắt buộc phải vậy.
+- Ta kế thừa được từ `Error` và các error class built-in khác như thường. Chỉ cần để ý property `name` và đừng quên gọi `super`.
+- Ta dùng `instanceof` để kiểm tra loại lỗi cụ thể; nó hoạt động cả với kế thừa. Nhưng đôi khi error object đến từ thư viện ngoài và không dễ biết class là gì. Khi đó property `name` dùng để check cũng được.
+- Wrapping exceptions là kỹ thuật phổ biến: một hàm xử lý các lỗi tầng thấp và tạo lỗi tầng cao hơn thay thế. Lỗi gốc đôi khi được giữ làm property như `err.cause` trong các ví dụ trên, nhưng không bắt buộc.
+
+> **Tóm gọn 1 câu:** Hãy kế thừa từ `Error`, check lỗi bằng `instanceof`, và gói nhiều loại lỗi thành một lỗi chung khi cần cho gọn.
 
 ---
 
@@ -330,9 +340,9 @@ Cách tiếp cận này được gọi là "wrapping exceptions", vì chúng ta 
 
 importance: 5
 
-Tạo class `FormatError` inherit từ built-in `SyntaxError` class.
+Tạo class `FormatError` kế thừa từ built-in `SyntaxError` class.
 
-Nó nên support `message`, `name` và `stack` properties.
+Nó phải hỗ trợ đủ `message`, `name` và `stack` properties.
 
 Ví dụ sử dụng:
 
@@ -365,3 +375,5 @@ alert( err.stack ); // stack
 
 alert( err instanceof SyntaxError ); // true
 ```
+
+> **Tóm gọn 1 câu:** Cách làm như với `Error` thường: kế thừa từ `SyntaxError`, gọi `super`, rồi gán `this.name = this.constructor.name`.

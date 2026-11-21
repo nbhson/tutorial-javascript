@@ -2,15 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Khai báo biến (declaration)** là hành động tạo ra một biến trong scope hiện tại. **Khởi tạo (initialization)** là gán giá trị đầu tiên cho biến. **Gán lại (assignment)** là đổi giá trị đã có của biến. JavaScript có **3 từ khóa khai báo**: `var`, `let`, `const` — mỗi từ khóa có behavior khác nhau về scope, hoisting, và khả năng gán lại.
+Mục này phân biệt 3 hành động dễ nhầm: khai báo, khởi tạo, gán lại — và giới thiệu 3 từ khóa `var`/`let`/`const`. Đọc để có "từ vựng nền" cho toàn bộ nhóm biến.
 
-```js
-let myName;                        // khai báo → giá trị mặc định: undefined
-myName = "Chris";                  // khởi tạo (gán giá trị lần đầu)
-myName = "Bob";                    // gán lại (assignment)
-```
+**Khai báo biến (declaration)** là hành động tạo ra một biến trong scope hiện tại. **Khởi tạo (initialization)** là gán giá trị đầu tiên cho biến. **Gán lại (assignment)** là đổi giá trị đã có của biến. Ví von: khai báo là "đăng ký hộ khẩu", khởi tạo là "dọn vào ở lần đầu", gán lại là "đổi đồ đạc trong nhà". JavaScript có **3 từ khóa khai báo**: `var`, `let`, `const` — mỗi từ khóa có behavior khác nhau về scope, hoisting, và khả năng gán lại.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 ### Bảng so sánh 3 từ khóa
+
+Mục con này là bảng "tra cứu nhanh" dùng nhiều nhất của bài — khi quên var/let/const khác nhau chỗ nào, quay lại đây.
 
 | Đặc điểm | `var` | `let` | `const` |
 |----------|-------|-------|---------|
@@ -21,55 +21,33 @@ myName = "Bob";                    // gán lại (assignment)
 | **Phải khởi tạo ngay** | không | không | **bắt buộc** |
 | **Global object property** | `var x = 1` trong browser → `window.x` | `let x = 1` → không attach vào `window` | same as `let` |
 
+> **Cách đọc bảng này:** mỗi dòng là một tiêu chí so sánh, mỗi cột là một từ khóa — đọc theo hàng ngang để thấy `let`/`const` giống nhau ở đâu và khác nhau duy nhất ở dòng "Gán lại giá trị".
+
 ### Dynamic typing trong JavaScript
 
-JS là ngôn ngữ **kiểu động** — biến không khai báo kiểu, và có thể đổi kiểu trong lúc chạy:
+Mục con này giải thích "biến không có giấy khai báo kiểu" — JS là ngôn ngữ kiểu động, biến mang kiểu theo giá trị đang giữ.
 
-```js
-let myNumber = "500";   // string
-typeof myNumber;        // "string"
-myNumber = 500;         // number
-typeof myNumber;        // "number"
-myNumber = [1, 2, 3];   // array
-typeof myNumber;        // "object"
-```
+JS là ngôn ngữ **kiểu động** — biến không khai báo kiểu, và có thể đổi kiểu trong lúc chạy: giống như một chiếc túi không ghi nhãn, hôm nay đựng sách (số), mai bỏ giày (chuỗi) vào vẫn được.
+
+> 📄 **Code ví dụ:** [`examples/02-dynamic-typing-trong-javascript.js`](examples/02-dynamic-typing-trong-javascript.js)
 
 ### Gán cho biến chưa khai báo — strict mode bảo vệ bạn
 
-```js
-// Non-strict mode: tự động tạo biến global (việc xấu!)
-num = 5;              // tạo window.num = 5 — ngầm!
-console.log(num);     // 5
-
-// Strict mode: bắt lỗi ngay
-"use strict";
-num = 5;              // ❌ ReferenceError: num is not defined
-```
+> 📄 **Code ví dụ:** [`examples/03-gan-cho-bien-chua-khai-bao-strict-mode.js`](examples/03-gan-cho-bien-chua-khai-bao-strict-mode.js)
 
 ### `const` với object/array — khóa tham chiếu, không khóa nội dung
 
-```js
-const bird = { species: "Kestrel" };
-bird.species = "Striated Caracara"; // ✅ OK — sửa thuộc tính bên trong object
-bird.color = "brown";               // ✅ OK — thêm thuộc tính mới
-// bird = {};                       // ❌ TypeError: Assignment to constant variable
-
-const numbers = [1, 2, 3];
-numbers.push(4);         // ✅ OK — mutate array (push thay đổi nội dung)
-// numbers = [5, 6];     // ❌ TypeError — không gán lại được tham chiếu
-```
+> 📄 **Code ví dụ:** [`examples/04-const-voi-object-array-khoa-tham-chieu-khong.js`](examples/04-const-voi-object-array-khoa-tham-chieu-khong.js)
 
 ### Kiểm tra biến có tồn tại — dùng `typeof`
 
-```js
-var x = 10;
-console.log(typeof x !== "undefined");  // true — biến tồn tại
+Mục con này chỉ cách "gõ cửa" an toàn: `typeof` hỏi thăm biến mà không gây lỗi ngay cả khi biến chưa từng tồn tại.
 
-console.log(typeof z !== "undefined");  // false — z chưa bao giờ khai báo
-// Không lỗi ReferenceError vì typeof an toàn với undeclared variables
-```
+> 📄 **Code ví dụ:** [`examples/05-kiem-tra-bien-co-ton-tai-dung-typeof.js`](examples/05-kiem-tra-bien-co-ton-tai-dung-typeof.js)
 
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 01_variables/01_declarations/
@@ -82,6 +60,8 @@ console.log(typeof z !== "undefined");  // false — z chưa bao giờ khai báo
 
 ## ✅ Điểm mạnh — Tại sao nên học kỹ
 
+Mục này nêu lợi ích của việc nắm chắc phần khai báo biến — nền móng mà mọi code JS đều đi qua.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **`let`/`const` an toàn hơn `var`** | Block scope + chống khai báo trùng → ít bug hơn hẳn |
@@ -91,7 +71,11 @@ console.log(typeof z !== "undefined");  // false — z chưa bao giờ khai báo
 | 5 | **Strict mode bảo vệ** | Ngăn accidental global variables, phát hiện lỗi sớm |
 | 6 | **3 từ khóa ngắn gọn** | Phù hợp cả script ngắn lẫn dự án lớn (kết hợp TypeScript khi cần) |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế, cột "Lý do" cho biết nó thực chất nghĩa là gì — dòng 1–2 là lý do cộng đồng thống nhất bỏ `var`.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của khai báo biến — bẫy 1 (`var` thoát block) là lỗi "kinh điển" nhất của người chuyển từ ngôn ngữ khác sang.
 
 | # | Bẫy | Ví dụ code | Cách tránh |
 |---|-----|-----------|-----------|
@@ -102,7 +86,13 @@ console.log(typeof z !== "undefined");  // false — z chưa bao giờ khai báo
 | 5 | **Không khởi tạo `const`** | `const x;` → `SyntaxError` | Luôn gán giá trị ngay khi khai báo `const` |
 | 6 | **Khai báo lại `let` trong cùng scope** | `let x = 1; let x = 2;` → `SyntaxError` | Gán lại `x = 2` thay vì `let x = 2` |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ code" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 1 và 3 gặp nhiều nhất khi bảo trì code cũ.
+
+> **Tóm gọn 1 câu:** Khai báo là đăng ký hộ khẩu, khởi tạo là dọn vào ở, gán lại là đổi đồ — `var` thì lỏng lẻo, `let`/`const` có "cảnh sát" chặn sai ngay.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "công thức chọn từ khóa" theo từng loại biến — đọc để hình thành phản xạ const → let → (hiếm khi) var.
 
 1. **Giá trị không đổi tham chiếu** (config, DOM element, hằng số) → `const`.
 2. **Biến cần gán lại** (bộ đếm, biến lặp, trạng thái thay đổi) → `let`.
@@ -113,105 +103,31 @@ console.log(typeof z !== "undefined");  // false — z chưa bao giờ khai báo
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ so sánh ba từ khóa đến strict mode — làm tuần tự để thấy lý thuyết sống dần.
+
 ### Ví dụ 1: So sánh var, let, const trong cùng scenario
 
-```js
-// var: function-scoped, có thể khai báo lại, gán lại được
-var x = 10;
-var x = 20;         // ✅ không lỗi — khai báo lại
-console.log(x);     // 20
-
-// let: block-scoped, không khai báo lại được, gán lại được
-let y = 10;
-// let y = 20;      // ❌ SyntaxError: Identifier 'y' has already been declared
-y = 20;             // ✅ gán lại được
-console.log(y);     // 20
-
-// const: block-scoped, không khai báo lại, không gán lại
-const a = 11;
-// a = 12;          // ❌ TypeError: Assignment to constant variable
-// const a = 13;    // ❌ SyntaxError: Identifier 'a' has already been declared
-console.log(a);     // 11
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-so-sanh-var-let-const.js`](examples/06-vi-du-1-so-sanh-var-let-const.js)
 
 ### Ví dụ 2: const với object và array
 
-```js
-// Object: const khóa tham chiếu, nội dung vẫn đổi được
-let dog = { name: "Spot", breed: "Dalmatian" };
-console.log(dog.name);      // "Spot"
-dog.name = "Rex";           // ✅ sửa thuộc tính
-console.log(dog.name);      // "Rex"
-// dog = {};                // ❌ TypeError
-
-// Array: const khóa tham chiếu, vẫn push/pop được
-const scores = [85, 90, 78];
-scores.push(95);            // ✅ thêm phần tử
-console.log(scores);        // [85, 90, 78, 95]
-// scores = [];             // ❌ TypeError
-
-// Object.freeze() — tạo immutable shallow copy
-const frozen = Object.freeze({ name: "immutable" });
-frozen.name = "changed";    // silently fails in strict mode
-console.log(frozen.name);   // "immutable" — không đổi
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-const-voi-object-va-array.js`](examples/07-vi-du-2-const-voi-object-va-array.js)
 
 ### Ví dụ 3: Dynamic typing — biến đổi kiểu tự do
 
-```js
-let mixed = "chuỗi ban đầu";
-console.log(typeof mixed);   // "string"
-
-mixed = 42;
-console.log(typeof mixed);   // "number"
-
-mixed = true;
-console.log(typeof mixed);   // "boolean"
-
-mixed = null;
-console.log(typeof mixed);   // "object" — typeof null === "object" (bug lịch sử)
-
-mixed = undefined;
-console.log(typeof mixed);   // "undefined"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-dynamic-typing-bien-oi-kieu.js`](examples/08-vi-du-3-dynamic-typing-bien-oi-kieu.js)
 
 ### Ví dụ 4: Strict mode — bảo vệ khỏi accidental globals
 
-```js
-"use strict";
-
-// Non-strict: num tự động trở thành global property
-// num = 5;  // nếu bỏ "use strict", dòng này tạo window.num
-
-// Strict: phải khai báo biến trước khi gán
-let num = 5;
-num = 10;         // ✅ gán lại
-console.log(num); // 10
-
-// var trong strict mode vẫn hoạt động nhưng vẫn function-scoped
-var legacy = "ES5";
-console.log(legacy); // "ES5"
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-strict-mode-bao-ve-khoi.js`](examples/09-vi-du-4-strict-mode-bao-ve-khoi.js)
 
 ### Ví dụ 5: Kiểm tra tồn tại biến với typeof
 
-```js
-// typeof an toàn với undeclared variable — không gây ReferenceError
-console.log(typeof stillUndeclared);  // "undefined"
-console.log(typeof stillUndeclared !== "undefined"); // false
-
-// So sánh với truy cập trực tiếp — sẽ lỗi
-// console.log(stillUndeclared);      // ❌ ReferenceError
-
-// Pattern phổ biến: kiểm tra trước khi dùng
-if (typeof myConfig !== "undefined") {
-  console.log(myConfig.theme);
-} else {
-  console.log("Không có config, dùng default");
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-kiem-tra-ton-tai-bien.js`](examples/10-vi-du-5-kiem-tra-ton-tai-bien.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt let/const cạnh các phương án khai báo khác — đọc để biết ranh giới áp dụng của từng phương án.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -221,7 +137,11 @@ if (typeof myConfig !== "undefined") {
 | **Global variables** | Truy cập mọi nơi | Ô nhiễm namespace, khó debug, memory leak | Quick prototype, not production |
 | **Module-scoped const** | Encapsulation tự nhiên | Cần setup module system | Library, package development |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" bên phải là "lời khuyên tóm tắt" — đọc nó trước; dòng 1 là lựa chọn mặc định, các dòng còn lại cho tình huống đặc biệt.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen tốt được các style guide lớn khuyến nghị — đọc để viết đúng chuẩn ngay từ đầu.
 
 - **Mặc định dùng `const`** — nếu không cần gán lại, `const` giúp code an toàn hơn và dễ đọc hơn.
 - **Chỉ dùng `let`** khi chắc chắn biến cần gán lại (bộ đếm `for`, biến trạng thái).
@@ -231,7 +151,11 @@ if (typeof myConfig !== "undefined") {
 - **Kết hợp ESLint** — rule `prefer-const`, `no-var`, `no-undef` enforce best practices tự động.
 - **Tránh dynamic typing lạm dụng** — nếu code liên tục đổi kiểu, cân nhắc TypeScript để catch lỗi compile-time.
 
+> **Tóm gọn 1 câu:** `const` mặc định, `let` khi cần gán lại, tuyệt đối không `var`, kèm strict mode và ESLint — bộ luật khai báo biến hiện đại.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu từng chủ đề về biến.
 
 - Xem thêm: `01_variables/01_declarations/01_let-and-const/` — let/const block scope, TDZ chi tiết
 - Xem thêm: `01_variables/02_hoisting/` — hoisting cơ chế hoạt động

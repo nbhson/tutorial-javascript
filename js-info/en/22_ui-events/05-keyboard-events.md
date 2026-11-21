@@ -4,17 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Before we get to keyboard, please note that on modern devices there are other ways to “input something”. For instance, people use speech recognition (especially on mobile devices) or copy/paste with the mouse.
+This chapter is about keyboard events. First, a quick warning. Modern devices let people "input something" in other ways too. Think of speech recognition on mobile, or copy/paste with the mouse.
 
-So if we want to track any input into an `<input>` field, then keyboard events are not enough. There’s another event named `input` to track changes of an `<input>` field, by any means. And it may be a better choice for such task. We’ll cover it later in the chapter [Events: change, input, cut, copy, paste](/events-change-input).
+So if you want to track anything typed into an `<input>` field, keyboard events alone are not enough. Use the `input` event instead. Think of it as a mailbox that collects every letter, no matter who delivered it. We'll cover it later in the chapter [Events: change, input, cut, copy, paste](/events-change-input).
 
-Keyboard events should be used when we want to handle keyboard actions (virtual keyboard also counts). For instance, to react on arrow keys `Up` and `Down` or hotkeys (including combinations of keys).
+Use keyboard events when you care about the keys themselves. A virtual keyboard counts too. Typical cases: reacting to the arrow keys `Up` and `Down`, or hotkeys (including key combinations).
+
+> **One-line summary:** Keyboard events track physical key presses; use the `input` event to track what actually lands in a field.
 
 ## [Teststand](#keyboard-test-stand)
 
-To better understand keyboard events, you can use the teststand below.
+This playground shows what each event object contains. Press keys and watch the log grow.
 
-Try different key combinations in the text field.
+Try different key combinations in the text field. Each press writes a line with the event name, `key`, `code`, and modifier flags.
 
 Result
 
@@ -118,28 +120,34 @@ form label {
 </html>
 ```
 
+> **One-line summary:** This teststand logs `keydown`, `keyup`, and `keypress` live, with every property of the event object.
+
 ## [Keydown and keyup](#keydown-and-keyup)
 
-The `keydown` events happens when a key is pressed down, and then `keyup` – when it’s released.
+Here are the two core events. `keydown` fires when a key goes down — like pressing a doorbell button. `keyup` fires when it comes back up — like letting go.
+
+> **One-line summary:** `keydown` = press down, `keyup` = release.
 
 ### [event.code and event.key](#event-code-and-event-key)
 
-The `key` property of the event object allows to get the character, while the `code` property of the event object allows to get the “physical key code”.
+Two properties describe every press. `event.key` is the character produced — think of the letter printed on paper. `event.code` is the physical key — think of the fixed spot on the keyboard, no matter what is printed there.
 
-For instance, the same key `Z` can be pressed with or without `Shift`. That gives us two different characters: lowercase `z` and uppercase `Z`.
+For instance, the same key `Z` can be pressed with or without `Shift`. That gives two different characters: lowercase `z` and uppercase `Z`.
 
-The `event.key` is exactly the character, and it will be different. But `event.code` is the same:
+`event.key` is exactly the character, so it changes. But `event.code` stays the same:
 
 | Key | `event.key` | `event.code` |
 | --- | --- | --- |
 | `Z` | `z` (lowercase) | `KeyZ` |
 | `Shift+Z` | `Z` (uppercase) | `KeyZ` |
 
-If a user works with different languages, then switching to another language would make a totally different character instead of `"Z"`. That will become the value of `event.key`, while `event.code` is always the same: `"KeyZ"`.
+> **How to read it:** each row is one press of the `Z` key. The character (`event.key`) changes with `Shift`; the physical key (`event.code`) never does.
+
+If a user works with different languages, switching the language gives a totally different character instead of `"Z"`. That character becomes `event.key`. But `event.code` is always the same: `"KeyZ"`.
 
 “KeyZ” and other key codes
 
-Every key has the code that depends on its location on the keyboard. Key codes described in the [UI Events code specification](https://www.w3.org/TR/uievents-code/).
+Every key has a code based on its position on the keyboard. The [UI Events code specification](https://www.w3.org/TR/uievents-code/) lists them all.
 
 For instance:
 
@@ -147,17 +155,17 @@ For instance:
 - Digit keys have codes: `"Digit<number>"`: `"Digit0"`, `"Digit1"` etc.
 - Special keys are coded by their names: `"Enter"`, `"Backspace"`, `"Tab"` etc.
 
-There are several widespread keyboard layouts, and the specification gives key codes for each of them.
+There are several widespread keyboard layouts. The specification gives key codes for each of them.
 
-Read the [alphanumeric section of the spec](https://www.w3.org/TR/uievents-code/#key-alphanumeric-section) for more codes, or just press a key in the [teststand](#keyboard-test-stand) above.
+Read the [alphanumeric section of the spec](https://www.w3.org/TR/uievents-code/#key-alphanumeric-section) for more codes. Or just press a key in the [teststand](#keyboard-test-stand) above and read the result.
 
 Case matters: `"KeyZ"`, not `"keyZ"`
 
-Seems obvious, but people still make mistakes.
+Sounds obvious, but people still get it wrong.
 
-Please evade mistypes: it’s `KeyZ`, not `keyZ`. The check like `event.code=="keyZ"` won’t work: the first letter of `"Key"` must be uppercase.
+Please avoid typos: it's `KeyZ`, not `keyZ`. A check like `event.code=="keyZ"` won't work. The first letter of `"Key"` must be uppercase.
 
-What if a key does not give any character? For instance, `Shift` or `F1` or others. For those keys, `event.key` is approximately the same as `event.code`:
+What about keys that produce no character at all? Think of `Shift`, `F1`, and friends. For those, `event.key` is roughly the same as `event.code`:
 
 | Key | `event.key` | `event.code` |
 | --- | --- | --- |
@@ -165,13 +173,15 @@ What if a key does not give any character? For instance, `Shift` or `F1` or othe
 | `Backspace` | `Backspace` | `Backspace` |
 | `Shift` | `Shift` | `ShiftRight` or `ShiftLeft` |
 
-Please note that `event.code` specifies exactly which key is pressed. For instance, most keyboards have two `Shift` keys: on the left and on the right side. The `event.code` tells us exactly which one was pressed, and `event.key` is responsible for the “meaning” of the key: what it is (a “Shift”).
+> **How to read it:** for special keys the two columns look alike. The only real difference is `Shift`: `event.code` also tells you left or right.
 
-Let’s say, we want to handle a hotkey: `Ctrl+Z` (or `Cmd+Z` for Mac). Most text editors hook the “Undo” action on it. We can set a listener on `keydown` and check which key is pressed.
+Note that `event.code` names the exact key. Most keyboards have two `Shift` keys: left and right. `event.code` tells you which one was pressed. `event.key` carries the "meaning" instead: what the key is (a "Shift").
 
-There’s a dilemma here: in such a listener, should we check the value of `event.key` or `event.code`?
+Say we want a hotkey: `Ctrl+Z` (or `Cmd+Z` on Mac). Most text editors hook "Undo" onto it. We can listen on `keydown` and check which key was pressed.
 
-On one hand, the value of `event.key` is a character, it changes depending on the language. If the visitor has several languages in OS and switches between them, the same key gives different characters. So it makes sense to check `event.code`, it’s always the same.
+Here comes a dilemma. In that listener, should we check `event.key` or `event.code`?
+
+On one hand, `event.key` is a character, and characters depend on the language. A visitor with several OS languages gets different characters from the same key. So checking `event.code` makes sense — it never changes.
 
 Like this:
 
@@ -183,53 +193,55 @@ document.addEventListener('keydown', function(event) {
 });
 ```
 
-On the other hand, there’s a problem with `event.code`. For different keyboard layouts, the same key may have different characters.
+On the other hand, `event.code` has a catch. Different layouts can put different characters on the same physical key.
 
-For example, here are US layout (“QWERTY”) and German layout (“QWERTZ”) under it (from Wikipedia):
+For example, here are the US layout ("QWERTY") and the German layout ("QWERTZ") under it (from Wikipedia):
 
 ![](/article/keyboard-events/us-layout.svg)
 
 ![](/article/keyboard-events/german-layout.svg)
 
-For the same key, US layout has “Z”, while German layout has “Y” (letters are swapped).
+For the same physical key, the US layout has "Z", while the German layout has "Y" (the letters are swapped).
 
-Literally, `event.code` will equal `KeyZ` for people with German layout when they press `Y`.
+Literally, `event.code` equals `KeyZ` for a German-layout user pressing `Y`.
 
-If we check `event.code == 'KeyZ'` in our code, then for people with German layout such test will pass when they press `Y`.
+So `event.code == 'KeyZ'` in our code also matches when a German-layout user presses `Y`. That sounds odd, but it is. The [specification](https://www.w3.org/TR/uievents-code/#table-key-code-alphanumeric-writing-system) mentions this behavior explicitly.
 
-That sounds really odd, but so it is. The [specification](https://www.w3.org/TR/uievents-code/#table-key-code-alphanumeric-writing-system) explicitly mentions such behavior.
+To sum up: `event.code` can point at a "wrong" character on an unexpected layout. Luckily, only a few codes behave like this, e.g. `keyA`, `keyQ`, `keyZ`. Special keys such as `Shift` are safe. The [specification](https://www.w3.org/TR/uievents-code/#table-key-code-alphanumeric-writing-system) lists the affected ones.
 
-So, `event.code` may match a wrong character for unexpected layout. Same letters in different layouts may map to different physical keys, leading to different codes. Luckily, that happens only with several codes, e.g. `keyA`, `keyQ`, `keyZ` (as we’ve seen), and doesn’t happen with special keys such as `Shift`. You can find the list in the [specification](https://www.w3.org/TR/uievents-code/#table-key-code-alphanumeric-writing-system).
+So which one should you pick? It depends on the job.
 
-To reliably track layout-dependent characters, `event.key` may be a better way.
+Want to handle layout-dependent characters? Then `event.key` is the way to go.
 
-On the other hand, `event.code` has the benefit of staying always the same, bound to the physical key location. So hotkeys that rely on it work well even in case of a language switch.
+Want a hotkey that keeps working after a language switch? Then `event.code` may be better — it stays glued to the physical key.
 
-Do we want to handle layout-dependant keys? Then `event.key` is the way to go.
-
-Or we want a hotkey to work even after a language switch? Then `event.code` may be better.
+> **One-line summary:** `event.key` = the character (layout-dependent), `event.code` = the physical key (stable, but may surprise you on other layouts).
 
 ## [Auto-repeat](#auto-repeat)
 
-If a key is being pressed for a long enough time, it starts to “auto-repeat”: the `keydown` triggers again and again, and then when it’s released we finally get `keyup`. So it’s kind of normal to have many `keydown` and a single `keyup`.
+Hold a key down long enough and it starts to "auto-repeat": `keydown` fires again and again. Only when you finally release it do you get a single `keyup`. So many `keydown`s with one `keyup` is normal — like holding down a piano key that keeps sounding.
 
-For events triggered by auto-repeat, the event object has `event.repeat` property set to `true`.
+For auto-repeat events, the event object has `event.repeat` set to `true`.
+
+> **One-line summary:** holding a key repeats `keydown` with `event.repeat == true`; `keyup` fires once at the end.
 
 ## [Default actions](#default-actions)
 
-Default actions vary, as there are many possible things that may be initiated by the keyboard.
+This section lists what a key press can trigger, and how to cancel it. You need this to build things like filtered inputs.
+
+Default actions vary, because the keyboard can start many things.
 
 For instance:
 
 - A character appears on the screen (the most obvious outcome).
 - A character is deleted (`Delete` key).
 - The page is scrolled (`PageDown` key).
-- The browser opens the “Save Page” dialog (`Ctrl+S`)
+- The browser opens the "Save Page" dialog (`Ctrl+S`)
 - …and so on.
 
-Preventing the default action on `keydown` can cancel most of them, with the exception of OS-based special keys. For instance, on Windows `Alt+F4` closes the current browser window. And there’s no way to stop it by preventing the default action in JavaScript.
+Preventing the default action on `keydown` cancels most of them. OS-level special keys are the exception. For instance, on Windows `Alt+F4` closes the browser window. JavaScript cannot stop that, no matter what.
 
-For instance, the `<input>` below expects a phone number, so it does not accept keys except digits, `+`, `()` or `-`:
+For instance, the `<input>` below expects a phone number. So it accepts only digits, `+`, `()` or `-`:
 
 ```
 <script>
@@ -240,13 +252,13 @@ function checkPhoneKey(key) {
 <input onkeydown="return checkPhoneKey(event.key)" placeholder="Phone, please" type="tel">
 ```
 
-The `onkeydown` handler here uses `checkPhoneKey` to check for the key pressed. If it’s valid (from `0..9` or one of `+-()`), then it returns `true`, otherwise `false`.
+The `onkeydown` handler here calls `checkPhoneKey` on every press. The check returns `true` for valid keys (`0..9` or `+-()`), and `false` otherwise.
 
-As we know, the `false` value returned from the event handler, assigned using a DOM property or an attribute, such as above, prevents the default action, so nothing appears in the `<input>` for keys that don’t pass the test. (The `true` value returned doesn’t affect anything, only returning `false` matters)
+As we know, `false` returned from a handler assigned via a DOM property or attribute prevents the default action. So nothing appears in the `<input>` for keys that fail the test. (Returning `true` changes nothing; only `false` matters.)
 
-Please note that special keys, such as `Backspace`, `Left`, `Right`, do not work in the input. That’s a side effect of the strict filter `checkPhoneKey`. These keys make it return `false`.
+Watch out: special keys like `Backspace`, `Left`, `Right` stop working too. That's a side effect of the strict filter. These keys also make it return `false`.
 
-Let’s relax the filter a little bit by allowing arrow keys `Left`, `Right` and `Delete`, `Backspace`:
+Let's relax the filter a bit. Allow the arrow keys `Left`, `Right`, plus `Delete` and `Backspace`:
 
 ```
 <script>
@@ -258,41 +270,55 @@ function checkPhoneKey(key) {
 <input onkeydown="return checkPhoneKey(event.key)" placeholder="Phone, please" type="tel">
 ```
 
-Now arrows and deletion works well.
+Now arrows and deletion work again.
 
-Even though we have the key filter, one still can enter anything using a mouse and right-click + Paste. Mobile devices provide other means to enter values. So the filter is not 100% reliable.
+One more catch. The key filter is not bulletproof. Anyone can still paste anything with a right-click + Paste. Mobile devices add even more input methods. So treat this filter as a helper, not a guard.
 
-The alternative approach would be to track the `oninput` event – it triggers *after* any modification. There we can check the new `input.value` and modify it/highlight the `<input>` when it’s invalid. Or we can use both event handlers together.
+The alternative is to track the `oninput` event. It fires *after* any modification. There you can check the new `input.value`, fix it, or highlight the `<input>` when it's invalid. Or use both handlers together.
+
+> **One-line summary:** `return false` on `keydown` cancels a key's default action; filter keys, but verify the final value with `oninput`.
 
 ## [Legacy](#legacy)
 
-In the past, there was a `keypress` event, and also `keyCode`, `charCode`, `which` properties of the event object.
+A bit of history, so old code doesn't surprise you.
 
-There were so many browser incompatibilities while working with them, that developers of the specification had no way, other than deprecating all of them and creating new, modern events (described above in this chapter). The old code still works, as browsers keep supporting them, but there’s totally no need to use those any more.
+In the past, there was a `keypress` event, plus `keyCode`, `charCode`, `which` properties on the event object.
+
+Browsers disagreed on them so much that the spec authors gave up. They deprecated everything and created the modern events described above. Old code still runs, because browsers keep supporting it. But there's no reason to write it today.
+
+> **One-line summary:** `keypress`/`keyCode`/`charCode`/`which` are deprecated history — use `keydown`/`keyup` with `key`/`code`.
 
 ## [Mobile Keyboards](#mobile-keyboards)
 
-When using virtual/mobile keyboards, formally known as IME (Input-Method Editor), the W3C standard states that a KeyboardEvent’s [`e.keyCode` should be `229`](https://www.w3.org/TR/uievents/#determine-keydown-keyup-keyCode) and [`e.key` should be `"Unidentified"`](https://www.w3.org/TR/uievents-key/#key-attr-values).
+Mobile keyboards behave differently, and this section tells you why.
 
-While some of these keyboards might still use the right values for `e.key`, `e.code`, `e.keyCode`… when pressing certain keys such as arrows or backspace, there’s no guarantee, so your keyboard logic might not always work on mobile devices.
+With virtual/mobile keyboards — formally called IME (Input-Method Editor) — the W3C standard says a KeyboardEvent's [`e.keyCode` should be `229`](https://www.w3.org/TR/uievents/#determine-keydown-keyup-keyCode) and [`e.key` should be `"Unidentified"`](https://www.w3.org/TR/uievents-key/#key-attr-values).
+
+Some mobile keyboards still report correct values for `e.key`, `e.code`, `e.keyCode`… for keys like arrows or backspace. But there's no guarantee. So your keyboard logic may break on mobile devices.
+
+> **One-line summary:** on mobile keyboards, key event values are unreliable (often `keyCode == 229`) — test your logic on real devices.
 
 ## [Summary](#summary)
 
-Pressing a key always generates a keyboard event, be it symbol keys or special keys like `Shift` or `Ctrl` and so on. The only exception is `Fn` key that sometimes presents on a laptop keyboard. There’s no keyboard event for it, because it’s often implemented on lower level than OS.
+Time to pack everything up.
+
+Pressing a key always generates a keyboard event — symbol keys and special keys like `Shift` or `Ctrl` alike. The only exception is the `Fn` key on some laptops. It has no keyboard event, because it's often implemented below the OS level.
 
 Keyboard events:
 
-- `keydown` – on pressing the key (auto-repeats if the key is pressed for long),
+- `keydown` – on pressing the key (auto-repeats if the key is held),
 - `keyup` – on releasing the key.
 
 Main keyboard event properties:
 
-- `code` – the “key code” (`"KeyA"`, `"ArrowLeft"` and so on), specific to the physical location of the key on keyboard.
-- `key` – the character (`"A"`, `"a"` and so on), for non-character keys, such as `Esc`, usually has the same value as `code`.
+- `code` – the "key code" (`"KeyA"`, `"ArrowLeft"` and so on), tied to the physical location of the key.
+- `key` – the character (`"A"`, `"a"` and so on); for non-character keys like `Esc`, usually the same value as `code`.
 
-In the past, keyboard events were sometimes used to track user input in form fields. That’s not reliable, because the input can come from various sources. We have `input` and `change` events to handle any input (covered later in the chapter [Events: change, input, cut, copy, paste](/events-change-input)). They trigger after any kind of input, including copy-pasting or speech recognition.
+In the past, keyboard events were sometimes used to track user input in form fields. That's unreliable: input can come from many sources. Use the `input` and `change` events to handle any input (covered later in [Events: change, input, cut, copy, paste](/events-change-input)). They trigger after any kind of input, including paste or speech recognition.
 
-We should use keyboard events when we really want keyboard. For example, to react on hotkeys or special keys.
+So the rule of thumb: use keyboard events only when you really want the keyboard. Hotkeys and special keys are the classic cases.
+
+> **One-line summary:** `keydown`/`keyup` + `key`/`code` cover the keyboard; for text input in fields, prefer `input`/`change`.
 
 ---
 
@@ -306,7 +332,9 @@ We should use keyboard events when we really want keyboard. For example, to reac
 
 importance: 5
 
-Create a function `runOnKeys(func, code1, code2, ... code_n)` that runs `func` on simultaneous pressing of keys with codes `code1`, `code2`, …, `code_n`.
+Your turn to practice hotkeys.
+
+Create a function `runOnKeys(func, code1, code2, ... code_n)` that runs `func` when keys with codes `code1`, `code2`, …, `code_n` are all pressed at once.
 
 For instance, the code below shows `alert` when `"Q"` and `"W"` are pressed together (in any language, with or without CapsLock)
 
@@ -322,10 +350,12 @@ runOnKeys(
 
 solution
 
+Here's the idea, in plain words.
+
 We should use two handlers: `document.onkeydown` and `document.onkeyup`.
 
-Let’s create a set `pressed = new Set()` to keep currently pressed keys.
+Let's create a set `pressed = new Set()` to keep currently pressed keys — like a coat check: keys go in on `keydown` and come out on `keyup`. The first handler adds to it, the second one removes. On every `keydown` we check if enough keys are held, and run the function if so.
 
-The first handler adds to it, while the second one removes from it. Every time on `keydown` we check if we have enough keys pressed, and run the function if it is so.
+> **One-line summary:** track held keys in a `Set` via `keydown`/`keyup`; when all needed codes are present, run the function.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/hEVU2vpjFxTqkowk?p=preview)

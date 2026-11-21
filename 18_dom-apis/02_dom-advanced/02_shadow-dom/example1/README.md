@@ -2,13 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Shadow DOM** là kỹ thuật đóng gói markup + style bên trong một "shadow tree" tách biệt khỏi main document DOM. Element chứa shadow tree gọi là **shadow host**.
+Mục này giới thiệu ví dụ đầu tiên về Shadow DOM — cách bọc markup và style trong một "shadow tree" tách biệt. Đọc nó để thấy encapsulation chạy thật như thế nào.
 
-```js
-const host = document.querySelector("#host");
-const shadow = host.attachShadow({ mode: "open" | "closed" });
-shadow.innerHTML = `<style>.box{color:red}</style><div class="box">Tôi trong shadow</div>`;
-```
+**Shadow DOM** là kỹ thuật đóng gói markup + style bên trong một "shadow tree" tách biệt khỏi main document DOM. Element chứa shadow tree gọi là **shadow host**. Ví von: như **phòng riêng trong chung cư** — bạn trang trí trong phòng thế nào cũng được, hàng xóm (trang chính) không nhìn thấy và cũng không bị ảnh hưởng.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 ### Mode: open vs closed
 
@@ -16,6 +14,8 @@ shadow.innerHTML = `<style>.box{color:red}</style><div class="box">Tôi trong sh
 |---|---|---|---|
 | `open` | `host.shadowRoot` truy cập được từ bên ngoài | Dễ — DevTools hiển thị shadow tree | Development, debugging |
 | `closed` | `host.shadowRoot` trả về `null` | Khó — phải qua DevTools Elements panel | Production, strict encapsulation |
+
+> **Cách đọc bảng này:** so sánh 2 dòng theo cột **Debugging** — đó là khác biệt thực tế nhất khi mới học; cột **Use case** gợi ý mode nên dùng cho từng môi trường.
 
 **Lưu ý**: `closed` mode không tuyệt đối bảo mật — DevTools vẫn hiển thị shadow tree trong Elements panel. Đây là encapsulation qua API, không phải security.
 
@@ -26,55 +26,25 @@ shadow.innerHTML = `<style>.box{color:red}</style><div class="box">Tôi trong sh
 - `:host` selector — target chính host element từ trong shadow.
 - `::slotted(selector)` — target element được project vào slot từ light DOM.
 
+> **Tóm gọn 1 câu:** Shadow DOM là "phòng riêng cách âm": CSS trong đó không rò ra, CSS ngoài không lọt vào — `:host` và `::slotted` là hai cánh cửa điều khiển style qua ranh giới.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### Shadow DOM cơ bản
-```js
-const host = document.getElementById("widget");
-const shadow = host.attachShadow({ mode: "open" });
+Mục này dẫn tới ba file ví dụ: shadow DOM cơ bản, so sánh CSS scope trong/ngoài shadow, và `:host` selector.
 
-shadow.innerHTML = `
-  <style>
-    :host { display: block; padding: 16px; }
-    .title { color: blue; font-weight: bold; }
-  </style>
-  <h2 class="title">Shadow Component</h2>
-  <p>Nội dung trong shadow DOM, CSS global không ảnh hưởng.</p>
-`;
-```
+### Shadow DOM cơ bản
+> 📄 **Code ví dụ:** [`examples/02-shadow-dom-co-ban.js`](examples/02-shadow-dom-co-ban.js)
 
 ### So sánh CSS scope
-```html
-<!-- Main document CSS -->
-<style>
-  .box { color: green; } /* áp dụng cho host DOM */
-</style>
-
-<!-- Shadow DOM CSS -->
-<style>
-  .box { color: red !important; } /* áp dụng cho shadow DOM */
-</style>
-```
+> 📄 **Code ví dụ:** [`examples/03-so-sanh-css-scope.html`](examples/03-so-sanh-css-scope.html)
 → `.box` trong shadow luôn đỏ, `.box` bên ngoài luôn xanh — **không ảnh hưởng lẫn nhau**.
 
 ### Host selector
-```css
-:host {
-  display: block;
-  border: 1px solid #ccc;
-  border-radius: 8px;
-}
-
-:host(:hover) {
-  border-color: blue;
-}
-
-:host(.featured) {
-  background: yellow;
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-host-selector.css`](examples/04-host-selector.css)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lợi ích cốt lõi của encapsulation — đọc để hiểu vì sao component "tự vệ" được hoàn toàn.
 
 1. **Style bên trong không rò rỉ ra ngoài** — CSS global không ảnh hưởng, component tự chứa đầy đủ style.
 2. **HTML/CSS bên trong không bị CSS global ghi đè** (trừ `::part` / `::slotted`) — encapsulation là thật.
@@ -84,6 +54,8 @@ shadow.innerHTML = `
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này nhắc bạn không đặt niềm tin sai chỗ: `closed` không phải khóa bảo mật, và query từ ngoài không vào được shadow.
+
 1. **`closed` không tuyệt đối** — vẫn có thể leak qua `inspect()` DevTools. Đừng dựa vào closed mode cho security.
 2. **Shadow DOM không share CSS variables từ host** trừ khi define `:host` — CSS custom properties vẫn inherited.
 3. **Debug khó hơn** một chút vì element bị "ẩn" trong shadow boundary — cần mở DevTools Elements panel.
@@ -91,7 +63,11 @@ shadow.innerHTML = `
 5. **`computedStyle` từ ngoài không đọc được shadow internals** — `getComputedStyle(host)` không hiện shadow styles.
 6. **JavaScript query từ ngoài không vào được shadow** — `host.querySelector('.box')` không tìm thấy element trong shadow.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Bẫy số một: `closed` chỉ là "đóng cửa từ API", không phải két sắt — DevTools vẫn soi được, nên đừng đặt bí mật gì trong đó.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra lúc nào encapsulation kiểu shadow là lựa chọn đúng: web component, widget nhúng, design system.
 
 1. **Web Components tái sử dụng** (custom element + shadow) — component tự chứa đầy đủ.
 2. **Widget nhúng từ bên thứ ba** (iframe alternative) — nhẹ hơn iframe, cùng encapsulation.
@@ -101,74 +77,16 @@ shadow.innerHTML = `
 
 ## 🎯 Ví dụ minh họa
 
-### Ví dụ 1: Shadow DOM basic
-```js
-const host = document.getElementById("widget");
-const shadow = host.attachShadow({ mode: "open" });
+Mục này gồm ba ví dụ tăng dần: shadow DOM basic, modal đóng gói, và component nhận theme.
 
-shadow.innerHTML = `
-  <style>
-    :host { display: block; padding: 16px; }
-    .title { color: blue; font-weight: bold; }
-    .content { color: #333; }
-  </style>
-  <h2 class="title">Shadow Component</h2>
-  <p class="content">Nội dung trong shadow DOM, CSS global không ảnh hưởng.</p>
-`;
-```
+### Ví dụ 1: Shadow DOM basic
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-shadow-dom-basic.js`](examples/05-vi-du-1-shadow-dom-basic.js)
 
 ### Ví dụ 2: Encapsulated modal component
-```js
-class Modal extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>
-        :host { display: none; position: fixed; inset: 0; z-index: 9999; }
-        :host([open]) { display: flex; }
-        .overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.5); }
-        .dialog { position: relative; background: white; padding: 24px; border-radius: 8px; max-width: 400px; margin: auto; }
-        .close { position: absolute; top: 8px; right: 8px; cursor: pointer; background: none; border: none; font-size: 20px; }
-      </style>
-      <div class="overlay"></div>
-      <div class="dialog">
-        <button class="close">×</button>
-        <slot></slot>
-      </div>
-    `;
-    
-    this.shadowRoot.querySelector('.close').addEventListener('click', () => {
-      this.removeAttribute('open');
-    });
-    this.shadowRoot.querySelector('.overlay').addEventListener('click', () => {
-      this.removeAttribute('open');
-    });
-  }
-  
-  open() { this.setAttribute('open', ''); }
-  close() { this.removeAttribute('open'); }
-}
-customElements.define('app-modal', Modal);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-encapsulated-modal-component.js`](examples/06-vi-du-2-encapsulated-modal-component.js)
 
 ### Ví dụ 3: Theme-aware shadow component
-```js
-class ThemedCard extends HTMLElement {
-  constructor() {
-    super();
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>
-        :host { display: block; padding: 16px; border-radius: 8px; background: var(--card-bg, white); color: var(--card-color, black); }
-        h3 { margin-top: 0; }
-      </style>
-      <h3><slot name="title">Default Title</slot></h3>
-      <div><slot></slot></div>
-    `;
-  }
-}
-customElements.define('themed-card', ThemedCard);
-// Usage: <themed-card style="--card-bg: #f0f0f0;"><!-- content --></themed-card>
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-theme-aware-shadow-component.js`](examples/07-vi-du-3-theme-aware-shadow-component.js)
 
 ## 🔗 Liên kết chéo
 

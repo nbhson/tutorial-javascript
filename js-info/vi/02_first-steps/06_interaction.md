@@ -6,9 +6,13 @@
 
 Khi chúng ta sẽ sử dụng trình duyệt như môi trường demo của mình, hãy xem một vài hàm để tương tác với người dùng: `alert`, `prompt` và `confirm`.
 
+Ba hàm này là "bộ ba cửa sổ thoại" của trình duyệt: một cái chỉ hô to thông báo (alert), một cái hỏi và nhận chữ (prompt), một cái hỏi và nhận quyết định có/không (confirm).
+
 ## [alert](#alert)
 
-Hàm này chúng ta đã thấy rồi. Nó hiển thị một thông báo và đợi người dùng nhấn “OK”.
+Mục này giới thiệu hàm đầu tiên — đọc để hiểu thế nào là "cửa sổ modal" và vì sao nó chặn cả trang.
+
+Hàm này chúng ta đã thấy rồi. Nó hiển thị một thông báo và đợi người dùng nhấn "OK".
 
 Ví dụ:
 
@@ -19,6 +23,8 @@ alert("Hello");
 Cửa sổ nhỏ với thông báo được gọi là *cửa sổ modal*. Từ “modal” có nghĩa là người truy cập không thể tương tác với phần còn lại của trang, nhấn các nút khác, v.v., cho đến khi họ xử lý cửa sổ. Trong trường hợp này – cho đến khi họ nhấn “OK”.
 
 ## [prompt](#prompt)
+
+Mục này nói về hàm "hỏi và nhận chữ" — đọc để biết cú pháp hai tham số và giá trị trả về khi người dùng bấm Cancel.
 
 Hàm `prompt` nhận hai đối số:
 
@@ -68,6 +74,8 @@ let test = prompt("Test", ''); // <-- cho IE
 
 ## [confirm](#confirm)
 
+Mục này nói về hàm "hỏi và nhận quyết định" — đọc để biết nó trả về `true`/`false` như thế nào.
+
 Cú pháp:
 
 ```
@@ -106,7 +114,12 @@ Có hai hạn chế được chia sẻ bởi tất cả các phương pháp ở 
 1. Vị trí chính xác của cửa sổ modal được xác định bởi trình duyệt. Thông thường, nó ở trung tâm.
 2. Ngoại hình chính xác của cửa sổ cũng phụ thuộc vào trình duyệt. Chúng ta không thể sửa đổi nó.
 
-Đó là cái giá cho sự đơn giản. Có những cách khác để hiển thị các cửa sổ đẹp hơn và tương tác phong phú hơn với người truy cập, nhưng nếu “nút chuông và còi” không quá quan trọng, các phương pháp này hoạt động rất tốt.
+1. Vị trí chính xác của cửa sổ modal được xác định bởi trình duyệt. Thông thường, nó ở trung tâm.
+2. Ngoại hình chính xác của cửa sổ cũng phụ thuộc vào trình duyệt. Chúng ta không thể sửa đổi nó.
+
+Đó là cái giá cho sự đơn giản. Có những cách khác để hiển thị các cửa sổ đẹp hơn và tương tác phong phú hơn với người truy cập, nhưng nếu "nút chuông và còi" không quá quan trọng, các phương pháp này hoạt động rất tốt.
+
+> **Tóm gọn 1 câu:** `alert`/`prompt`/`confirm` là "bộ ba giao dịch nhanh" — đơn giản, chuẩn mỗi trình duyệt, nhưng modal chặn trang và bạn không chỉnh được vẻ ngoài.
 
 ---
 

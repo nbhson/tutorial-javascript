@@ -6,6 +6,8 @@
 
 Alternation là thuật ngữ trong regular expression thực ra chỉ đơn giản là “OR”.
 
+Nói đời thường: nó là "hoặc" trong câu "uống trà hoặc cà phê" — khớp cái này hay cái kia đều được. Mục này dạy bạn dùng đúng "hoặc" trong regex.
+
 Trong regular expression nó được ký hiệu bằng ký tự đường thẳng đứng `|`.
 
 Ví dụ, ta cần tìm các ngôn ngữ lập trình: HTML, PHP, Java hoặc JavaScript.
@@ -26,6 +28,8 @@ Ta đã từng thấy một thứ tương tự – dấu ngoặc vuông. Chúng 
 
 Dấu ngoặc vuông chỉ cho phép các ký tự hoặc lớp ký tự. Alternation cho phép bất kỳ biểu thức nào. Một regexp `A|B|C` có nghĩa là một trong các biểu thức `A`, `B` hoặc `C`.
 
+Khác biệt như chênh lệch giữa "chọn một trong vài món trong thực phẩm có sẵn" (ngoặc vuông) và "chọn một trong nhiều nhà hàng bất kỳ" (alternation).
+
 Ví dụ:
 
 - `gr(a|e)y` có nghĩa giống hệt `gr[ae]y`.
@@ -36,7 +40,13 @@ Ví dụ:
 - `I love HTML|CSS` khớp `I love HTML` hoặc `CSS`.
 - `I love (HTML|CSS)` khớp `I love HTML` hoặc `I love CSS`.
 
+Cặp ngoặc đơn chính là "vạch kẻ phạm vi": không có nó, dấu `|` chia cả câu; có nó, dấu `|` chỉ chia trong ngoặc.
+
+> **Tóm gọn 1 câu:** `|` nghĩa là "hoặc" trong regex, và muốn giới hạn phạm vi của nó thì bọc trong ngoặc đơn.
+
 ## [Ví dụ: regexp cho thời gian](#example-regexp-for-time)
+
+Mục này đi qua một bài toán thật: viết regex nhận đúng giờ `hh:mm` và chặn các giờ vô lý như `25:99`. Nó cho thấy sức mạnh và cả cái bẫy của alternation.
 
 Trong các bài trước có một bài toán xây dựng regexp để tìm thời gian ở dạng `hh:mm`, ví dụ `12:00`. Nhưng một `\d\d:\d\d` đơn giản quá mơ hồ. Nó chấp nhận `25:99` như thời gian (vì 99 phút khớp pattern, nhưng thời điểm đó không hợp lệ).
 
@@ -66,6 +76,8 @@ Pattern đó tìm `[01]\d` hoặc `2[0-3]:[0-5]\d`.
 
 Nhưng điều đó sai, alternation nên chỉ được dùng trong phần “giờ” của regular expression, để cho phép `[01]\d` HOẶC `2[0-3]`. Hãy sửa bằng cách bọc “giờ” trong dấu ngoặc đơn: `([01]\d|2[0-3]):[0-5]\d`.
 
+Lỗi này giống viết nhầm "ăn cơm hoặc phở với bạn" thành "ăn cơm, hoặc (phở với bạn)" — nghĩa đổi hẳn. Ngoặc là cái chốt nghĩa.
+
 Giải pháp cuối cùng:
 
 ```
@@ -73,6 +85,8 @@ let regexp = /([01]\d|2[0-3]):[0-5]\d/g;
 
 alert("00:00 10:10 23:59 25:99 1:2".match(regexp)); // 00:00,10:10,23:59
 ```
+
+> **Tóm gọn 1 câu:** Bọc phần giờ trong ngoặc — `([01]\d|2[0-3]):[0-5]\d` — để dấu `|` chỉ chia trong phần giờ, không nuốt luôn cả phần phút.
 
 ---
 
@@ -83,6 +97,8 @@ alert("00:00 10:10 23:59 25:99 1:2".match(regexp)); // 00:00,10:10,23:59
 ## [Bài tập](#tasks)
 
 ### [Tìm ngôn ngữ lập trình](#find-programming-languages)
+
+Bài tập đầu tiên cho thấy một cái bẫy kinh điển của alternation: thứ tự các nhánh có ý nghĩa.
 
 Có rất nhiều ngôn ngữ lập trình, ví dụ Java, JavaScript, PHP, C, C++.
 
@@ -108,7 +124,7 @@ let str = "Java, JavaScript, PHP, C, C++";
 alert( str.match(regexp) ); // Java,Java,PHP,C,C
 ```
 
-Engine regular expression tìm kiếm các alternation lần lượt. Nghĩa là: trước hết nó kiểm tra có `Java` không, nếu không – thì tìm `JavaScript` và cứ thế.
+The same idea applies: engine regex đọc từng nhánh theo thứ tự, giống bạn soát danh sách khách từ trên xuống và dừng ở tên đầu tiên khớp.
 
 Kết quả là, `JavaScript` không bao giờ được tìm thấy, chỉ vì `Java` được kiểm tra trước.
 
@@ -129,9 +145,15 @@ let str = "Java, JavaScript, PHP, C, C++";
 alert( str.match(regexp) ); // Java,JavaScript,PHP,C,C++
 ```
 
+Regex đọc các nhánh từ trái sang phải và dừng ở nhánh khớp đầu tiên — giống soát danh sách khách từ trên xuống và dừng ở tên đầu tiên trùng.
+
+> **Tóm gọn 1 câu:** Đặt nhánh dài hơn lên trước (`JavaScript|Java`) hoặc gộp chung bằng `Java(Script)?`, vì regex luôn lấy nhánh khớp đầu tiên nó gặp.
+
 ### [Tìm cặp bbtag](#find-bbtag-pairs)
 
 Một “bb-tag” có dạng `[tag]...[/tag]`, trong đó `tag` là một trong: `b`, `url` hoặc `quote`.
+
+Nói đời thường: bb-tag giống đóng gói quà — `[b]` là miếng băng keo đầu, `[/b]` là miếng băng keo cuối, ở giữa là quà. Ta cần tìm được cả cặp băng keo kèm quà bên trong.
 
 Ví dụ:
 
@@ -187,6 +209,10 @@ Rồi để tìm mọi thứ cho đến tag đóng – hãy dùng pattern `.*?` 
 
 Pattern đầy đủ: `\[(b|url|quote)\].*?\[/\1]`.
 
+Backreference `\1` hoạt động như vé có in sẵn tên: tag mở ghi tên gì (`b`, `url` hay `quote`), tag đóng phải đúng tên đó thì mới khớp.
+
+Pattern này dùng alternation ở chỗ nào? Nó nằm trong `\[(b|url|quote)\]` — chọn một trong ba tên tag.
+
 Trong thực tế:
 
 ```
@@ -204,6 +230,8 @@ alert( str.match(regexp) ); // [b]hello![/b],[quote][url]http://google.com[/url]
 
 Lưu ý rằng ngoài việc escape `[`, ta còn phải escape dấu gạch chéo cho tag đóng `[\/\1]`, vì bình thường dấu gạch chéo đóng pattern.
 
+> **Tóm gọn 1 câu:** Dùng `\[(b|url|quote)\].*?\[/\1]` với flag `s` — alternation chọn tên tag, còn backreference `\1` bảo đảm tag đóng phải cùng loại với tag mở.
+
 ### [Tìm chuỗi có dấu nháy](#find-quoted-strings)
 
 Tạo một regexp để tìm các chuỗi trong dấu nháy đôi `"..."`.
@@ -217,6 +245,8 @@ let str = "Just like \"here\".";
 Hãy lưu ý, đặc biệt là, rằng một dấu nháy được escape `\"` không kết thúc chuỗi.
 
 Vậy ta nên tìm từ dấu nháy này đến dấu nháy kia, bỏ qua các dấu nháy được escape trên đường đi.
+
+Hình dung như đọc một câu trích dẫn: dấu nháy là điểm đi và điểm đến, còn dấu `\"` chỉ là dấu nháy "cảnh sát giao thông" waving cho bạn đi qua — không phải điểm đến.
 
 Đó là phần cốt lõi của bài toán, nếu không thì nó sẽ tầm thường.
 
@@ -258,6 +288,14 @@ let str = ' .. "test me" .. "Say \\"Hello\\"!" .. "\\\\ \\"" .. ';
 alert( str.match(regexp) ); // "test me","Say \"Hello\"!","\\ \""
 ```
 
+Giải thích từng mảnh của pattern theo kiểu đời thường:
+
+- `"` — điểm xuất phát: dấu nháy mở.
+- `\\.` — gặp backslash thì "ăn kèm" luôn ký tự sau nó; đây là cách bỏ qua các dấu nháy và backslash đã được escape.
+- `[^"\\]` — nếu không phải backslash thì lấy ký tự nào cũng được, miễn không phải dấu nháy (kết thúc) hay backslash đơn lẻ.
+
+> **Tóm gọn 1 câu:** Pattern `/"(\\.|[^"\\])*"/g` nghĩa là: nháy mở → lặp lại (backslash kèm ký tự sau, hoặc ký tự nào trừ nháy và backslash) → nháy đóng.
+
 ### [Tìm tag đầy đủ](#find-the-full-tag)
 
 Viết một regexp tìm tag `<style...>`. Nó phải khớp tag đầy đủ: có thể không có thuộc tính `<style>` hoặc có nhiều thuộc tính `<style type="..." id="...">`.
@@ -276,11 +314,13 @@ solution
 
 Đầu pattern rõ ràng: `<style`.
 
-…Nhưng sau đó ta không thể đơn giản viết `<style.*?>`, vì `<styler>` sẽ khớp nó.
+…Nhưng sau đó ta không thể đơn giản viết `<style.*?>`, vì `<styler>` sẽ khớp nó — giống gõ "Hà Nội" mà thấy cả "Hà Nội 2" cũng được nhận.
 
 Ta cần một khoảng trắng sau `<style` rồi một số thứ tùy chọn, hoặc dấu đóng `>`.
 
 Trong ngôn ngữ regexp: `<style(>|\s.*?>)`.
+
+Alternation ở đây chọn giữa hai khả năng: tag rỗng (chỉ có `>`) hoặc tag có thuộc tính (khoảng trắng rồi mọi thứ cho tới `>`).
 
 Trong thực tế:
 
@@ -289,3 +329,5 @@ let regexp = /<style(>|\s.*?>)/g;
 
 alert( '<style> <styler> <style test="...">'.match(regexp) ); // <style>, <style test="...">
 ```
+
+> **Tóm gọn 1 câu:** `<style(>|\s.*?>)` dùng alternation để chọn giữa "tag rỗng" và "tag có thuộc tính", nhờ vậy không khớp nhầm `<styler>`.

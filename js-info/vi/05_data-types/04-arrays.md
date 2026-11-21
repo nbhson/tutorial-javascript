@@ -4,32 +4,38 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Objects cho phép bạn store keyed collections của values. Điều đó fine.
+Mục này nói về mảng — cấu trúc dữ liệu để lưu danh sách có thứ tự. Bạn sẽ dùng mảng gần như mỗi ngày khi viết JavaScript.
 
-Nhưng quite often chúng ta find rằng chúng ta need một *ordered collection*, nơi chúng ta có một 1st, a 2nd, a 3rd element và vân vân. Ví例, chúng ta need cái đó để store một list của cái gì đó: users, goods, HTML elements v.v.
+Object cho phép bạn lưu các cặp key–value. Hãy hình dung nó như chiếc tủ nhiều ngăn kéo: mỗi ngăn có dán một nhãn riêng.
 
-Không convenient để sử dụng một object ở đây, vì nó provides no methods để manage order của elements. Chúng ta không thể insert một new property "between" những existing ones. Objects đơn giản không meant cho such use.
+Nhưng đôi khi bạn cần một *danh sách có thứ tự*: phần tử thứ nhất, thứ hai, thứ ba… Ví dụ: danh sách users, danh sách hàng hóa, hay danh sách phần tử HTML.
 
-Có một special data structure tên là `Array`, để store ordered collections.
+Object không phù hợp cho việc này. Nó không có sẵn phương thức để quản lý thứ tự. Bạn cũng không thể chèn phần tử mới "vào giữa" các phần tử cũ. Object giống hộp đựng đồ linh tinh — có nhãn nhưng không có số thứ tự.
+
+May mắn là có một cấu trúc dữ liệu chuyên dụng tên là `Array`, sinh ra để lưu các danh sách có thứ tự.
+
+> **Tóm gọn 1 câu:** Mảng là cấu trúc dữ liệu lưu danh sách có thứ tự — việc mà object không làm tốt.
 
 ## [Declaration](#declaration)
 
-Có hai syntaxes cho creating một empty array:
+Phần này cho biết cách khai báo một mảng — bước đầu tiên trước khi dùng nó.
+
+Có hai cách tạo một mảng rỗng:
 
 ```
 let arr = new Array();
 let arr = [];
 ```
 
-Almost tất cả thời gian, second syntax được sử dụng. Chúng ta có thể supply initial elements trong brackets:
+Hầu như lúc nào người ta cũng dùng cách thứ hai, vì nó ngắn gọn hơn. Bạn có thể đưa sẵn các phần tử vào trong ngoặc vuông:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
 ```
 
-Array elements được numbered, bắt đầu từ zero.
+Mỗi phần tử trong mảng có số thứ tự, đếm bắt đầu từ 0. Hãy hình dung dãy ghế rạp phim: ghế đầu tiên mang số 0 chứ không phải số 1.
 
-Chúng ta có thể get một element bởi number của nó trong square brackets:
+Chúng ta lấy một phần tử bằng cách ghi số thứ tự của nó trong ngoặc vuông:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -39,19 +45,19 @@ alert( fruits[1] ); // Cam
 alert( fruits[2] ); // Mơ
 ```
 
-Chúng ta có thể thay đổi một element:
+Chúng ta cũng có thể thay thế một phần tử:
 
 ```
 fruits[2] = 'Lê'; // giờ ["Táo", "Cam", "Lê"]
 ```
 
-…Hoặc thêm một new one vào array:
+…Hoặc thêm một phần tử mới vào mảng:
 
 ```
 fruits[3] = 'Chanh'; // giờ ["Táo", "Cam", "Lê", "Chanh"]
 ```
 
-Total count của các elements trong array là `length` của nó:
+Tổng số phần tử trong mảng chính là `length` của nó:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -59,7 +65,7 @@ let fruits = ["Táo", "Cam", "Mơ"];
 alert( fruits.length ); // 3
 ```
 
-Chúng ta cũng có thể sử dụng `alert` để show whole array.
+Chúng ta cũng có thể dùng `alert` để in cả mảng ra một lượt:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -67,9 +73,9 @@ let fruits = ["Táo", "Cam", "Mơ"];
 alert( fruits ); // Táo,Cam,Mơ
 ```
 
-Một array có thể store các elements của bất kỳ type nào.
+Mảng có thể chứa các phần tử thuộc bất kỳ kiểu dữ liệu nào. Nó giống chiếc balo: đựng được quần áo, hộp cơm, thậm chí cả chìa khóa cùng lúc.
 
-Ví例:
+Ví dụ:
 
 ```
 // mix của values
@@ -82,9 +88,7 @@ alert( arr[1].name ); // John
 arr[3](); // Xin chào
 ```
 
-Trailing comma
-
-Một array, giống như một object, có thể end với逗号:
+Trailing comma là dấu phẩy đặt ở cuối danh sách. Giống khi bạn viết "táo, cam, mơ," — thừa một dấu phẩy nhưng ai đọc cũng hiểu. Mảng cho phép điều đó:
 
 ```
 let fruits = [
@@ -94,22 +98,26 @@ let fruits = [
 ];
 ```
 
-"Trailing comma" style makes it easier để insert/remove items, vì tất cả các dòng trở nên alike.
+Kiểu "trailing comma" giúp thêm hoặc bớt phần tử dễ hơn. Vì mọi dòng giờ đều giống hệt nhau, bạn chỉ cần copy nguyên một dòng.
+
+> **Tóm gọn 1 câu:** Dùng `[]` để tạo mảng, phần tử đếm từ 0, lấy bằng `arr[i]`, và mảng chấp nhận cả dấu phẩy cuối danh sách.
 
 ## [Get last elements với "at"](#get-last-elements-with-at)
 
-Một recent addition
+Mục này dạy cách lấy phần tử cuối mảng — một nhu cầu cực kỳ thường gặp.
 
-Đây là một recent addition cho language.
+Tính năng mới
+
+Đây là một tính năng mới đây.
 Các browsers cũ có thể cần [polyfills](https://javascript.info/polyfills).
 
-Hãy nói chúng ta muốn last element của array.
+Giả sử bạn muốn lấy phần tử cuối của mảng. Hãy hình dung mảng như dãy ghế xe buýt: phần tử "cuối cùng" là ghế gần cửa sau nhất.
 
-Một số programming languages cho phép sử dụng negative indexes cho cùng purpose, như `fruits[-1]`.
+Một số ngôn ngữ cho phép dùng số âm, như `fruits[-1]`, để đếm ngược từ cuối.
 
-Tuy nhiên, trong JavaScript nó không work. Result sẽ là `undefined`, vì index trong square brackets được treat literally.
+Tuy nhiên, JavaScript không hoạt động vậy. Kết quả sẽ là `undefined`, vì số trong ngoặc vuông được hiểu theo nghĩa đen — như số nhà vậy, không có khái niệm "số âm".
 
-Chúng ta có thể explicitly calculate last element index và sau đó access nó: `fruits[fruits.length - 1]`.
+Chúng ta có thể tự tính chỉ số của phần tử cuối: `fruits[fruits.length - 1]`.
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -117,9 +125,9 @@ let fruits = ["Táo", "Cam", "Mơ"];
 alert( fruits[fruits.length-1] ); // Mơ
 ```
 
-Hơi cumbersome, phải không? Chúng ta cần để viết variable name hai lần.
+Cách này hơi rườm rà, phải không? Bạn phải viết tên biến hai lần.
 
-Glücklicherweise, có một shorter syntax: `fruits.at(-1)`:
+May là có cú pháp gọn hơn: `fruits.at(-1)`:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -129,45 +137,51 @@ alert( fruits.at(-1) ); // Mơ
 ```
 
 Nói cách khác, `arr.at(i)`:
-- exactly same như `arr[i]`, nếu `i >= 0`.
-- cho các negative values của `i`, nó steps back từ end của array.
+- giống hệt `arr[i]`, nếu `i >= 0`.
+- với số âm, nó đếm lùi từ cuối mảng. `at(-1)` là phần tử cuối, `at(-2)` là áp chót.
+
+> **Tóm gọn 1 câu:** Dùng `arr.at(-1)` để lấy phần tử cuối mảng — ngắn gọn hơn nhiều so với `arr[arr.length - 1]`.
 
 ## [Methods pop/push, shift/unshift](#methods-pop-push-shift-unshift)
 
-Một [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)) là một trong những most common uses của một array. Trong computer science, điều đó mean một ordered collection của elements mà supports hai operations:
+Mục này giới thiệu bốn phương thức thêm và bỏ phần tử: `push`, `pop`, `shift`, `unshift`. Đây là bộ công cụ bạn sẽ dùng hằng ngày với mảng.
 
-- `push` appends một element đến end.
-- `shift` get một element từ beginning, advancing queue, vì vậy 2nd element trở thành 1st.
+Một [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)) (hàng đợi) là một trong những cách dùng mảng phổ biến nhất. Trong khoa học máy tính, nó là một danh sách có thứ tự, hỗ trợ hai thao tác:
+
+- `push` thêm một phần tử vào cuối.
+- `shift` lấy một phần tử từ đầu, hàng đợi dồn lên, vì vậy phần tử thứ 2 trở thành thứ 1.
 
 ![](/article/array/queue.svg)
 
-Arrays supports cả hai operations.
+Hãy tưởng tượng xếp hàng mua bánh mì: người đến trước được phục vụ trước, người mới xếp vào cuối hàng.
 
-Trong thực tế chúng ta need nó rất often. Ví例, một queue của messages mà need để shown trên màn hình.
+Mảng hỗ trợ cả hai thao tác này.
 
-Có một另一个 use case cho arrays – data structure tên là [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)).
+Trong thực tế chúng ta cần nó rất thường. Ví dụ: một hàng đợi các thông tin cần hiển thị lên màn hình.
 
-Nó supports hai operations:
+Có một cách dùng mảng khác — cấu trúc dữ liệu tên là [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)) (ngăn xếp).
 
-- `push` adds một element đến end.
-- `pop` takes một element từ end.
+Nó hỗ trợ hai thao tác:
 
-Vì vậy new elements được added hoặc taken luôn luôn từ "end".
+- `push` thêm một phần tử vào cuối.
+- `pop` lấy một phần tử từ cuối.
 
-Stack được illustrated như một pack của cards: new cards được added đến top hoặc taken từ top:
+Vì vậy phần tử mới luôn được thêm hoặc lấy ở "cuối".
+
+Stack giống chồng đĩa: bạn đặt đĩa mới lên trên cùng, và lấy đĩa ra cũng từ trên cùng:
 
 ![](/article/array/stack.svg)
 
-Cho stacks, latest pushed item được received first, đó cũng được gọi là LIFO (Last-In-First-Out) principle. Cho queues, chúng ta có FIFO (First-In-First-Out).
+Với stack, phần tử thêm vào sau cùng được lấy ra trước. Cách này gọi là LIFO (Last-In-First-Out — vào sau, ra trước). Với queue, chúng ta có FIFO (First-In-First-Out — vào trước, ra trước).
 
-Arrays trong JavaScript có thể work cả như một queue và như một stack. Chúng allow bạn để add/remove elements, cả đến/from beginning hoặc end.
+Mảng trong JavaScript làm được cả queue lẫn stack. Bạn có thể thêm/xóa phần tử ở cả đầu lẫn cuối.
 
-Trong computer science, data structure mà allows điều đó, được gọi là [deque](https://en.wikipedia.org/wiki/Double-ended_queue).
+Trong computer science, cấu trúc dữ liệu cho phép điều đó được gọi là [deque](https://en.wikipedia.org/wiki/Double-ended_queue) (hàng đợi hai đầu).
 
-**Methods mà work với end của array:**
+**Các phương thức làm việc với cuối mảng:**
 
 `pop`
-:   Extract last element của array và trả về nó:
+:   Lấy phần tử cuối cùng ra khỏi mảng và trả về nó:
 
     ```
     let fruits = ["Táo", "Cam", "Lê"];
@@ -177,10 +191,10 @@ Trong computer science, data structure mà allows điều đó, được gọi l
     alert( fruits ); // Táo, Cam
     ```
 
-    Cả `fruits.pop()` và `fruits.at(-1)` trả về last element của array, nhưng `fruits.pop()` cũng modifies array bằng cách remove nó.
+    Cả `fruits.pop()` và `fruits.at(-1)` đều trả về phần tử cuối của mảng. Nhưng `fruits.pop()` còn xóa luôn phần tử đó khỏi mảng — giống lấy chiếc đĩa trên cùng khỏi chồng đĩa.
 
 `push`
-:   Append element đến end của array:
+:   Thêm phần tử vào cuối mảng:
 
     ```
     let fruits = ["Táo", "Cam"];
@@ -190,12 +204,12 @@ Trong computer science, data structure mà allows điều đó, được gọi l
     alert( fruits ); // Táo, Cam, Lê
     ```
 
-    Call `fruits.push(...)` là equal đến `fruits[fruits.length] = ...`.
+    Gọi `fruits.push(...)` thì tương đương với `fruits[fruits.length] = ...`.
 
-**Methods mà work với beginning của array:**
+**Các phương thức làm việc với đầu mảng:**
 
 `shift`
-:   Extract first element của array và trả về nó:
+:   Lấy phần tử đầu tiên ra khỏi mảng và trả về nó:
 
     ```
     let fruits = ["Táo", "Cam", "Lê"];
@@ -206,7 +220,7 @@ Trong computer science, data structure mà allows điều đó, được gọi l
     ```
 
 `unshift`
-:   Add element đến beginning của array:
+:   Thêm phần tử vào đầu mảng:
 
     ```
     let fruits = ["Cam", "Lê"];
@@ -228,15 +242,19 @@ fruits.unshift("Dứa", "Chanh");
 alert( fruits );
 ```
 
+> **Tóm gọn 1 câu:** `push`/`pop` làm việc với cuối mảng, `shift`/`unshift` làm việc với đầu mảng — và cả bốn đều thay đổi mảng gốc.
+
 ## [Internals](#internals)
 
-Một array là một special kind của object. Square brackets được sử dụng để access một property `arr[0]` thực sự đến từ object syntax. Đó essentially là same như `obj[key]`, nơi `arr` là object, trong khi numbers được sử dụng như keys.
+Mục này giải thích bên trong mảng hoạt động ra sao. Hiểu được điều này giúp bạn tránh dùng mảng sai cách.
 
-Chúng extend objects providing special methods để work với ordered collections của data và cũng `length` property. Nhưng at the core nó vẫn là object.
+Mảng thực chất là một kiểu object đặc biệt. Cách viết `arr[0]` với ngoặc vuông cũng chính là cú pháp của object. Nó giống hệt `obj[key]`, nhưng `arr` là object còn các con số đóng vai trò key.
 
-Remember, có only eight basic data types trong JavaScript (xem [Data types](/types) chapter để biết thêm info). Array là một object và vì vậy behave như một object.
+JavaScript mở rộng object để tạo ra mảng: thêm các phương thức riêng cho danh sách có thứ tự, cùng thuộc tính `length`. Nhưng ở phần lõi, mảng vẫn là object.
 
-Ví例, nó được copied by reference:
+Hãy nhớ: JavaScript chỉ có tám kiểu dữ liệu cơ bản (xem chương [Data types](/types) để biết thêm chi tiết). Mảng là một object, nên nó cũng hành xử như object.
+
+Ví dụ, nó được sao chép theo tham chiếu (by reference) — giống đưa cho ai đó chìa khóa nhà chứ không phải xây cho họ một căn nhà mới:
 
 ```
 let fruits = ["Chuối"]
@@ -250,11 +268,11 @@ arr.push("Lê"); // modify array by reference
 alert( fruits ); // Chuối, Lê - 2 items giờ
 ```
 
-…Nhưng cái làm arrays really special là internal representation. Engine tries để store elements của nó trong contiguous memory area, một sau另一个, như được depicted trên illustrations trong chương này, và có other optimizations cũng, để make arrays work really fast.
+…Nhưng điều làm mảng thực sự đặc biệt là cách nó được lưu bên trong. Engine cố gắng xếp các phần tử vào một vùng nhớ liền mạch, nằm cạnh nhau như dãy phòng khách sạn. Nhờ vậy mảng chạy rất nhanh.
 
-Nhưng chúng all break nếu chúng ta quit work với một array như với "ordered collection" và start work với nó như là nó were một regular object.
+Tuy nhiên, những tối ưu đó đều vỡ nếu bạn dùng mảng như một object bình thường.
 
-Ví例, về mặt kỹ thuật chúng ta có thể làm cái này:
+Ví dụ, về mặt kỹ thuật bạn có thể làm thế này:
 
 ```
 let fruits = []; // make một array
@@ -264,47 +282,53 @@ fruits[99999] = 5; // assign một property với index far greater hơn length
 fruits.age = 25; // create một property với arbitrary name
 ```
 
-Điều đó là possible, vì arrays là objects at their base. Chúng ta có thể add bất kỳ properties đến chúng.
+Việc này là hợp lệ, vì mảng vốn dĩ là object. Bạn có thể gắn thuộc tính gì cũng được.
 
-Nhưng engine sẽ see rằng chúng ta đang work với array như với một regular object. Array-specific optimizations are not suited cho such cases và sẽ được turned off, benefits của chúng disappear.
+Nhưng engine sẽ nhận ra bạn đang dùng mảng như một object thường. Các tối ưu đặc biệt cho mảng không phù hợp với trường hợp này nên sẽ bị tắt, và lợi ích của chúng mất sạch.
 
-Các ways để misuse một array:
+Các cách "lạm dụng" mảng:
 
-- Add một non-numeric property như `arr.test = 5`.
-- Make holes, như: add `arr[0]` và sau đó `arr[1000]` (và không có gì giữa chúng).
-- Fill array trong reverse order, như `arr[1000]`, `arr[999]` và vân vân.
+- Gắn thuộc tính không phải số, như `arr.test = 5`.
+- Tạo "lỗ hổng", như: gán `arr[0]` rồi `arr[1000]` (mà bỏ trống khoảng giữa).
+- Gán phần tử theo thứ tự ngược, như `arr[1000]`, `arr[999]` rồi trở xuống.
 
-Hãy think của arrays như special structures để work với *ordered data*. Chúng provide special methods cho điều đó. Arrays được carefully tuned inside JavaScript engines để work với contiguous ordered data, please use them theo cách đó. Và nếu bạn need arbitrary keys, chances là high rằng bạn thực sự require một regular object `{}`.
+Hãy coi mảng như cấu trúc chuyên dụng cho *dữ liệu có thứ tự*. Nó có các phương thức riêng cho mục đích đó, và đã được tối ưu kỹ bên trong engine. Nếu bạn cần các key tùy ý, khả năng cao bạn thực sự cần một object thường `{}`.
+
+> **Tóm gọn 1 câu:** Mảng là object được tối ưu riêng cho dữ liệu có thứ tự — dùng sai cách là mất hết tốc độ.
 
 ## [Performance](#performance)
 
-Methods `push/pop` chạy fast, trong khi `shift/unshift` là slow.
+Mục này giải thích vì sao một số thao tác mảng nhanh, một số chậm. Biết điều đó giúp bạn chọn đúng phương thức khi dữ liệu lớn.
+
+Methods `push/pop` chạy nhanh, trong khi `shift/unshift` chậm.
 
 ![](/article/array/array-speed.svg)
 
-Tại sao nó fast hơn để work với end của một array hơn là beginning? Hãy xem những gì happening trong quá trình execution:
+Tại sao làm việc với cuối mảng lại nhanh hơn đầu mảng? Hãy xem chuyện gì xảy ra khi chạy:
 
 ```
 fruits.shift(); // take 1 element từ beginning
 ```
 
-Không đủ để take và remove element với index `0`. Các elements khác cần để được renumbered cũng.
+Không chỉ cần xóa phần tử có index `0` là xong. Các phần tử còn lại phải được đánh số lại.
 
-`shift` operation must do 3 things:
+Thao tác `shift` phải làm 3 việc:
 
-1. Remove element với index `0`.
-2. Move tất cả elements sang trái, renumber chúng từ index `1` đến `0`, từ `2` đến `1` và vân vân.
-3. Update `length` property.
+1. Xóa phần tử có index `0`.
+2. Dời toàn bộ phần tử sang trái, đánh số lại từ `1` thành `0`, từ `2` thành `1` v.v.
+3. Cập nhật thuộc tính `length`.
 
 ![](/article/array/array-shift.svg)
 
-**Càng nhiều elements trong array, càng nhiều time để move them, more in-memory operations.**
+**Mảng càng nhiều phần tử thì phải dời càng lâu, tốn càng nhiều thao tác trong bộ nhớ.**
 
-Similar thing happens với `unshift`: để add một element đến beginning của array, chúng ta cần trước tiên move existing elements sang phải, increasing их indexes.
+Hãy tưởng tượng chồng tài liệu: rút tờ giấy ở đáy ra thì mọi tờ phía trên phải dời xuống một nấc. Mảng nghìn phần tử thì phải dời nghìn lần.
 
-Và còn `push/pop` thì sao? Chúng không need để move anything. Để extract một element từ end, `pop` method cleans index và shortens `length`.
+`unshift` cũng tương tự: thêm phần tử vào đầu mảng nghĩa là phải đẩy toàn bộ phần tử cũ sang phải một nấc.
 
-Các actions cho `pop` operation:
+Vậy còn `push/pop`? Chúng không phải di chuyển gì cả. Để lấy phần tử cuối, `pop` chỉ cần xóa index đó và giảm `length`.
+
+Các bước của `pop`:
 
 ```
 fruits.pop(); // take 1 element từ end
@@ -312,13 +336,17 @@ fruits.pop(); // take 1 element từ end
 
 ![](/article/array/array-pop.svg)
 
-**`pop` method không need để move anything, vì các elements khác giữ nguyên indexes của chúng. Đó là lý do tại sao nó blazingly fast.**
+**`pop` method không cần di chuyển gì cả, vì các phần tử khác giữ nguyên vị trí của chúng. Đó là lý do nó cực nhanh.**
 
-Similar thing với `push` method.
+`push` cũng vậy.
+
+> **Tóm gọn 1 câu:** `push`/`pop` nhanh vì chỉ đụng tới cuối mảng; `shift`/`unshift` chậm vì phải dồn lại toàn bộ phần tử.
 
 ## [Loops](#loops)
 
-Một trong những oldest ways để cycle array items là `for` loop qua indexes:
+Mục này liệt kê các cách duyệt qua phần tử của mảng, và chỉ ra cách nào nên dùng.
+
+Một trong những cách cổ điển nhất là vòng lặp `for` chạy qua các index:
 
 ```
 let arr = ["Táo", "Cam", "Lê"];
@@ -328,7 +356,7 @@ for (let i = 0; i < arr.length; i++) {
 }
 ```
 
-Nhưng cho arrays có một another form của loop, `for..of`:
+Nhưng với mảng còn có một dạng loop khác, `for..of`:
 
 ```
 let fruits = ["Táo", "Cam", "Mơ"];
@@ -339,9 +367,9 @@ for (let fruit of fruits) {
 }
 ```
 
-`for..of` không give access đến number của current element, chỉ value của nó, nhưng trong hầu hết các cases điều đó là enough. Và nó shorter.
+`for..of` không cho biết phần tử đang ở vị trí số mấy, chỉ đưa ra giá trị thôi. Nhưng đa số trường hợp chỉ cần vậy, và cú pháp thì ngắn hơn.
 
-Về mặt kỹ thuật, vì arrays là objects, nó cũng possible để sử dụng `for..in`:
+Về mặt kỹ thuật, vì mảng là object, bạn cũng có thể dùng `for..in`:
 
 ```
 let arr = ["Táo", "Cam", "Lê"];
@@ -351,20 +379,24 @@ for (let key in arr) {
 }
 ```
 
-Nhưng thực tế đó là một bad idea. Có potential problems với nó:
+Nhưng đây là ý tồi. Có hai rắc rối tiềm ẩn:
 
-1. Loop `for..in` iterates qua *tất cả properties*, không chỉ numeric ones.
+1. Vòng lặp `for..in` duyệt qua *tất cả thuộc tính*, không chỉ các thuộc tính dạng số.
 
-   Có所谓的 "array-like" objects trong browser và trong other environments, mà *look like arrays*. Tức là, chúng có `length` và indexes properties, nhưng chúng có thể cũng có其他 non-numeric properties và methods, mà chúng ta thường không need. `for..in` loop sẽ liệt kê them though. Vì vậy nếu chúng ta need để work với array-like objects, sau đó những "extra" properties có thể become một problem.
-2. `for..in` loop được optimized cho generic objects, không phải arrays, và do đó là 10-100 times slower. Tất nhiên, nó vẫn very fast. Speedup có thể only matter trong bottlenecks. Nhưng vẫn chúng ta nên aware của difference.
+   Trong trình duyệt có những object kiểu "array-like" (giống mảng): chúng có `length` và các index, nhưng cũng có thêm các thuộc tính và phương thức không phải số. `for..in` sẽ liệt kê cả những thứ thừa đó. Nếu bạn cần làm việc với array-like objects, những thuộc tính "thừa" này có thể gây lỗi.
+2. `for..in` được tối ưu cho object nói chung, không phải mảng, nên nó chậm hơn 10-100 lần. Đương nhiên nó vẫn nhanh, và chênh lệch chỉ đáng kể ở các điểm nghẽn. Nhưng bạn vẫn nên biết điều đó.
 
-Nói chung, chúng ta không nên sử dụng `for..in` cho arrays.
+Nói chung, đừng dùng `for..in` cho mảng.
+
+> **Tóm gọn 1 câu:** Dùng `for..of` để duyệt giá trị, `for` cổ điển khi cần index, và tránh tuyệt đối `for..in` với mảng.
 
 ## [Một word về "length"](#a-word-about-length)
 
-`length` property tự động updates khi chúng ta modify array. Để precise hơn, nó thực sự không phải là count của values trong array, nhưng greatest numeric index plus one.
+Mục này nói về thuộc tính `length` — vài hành vi của nó gây bất ngờ nếu bạn chưa biết.
 
-Ví例, một single element với một large index gives một big length:
+`length` tự động cập nhật khi bạn thay đổi mảng. Chính xác hơn, nó không phải là số phần tử thực có, mà là chỉ số lớn nhất cộng thêm một.
+
+Ví dụ, chỉ một phần tử với chỉ số lớn cũng tạo ra một `length` lớn:
 
 ```
 let fruits = [];
@@ -373,11 +405,13 @@ fruits[123] = "Táo";
 alert( fruits.length ); // 124
 ```
 
-Note rằng chúng ta thường không sử dụng arrays như vậy.
+Hãy tưởng tượng tòa nhà 124 tầng nhưng chỉ tầng trên cùng có người ở. `length` đếm số tầng, không đếm số người.
 
-Một interesting thing khác về `length` property là nó's writable.
+Chúng ta thường không dùng mảng kiểu này.
 
-Nếu chúng ta tăng nó manually, không có gì interesting happens. Nhưng nếu chúng ta giảm nó, array được truncated. Process là irreversible, đây là ví例:
+Một điều thú vị khác: `length` là thuộc tính có thể gán giá trị (writable).
+
+Nếu bạn tăng nó lên, chẳng có gì thú vị xảy ra. Nhưng nếu bạn giảm nó xuống, mảng bị cắt cụt. Và việc cắt này không thể hoàn tác, xem ví dụ:
 
 ```
 let arr = [1, 2, 3, 4, 5];
@@ -389,21 +423,25 @@ arr.length = 5; // return length back
 alert( arr[3] ); // undefined: values không return
 ```
 
-Vì vậy, simplest way để clear array là: `arr.length = 0;`.
+Vì vậy, cách đơn giản nhất để xóa sạch mảng là: `arr.length = 0;`.
+
+> **Tóm gọn 1 câu:** `length` là chỉ số lớn nhất cộng một, và giảm `length` sẽ cắt cụt mảng một cách không thể hoàn tác.
 
 ## [new Array()](#new-array)
 
-Có một another syntax để create một array:
+Mục này trình bày một cú pháp tạo mảng ít người dùng, kèm một cái bẫy cần tránh.
+
+Còn một cách khác để tạo mảng:
 
 ```
 let arr = new Array("Táo", "Cam", "v.v.");
 ```
 
-Nó rarely được sử dụng, vì square brackets `[]` ngắn hơn. Cũng có một tricky feature với nó.
+Nó hiếm khi được dùng, vì ngoặc vuông `[]` ngắn gọn hơn. Và nó còn có một tính năng "gài bẫy".
 
-Nếu `new Array` được called với một single argument mà là một number, sau đó nó creates một array *không có items, nhưng với given length*.
+Nếu `new Array` được gọi với đúng một tham số là số, nó sẽ tạo một mảng *không có phần tử nào, nhưng với `length` bằng con số đó*.
 
-Hãy xem một người có thể shoot themselves trong foot như thế nào:
+Hãy xem chuyện "bắn vào chân mình" xảy ra thế nào:
 
 ```
 let arr = new Array(2); // sẽ create một array của [2] ?
@@ -413,11 +451,15 @@ alert( arr[0] ); // undefined! không có elements.
 alert( arr.length ); // length 2
 ```
 
-Để tránh such surprises, chúng ta thường sử dụng square brackets, trừ khi chúng ta thực sự biết những gì chúng ta đang làm.
+Để tránh những bất ngờ kiểu này, hãy dùng ngoặc vuông, trừ khi bạn thực sự biết mình đang làm gì.
+
+> **Tóm gọn 1 câu:** Tránh `new Array(n)` — với một tham số số, nó tạo mảng rỗng dài `n` chứ không phải mảng `[n]`.
 
 ## [Multidimensional arrays](#multidimensional-arrays)
 
-Arrays có thể có items mà cũng là arrays. Chúng ta có thể sử dụng nó cho multidimensional arrays, ví例 để store matrices:
+Mục này cho thấy mảng có thể lồng nhau, dùng để biểu diễn dữ liệu nhiều chiều như bảng số.
+
+Phần tử của mảng hoàn toàn có thể là một mảng khác. Ta dùng cách này cho mảng nhiều chiều, ví dụ để lưu ma trận:
 
 ```
 let matrix = [
@@ -429,11 +471,17 @@ let matrix = [
 alert( matrix[0][1] ); // 2, second value của first inner array
 ```
 
+Hãy hình dung ma trận như bảng cờ vua: `matrix[0][1]` nghĩa là "hàng 0, cột 1".
+
+> **Tóm gọn 1 câu:** Mảng lồng trong mảng tạo ra dữ liệu nhiều chiều, truy cập bằng nhiều cặp ngoặc vuông nối tiếp.
+
 ## [toString](#tostring)
 
-Arrays có implementation riêng của `toString` method mà trả về một comma-separated list của elements.
+Mục này giải thích mảng chuyển sang chuỗi như thế nào — hành vi có vẻ lạ nếu bạn không biết quy tắc.
 
-Ví例:
+Mảng có phiên bản `toString` riêng, trả về danh sách các phần tử ngăn cách bằng dấu phẩy.
+
+Ví dụ:
 
 ```
 let arr = [1, 2, 3];
@@ -442,7 +490,7 @@ alert( arr ); // 1,2,3
 alert( String(arr) === '1,2,3' ); // true
 ```
 
-Cũng, hãy thử cái này:
+Thử thêm cái này:
 
 ```
 alert( [] + 1 ); // "1"
@@ -450,9 +498,9 @@ alert( [1] + 1 ); // "11"
 alert( [1,2] + 1 ); // "1,21"
 ```
 
-Arrays không có `Symbol.toPrimitive`, neither một viable `valueOf`, chúng implement only `toString` conversion, vì vậy ở đây `[]` becomes một empty string, `[1]` becomes `"1"` và `[1,2]` becomes `"1,2"`.
+Mảng không có `Symbol.toPrimitive`, cũng không có `valueOf` dùng được; chúng chỉ cài đặt chuyển đổi `toString`. Vì vậy `[]` thành chuỗi rỗng, `[1]` thành `"1"`, còn `[1,2]` thành `"1,2"`.
 
-Khi binary plus `"+"` operator adds something đến một string, nó converts nó sang một string cũng, vì vậy next step看起来 như thế này:
+Khi toán tử cộng `"+"` gặp chuỗi, nó chuyển cả hai vế sang chuỗi, nên các bước tiếp theo trông như thế này:
 
 ```
 alert( "" + 1 ); // "1"
@@ -460,32 +508,36 @@ alert( "1" + 1 ); // "11"
 alert( "1,2" + 1 ); // "1,21"
 ```
 
+> **Tóm gọn 1 câu:** Mảng chuyển sang chuỗi bằng cách nối các phần tử bằng dấu phẩy, vì vậy `[] + 1` ra `"1"` chứ không phải số học.
+
 ## [Don't compare arrays với `==`](#don-t-compare-arrays-with)
 
-Arrays trong JavaScript, khác với một số otros programming languages, không nên được compare với operator `==`.
+Mục này cảnh báo một lỗi rất phổ biến: so sánh mảng bằng `==`. Đọc xong bạn sẽ biết vì sao không nên và phải làm thay thế bằng gì.
 
-Operator này không có special treatment cho arrays, nó work với chúng như với bất kỳ objects nào.
+Khác với một số ngôn ngữ khác, mảng trong JavaScript không nên so sánh bằng toán tử `==`.
 
-Hãy recall các rules:
+Toán tử này không có cách xử lý riêng cho mảng. Nó coi mảng như bất kỳ object nào khác.
 
-- Hai objects là equal `==` chỉ khi chúng là references đến cùng object.
-- Nếu một trong số arguments của `==` là một object, và một cái kia là một primitive, sau đó object được converted đến primitive, như được giải thích trong chương [Object to primitive conversion](/object-toprimitive).
-- …Với exception của `null` và `undefined` mà equal `==` nhau và không bằng bất kỳ thing nào khác.
+Hãy nhớ lại các quy tắc:
 
-Strict comparison `===` còn simpler hơn, vì nó không convert types.
+- Hai object chỉ bằng nhau theo `==` khi chúng trỏ tới cùng một object.
+- Nếu một vế của `==` là object và vế kia là giá trị nguyên thủy, object sẽ được chuyển sang nguyên thủy, như đã giải thích ở chương [Object to primitive conversion](/object-toprimitive).
+- …Trừ `null` và `undefined` — chúng bằng nhau theo `==` và không bằng bất kỳ giá trị nào khác.
 
-Vì vậy, nếu chúng ta compare arrays với `==`, chúng không bao giờ same, trừ khi chúng ta compare hai variables mà references exactly cùng array.
+So sánh chặt `===` còn đơn giản hơn nữa, vì nó không chuyển kiểu.
 
-Ví例:
+Vì vậy, nếu so sánh hai mảng bằng `==`, kết quả luôn là khác nhau — trừ khi bạn so hai biến cùng trỏ tới đúng một mảng.
+
+Ví dụ:
 
 ```
 alert( [] == [] ); // false
 alert( [0] == [0] ); // false
 ```
 
-These arrays là technically different objects. Vì vậy chúng không equal. `==` operator không làm item-by-item comparison.
+Giống như hai ngôi nhà xây y hệt nhau vẫn là hai nhà khác nhau. Hai mảng này là hai object khác nhau, nên không bằng nhau. Toán tử `==` không hề so từng phần tử một.
 
-Comparison với primitives có thể give seemingly strange results cũng:
+So sánh mảng với giá trị nguyên thủy còn cho kết quả tưởng như kỳ quái hơn:
 
 ```
 alert( 0 == [] ); // true
@@ -493,9 +545,9 @@ alert( 0 == [] ); // true
 alert('0' == [] ); // false
 ```
 
-Ở đây, trong cả hai cases, chúng ta compare một primitive với một array object. Vì vậy array `[]` được converted đến primitive cho purpose của comparison và becomes một empty string `''`.
+Trong cả hai trường hợp, ta đang so một giá trị nguyên thủy với một object mảng. Mảng `[]` được chuyển sang nguyên thủy để so sánh, và thành chuỗi rỗng `''`.
 
-Sau đó comparison process goes on với các primitives, như được described trong chương [Type Conversions](/type-conversions):
+Sau đó quá trình so sánh tiếp diễn với các giá trị nguyên thủy, như đã mô tả trong chương [Type Conversions](/type-conversions):
 
 ```
 // sau khi [] được converted đến ''
@@ -504,13 +556,17 @@ alert( 0 == '' ); // true, vì '' được converted đến number 0
 alert('0' == '' ); // false, không có type conversion, different strings
 ```
 
-Vì vậy, làm thế nào để compare arrays?
+Vậy làm thế nào để so sánh hai mảng?
 
-Đơn giản: không sử dụng `==` operator. Thay vào đó, compare chúng item-by-item trong một loop hoặc sử dụng iteration methods được giải thích trong chương sau.
+Đơn giản: đừng dùng `==`. Hãy so từng phần tử một trong vòng lặp, hoặc dùng các phương thức duyệt được giới thiệu ở chương sau.
+
+> **Tóm gọn 1 câu:** `==` chỉ so "địa chỉ" của mảng chứ không so nội dung, vì vậy hãy tự so từng phần tử khi cần.
 
 ## [Tổng kết](#summary)
 
-Array là một special kind của object, suited để store và manage ordered data items.
+Mục này gom lại mọi điều quan trọng trong chương, để bạn tra nhanh mà không đọc lại toàn bộ.
+
+Mảng là một kiểu object đặc biệt, dành riêng để lưu và quản lý dữ liệu có thứ tự.
 
 Declaration:
 
@@ -522,34 +578,36 @@ let arr = [item1, item2...];
 let arr = new Array(item1, item2...);
 ```
 
-Call đến `new Array(number)` creates một array với given length, nhưng không có elements.
+Gọi `new Array(number)` tạo ra một mảng với độ dài cho trước, nhưng không có phần tử nào.
 
-- `length` property là array length hoặc, để precise hơn, last numeric index plus one. Nó được auto-adjusted bởi array methods.
-- Nếu chúng ta shorten `length` manually, array được truncated.
+- Thuộc tính `length` là độ dài mảng hoặc, chính xác hơn, chỉ số số lớn nhất cộng một. Nó được tự động điều chỉnh bởi các phương thức mảng.
+- Nếu chúng ta giảm `length` bằng tay, mảng bị cắt cụt.
 
-Getting elements:
+Lấy phần tử:
 
-- we có thể get element bởi index, như `arr[0]`
-- cũng chúng ta có thể sử dụng `at(i)` method mà allows negative indexes. Cho negative values của `i`, nó steps back từ end của array. Nếu `i >= 0`, nó work same như `arr[i]`.
+- lấy phần tử theo index, như `arr[0]`
+- hoặc dùng phương thức `at(i)`, cho phép chỉ số âm. Với `i` âm, nó đếm lùi từ cuối mảng. Nếu `i >= 0`, nó hoạt động giống `arr[i]`.
 
-Chúng ta có thể sử dụng một array như một deque với các operations sau:
+Chúng ta có thể dùng mảng như một deque với các thao tác sau:
 
-- `push(...items)` adds `items` đến end.
-- `pop()` removes element từ end và trả về nó.
-- `shift()` removes element từ beginning và trả về nó.
-- `unshift(...items)` adds `items` đến beginning.
+- `push(...items)` thêm `items` vào cuối.
+- `pop()` xóa phần tử cuối và trả về nó.
+- `shift()` xóa phần tử đầu và trả về nó.
+- `unshift(...items)` thêm `items` vào đầu.
 
-Để loop qua elements của array:
+Để duyệt qua các phần tử của mảng:
 
-- `for (let i=0; i<arr.length; i++)` – works fastest, old-browser-compatible.
-- `for (let item of arr)` – modern syntax cho items only,
-- `for (let i in arr)` – không bao giờ sử dụng.
+- `for (let i=0; i<arr.length; i++)` – chạy nhanh nhất, tương thích cả trình duyệt cũ.
+- `for (let item of arr)` – cú pháp hiện đại, chỉ lấy từng phần tử,
+- `for (let i in arr)` – đừng bao giờ dùng.
 
-Để compare arrays, không sử dụng `==` operator (cũng như `>`, `<` và others), vì chúng không có special treatment cho arrays. Chúng handle chúng như bất kỳ objects nào, và đó không phải những gì chúng ta thường muốn.
+Để so sánh mảng, đừng dùng `==` (cũng như `>`, `<` và các toán tử khác), vì chúng không có cách xử lý riêng cho mảng. Chúng coi mảng như mọi object khác — không phải điều ta thường muốn.
 
-Thay vào đó bạn có thể sử dụng `for..of` loop để compare arrays item-by-item.
+Thay vào đó, bạn có thể dùng vòng lặp `for..of` để so sánh mảng theo từng phần tử.
 
-Chúng ta sẽ continue với arrays và study more methods để add, remove, extract elements và sort arrays trong chương sau [Array methods](/array-methods).
+Chúng ta sẽ tiếp tục với mảng và học thêm nhiều phương thức để thêm, xóa, trích xuất phần tử và sắp xếp mảng ở chương sau [Array methods](/array-methods).
+
+> **Tóm gọn 1 câu:** Mảng là object chuyên lưu dữ liệu có thứ tự: tạo bằng `[]`, lấy phần tử bằng `arr[i]` hoặc `at(i)`, sửa bằng push/pop/shift/unshift, duyệt bằng `for..of`.
 
 ---
 
@@ -563,7 +621,7 @@ Chúng ta sẽ continue với arrays và study more methods để add, remove, e
 
 mức độ quan trọng: 3
 
-Đây là result sẽ là gì?
+Câu hỏi: kết quả đoạn code dưới đây là gì?
 
 ```
 let fruits = ["Táo", "Quýt", "Chanh"];
@@ -590,19 +648,21 @@ shoppingCart.push("Chuối");
 alert( fruits.length ); // 4
 ```
 
-Đó là vì arrays là objects. Vì vậy cả `shoppingCart` và `fruits` là references đến cùng array.
+Vì mảng là object nên phép gán chỉ sao chép tham chiếu. Hai biến `shoppingCart` và `fruits` trỏ tới cùng một mảng — như hai chìa khóa mở cùng một căn nhà.
+
+> **Tóm gọn 1 câu:** Gán mảng cho biến mới không tạo bản sao — cả hai biến vẫn cùng trỏ tới một mảng duy nhất.
 
 ### [Array operations.](#array-operations)
 
 mức độ quan trọng: 5
 
-Hãy thử 5 array operations.
+Câu hỏi: hãy thử thực hiện 5 thao tác với mảng.
 
-1. Create một array `styles` với items "Jazz" và "Blues".
-2. Append "Rock-n-Roll" đến end.
-3. Replace value trong middle với "Classics". Code của bạn cho finding middle value nên work cho bất kỳ arrays với odd length.
-4. Strip off first element của array và show nó.
-5. Prepend `Rap` và `Reggae` đến array.
+1. Tạo mảng `styles` với hai phần tử "Jazz" và "Blues".
+2. Thêm "Rock-n-Roll" vào cuối.
+3. Thay giá trị ở giữa bằng "Classics". Code tìm giá trị giữa phải hoạt động với mọi mảng có độ dài lẻ.
+4. Bỏ phần tử đầu tiên của mảng và hiển thị nó.
+5. Chèn `Rap` và `Reggae` vào đầu mảng.
 
 Array trong quá trình:
 
@@ -624,11 +684,13 @@ alert( styles.shift() );
 styles.unshift("Rap", "Reggae");
 ```
 
+> **Tóm gọn 1 câu:** Bài này luyện đủ bốn thao tác cơ bản: push để thêm cuối, tính chỉ số giữa để thay, shift để lấy đầu, unshift để chèn đầu.
+
 ### [Calling trong một array context](#calling-in-an-array-context)
 
 mức độ quan trọng: 5
 
-Result là gì? Tại sao?
+Câu hỏi: kết quả là gì? Và tại sao?
 
 ```
 let arr = ["a", "b"];
@@ -642,9 +704,9 @@ arr[2](); // ?
 
 lời giải
 
-Call `arr[2]()` là syntactically good old `obj[method]()`, trong role của `obj` chúng ta có `arr`, và trong role của `method` chúng ta có `2`.
+Câu gọi `arr[2]()` nhìn cấu trúc thì chính là `obj[method]()`. Ở vai `obj` là `arr`, còn ở vai `method` là `2`.
 
-Vì vậy chúng ta có một call của function `arr[2]` như một object method. Naturally, nó receives `this` referencing object `arr` và outputs array:
+Vì vậy đây là một lời gọi hàm `arr[2]` như một phương thức của object. Dĩ nhiên, hàm này nhận `this` trỏ tới object `arr` và in ra mảng:
 
 ```
 let arr = ["a", "b"];
@@ -656,25 +718,27 @@ arr.push(function() {
 arr[2](); // a,b,function(){...}
 ```
 
-Array có 3 values: initially nó có hai, plus function.
+Mảng có 3 giá trị: ban đầu nó có hai, cộng thêm một hàm.
+
+> **Tóm gọn 1 câu:** Gọi `arr[2]()` là gọi hàm như phương thức của mảng, nên `this` bên trong hàm chính là mảng đó.
 
 ### [Sum input numbers](#sum-input-numbers)
 
 mức độ quan trọng: 4
 
-Viết function `sumInput()` mà:
+Đề bài: viết hàm `sumInput()` mà:
 
-- Hỏi user cho values sử dụng `prompt` và stores values trong array.
-- Finishes asking khi user enter một non-numeric value, một empty string, hoặc nhấn "Cancel".
-- Calculates và returns sum của array items.
+- Hỏi người dùng nhập số bằng `prompt` và lưu các giá trị vào mảng.
+- Dừng hỏi khi user nhập giá trị không phải số, chuỗi rỗng, hoặc bấm "Cancel".
+- Tính và trả về tổng của các phần tử trong mảng.
 
-P.S. Một zero `0` là một valid number, please không stop input trên zero.
+P.S. Số `0` vẫn là số hợp lệ, đừng dừng nhập khi gặp số không.
 
 [Chạy demo](#)
 
 lời giải
 
-Please note subtle, nhưng important detail của solution. Chúng ta không convert `value` sang number instantly sau `prompt`, vì sau `value = +value` chúng ta sẽ không thể tell một empty string (stop sign) từ zero (valid number). Chúng ta làm nó sau đó thay vì.
+Lưu ý một chi tiết tinh tế nhưng quan trọng trong lời giải. Chúng ta không đổi `value` thành số ngay sau `prompt`. Vì nếu đổi ngay bằng `value = +value`, ta sẽ không phân biệt được chuỗi rỗng (dấu hiệu dừng) với số không (số hợp lệ). Việc chuyển đổi được thực hiện sau.
 
 ```
 function sumInput() {
@@ -701,17 +765,21 @@ function sumInput() {
 alert( sumInput() );
 ```
 
+> **Tóm gọn 1 câu:** Đừng chuyển chuỗi sang số ngay sau `prompt` — nếu không bạn sẽ không phân biệt được chuỗi rỗng (dừng) với số 0 (hợp lệ).
+
 ### [Một maximal subarray](#a-maximal-subarray)
 
 mức độ quan trọng: 2
 
-Input là một array của numbers, ví例 `arr = [1, -2, 3, 4, -9, 6]`.
+Đề bài: input là một mảng các số, ví dụ `arr = [1, -2, 3, 4, -9, 6]`.
 
-Task là: find contiguous subarray của `arr` với maximal sum của items.
+Yêu cầu: tìm đoạn con liền kề (contiguous subarray) của `arr` có tổng các phần tử lớn nhất.
 
-Viết function `getMaxSubSum(arr)` mà sẽ trả về sum đó.
+Viết hàm `getMaxSubSum(arr)` trả về tổng đó.
 
-Ví例:
+Giống như đi chợ: bạn mua liên tiếp vài món trong danh sách, không được nhảy cóc. Đoạn nào cho "tổng tiền" lớn nhất thì chọn đoạn đó.
+
+Ví dụ:
 
 ```
 getMaxSubSum([-1, 2, 3, -9]) == 5 (sum của highlighted items)
@@ -722,27 +790,27 @@ getMaxSubSum([100, -9, 2, -3, 5]) == 100
 getMaxSubSum([1, 2, 3]) == 6 (take all)
 ```
 
-Nếu tất cả items là negative, điều đó mean rằng chúng ta take none (subarray là empty), vì vậy sum là zero:
+Nếu tất cả các phần tử đều âm, nghĩa là ta không chọn đoạn nào (đoạn con rỗng), nên tổng bằng không:
 
 ```
 getMaxSubSum([-1, -2, -3]) = 0
 ```
 
-Hãy try để think của một fast solution: [O(n2)](https://en.wikipedia.org/wiki/Big_O_notation) hoặc thậm chí O(n) nếu bạn có thể.
+Hãy thử nghĩ ra một giải pháp nhanh: [O(n2)](https://en.wikipedia.org/wiki/Big_O_notation) hoặc thậm chí O(n) nếu bạn có thể.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/39Z6ipw79WjiEIVP?p=preview)
 
 lời giải
 
-Slow solution
+Cách 1: giải chậm.
 
 #### Slow solution
 
-Chúng ta có thể calculate tất cả possible subsums.
+Ý tưởng: tính hết mọi tổng có thể có.
 
-Simplest way là để take every element và calculate sums của tất cả subarrays bắt đầu từ nó.
+Cách đơn giản nhất là lấy từng phần tử làm mốc đầu, rồi tính tổng của mọi đoạn con bắt đầu từ đó.
 
-Ví例 cho `[-1, 2, 3, -9, 11]`:
+Ví dụ cho `[-1, 2, 3, -9, 11]`:
 
 ```
 // Bắt đầu từ -1:
@@ -771,7 +839,7 @@ Ví例 cho `[-1, 2, 3, -9, 11]`:
 11
 ```
 
-Code thực sự là một nested loop: external loop qua array elements, và internal counts subsums bắt đầu với current element.
+Code thực tế là một vòng lặp lồng nhau: vòng ngoài chạy qua từng phần tử, vòng trong đếm các tổng bắt đầu từ phần tử hiện tại.
 
 ```
 function getMaxSubSum(arr) {
@@ -795,17 +863,19 @@ alert( getMaxSubSum([1, 2, 3]) ); // 6
 alert( getMaxSubSum([100, -9, 2, -3, 5]) ); // 100
 ```
 
-Solution có một time complexity của [O(n2)](https://en.wikipedia.org/wiki/Big_O_notation). Nói cách khác, nếu chúng ta increase array size 2 times, algorithm sẽ work 4 times longer.
+Lời giải này có độ phức tạp [O(n2)](https://en.wikipedia.org/wiki/Big_O_notation). Nói cách khác, mảng gấp đôi kích thước thì thuật toán chậm gấp bốn.
 
-Cho big arrays (1000, 10000 hoặc nhiều hơn items) such algorithms có thể lead đến serious sluggishness.
+Với mảng lớn (1000, 10000 phần tử hoặc hơn), các thuật toán kiểu này có thể gây chậm nghiêm trọng.
 
-Fast solution
+Cách 2: giải nhanh.
 
 #### Fast solution
 
-Hãy walk array và keep current partial sum của elements trong variable `s`. Nếu `s` becomes negative tại một point, sau đó assign `s=0`. Maximum của tất cả các `s` đó sẽ là answer.
+Cách này đi một lượt qua mảng, giữ tổng riêng (partial sum) của các phần tử trong biến `s`. Bất kể lúc nào `s` thành số âm, cứ gán `s=0`. Giá trị lớn nhất trong số các `s` đó chính là đáp án.
 
-Nếu description là too vague, please see code, nó ngắn enough:
+Hãy hình dung ví tiền của bạn: cộng tiền từng ngày vào túi. Cả ngày chỉ mất tiền thì bỏ quách số âm đi, bắt đầu lại từ 0. Mức giàu nhất từng đạt được là kết quả.
+
+Nếu mô tả còn mơ hồ, xem code nhé, nó ngắn thôi:
 
 ```
 function getMaxSubSum(arr) {
@@ -829,8 +899,10 @@ alert( getMaxSubSum([1, 2, 3]) ); // 6
 alert( getMaxSubSum([-1, -2, -3]) ); // 0
 ```
 
-Algorithm requires exactly 1 array pass, vì vậy time complexity là O(n).
+Thuật toán chỉ cần đúng một lượt duyệt mảng, nên độ phức tạp là O(n).
 
-Bạn có thể find more detailed information về algorithm ở đây: [Maximum subarray problem](http://en.wikipedia.org/wiki/Maximum_subarray_problem). Nếu nó vẫn không obvious tại sao điều đó work, sau đó please trace algorithm trên các ví例 ở trên, see how nó work, điều đó tốt hơn bất kỳ words nào.
+Bạn có thể đọc chi tiết hơn về thuật toán ở đây: [Maximum subarray problem](http://en.wikipedia.org/wiki/Maximum_subarray_problem). Nếu vẫn thấy chưa rõ vì sao nó chạy đúng, hãy tự vẽ lại thuật toán trên các ví dụ ở trên — nhìn code chạy còn hơn ngàn lời nói.
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/aAxNECP2CQce5mkf?p=preview)
+
+> **Tóm gọn 1 câu:** Giải chậm so mọi đoạn con mất O(n²), còn giải nhanh chỉ duyệt một lượt, reset tổng khi âm, đạt O(n).

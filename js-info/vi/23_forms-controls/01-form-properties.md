@@ -6,20 +6,24 @@
 
 Form và các phần tử điều khiển, chẳng hạn như `<input>` có nhiều thuộc tính và sự kiện đặc biệt.
 
+Hãy hình dung form như một cái tủ có nhiều ngăn kéo: biết chỗ từng ngăn thì lấy đồ nhanh. Mục này chỉ cho bạn cách mở đúng ngăn ngay lập tức, thay vì lục lọi cả cái tủ.
+
 Làm việc với form sẽ thuận tiện hơn nhiều khi chúng ta nắm được chúng.
 
 ## [Điều hướng: form và các phần tử](#navigation-form-and-elements)
 
+Mục này cho bạn "bản đồ" di chuyển trong form: từ document xuống form, rồi từ form xuống từng ô nhập.
+
 Các form trong document là thành viên của bộ sưu tập đặc biệt `document.forms`.
 
-Đây là một "named collection" (bộ sưu tập được đặt tên): nó vừa được đặt tên vừa có thứ tự. Chúng ta có thể dùng cả tên hoặc số thứ tự trong document để lấy form.
+Đây là một "named collection" (bộ sưu tập được đặt tên): nó vừa được đặt tên vừa có thứ tự — giống danh bạ điện thoại, tra theo tên hoặc theo số thứ tự đều được. Chúng ta có thể dùng cả tên hoặc số thứ tự trong document để lấy form.
 
 ```
 document.forms.my; // form có name="my"
 document.forms[0]; // form đầu tiên trong document
 ```
 
-Khi đã có form, thì bất kỳ phần tử nào cũng có sẵn trong bộ sưu tập đặt tên `form.elements`.
+Khi đã có form, thì bất kỳ phần tử nào cũng có sẵn trong bộ sưu tập đặt tên `form.elements`. Coi `form.elements` như ngăn kéo đồ của form: cần ô nào, móc đúng tên ô đó ra.
 
 Ví dụ:
 
@@ -40,7 +44,7 @@ Ví dụ:
 </script>
 ```
 
-Có thể có nhiều phần tử cùng tên. Điều này thường gặp với radio button và checkbox.
+Có thể có nhiều phần tử cùng tên. Điều này thường gặp với radio button và checkbox — như một nhóm bạn cùng chung một họ, gọi tên họ là được cả đám.
 
 Trong trường hợp đó, `form.elements[name]` là một *collection* (bộ sưu tập). Ví dụ:
 
@@ -119,9 +123,13 @@ Dễ thấy trong ví dụ:
 
 Điều đó thường không gây vấn đề, vì chúng ta hiếm khi thay đổi tên của các phần tử form.
 
+> **Tóm gọn 1 câu:** Lấy form bằng `document.forms[name/index]`, lấy ô nhập bằng `form.elements[name]` — gọi tên là ra, dù ô đó nằm sâu cỡ nào.
+
 ## [Tham chiếu ngược: element.form](#backreference-element-form)
 
-Đối với bất kỳ phần tử nào, form có sẵn trong `element.form`. Vậy form tham chiếu đến tất cả các phần tử, và các phần tử tham chiếu ngược về form.
+Mục này nói về chiều ngược lại: từ ô nhập quay về form cha của nó.
+
+Đối với bất kỳ phần tử nào, form có sẵn trong `element.form`. Vậy form tham chiếu đến tất cả các phần tử, và các phần tử tham chiếu ngược về form — như con ghi nhớ địa chỉ nhà cha, và cha ghi tên từng con.
 
 Hình minh họa:
 
@@ -143,13 +151,19 @@ Ví dụ:
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Đường đi hai chiều: `form.elements` xuống con, `element.form` lên lại cha.
+
 ## [Các phần tử form](#form-elements)
 
 Hãy nói về các điều khiển form.
 
+> **Tóm gọn 1 câu:** Ba "nhân vật chính" của form là input/textarea, select/option, và cách tạo option nhanh bằng `new Option`.
+
 ### [input và textarea](#input-and-textarea)
 
-Ta có thể truy cập giá trị của chúng bằng `input.value` (chuỗi) hoặc `input.checked` (boolean) cho checkbox và radio button.
+Mục này cho biết cách đọc và ghi giá trị của ô nhập — việc bạn làm nhiều nhất với form.
+
+Ta có thể truy cập giá trị của chúng bằng `input.value` (chuỗi) hoặc `input.checked` (boolean) cho checkbox và radio button. Nói nôm na: `.value` là "viết gì trong ô", còn `.checked` là "có tick chưa".
 
 Như sau:
 
@@ -166,7 +180,11 @@ Lưu ý rằng dù `<textarea>...</textarea>` giữ giá trị dưới dạng HT
 
 Nó chỉ lưu HTML ban đầu trên trang, không phải giá trị hiện tại.
 
+> **Tóm gọn 1 câu:** Đọc và ghi textarea qua `.value` — `.innerHTML` chỉ nhớ nội dung lúc trang mới mở, không phải giá trị đang có.
+
 ### [select và option](#select-and-option)
+
+Mục này bàn về menu thả xuống: cách đọc option đang chọn và ba cách đặt giá trị mới.
 
 Phần tử `<select>` có 3 thuộc tính quan trọng:
 
@@ -223,7 +241,11 @@ Ví dụ cách lấy các giá trị được chọn từ multi-select:
 
 Đặc tả đầy đủ của phần tử `<select>` có tại <https://html.spec.whatwg.org/multipage/forms.html#the-select-element>.
 
+> **Tóm gọn 1 câu:** Chọn option bằng `select.value` là tiện nhất; với multi-select thì bật/tắt `option.selected` rồi lọc ra bằng `filter`.
+
 ### [new Option](#new-option)
+
+Mục này trình bày cách tạo nhanh một lựa chọn mới mà không cần `createElement` từng bước.
 
 Trong [đặc tả](https://html.spec.whatwg.org/multipage/forms.html#the-option-element) có cú pháp ngắn gọn hay để tạo phần tử `<option>`:
 
@@ -266,16 +288,22 @@ Các phần tử Option có các thuộc tính:
 `option.text`
 :   Nội dung text của option (người dùng thấy).
 
+> **Tóm gọn 1 câu:** `new Option(text, value)` tạo lựa chọn trong một dòng code — khi cần chọn sẵn thì truyền cả hai cờ `true`.
+
 ## [Tham khảo](#references)
 
 - Đặc tả: <https://html.spec.whatwg.org/multipage/forms.html>.
 
+> **Tóm gọn 1 câu:** Thông số chính thức của form nằm trong HTML spec — tra khi cần chi tiết cài đặt hiếm gặp.
+
 ## [Tóm tắt](#summary)
+
+Gom lại những gì cần nhớ để bắt đầu làm việc với form.
 
 Điều hướng form:
 
 `document.forms`
-:   Form có sẵn trong `document.forms[name/index]`.
+:   Form có sẵn trong `document.forms[name/index]` — gọi theo tên hoặc số thứ tự đều được, như tra danh bạ.
 
 `form.elements`
 :   Các phần tử form có sẵn trong `form.elements[name/index]`, hoặc chỉ dùng `form[name/index]`. Thuộc tính `elements` cũng hoạt động cho `<fieldset>`.
@@ -291,6 +319,8 @@ Giá trị có sẵn trong `input.value`, `textarea.value`, `select.value`, v.v.
 
 Trong chương tiếp theo chúng ta sẽ nói về sự kiện `focus` và `blur` có thể xảy ra trên bất kỳ phần tử nào, nhưng chủ yếu được xử lý trên form.
 
+> **Tóm gọn 1 câu:** Nhớ ba đường: `document.forms` → `form.elements` → `element.form`, và giá trị nằm ở `.value` / `.checked`.
+
 ---
 
 ---
@@ -302,6 +332,8 @@ Trong chương tiếp theo chúng ta sẽ nói về sự kiện `focus` và `blu
 ### [Thêm option vào select](#add-an-option-to-select)
 
 importance: 5
+
+Bài tập nhỏ để thực hành: thêm một lựa chọn mới vào menu có sẵn bằng JavaScript.
 
 Có một `<select>`:
 
@@ -343,3 +375,5 @@ Giải pháp, từng bước:
   newOption.selected = true;
 </script>
 ```
+
+> **Tóm gọn 1 câu:** Đọc option đang chọn qua `selectedIndex`, thêm option bằng `new Option` rồi gán `selected = true` là xong bài.

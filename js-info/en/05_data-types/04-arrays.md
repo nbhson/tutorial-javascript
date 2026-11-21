@@ -4,15 +4,21 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Objects allow you to store keyed collections of values. That’s fine.
+Objects let you store values under named keys. That works fine for labeled data.
 
-But quite often we find that we need an *ordered collection*, where we have a 1st, a 2nd, a 3rd element and so on. For example, we need that to store a list of something: users, goods, HTML elements etc.
+But often you need an *ordered collection*: a 1st item, a 2nd, a 3rd, and so on. Think of a shopping list — the order matters, item one is at the top.
 
-It is not convenient to use an object here, because it provides no methods to manage the order of elements. We can’t insert a new property “between” the existing ones. Objects are just not meant for such use.
+Think of an array like a row of numbered lockers at a swimming pool. Each locker has a number, and you can jump straight to locker 7.
 
-There exists a special data structure named `Array`, to store ordered collections.
+An object is a poor fit here. It gives no tools to manage order, and you can’t insert a property “between” two others.
+
+JavaScript has a special structure for this: the `Array`. An array is a numbered list — item 0, item 1, item 2 — kept in order.
+
+> **One-line summary:** An array is a numbered list for storing items in order, which plain objects can’t do well.
 
 ## [Declaration](#declaration)
+
+This section shows how to create an array — the very first thing you need to use one.
 
 There are two syntaxes for creating an empty array:
 
@@ -27,7 +33,7 @@ Almost all the time, the second syntax is used. We can supply initial elements i
 let fruits = ["Apple", "Orange", "Plum"];
 ```
 
-Array elements are numbered, starting with zero.
+Array elements are numbered, starting with zero. Like lockers: locker 0 is the first one, not locker 1.
 
 We can get an element by its number in square brackets:
 
@@ -67,7 +73,7 @@ let fruits = ["Apple", "Orange", "Plum"];
 alert( fruits ); // Apple,Orange,Plum
 ```
 
-An array can store elements of any type.
+An array can store elements of any type. One array can hold text, numbers, objects, even functions — like a drawer that accepts anything.
 
 For instance:
 
@@ -94,7 +100,9 @@ let fruits = [
 ];
 ```
 
-The “trailing comma” style makes it easier to insert/remove items, because all lines become alike.
+The “trailing comma” style makes it easier to insert/remove items, because all lines become alike. No need to fix the previous line when you add one.
+
+> **One-line summary:** Create arrays with square brackets, read items by zero-based index, and a trailing comma is allowed.
 
 ## [Get last elements with “at”](#get-last-elements-with-at)
 
@@ -103,11 +111,13 @@ A recent addition
 This is a recent addition to the language.
 Old browsers may need [polyfills](https://javascript.info/polyfills).
 
+This section solves a small everyday problem: how to grab the *last* item of an array.
+
 Let’s say we want the last element of the array.
 
 Some programming languages allow the use of negative indexes for the same purpose, like `fruits[-1]`.
 
-However, in JavaScript it won’t work. The result will be `undefined`, because the index in square brackets is treated literally.
+However, in JavaScript it won’t work. The result will be `undefined`, because the index in square brackets is treated literally. There is no locker numbered -1.
 
 We can explicitly calculate the last element index and then access it: `fruits[fruits.length - 1]`.
 
@@ -133,7 +143,11 @@ In other words, `arr.at(i)`:
 - is exactly the same as `arr[i]`, if `i >= 0`.
 - for negative values of `i`, it steps back from the end of the array.
 
+> **One-line summary:** Use `arr.at(-1)` to read the last item — negative indexes count backward from the end, unlike square brackets.
+
 ## [Methods pop/push, shift/unshift](#methods-pop-push-shift-unshift)
+
+This section explains the four basic methods for adding and removing array items.
 
 A [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)) is one of the most common uses of an array. In computer science, this means an ordered collection of elements which supports two operations:
 
@@ -142,11 +156,15 @@ A [queue](https://en.wikipedia.org/wiki/Queue_(abstract_data_type)) is one of th
 
 ![](/article/array/queue.svg)
 
+A queue is just like a line at the supermarket: the first person to arrive is the first served.
+
 Arrays support both operations.
 
 In practice we need it very often. For example, a queue of messages that need to be shown on-screen.
 
 There’s another use case for arrays – the data structure named [stack](https://en.wikipedia.org/wiki/Stack_(abstract_data_type)).
+
+A stack works like a stack of plates: you put a clean plate on top, and you also take from the top. The last plate placed is the first one taken.
 
 It supports two operations:
 
@@ -163,7 +181,7 @@ For stacks, the latest pushed item is received first, that’s also called LIFO 
 
 Arrays in JavaScript can work both as a queue and as a stack. They allow you to add/remove elements, both to/from the beginning or the end.
 
-In computer science, the data structure that allows this, is called [deque](https://en.wikipedia.org/wiki/Double-ended_queue).
+In computer science, the data structure that allows this, is called [deque](https://en.wikipedia.org/wiki/Double-ended_queue). Think of it as a tube open at both ends — you may add or take items from either side.
 
 **Methods that work with the end of the array:**
 
@@ -229,15 +247,21 @@ fruits.unshift("Pineapple", "Lemon");
 alert( fruits );
 ```
 
+> **One-line summary:** `push`/`pop` work at the end of the array, `shift`/`unshift` at the start — together they turn an array into a queue, a stack, or both.
+
 ## [Internals](#internals)
 
+This section peeks under the hood: what an array really is inside JavaScript, and why that matters.
+
 An array is a special kind of object. The square brackets used to access a property `arr[0]` actually come from the object syntax. That’s essentially the same as `obj[key]`, where `arr` is the object, while numbers are used as keys.
+
+So an array is like an object whose keys happen to be 0, 1, 2… plus a few extra tools for ordered data.
 
 They extend objects providing special methods to work with ordered collections of data and also the `length` property. But at the core it’s still an object.
 
 Remember, there are only eight basic data types in JavaScript (see the [Data types](/types) chapter for more info). Array is an object and thus behaves like an object.
 
-For instance, it is copied by reference:
+For instance, it is copied by reference. Assigning an array to a new variable hands over the same locker room, not a duplicate:
 
 ```
 let fruits = ["Banana"]
@@ -252,6 +276,8 @@ alert( fruits ); // Banana, Pear - 2 items now
 ```
 
 …But what makes arrays really special is their internal representation. The engine tries to store its elements in the contiguous memory area, one after another, just as depicted on the illustrations in this chapter, and there are other optimizations as well, to make arrays work really fast.
+
+Picture a row of houses on the same street, side by side. That layout lets the engine jump to any item almost instantly.
 
 But they all break if we quit working with an array as with an “ordered collection” and start working with it as if it were a regular object.
 
@@ -277,7 +303,11 @@ The ways to misuse an array:
 
 Please think of arrays as special structures to work with the *ordered data*. They provide special methods for that. Arrays are carefully tuned inside JavaScript engines to work with contiguous ordered data, please use them this way. And if you need arbitrary keys, chances are high that you actually require a regular object `{}`.
 
+> **One-line summary:** An array is an object optimized for ordered data — use it only as a numbered list, or the engine’s speed tricks get switched off.
+
 ## [Performance](#performance)
+
+This section answers a practical question: why is adding to the end of an array fast, but adding to the front slow?
 
 Methods `push/pop` run fast, while `shift/unshift` are slow.
 
@@ -290,6 +320,8 @@ fruits.shift(); // take 1 element from the start
 ```
 
 It’s not enough to take and remove the element with the index `0`. Other elements need to be renumbered as well.
+
+Imagine removing the first person from a queue: everyone else must step forward one place.
 
 The `shift` operation must do 3 things:
 
@@ -317,7 +349,11 @@ fruits.pop(); // take 1 element from the end
 
 The similar thing with the `push` method.
 
+> **One-line summary:** `push`/`pop` touch only the last item, so they’re fast; `shift`/`unshift` force every item to renumber, so they’re slow on big arrays.
+
 ## [Loops](#loops)
+
+This section covers the three ways to walk through every item of an array.
 
 One of the oldest ways to cycle array items is the `for` loop over indexes:
 
@@ -361,9 +397,13 @@ But that’s actually a bad idea. There are potential problems with it:
 
 Generally, we shouldn’t use `for..in` for arrays.
 
+> **One-line summary:** Loop with `for` or `for..of`; avoid `for..in` on arrays because it also lists extra properties and runs much slower.
+
 ## [A word about “length”](#a-word-about-length)
 
 The `length` property automatically updates when we modify the array. To be precise, it is actually not the count of values in the array, but the greatest numeric index plus one.
+
+Think of `length` as "the number of the last locker used, plus one" — not "how many lockers are actually filled".
 
 For instance, a single element with a large index gives a big length:
 
@@ -392,6 +432,8 @@ alert( arr[3] ); // undefined: the values do not return
 
 So, the simplest way to clear the array is: `arr.length = 0;`.
 
+> **One-line summary:** `length` is the highest index plus one, and shrinking it permanently chops off the tail — which also makes it the quickest way to empty an array.
+
 ## [new Array()](#new-array)
 
 There is one more syntax to create an array:
@@ -402,7 +444,7 @@ let arr = new Array("Apple", "Pear", "etc");
 
 It’s rarely used, because square brackets `[]` are shorter. Also, there’s a tricky feature with it.
 
-If `new Array` is called with a single argument which is a number, then it creates an array *without items, but with the given length*.
+If `new Array` is called with a single argument which is a number, then it creates an array *without items, but with the given length*. JavaScript can’t tell whether you mean "an array containing the number 2" or "an empty array with 2 slots" — it always picks the second.
 
 Let’s see how one can shoot themselves in the foot:
 
@@ -416,7 +458,11 @@ alert( arr.length ); // length 2
 
 To avoid such surprises, we usually use square brackets, unless we really know what we’re doing.
 
+> **One-line summary:** Skip `new Array()` — a single numeric argument gives you an empty array of that length, which is rarely what you meant.
+
 ## [Multidimensional arrays](#multidimensional-arrays)
+
+Here we learn to nest arrays inside arrays — handy for grids like a chessboard or a spreadsheet.
 
 Arrays can have items that are also arrays. We can use it for multidimensional arrays, for example to store matrices:
 
@@ -430,7 +476,11 @@ let matrix = [
 alert( matrix[0][1] ); // 2, the second value of the first inner array
 ```
 
+> **One-line summary:** An array can hold other arrays — use two indexes like `matrix[row][col]` to reach a cell.
+
 ## [toString](#tostring)
+
+This section shows how JavaScript turns a whole array into text.
 
 Arrays have their own implementation of `toString` method that returns a comma-separated list of elements.
 
@@ -451,7 +501,7 @@ alert( [1] + 1 ); // "11"
 alert( [1,2] + 1 ); // "1,21"
 ```
 
-Arrays do not have `Symbol.toPrimitive`, neither a viable `valueOf`, they implement only `toString` conversion, so here `[]` becomes an empty string, `[1]` becomes `"1"` and `[1,2]` becomes `"1,2"`.
+Arrays do not have `Symbol.toPrimitive`, neither a viable `valueOf`, they implement only `toString` conversion, so here `[]` becomes an empty string, `[1]` becomes `"1"` and `[1,2]` becomes `"1,2"`. In plain words: an array only knows how to describe itself as a comma-separated list.
 
 When the binary plus `"+"` operator adds something to a string, it converts it to a string as well, so the next step looks like this:
 
@@ -461,11 +511,15 @@ alert( "1" + 1 ); // "11"
 alert( "1,2" + 1 ); // "1,21"
 ```
 
+> **One-line summary:** Arrays convert to text via `toString` (a comma-separated list), so `[] + 1` is `"1"`, not a number.
+
 ## [Don’t compare arrays with ==](#don-t-compare-arrays-with)
+
+This section warns about a classic trap: comparing arrays with `==` does not compare their contents.
 
 Arrays in JavaScript, unlike some other programming languages, shouldn’t be compared with operator `==`.
 
-This operator has no special treatment for arrays, it works with them as with any objects.
+This operator has no special treatment for arrays, it works with them as with any objects. Like two different houses: even with identical rooms, they are still two separate addresses.
 
 Let’s recall the rules:
 
@@ -509,7 +563,11 @@ So, how to compare arrays?
 
 That’s simple: don’t use the `==` operator. Instead, compare them item-by-item in a loop or using iteration methods explained in the next chapter.
 
+> **One-line summary:** `==` compares array references, never contents — to compare arrays, check their items one by one in a loop.
+
 ## [Summary](#summary)
+
+This section packs everything above into a quick cheat sheet you can revisit later.
 
 Array is a special kind of object, suited to storing and managing ordered data items.
 
@@ -552,6 +610,8 @@ Instead you can use `for..of` loop to compare arrays item-by-item.
 
 We will continue with arrays and study more methods to add, remove, extract elements and sort arrays in the next chapter [Array methods](/array-methods).
 
+> **One-line summary:** Arrays: declare with `[]`, read by index or `at(-1)`, manage ends with push/pop/shift/unshift, loop with `for..of`, and never compare with `==`.
+
 ---
 
 ---
@@ -563,6 +623,8 @@ We will continue with arrays and study more methods to add, remove, extract elem
 ### [Is array copied?](#is-array-copied)
 
 importance: 3
+
+This task checks whether you understood the "copy by reference" idea from the Internals section.
 
 What is this code going to show?
 
@@ -591,11 +653,15 @@ shoppingCart.push("Banana");
 alert( fruits.length ); // 4
 ```
 
-That’s because arrays are objects. So both `shoppingCart` and `fruits` are the references to the same array.
+That’s because arrays are objects. So both `shoppingCart` and `fruits` are the references to the same array. Two labels on the same bag — change the bag through either one, and both "see" the change.
+
+> **One-line summary:** Assigning an array copies the reference, not the contents, so pushing into the "copy" changes the original too.
 
 ### [Array operations.](#array-operations)
 
 importance: 5
+
+This task drills the four end/beginning methods from the previous section.
 
 Let’s try 5 array operations.
 
@@ -625,9 +691,13 @@ alert( styles.shift() );
 styles.unshift("Rap", "Reggae");
 ```
 
+> **One-line summary:** This exercise chains `push`, index assignment, `shift` and `unshift` to reshape one array step by step.
+
 ### [Calling in an array context](#calling-in-an-array-context)
 
 importance: 5
+
+This task mixes arrays with object method calls — a sneak peek at how `this` works.
 
 What is the result? Why?
 
@@ -659,9 +729,13 @@ arr[2](); // a,b,function(){...}
 
 The array has 3 values: initially it had two, plus the function.
 
+> **One-line summary:** Calling `arr[2]()` treats the function as an array method, so `this` points to the array itself.
+
 ### [Sum input numbers](#sum-input-numbers)
 
 importance: 4
+
+This task practices `push` and `for..of` in a small real-world loop: keep asking, then total up.
 
 Write the function `sumInput()` that:
 
@@ -702,9 +776,13 @@ function sumInput() {
 alert( sumInput() );
 ```
 
+> **One-line summary:** Collect values with `push` inside a `while` loop, convert to numbers only after checking for the stop signal.
+
 ### [A maximal subarray](#a-maximal-subarray)
 
 importance: 2
+
+This is the classic interview puzzle: find the stretch of consecutive numbers with the biggest total.
 
 The input is an array of numbers, e.g. `arr = [1, -2, 3, 4, -9, 6]`.
 
@@ -835,3 +913,5 @@ The algorithm requires exactly 1 array pass, so the time complexity is O(n).
 You can find more detailed information about the algorithm here: [Maximum subarray problem](http://en.wikipedia.org/wiki/Maximum_subarray_problem). If it’s still not obvious why that works, then please trace the algorithm on the examples above, see how it works, that’s better than any words.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/aAxNECP2CQce5mkf?p=preview)
+
+> **One-line summary:** The fast trick: keep a running sum, reset it to zero whenever it goes negative, and track the best sum seen.

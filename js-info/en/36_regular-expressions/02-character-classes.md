@@ -10,6 +10,8 @@ To do so, we can find and remove anything that’s not a number. Character class
 
 A *character class* is a special notation that matches any symbol from a certain set.
 
+Think of it as a bouncer with a guest list: instead of checking every guest one by one, the class simply says "let in any single character from this set".
+
 For the start, let’s explore the “digit” class. It’s written as `\d` and corresponds to “any single digit”.
 
 For instance, let’s find the first digit in the phone number:
@@ -50,6 +52,8 @@ Most used are:
 `\w` (“w” is from “word”)
 :   A “wordly” character: either a letter of Latin alphabet or a digit or an underscore `_`. Non-Latin letters (like cyrillic or hindi) do not belong to `\w`.
 
+> **How to read this table:** each entry pairs a class with the set it matches — the letter inside the class hints at its meaning (*digit*, *space*, *word*). Memorize these three and you already cover most everyday regexps.
+
 For instance, `\d\s\w` means a “digit” followed by a “space character” followed by a “wordly character”, such as `1 a`.
 
 **A regexp may contain both regular symbols and character classes.**
@@ -72,6 +76,8 @@ alert( "I love HTML5!".match(/\s\w\w\w\w\d/) ); // ' HTML5'
 The match (each regexp character class has the corresponding result character):
 
 ![](/article/regexp-character-classes/love-html5-classes.svg)
+
+This section covers the "opposite" classes — same letters, uppercased. Read it to learn how to match everything *except* a set, which gives you a shorter way to strip unwanted characters (like turning a phone number into digits only).
 
 ## [Inverse classes](#inverse-classes)
 
@@ -103,6 +109,8 @@ let str = "+7(903)-123-45-67";
 
 alert( str.replace(/\D/g, "") ); // 79031234567
 ```
+
+This section covers the most famous class of all — the dot `.`. Read it to learn what "any character" really means, the one thing a dot refuses to match, and how the `s` flag changes that.
 
 ## [A dot is “any character”](#a-dot-is-any-character)
 
@@ -205,3 +213,5 @@ There exist following character classes:
 Unicode encoding, used by JavaScript for strings, provides many properties for characters, like: which language the letter belongs to (if it’s a letter), is it a punctuation sign, etc.
 
 We can search by these properties as well. That requires flag `u`, covered in the next article.
+
+> **One-line summary:** Character classes are the bouncer's guest lists of regex — `\d`, `\s`, `\w` admit one character from a set, the uppercase versions admit everyone *else*, and the dot admits anyone except a newline.

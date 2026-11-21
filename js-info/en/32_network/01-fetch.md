@@ -4,9 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript can send network requests to the server and load new information whenever it’s needed.
+JavaScript can send network requests to the server and load new information whenever it's needed.
 
-For example, we can use a network request to:
+Think of it like texting a friend a question instead of walking to their house each time. For example, we can use a network request to:
 
 - Submit an order,
 - Load user information,
@@ -15,11 +15,11 @@ For example, we can use a network request to:
 
 …And all of that without reloading the page!
 
-There’s an umbrella term “AJAX” (abbreviated **A**synchronous **J**avaScript **A**nd **X**ML) for network requests from JavaScript. We don’t have to use XML though: the term comes from old times, that’s why that word is there. You may have heard that term already.
+There's an umbrella term "AJAX" (abbreviated **A**synchronous **J**avaScript **A**nd **X**ML) for network requests from JavaScript. We don't have to use XML though: the term comes from old times, that's why that word is there. It's like still saying "dial a number" when nobody dials anymore. You may have heard that term already.
 
 There are multiple ways to send a network request and get information from the server.
 
-The `fetch()` method is modern and versatile, so we’ll start with it. It’s not supported by old browsers (can be polyfilled), but very well supported among the modern ones.
+The `fetch()` method is modern and versatile, so we'll start with it. It's not supported by old browsers (can be polyfilled), but very well supported among the modern ones.
 
 The basic syntax is:
 
@@ -32,15 +32,17 @@ let promise = fetch(url, [options])
 
 Without `options`, this is a simple GET request, downloading the contents of the `url`.
 
-The browser starts the request right away and returns a promise that the calling code should use to get the result.
+The browser starts the request right away and returns a promise that the calling code should use to get the result. A promise is like a claim ticket at a coat check: you hand over the request, get a ticket, and pick up the result later.
 
 Getting a response is usually a two-stage process.
 
+> **One-line summary:** `fetch(url)` sends a request right away and hands back a promise, the ticket we use to collect the answer later.
+
 **First, the `promise`, returned by `fetch`, resolves with an object of the built-in [Response](https://fetch.spec.whatwg.org/#response-class) class as soon as the server responds with headers.**
 
-At this stage we can check HTTP status, to see whether it is successful or not, check headers, but don’t have the body yet.
+It's like the pizza shop confirming your order before the pizza is out of the oven. At this stage we can check HTTP status, to see whether it is successful or not, check headers, but don't have the body yet.
 
-The promise rejects if the `fetch` was unable to make HTTP-request, e.g. network problems, or there’s no such site. Abnormal HTTP-statuses, such as 404 or 500 do not cause an error.
+The promise rejects if the `fetch` was unable to make HTTP-request, e.g. network problems, or there's no such site. Abnormal HTTP-statuses, such as 404 or 500 do not cause an error. A 404 is like the shop replying "we don't serve that" — an answer, just not the one you wanted.
 
 We can see HTTP-status in response properties:
 
@@ -62,7 +64,7 @@ if (response.ok) { // if HTTP-status is 200-299
 
 **Second, to get the response body, we need to use an additional method call.**
 
-`Response` provides multiple promise-based methods to access the body in various formats:
+Think of stage one as the envelope arriving and stage two as opening the letter. `Response` provides multiple promise-based methods to access the body in various formats:
 
 - **`response.text()`** – read the response and return as text,
 - **`response.json()`** – parse the response as JSON,
@@ -123,9 +125,9 @@ setTimeout(() => { // hide after three seconds
 
 Important:
 
-We can choose only one body-reading method.
+We can choose only one body-reading method. The body is like a single scoop of ice cream: once someone eats it, the cup is empty.
 
-If we’ve already got the response with `response.text()`, then `response.json()` won’t work, as the body content has already been processed.
+If we've already got the response with `response.text()`, then `response.json()` won't work, as the body content has already been processed.
 
 ```
 let text = await response.text(); // response body consumed
@@ -136,7 +138,7 @@ let parsed = await response.json(); // fails (already consumed)
 
 The response headers are available in a Map-like headers object in `response.headers`.
 
-It’s not exactly a Map, but it has similar methods to get individual headers by name or iterate over them:
+Headers are the shipping label on the parcel: who sent it, what's inside, how it was packed. It's not exactly a Map, but it has similar methods to get individual headers by name or iterate over them:
 
 ```
 let response = await fetch('https://api.github.com/repos/javascript-tutorial/en.javascript.info/commits');
@@ -149,6 +151,8 @@ for (let [key, value] of response.headers) {
   alert(`${key} = ${value}`);
 }
 ```
+
+> **One-line summary:** Read response headers through `response.headers`, a Map-like object for the parcel's "shipping label".
 
 ## [Request headers](#request-headers)
 
@@ -185,7 +189,9 @@ let response = fetch(protectedUrl, {
 - `Proxy-*`
 - `Sec-*`
 
-These headers ensure proper and safe HTTP, so they are controlled exclusively by the browser.
+These headers ensure proper and safe HTTP, so they are controlled exclusively by the browser. Think of them as items airport security won't let you carry yourself.
+
+> **One-line summary:** Set outgoing headers with the `headers` option, except the "forbidden" ones the browser keeps for itself.
 
 ## [POST requests](#post-requests)
 
@@ -198,7 +204,7 @@ To make a `POST` request, or a request with another method, we need to use `fetc
   - `Blob`/`BufferSource` to send binary data,
   - [URLSearchParams](/url), to submit the data in `x-www-form-urlencoded` encoding, rarely used.
 
-The JSON format is used most of the time.
+The JSON format is used most of the time. Here `method` is the "what do you want to do" part, and `body` is the parcel itself.
 
 For example, this code submits `user` object as JSON:
 
@@ -222,7 +228,9 @@ alert(result.message);
 
 Please note, if the request `body` is a string, then `Content-Type` header is set to `text/plain;charset=UTF-8` by default.
 
-But, as we’re going to send JSON, we use `headers` option to send `application/json` instead, the correct `Content-Type` for JSON-encoded data.
+But, as we're going to send JSON, we use `headers` option to send `application/json` instead, the correct `Content-Type` for JSON-encoded data.
+
+> **One-line summary:** For POST, pick `method`, pack `body`, and set the right `Content-Type` so the server knows how to unpack.
 
 ## [Sending an image](#sending-an-image)
 
@@ -259,7 +267,7 @@ In this example, there’s a `<canvas>` where we can draw by moving a mouse over
 </body>
 ```
 
-Please note, here we don’t set `Content-Type` header manually, because a `Blob` object has a built-in type (here `image/png`, as generated by `toBlob`). For `Blob` objects that type becomes the value of `Content-Type`.
+Please note, here we don't set `Content-Type` header manually, because a `Blob` object has a built-in type (here `image/png`, as generated by `toBlob`). For `Blob` objects that type becomes the value of `Content-Type`. The parcel labels itself.
 
 The `submit()` function can be rewritten without `async/await` like this:
 
@@ -275,6 +283,8 @@ function submit() {
   }, 'image/png');
 }
 ```
+
+> **One-line summary:** Binary data travels too: hand `fetch` a `Blob` and it sets `Content-Type` for you.
 
 ## [Summary](#summary)
 
@@ -313,7 +323,9 @@ Fetch options so far:
 - `headers` – an object with request headers (not any header is allowed),
 - `body` – the data to send (request body) as `string`, `FormData`, `BufferSource`, `Blob` or `UrlSearchParams` object.
 
-In the next chapters we’ll see more options and use cases of `fetch`.
+In the next chapters we'll see more options and use cases of `fetch`.
+
+> **One-line summary:** Fetch in two steps: `await fetch(url, options)` for the headers, then one body method like `.json()` for the contents.
 
 ---
 
@@ -335,7 +347,9 @@ Important details:
 
 1. There should be one `fetch` request per user.
 2. Requests shouldn’t wait for each other. So that the data arrives as soon as possible.
-3. If any request fails, or if there’s no such user, the function should return `null` in the resulting array.
+3. If any request fails, or if there's no such user, the function should return `null` in the resulting array.
+
+> **One-line summary:** Build `getUsers(names)`: one fetch per user, all in parallel, with `null` for any failure.
 
 [Open a sandbox with tests.](https://plnkr.co/edit/hmLoFCkxfhYpmV6O?p=preview)
 
@@ -379,6 +393,8 @@ Please note: `.then` call is attached directly to `fetch`, so that when we have 
 
 If we used `await Promise.all(names.map(name => fetch(...)))`, and call `.json()` on the results, then it would wait for all fetches to respond. By adding `.json()` directly to each `fetch`, we ensure that individual fetches start reading data as JSON without waiting for each other.
 
-That’s an example of how low-level Promise API can still be useful even if we mainly use `async/await`.
+That's an example of how low-level Promise API can still be useful even if we mainly use `async/await`.
+
+> **One-line summary:** Attach `.json()` directly to each `fetch` so every request starts reading at once, without waiting for the others.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/lNVgMb3deBV6uHbW?p=preview)

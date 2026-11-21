@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Chuỗi promises rất giỏi trong việc xử lý lỗi. Khi một promise reject, điều khiển nhảy đến handler rejection gần nhất. Điều đó rất tiện lợi trong thực tế.
+Chuỗi promises rất giỏi trong việc xử lý lỗi. Khi một promise reject, điều khiển nhảy đến handler rejection gần nhất. Điều đó rất tiện lợi trong thực tế — giống như lưới an toàn chằng chịt dưới cao thủ đi dây: rơi ở đâu cũng có lưới bắt, miễn là ở dưới có đặt `.catch`.
 
 Ví dụ, trong mã dưới đây URL để `fetch` bị sai (không có trang web đó) và `.catch` xử lý lỗi:
 
@@ -40,6 +40,8 @@ fetch('/article/promise-chaining/user.json')
 Thông thường, `.catch` như vậy không kích hoạt ở tất cả. Nhưng nếu bất kỳ promise nào trong số đó reject (vấn đề mạng hoặc json không hợp lệ hoặc bất kỳ điều gì), thì nó sẽ bắt lỗi.
 
 ## [Implicit try…catch](#implicit-try-catch)
+
+Mục này nói về "lưới an toàn vô hình": quanh executor và các handler luôn có một `try..catch` ngầm — mọi lỗi đều tự chuyển thành rejection.
 
 Mã của executor promise và các handler promise có một "implicit `try..catch`" bao quanh nó. Nếu một ngoại lệ xảy ra, nó được bắt và xử lý như một rejection.
 
@@ -85,7 +87,11 @@ new Promise((resolve, reject) => {
 
 `.catch` cuối cùng không chỉ bắt các rejection rõ ràng, mà còn cả các lỗi tình cờ trong các handler ở trên.
 
+> **Tóm gọn 1 câu:** Quanh executor và mọi `.then` đều có `try..catch` ngầm — `throw` hay gõ sai tên hàm đâu đó, lỗi cũng tự biến thành rejection trôi xuống `.catch`.
+
 ## [Rethrowing](#rethrowing)
+
+Mục này nói về nghệ thuật "bắt được thì xử, không xử được thì ném tiếp": `.catch` cũng có thể rethrow lỗi cho `.catch` phía sau.
 
 Như chúng ta đã nhận thấy, `.catch` ở cuối chuỗi giống với `try..catch`. Chúng ta có thể có bất kỳ số lượng handler `.then` nào, và sau đó sử dụng một `.catch` duy nhất ở cuối để xử lý lỗi trong tất cả chúng.
 
@@ -140,7 +146,11 @@ new Promise((resolve, reject) => {
 
 Execution nhảy từ `.catch` đầu tiên `(*)` đến `.catch` tiếp theo `(**)` dọc theo chuỗi.
 
+> **Tóm gọn 1 câu:** `.catch` xử lý được thì chuỗi chạy tiếp như thường; không xử lý được thì `throw error` — lỗi ném tiếp như quả bóng chuyền, đến `.catch` sau cùng mới nghỉ.
+
 ## [Unhandled rejections](#unhandled-rejections)
+
+Mục này trả lời: nếu quên hẳn `.catch` thì sao? Lỗi không lơ lửng mãi — engine phát còi báo động qua sự kiện `unhandledrejection`.
 
 Điều gì xảy ra khi một lỗi không được xử lý? Ví dụ, chúng ta quên thêm `.catch` vào cuối chuỗi, như ở đây:
 
@@ -190,6 +200,8 @@ Trong các môi trường không phải trình duyệt như Node.js có các cá
 - Chúng ta nên đặt `.catch` chính xác ở những nơi chúng ta muốn xử lý lỗi và biết cách xử lý chúng. Handler nên phân tích lỗi (các class lỗi tùy chỉnh giúp) và ném lại các lỗi không biết (có lẽ đó là lỗi lập trình).
 - Thật là ổn nếu không sử dụng `.catch` nói chung, nếu không có cách nào để khôi phục từ lỗi.
 - Trong mọi trường hợp chúng ta nên có handler sự kiện `unhandledrejection` (đối với trình duyệt, và các bản sao cho các môi trường khác) để theo dõi các lỗi không được xử lý và thông báo cho user (và có lẽ server của chúng ta) về chúng, vì vậy ứng dụng của chúng ta không bao giờ "chết đột ngột".
+
+> **Tóm gọn 1 câu:** Đặt `.catch` đúng chỗ bạn *biết cách xử lý*, không xử lý được thì ném lại — và luôn gắn `unhandledrejection` làm "còi báo động cuối cùng".
 
 ---
 

@@ -6,6 +6,8 @@
 
 A [File](https://www.w3.org/TR/FileAPI/#dfn-file) object inherits from `Blob` and is extended with filesystem-related capabilities.
 
+If a `Blob` is a sealed package of raw bytes, a `File` is the same package with a shipping label: it has a `name`, a `lastModified` date, and a real place on disk.
+
 There are two ways to obtain it.
 
 First, there’s a constructor, similar to `Blob`:
@@ -45,9 +47,15 @@ Please note:
 
 The input may select multiple files, so `input.files` is an array-like object with them. Here we have only one file, so we just take `input.files[0]`.
 
+> **One-line summary:** A `File` object is a `Blob` with filesystem metadata — build it with `new File(...)` or, far more often, receive it from `<input type="file">` or drag'n'drop.
+
 ## [FileReader](#filereader)
 
+This section covers `FileReader` — read it to learn how to read a file's contents in three different formats, and which format fits which job.
+
 [FileReader](https://www.w3.org/TR/FileAPI/#dfn-filereader) is an object with the sole purpose of reading data from `Blob` (and hence `File` too) objects.
+
+Think of it as a slow, careful reader reading aloud from disk: it can't answer instantly, so it reports back through events as the reading proceeds.
 
 It delivers the data using events, as reading from disk may take time.
 
@@ -144,3 +152,5 @@ In addition to `Blob` methods and properties, `File` objects also have `name` an
 In many cases though, we don’t have to read the file contents. Just as we did with blobs, we can create a short url with `URL.createObjectURL(file)` and assign it to `<a>` or `<img>`. This way the file can be downloaded or shown up as an image, as a part of canvas etc.
 
 And if we’re going to send a `File` over a network, that’s also easy: network API like `XMLHttpRequest` or `fetch` natively accepts `File` objects.
+
+> **One-line summary:** `File` is a `Blob` with a name and a timestamp; `FileReader` reads it as text, `ArrayBuffer`, or a data URL via events — but often a short object URL or a direct `fetch` saves you the reading altogether.

@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript ra đời năm **1995**, do **Brendan Eich** tạo ra tại **Netscape Communications Corporation** — ban đầu chỉ là một ngôn ngữ kịch bản nhỏ cho trình duyệt, được phát triển trong khoảng **10 ngày**. Từ một công cụ khiêm tốn, nó trở thành một trong những ngôn ngữ phổ biến nhất thế giới, minh chứng cho **"Định luật Atwood"**: *"Bất kỳ ứng dụng nào có thể được viết bằng JavaScript, cuối cùng sẽ được viết bằng JavaScript."* — Jeff Atwood, đồng sáng lập Stack Overflow.
+Mục này kể câu chuyện JS ra đời thế nào và tại sao ngôn ngữ có dáng vẻ ngày nay — đọc để hiểu "gốc rễ" của những cú pháp và bẫy mà bạn sẽ gặp suốt sự nghiệp.
+
+JavaScript ra đời năm **1995**, do **Brendan Eich** tạo ra tại **Netscape Communications Corporation** — ban đầu chỉ là một ngôn ngữ kịch bản nhỏ cho trình duyệt, được phát triển trong khoảng **10 ngày**. Hãy hình dung: giống như một ngôi nhà được dựng nhanh trong 10 ngày — vẫn ở được, nhưng mấy góc tường lệch, cửa hơi kẹt, và người ta phải sửa dần suốt 30 năm sau. Từ một công cụ khiêm tốn, nó trở thành một trong những ngôn ngữ phổ biến nhất thế giới, minh chứng cho **"Định luật Atwood"**: *"Bất kỳ ứng dụng nào có thể được viết bằng JavaScript, cuối cùng sẽ được viết bằng JavaScript."* — Jeff Atwood, đồng sáng lập Stack Overflow.
 
 ### Timeline lịch sử chi tiết
 
@@ -23,7 +25,11 @@ JavaScript ra đời năm **1995**, do **Brendan Eich** tạo ra tại **Netscap
 | **2018–2024** | **ES2018→ES2024** — Optional chaining `?.`, nullish coalescing `??`, private class fields `#`, `Array.at()`, top-level await, `matchAll`, pipeline operator (stage) | Tinh chỉnh, năng suất developer |
 | **ESNext** | Tên gọi động cho phiên bản đang phát triển (Stage 0–3 proposals) | Không phải bản release cụ thể |
 
+> **Cách đọc bảng này:** đọc theo cột "Năm" từ trên xuống như xem một cuốn phim; cột "Sự kiện" kể chuyện gì xảy ra, cột "Ý nghĩa" cho biết nó ảnh hưởng ra sao tới ngôn ngữ bạn đang dùng — hai mốc đáng nhớ nhất là 2009 (Node.js + ES5) và 2015 (ES6).
+
 ### Vì sao ES4 thất bại?
+
+Mục con này kể "tập phim gay cấn" nhất của lịch sử JS — đọc để hiểu vì sao TC39 sau này cẩn trọng đến mức chia giai đoạn như hôm nay.
 
 ES4 (2007) tham vọng quá mức: static typing, class, module, pattern matching, coroutines. Cộng đồng chia rẽ thành hai phe:
 - **Phe ES4** (Mozilla, Opera): muốn nâng cấp lớn.
@@ -47,9 +53,13 @@ Stage 3 (Candidate) →  Spec gần như cuối cùng, browser bắt đầu impl
 Stage 4 (Finished)  →  Chính thức đưa vào ECMAScript standard
 ```
 
-Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScript chính thức. Tính năng ở stage thấp có thể bị thay đổi hoặc bỏ mà không báo trước.
+Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScript chính thức. Tính năng ở stage thấp có thể bị thay đổi hoặc bỏ mà không báo trước. Ví von: Stage 0–3 giống như món đồ đang ở lô thử nghiệm của siêu thị — có thể đổi bao bì, đổi giá, thậm chí rút khỏi kệ; còn Stage 4 là món đã lên kệ chính thức, cam kết bảo hành.
+
+> **Tóm gọn 1 câu:** JS sinh ra vội trong 10 ngày năm 1995, suýt "gãy" với ES4, rồi trưởng thành nhờ quy trình stage chặt chẽ của TC39 — hiểu đoạn lịch sử này là hiểu vì sao ngôn ngữ có những đặc thù ngày nay.
 
 ## 📐 Cấu trúc kiến thức
+
+Mục này cho biết bài gồm những phần nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 02_history-of-javascript/
@@ -63,6 +73,8 @@ Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScrip
 
 ## ✅ Điểm mạnh — Tại sao nên hiểu lịch sử
 
+Mục này thuyết phục bạn rằng lịch sử không phải "chuyện cũ" — đọc để biết kiến thức này dùng được vào việc gì.
+
 | # | Lợi ích | Giải thích |
 |---|---------|-----------|
 | 1 | **Giải thích được các "bẫy" kỳ lạ** | `typeof null === "object"`, `NaN !== NaN` — là di sản từ những ngày đầu |
@@ -74,7 +86,11 @@ Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScrip
 | 7 | **Đánh giá được "cũ/mới" của tính năng** | Biết method nào có từ ES5 (an toàn) hay ES2020 (cần polyfill) |
 | 8 | **Hiểu vai trò của Node.js** | JavaScript không còn giới hạn ở browser — chạy được backend, desktop, mobile |
 
+> **Cách đọc bảng này:** mỗi dòng là một việc bạn làm được nhờ biết lịch sử; dòng 1 và 7 "hà hơi" thường xuyên nhất trong công việc hằng ngày — khi gặp code lạ hoặc phải quyết định dùng tính năng mới.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này liệt kê những hiểu lầm phổ biến về lịch sử và phiên bản JS — đọc để không "nói sai" khi bàn chuyện versions với đồng nghiệp.
 
 | # | Bẫy | Ví dụ |
 |---|-----|-------|
@@ -85,7 +101,13 @@ Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScrip
 | 5 | **Không phải mọi "proposal" đều thành chuẩn** | Pipeline operator `|>` đang ở Stage 2 — cú pháp có thể đổi |
 | 6 | **ES3 (1999) vẫn là nền tảng quan trọng** | Nhiều legacy codebase chạy trên ES3-only environment (IE6/7) |
 
+> **Cách đọc bảng này:** mỗi dòng là một hiểu lầm dễ mắc, bẫy 1 (JavaScript ≠ Java) là kinh điển nhất — cột "Ví dụ" cho biết thực tế đúng là gì.
+
+> **Tóm gọn 1 câu:** Biết lịch sử JS là biết "vì sao" đằng sau từng đặc thù của ngôn ngữ — và không bao giờ nhầm JavaScript với Java nữa.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống công việc mà kiến thức lịch sử "đổi cơm" — đọc để thấy nó không chỉ để kể chuyện.
 
 1. **Giải thích cho đồng nghiệp** vì sao một bug kỳ lạ tồn tại — ví dụ `typeof null === "object"`.
 2. **Ra quyết định transpile** — biết tính năng nào từ ES version nào để set target trong Babel/tsconfig.
@@ -97,81 +119,23 @@ Chỉ tính năng đạt **Stage 4** mới được đưa vào chuẩn ECMAScrip
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là 3 ví dụ "cầm về chạy ngay": xem cú pháp đổi thế nào qua các thời kỳ, và cách kiểm tra trình duyệt có hỗ trợ không.
+
 ### Ví dụ 1: Cú pháp qua các thời kỳ
 
-```js
-// ── ES3 (1999) — var, function declaration, regex, try/catch ──
-var tuoi = 30;
-function chao(ten) {
-  return "Xin chào, " + ten;
-}
-try {
-  var result = chao("Nam");
-} catch (e) {
-  console.log("Lỗi:", e.message);
-}
-
-// ── ES5 (2009) — strict mode, JSON, Array methods ──
-"use strict";
-var obj = JSON.parse('{"ten": "Nam", "tuoi": 30}');
-var keys = Object.keys(obj);            // ["ten", "tuoi"]
-var mapped = keys.map(function(k) {     // map callback là function expression
-  return obj[k];
-});
-
-// ── ES6 / ES2015 (2015) — bước ngoặt lớn ──
-let ten = "Nam";
-const getTuoi = () => 30;              // arrow function
-console.log(`Xin chào ${ten}, ${getTuoi()} tuổi`);  // template literal
-
-// ── ES2017 (2017) — async/await ──
-async function layDuLieu() {
-  const response = await fetch("/api/user");
-  const data = await response.json();
-  return data;
-}
-
-// ── ES2020 (2020) — optional chaining, nullish coalescing ──
-const cauHinh = { server: { port: 3000 } };
-console.log(cauHinh?.server?.port ?? 3000); // 3000
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-cu-phap-qua-cac-thoi.js`](examples/01-vi-du-1-cu-phap-qua-cac-thoi.js)
 
 ### Ví dụ 2: Minh họa sự tiến hóa của Array methods
 
-```js
-// ES5: forEach với function expression
-[1, 2, 3].forEach(function(n) {
-  console.log(n);
-});
-
-// ES6: arrow function + map
-const doubled = [1, 2, 3].map(n => n * 2);
-
-// ES2016: includes (thay indexOf > -1)
-console.log([1, 2, 3].includes(2)); // true
-
-// ES2019: flat + flatMap
-const nested = [1, [2, [3, 4]]];
-console.log(nested.flat(2)); // [1, 2, 3, 4]
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-minh-hoa-su-tien-hoa.js`](examples/02-vi-du-2-minh-hoa-su-tien-hoa.js)
 
 ### Ví dụ 3: Kiểm tra hỗ trợ trình duyệt
 
-```js
-// Check thủ công: tính năng có tồn tại không?
-console.log("at" in Array.prototype);          // true (ES2022)
-console.log("group" in Array.prototype);        // true (ES2024 proposal)
-console.log("replaceAll" in String.prototype); // true (ES2021)
-
-// Dùng feature detection thay vì browser sniffing
-if (typeof IntersectionObserver !== "undefined") {
-  // dùng IntersectionObserver — ES2018
-} else {
-  // fallback cho trình duyệt cũ
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-kiem-tra-ho-tro-trinh.js`](examples/03-vi-du-3-kiem-tra-ho-tro-trinh.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các cách học lịch sử JS với nhau — đọc để biết đi sâu thêm bằng nguồn nào nếu muốn.
 
 | Cách học lịch sử | Ưu điểm | Nhược điểm |
 |-----------------|---------|-----------|
@@ -181,7 +145,11 @@ if (typeof IntersectionObserver !== "undefined") {
 | **Đọc blog TC39 meetings** | Cập nhật tính năng mới nhất | Chuyên sâu, không phải beginner-friendly |
 | **Xem kangax/compat-table** | Biết chính xác browser support | Chỉ là bảng, không có ngữ cảnh lịch sử |
 
+> **Cách đọc bảng này:** mỗi dòng là một nguồn học, xếp từ dễ đến khó; dòng 1 là điểm khởi đầu, khi đã vững thì leo lên dòng 3–4 để cập nhật tính năng tương lai.
+
 ## 📊 Performance & Best Practices
+
+Mục này biến lịch sử thành quy tắc thực hành: biết tính năng ra đời từ version nào để quyết định target và polyfill cho đúng.
 
 - **Always target ES2015+** trừ khi phải hỗ trợ IE — modern browsers support hầu hết ES6 features.
 - **Dùng Babel** để transpile nếu cần hỗ trợ browser cũ — set `targets` trong `.babelrc` theo thống kê người dùng.
@@ -189,7 +157,11 @@ if (typeof IntersectionObserver !== "undefined") {
 - **Write future-proof code**: dùng `let`/`const` thay `var`, arrow function thay anonymous function, template literals thay string concat.
 - **Theo dõi TC39 proposals** — biết tính năng nào sắp ra để chuẩn bị tâm thế (optional chaining đã ở Stage 4 từ 2019).
 
+> **Tóm gọn 1 câu:** Target ES2015+ làm mặc định, kiểm tra caniuse trước khi dùng tính năng mới, và viết code "hướng tương lai" — lịch sử JS chính là cẩm nang ra quyết định kỹ thuật.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu phiên bản, cách chạy, và cú pháp hiện đại.
 
 - Xem thêm: `00_introduction/03_versions/` — các phiên bản ES chi tiết, bảng timeline
 - Xem thêm: `00_introduction/04_how-to-run-javascript/` — cách chạy JS trong browser và Node

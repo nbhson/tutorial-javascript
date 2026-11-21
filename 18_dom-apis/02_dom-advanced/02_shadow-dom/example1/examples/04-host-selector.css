@@ -1,0 +1,13 @@
+:host {
+  display: block;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+}
+
+:host(:hover) {
+  border-color: blue;
+}
+
+:host(.featured) {
+  background: yellow;
+}

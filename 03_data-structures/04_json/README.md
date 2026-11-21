@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về JSON — định dạng dữ liệu mà gần như mọi API trên web đều "nói". Đọc mục này để hiểu JSON là gì, gồm những loại giá trị nào, và hai hàm nào bạn sẽ dùng suốt đời.
+
 **JSON** (JavaScript Object Notation) là định dạng **dữ liệu dạng chuỗi** (text) dựa trên cú pháp object JavaScript. JSON là **"ngôn ngữ chung"** của web: API REST trả về JSON, `localStorage` lưu JSON string, hầu hết client-server communication đều dùng JSON.
+
+Ví von cho dễ hình dung: object JavaScript là đồ đạc trong nhà bạn — dùng được ngay trong nhà; còn JSON là món đồ đã **đóng thùng, dán nhãn** để vận chuyển đi xa — chỉ là text thuần, ai mở (ngôn ngữ nào cũng được) cũng đọc hiểu được.
 
 ### 6 loại giá trị JSON hợp lệ
 
@@ -15,19 +19,21 @@
 | **Boolean** | `true`, `false` | `true` |
 | **Null** | `null` | `null` |
 
+> **Cách đọc bảng này:** đây là "thực đơn" của JSON — mỗi dòng một món hợp lệ. Khi viết tay file JSON hay debug dữ liệu từ API, đối chiếu xem giá trị của bạn có nằm trong menu này không; dòng nào không có nghĩa là JSON sẽ từ chối hoặc "nấu nhầm".
+
 > ❌ **KHÔNG hợp lệ trong JSON:** `undefined`, `function`, `Symbol`, `Date` object (chỉ serialize thành ISO string), `NaN`, `Infinity`.
 
 ### Hai hàm cốt lõi
 
-```js
-// Serialize: object/array → JSON string
-JSON.stringify(value, replacer?, space?)
+Mục này giới thiệu cặp bài trùng `JSON.stringify` (đóng thùng) và `JSON.parse` (mở thùng) — cả đời làm việc với JSON xoay quanh hai hàm này.
 
-// Deserialize: JSON string → object/array
-JSON.parse(text, reviver?)
-```
+> 📄 **Code ví dụ:** [`examples/01-hai-ham-cot-loi.js`](examples/01-hai-ham-cot-loi.js)
+
+> **Tóm gọn 1 câu:** JSON là text đóng thùng để dữ liệu di chuyển — `stringify` đóng, `parse` mở.
 
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết thư mục của bài gồm những file nào — mở `app.js` kèm `index.html` để chạy thử trên trình duyệt.
 
 ```
 03_data-structures/04_json/
@@ -38,6 +44,7 @@ JSON.parse(text, reviver?)
 
 ## ✅ Điểm mạnh
 
+Mục này kể ra lý do JSON thống trị web — đọc để hiểu vì sao hầu hết dự án đều chọn nó làm định dạng trao đổi.
 - **Chuẩn universal** — mọi ngôn ngữ đều có JSON parser.
 - **Human-readable** — dễ debug, dễ viết tay.
 - **Native support** — browser và Node.js đều có `JSON` built-in.
@@ -54,25 +61,15 @@ JSON.parse(text, reviver?)
 | 4 | **JSON.parse không validate type** | `JSON.parse("42")` → number 42 | Post-parse validation required |
 | 5 | **`JSON.stringify` không gọi getter** | `{ get x() { return 1; } }` → `"{}"` | Copy values explicitly |
 
-```js
-// Bẫy 1: mất undefined/function
-const special = {
-  num: NaN,
-  undef: undefined,
-  fn: () => "hello",
-  sym: Symbol("id"),
-  date: new Date("2024-01-01"),
-};
-console.log(JSON.stringify(special));
-// '{"date":"2024-01-01T00:00:00.000Z"}'
-// NaN → bị bỏ qua
-// undefined → bị bỏ qua
-// function → bị bỏ qua
-// Symbol → bị bỏ qua
-// Date → chuyển thành ISO string
-```
+> **Cách đọc bảng này:** mỗi dòng là một "cú lừa" quen thuộc — JSON trông vô hại nhưng có những chỗ âm thầm làm mất dữ liệu của bạn (cột **Bẫy**) hoặc đổi shape (cột **Ví dụ**). Cột cuối cùng là bài thuốc chữa sẵn. Trước khi stringify dữ liệu quan trọng, quét nhanh bảng này.
+
+> 📄 **Code ví dụ:** [`examples/02-bay-thuong-gap.js`](examples/02-bay-thuong-gap.js)
+
+> **Tóm gọn 1 câu:** JSON "trả thù" bằng cách âm thầm rơi `undefined`, function, Date — luôn nhớ kiểm tra trước và sau khi stringify.
 
 ## 💡 Khi nào dùng
+
+Mục này là "la bàn" — liệt kê các tình huống JSON là lựa chọn tự nhiên, để bạn khỏi lăn tăn có nên dùng định dạng khác không.
 
 - **Gửi/nhận dữ liệu với server API** — HTTP body JSON là standard.
 - **Lưu dữ liệu vào `localStorage` / `sessionStorage`** — chỉ lưu được string.
@@ -82,117 +79,27 @@ console.log(JSON.stringify(special));
 
 ## 🎯 Ví dụ minh họa
 
+Mục này là "phòng tập" — 5 ví dụ đi từ cơ bản đến các tình huống đời thực (localStorage, circular reference, error handling). Mỗi ví dụ có file code kèm theo để chạy thử.
+
 ### Ví dụ 1: Basic parse and stringify
 
-```js
-const apiData = '{"users":[{"name":"Sơn"},{"name":"Nam"}]}';
-const parsed = JSON.parse(apiData);
-console.log(parsed.users[0].name); // "Sơn"
-
-const user = { name: "Sơn", age: 23, active: true };
-console.log(JSON.stringify(user));
-// '{"name":"Sơn","age":23,"active":true}'
-
-console.log(JSON.stringify(user, null, 2));
-// {
-//   "name": "Sơn",
-//   "age": 23,
-//   "active": true
-// }
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-basic-parse-and-stringify.js`](examples/03-vi-du-1-basic-parse-and-stringify.js)
 
 ### Ví dụ 2: Replacer và Reviver — transform data
 
-```js
-const user = { name: "Sơn", age: 23, scores: [90, 85] };
-
-// Replacer: chỉ export key "name"
-console.log(JSON.stringify(user, ["name"], 2));
-// { "name": "Sơn" }
-
-// Replacer: transform giá trị (Nhân đôi age)
-console.log(JSON.stringify(user, (key, value) => {
-  if (key === "age") return value * 2;
-  return value;
-}, 2));
-// { "name": "Sơn", "age": 46, "scores": [90, 85] }
-
-// Reviver: khôi phục Date từ ISO string
-const event = { name: "Meeting", time: new Date() };
-const json = JSON.stringify(event);
-const restored = JSON.parse(json, (key, value) => {
-  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}T/.test(value)) {
-    return new Date(value);
-  }
-  return value;
-});
-console.log(restored.time instanceof Date); // true
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-replacer-va-reviver-transform-data.js`](examples/04-vi-du-2-replacer-va-reviver-transform-data.js)
 
 ### Ví dụ 3: localStorage với JSON — pattern hoàn chỉnh
 
-```js
-// Save to localStorage
-const cart = [{ id: 1, name: "Laptop", price: 25000000 }];
-localStorage.setItem("cart", JSON.stringify(cart));
-
-// Load from localStorage — null-safe pattern
-const stored = JSON.parse(localStorage.getItem("cart") ?? "null");
-console.log(stored[0].name); // "Laptop"
-
-// Helper function
-function storageGet(key, fallback = null) {
-  const raw = localStorage.getItem(key);
-  if (raw === null) return fallback;
-  try { return JSON.parse(raw); }
-  catch { return fallback; }
-}
-function storageSet(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
-storageSet("user", { name: "Sơn", role: "admin" });
-console.log(storageGet("user")); // { name: 'Sơn', role: 'admin' }
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-localstorage-voi-json-pattern-hoan.js`](examples/05-vi-du-3-localstorage-voi-json-pattern-hoan.js)
 
 ### Ví dụ 4: Circular reference — xử lý thế nào
 
-```js
-const circular = { name: "parent" };
-circular.self = circular; // self-reference!
-
-// ❌ JSON.stringify(circular) → TypeError: Converting circular structure to JSON
-
-// ✅ Tùy chọn 1: replacer để bỏ circular ref
-console.log(JSON.stringify(circular, (key, value) => {
-  if (key === "self") return "[Circular]";
-  return value;
-}));
-// {"name":"parent","self":"[Circular]"}
-
-// ✅ Tùy chọn 2: thư viện flatted xử lý circular reference
-// npm install flatted
-// const { stringify, parse } = require("flatted");
-// stringify(circular); // {"0":{"name":"parent","self":"$0"}}
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-circular-reference-xu-ly-the.js`](examples/06-vi-du-4-circular-reference-xu-ly-the.js)
 
 ### Ví dụ 5: Error handling khi parse
 
-```js
-function safeParse(jsonStr, fallback = null) {
-  try {
-    return JSON.parse(jsonStr);
-  } catch (e) {
-    if (e instanceof SyntaxError) {
-      console.warn("Invalid JSON:", e.message);
-    }
-    return fallback;
-  }
-}
-
-safeParse('{"valid": true}');       // { valid: true }
-safeParse("{invalid}");             // null (fallback), logs warning
-safeParse('not json at all');       // null (fallback), logs warning
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-error-handling-khi-parse.js`](examples/07-vi-du-5-error-handling-khi-parse.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -204,7 +111,11 @@ safeParse('not json at all');       // null (fallback), logs warning
 | **MessagePack** | Compact binary, supports Date/binary | Not human-readable, requires library |
 | ** BSON** | MongoDB standard, supports all BSON types | MongoDB-specific, not universal |
 
+> **Cách đọc bảng này:** đây là "bảng so đồ nghề vận chuyển" — đọc cột **Ưu điểm** để biết mỗi định dạng mạnh ở đâu, rồi đối chiếu với nhu cầu của bạn (đọc được bằng mắt? gọn? hỗ trợ Date?). JSON là lựa chọn an toàn mặc định; các dòng còn lại là cho nhu cầu đặc biệt.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các mẹo "thợ lành nghề" — mỗi dòng một thói quen giúp JSON của bạn nhanh, an toàn và không thất thoát dữ liệu.
 
 - **Cache parsed result** — `JSON.parse` expensive; gọi 1 lần lưu vào biến.
 - **Prefer `JSON.parse(text)` not `eval(text)`** — eval execute code, JSON.parse chỉ parse data.
@@ -216,6 +127,8 @@ safeParse('not json at all');       // null (fallback), logs warning
 - **Avoid JSON.stringify for circular objects** — use `flatted` library or custom replacer.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài liên quan — khi cần đào sâu, đi theo các link dưới đây.
 
 - Xem thêm: `02_data-types/04_builtin-objects/` — built-in objects overview
 - Xem thêm: `03_data-structures/` — data structures group

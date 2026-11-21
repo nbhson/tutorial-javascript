@@ -4,16 +4,22 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Một phần của pattern có thể được bọc trong dấu ngoặc đơn `(...)`. Điều này được gọi là “capturing group”.
+Một phần của pattern có thể được bọc trong dấu ngoặc đơn `(...)`. Điều này được gọi là “capturing group” — tạm dịch là “nhóm bắt giữ”.
+
+Hãy hình dung dấu ngoặc như một chiếc hộp: mọi thứ bỏ vào hộp bị coi là một khối duy nhất.
 
 Điều đó có hai tác dụng:
 
 1. Cho phép lấy một phần của kết quả khớp làm một mục riêng trong mảng kết quả.
-2. Nếu ta đặt quantifier sau dấu ngoặc, quantifier đó sẽ áp dụng cho toàn bộ dấu ngoặc.
+2. Nếu ta đặt quantifier (ký hiệu lặp như `+`, `*`) sau dấu ngoặc, nó sẽ áp dụng cho cả hộp chứ không chỉ một ký tự.
+
+> **Tóm gọn 1 câu:** Dấu ngoặc `(...)` gói một phần pattern thành một “hộp”, giúp ta tách riêng phần đó khỏi kết quả hoặc lặp cả hộp bằng quantifier.
 
 ## [Ví dụ](#examples)
 
-Hãy xem dấu ngoặc hoạt động như thế nào qua các ví dụ.
+Phần này cho thấy dấu ngoặc dùng trong thực tế ra sao, qua từng ví dụ từ dễ đến khó.
+
+> **Tóm gọn 1 câu:** Ta sẽ xem 3 ví dụ: lặp cả cụm ký tự, tìm tên miền, và tìm email.
 
 ### [Ví dụ: gogogo](#example-gogogo)
 
@@ -21,13 +27,17 @@ Không có dấu ngoặc, pattern `go+` có nghĩa là ký tự `g`, sau đó l�
 
 Dấu ngoặc nhóm các ký tự lại với nhau, nên `(go)+` có nghĩa là `go`, `gogo`, `gogogo` và cứ thế.
 
+Giống như bạn dán hai chữ cái vào một tờ giấy nhớ: quantifier giờ dán vào cả tờ, chứ không phải chữ cuối.
+
+> **Tóm gọn 1 câu:** Dấu ngoặc biến `go` thành một khối, nên `+` lặp cả cặp “go” thay vì chỉ chữ `o`.
+
 ```
 alert( 'Gogogo now!'.match(/(go)+/ig) ); // "Gogogo"
 ```
 
 ### [Ví dụ: domain](#example-domain)
 
-Hãy tạo thứ phức tạp hơn – một regular expression để tìm tên miền website.
+Mục tiêu của ví dụ này: viết regexp tìm được tên miền website như thế nào.
 
 Ví dụ:
 
@@ -38,6 +48,8 @@ smith.users.mail.com
 ```
 
 Như ta thấy, một domain gồm các từ lặp lại, sau mỗi từ có một dấu chấm, ngoại trừ từ cuối.
+
+Hãy nghĩ kiểu “từ chấm từ chấm từ”: mỗi từ là `\w+` kèm một dấu chấm `\.`.
 
 Trong regular expression, điều đó là `(\w+\.)+\w+`:
 
@@ -51,9 +63,11 @@ Việc tìm kiếm hoạt động, nhưng pattern không thể khớp với doma
 
 Ta có thể sửa bằng cách thay `\w` bằng `[\w-]` ở mọi từ ngoại trừ từ cuối: `([\w-]+\.)+\w+`.
 
+> **Tóm gọn 1 câu:** Domain là các cụm “từ + dấu chấm” lặp lại, đóng gói trong dấu ngoặc rồi cộng thêm từ cuối cùng.
+
 ### [Ví dụ: email](#example-email)
 
-Có thể mở rộng từ ví dụ trước. Ta có thể tạo một regular expression cho email dựa trên nó.
+Ví dụ này tận dụng pattern domain ở trên để nhận diện email — dạng `name@domain`.
 
 Định dạng email là: `name@domain`. Bất kỳ từ nào cũng có thể là name, gạch nối và dấu chấm được phép. Trong regular expression, điều đó là `[-.\w]+`.
 
@@ -67,9 +81,15 @@ alert("my@mail.com @ his@site.com.uk".match(regexp)); // my@mail.com, his@site.c
 
 Regexp đó không hoàn hảo, nhưng về cơ bản hoạt động và giúp sửa các lỗi đánh máy. Cách kiểm tra email thực sự đáng tin cậy duy nhất là gửi một bức thư.
 
+> **Tóm gọn 1 câu:** Email = cụm ký tự `[-.\w]+` + dấu `@` + pattern domain đã làm ở trên — đủ dùng, không cần cầu toàn.
+
 ## [Nội dung dấu ngoặc trong kết quả khớp](#parentheses-contents-in-the-match)
 
+Phần này giải thích làm sao lấy ra đúng phần nằm trong dấu ngoặc — điều ta cần hầu như mọi lần dùng capturing group.
+
 Các dấu ngoặc được đánh số từ trái sang phải. Engine tìm kiếm ghi nhớ nội dung được khớp bởi mỗi dấu ngoặc và cho phép lấy nó trong kết quả.
+
+Hãy tưởng tượng mỗi dấu ngoặc là một hộc tủ đánh số: hộc 1 đựng kết quả của ngoặc thứ nhất, hộc 2 của ngoặc thứ hai, và cứ thế.
 
 Phương thức `str.match(regexp)`, nếu `regexp` không có flag `g`, sẽ tìm kết quả khớp đầu tiên và trả về nó dưới dạng mảng:
 
@@ -78,7 +98,7 @@ Phương thức `str.match(regexp)`, nếu `regexp` không có flag `g`, sẽ t�
 3. Tại index `2`: nội dung của dấu ngoặc thứ hai.
 4. …và cứ thế tiếp…
 
-Ví dụ, ta muốn tìm các tag HTML `<.*?>` và xử lý chúng. Sẽ tiện nếu có nội dung của tag (thứ nằm trong dấu nhóc góc) trong một biến riêng.
+Ví dụ, ta muốn tìm các tag HTML `<.*?>` và xử lý chúng. Sẽ tiện nếu có nội dung của tag (thứ nằm trong dấu ngoặc góc) trong một biến riêng.
 
 Hãy bọc nội dung bên trong vào dấu ngoặc, như thế này: `<(.*?)>`.
 
@@ -93,7 +113,11 @@ alert( tag[0] ); // <h1>
 alert( tag[1] ); // h1
 ```
 
+> **Tóm gọn 1 câu:** Bọc phần cần lấy trong `(...)`, rồi đọc nó tại `match[1]`, `match[2]`… trong khi `match[0]` luôn là toàn bộ khớp.
+
 ### [Group lồng nhau](#nested-groups)
+
+Phần này trả lời câu hỏi: nếu dấu ngoặc nằm trong dấu ngoặc thì đánh số thế nào?
 
 Các dấu ngoặc có thể lồng nhau. Trong trường hợp này, việc đánh số cũng đi từ trái sang phải.
 
@@ -129,11 +153,17 @@ Sau đó là các group, được đánh số từ trái sang phải theo dấu 
 
 Sau đó, trong `result[2]` là group từ dấu ngoặc mở thứ hai `([a-z]+)` – tên tag, rồi trong `result[3]` là: `([^>]*)`.
 
+Nói cách khác: đếm theo dấu ngoặc mở, cái nào mở trước thì được số nhỏ hơn — như xếp hàng mua vé.
+
 Nội dung của mọi group trong chuỗi:
 
 ![](/article/regexp-groups/regexp-nested-groups-matches.svg)
 
+> **Tóm gọn 1 câu:** Dấu ngoặc lồng nhau vẫn chỉ đánh số theo dấu ngoặc mở, từ trái sang phải, bất kể lồng sâu mấy tầng.
+
 ### [Group tùy chọn](#optional-groups)
+
+Phần này xử lý trường hợp group “có cũng được, không có cũng chẳng sao” — ví dụ `(...)?`.
 
 Ngay cả khi một group là tùy chọn và không tồn tại trong kết quả khớp (ví dụ có quantifier `(...)?`), thì phần tử tương ứng trong mảng `result` vẫn có mặt và bằng `undefined`.
 
@@ -165,6 +195,10 @@ alert( match[2] ); // c
 
 Độ dài mảng là cố định: `3`. Nhưng không có gì cho group `(z)?`, nên kết quả là `["ac", undefined, "c"]`.
 
+Hãy tưởng tượng chỗ ngồi trên xe buýt: dù bạn không đi, chỗ đó vẫn được đánh số — chỉ là trống (undefined) thôi.
+
+> **Tóm gọn 1 câu:** Group tùy chọn không khớp vẫn chiếm một chỗ trong mảng, với giá trị `undefined`.
+
 ## [Tìm kiếm tất cả kết quả khớp có group: matchAll](#searching-for-all-matches-with-groups-matchall)
 
 `matchAll` là một phương thức mới, có thể cần polyfill
@@ -172,6 +206,8 @@ alert( match[2] ); // c
 Phương thức `matchAll` không được hỗ trợ trong các trình duyệt cũ.
 
 Có thể cần một polyfill, chẳng hạn <https://github.com/ljharb/String.prototype.matchAll>.
+
+Phần này giải quyết một hạn chế lớn: khi tìm tất cả kết quả khớp, `match` lại “làm rơi” nội dung của các group.
 
 Khi ta tìm kiếm tất cả kết quả khớp (flag `g`), phương thức `match` không trả về nội dung cho các group.
 
@@ -256,11 +292,17 @@ Vậy, sẽ chỉ tìm được nhiều kết quả bằng bao nhiêu là cần,
 
 Ví dụ, trong văn bản có thể có 100 kết quả khớp, nhưng trong vòng lặp `for..of` ta tìm thấy 5 trong số đó, rồi quyết định đã đủ và thực hiện `break`. Khi đó engine sẽ không mất thời gian tìm 95 kết quả còn lại.
 
+Giống như đặt mua đồ ăn theo món: khách gọi món nào bếp mới làm món đó, chứ không nấu sẵn cả 100 món.
+
+> **Tóm gọn 1 câu:** Khi cần nội dung các group cùng lúc với tìm tất cả kết quả khớp, dùng `matchAll` thay vì `match` với flag `g`.
+
 ## [Named group](#named-groups)
+
+Phần này giải quyết nỗi khổ chung: nhớ group bằng số dễ nhầm khi pattern phức tạp. Giải pháp là đặt tên cho dấu ngoặc.
 
 Ghi nhớ các group theo số của chúng là rất khó. Với các pattern đơn giản thì vẫn làm được, nhưng với những pattern phức tạp hơn, đếm dấu ngoặc là bất tiện. Ta có một lựa chọn tốt hơn nhiều: đặt tên cho dấu ngoặc.
 
-Điều này được thực hiện bằng cách đặt `?<name>` ngay sau dấu ngoặc mở.
+Điều này được thực hiện bằng cách đặt `?<name>` ngay sau dấu ngoặc mở. Giống như dán nhãn lên từng hộc tủ: thay vì nhớ "hộc số 3", ta chỉ cần nhìn nhãn.
 
 Ví dụ, hãy tìm một ngày theo định dạng “year-month-day”:
 
@@ -297,7 +339,11 @@ for(let result of results) {
 }
 ```
 
+> **Tóm gọn 1 câu:** Thêm `?<name>` sau dấu ngoặc mở để đặt tên group, rồi đọc kết quả qua `match.groups.name` — không cần đếm số thứ tự.
+
 ## [Capturing group trong thay thế](#capturing-groups-in-replacement)
+
+Mục này cho biết cách tái sử dụng nội dung group khi thay thế chuỗi — việc ta làm rất thường xuyên với `replace`.
 
 Phương thức `str.replace(regexp, replacement)` thay thế mọi kết quả khớp của `regexp` trong `str` cho phép sử dụng nội dung dấu ngoặc trong chuỗi `replacement`. Điều này được thực hiện bằng cách dùng `$n`, trong đó `n` là số group.
 
@@ -323,7 +369,13 @@ alert( str.replace(regexp, '$<day>.$<month>.$<year>') );
 // 30.10.2019, 01.01.2020
 ```
 
+Như kiểu điền vào đơn in sẵn: `$1`, `$2` là các ô trống, và `replace` tự điền nội dung group vào đúng ô.
+
+> **Tóm gọn 1 câu:** Trong chuỗi thay thế của `replace`, dùng `$n` (hoặc `$<name>` với named group) để chèn nội dung group vào kết quả.
+
 ## [Non-capturing group với ?:](#non-capturing-groups-with)
+
+Mục này trả lời: cần dấu ngoặc để nhóm, nhưng không muốn nó "chiếm chỗ" trong kết quả thì làm sao?
 
 Đôi khi ta cần dấu ngoặc để áp dụng quantifier đúng cách, nhưng không muốn nội dung của chúng có mặt trong kết quả.
 
@@ -346,7 +398,13 @@ alert( result[1] ); // John
 alert( result.length ); // 2 (no more items in the array)
 ```
 
+Hãy nghĩ như đặt bàn nhưng không muốn tên mình xuất hiện trong danh sách khách mời: `(?:...)` vẫn "nhóm bàn" cho quantifier, nhưng không ghi danh vào mảng kết quả.
+
+> **Tóm gọn 1 câu:** Thêm `?:` ngay sau dấu ngoặc mở để nhóm mà không bắt giữ — quantifier vẫn chạy nhưng group không xuất hiện trong mảng kết quả.
+
 ## [Tóm tắt](#summary)
+
+Phần này gói lại toàn bộ bài: dấu ngoặc làm gì, cách đánh số/đặt tên, và cách lấy nội dung group ra.
 
 Dấu ngoặc nhóm một phần của regular expression với nhau, để quantifier áp dụng cho nó như một khối.
 
@@ -363,6 +421,8 @@ Ta cũng có thể sử dụng nội dung dấu ngoặc trong chuỗi thay thế
 
 Một group có thể bị loại khỏi đánh số bằng cách thêm `?:` ở đầu nó. Điều đó được dùng khi ta cần áp dụng quantifier cho toàn bộ group, nhưng không muốn nó làm một mục riêng trong mảng kết quả. Ta cũng không thể tham chiếu các dấu ngoặc như vậy trong chuỗi thay thế.
 
+> **Tóm gọn 1 câu:** Capturing group là "hộp" giúp tách và lặp từng phần pattern — lấy kết quả bằng số, nhãn tên, hoặc `$n`/`$<name>` trong `replace`.
+
 ---
 
 ---
@@ -373,7 +433,7 @@ Một group có thể bị loại khỏi đánh số bằng cách thêm `?:` ở
 
 ### [Kiểm tra MAC-address](#check-mac-address)
 
-[MAC-address](https://en.wikipedia.org/wiki/MAC_address) của một giao diện mạng gồm 6 số hex hai chữ số ngăn cách bằng dấu hai chấm.
+[MAC-address](https://en.wikipedia.org/wiki/MAC_address) của một giao diện mạng gồm 6 số hex hai chữ số ngăn cách bằng dấu hai chấm. Bạn có thể hình dung nó như "số căn cước" của card mạng — mỗi thiết bị mạng có một mã riêng dạng này.
 
 Ví dụ: `'01:32:54:67:89:AB'`.
 
@@ -416,6 +476,8 @@ alert( regexp.test('01:32:54:67:89') ); // false (5 numbers, need 6)
 
 alert( regexp.test('01:32:54:67:89:ZZ') ) // false (ZZ in the end)
 ```
+
+> **Tóm gọn 1 câu:** MAC-address khớp pattern `[0-9a-f]{2}(:[0-9a-f]{2}){5}` bọc trong `^...$` để chắc chắn "từ đầu đến cuối" chuỗi.
 
 ### [Tìm màu ở định dạng #abc hoặc #abcdef](#find-color-in-the-format-abc-or-abcdef)
 
@@ -463,6 +525,8 @@ let str = "color: #3f3; background-color: #AA00ef; and: #abcd";
 alert( str.match(regexp) ); // #3f3 #AA00ef
 ```
 
+> **Tóm gọn 1 câu:** Màu hex 3 hoặc 6 chữ số khớp nhờ `/#([a-f0-9]{3}){1,2}\b/gi` — ngoặc gom cụm 3 chữ số, `{1,2}` lặp 1–2 lần, `\b` chặn màu 4 chữ số.
+
 ### [Tìm tất cả các số](#find-all-numbers)
 
 Viết một regexp tìm tất cả các số thập phân, bao gồm số nguyên, số dấu chấm động và số âm.
@@ -490,6 +554,8 @@ let str = "-1.5 0 2 -123.4.";
 
 alert( str.match(regexp) );   // -1.5, 0, 2, -123.4
 ```
+
+> **Tóm gọn 1 câu:** Pattern `/-?\d+(\.\d+)?/g` vừa bắt số nguyên, số thập phân, vừa bắt số âm — dấu `-` và phần lẻ đều "có cũng được, không có cũng được".
 
 ### [Phân tích một biểu thức](#parse-an-expression)
 
@@ -593,3 +659,5 @@ function parse(expr) {
 
 alert( parse("-1.23 * 3.45") );  // -1.23, *, 3.45;
 ```
+
+> **Tóm gọn 1 câu:** Bọc từng phần của pattern trong dấu ngoặc để `match` trả về số, toán tử, số theo đúng thứ tự — và dùng `?:` hoặc named group để bỏ các phần thừa.

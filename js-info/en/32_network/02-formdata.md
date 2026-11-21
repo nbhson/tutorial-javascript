@@ -8,6 +8,8 @@ This chapter is about sending HTML forms: with or without files, with additional
 
 [FormData](https://xhr.spec.whatwg.org/#interface-formdata) objects can help with that. As you might have guessed, it’s the object to represent HTML form data.
 
+Think of `FormData` as a pre-addressed envelope that fills itself from a form: hand it to `fetch`, and it packs every field — files included — exactly the way a normal form submission would.
+
 The constructor is:
 
 ```
@@ -20,7 +22,11 @@ The special thing about `FormData` is that network methods, such as `fetch`, can
 
 From the server point of view, that looks like a usual form submission.
 
+> **One-line summary:** `new FormData(form)` scoops up every field of a form; pass it as `fetch`'s `body` and the server sees a perfectly ordinary form submission.
+
 ## [Sending a simple form](#sending-a-simple-form)
+
+This section covers the simplest possible usage — read it to see that sending a whole form takes just one line inside `fetch`.
 
 Let’s send a simple form first.
 
@@ -53,6 +59,8 @@ In this example, the server code is not presented, as it’s beyond our scope. T
 
 ## [FormData Methods](#formdata-methods)
 
+This section covers the methods for editing a `FormData` after creation — read it to learn `append` vs `set` (the one difference everyone forgets) and how to read fields back.
+
 We can modify fields in `FormData` with methods:
 
 - `formData.append(name, value)` – add a form field with the given `name` and `value`,
@@ -81,7 +89,11 @@ for(let [name, value] of formData) {
 }
 ```
 
+> **One-line summary:** `append` adds (even duplicates), `set` replaces all same-named fields, and `delete/get/has` manage them — plus `for..of` walks every pair.
+
 ## [Sending a form with a file](#sending-a-form-with-a-file)
+
+This section covers file uploads — read it to see that `<input type="file">` fields ride along automatically, no extra code needed.
 
 The form is always sent as `Content-Type: multipart/form-data`, this encoding allows to send files. So, `<input type="file">` fields are sent also, similar to a usual form submission.
 
@@ -162,7 +174,11 @@ That’s same as if there were `<input type="file" name="image">` in the form, a
 
 The server reads form data and the file, as if it were a regular form submission.
 
+> **One-line summary:** A 3-argument `append(name, blob, fileName)` sneaks any binary blob into the form as if the user had picked it from disk — the server can't tell the difference.
+
 ## [Summary](#summary)
+
+This section recaps the whole API in a few bullets — read it as a quick reference before sending forms in real projects.
 
 [FormData](https://xhr.spec.whatwg.org/#interface-formdata) objects are used to capture HTML form and submit it using `fetch` or another network method.
 
@@ -185,3 +201,5 @@ Other methods are:
 - `formData.has(name)`
 
 That’s it!
+
+> **One-line summary:** `FormData` = your form in an envelope: build from a form or by hand, tweak with `append/set/delete`, and `fetch` ships it — files and all.

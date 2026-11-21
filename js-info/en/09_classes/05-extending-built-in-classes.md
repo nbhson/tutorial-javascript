@@ -6,6 +6,8 @@
 
 Built-in classes like Array, Map and others are extendable also.
 
+Think of it as adding a custom trim package to a factory car: you inherit everything the manufacturer built, and bolt on your own extras — while the engine keeps working exactly as before.
+
 For instance, here `PowerArray` inherits from the native `Array`:
 
 ```
@@ -68,7 +70,11 @@ Other collections work similarly
 
 Other collections, such as `Map` and `Set`, work alike. They also use `Symbol.species`.
 
+> **One-line summary:** Built-in methods build their results with your class’s `constructor` — and `Symbol.species` is the dial that decides *which* class that is.
+
 ## [No static inheritance in built-ins](#no-static-inheritance-in-built-ins)
+
+This section covers a surprising exception to `extends` — read it to learn why built-in classes don’t inherit each other’s *static* methods.
 
 Built-in objects have their own static methods, for instance `Object.keys`, `Array.isArray` etc.
 
@@ -87,3 +93,5 @@ Here’s the picture structure for `Date` and `Object`:
 As you can see, there’s no link between `Date` and `Object`. They are independent, only `Date.prototype` inherits from `Object.prototype`.
 
 That’s an important difference of inheritance between built-in objects compared to what we get with `extends`.
+
+> **One-line summary:** Built-in classes share instance methods through prototypes but stay strangers at the static level — `Date` and `Array` never see each other’s statics.

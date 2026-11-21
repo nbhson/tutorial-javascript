@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Reactivity** là khả năng hệ thống **tự theo dõi sự thay đổi của dữ liệu** và **tự cập nhật giao diện** tương ứng — bạn không phải gọi tay "sửa DOM lại" sau mỗi lần đổi state. Mức độ reactivity khác nhau giữa các cách tiếp cận:
+Mục này giải thích reactivity là gì và các mức "tự động hóa" từ tay đặt tay cho tới tự động hoàn toàn. Đọc nó để hiểu vì sao framework hiện đại cập nhật UI không cần bạn nhúng tay vào.
+
+**Reactivity** là khả năng hệ thống **tự theo dõi sự thay đổi của dữ liệu** và **tự cập nhật giao diện** tương ứng — bạn không phải gọi tay "sửa DOM lại" sau mỗi lần đổi state. Ví von: như **cầu tự động ngập nước thì lên, cạn thì xuống** — không cần ai đứng điều khiển, nước đổi mức là cầu tự đổi. Mức độ reactivity khác nhau giữa các cách tiếp cận:
 
 ### Các mức reactivity
 
@@ -14,9 +16,13 @@
 | **Proxy Reactivity** | Trap set/get trên object | ✅ Có — fine-grained update | ⭐⭐ Medium | Vue 2, Polymer |
 | **Signals** | Dependency tracking | ✅ Có — most granular | ⭐⭐⭐ Fast | Solid, Svelte, Vue 3 |
 
+> **Cách đọc bảng này:** bảng xếp các cách tiếp cận từ "tay chân" (manual, trên cùng) xuống "tự động mịn" (signals, dưới cùng); đọc cột **Tự động update UI?** để thấy điểm khác biệt chính, cột **Performance** để biết tự động không có nghĩa là chậm.
+
 ### Proxy-based reactivity — cơ chế then chốt
 
-Đoạn code trong thư mục minh họa một **reactive counter** bằng `Proxy`:
+Mục này đi vào cơ chế Proxy: cách "cài người canh gác" lên object để mỗi lần ai ghi giá trị, UI được báo ngay.
+
+Đoạn code trong thư mục minh họa một **reactive counter** bằng `Proxy` — Proxy giống như **người gác cổng đứng trước kho dữ liệu**: ai muốn bỏ đồ vào (set) đều bị chặn lại hỏi han, và người gác viện cớ đó để làm thêm việc (cập nhật UI):
 
 - `state` là `new Proxy({ count: 0 }, { set })`.
 - Trong trap `set`: gán `target[key] = value` **và trực tiếp** `document.getElementById('counter').innerText = ...`.
@@ -36,59 +42,24 @@
 
 Tóm lược: *DOM thực = reactivity thấp (thao tác tay)*; *Virtual DOM = reactivity cao (tự diff/patch)*; *Proxy = nền tảng reactivity "fine-grained" dùng trong Vue/Polymer*.
 
+> **Tóm gọn 1 câu:** Reactivity là "cầu tự động theo mực nước": dữ liệu đổi, UI tự đổi theo — Proxy là người gác cổng báo tin, Signals là mức mịn nhất, còn thao tác tay là bậc thấp nhất.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### Basic reactive proxy
-```js
-const state = new Proxy(
-  { count: 0 },
-  {
-    set(target, key, value) {
-      target[key] = value;                            // lưu state
-      document.getElementById('counter').innerText =
-        `Số lần click: ${value}`;                     // tự cập nhật UI
-      return true;                                    // báo gán thành công
-    },
-  }
-);
+Mục này dẫn tới ba file ví dụ: proxy reactive cơ bản, nhiều property, và computed property qua getter.
 
-document.getElementById('clickButton')
-  .addEventListener('click', () => { state.count += 1; });  // UI tự đổi
-```
+### Basic reactive proxy
+> 📄 **Code ví dụ:** [`examples/01-basic-reactive-proxy.js`](examples/01-basic-reactive-proxy.js)
 
 ### Multi-property reactivity
-```js
-const state = new Proxy({ count: 0, name: 'App' }, {
-  set(target, key, value) {
-    target[key] = value;
-    
-    // Update all dependent UI elements
-    const countEl = document.getElementById('counter');
-    const nameEl = document.getElementById('name-display');
-    
-    if (countEl) countEl.textContent = `Count: ${target.count}`;
-    if (nameEl) nameEl.textContent = `Name: ${target.name}`;
-    
-    return true;
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-multi-property-reactivity.js`](examples/02-multi-property-reactivity.js)
 
 ### Computed property via getter
-```js
-const person = { firstName: 'Nguyễn', lastName: 'Sơn' };
-const proxy = new Proxy(person, {
-  get(target, key) {
-    if (key === 'fullName') {
-      return `${target.firstName} ${target.lastName}`; // computed on-the-fly
-    }
-    return Reflect.get(target, key);
-  }
-});
-console.log(proxy.fullName); // "Nguyễn Sơn" — computed, không lưu storage
-```
+> 📄 **Code ví dụ:** [`examples/03-computed-property-via-getter.js`](examples/03-computed-property-via-getter.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lợi ích của reactivity: UI luôn khớp state mà bạn không phải nhớ "sửa DOM chỗ nào".
 
 1. **Tự động** — UI luôn khớp state, không quên cập nhật, không sai lệch chỗ này chỗ kia.
 2. **Giảm code thao tác tay** — bớt boilerplate DOM update lặp lại.
@@ -101,6 +72,8 @@ console.log(proxy.fullName); // "Nguyễn Sơn" — computed, không lưu storag
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này cảnh báo: "tự động" không có nghĩa là "miễn phí" — Proxy có overhead, có chỗ không trap được, và debug còn khó hơn thao tác tay.
+
 1. **Proxy có overhead nhỏ** mỗi lần truy cập và `set` phải `return true` (nếu `false` → gán coi như thất bại).
 2. **`Array` qua Proxy cũng bắt được nhưng cần xử lý riêng** (chỉ số, push) — dễ bỏ sót.
 3. **Reactivity không miễn phí** — việc re-render quá rộng (diff cả cây) vẫn tốn chi phí ở app lớn.
@@ -110,7 +83,11 @@ console.log(proxy.fullName); // "Nguyễn Sơn" — computed, không lưu storag
 7. **Nested object requires deep proxy** — proxy chỉ trap ở top-level, nested object cần recursive proxy.
 8. **Serialization issues** — `JSON.stringify(proxy)` không stringify trap properly — cần `.toJSON()` method.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của Proxy reactivity là "ma thuật vô hình": cập nhật tự chạy thì lỗi cũng tự chạy âm thầm — nhớ `return true` trong trap và wrap primitive trong object.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra các tình huống reactivity đáng giá: nhiều state liên quan nhau, widget tự cập nhật, form state.
 
 1. **Ứng dụng có nhiều state** và nhiều nơi phụ thuộc vào state đó (user login, cart, form liên quan).
 2. **Chọn framework**: cần reactivity cao → React/Vue (Virtual DOM) hoặc Vue/Polymer (Proxy).
@@ -123,169 +100,31 @@ console.log(proxy.fullName); // "Nguyễn Sơn" — computed, không lưu storag
 
 ## 🎯 Ví dụ minh họa
 
-### Ví dụ 1: Reactive counter cơ bản
-```js
-const state = new Proxy(
-  { count: 0 },
-  {
-    set(target, key, value) {
-      target[key] = value;
-      document.getElementById('counter').innerText = `Số lần click: ${value}`;
-      return true;
-    },
-  }
-);
+Mục này gồm tám ví dụ từ counter cơ bản đến form state và so sánh với Virtual DOM — đọc theo thứ tự để thấy Proxy "gác cổng" cho mọi loại dữ liệu.
 
-document.getElementById('clickButton').addEventListener('click', () => {
-  state.count += 1;
-});
-```
+### Ví dụ 1: Reactive counter cơ bản
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-reactive-counter-co-ban.js`](examples/04-vi-du-1-reactive-counter-co-ban.js)
 
 ### Ví dụ 2: Multi-target reactive state
-```js
-const state = new Proxy({ count: 0, name: 'App' }, {
-  set(target, key, value) {
-    target[key] = value;
-    const countEl = document.getElementById('counter');
-    const nameEl = document.getElementById('name-display');
-    if (countEl) countEl.textContent = `Count: ${target.count}`;
-    if (nameEl) nameEl.textContent = `Name: ${target.name}`;
-    return true;
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-multi-target-reactive-state.js`](examples/05-vi-du-2-multi-target-reactive-state.js)
 
 ### Ví dụ 3: Validation via proxy set trap
-```js
-const user = new Proxy(
-  { email: '', password: '' },
-  {
-    set(target, key, value) {
-      if (key === 'email' && !value.includes('@')) {
-        throw new TypeError('Email phải chứa @');
-      }
-      if (key === 'password' && value.length < 6) {
-        throw new TypeError('Mật khẩu tối thiểu 6 ký tự');
-      }
-      target[key] = value;
-      updateValidationUI(key, value);
-      return true;
-    }
-  }
-);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-validation-via-proxy-set-trap.js`](examples/06-vi-du-3-validation-via-proxy-set-trap.js)
 
 ### Ví dụ 4: Computed property proxy
-```js
-const person = { firstName: 'Nguyễn', lastName: 'Sơn', age: 25 };
-const proxy = new Proxy(person, {
-  get(target, key) {
-    if (key === 'fullName') return `${target.firstName} ${target.lastName}`;
-    if (key === 'isAdult') return target.age >= 18;
-    return Reflect.get(target, key);
-  },
-  set(target, key, value) {
-    const result = Reflect.set(target, key, value);
-    if (key === 'firstName' || key === 'lastName') {
-      console.log('fullName changed to:', `${target.firstName} ${target.lastName}`);
-    }
-    return result;
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-computed-property-proxy.js`](examples/07-vi-du-4-computed-property-proxy.js)
 
 ### Ví dụ 5: Observable pattern với Proxy
-```js
-function createObservable(initialState) {
-  const state = { ...initialState };
-  const subscribers = new Set();
-  
-  return new Proxy(state, {
-    set(target, key, value) {
-      const oldVal = target[key];
-      target[key] = value;
-      if (oldVal !== value) {
-        subscribers.forEach(fn => fn(key, value, oldVal));
-      }
-      return true;
-    },
-    subscribe(fn) {
-      subscribers.add(fn);
-      return () => subscribers.delete(fn);
-    }
-  });
-}
-
-const observable = createObservable({ count: 0, theme: 'light' });
-observable.subscribe((key, newValue, oldValue) => {
-  console.log(`${key}: ${oldValue} → ${newValue}`);
-});
-observable.count++; // logs: "count: 0 → 1"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-5-observable-pattern-voi-proxy.js`](examples/08-vi-du-5-observable-pattern-voi-proxy.js)
 
 ### Ví dụ 6: Reactive list
-```js
-const listState = new Proxy({ items: [] }, {
-  set(target, key, value) {
-    if (key === 'items' && Array.isArray(value)) {
-      target[key] = value;
-      renderList(value);
-    } else {
-      target[key] = value;
-    }
-    return true;
-  }
-});
-
-function renderList(items) {
-  const ul = document.getElementById('list');
-  ul.innerHTML = items.map(item => `<li>${item}</li>`).join('');
-}
-
-listState.items = ['Apple', 'Banana', 'Cherry'];
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-6-reactive-list.js`](examples/09-vi-du-6-reactive-list.js)
 
 ### Ví dụ 7: Form reactive state
-```js
-const formState = new Proxy(
-  { username: '', email: '', errors: {} },
-  {
-    set(target, key, value) {
-      target[key] = value;
-      if (key === 'email') {
-        target.errors.email = value.includes('@') ? '' : 'Email invalid';
-      }
-      if (key === 'username') {
-        target.errors.username = value.length >= 3 ? '' : 'Username tối thiểu 3 ký tự';
-      }
-      updateErrorDisplay(target.errors);
-      return true;
-    }
-  }
-);
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-7-form-reactive-state.js`](examples/10-vi-du-7-form-reactive-state.js)
 
 ### Ví dụ 8: So sánh với Virtual DOM approach
-```js
-// Proxy Reactivity (direct DOM update)
-const proxyState = new Proxy({ count: 0 }, {
-  set(target, key, value) {
-    target[key] = value;
-    document.getElementById('counter').textContent = value;
-    return true;
-  }
-});
-
-// Virtual DOM (diff + patch)
-let vdState = { count: 0 };
-function render() {
-  const vNode = { tag: 'p', children: [`Count: ${vdState.count}`] };
-  const patch = diff(oldVNode, vNode);
-  applyPatch(document.getElementById('counter'), patch);
-  oldVNode = vNode;
-}
-// Proxy: 1 DOM operation. VDOM: create VNode → diff → patch (3 steps)
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-8-so-sanh-voi-virtual-dom.js`](examples/11-vi-du-8-so-sanh-voi-virtual-dom.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -297,7 +136,11 @@ function render() {
 | **Proxy Reactivity** | ✅ Auto via traps | Property level | ⭐⭐ Medium | Cao |
 | **Signals** | ✅ Auto tracking | Individual binding | ⭐⭐⭐ Fast | Cao |
 
+> **Cách đọc bảng này:** so từng dòng theo cặp cột **Automation + Granularity** — đó là đặc điểm nhận dạng của mỗi approach; **Performance** và **Complexity** là cái giá đi kèm. Càng xuống dưới càng tự động và mịn, nhưng cũng càng khó học.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các lưu ý hiệu năng khi dùng Proxy: overhead mỗi lần truy cập, cẩn thận deep proxy, và quy tắc `return true`.
 
 - **Proxy overhead**: mỗi access qua proxy ~10-100ns thêm — chấp nhận được cho hầu hết apps.
 - **Deep proxy caution**: recursive proxy creation expensive — chỉ proxy level cần thiết.
@@ -306,6 +149,8 @@ function render() {
 - **Combine with requestAnimationFrame**: batch DOM updates trong animation frame.
 - **Use WeakMap for metadata**: attach reactive metadata không gây memory leak.
 - **Test trap return values**: đảm bảo set trap luôn return true (hoặc throw có nghĩa).
+
+> **Tóm gọn 1 câu:** Proxy reactivity tiết kiệm tay nhưng tốn giờ tra lệ phí: overhead nhỏ trên mỗi access, hot loop thì né, trap phải `return true`, và luôn đo trước khi tin "tự động là nhanh".
 
 ## 🔗 Liên kết chéo
 

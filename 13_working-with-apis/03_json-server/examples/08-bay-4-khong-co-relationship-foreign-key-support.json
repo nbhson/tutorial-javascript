@@ -1,0 +1,5 @@
+{
+  "courses": [{ "id": 1, "teacherId": 5 }], // teacherId không tự join
+  "teachers": [{ "id": 5, "name": "Anh" }]
+}
+// Phải tự filter bằng JS phía client

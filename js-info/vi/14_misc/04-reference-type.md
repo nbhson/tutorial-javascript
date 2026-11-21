@@ -10,7 +10,7 @@ Bài viết này đề cập đến một chủ đề nâng cao, để hiểu r�
 
 Nó không quan trọng. Nhiều nhà phát triển có kinh nghiệm sống tốt mà không cần biết nó. Đọc tiếp nếu bạn muốn biết cách mọi thứ hoạt động phía sau.
 
-Một cuộc gọi phương thức được đánh giá động có thể mất `this`.
+Một cuộc gọi phương thức được đánh giá động (qua biểu thức, biến trung gian...) có thể mất `this`. Mục này giải thích vì sao — và cơ chế "ẩn" nào của JavaScript đứng sau chuyện đó.
 
 Ví dụ:
 
@@ -49,12 +49,14 @@ Tại sao? Nếu chúng ta muốn hiểu tại sao điều đó xảy ra, hãy �
 
 ## [Kiểu tham chiếu được giải thích](#reference-type-explained)
 
-Nhìn kỹ, chúng ta có thể nhận thấy hai thao tác trong câu lệnh `obj.method()`:
+Mục này "mổ xẻ" câu lệnh `obj.method()` thành hai thao tác, để bạn hiểu `this` được truyền từ đâu sang đâu — và vì sao nó lại tuột mất.
+
+Nhìn kỹ, ta có thể nhận thấy hai thao tác trong câu lệnh `obj.method()`:
 
 1. Đầu tiên, dấu chấm `'.'` truy xuất thuộc tính `obj.method`.
 2. Sau đó dấu ngoặc `()` thực thi nó.
 
-Vì vậy, làm thế nào thông tin về `this` được truyền từ phần đầu tiên sang phần thứ hai?
+Vậy làm sao thông tin về `this` được truyền từ phần đầu tiên sang phần thứ hai?
 
 Nếu chúng ta đặt các thao tác này trên các dòng riêng biệt, thì `this` sẽ bị mất chắc chắn:
 
@@ -73,7 +75,9 @@ hi(); // Error, vì this là undefined
 
 **Để làm cho các cuộc gọi `user.hi()` hoạt động, JavaScript sử dụng một mẹo – dấu chấm `'.'` trả về không phải một hàm, mà là một giá trị của [Kiểu tham chiếu](https://tc39.github.io/ecma262/#sec-reference-specification-type) đặc biệt.**
 
-Kiểu tham chiếu là một "kiểu đặc tả". Chúng ta không thể sử dụng nó một cách rõ ràng, nhưng nó được sử dụng nội bộ bởi ngôn ngữ.
+Hãy hình dung: dấu chấm `.` giống như giao hàng kèm **biên nhận** — gói hàng (hàm) đính kèm thông tin "gửi từ đối tượng nào". Biên nhận đó chính là Kiểu tham chiếu. Chỉ khi dấu ngoặc `()` nhận trực tiếp cả gói hàng lẫn biên nhận, nó mới biết được `this` là ai.
+
+Kiểu tham chiếu là một "kiểu đặc tả". Ta không thể sử dụng nó một cách rõ ràng, nhưng nó được dùng nội bộ bởi ngôn ngữ.
 
 Giá trị của Kiểu tham chiếu là sự kết hợp ba giá trị `(base, name, strict)`, trong đó:
 
@@ -90,7 +94,7 @@ Kết quả của truy xuất thuộc tính `user.hi` không phải là một h�
 
 Khi dấu ngoặc `()` được gọi trên Kiểu tham chiếu, chúng nhận thông tin đầy đủ về đối tượng và phương thức của nó, và có thể đặt `this` đúng (`user` trong trường hợp này).
 
-Kiểu tham chiếu là một loại "trung gian" đặc biệt nội bộ, với mục đích truyền thông tin từ dấu chấm `.` sang dấu ngoặc gọi `()`.
+Kiểu tham chiếu là một loại "trung gian" đặc biệt nội bộ — giống như phiếu gửi xe ở bãi giữ xe: cầm phiếu mới biết xe (hàm) thuộc về ai — với mục đích truyền thông tin từ dấu chấm `.` sang dấu ngoặc gọi `()`.
 
 Bất kỳ thao tác nào khác như gán `hi = user.hi` loại bỏ kiểu tham chiếu hoàn toàn, lấy giá trị của `user.hi` (một hàm) và chuyển tiếp nó. Vì vậy bất kỳ thao tác nào sau đó "mất" `this`.
 
@@ -98,13 +102,15 @@ Vì vậy, kết quả là, giá trị của `this` chỉ được truyền đú
 
 ## [Tóm tắt](#summary)
 
-Kiểu tham chiếu là một loại nội bộ của ngôn ngữ.
+Kiểu tham chiếu là một loại nội bộ của ngôn ngữ, giống "biên nhận" đính kèm khi đọc thuộc tính bằng dấu chấm.
 
 Đọc một thuộc tính, chẳng hạn như với dấu chấm `.` trong `obj.method()` trả về không chính xác giá trị thuộc tính, mà là một giá trị "kiểu tham chiếu" đặc biệt lưu trữ cả giá trị thuộc tính và đối tượng mà nó được lấy từ.
 
 Điều đó là để cuộc gọi phương thức tiếp theo `()` có thể nhận đối tượng và đặt `this` thành nó.
 
 Đối với tất cả các thao tác khác, kiểu tham chiếu tự động trở thành giá trị thuộc tính (một hàm trong trường hợp của chúng ta).
+
+> **Tóm gọn 1 câu:** `obj.method()` là "giao hàng kèm biên nhận" — chỉ có cuộc gọi trực tiếp ngay sau dấu chấm mới giữ được `this`; rời tay khỏi chuỗi đó (gán vào biến, dùng biểu thức) là biên nhận bị xé, `this` mất trắng.
 
 Toàn bộ cơ chế bị ẩn khỏi mắt chúng ta. Nó chỉ quan trọng trong các trường hợp tinh tế, chẳng hạn như khi một phương thức được lấy động từ đối tượng, bằng cách sử dụng một biểu thức.
 
@@ -202,7 +208,7 @@ lời giải
 Dưới đây là các giải thích.
 
 1. Đó là một cuộc gọi phương thức object thông thường.
-2. Giống nhau, dấu ngoặc không thay đổi thứ tự các thao tác ở đây, dấu chấm là đầu tiên不管怎样.
+2. Giống nhau, dấu ngoặc không thay đổi thứ tự các thao tác ở đây, dấu chấm vẫn là thao tác diễn ra trước.
 3. Ở đây chúng ta có một cuộc gọi phức tạp hơn `(expression)()`. Cuộc gọi hoạt động như thể nó được chia thành hai dòng:
 
    ```

@@ -4,7 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-A recent addition
+This section teaches optional chaining `?.` — a “safety cushion” for reading properties of an object when you’re not sure an intermediate property exists. Instead of the code breaking, it quietly returns `undefined`.
+
+**A recent addition**
 
 This is a recent addition to the language.
 Old browsers may need [polyfills](https://javascript.info/polyfills).
@@ -12,6 +14,8 @@ Old browsers may need [polyfills](https://javascript.info/polyfills).
 The optional chaining `?.` is a safe way to access nested object properties, even if an intermediate property doesn’t exist.
 
 ## [The “non-existing property” problem](#the-non-existing-property-problem)
+
+This part describes the problem that `?.` was born to solve: reading a property of “something that isn’t there” throws an error. Understanding the problem shows why `?.` is worth having.
 
 If you’ve just started to read the tutorial and learn JavaScript, maybe the problem hasn’t touched you yet, but it’s quite common.
 
@@ -27,7 +31,7 @@ let user = {}; // a user without "address" property
 alert(user.address.street); // Error!
 ```
 
-That’s the expected result. JavaScript works like this. As `user.address` is `undefined`, an attempt to get `user.address.street` fails with an error.
+That’s the expected result. JavaScript works like this. As `user.address` is `undefined`, an attempt to get `user.address.street` (like walking into a room of a house that doesn’t exist) fails with an error.
 
 In many practical cases we’d prefer to get `undefined` instead of an error here (meaning “no street”).
 
@@ -86,7 +90,11 @@ As you can see, property names are still duplicated in the code. E.g. in the cod
 
 That’s why the optional chaining `?.` was added to the language. To solve this problem once and for all!
 
+> **One-line summary:** Reading a property of something that doesn’t exist throws an error; the hand-made fixes (ternary `if`, `&&`) are clunky and repetitive — that’s exactly where `?.` steps in.
+
 ## [Optional chaining](#optional-chaining)
+
+This part introduces the main character properly: how `?.` works and how to use it in the right places.
 
 The optional chaining `?.` stops the evaluation if the value before `?.` is `undefined` or `null` and returns `undefined`.
 
@@ -122,19 +130,19 @@ alert( user?.address ); // undefined
 alert( user?.address.street ); // undefined
 ```
 
-Please note: the `?.` syntax makes optional the value before it, but not any further.
+Please note: the `?.` syntax makes optional only the value **right before it**, not anything further.
 
 E.g. in `user?.address.street.name` the `?.` allows `user` to safely be `null/undefined` (and returns `undefined` in that case), but that’s only for `user`. Further properties are accessed in a regular way. If we want some of them to be optional, then we’ll need to replace more `.` with `?.`.
 
-Don’t overuse the optional chaining
+**Don’t overuse the optional chaining**
 
 We should use `?.` only where it’s ok that something doesn’t exist.
 
 For example, if according to our code logic `user` object must exist, but `address` is optional, then we should write `user.address?.street`, but not `user?.address?.street`.
 
-Then, if `user` happens to be undefined, we’ll see a programming error about it and fix it. Otherwise, if we overuse `?.`, coding errors can be silenced where not appropriate, and become more difficult to debug.
+Then, if `user` happens to be undefined, we’ll see a programming error about it and fix it. Otherwise, if we overuse `?.`, coding errors can be silenced where not appropriate, and become more difficult to debug. Think of `?.` as a painkiller: taken at the right time it helps, but taken carelessly it hides the real illness.
 
-The variable before `?.` must be declared
+**The variable before `?.` must be declared**
 
 If there’s no variable `user` at all, then `user?.anything` triggers an error:
 
@@ -145,93 +153,4 @@ user?.address;
 
 The variable must be declared (e.g. `let/const/var user` or as a function parameter). The optional chaining works only for declared variables.
 
-## [Short-circuiting](#short-circuiting)
-
-As it was said before, the `?.` immediately stops (“short-circuits”) the evaluation if the left part doesn’t exist.
-
-So, if there are any further function calls or operations to the right of `?.`, they won’t be made.
-
-For instance:
-
-```
-let user = null;
-let x = 0;
-
-user?.sayHi(x++); // no "user", so the execution doesn't reach sayHi call and x++
-
-alert(x); // 0, value not incremented
-```
-
-## [Other variants: ?.(), ?.[]](#other-variants)
-
-The optional chaining `?.` is not an operator, but a special syntax construct, that also works with functions and square brackets.
-
-For example, `?.()` is used to call a function that may not exist.
-
-In the code below, some of our users have `admin` method, and some don’t:
-
-```
-let userAdmin = {
-  admin() {
-    alert("I am admin");
-  }
-};
-
-let userGuest = {};
-
-userAdmin.admin?.(); // I am admin
-
-userGuest.admin?.(); // nothing happens (no such method)
-```
-
-Here, in both lines we first use the dot (`userAdmin.admin`) to get `admin` property, because we assume that the `user` object exists, so it’s safe read from it.
-
-Then `?.()` checks the left part: if the `admin` function exists, then it runs (that’s so for `userAdmin`). Otherwise (for `userGuest`) the evaluation stops without errors.
-
-The `?.[]` syntax also works, if we’d like to use brackets `[]` to access properties instead of dot `.`. Similar to previous cases, it allows to safely read a property from an object that may not exist.
-
-```
-let key = "firstName";
-
-let user1 = {
-  firstName: "John"
-};
-
-let user2 = null;
-
-alert( user1?.[key] ); // John
-alert( user2?.[key] ); // undefined
-```
-
-Also we can use `?.` with `delete`:
-
-```
-delete user?.name; // delete user.name if user exists
-```
-
-We can use `?.` for safe reading and deleting, but not writing
-
-The optional chaining `?.` has no use on the left side of an assignment.
-
-For example:
-
-```
-let user = null;
-
-user?.name = "John"; // Error, doesn't work
-// because it evaluates to: undefined = "John"
-```
-
-## [Summary](#summary)
-
-The optional chaining `?.` syntax has three forms:
-
-1. `obj?.prop` – returns `obj.prop` if `obj` exists, otherwise `undefined`.
-2. `obj?.[prop]` – returns `obj[prop]` if `obj` exists, otherwise `undefined`.
-3. `obj.method?.()` – calls `obj.method()` if `obj.method` exists, otherwise returns `undefined`.
-
-As we can see, all of them are straightforward and simple to use. The `?.` checks the left part for `null/undefined` and allows the evaluation to proceed if it’s not so.
-
-A chain of `?.` allows to safely access nested properties.
-
-Still, we should apply `?.` carefully, only where it’s acceptable, according to our code logic, that the left part doesn’t exist. So that it won’t hide programming errors from us, if they occur.
+> **One-line summary:** `?.` reads properties safely: if the value before it is null/undefined it returns `undefined` — but don’t overuse it, and the variable before it must be declared.

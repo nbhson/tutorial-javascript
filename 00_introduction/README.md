@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Nhóm **00_introduction** là cánh cửa đầu tiên bạn bước vào hành trình học JavaScript. Mục tiêu của nó không phải dạy cú pháp — mà là trả lời **4 câu hỏi nền tảng** giúp bạn có tư duy đúng về ngôn ngữ này trước khi viết dòng code đầu tiên:
+Mục này là "bản đồ hành trình" của cả nhóm 00_introduction — đọc để biết mình sắp đi qua những trạm nào và mỗi trạm cho bạn gì.
+
+Nhóm **00_introduction** là cánh cửa đầu tiên bạn bước vào hành trình học JavaScript. Mục tiêu của nó không phải dạy cú pháp — mà là trả lời **4 câu hỏi nền tảng** giúp bạn có tư duy đúng về ngôn ngữ này trước khi viết dòng code đầu tiên. Ví von: giống như học lái xe, nhóm này là buổi học "xe chạy bằng gì, vô lăng điều khiển thế nào" trước khi bạn cầm tay vô lăng:
 
 1. **JavaScript là gì?** — một ngôn ngữ lập trình thông dịch cấp cao, prototype-based, hỗ trợ first-class functions, chạy được cả trên trình duyệt lẫn máy chủ (Node.js), và là một trong ba công nghệ cốt lõi của World Wide Web (cùng HTML và CSS).
 2. **Lịch sử ra đời** — được tạo ra vội vàng trong khoảng 10 ngày tại Netscape năm 1995 bởi Brendan Eich, sau đó chuẩn hóa thành ECMAScript. Hiểu lịch sử giúp bạn chấp nhận được nhiều đặc điểm "kỳ lạ" của JS (ví dụ `typeof null === "object"`).
@@ -11,7 +13,11 @@ Nhóm **00_introduction** là cánh cửa đầu tiên bạn bước vào hành 
 
 Khi nắm chắc nhóm này, bạn sẽ hiểu **tại sao** JavaScript lại có những hành vi đôi khi phản trực giác, và vì sao hệ sinh thái khổng lồ xung quanh nó lại phát triển mạnh mẽ như vậy.
 
+> **Tóm gọn 1 câu:** Nhóm 00 là "buổi định hướng" — hiểu JavaScript là gì, từ đâu đến, version nào là gì, và chạy nó bằng cách nào trước khi bắt tay viết code thật.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này vẽ sơ đồ thư mục của nhóm — lướt qua để biết bài nào nằm ở đâu khi cần quay lại tra cứu.
 
 ```
 00_introduction/
@@ -29,6 +35,8 @@ Khi nắm chắc nhóm này, bạn sẽ hiểu **tại sao** JavaScript lại c�
 
 ## ✅ Điểm mạnh — Tại sao nên học nhóm này
 
+Mục này nêu lợi ích của việc học nền tảng trước — đọc để có động lực đi hết các bài con.
+
 | # | Lợi ích | Khi nào quan trọng |
 |---|---------|-------------------|
 | 1 | Nắm bối cảnh lịch sử → hiểu vì sao JS có nhiều "bẫy" tồn tại | Đọc code cũ, debug lỗi kỳ lạ |
@@ -39,7 +47,11 @@ Khi nắm chắc nhóm này, bạn sẽ hiểu **tại sao** JavaScript lại c�
 | 6 | Nhận diện được các thuật ngữ chuyên ngành (ES5, ES2015, TC39) | Đọc tài liệu kỹ thuật, phỏng vấn |
 | 7 | Hiểu mối quan hệ ECMAScript ↔ JavaScript | Tránh nhầm lẫn giữa chuẩn và thực thi |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích, cột phải cho biết nó "gọi tên bạn" lúc nào — dòng 1 và 3 là hai lợi ích bạn cảm nhận sớm nhất khi đi làm thực tế.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này tổng hợp sẵn những hiểu lầm phổ biến nhất của người mới — đọc trước để "tiêm phòng" từ đầu.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -51,7 +63,13 @@ Khi nắm chắc nhóm này, bạn sẽ hiểu **tại sao** JavaScript lại c�
 | 6 | **`typeof null === "object"`** — bug lịch sử | Đã tồn tại từ ES1 | Dùng `=== null` kiểm tra null |
 | 7 | **`async` khác `defer` — async không giữ thứ tự** | Hai script async chạy xen kẽ | Dùng `defer` khi cần giữ thứ tự |
 
+> **Cách đọc bảng này:** mỗi dòng là một hiểu lầm, cột "Ví dụ" nêu hiện tượng, cột "Cách tránh" là "liều thuốc" — bẫy 1 (JavaScript ≠ Java) là kinh điển nhất của người mới.
+
+> **Tóm gọn 1 câu:** Đa số bẫy của người mới đến từ hiểu lầm tên gọi (JS vs Java), thứ tự thực thi (defer vs async), và tính năng "chưa chín" (Stage 0–2) — nhóm 00 giúp bạn tiêm phòng cả ba.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống mà nền tảng nhóm 00 phát huy tác dụng — đọc để thấy "kiến thức nhập môn" dùng được thật chứ không chỉ để học cho xong.
 
 1. **Bắt đầu học JS** và muốn hiểu bản chất trước khi học cú pháp — giúp tránh hoang mang khi gặp hành vi kỳ lạ.
 2. **Đọc tài liệu / đặc tả ECMAScript** và cần phân biệt thuật ngữ (ES5, ES2015, ESNext, TC39).
@@ -63,100 +81,37 @@ Khi nắm chắc nhóm này, bạn sẽ hiểu **tại sao** JavaScript lại c�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ "chạm tay vào" từng chủ đề của nhóm — mỗi ví dụ là mồi cho một bài con chi tiết hơn.
+
 ### Ví dụ 1: Chạy JavaScript đầu tiên (Hello World)
 
-```js
-// app.js — file JS đơn giản nhất
-console.log("Hello, JavaScript!");   // In ra console của trình duyệt/Node
-console.log(typeof null);            // "object" — bug lịch sử, null là primitive!
-console.log(1 + "1");               // "11" — ép kiểu ngầm định (coercion), học ở 02_data-types
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-chay-javascript-au-tien-hello.js`](examples/01-vi-du-1-chay-javascript-au-tien-hello.js)
 
 ### Ví dụ 2: Ba cách chèn JS vào HTML
 
-```html
-<!-- Cách 1: Inline trong <head> — render-blocking -->
-<head>
-  <script>
-    console.log("Script này chạy trước khi DOM sẵn sàng");
-    // document.getElementById('main') → null vì DOM chưa parse!
-  </script>
-</head>
-
-<!-- Cách 2: Inline cuối <body> — vẫn chặn render tại điểm chèn -->
-<body>
-  <p>Nội dung trang web</p>
-  <script>
-    console.log("DOM đã sẵn sàng, nhưng script lớn vẫn gây gián đoạn");
-  </script>
-</body>
-
-<!-- Cách 3: File ngoài + defer — KHÔNG chặn render, chạy sau khi parse xong -->
-<head>
-  <script src="app.js" defer></script>
-</head>
-<!-- Trình duyệt tải app.js song song, chỉ chạy sau khi HTML parse xong -->
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-ba-cach-chen-js-vao.html`](examples/02-vi-du-2-ba-cach-chen-js-vao.html)
 
 ### Ví dụ 3: Phân biệt var / let / const (preview từ nhóm 01)
 
-```js
-// var: function-scoped, hoisted về undefined
-var old = "ES5 style";
-console.log(typeof old); // "string"
-
-// let / const: block-scoped, có TDZ
-let modern = "ES6+";
-const CONSTANT = 42;
-// CONSTANT = 10; // TypeError: Assignment to constant variable
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-phan-biet-var-let-const.js`](examples/03-vi-du-3-phan-biet-var-let-const.js)
 
 ### Ví dụ 4: Prototype chain đơn giản
 
-```js
-// Mỗi object đều kế thừa từ Object.prototype
-const obj = {};
-console.log(obj.toString);        // function toString() { [native code] }
-console.log(obj.hasOwnProperty);  // function hasOwnProperty() { ... }
-// Những method này không định nghĩa trên obj — ta lấy từ prototype chain
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-prototype-chain-on-gian.js`](examples/04-vi-du-4-prototype-chain-on-gian.js)
 
 ### Ví dụ 5: Browser caching — quan sát trong DevTools
 
-```html
-<!-- index.html — mở DevTools → Network tab, reload để quan sát cache behavior -->
-<!DOCTYPE html>
-<html>
-<head><title>Browser Caching Demo</title></head>
-<body>
-  <h1>Hệ thống cache</h1>
-  <script src="app.js" defer></script>
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-5-browser-caching-quan-sat-trong.html`](examples/05-vi-du-5-browser-caching-quan-sat-trong.html)
 
-```js
-// app.js — file JS riêng biệt
-console.log("APP");
-console.log("APP 2");
-console.log("APP 3");
-// Lần đầu: Network tab hiện app.js với size ~100B, từ "localhost"
-// Lần sau: Network tab hiện app.js với size "(memory cache)" hoặc "(disk cache)"
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-5-browser-caching-quan-sat-trong.js`](examples/06-vi-du-5-browser-caching-quan-sat-trong.js)
 
 ### Ví dụ 6: TC39 stages — ví dụ về optional chaining
 
-```js
-// Optional chaining (?.) — đạt Stage 4 (ES2020)
-// Trước đây phải viết dài dòng:
-const city = user && user.address && user.address.city;
-
-// Ngày nay:
-const cityModern = user?.address?.city;
-// Tương đương với việc kiểm tra từng level, tránh ReferenceError nếu null/undefined
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-6-tc39-stages-vi-du-ve.js`](examples/07-vi-du-6-tc39-stages-vi-du-ve.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt cách học qua tutorial này cạnh các nguồn học khác — đọc để biết khi nào nên "ra ngoài" tìm nguồn bổ sung.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -166,7 +121,11 @@ const cityModern = user?.address?.city;
 | **Xem video YouTube** | Trực quan, dễ theo dõi | Thiếu tham chiếu, dễ bỏ lỡ chi tiết quan trọng |
 | **Dự án thực tế ngay** | Học nhanh qua làm | Dễ bỏ sót kiến thức nền tảng, code thiếu cấu trúc |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách học; không có cách nào "thắng tuyệt đối" — kết hợp tutorial này làm lộ trình chính và MDN làm từ điển tra cứu là công thức phổ biến nhất.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các quy tắc "từ ngày đầu đã làm đúng" — vài thói quen ở đây giúp bạn khỏi phải "cai" sau này.
 
 - **Đặt `<script>` ở cuối `<body>`** hoặc dùng `defer` — tránh render-blocking, cải thiện Time to Interactive (TTI).
 - **Tách JS ra file riêng** — tận dụng được browser caching, giảm HTML bundle size.
@@ -175,7 +134,11 @@ const cityModern = user?.address?.city;
 - **Kiểm tra compatibility** — dùng [caniuse.com](https://caniuse.com) hoặc [kangax.github.io/compat-table](https://kangax.github.io/compat-table/) trước khi dùng tính năng ES mới.
 - **Không dùng `var` trong code mới** — block scope của `let`/`const` an toàn hơn hẳn.
 
+> **Tóm gọn 1 câu:** `defer` cho script chính, tách file để hưởng cache, kiểm tra caniuse trước khi xài tính năng mới — ba thói quen này nên hình thành ngay từ bài đầu tiên.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài con và nhóm kế tiếp — đọc để biết lộ trình sau khi hoàn thành nhóm 00.
 
 - Xem thêm: `01_what-is-javascript/` — JavaScript là gì?
 - Xem thêm: `01_what-is-javascript/01_first-class-function/` — vì sao hàm là giá trị hạng nhất

@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Objects thường được tạo để đại diện cho các entities của thế giới thực, như users, orders và vân vân:
+Objects thường được tạo để đại diện cho các entities của thế giới thực, như users, orders và vân vân. Hãy nghĩ object như một hồ sơ nhân sự: mỗi dòng thông tin là một thuộc tính.
 
 ```
 let user = {
@@ -15,9 +15,11 @@ let user = {
 
 Và, trong thế giới thực, một user có thể *act*: select something from the shopping cart, login, logout v.v.
 
-Hành động được đại diện trong JavaScript bằng functions trong properties.
+Hành động được đại diện trong JavaScript bằng functions trong properties. Function nằm trong object giống như nhân viên làm việc trong công ty.
 
 ## [Method examples](#method-examples)
+
+Mục này cho thấy cách gắn một "hành động" vào object, bắt đầu từ ví dụ dạy `user` chào hỏi.
 
 Để bắt đầu, hãy dạy `user` nói xin chào:
 
@@ -38,7 +40,7 @@ user.sayHi(); // Xin chào!
 
 Sau đó chúng ta có thể gọi nó như `user.sayHi()`. User giờ có thể nói chuyện!
 
-Một function mà là một property của một object được gọi là *method* của nó.
+Một function mà là một property của một object được gọi là *method* của nó. Method giống như "công việc" được giao cho object đó làm.
 
 Vì vậy, ở đây chúng ta có một method `sayHi` của object `user`.
 
@@ -66,7 +68,11 @@ Khi chúng ta viết code của chúng ta bằng cách sử dụng objects để
 
 OOP là một big thing, một science thú vị của chính nó. Làm thế nào để chọn đúng entities? Làm thế nào để tổ chức interaction giữa chúng? Đó là architecture, và có những books hay về chủ đề đó, như "Design Patterns: Elements of Reusable Object-Oriented Software" của E. Gamma, R. Helm, R. Johnson, J. Vissides hoặc "Object-Oriented Analysis and Design with Applications" của G. Booch, và nhiều hơn nữa.
 
+> **Tóm gọn 1 câu:** Method là function nằm trong object, giúp object "hành động" được như một con người thật.
+
 ### [Method shorthand](#method-shorthand)
+
+Mục này giới thiệu cách viết method gọn hơn, giúp code dễ đọc hơn khi object có nhiều method.
 
 Có một cú pháp ngắn gọn hơn cho methods trong một object literal:
 
@@ -87,17 +93,23 @@ user = {
 };
 ```
 
-Như demonstrated, chúng ta có thể omit `"function"` và chỉ viết `sayHi()`.
+Như demonstrated, chúng ta có thể omit `"function"` và chỉ viết `sayHi()`. Giống như viết tắt tên: "Nguyễn Văn An" thành "N.V. An" — vẫn hiểu, chỉ ngắn hơn.
 
 Nói thật, các notations không hoàn toàn identical. Có những subtle differences liên quan đến object inheritance (sẽ được cover sau), nhưng cho đến nay chúng không quan trọng. Trong hầu hết các cases, shorter syntax được prefer.
 
+> **Tóm gọn 1 câu:** Cú pháp viết tắt `sayHi() {...}` thay cho `sayHi: function() {...}` — ngắn gọn hơn và được dùng phổ biến.
+
 ## ["this" trong methods](#this-in-methods)
+
+Mục này giải quyết câu hỏi hay gặp: method làm sao biết nó đang thuộc về object nào?
 
 Rất phổ biến rằng một object method cần access thông tin được lưu trữ trong object để làm job của nó.
 
 Ví dụ, code bên trong `user.sayHi()` có thể cần name của `user`.
 
 **Để access object, một method có thể sử dụng keyword `this`.**
+
+Hãy hình dung `this` như quân bài ghi tên chủ nhân: khi method được gọi, JavaScript tự ghi vào đó tên object đứng trước dấu chấm.
 
 Giá trị của `this` là object "trước dấu chấm", cái được sử dụng để gọi method.
 
@@ -134,7 +146,9 @@ let user = {
 };
 ```
 
-…Nhưng mã như vậy không đáng tin cậy. Nếu chúng ta quyết định copy `user` sang một variable khác,ví dụví dụ `admin = user` và ghi đè `user` bằng cái gì đó khác, sau đó nó sẽ access sai object.
+…Nhưng mã như vậy không đáng tin cậy. Nếu chúng ta quyết định copy `user` sang một biến khác, ví dụ `admin = user`, và ghi đè `user` bằng cái gì đó khác, sau đó nó sẽ access sai object.
+
+Giống như bạn ghi địa chỉ nhà bạn Nam ra giấy. Sau đó bạn tẩy đi ghi địa chỉ khác. Lời ghi trong sổ của bạn vẫn trỏ tới "biến user" cũ — mà nó đã trống rồi.
 
 Điều đó được demonstrated bên dưới:
 
@@ -157,11 +171,15 @@ admin.sayHi(); // TypeError: Cannot read property 'name' of null
 
 Nếu chúng ta sử dụng `this.name` thay vì `user.name` bên trong `alert`, thì code sẽ hoạt động.
 
+> **Tóm gọn 1 câu:** Trong method, hãy dùng `this` để trỏ tới object đang gọi — không nên trỏ qua biến bên ngoài vì biến đó có thể bị đổi.
+
 ## ["this" không được bound](#this-is-not-bound)
+
+Mục này nói về điểm khác biệt lớn của `this` trong JavaScript so với các ngôn ngữ khác: nó không bị "gắn chặt" vào object nào cả.
 
 Trong JavaScript, keyword `this` hành xử khác với hầu hết các programming languages khác. Nó có thể được sử dụng trong bất kỳ function nào, ngay cả khi nó không phải là method của một object.
 
-Không có syntax error trongví dụví dụ sau:
+Không có syntax error trong ví dụ sau:
 
 ```
 function sayHi() {
@@ -193,7 +211,7 @@ admin.f(); // Admin  (this == admin)
 admin['f'](); // Admin (dot hoặc square brackets access the method – không quan trọng)
 ```
 
-Rule là đơn giản: nếu `obj.f()` được gọi, thì `this` là `obj` trong quá trình call của `f`. Vì vậy nó là `user` hoặc `admin` trongví dụví dụ ở trên.
+Rule là đơn giản: nếu `obj.f()` được gọi, thì `this` là `obj` trong quá trình call của `f`. Vì vậy nó là `user` hoặc `admin` trong ví dụ ở trên. Cùng một function, ai gọi thì `this` nhận tên người đó — như chiếc micro: ai cầm thì giọng của người đó được khuếch đại.
 
 Calling mà không có object: `this == undefined`
 
@@ -305,7 +323,7 @@ let user = makeUser();
 alert( user.ref.name ); // Error: Cannot read property 'name' of undefined
 ```
 
-Điều đó là vì rules که set `this` không nhìn vào object definition. Chỉ moment của call là quan trọng.
+Điều đó là vì rules đặt `this` không nhìn vào object definition. Chỉ moment của call là quan trọng.
 
 Ở đây giá trị của `this` bên trong `makeUser()` là `undefined`, vì nó được gọi như là một function, không phải như là một method với "dot" syntax.
 
@@ -323,7 +341,7 @@ function makeUser(){
 alert( makeUser().name ); // Error: Cannot read property 'name' of undefined
 ```
 
-Như bạn có thể thấy result của `alert( makeUser().name )` là giống hệt result của `alert( user.ref.name )` từví dụví dụ trước.
+Như bạn có thể thấy result của `alert( makeUser().name )` là giống hệt result của `alert( user.ref.name )` từ ví dụ trước.
 
 Ở đây là opposite case:
 
@@ -437,7 +455,7 @@ Approach như vậy được sử dụng rộng rãi trên khắp các JavaScrip
 
 lời giải
 
-Solution là trả về objectbản thân từ mỗi call.
+Solution là trả về object chính nó từ mỗi call.
 
 ```
 let ladder = {

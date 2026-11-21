@@ -1,0 +1,12 @@
+<!-- lazy loading native — trình duyệt tự hoãn cho đến khi gần viewport -->
+<img src="photo.jpg" loading="lazy" alt="...">
+
+<!-- fetchpriority: cho trình duyệt biết ưu tiên -->
+<img src="hero.webp" fetchpriority="high" alt="..."> <!-- LCP image — ưu tiên cao nhất -->
+
+<!-- picture: serve format phù hợp browser -->
+<picture>
+  <source srcset="image.avif" type="image/avif">
+  <source srcset="image.webp" type="image/webp">
+  <img src="image.jpg" alt="...">
+</picture>

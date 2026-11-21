@@ -6,7 +6,11 @@
 
 Shadow DOM serves for encapsulation. It allows a component to have its very own “shadow” DOM tree, that can’t be accidentally accessed from the main document, may have local style rules, and more.
 
+Think of it as a backstage area of a theater: the audience (the main document) sees the show, but the props, costumes and machinery back there are invisible and untouchable from the seats.
+
 ## [Built-in shadow DOM](#built-in-shadow-dom)
+
+This section covers shadow DOM you've already been using — read it to learn that browser controls like sliders have hidden internals too.
 
 Did you ever think how complex browser controls are created and styled?
 
@@ -39,7 +43,11 @@ Once again, `pseudo` is a non-standard attribute. Chronologically, browsers firs
 
 Further on, we’ll use the modern shadow DOM standard, covered by [DOM spec](https://dom.spec.whatwg.org/#shadow-trees) and other related specifications.
 
+> **One-line summary:** Browser controls like `<input type="range">` already hide their internals in shadow DOM — you can't touch it with regular selectors, and that's the point.
+
 ## [Shadow tree](#shadow-tree)
+
+This section covers creating your own shadow tree — read it to learn `attachShadow`, its two `mode` values, and the elements allowed to host one.
 
 A DOM element can have two types of DOM subtrees:
 
@@ -87,6 +95,8 @@ The `mode` option sets the encapsulation level. It must have any of two values:
 
   We can only access the shadow DOM by the reference returned by `attachShadow` (and probably hidden inside a class). Browser-native shadow trees, such as `<input type="range">`, are closed. There’s no way to access them.
 
+Picture the two modes as doors: `"open"` leaves the backstage door unlocked (anyone with the address can walk in via `elem.shadowRoot`), `"closed"` welds it shut — only the component itself, holding the original key, can enter.
+
 The [shadow root](https://dom.spec.whatwg.org/#shadowroot), returned by `attachShadow`, is like an element: we can use `innerHTML` or DOM methods, such as `append`, to populate it.
 
 The element with a shadow root is called a “shadow tree host”, and is available as the shadow root `host` property:
@@ -96,7 +106,11 @@ The element with a shadow root is called a “shadow tree host”, and is availa
 alert(elem.shadowRoot.host === elem); // true
 ```
 
+> **One-line summary:** `attachShadow({mode})` gives an element its own hidden tree — `"open"` leaves a door via `elem.shadowRoot`, `"closed"` locks it for everyone but the creator.
+
 ## [Encapsulation](#encapsulation)
+
+This section covers what the shadow wall actually blocks — read it to learn the two guarantees: invisible to selectors, and immune to outside styles.
 
 Shadow DOM is strongly delimited from the main document:
 
@@ -151,3 +165,5 @@ Shadow DOM elements:
 - Use styles only from the shadow tree, not from the main document.
 
 Shadow DOM, if exists, is rendered by the browser instead of so-called “light DOM” (regular children). In the chapter [Shadow DOM slots, composition](/slots-composition) we’ll see how to compose them.
+
+> **One-line summary:** Shadow DOM is a fenced-off backyard for a component: own ids, own styles, invisible to outside `querySelector` — and when both trees exist, the browser renders only the shadow one.

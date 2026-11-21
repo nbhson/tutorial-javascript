@@ -6,13 +6,15 @@
 
 Như chúng ta đã thấy, dấu `\` được dùng để ký hiệu character class, ví dụ `\d`. Vậy nên nó là ký tự đặc biệt trong regexp (cũng như trong string thường).
 
-Còn có các ký tự đặc biệt khác, có ý nghĩa đặc biệt trong regexp, như `[ ] { } ( ) \ ^ $ . | ? * +`. Chúng được dùng để thực hiện các thao tác tìm kiếm mạnh mẽ hơn.
+Còn có các ký tự đặc biệt khác, có ý nghĩa đặc biệt trong regexp, như `[ ] { } ( ) \ ^ $ . | ? * +`. Chúng được dùng để thực hiện các thao tác tìm kiếm mạnh mẽ hơn — nhớ chúng như nhớ bộ "phím tắt" của một phần mềm: dùng dần là thuộc, không cần học vẹt.
 
 Đừng cố ghi nhớ danh sách – sớm thôi chúng ta sẽ xử lý từng ký tự, và bạn sẽ thuộc chúng theo cách tự nhiên.
 
 ## [Escaping](#escaping)
 
-Giả sử chúng ta muốn tìm đúng một dấu chấm. Không phải “bất kỳ ký tự nào”, mà đúng dấu chấm.
+Mục này nói về cách "triệt công năng" của ký tự đặc biệt khi bạn muốn tìm đúng ký tự đó. Đọc để biết quy tắc thêm dấu `\` phía trước.
+
+Giả sử chúng ta muốn tìm đúng một dấu chấm. Không phải “bất kỳ ký tự nào”, mà đúng dấu chấm. Giống như muốn nhắn đúng chữ "hai chấm", không phải ra hiệu mọi thứ: phải có cách nói rõ "tôi nói đen, đấy nhé".
 
 Để dùng một ký tự đặc biệt như ký tự thường, thêm dấu `\` phía trước: `\.`.
 
@@ -55,6 +57,8 @@ alert( "/".match(new RegExp("/")) ); // tìm thấy /
 
 ## [new RegExp](#new-regexp)
 
+Mục này nói về cái bẫy phổ biến nhất khi tạo regexp từ string: dấu `\` bị string "ăn mất" một lớp. Đọc để hiểu tại sao code chạy bằng `/.../` lại hỏng khi chuyển sang `new RegExp`, và cách kép đôi `\` để sửa.
+
 Nếu chúng ta tạo regular expression bằng `new RegExp`, thì không cần escape `/`, nhưng phải thực hiện một số escape khác.
 
 Ví dụ, hãy xem xét:
@@ -81,7 +85,7 @@ Dấu nháy của string “tiêu thụ” các dấu `\` và diễn giải chú
 - `\u1234` – trở thành ký tự Unicode có mã đó,
 - …Và khi không có ý nghĩa đặc biệt: như `\d` hay `\z`, thì dấu `\` đơn giản bị bỏ đi.
 
-Vậy `new RegExp` nhận được một string không có dấu `\`. Đó là lý do việc tìm kiếm không hoạt động!
+Vậy `new RegExp` nhận được một string không có dấu `\`. Đó là lý do việc tìm kiếm không hoạt động! Hãy hình dung như thư chuyển tiếp: string "đọc lướt" lá thư trước, lấy hết mọi `\` coi là thư riêng của nó, và regexp nhận được chỉ còn lá thư trống phần mã đặc biệt.
 
 Để sửa, chúng ta cần kép đôi các dấu `\`, vì dấu nháy của string biến `\\` thành `\`:
 
@@ -99,3 +103,5 @@ alert( "Chapter 5.1".match(regexp) ); // 5.1
 - Để tìm các ký tự đặc biệt `[ \ ^ $ . | ? * + (` một cách chính xác, chúng ta cần thêm dấu `\` phía trước (“escape” chúng).
 - Chúng ta cũng cần escape `/` nếu ở bên trong `/.../` (nhưng không cần trong `new RegExp`).
 - Khi truyền string cho `new RegExp`, chúng ta cần kép đôi các dấu `\\`, vì dấu nháy của string tiêu thụ một trong số chúng.
+
+> **Tóm gọn 1 câu:** Muốn tìm ký tự đặc biệt thì thêm `\` phía trước ("né" công năng của nó), và nhớ string "ăn" một lớp `\` — nên với `new RegExp` phải kép đôi.

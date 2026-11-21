@@ -2,59 +2,43 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về hai "nâng cấp" của bind sau khi đã nắm cơ bản: mượn method của object khác và partial application. Đọc để đưa bind từ "biết dùng" lên "dùng khéo".
+
 Khi đã nắm `bind` cơ bản, ta khai thác hai sức mạnh lớn:
 
 1. **Bind cho phương thức của object khác** — phổ biến nhất là `document.querySelector.bind(document)`: gán `$` như một shortcut sạch, và giữ đúng `this` là `document`. Kỹ thuật này biến method thành function độc lập, an toàn khi truyền qua nhiều scope.
 
 2. **Partial application / currying** — chốt trước vài đối số vào thời điểm `bind`, phần còn lại truyền khi gọi. Kết hợp chốt cả `this` lẫn đối số trong một lần — đây là nền tảng của functional programming trong JS.
 
+Ví von: nếu bind cơ bản là "đóng hộp cơm", thì partial application là "đổ sẵn gia vị vào nồi từ tối hôm trước" — sáng ra chỉ cần thả nguyên liệu còn lại vào là xong.
+
+> 📄 **Code ví dụ:** [`examples/01-partial-application-pattern.js`](examples/01-partial-application-pattern.js)
+
+> **Tóm gọn 1 câu:** Bind nâng cao = mượn method giữ đúng chủ + chốt trước một phần đối số — hai chiêu nền tảng của code gọn và functional.
+
 Trong ứng dụng thực tế, `bind` còn dùng để tổ chức event delegation: một listener duy nhất trên container, `this` chính xác là object quản lý (app controller).
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này nói về 3 pattern kinh điển dùng bind nâng cao. Đọc để có sẵn "khuôn mẫu" khi cần áp dụng vào dự án.
+
 ### Partial Application pattern
 
-```js
-// Hàm tổng quát
-function calculate(operator, a, b) { ... }
-
-// Tạo hàm chuyên biệt bằng bind
-const add = calculate.bind(null, "add");
-const multiply = calculate.bind(null, "multiply");
-
-// Gọi với đối số còn thiếu
-add(5, 3);   // calculate("add", 5, 3)
-multiply(5, 3); // calculate("multiply", 5, 3)
-```
+> 📄 **Code ví dụ:** [`examples/01-partial-application-pattern.js`](examples/01-partial-application-pattern.js)
 
 ### DOM shortcut pattern
 
-```js
-// Bind document method — this luôn = document
-const $ = document.querySelector.bind(document);
-const $$ = document.querySelectorAll.bind(document);
-
-// Sử dụng ở bất kỳ scope nào
-$(".app").style.display = "none";
-$$("button").forEach(btn => btn.disabled = true);
-```
+> 📄 **Code ví dụ:** [`examples/02-dom-shortcut-pattern.js`](examples/02-dom-shortcut-pattern.js)
 
 ### Event delegation + bind
 
-```js
-const app = {
-  handleDelete(e) {
-    // this = app (do bind), e.target = button thực sự
-    const btn = e.target.closest(".delete");
-    if (btn) this.delete(btn.dataset.index);
-  },
-  init() {
-    document.getElementById("list").onclick = this.handleDelete.bind(this);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/03-event-delegation-bind.js`](examples/03-event-delegation-bind.js)
+
+> **Tóm gọn 1 câu:** Ba pattern: partial application (chốt đối số), DOM shortcut (alias an toàn), event delegation (một listener — một chủ `this`).
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này liệt kê lợi ích của bind nâng cao. Đọc để thấy bind giải quyết được cả vấn đề kiến trúc, không chỉ giữ `this`.
 
 1. **Shortcut DOM an toàn** — `const $ = document.querySelector.bind(document)` ngắn gọn, không bị mất context.
 2. **Currying tự nhiên** — hàm chuyên biệt từ hàm tổng quát (đóng sẵn greeting, suffix...).
@@ -65,45 +49,37 @@ const app = {
 7. **Plugin architecture** — bind plugin method vào host object.
 8. **Middleware pattern** — bind context cho middleware chain.
 
+> **Tóm gọn 1 câu:** Bind nâng cao cho phép "phân xưởng hóa" hàm: một hàm tổng quát, nhiều bản chuyên biệt chốt sẵn context và đối số.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 5 bẫy của bind nâng cao. Đọc để tránh lạm dụng currying và quên bind ở chỗ cần.
 
 ### Bẫy 1: Quên bind — this rơi về global
 
-```js
-const $ = document.querySelector; // ❌ quên bind
-$(".app"); // this = globalThis → TypeError: Cannot read properties of undefined
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-1-quen-bind-this-roi-ve-global.js`](examples/04-bay-1-quen-bind-this-roi-ve-global.js)
 
 ### Bẫy 2: Delegate + bind nhầm context
 
-```js
-root.onclick = this.handleDelete; // ❌ this = root element (event binding), không phải app
-root.onclick = this.handleDelete.bind(this); // ✅
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-2-delegate-bind-nham-context.js`](examples/05-bay-2-delegate-bind-nham-context.js)
 
 ### Bẫy 3: Currying quá nhiều đối số — khó đọc
 
-```js
-// quá nested
-const fn = baseFn.bind(null, a).bind(null, b).bind(null, c);
-// nên dùng arrow hoặc partial helper
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-3-currying-qua-nhieu-oi-so-kho.js`](examples/06-bay-3-currying-qua-nhieu-oi-so-kho.js)
 
 ### Bẫy 4: Bind lại không được — permanent binding
 
-```js
-const fn = greet.bind(user1);
-fn.call(user2); // vẫn là user1
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-4-bind-lai-khong-uoc-permanent-binding.js`](examples/07-bay-4-bind-lai-khong-uoc-permanent-binding.js)
 
 ### Bẫy 5: Bind method không có `this` (static/utility)
 
-```js
-const bound = Math.max.bind(null); // vô nghĩa — Math.max không dùng this
-bound([1, 2, 3]); // NaN
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-5-bind-method-khong-co-this-static.js`](examples/08-bay-5-bind-method-khong-co-this-static.js)
+
+> **Tóm gọn 1 câu:** Bind nâng cao càng mạnh thì bẫy càng tinh vi: quên bind mất this, curry quá sâu mất đọc — dùng vừa đủ, đừng "phô trương kỹ thuật".
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về "địa bàn" thực chiến của bind nâng cao. Đọc để nhận ra chỗ nào trong code của bạn đang cần nó.
 
 1. **Tạo alias cho DOM API** — `const $ = document.querySelector.bind(document)`, `const $$ = document.querySelectorAll.bind(document)`.
 2. **Gắn method của object vào event** — `root.onclick = app.handleDelete.bind(app)`.
@@ -113,142 +89,39 @@ bound([1, 2, 3]); // NaN
 6. **Component lifecycle** — bind handler trong constructor để dùng trong lifecycle.
 7. **State management** — bind store method cho action handlers.
 
+> **Tóm gọn 1 câu:** Dùng bind nâng cao khi xây dựng utility, library hoặc tổ chức event delegation — những chỗ cần "một hàm gốc, nhiều bản chuyên trách".
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ từ DOM shortcut đến edge case. Đọc kèm file code để thấy pattern vận hành ra sao.
 
 ### Ví dụ 1: DOM shortcut — $ và $$
 
-```js
-const $ = document.querySelector.bind(document);
-const $$ = document.querySelectorAll.bind(document);
-
-// An toàn ở mọi nơi, even trong nested callback
-function initApp() {
-  const header = $(".header");
-  const items = $$("li");
-  items.forEach(item => header.appendChild(item));
-}
-
-// Thử bỏ bind:
-const bad$ = document.querySelector; // ❌
-bad$(".header"); // TypeError: this is undefined
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-dom-shortcut-va.js`](examples/09-vi-du-1-dom-shortcut-va.js)
 
 ### Ví dụ 2: Currying với bind
 
-```js
-function greet(greeting, name, suffix) {
-  return `${greeting} ${name}${suffix}`;
-}
-
-// Chốt suffix = "!", greeting = "Hello "
-const sayHello = greet.bind(null, "Hello ", null, "!");
-// Vẫn cần name khi gọi
-// ❌ bind đã chốt 2 đối số đầu, còn lại 1
-// Đúng hơn:
-const partialHello = greet.bind(null, "Hello ");
-console.log(partialHello("An", "!")); // "Hello An!"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-currying-voi-bind.js`](examples/10-vi-du-2-currying-voi-bind.js)
 
 ### Ví dụ 3: Event delegation với bind
 
-```js
-const app = {
-  cars: ["BMW", "Audi", "Tesla"],
-  
-  handleDelete(e) {
-    const btn = e.target.closest(".delete");
-    if (btn) {
-      this.deleteCar(btn.dataset.index);
-    }
-    this.render();
-  },
-  
-  deleteCar(index) {
-    this.cars.splice(index, 1);
-  },
-  
-  render() {
-    const root = $("#root");
-    root.innerHTML = this.cars.map((car, i) => 
-      `<li>${car} <button class="delete" data-index="${i}">X</button></li>`
-    ).join("");
-  },
-  
-  init() {
-    // bind giữ this = app dù onclick gọi bởi element
-    $("#root").onclick = this.handleDelete.bind(this);
-    this.render();
-  }
-};
-app.init();
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-event-delegation-voi-bind.js`](examples/11-vi-du-3-event-delegation-voi-bind.js)
 
 ### Ví dụ 4: Partial application — calculator
 
-```js
-function calculator(op, a, b) {
-  switch(op) {
-    case "add": return a + b;
-    case "sub": return a - b;
-    case "mul": return a * b;
-    case "div": return a / b;
-  }
-}
-
-const add = calculator.bind(null, "add");
-const mul = calculator.bind(null, "mul");
-
-console.log(add(5, 3));   // 8
-console.log(mul(5, 3));   // 15
-console.log(add(10, 20)); // 30
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-partial-application-calculator.js`](examples/12-vi-du-4-partial-application-calculator.js)
 
 ### Ví dụ 5: Multi-level binding (deep currying)
 
-```js
-function createPost(author, title, content) {
-  return { author, title, content, published: false };
-}
-
-// Currying từng bước
-const makePostWithTitle = createPost.bind(null, "Admin");
-const draftPost = makePostWithTitle.bind(null, "JS Tutorial");
-const post = draftPost("Understanding this keyword");
-
-console.log(post); 
-// { author: "Admin", title: "JS Tutorial", content: "Understanding this keyword", published: false }
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-multi-level-binding-deep-currying.js`](examples/13-vi-du-5-multi-level-binding-deep-currying.js)
 
 ### Ví dụ 6: Array method borrowing với bind
 
-```js
-const arrayLike = { 0: "a", 1: "b", 2: "c", length: 3 };
-
-// Mượn Array.prototype methods
-const slice = Array.prototype.slice.bind(arrayLike);
-const arr = slice(); // ["a", "b", "c"]
-
-const map = Array.prototype.map.bind(arrayLike);
-const upper = map(item => item.toUpperCase()); // ["A", "B", "C"]
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-array-method-borrowing-voi-bind.js`](examples/14-vi-du-6-array-method-borrowing-voi-bind.js)
 
 ### Ví dụ 7: Binding với NaN/undefined edge cases
 
-```js
-function identity(x) { return x; }
-
-// Bind với null/undefined
-const fn1 = identity.bind(null);
-fn1(42); // 42 — thisArg không dùng trong identity()
-
-const fn2 = identity.bind(undefined);
-fn2(42); // 42
-
-// Nhưng với method cần this
-const obj = { val: 1, get() { return this.val; } };
-const getter = obj.get.bind(null);
-getter(); // undefined (non-strict) hoặc throw (strict)
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-binding-voi-nan-undefined-edge.js`](examples/15-vi-du-7-binding-voi-nan-undefined-edge.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -259,25 +132,23 @@ getter(); // undefined (non-strict) hoặc throw (strict)
 | Curry function | ✅✅ | ✅ | Cao |
 | Default params | ⚠️ | ❌ | Cao |
 
-```js
-// Alternative: arrow wrapper
-const add5 = (b) => calculator("add", 5, b);
+> **Cách đọc bảng này:** mỗi dòng là một cách tạo hàm chuyên biệt, cột "Partial application" cho biết hỗ trợ chốt đối số tốt đến đâu. Nếu chỉ cần chốt 1–2 đối số, `bind` đủ dùng; cần chuỗi nhiều tầng thì nghĩ đến curry function.
 
-// Alternative: curry helper
-function curry(fn) {
-  return function curried(...args) {
-    return args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);
-  };
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-so-sanh-voi-alternatives.js`](examples/16-so-sanh-voi-alternatives.js)
+
+> **Tóm gọn 1 câu:** bind thắng ở chỗ vừa chốt `this` vừa chốt đối số trong một dòng — nhưng đừng lạm dụng khi một arrow wrapper đọc dễ hơn.
 
 ## 📊 Performance & Best Practices
+
+Mục này nói về hiệu năng và thói quen tốt khi dùng bind nâng cao. Đọc để code vừa "xịn" vừa nhanh.
 
 - **Pre-bind trong constructor/init** — bind một lần, dùng nhiều lần → hiệu quả hơn bind trong loop.
 - **Arrow wrapper thay bind trong loop** — tránh tạo N closure objects.
 - **Currying depth ≤ 3** — quá sâu khó đọc, dùng helper function thay thế.
 - **Bind `null` khi hàm không dùng this** — ví dụ `Math.max.bind(null)` vô nghĩa, dùng trực tiếp.
 - **Cache bound functions** — nếu cùng đối số bind nhiều lần, lưu lại để reuse.
+
+> **Tóm gọn 1 câu:** Best practice bind nâng cao: bind một lần ở init, cache lại nếu dùng lặp, và giữ curry không quá 3 tầng.
 
 ## 🔗 Liên kết chéo
 

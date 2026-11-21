@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này là "bản đồ tổng thể" của rẽ nhánh: conditionals là gì, ba cú pháp nào có sẵn, và thư mục này chia thành những phần nào. Đọc để định vị trước khi đi vào từng bài.
+
 **Conditionals** (cấu trúc điều kiện) là các cấu trúc cho phép chương trình **chọn nhánh thực thi dựa trên điều kiện**. Khi JavaScript gặp câu lệnh điều kiện, engine sẽ **đánh giá biểu thức điều kiện** thành `true` hoặc `false` (thực ra là truthy/falsy), rồi **rẽ sang nhánh tương ứng** — chỉ chạy nhánh được chọn, bỏ qua các nhánh khác.
+
+Ví von: chương trình như người lái xe tới ngã ba — nhìn biển hiệu (điều kiện), rồi rẽ đúng làn được chọn; các làn còn lại thì xe không đi, dù biển có ghi gì cũng vậy.
 
 JavaScript cung cấp **ba cú pháp điều kiện chính**, mỗi cú pháp phù hợp một kiểu bài toán:
 
@@ -12,6 +16,8 @@ JavaScript cung cấp **ba cú pháp điều kiện chính**, mỗi cú pháp ph
 | `switch...case` | Giá trị cố định | So sánh `===` một biểu thức với nhiều trường hợp rời rạc |
 | `x ? a : b` | Hai lựa chọn | Viết gọn if/else thành một expression, thường dùng gán/trả về |
 
+> **Cách đọc bảng này:** ba "cỡ ngã rẽ" xếp từ đa năng đến chuyên biệt — cột **Phạm vi** nói rõ lãnh địa của từng cú pháp. Chọn sai lãnh địa (ví dụ dùng `switch` để so sánh khoảng) là code không chạy như ý.
+
 Phân nhánh trong thư mục này:
 
 - **`5_condition/`** — ba file thực hành: `1_if.js` (if/else if/else), `2_switch-case.js` (switch/case/break/default), `3_toan-tu-3-ngoi.js` (ternary operator).
@@ -19,50 +25,24 @@ Phân nhánh trong thư mục này:
 
 Điểm khác biệt cốt lõi cần nhớ: `if` dùng được với **mọi phép so sánh** (`>`, `<`, `>=`, `<=`, `!=`), `switch` chỉ dùng được với **so sánh bằng** (`===`), và ternary chỉ hỗ trợ **2 nhánh đúng/sai**.
 
+> **Tóm gọn 1 câu:** Conditionals là biển báo rẽ nhánh của code — `if` đi mọi đường, `switch` chỉ nhận sóng `===`, ternary chỉ chốt nhanh hai chiều.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi qua ba cú pháp một lượt — mỗi mục chốt "cơ chế vận hành" và kèm link file code.
+
 ### `if...else if...else`
-```js
-if (điều_kiện_1) {
-  // Chạy khi điều_kiện_1 truthful
-} else if (điều_kiện_2) {
-  // Chạy khi điều_kiện_1 falsy VÀ điều_kiện_2 truthful
-} else if (điều_kiện_3) {
-  // Chạy khi điều_kiện_1, 2 đều falsy VÀ điều_kiện_3 truthful
-} else {
-  // Chạy khi TẤT CẢ điều kiện trên đều falsy
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-if-else-if-else.js`](examples/01-if-else-if-else.js)
 
 **Lưu ý quan trọng**: các nhánh `else if` chạy **theo thứ tự từ trên xuống**. Nhánh đầu tiên **đúng** sẽ thắng — các nhánh phía sau, dù đúng cũng không chạy. Do đó, **thứ tự sắp xếp điều kiện rất quan trọng**.
 
 ### `switch...case`
-```js
-switch (biểu_thức) {
-  case giá_trị_1:
-    // Code chạy khi biểu_thức === giá_trị_1
-    break; // Bắt buộc thoát switch
-  case giá_trị_2:
-    // Code chạy khi biểu_thức === giá_trị_2
-    break;
-  case giá_trị_3:
-  case giá_trị_4:
-    // Nhiều case gộp chung hành vi (fall-through có chủ đích)
-    doSomething();
-    break;
-  default:
-    // Chạy khi không case nào khớp
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-switch-case.js`](examples/02-switch-case.js)
 
 **Cơ chế hoạt động**: `switch` so sánh biểu thức với từng `case` bằng **nghiêm ngặt `===`** (kiểu dữ liệu cũng phải khớp). Khi tìm thấy case khớp, chạy code từ đó xuống cho đến khi gặp `break` hoặc hết switch.
 
 ### Ternary (`? :`)
-```js
-const result = điều_kiện ? giá_trị_đúng : giá_trị_sai;
-// Ví dụ:
-const status = age >= 18 ? "người lớn" : "trẻ em";
-```
+> 📄 **Code ví dụ:** [`examples/03-ternary.js`](examples/03-ternary.js)
 
 **Quy tắc viết tắt**:
 - Một tham số: `cond ? a : b`
@@ -70,7 +50,11 @@ const status = age >= 18 ? "người lớn" : "trẻ em";
 - Return object: `() => ({ key: value })` — bắt buộc bọc `()`
 - Implicit return: `x => x * 2` — tự động return (chỉ khi thân là 1 biểu thức)
 
+> **Tóm gọn 1 câu:** Ba cú pháp, ba cách rẽ: `if` lấy nhánh đầu tiên đúng, `switch` trượt xuống tới `break`, ternary chọn một trong hai giá trị.
+
 ## ✅ Điểm mạnh
+
+Mục này kể 10 "sở trường" của bộ công cụ rẽ nhánh — từ đọc tự nhiên như tiếng Việt cho tới guard clause pattern.
 
 1. **`if...else` đọc tự nhiên** — giống ngôn ngữ tiếng Việt, linh hoạt với mọi loại điều kiện kết hợp `&&`, `||`, `!`, phép so sánh.
 2. **`switch` gọn gàng** khi có từ 3-4 nhánh giá trị rời rạc trở lên — dễ thêm bớt trường hợp, code ngắn hơn if/else chain.
@@ -85,66 +69,34 @@ const status = age >= 18 ? "người lớn" : "trẻ em";
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy kinh điển với rẽ nhánh: quên `break`, truthy/falsy ngầm, ternary lồng sâu, `else` thừa...
+
 1. **Quên `break` trong `switch`** — fall-through chạy tiếp các `case` phía sau, gây kết quả sai. Đây là lỗi kinh điển nhất.
-   ```js
-   switch (2) {
-     case 2: console.log("hai");
-       // quên break → rơi xuống default
-     default: console.log("default");
-   }
-   // In: "hai" rồi "default" ← không mong muốn
-   ```
+   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
 
 2. **`switch` dùng so sánh nghiêm ngặt `===`** — `"2"` (chuỗi) không khớp với `2` (số).
-   ```js
-   const day = "2";
-   switch (day) {
-     case 2: console.log("số 2"); break; // KHÔNG chạy
-     default: console.log("không khớp"); // → chạy cái này
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 3. **`if (x)` kiểm tra truthy/falsy** — `0`, `""`, `null`, `NaN` đều falsy, không phải lúc nào cũng là `false`.
-   ```js
-   if (0) console.log("chạy");     // KHÔNG chạy — 0 là falsy
-   if ("") console.log("chạy");    // KHÔNG chạy — "" là falsy
-   if (null) console.log("chạy");  // KHÔNG chạy
-   if (NaN) console.log("chạy");   // KHÔNG chạy
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 4. **`else if` theo thứ tự** — nhánh đầu tiên đúng sẽ thắng, các nhánh sau dù đúng cũng bỏ qua. Sắp xếp sai điều kiện = kết quả sai.
-   ```js
-   const score = 85;
-   if (score > 70) { console.log("Tốt"); }      // Chạy đầu tiên, chặn các nhánh dưới
-   else if (score > 80) { console.log("Giỏi"); } // Bỏ qua — dù 85 > 80
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 5. **Nếu đã `return` trong mọi nhánh** — không cần `else` — code dài dòng hơn mức cần.
-   ```js
-   // ❌ Dài dòng
-   if (condition) { return a; } else { return b; }
-   // ✅ Ngắn gọn hơn
-   if (condition) return a;
-   return b;
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 6. **Ternary lồng nhau quá nhiều** — khó đọc, khó bảo trì. Chuyển sang `if/else` khi logic phức tạp.
-   ```js
-   // ❌ Khó đọc
-   const x = a ? b : c ? d : e ? f : g;
-   // ✅ Nên viết
-   if (a) x = b;
-   else if (c) x = d;
-   else if (e) x = f;
-   else x = g;
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 7. **Side-effect trong nhánh ternary** — gây khó kiểm tra và bảo trì.
-   ```js
-   const result = isValid ? saveData() : loadData(); // saveData/loadData có side effect
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Bẫy rẽ nhánh phần lớn là "quên phanh" (break) và "quên luật chơi" (`===` nghiêm ngặt, truthy/falsy ngầm) — hai chữ đó nhớ là tránh gần hết.
 
 ## 💡 Khi nào dùng
+
+Mục này là "la bàn chọn cú pháp" — bốn tình huống tiêu biểu, kể cả khi nên kết hợp cả ba.
 
 1. **`if`** — khi điều kiện không tương đương đơn giản: so sánh khoảng giá trị (`score >= 8`), kết hợp nhiều điều kiện (`age >= 18 && hasID`), hoặc kiểm tra truthy/falsy.
 2. **`switch`** — khi một biến chỉ nhận vài giá trị cụ thể: ngày trong tuần (1-7), mã trạng thái HTTP (200, 404, 500), role người dùng (`"admin"`, `"user"`).
@@ -153,142 +105,37 @@ const status = age >= 18 ? "người lớn" : "trẻ em";
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: `if...else if...else` cơ bản (file `1_if.js`)
-```js
-var date = 2; // Đổi số này để thử các nhánh
+Mục này là "phòng tập 10 bài" — từ if/switch/ternary cơ bản tới guard clause, case gộp chung và object lookup.
 
-if (date === 2) {
-  console.log("Hôm nay là thứ 2"); // date = 2 → in dòng này
-} else if (date === 3) {
-  console.log("Hôm nay là thứ 3"); // date = 3 → in dòng này
-} else {
-  console.log("Thứ khác");        // date = 1,4,5,6,7 → in dòng này
-}
-```
+### Ví dụ 1: `if...else if...else` cơ bản (file `1_if.js`)
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-if-else-if-else-co.js`](examples/11-vi-du-1-if-else-if-else-co.js)
 
 ### Ví dụ 2: `switch...case` (file `2_switch-case.js`)
-```js
-var date = 2;
-
-switch (date) {
-  case 2:
-    console.log(2); // date = 2 → in 2
-    break;          // break thoát switch, không chạy default
-  default:
-    console.log("default"); // date ≠ 2 → in "default"
-    break;
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-switch-case-file-2-switch.js`](examples/12-vi-du-2-switch-case-file-2-switch.js)
 
 ### Ví dụ 3: Ternary — toán tử ba ngôi (file `3_toan-tu-3-ngoi.js`)
-```js
-// "Sơn" có 3 ký tự → "Sơn".length > 3 → false → trả về false
-console.log("Sơn".length > 3 ? true : false); // false
-
-// "Nguyễn" có 6 ký tự → "Nguyễn".length > 3 → true → trả về true
-console.log("Nguyễn".length > 3 ? true : false); // true
-
-// Kiểm tra chẵn/lẻ
-console.log(100 % 2 === 0 ? "Chẵn" : "Lẻ"); // "Chẵn"
-console.log(99 % 2 === 0 ? "Chẵn" : "Lẻ");  // "Lẻ"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-ternary-toan-tu-ba-ngoi.js`](examples/13-vi-du-3-ternary-toan-tu-ba-ngoi.js)
 
 ### Ví dụ 4: Ternary trong app.js (file `03_ternary/app.js`)
-```js
-// app.js — giá trị đúng là "Success"
-let a = true ? "Success" : "Error";
-console.log(a); // "Success"
-
-// Mở index.html trên trình duyệt → DevTools Console sẽ hiện "Success"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-ternary-trong-app-js-file.js`](examples/14-vi-du-4-ternary-trong-app-js-file.js)
 
 ### Ví dụ 5: Switch với nhiều case gộp chung (fall-through có chủ đích)
-```js
-const month = 6;
-switch (month) {
-  case 12:
-  case 1:
-  case 2:
-    console.log("Mùa đông"); break;
-  case 3:
-  case 4:
-  case 5:
-    console.log("Mùa xuân"); break;
-  case 6:
-  case 7:
-  case 8:
-    console.log("Mùa hè"); break; // → in ra
-  case 9:
-  case 10:
-  case 11:
-    console.log("Mùa thu"); break;
-  default:
-    console.log("Tháng không hợp lệ");
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-switch-voi-nhieu-case-gop.js`](examples/15-vi-du-5-switch-voi-nhieu-case-gop.js)
 
 ### Ví dụ 6: If với guard clause — tránh else lồng
-```js
-function getTier(score) {
-  if (score == null) return "Chưa có điểm";
-  if (score >= 9) return "Xuất sắc";
-  if (score >= 8) return "Giỏi";
-  if (score >= 6.5) return "Khá";
-  if (score >= 5) return "Trung bình";
-  return "Yếu";
-  // Không cần else — mỗi if return sớm, code phẳng, dễ đọc
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-if-voi-guard-clause-tranh.js`](examples/16-vi-du-6-if-voi-guard-clause-tranh.js)
 
 ### Ví dụ 7: Ternary chọn UI component
-```js
-const isLoggedIn = true;
-const avatar = isLoggedIn
-  ? '<img src="/avatar.jpg" alt="Avatar">'
-  : '<span class="guest">Khách</span>';
-console.log(avatar);
-// <img src="/avatar.jpg" alt="Avatar">
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-ternary-chon-ui-component.js`](examples/17-vi-du-7-ternary-chon-ui-component.js)
 
 ### Ví dụ 8: If kết hợp && || — điều kiện phức tạp
-```js
-const age = 25;
-const hasID = true;
-const isStudent = false;
-
-if ((age >= 18 && hasID) || isStudent) {
-  console.log("Được vào"); // in ra — age >= 18 và có ID
-} else {
-  console.log("Từ chối");
-}
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-8-if-ket-hop-ieu-kien.js`](examples/18-vi-du-8-if-ket-hop-ieu-kien.js)
 
 ### Ví dụ 9: Switch thay thế if-chain dài
-```js
-function getDayName(dayNumber) {
-  switch (dayNumber) {
-    case 1: return "Thứ 2";
-    case 2: return "Thứ 3";
-    case 3: return "Thứ 4";
-    case 4: return "Thứ 5";
-    case 5: return "Thứ 6";
-    case 6: return "Thứ 7";
-    case 7: return "Chủ nhật";
-    default: return "Số ngày không hợp lệ";
-  }
-}
-console.log(getDayName(2)); // "Thứ 3"
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-9-switch-thay-the-if-chain.js`](examples/19-vi-du-9-switch-thay-the-if-chain.js)
 
 ### Ví dụ 10: Ternary trong function return
-```js
-const isWeekend = (day) => day === "Saturday" || day === "Sunday" ? true : false;
-console.log(isWeekend("Saturday")); // true
-console.log(isWeekend("Monday"));   // false
-
-// Cách viết gọn hơn (không cần ? : vì phép || đã trả boolean)
-const isWeekend2 = (day) => day === "Saturday" || day === "Sunday";
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-10-ternary-trong-function-return.js`](examples/20-vi-du-10-ternary-trong-function-return.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -301,7 +148,11 @@ const isWeekend2 = (day) => day === "Saturday" || day === "Sunday";
 | Chọn hành vi theo type string | Object lookup | Nhanh hơn switch khi số case > 5 |
 | JSX conditional rendering | Ternary | Viết inline, gọn trong React/Vue template |
 
+> **Cách đọc bảng này:** cột **Tình huống** là câu hỏi, cột **Cú pháp phù hợp nhất** là câu trả lời — tìm đúng hàng khớp bài toán của bạn là xong. Đáng chú ý: càng về cuối bảng, giải pháp càng "rời" khỏi if/switch truyền thống (object lookup, ternary JSX).
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt quy tắc chọn cú pháp, quy tắc code sạch, và benchmark (đa số không đáng kể trong app thường).
 
 **Quy tắc chọn**:
 - 2-3 giá trị cố định → `switch` (rõ ràng, jump table tối ưu).
@@ -323,6 +174,8 @@ const isWeekend2 = (day) => day === "Saturday" || day === "Sunday";
 - Object lookup map: O(1) so với O(n) của if-chain — đáng kể khi case > 10.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài thực hành và chủ đề liên quan.
 
 - Thực hành `if`/`switch`/ternary: `06_control-flow/01_conditionals/5_condition/` — `1_if.js`, `2_switch-case.js`, `3_toan-tu-3-ngoi.js`.
 - Ternary trong browser: `06_control-flow/01_conditionals/03_ternary/app.js` + `index.html`.

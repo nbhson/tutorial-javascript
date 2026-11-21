@@ -4,24 +4,24 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Chúng ta có thể tạo các phần tử HTML tùy chỉnh, được mô tả bởi class của chúng ta, với các phương thức và thuộc tính riêng, events và nhiều hơn nữa.
+HTML có sẵn nhiều thẻ, nhưng bộ sưu tập này không vô hạn. Không có `<easy-tabs>`, `<sliding-carousel>`, `<beautiful-upload>`…
 
-Một khi custom element được định nghĩa, chúng ta có thể sử dụng nó ngang hàng với các phần tử HTML tích hợp sẵn.
+Custom element giải quyết vấn đề này. Chúng ta mô tả phần tử bằng class riêng của mình. Class đó cung cấp phương thức, thuộc tính và event. Sau đó, ta dùng thẻ mới như thể nó luôn có sẵn trong HTML.
 
-Điều đó rất tuyệt, vì từ điển HTML phong phú nhưng không vô hạn. Không có `<easy-tabs>`, `<sliding-carousel>`, `<beautiful-upload>`… Hãy nghĩ đến bất kỳ thẻ nào khác mà chúng ta có thể cần.
-
-Chúng ta có thể định nghĩa chúng bằng một class đặc biệt, và sau đó sử dụng chúng như thể chúng luôn là một phần của HTML.
+Hãy nghĩ như cài thêm app mới cho điện thoại: máy vẫn chạy bình thường, nhưng app mới bổ sung năng lực mới.
 
 Có hai loại custom element:
 
 1. **Autonomous custom elements** – các phần tử “hoàn toàn mới”, kế thừa từ class trừu tượng `HTMLElement`.
 2. **Customized built-in elements** – kế thừa các phần tử tích hợp sẵn, ví dụ như một nút tùy chỉnh, dựa trên `HTMLButtonElement`, v.v.
 
+Ví von cho dễ nhớ: autonomous là tự làm hẳn một dụng cụ mới từ đầu. Customized built-in là nâng cấp dụng cụ sẵn có, như thay cán bào mới cho cây bào cũ.
+
 Trước tiên chúng ta sẽ tìm hiểu các phần tử autonomous, sau đó chuyển sang các phần tử built-in đã được tùy chỉnh.
 
 Để tạo một custom element, chúng ta cần cho trình duyệt biết một số chi tiết về nó: cách hiển thị nó, phải làm gì khi phần tử được thêm hoặc xóa khỏi trang, v.v.
 
-Điều đó được thực hiện bằng cách tạo một class với các phương thức đặc biệt. Điều đó đơn giản vì chỉ có một vài phương thức, và tất cả chúng đều là tùy chọn.
+Điều đó được thực hiện bằng cách tạo một class với các phương thức đặc biệt. Hãy hình dung các phương thức này như một danh mục hướng dẫn mà trình duyệt đọc: “gặp thẻ này thì làm gì?”.
 
 Dưới đây là bản phác thảo với danh sách đầy đủ:
 
@@ -66,7 +66,7 @@ Sau đó, chúng ta cần đăng ký phần tử:
 customElements.define("my-element", MyElement);
 ```
 
-Giờ đây, với bất kỳ phần tử HTML nào có thẻ `<my-element>`, một instance của `MyElement` sẽ được tạo ra, và các phương thức được nêu ở trên sẽ được gọi. Chúng ta cũng có thể `document.createElement('my-element')` trong JavaScript.
+Giờ đây, trình duyệt đã biết thẻ `<my-element>`. Với mỗi thẻ như vậy, một instance của `MyElement` được tạo ra, và các phương thức ở trên được gọi. Chúng ta cũng có thể tạo bằng JavaScript qua `document.createElement('my-element')`.
 
 Tên custom element phải chứa dấu gạch nối `-`
 
@@ -74,9 +74,15 @@ Tên custom element phải có dấu gạch nối `-`, ví dụ `my-element` và
 
 Điều đó nhằm đảm bảo rằng không có xung đột tên giữa các phần tử HTML tích hợp sẵn và tùy chỉnh.
 
+Quy tắc này giống như quy định tên họ: ai trong danh sách “họ riêng” đều phải có dấu gạch nối để nhận diện. Nhờ vậy, thẻ tùy chỉnh không bao giờ trùng với thẻ có sẵn.
+
+> **Tóm gọn 1 câu:** Custom element chỉ là một class với các callback tùy chọn, đăng ký bằng `customElements.define`, và tên thẻ bắt buộc phải có dấu gạch nối.
+
 ## [Ví dụ: “time-formatted”](#example-time-formatted)
 
-Ví dụ, trong HTML đã tồn tại phần tử `<time>`, dành cho ngày giờ. Nhưng nó không tự động định dạng gì cả.
+Làm thử một ví dụ thật. Phần này dựng trọn một custom element từ đầu đến cuối.
+
+Ví dụ, trong HTML đã tồn tại phần tử `<time>`, dành cho ngày giờ. Nhưng nó không tự động định dạng gì cả. Nó giống một quyển sổ ghi được con số, nhưng không bao giờ viết lại cho đẹp.
 
 Hãy tạo phần tử `<time-formatted>` hiển thị thời gian theo định dạng đẹp, hỗ trợ ngôn ngữ:
 
@@ -115,9 +121,13 @@ customElements.define("time-formatted", TimeFormatted); // (2)
 2. Chúng ta cần đăng ký phần tử mới bằng `customElements.define(tag, class)`.
 3. Và sau đó chúng ta có thể sử dụng nó ở mọi nơi.
 
+`Intl.DateTimeFormat` là “phiên dịch viên” ngày tháng có sẵn của JavaScript. Đưa cho nó một ngày cùng các tùy chọn, nó in ra “1 tháng 12, 2019” theo ngôn ngữ của người đọc, không cần thư viện ngoài.
+
 Nâng cấp custom element
 
 Nếu trình duyệt gặp bất kỳ phần tử `<time-formatted>` nào trước `customElements.define`, đó không phải là một lỗi. Nhưng phần tử vẫn chưa được biết đến, giống như bất kỳ thẻ nào không chuẩn.
+
+Hãy hình dung một nhà hàng nhận món chưa có trong thực đơn. Nhà hàng không sập. Chỉ là phải chờ đầu bếp bổ sung công thức.
 
 Các phần tử “undefined” như vậy có thể được định style bằng CSS selector `:not(:defined)`.
 
@@ -128,6 +138,8 @@ Khi `customElement.define` được gọi, chúng được “nâng cấp”: m�
 - `customElements.get(name)` – trả về class của custom element với `name` cho trước,
 - `customElements.whenDefined(name)` – trả về một promise sẽ resolve (không có giá trị) khi custom element với `name` cho trước trở thành đã định nghĩa.
 
+> **Tóm gọn 1 câu:** Phần tử gặp trước `define` chỉ là “vỏ rỗng”; khi định nghĩa xong, chúng được nâng cấp, và `customElements.get`/`whenDefined` giúp kiểm tra trạng thái đó.
+
 Render trong `connectedCallback`, không phải trong `constructor`
 
 Trong ví dụ trên, nội dung phần tử được render (tạo) trong `connectedCallback`.
@@ -136,15 +148,23 @@ Tại sao không phải trong `constructor`?
 
 Lý do đơn giản là: khi `constructor` được gọi, nó vẫn còn quá sớm. Phần tử được tạo ra, nhưng trình duyệt vẫn chưa xử lý/gán attributes ở giai đoạn này: các lời gọi `getAttribute` sẽ trả về `null`. Vì vậy chúng ta thực sự không thể render ở đó.
 
+Giống như trang trí cái bánh khi nó chưa ra lò. Cứ đợi bánh chín hẳn rồi trang trí.
+
 Ngoài ra, nếu bạn nghĩ về điều đó, về hiệu suất thì tốt hơn – trì hoãn công việc cho đến khi thực sự cần.
 
 `connectedCallback` được kích hoạt khi phần tử được thêm vào document. Không chỉ được thêm vào một phần tử khác như con, mà thực sự trở thành một phần của trang. Vì vậy chúng ta có thể xây dựng DOM rời, tạo các phần tử và chuẩn bị chúng cho việc sử dụng sau này. Chúng chỉ thực sự được render khi chúng xuất hiện trên trang.
 
+> **Tóm gọn 1 câu:** Hãy render trong `connectedCallback`, vì ở `constructor` attributes chưa được gán và công việc làm sớm có thể thành thừa.
+
 ## [Quan sát attributes](#observing-attributes)
+
+Phần này làm cho phần tử phản hồi khi attribute thay đổi — điều mà mọi phần tử HTML bình thường đều làm được.
 
 Trong triển khai hiện tại của `<time-formatted>`, sau khi phần tử được render, các thay đổi attribute tiếp theo không có tác dụng gì. Điều đó lạ đối với một phần tử HTML. Thông thường, khi chúng ta thay đổi một attribute, như `a.href`, chúng ta mong đợi thay đổi được hiển thị ngay lập tức. Vì vậy hãy sửa điều này.
 
 Chúng ta có thể quan sát attributes bằng cách cung cấp danh sách của chúng trong static getter `observedAttributes()`. Đối với các attribute đó, `attributeChangedCallback` được gọi khi chúng bị thay đổi. Nó không được kích hoạt cho các attribute khác không được liệt kê (đó là vì lý do hiệu suất).
+
+Danh sách này giống một “danh sách theo dõi”: camera an ninh chỉ lắp ở những cửa được chọn. Attribute nằm trong danh sách thì kích hoạt callback; attribute khác thì bỏ qua để tiết kiệm công sức.
 
 Dưới đây là `<time-formatted>` mới, tự động cập nhật khi attributes thay đổi:
 
@@ -199,9 +219,15 @@ setInterval(() => elem.setAttribute('datetime', new Date()), 1000); // (5)
 4. …và render lại phần tử.
 5. Cuối cùng, chúng ta có thể dễ dàng tạo một đồng hồ trực tiếp.
 
+> **Tóm gọn 1 câu:** Liệt kê tên attribute trong `observedAttributes()`, trình duyệt sẽ gọi `attributeChangedCallback` — và render lại — mỗi khi một trong số chúng thay đổi.
+
 ## [Thứ tự render](#rendering-order)
 
+Phần này giải thích một bẫy về thời điểm: cha luôn được dựng trước con, và các callback chạy ngay trong quá trình dựng.
+
 Khi trình phân tích HTML xây dựng DOM, các phần tử được xử lý lần lượt, cha trước con. Ví dụ nếu chúng ta có `<outer><inner></inner></outer>`, thì phần tử `<outer>` được tạo và kết nối với DOM trước, sau đó mới đến `<inner>`.
+
+Giống như lắp đồ nội thất: khung tủ phải dựng xong rồi mới đặt ngăn kéo vào bên trong.
 
 Điều đó dẫn đến những hệ quả quan trọng đối với custom elements.
 
@@ -229,6 +255,8 @@ Nếu chúng ta muốn truyền thông tin đến custom element, chúng ta có 
 
 Hoặc, nếu thực sự cần các phần con, chúng ta có thể trì hoãn việc truy cập chúng bằng `setTimeout` không độ trễ.
 
+`setTimeout(..., 0)` nghĩa là “chạy việc này sau, khi công việc hiện tại xong”. Trình phân tích HTML hoàn tất phần việc của nó trước, code của ta chạy sau.
+
 Điều này hoạt động:
 
 ```
@@ -250,6 +278,8 @@ Giờ đây `alert` ở dòng `(*)` hiển thị “John”, vì chúng ta chạ
 Mặt khác, giải pháp này cũng không hoàn hảo. Nếu các custom element lồng nhau cũng sử dụng `setTimeout` để khởi tạo bản thân, chúng sẽ xếp hàng: `setTimeout` bên ngoài kích hoạt trước, sau đó đến cái bên trong.
 
 Vì vậy phần tử bên ngoài hoàn tất khởi tạo trước phần tử bên trong.
+
+Giống như xếp hàng một quầy thu ngân duy nhất: phần tử ngoài vào hàng trước nên cũng được phục vụ trước.
 
 Hãy minh họa điều đó bằng ví dụ:
 
@@ -279,11 +309,17 @@ Chúng ta có thể thấy rõ rằng phần tử bên ngoài hoàn tất khởi
 
 Không có callback tích hợp sẵn nào được kích hoạt sau khi các phần tử lồng nhau sẵn sàng. Nếu cần, chúng ta có thể tự triển khai điều đó. Ví dụ, các phần tử bên trong có thể dispatch các event như `initialized`, và các phần tử bên ngoài có thể lắng nghe và phản hồi với chúng.
 
+> **Tóm gọn 1 câu:** Cha được kết nối trước con nên `innerHTML` rỗng trong `connectedCallback`; dùng attributes ngay, hoặc `setTimeout(..., 0)` — nhưng phần tử ngoài vẫn khởi tạo trước.
+
 ## [Các phần tử built-in đã tùy chỉnh](#customized-built-in-elements)
+
+Phần này nói về loại custom element thứ hai: nâng cấp một thẻ đã có sẵn.
 
 Các phần tử mới mà chúng ta tạo, như `<time-formatted>`, không có ngữ nghĩa liên quan nào. Chúng không được các công cụ tìm kiếm biết đến, và các thiết bị accessibility không thể xử lý chúng.
 
 Nhưng những điều như vậy có thể quan trọng. Ví dụ, công cụ tìm kiếm sẽ quan tâm đến việc chúng ta thực sự hiển thị thời gian. Và nếu chúng ta đang tạo một loại nút đặc biệt, tại sao không tái sử dụng chức năng của `<button>` có sẵn?
+
+“Ngữ nghĩa” nghĩa là ý nghĩa. Với công cụ tìm kiếm hay trình đọc màn hình, `<time-formatted>` chỉ là một từ lạ. Còn `<button>` thật thì tự giới thiệu: “tôi bấm được, tôi có thể bị vô hiệu hóa”. Bắt đầu từ phần tử có sẵn giống như cải tạo nhà đã có sẵn nước và điện, thay vì xây trên mảnh đất trống.
 
 Chúng ta có thể kế thừa và tùy chỉnh các phần tử HTML tích hợp sẵn bằng cách kế thừa từ class của chúng.
 
@@ -329,12 +365,16 @@ customElements.define('hello-button', HelloButton, {extends: 'button'});
 
 Nút mới của chúng ta kế thừa từ nút tích hợp sẵn. Vì vậy nó giữ các style và tính năng tiêu chuẩn như attribute `disabled`.
 
+> **Tóm gọn 1 câu:** Kế thừa class built-in, truyền `{extends: 'tag'}` vào `define`, rồi dùng thẻ kèm `is="..."` để giữ nguyên mọi hành vi có sẵn.
+
 ## [Tham chiếu](#references)
 
 - HTML Living Standard: <https://html.spec.whatwg.org/#custom-elements>.
 - Compatiblity: <https://caniuse.com/#feat=custom-elementsv1>.
 
 ## [Tóm tắt](#summary)
+
+Điểm lại nhanh hai “công thức” đặt cạnh nhau.
 
 Custom element có thể thuộc hai loại:
 
@@ -366,6 +406,10 @@ Custom element có thể thuộc hai loại:
 
 Custom elements được hỗ trợ tốt trên các trình duyệt. Có một polyfill <https://github.com/webcomponents/polyfills/tree/master/packages/webcomponentsjs>.
 
+Polyfill là “bộ vá” cho trình duyệt cũ: nó bổ sung tính năng còn thiếu bằng JavaScript, để code của bạn vẫn chạy.
+
+> **Tóm gọn 1 câu:** Hai công thức: kế thừa `HTMLElement` cho thẻ hoàn toàn mới, hoặc kế thừa class built-in kèm `{extends: ...}` + `is="..."` để nâng cấp thẻ có sẵn.
+
 ---
 
 ---
@@ -375,6 +419,8 @@ Custom elements được hỗ trợ tốt trên các trình duyệt. Có một p
 ## [Tasks](#tasks)
 
 ### [Phần tử đồng hồ trực tiếp](#live-timer-element)
+
+Đây là bài tập thực hành. Nó gộp tất cả những gì đã học: callback, attribute và custom event.
 
 Chúng ta đã có phần tử `<time-formatted>` để hiển thị thời gian định dạng đẹp.
 
@@ -405,4 +451,8 @@ Lưu ý:
 1. Chúng ta xóa `setInterval` khi phần tử bị xóa khỏi document. Điều đó quan trọng, nếu không nó tiếp tục tick ngay cả khi không cần nữa. Và trình duyệt không thể giải phóng bộ nhớ của phần tử này và các tham chiếu của nó.
 2. Chúng ta có thể truy cập ngày hiện tại như thuộc tính `elem.date`. Tất cả các phương thức và thuộc tính của class tự nhiên là các phương thức và thuộc tính của phần tử.
 
+Ghi chú đầu tiên nói về rò rỉ bộ nhớ: một đồng hồ cứ chạy mãi giống chiếc báo thức reo suốt sau khi cả phòng đã vắng người. Hãy dọn nó trong `disconnectedCallback`.
+
 [Open the solution in a sandbox.](https://plnkr.co/edit/0gsHybZRfaKxKkOm?p=preview)
+
+> **Tóm gọn 1 câu:** Tái dùng `<time-formatted>` bên trong, tick mỗi giây bằng `setInterval`, phát event `tick` — và nhớ xóa timer khi phần tử bị gỡ.

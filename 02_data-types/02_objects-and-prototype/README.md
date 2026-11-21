@@ -2,9 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Trong JavaScript, **object** là kiểu tham chiếu lưu dữ liệu dạng cặp **khóa – giá trị** (`property: value`), trong đó giá trị có thể là dữ liệu hoặc hàm (khi đó gọi là **method**). Gần như mọi thứ trong JS đều là object hoặc kế thừa từ object: array, function, Date, RegExp...
+Trong JavaScript, **object** là kiểu tham chiếu lưu dữ liệu dạng cặp **khóa – giá trị** (`property: value`), trong đó giá trị có thể là dữ liệu hoặc hàm (khi đó gọi là **method**). Hãy hình dung object như một chiếc ví: mỗi "khe" là một khóa, bên trong khe có thể là tiền (dữ liệu) hoặc một tờ giấy ghi chú cần đọc lên (hàm). Gần như mọi thứ trong JS đều là object hoặc kế thừa từ object: array, function, Date, RegExp...
 
-**Prototype** là nền tảng của object: mỗi object đều "mang theo" một prototype — một object khác để **học theo**. Khi truy cập một thuộc tính không có sẵn, JS lần qua **chuỗi prototype (prototype chain)** từ trong ra ngoài cho đến khi gặp `null`.
+**Prototype** là nền tảng của object: mỗi object đều "mang theo" một prototype — một object khác để **học theo**. Ví von: mỗi tân sinh viên đều "kết bạn" với một đàn anh (prototype) để hỏi kinh nghiệm khi mình chưa biết; đàn anh không có thì hỏi tiếp lên đàn anh của đàn anh — đó chính là **chuỗi prototype (prototype chain)**. Khi truy cập một thuộc tính không có sẵn, JS lần qua chuỗi này từ trong ra ngoài cho đến khi gặp `null`.
 
 ```
 obj
@@ -24,7 +24,11 @@ obj
 4. **Reference type** — `const obj1 = obj2` chỉ copy tham chiếu, không tạo bản sao.
 5. **Hàm cũng là object** — function có property/method, `typeof fn === "function"`.
 
+> **Tóm gọn 1 câu:** Object là "ngăn tủ khóa–giá trị", prototype là "đàn anh để hỏi theo" — hai khái niệm này là móng nhà của toàn bộ JS.
+
 ### 3 bài con trong nhóm
+
+Mục này là "lộ trình nội bộ" của nhóm: học đúng thứ tự 3 bài dưới đây thì hiểu object từ gốc lên đỉnh.
 
 - `01_object-basics/` — tạo và thao tác object, constructor function, prototype.
 - `02_functions-as-objects/` — vì sao "hàm cũng là object" và các loại hàm.
@@ -51,6 +55,8 @@ obj
 
 ## ✅ Điểm mạnh — Tại sao nên hiểu object & prototype
 
+Mục này trả lời câu hỏi "học mảng kiến thức này để làm gì": 7 lý do, từ tiết kiệm bộ nhớ cho tới đọc hiểu class.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Object là "đơn vị dữ liệu" linh hoạt** | Thêm/xóa/key thuộc tính bất cứ lúc nào — không cần schema cứng |
@@ -61,7 +67,13 @@ obj
 | 6 | **Prototype chain cho inheritance** | Kế thừa không cần class — `Object.create(proto)` là đủ |
 | 7 | **Nền tảng cho toàn bộ JS ecosystem** | Class, module, prototype — tất cả đều build trên object model |
 
+> **Cách đọc bảng này:** dòng 1–2 là lý do "ngay và luôn", dòng 3–6 là "nâng trình", dòng 7 là động lực dài hạn — có thể đọc từ dưới lên nếu bạn muốn biết học cái này để làm gì trước đã.
+
+> **Tóm gọn 1 câu:** Hiểu object & prototype là hiểu "gốc rễ" của JS — mọi tính năng lớn sau này đều mọc lên từ đây.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản ghi sự cố": 7 bẫy mà gần như ai học JS cũng từng vấp, đặc biệt là nhóm liên quan tới copy và prototype.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -73,7 +85,13 @@ obj
 | 6 | **`for...in` lặp qua prototype chain** | `for (const key in obj)` include prototype properties | Dùng `Object.keys()` hoặc `hasOwnProperty` check |
 | 7 | **Constructor thiếu `new`** | `User("Sơn")` (không `new`) → `this` leak ra window | Luôn dùng `new` hoặc class ES6 |
 
+> **Cách đọc bảng này:** các bẫy 1–3 liên quan tới copy (đọc ngay nếu bạn đang clone object), bẫy 4–6 liên quan tới prototype, bẫy 7 liên quan tới constructor — đọc theo cụm để nhớ theo chủ đề.
+
+> **Tóm gọn 1 câu:** Nhớ 3 từ "tham chiếu": gán object là tham chiếu, `for...in` đi cả theo tham chiếu, và prototype bị sửa là ảnh hưởng mọi tham chiếu.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chuyển lý thuyết thành 7 "kèo" thực chiến — mỗi dòng là một tình huống bạn chắc chắn gặp trong dự án thật.
 
 1. **Lưu dữ liệu có cấu trúc** (user, product, cart) → object literal `{ name, price, quantity }`.
 2. **Chia sẻ phương thức dùng chung** → gắn vào `prototype` thay vì lặp trong từng instance.
@@ -85,102 +103,27 @@ obj
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+4 ví dụ dưới đây là "trạm dừng chân" của nhóm: mỗi cái minh họa đúng một bài con phía trên.
+
 ### Ví dụ 1: Object literal cơ bản
 
-```js
-const user = {
-  name: "Sơn",
-  age: 23,
-  getFullName() {
-    return `${this.name} Nguyễn`;
-  },
-};
-
-console.log(user.name);           // "Sơn" — dot notation
-console.log(user["age"]);         // 23 — bracket notation
-console.log(user.getFullName());  // "Sơn Nguyễn" — method
-
-// Dynamic key access
-const key = "name";
-console.log(user[key]);           // "Sơn" — dùng biến làm key
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-object-literal-co-ban.js`](examples/01-vi-du-1-object-literal-co-ban.js)
 
 ### Ví dụ 2: Prototype — chia sẻ phương thức
 
-```js
-function Person(firstName) {
-  this.firstName = firstName;
-}
-
-// Method trên prototype — dùng chung cho mọi instance
-Person.prototype.who = function () {
-  return `Tôi là ${this.firstName}`;
-};
-
-const p1 = new Person("Nam");
-const p2 = new Person("Hoa");
-
-console.log(p1.who());                // "Tôi là Nam"
-console.log(p1.who === p2.who);       // true — cùng function object!
-
-// Kiểm tra prototype chain
-console.log(Object.getPrototypeOf(p1) === Person.prototype); // true
-console.log(p1 instanceof Person);                            // true
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-prototype-chia-se-phuong-thuc.js`](examples/02-vi-du-2-prototype-chia-se-phuong-thuc.js)
 
 ### Ví dụ 3: Kế thừa qua prototype chain
 
-```js
-function Animal(name) {
-  this.name = name;
-}
-Animal.prototype.speak = function () {
-  return `${this.name} makes a sound`;
-};
-
-function Dog(name, breed) {
-  Animal.call(this, name);  // call parent constructor
-  this.breed = breed;
-}
-
-// Kế thừa: Dog.prototype inherit từ Animal.prototype
-Dog.prototype = Object.create(Animal.prototype);
-Dog.prototype.constructor = Dog;
-
-// Thêm method riêng cho Dog
-Dog.prototype.bark = function () {
-  return `${this.name} barks: Woof!`;
-};
-
-const dog = new Dog("Buddy", "Labrador");
-console.log(dog.speak());    // "Buddy makes a sound" — from Animal.prototype
-console.log(dog.bark());     // "Buddy barks: Woof!" — from Dog.prototype
-console.log(dog instanceof Animal); // true — prototype chain: dog → Dog.prototype → Animal.prototype
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-ke-thua-qua-prototype-chain.js`](examples/03-vi-du-3-ke-thua-qua-prototype-chain.js)
 
 ### Ví dụ 4: Deep clone — structuredClone
 
-```js
-const original = {
-  name: "Sơn",
-  address: { city: "SG", district: "Q1" },
-  scores: [90, 85, 92],
-  birthday: new Date("2000-01-01"),
-};
-
-// Shallow copy — nested object vẫn shared
-const shallow = { ...original };
-shallow.address.city = "HN";
-console.log(original.address.city);   // "HN" — GỐC BỊ ĐỔI! ❌
-
-// Deep copy — hoàn toàn độc lập
-const deep = structuredClone(original);
-deep.address.city = "DN";
-console.log(original.address.city);   // "SG" — gốc không đổi ✓
-console.log(deep.birthday instanceof Date); // true — Date được giữ nguyên ✓
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-deep-clone-structuredclone.js`](examples/04-vi-du-4-deep-clone-structuredclone.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt 5 cách "tạo object có hành vi" cạnh nhau — từ literal cho tới factory function — để bạn biết đường nào chọn cho dự án của mình.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -190,7 +133,13 @@ console.log(deep.birthday instanceof Date); // true — Date được giữ nguy
 | **ES6 `class`** | Clean syntax, `extends`, `super` | Still prototype-based underneath | Modern OOP, team familiarity |
 | **Factory function** | No `new` needed, flexible return | No `instanceof`, prototype chain flat | Functional programming, avoiding `this` |
 
+> **Cách đọc bảng này:** 5 phương án xếp từ "thủ công nhất" đến "hiện đại nhất" — đọc cột Phù hợp khi trước, cột ưu/nhược chỉ dùng để phá thế cân bằng khi 2 phương án đều hợp lý.
+
+> **Tóm gọn 1 câu:** Literal cho dữ liệu một lần, class cho OOP hiện đại, factory cho code tránh `this` — chọn cách tạo object cũng là chọn phong cách lập trình.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom 6 quy ước "tay nghề cao" khi làm việc với object và prototype — đọc một lần là có thể áp dụng ngay.
 
 - **Đặt method trên prototype** thay vì trong constructor — mỗi instance chỉ trỏ đến một function object, tiết kiệm bộ nhớ.
 - **Dùng `structuredClone()`** thay `JSON.parse/stringify` cho deep copy — giữ Date, Map, Set, NaN.

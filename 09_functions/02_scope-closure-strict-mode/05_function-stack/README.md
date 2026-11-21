@@ -2,112 +2,43 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Call stack** (ngăn xếp gọi hàm) là cơ chế JavaScript dùng để theo dõi "đang chạy hàm nào, hàm nào chờ kết quả". Hoạt động theo nguyên tắc **LIFO** (Last In, First Out): hàm nào được gọi sau cùng thì chạy xong và **pop** ra trước, hàm gọi trước "đứng chờ".
+**Call stack** (ngăn xếp gọi hàm) là cơ chế JavaScript dùng để theo dõi "đang chạy hàm nào, hàm nào chờ kết quả". Hoạt động theo nguyên tắc **LIFO** (Last In, First Out): hàm nào được gọi sau cùng thì chạy xong và **pop** ra trước, hàm gọi trước "đứng chờ". Hãy hình dung một chồng đĩa: đĩa nào xếp sau cùng nằm trên đỉnh và được lấy ra trước — ai gọi sau cùng thì xong trước.
 
-```js
-function a() { b(); }
-function b() { c(); }
-function c() { console.trace(); } // in ra stack trace
-a();
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Thứ tự khi chạy: `a` → `b` → `c` (push lần lượt), rồi `c` xong → pop, `b` xong → pop, `a` xong → pop. Mỗi lần gọi hàm tạo **một execution context** (bối cảnh thực thi) — chứa biến cục bộ, `this`, phạm vi — và context đó nằm trên ngăn xếp cho đến khi hàm trả về.
 
 **Scope chain** (chuỗi phạm vi) là chuỗi các phạm vi mà JavaScript **dò tìm biến** từ trong ra ngoài. Hàm con nhìn thấy biến của mình, rồi của hàm cha, rồi global — nhưng không phải ngược lại.
 
-```js
-let g = 1;
-function outer() {
-  let o = 2;
-  function inner() {
-    console.log(g, o); // tìm g (global), rồi o (outer) — theo scope chain
-  }
-  inner();
-}
-outer(); // 1 2
-```
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
 Khi tìm biến `g` trong `inner`: không có trong `inner` → nhìn lên `outer` → không có → nhìn ra global → thấy `g = 1`. Đó chính là scope chain.
 
 **Hai khái niệm này kết hợp**: call stack quản lý execution context (ai đang chạy), scope chain quản lý variable lookup (biến tìm ở đâu). Cùng nhau chúng tạo nên **dynamic scoping model** của JavaScript.
 
+> **Tóm gọn 1 câu:** Call stack là "chồng đĩa" quản lý ai đang chạy, scope chain là "thang tìm đồ" từ phòng trong ra ngoài nhà — hai cơ chế này chi phối toàn bộ việc hàm chạy và tìm biến.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này demo cơ chế stack và scope chain trên code thật, kèm công cụ xem stack (`console.trace`, stack trace) — đọc để biết "ai gọi ai" khi debug.
+
 ### Call Stack mechanics
-```js
-// Mỗi function call = push execution context lên stack
-function first() {
-  second(); // push second
-  console.log("first done"); // pop second, tiếp tục first
-}
-
-function second() {
-  third(); // push third
-  console.log("second done"); // pop third
-}
-
-function third() {
-  console.log("third running"); // pop third (return)
-}
-
-first();
-// Stack: [first] → [first, second] → [first, second, third]
-// Pop: third → second → first
-```
+> 📄 **Code ví dụ:** [`examples/03-call-stack-mechanics.js`](examples/03-call-stack-mechanics.js)
 
 ### Scope chain lookup
-```js
-let globalVar = "global";
-
-function level1() {
-  let l1Var = "level1";
-  function level2() {
-    let l2Var = "level2";
-    function level3() {
-      let l3Var = "level3";
-      // Scope chain: level3 → level2 → level1 → global
-      console.log(l3Var, l2Var, l1Var, globalVar);
-    }
-    level3();
-  }
-  level2();
-}
-level1(); // "level3" "level2" "level1" "global"
-```
+> 📄 **Code ví dụ:** [`examples/04-scope-chain-lookup.js`](examples/04-scope-chain-lookup.js)
 
 ### console.trace() — inspect call stack
-```js
-function a() { b(); }
-function b() { c(); }
-function c() {
-  console.log("--- Stack trace ---");
-  console.trace(); // in ra call stack tại thời điểm này
-}
-a();
-// stack:
-//     at c (<anonymous>:5:11)
-//     at b (<anonymous>:2:17)
-//     at a (<anonymous>:1:17)
-//     at <anonymous>:7:1
-```
+> 📄 **Code ví dụ:** [`examples/05-console-trace-inspect-call-stack.js`](examples/05-console-trace-inspect-call-stack.js)
 
 ### Error stack trace
-```js
-function thrower() {
-  throw new Error("Something went wrong");
-}
-function caller() {
-  thrower();
-}
-caller();
-// Error: Something went wrong
-//     at thrower (<anonymous>:2:9)
-//     at caller (<anonymous>:5:3)
-//     at <anonymous>:7:1
-// Stack trace giúp debug: biết lỗi từ đâu đến
-```
+> 📄 **Code ví dụ:** [`examples/06-error-stack-trace.js`](examples/06-error-stack-trace.js)
+
+> **Tóm gọn 1 câu:** Call stack là "chồng đĩa" (vào sau ra trước), scope chain là "thang tìm đồ" (từ trong ra ngoài) — hai cơ chế quản lý thực thi và tìm biến của JS.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao hiểu stack/scope chain nâng hẳn kỹ năng debug của bạn.
 
 1. **Giúp debug stack trace** dễ dàng: đọc từ dưới lên biết "ai gọi ai" — xác định origen lỗi nhanh.
 2. **`console.trace()` là công cụ in call stack chuẩn**, sẵn có — không cần thư viện bên ngoài, debug inline.
@@ -120,46 +51,32 @@ caller();
 9. **Error boundaries in React** — error stack trace giúp component identify where error originated.
 10. **Understanding hoisting** — call stack + scope chain explain why function declarations hoisted but not expressions.
 
+> **Tóm gọn 1 câu:** Hiểu stack là hiểu "chuyện gì đang chạy", hiểu scope chain là hiểu "biến sống ở đâu" — hai chìa khóa debug của mọi lỗi khó.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của stack/scope chain — đọc để biết vì sao đệ quy nổ stack và thứ tự thực thi dễ nhầm chỗ nào.
+
 1. **Call stack có giới hạn độ sâu** — đệ quy không kiểm soát sẽ tràn ngăn xếp (stack overflow).
-   ```js
-   function boom() { boom(); } // vô hạn đệ quy
-   boom(); // RangeError: Maximum call stack size exceeded
-   // Giới hạn: ~10,000-15,000 frames trong V8 (Chrome/Node)
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 2. **Mỗi lần gọi hàm đều tốn bộ nhớ** cho execution context — lồng/đệ quy quá nhiều gây tốn tài nguyên.
-   ```js
-   // Deep nesting — memory pressure
-   function deep(n) {
-     if (n === 0) return;
-     return deep(n - 1) + 1; // mỗi call tạo new execution context
-   }
-   deep(10000); // có thể stack overflow!
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 3. **Scope chain giúp truy cập biến ngoài nhưng cũng là nơi phát sinh closure giữ tham chiếu** (xem `03_closure`) — memory leak risk.
 4. **Thứ tự "ngược" của stack** (hàm gọi sau chạy trước) khiến người mới dễ nhầm thứ tự thực thi.
-   ```js
-   function a() { console.log("a start"); b(); console.log("a end"); }
-   function b() { console.log("b"); }
-   a();
-   // Output: "a start" → "b" → "a end"
-   // b chạy GIỮA a, không phải sau a — vì b pushed onto stack, runs, pops, then a continues
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 5. **Không thể nhìn trực tiếp call stack khi code chưa chạy** — cần breakpoint hoặc `console.trace()` tại runtime.
 6. **Async callbacks không nằm trên call stack cùng lúc** — chúng enqueue vào callback queue, chỉ push khi stack empty.
-   ```js
-   console.log("1");
-   setTimeout(() => console.log("2"), 0);
-   console.log("3");
-   // Output: 1 → 3 → 2 (callback chạy sau sync code, khi stack empty)
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 7. **Stack trace bị truncate** trong một số environment — deep recursionchỉ hiển thị top frames.
 
+> **Tóm gọn 1 câu:** Chồng đĩa có giới hạn số tầng: đệ quy không phanh là tràn stack, và hàm lồng quá sâu vừa tốn bộ nhớ vừa khó debug.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — từ debug "ai gọi ai" đến profiling và giải thích stack overflow.
 
 1. **Debug 1 lỗi "hàm này được gọi từ đâu"** — mở DevTools Sources/Console stack trace, đọc từ dưới lên.
 2. **Kiểm tra ngăn xếp trong thời gian chạy** bằng `console.trace()` — inline debugging, no breakpoint needed.
@@ -170,180 +87,47 @@ caller();
 7. **Error monitoring** (Sentry, LogRocket) — stack trace giúp group và prioritize errors by origin.
 8. **Code review** — understand call depth and potential stack overflow risks in recursive code.
 
+> **Tóm gọn 1 câu:** Bất cứ khi nào cần trả lời "ai gọi ai" hoặc "biến này từ đâu ra" — stack trace và scope chain là hai công cụ đầu tiên phải mở ra.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ trace đến custom stack.
+
 ### Ví dụ 1: Call stack trace (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-function a() { b(); }
-function b() { c(); }
-function c() {
-  console.log("stack:");
-  console.trace(); // in ra a → b → c
-}
-a();
-// stack:
-//     at c (<anonymous>:5:11)
-//     at b (<anonymous>:2:17)
-//     at a (<anonymous>:1:17)
-//     at <anonymous>:6:1
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-call-stack-trace-file-app.js`](examples/11-vi-du-1-call-stack-trace-file-app.js)
 
 ### Ví dụ 2: Scope chain — inner tìm biến qua chuỗi phạm vi
-```js
-// Nội dung app.js trong thư mục
-let g = 1;
-function outer() {
-  let o = 2;
-  function inner() {
-    console.log(g, o); // 1 2 — scope chain: inner → outer → global
-  }
-  inner();
-}
-outer();
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-scope-chain-inner-tim-bien.js`](examples/12-vi-du-2-scope-chain-inner-tim-bien.js)
 
 ### Ví dụ 3: Stack overflow — đệ quy không base case
-```js
-function infiniteRecursion() {
-  infiniteRecursion(); // không có base case — forever pushing onto stack
-}
-infiniteRecursion();
-// RangeError: Maximum call stack size exceeded
-//     at infiniteRecursion (<anonymous>:2:3)
-//     at infiniteRecursion (<anonymous>:2:3)
-//     ... (many more frames)
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-stack-overflow-e-quy-khong.js`](examples/13-vi-du-3-stack-overflow-e-quy-khong.js)
 
 ### Ví dụ 4: Stack depth test — giới hạn bao nhiêu?
-```js
-function countDepth(fn, depth = 0) {
-  try {
-    return countDepth(fn, depth + 1);
-  } catch (e) {
-    return depth; // stack overflow tại depth này
-  }
-}
-// ⚠️ Không chạy hàm này — sẽ crash!
-// Trên Chrome/Node: ~10,000-15,000 frames
-// Trên Firefox SpiderMonkey: ~50,000+ frames
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-stack-depth-test-gioi-han.js`](examples/14-vi-du-4-stack-depth-test-gioi-han.js)
 
 ### Ví dụ 5: Async — call stack vs callback queue
-```js
-console.log("A"); // 1. push console, run, pop
-
-setTimeout(() => {
-  console.log("B"); // 4. callback pushed to macrotask queue, runs when stack empty
-}, 0);
-
-console.log("C"); // 2. push console, run, pop
-
-Promise.resolve().then(() => {
-  console.log("D"); // 3. microtask — runs before macrotasks
-});
-
-console.log("E"); // 3. push console, run, pop
-
-// Output: A → C → E → D → B
-// Call stack: [console(A)] → [console(C)] → [console(E)] → empty
-// Then microtask queue: [Promise.then(D)] → runs
-// Then macrotask queue: [setTimeout(B)] → runs
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-async-call-stack-vs-callback.js`](examples/15-vi-du-5-async-call-stack-vs-callback.js)
 
 ### Ví dụ 6: Understanding "who called whom" with trace
-```js
-function alpha() { beta(); }
-function beta() { gamma(); }
-function gamma() {
-  console.log("In gamma");
-  console.trace();
-}
-alpha();
-// In gamma
-// stack:
-//     at gamma (<anonymous>:6:11)
-//     at beta (<anonymous>:3:17)
-//     at alpha (<anonymous>:2:17)
-//     at <anonymous>:8:1
-// Đọc từ dưới lên: main → alpha → beta → gamma
-// Vậy gamma được gọi bởi beta, beta được gọi bởi alpha
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-understanding-who-called-whom-with.js`](examples/16-vi-du-6-understanding-who-called-whom-with.js)
 
 ### Ví dụ 7: Scope chain với block scope (let/const)
-```js
-let globalVar = "global";
-
-function outer() {
-  let outerVar = "outer";
-  if (true) {
-    let blockVar = "block"; // block-scoped, not accessible outside
-    function inner() {
-      let innerVar = "inner";
-      // Scope chain: inner → if-block → outer → global
-      console.log(innerVar, blockVar, outerVar, globalVar);
-    }
-    inner();
-  }
-  // console.log(blockVar); // ReferenceError — block-scoped
-}
-outer(); // "inner" "block" "outer" "global"
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-scope-chain-voi-block-scope.js`](examples/17-vi-du-7-scope-chain-voi-block-scope.js)
 
 ### Ví dụ 8: Execution context creation steps
-```js
-// Mỗi function call tạo 2 giai đoạn:
-// 1. Creation phase: tạo variable object, scope chain, this binding
-// 2. Execution phase: chạy code, push/pop call stack
-
-function example(x) {
-  var y = x + 2;
-  return y;
-}
-example(3);
-// Creation: [executionContext { variables: {x:3, y:undefined}, scopeChain: [...], this: global }]
-// Execution: y = 3 + 2 = 5, return 5
-// Stack: [example] → pop after return
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-8-execution-context-creation-steps.js`](examples/18-vi-du-8-execution-context-creation-steps.js)
 
 ### Ví dụ 9: Stack visualization — recursive factorial
-```js
-function factorial(n) {
-  if (n <= 1) return 1;           // base case
-  return n * factorial(n - 1);    // recursive case
-}
-// factorial(3) call stack visualization:
-// factorial(3) → push
-//   factorial(2) → push
-//     factorial(1) → push → return 1 → pop
-//   return 2 * 1 = 2 → pop
-// return 3 * 2 = 6 → pop
-// Result: 6
-console.log(factorial(3)); // 6
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-9-stack-visualization-recursive-factorial.js`](examples/19-vi-du-9-stack-visualization-recursive-factorial.js)
 
 ### Ví dụ 10: Using new Error().stack for custom tracing
-```js
-function customTrace(msg) {
-  const err = new Error(msg);
-  console.log(err.stack); // tương đương console.trace()
-}
+> 📄 **Code ví dụ:** [`examples/20-vi-du-10-using-new-error-stack-for.js`](examples/20-vi-du-10-using-new-error-stack-for.js)
 
-function level1() { level2(); }
-function level2() { level3(); }
-function level3() {
-  customTrace("Current position in stack");
-}
-level1();
-// Error: Current position in stack
-//     at customTrace (<anonymous>:2:17)
-//     at level3 (<anonymous>:9:3)
-//     at level2 (<anonymous>:8:17)
-//     at level1 (<anonymous>:7:17)
-//     at <anonymous>:10:1
-```
+> **Tóm gọn 1 câu:** Từ đọc stack trace đến tự lấy stack bằng `new Error().stack` — mỗi ví dụ là một mức "soi" sâu hơn vào chồng đĩa gọi hàm.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt call stack và scope chain cạnh các công cụ/phương pháp thay thế — đọc để biết khi nào dùng cái nào để truy vết.
 
 | Khái niệm | Call Stack | Scope Chain | Alternative |
 |---|---|---|---|
@@ -352,7 +136,11 @@ level1();
 | **Error origin** | Stack trace | — | Source maps, error boundaries |
 | **Memory management** | Stack allocation | Closure heap allocation | GC traces, heap snapshots |
 
+> **Cách đọc bảng này:** mỗi dòng là một loại câu hỏi (truy vết thực thi, tìm biến, tìm nguồn lỗi, quản lý bộ nhớ); đọc ngang để biết công cụ nào trả lời câu hỏi đó — call stack, scope chain hay công cụ bên ngoài.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về chi phí và thói quen viết tốt — đọc để code không tự đào hố stack overflow.
 
 **Performance**:
 - Call stack push/pop: ~nanoseconds — negligible overhead.
@@ -379,6 +167,8 @@ level1();
 - ❌ Không nên đệ quy không có base case — stack overflow guaranteed.
 - ❌ Không nên nest function calls quá 3 cấp — khó debug, maintain.
 - ❌ Không nên dùng `console.trace()` trong production hot path — performance hit.
+
+> **Tóm gọn 1 câu:** Stack sinh ra để "chồng" và scope chain sinh ra để "tìm" — kiểm soát độ sâu của cả hai là giữ cho code không tràn và dễ truy vết.
 
 ## 🔗 Liên kết chéo
 

@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về promise ở góc nhìn khái niệm: ra đời để thay callback, có 3 trạng thái rõ ràng. Đọc để hiểu "vì sao promise tồn tại" trước khi học cách chain.
+
 Promise sinh ra (từ ES6) để **giải quyết các vấn đề bất đồng bộ**. Trước promise, người ta dùng callback — và callback sinh ra **callback hell**, nên promise ra đời để thay thế.
+
+Ví von: callback hell như gửi thư nhờ người này nhờ người kia nhờ người nữa — mỗi người một phong bì lồng nhau, mở càng sâu càng chóng mặt. Promise là đổi sang hệ thống "bưu điện có mã vận đơn": mỗi bước có trạng thái rõ ràng, lỗi đi về một chỗ.
 
 Một promise được tạo bằng `new Promise(executor)` — **executor chạy ngay lập tức**, trước khi bạn nhận được biến promise, và nhận 2 hàm:
 
@@ -19,19 +23,15 @@ Sau một trong hai, `.finally()` luôn chạy bất kể thành công hay thấ
 
 Trong file demo: các tác vụ bất đồng bộ điển hình gồm `setTimeout`, `setInterval`, `fetch`, `XMLHttpRequest`, file reading, requestAnimationFrame.
 
+> **Tóm gọn 1 câu:** Promise là "vận đơn có trạng thái": pending → fulfilled (then) hoặc rejected (catch), luôn khép lại bằng finally — và quên settle là rò rỉ bộ nhớ.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về executor và sơ đồ chuyển trạng thái. Đọc để nắm "bản đồ đường đi" của một promise từ pending đến kết thúc.
 
 ### Promise executor
 
-```js
-const promise = new Promise((resolve, reject) => {
-  // executor chạy đồng bộ ngay lập tức
-  doAsyncWork((err, result) => {
-    if (err) reject(err);
-    else resolve(result);
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/01-promise-executor.js`](examples/01-promise-executor.js)
 
 ### State transition diagram
 
@@ -54,7 +54,11 @@ const promise = new Promise((resolve, reject) => {
           └─────────────┘
 ```
 
+> **Tóm gọn 1 câu:** Sơ đồ trạng thái: pending là "ngã ba" — rẽ trái fulfilled (then), rẽ phải rejected (catch), và hai nhánh đều đi qua finally.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này liệt kê lợi thế của promise so với callback. Đọc để thấy 3 trạng thái tách bạch giúp suy luận code dễ hơn thế nào.
 
 1. **Tách rõ 3 trạng thái** → dễ suy luận hành vi của code.
 2. **`.then/.catch/.finally`** xử lý lỗi tập trung, tránh callback lồng nhau.
@@ -63,170 +67,70 @@ const promise = new Promise((resolve, reject) => {
 5. **Settled once** — state không thay đổi sau khi fulfill/reject, đảm bảo consistency.
 6. **Chainable** — `.then()` trả về promise mới, nối tiếp vô hạn.
 
+> **Tóm gọn 1 câu:** Promise thắng callback ở "trật tự": trạng thái tách bạch, lỗi về một chỗ, settle một lần không đổi ý.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 4 bẫy ở tầng khái niệm promise. Đọc để tránh pending vĩnh viễn và hiểu executor chạy ngay.
 
 ### Bẫy 1: Không gọi resolve/reject → pending forever (memory leak)
 
-```js
-const broken = new Promise((resolve, reject) => {
-  // quên gọi resolve hoặc reject
-  console.log("doing work...");
-  // không có resolve/reject ở đây!
-});
-broken.then(() => console.log("never runs"));
-broken.catch(() => console.log("never runs either"));
-```
+Ví von: promise không bao giờ settle như kiện hàng bó ở kho mãi mãi — kho (bộ nhớ) dần đầy vì không ai nhận, cũng không ai trả về.
+
+> 📄 **Code ví dụ:** [`examples/02-bay-1-khong-goi-resolve-reject-pending-forever.js`](examples/02-bay-1-khong-goi-resolve-reject-pending-forever.js)
 
 ### Bẫy 2: Gọi cả resolve lẫn reject — chỉ lần đầu có effect
 
-```js
-const p = new Promise((resolve, reject) => {
-  resolve(1);
-  reject(2); // bị bỏ qua
-});
-p.then(v => console.log(v)); // 1
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-goi-ca-resolve-lan-reject-chi.js`](examples/03-bay-2-goi-ca-resolve-lan-reject-chi.js)
 
 ### Bẫy 3: Executor chạy đồng bộ ngay
 
-```js
-console.log("Before");
-new Promise((resolve) => {
-  console.log("Executor runs immediately");
-  resolve("value");
-});
-console.log("After");
-// Output: Before → Executor runs immediately → After → (microtask) value
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-executor-chay-ong-bo-ngay.js`](examples/04-bay-3-executor-chay-ong-bo-ngay.js)
 
 ### Bẫy 4: `.then()` luôn trả về promise mới
 
-```js
-const p1 = Promise.resolve(1);
-const p2 = p1.then(v => v + 1);
-console.log(p1 === p2); // false
-console.log(await p2);  // 2
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-then-luon-tra-ve-promise-moi.js`](examples/05-bay-4-then-luon-tra-ve-promise-moi.js)
+
+> **Tóm gọn 1 câu:** Bẫy khái niệm: quên settle = leak, settle hai lần = chỉ lần đầu được tính, executor chạy đồng bộ ngay lúc `new Promise`.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật dùng promise. Đọc để nhận diện các pattern wrap callback quen thuộc.
 
 1. **Wrapping callback API** thành promise để dùng modern syntax.
 2. **Điều khiển luồng**: thành công thì `.then`, thất bại thì `.catch`, luôn kết thúc bằng `.finally`.
 3. **Khởi tạo tác vụ bất đồng bộ** ngay lúc tạo promise.
 4. **Timer-based operations** — wrap setTimeout trong promise.
 
+> **Tóm gọn 1 câu:** Dùng promise khi cần "đóng gói việc chờ đợi" thành vật thể có trạng thái — wrap callback cũ, điều khiển luồng then/catch/finally.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 6 ví dụ từ setTimeout đến fetch. Đọc kèm file code để thấy resolve/reject hoạt động thật.
 
 ### Ví dụ 1: Basic promise với setTimeout
 
-```js
-const delay = (ms) => {
-  return new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-};
-
-delay(1000).then(() => console.log("1 second later"));
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-basic-promise-voi-settimeout.js`](examples/06-vi-du-1-basic-promise-voi-settimeout.js)
 
 ### Ví dụ 2: Resolve vs Reject
 
-```js
-var promise = new Promise((resolve, reject) => {
-  // pending nếu không gọi gì
-  reject("404"); // → rejected, .catch chạy
-});
-
-promise
-  .then(function (result) {
-    console.log("Success", result);   // chỉ chạy nếu resolve()
-  })
-  .catch(function (error) {
-    console.log("Fail", error);       // → Fail 404
-  })
-  .finally(function () {
-    console.log("Done");              // luôn chạy
-  });
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-resolve-vs-reject.js`](examples/07-vi-du-2-resolve-vs-reject.js)
 
 ### Ví dụ 3: Promise wrapping XMLHttpRequest
 
-```js
-function xhrGet(url) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open("GET", url);
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve(xhr.responseText);
-      } else {
-        reject(new Error(`HTTP ${xhr.status}`));
-      }
-    };
-    xhr.onerror = () => reject(new Error("Network error"));
-    xhr.send();
-  });
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-promise-wrapping-xmlhttprequest.js`](examples/08-vi-du-3-promise-wrapping-xmlhttprequest.js)
 
 ### Ví dụ 4: Promise wrapping setInterval (custom)
 
-```js
-function periodicTask(fn, intervalMs, maxCalls = Infinity) {
-  return new Promise((resolve, reject) => {
-    let calls = 0;
-    const id = setInterval(() => {
-      calls++;
-      try {
-        const result = fn(calls);
-        if (calls >= maxCalls) {
-          clearInterval(id);
-          resolve(result);
-        }
-      } catch (err) {
-        clearInterval(id);
-        reject(err);
-      }
-    }, intervalMs);
-  });
-}
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-promise-wrapping-setinterval-custom.js`](examples/09-vi-du-4-promise-wrapping-setinterval-custom.js)
 
 ### Ví dụ 5: Promise với fetch
 
-```js
-function fetchJSON(url) {
-  return new Promise((resolve, reject) => {
-    fetch(url)
-      .then(response => {
-        if (!response.ok) reject(new Error(`HTTP ${response.status}`));
-        return response.json();
-      })
-      .then(resolve)
-      .catch(reject);
-  });
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-promise-voi-fetch.js`](examples/10-vi-du-5-promise-voi-fetch.js)
 
 ### Ví dụ 6: Promise animation frame
 
-```js
-function animate(duration) {
-  return new Promise((resolve) => {
-    const start = performance.now();
-    function step() {
-      const elapsed = performance.now() - start;
-      if (elapsed < duration) {
-        requestAnimationFrame(step);
-      } else {
-        resolve();
-      }
-    }
-    requestAnimationFrame(step);
-  });
-}
-animate(1000).then(() => console.log("Animation done"));
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-promise-animation-frame.js`](examples/11-vi-du-6-promise-animation-frame.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -236,12 +140,18 @@ animate(1000).then(() => console.log("Animation done"));
 | Promise | 3 states explicit | `.catch()` | ⚠️ Medium |
 | Async/await | Hidden promise | `try/catch` | ✅ Good |
 
+> **Cách đọc bảng này:** ba dòng là ba thế hệ xử lý async; cột "State management" cho biết ai tự quản lý trạng thái (promise làm hộ bạn, callback bạn tự lo bằng flag). Async/await giấu promise đi nhưng vẫn chạy trên nền nó.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt khi tạo promise. Đọc để không tạo phiếu thừa hay phiếu "mất tích".
 
 - **Executor chạy đồng bộ** — đặt side-effect vào executor cẩn thận.
 - **Luôn gọi resolve/reject** — tránh pending forever memory leak.
 - **Dùng `.finally()`** cho cleanup code (loading spinner, close modal).
 - **Don't create promise just to wrap another promise** — return existing promise directly.
+
+> **Tóm gọn 1 câu:** Best practice promise: luôn settle (tránh leak), dùng finally cho cleanup, và đừng bọc promise trong promise — trả thẳng cái sẵn có.
 
 ## 🔗 Liên kết chéo
 

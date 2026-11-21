@@ -4,16 +4,18 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Chúng ta biết nhiều toán tử từ trường học. Chúng là các thứ như cộng `+`, nhân `*`, trừ `-`, và vân vân.
+Chúng ta đã quen thuộc với nhiều toán tử từ thời đi học. Đơn giản thôi: cộng `+`, trừ `-`, nhân `*`, vân vân.
 
-Trong chương này, chúng ta sẽ bắt đầu với các toán tử đơn giản, sau đó tập trung vào các khía cạnh đặc thù của JavaScript, không được bao quát bởi arithmetic school.
+Chương này sẽ ôn lại các toán tử cơ bản trước. Sau đó, ta sẽ xem xét những "thói quen kỳ lạ" riêng của JavaScript mà trường học không dạy.
+
+> **Tóm gọn 1 câu:** Chương này ôn lại các toán tử quen thuộc và chỉ ra những điểm riêng biệt của JavaScript.
 
 ## [Thuật ngữ: “unary”, “binary”, “operand”](#terms-unary-binary-operand)
 
-Trước khi chuyển sang, hãy nắm bắt một số thuật ngữ phổ biến.
+Mục này giới thiệu ba từ khóa cần nắm trước khi đi tiếp. Hiểu được ba từ này, bạn đọc tài liệu về toán tử sẽ không bị "lạc" nữa.
 
-- *Một operand* – là thứ mà các toán tử được áp dụng. Ví dụ, trong phép nhân của `5 * 2` có hai operand: operand trái là `5` và operand phải là `2`. Đôi khi, người ta gọi những cái này là “arguments” thay vì “operands”.
-- Một toán tử là *unary* nếu nó có một operand duy nhất. Ví dụ, phép phủ định unary `-` đảo ngược dấu của một số:
+- *Một operand* (toán hạng) – là "nguyên liệu" mà toán tử "nấu". Ví dụ, trong phép nhân `5 * 2` có hai operand: `5` bên trái và `2` bên phải. Đôi khi, người ta còn gọi chúng là “arguments” thay vì “operands”.
+- Một toán tử là *unary* (đối một) nếu nó chỉ cần một operand. Ví dụ, dấu trừ unary dùng để đảo dấu một số:
 
   ```
   let x = 1;
@@ -21,16 +23,20 @@ Trước khi chuyển sang, hãy nắm bắt một số thuật ngữ phổ bi�
   x = -x;
   alert( x ); // -1, phép phủ định unary đã được áp dụng
   ```
-- Một toán tử là *binary* nếu nó có hai operand. Phép trừ cũng tồn tại ở dạng binary:
+- Một toán tử là *binary* (đối hai) nếu nó cần hai operand. Phép trừ cũng có ở dạng binary:
 
   ```
   let x = 1, y = 3;
   alert( y - x ); // 2, phép trừ binary trừ các giá trị
   ```
 
-  Về mặt hình thức, trong các ví dụ ở trên, chúng ta có hai toán tử khác nhau chia sẻ cùng ký hiệu: toán tử phủ định, một toán tử unary đảo ngược dấu, và toán tử trừ, một toán tử binary trừ một số cho số khác.
+  Về mặt hình thức, trong các ví dụ trên ta có hai toán tử khác nhau nhưng dùng chung một ký hiệu: toán tử phủ định (unary, đảo dấu) và toán tử trừ (binary, trừ số này cho số khác).
+
+> **Tóm gọn 1 câu:** Operand là "nguyên liệu", toán tử unary dùng 1 operand, binary dùng 2 — dù cùng ký hiệu `-`, chúng là hai toán tử khác nhau.
 
 ## [Toán học](#maths)
+
+Mục này liệt kê các phép tính số học mà JavaScript hỗ trợ. Đây là "bộ dụng cụ" nền tảng, hầu như mọi chương trình đều dùng.
 
 Các thao tác toán học sau được hỗ trợ:
 
@@ -41,13 +47,17 @@ Các thao tác toán học sau được hỗ trợ:
 - Phần dư `%`,
 - Lũy thừa `**`.
 
-Bốn cái đầu là trực quan, trong khi `%` và `**` cần một vài lời về chúng.
+Bốn cái đầu thì quen thuộc như cơm bữa. Còn `%` và `**` thì cần vài lời giải thích.
+
+> **Tóm gọn 1 câu:** JavaScript hỗ trợ 6 phép toán số học cơ bản, trong đó `%` (phần dư) và `**` (lũy thừa) là hai cái cần làm quen thêm.
 
 ### [Phần dư %](#remainder)
 
-Toán tử phần dư `%`, mặc dù vẻ ngoài của nó, không liên quan đến phần trăm.
+Mục này giải thích toán tử `%` — một phép tính quen thuộc trong lập trình dù ít gặp trên lớp. Nó rất hữu ích khi kiểm tra số chẵn/lẻ hay chia nhóm.
 
-Kết quả của `a % b` là [phần dư](https://en.wikipedia.org/wiki/Remainder) của phép chia nguyên của `a` cho `b`.
+Toán tử phần dư `%`, bất kể cái tên gợi ý, không liên quan gì đến phần trăm. Nó giống như chia kẹo cho bạn: chia 5 viên kẹo cho 2 bạn, còn 1 viên — số "còn dư" đó chính là kết quả của `%`.
+
+Kết quả của `a % b` là [phần dư](https://en.wikipedia.org/wiki/Remainder) của phép chia nguyên `a` cho `b`.
 
 Ví dụ:
 
@@ -57,11 +67,15 @@ alert( 8 % 3 ); // 2, phần dư của 8 chia cho 3
 alert( 8 % 4 ); // 0, phần dư của 8 chia cho 4
 ```
 
+> **Tóm gọn 1 câu:** `a % b` cho biết "còn dư" bao nhiêu sau khi chia nguyên `a` cho `b`, ví dụ `5 % 2` là `1`.
+
 ### [Lũy thừa **](#exponentiation)
 
-Toán tử lũy thừa `a ** b` nâng `a` lên lũy thừa của `b`.
+Mục này nói về toán tử `**` — cách viết phép "số mũ" trong JavaScript. Thay vì nhân tay nhiều lần, một ký hiệu là xong.
 
-Trong toán học trường học, chúng ta viết là ab.
+Toán tử lũy thừa `a ** b` nâng `a` lên lũy thừa `b`, tức là nhân `a` với chính nó `b` lần.
+
+Trong toán học trên lớp, ta viết dạng ab.
 
 Ví dụ:
 
@@ -71,29 +85,31 @@ alert( 2 ** 3 ); // 2³ = 8
 alert( 2 ** 4 ); // 2⁴ = 16
 ```
 
-Giống như trong toán học, toán tử lũy thừa được định nghĩa cho các số không nguyên.
+Giống như trong toán học, toán tử lũy thừa cũng chấp nhận số không nguyên.
 
-Ví dụ, căn bậc hai là lũy thừa bởi ½:
+Ví dụ, căn bậc hai chính là lũy thừa ½:
 
 ```
 alert( 4 ** (1/2) ); // 2 (lũy thừa của 1/2 là tương đương căn bậc hai)
 alert( 8 ** (1/3) ); // 2 (lũy thừa của 1/3 là tương đương căn bậc ba)
 ```
 
+> **Tóm gọn 1 câu:** `a ** b` là phép lũy thừa (nhân `a` với chính nó `b` lần), dùng được cả với số lẻ như `1/2` để lấy căn.
+
 ## [Nối chuỗi với binary +](#string-concatenation-with-binary)
 
-Hãy gặp các tính năng của toán tử JavaScript vượt ra ngoài arithmetic school.
+Mục này cho thấy dấu `+` có một "tính cách đôi" trong JavaScript: với số thì cộng, với chuỗi thì ghép chữ. Biết được điều này giúp bạn tránh nhiều kết quả bất ngờ.
 
-Thông thường, toán tử cộng `+` cộng các số.
+Thông thường, toán tử cộng `+` cộng các số với nhau.
 
-Nhưng, nếu binary `+` được áp dụng cho chuỗi, nó hợp nhất (nối) chúng:
+Nhưng nếu binary `+` gặp chuỗi, nó sẽ ghép (nối) chúng lại:
 
 ```
 let s = "my" + "string";
 alert(s); // mystring
 ```
 
-Lưu ý rằng nếu bất kỳ operand nào là chuỗi, thì operand còn lại được chuyển đổi sang chuỗi.
+Lưu ý: chỉ cần một trong hai operand là chuỗi, operand còn lại sẽ bị "biến" thành chuỗi theo.
 
 Ví dụ:
 
@@ -102,36 +118,40 @@ alert( '1' + 2 ); // "12"
 alert( 2 + '1' ); // "21"
 ```
 
-Thấy không, nó không quan trọng operand đầu tiên là chuỗi hay operand thứ hai.
+Thấy chứ, chuỗi đứng trước hay đứng sau đều không quan trọng.
 
-Đây là một ví dụ phức tạp hơn:
+Đây là ví dụ rối hơn một chút:
 
 ```
 alert(2 + 2 + '1' ); // "41" và không phải "221"
 ```
 
-Ở đây, các toán tử làm việc lần lượt. Đầu tiên `+` cộng hai số, vì vậy nó trả về `4`, sau đó `+` tiếp theo thêm chuỗi `1` vào nó, vì vậy nó giống như `4 + '1' = '41'`.
+Ở đây, các toán tử làm việc lần lượt từ trái sang. `+` đầu tiên cộng hai số nên trả về `4`. Sau đó `+` tiếp theo thêm chuỗi `1` vào, tức là `4 + '1' = '41'`.
 
 ```
 alert('1' + 2 + 2); // "122" và không phải "14"
 ```
 
-Ở đây, operand đầu tiên là chuỗi, compiler xử lý hai operand còn lại là chuỗi. `2` được nối vào `'1'`, vì vậy nó giống như `'1' + 2 = "12"` và `"12" + 2 = "122"`.
+Ở đây, operand đầu tiên là chuỗi nên hai operand còn lại cũng bị coi là chuỗi. `2` được nối vào `'1'`, tức là `'1' + 2 = "12"` rồi `"12" + 2 = "122"`.
 
-Binary `+` là toán tử duy nhất hỗ trợ chuỗi theo cách như vậy. Các toán tử arithmetic khác chỉ làm việc với số và luôn chuyển đổi operand của chúng thành số.
+Binary `+` là toán tử duy nhất "chiều" chuỗi theo cách đó. Các toán tử số học khác chỉ chơi với số và luôn biến operand thành số.
 
-Đây là demo cho phép trừ và chia:
+Đây là minh họa cho phép trừ và chia:
 
 ```
 alert( 6 - '2' ); // 4, chuyển đổi '2' sang số
 alert( '6' / '2' ); // 3, chuyển đổi cả hai operand sang số
 ```
 
+> **Tóm gọn 1 câu:** Dấu `+` gặp chuỗi là nối chuỗi (kéo cả operand kia thành chuỗi), còn `-`, `*`, `/` thì luôn ép mọi thứ thành số để tính.
+
 ## [Chuyển đổi số, unary +](#numeric-conversion-unary)
 
-Dấu cộng `+` tồn tại ở hai dạng: dạng binary mà chúng ta đã sử dụng ở trên và dạng unary.
+Mục này giới thiệu mặt thứ hai của dấu `+`: khi đứng một mình trước một giá trị, nó biến giá trị đó thành số. Đây là mẹo cực kỳ hay dùng khi xử lý dữ liệu nhập vào.
 
-Dấu cộng unary, hay nói cách khác, toán tử cộng `+` được áp dụng cho một giá trị đơn, không làm gì với số. Nhưng nếu operand không phải là số, unary plus chuyển đổi nó thành số.
+Dấu cộng `+` tồn tại ở hai dạng: dạng binary mà ta vừa dùng ở trên, và dạng unary.
+
+Dấu cộng unary, nói cách khác, là dấu `+` áp lên một giá trị đơn. Với số thì nó chẳng làm gì cả. Nhưng nếu operand không phải số, unary plus sẽ chuyển nó thành số.
 
 Ví dụ:
 
@@ -148,11 +168,11 @@ alert( +true ); // 1
 alert( +"" );   // 0
 ```
 
-Nó thực sự làm cùng một điều như `Number(...)`, nhưng ngắn hơn.
+Nó thực ra làm đúng việc mà `Number(...)` làm, chỉ ngắn gọn hơn.
 
-Nhu cầu chuyển đổi chuỗi thành số xảy ra rất thường xuyên. Ví dụ, nếu chúng ta đang lấy giá trị từ các trường form HTML, chúng thường là chuỗi. Nếu chúng ta muốn cộng chúng thì sao?
+Nhu cầu đổi chuỗi thành số xảy ra cực kỳ thường xuyên. Ví dụ, dữ liệu lấy từ các trường form HTML luôn là chuỗi. Nếu muốn cộng chúng thì sao?
 
-Binary plus sẽ cộng chúng như chuỗi:
+Binary plus sẽ nối chúng như nối chuỗi:
 
 ```
 let apples = "2";
@@ -161,7 +181,7 @@ let oranges = "3";
 alert( apples + oranges ); // "23", binary plus nối chuỗi
 ```
 
-Nếu chúng ta muốn đối xử chúng như số, chúng ta cần chuyển đổi và sau đó cộng chúng:
+Nếu muốn coi chúng là số, ta phải chuyển đổi trước rồi mới cộng:
 
 ```
 let apples = "2";
@@ -174,21 +194,25 @@ alert( +apples + +oranges ); // 5
 // alert( Number(apples) + Number(oranges) ); // 5
 ```
 
-Từ góc độ toán học, sự phong phú của dấu cộng có vẻ kỳ lạ. Nhưng từ góc độ lập trình viên, không có gì đặc biệt: unary plus được áp dụng trước, chúng chuyển đổi chuỗi thành số, và sau đó binary plus cộng chúng lại.
+Nhìn dưới góc độ toán học, việc dấu cộng "đảm nhiều vai" có vẻ kỳ. Nhưng với lập trình viên thì chẳng có gì lạ: unary plus chạy trước, biến chuỗi thành số, rồi binary plus mới cộng chúng lại.
 
-Tại sao unary plus được áp dụng cho các giá trị trước các binary? Như chúng ta sẽ thấy, đó là vì *độ ưu tiên cao hơn* của chúng.
+Tại sao unary plus chạy trước binary? Như ta sẽ thấy ở phần sau, đó là vì nó có *độ ưu tiên cao hơn*.
+
+> **Tóm gọn 1 câu:** Unary `+` biến giá trị thành số (như `Number(...)` nhưng ngắn hơn) — cứu cánh kinh điển cho dữ liệu form kiểu `"2" + "3" = "23"`.
 
 ## [Độ ưu tiên toán tử](#operator-precedence)
 
-Nếu một biểu thức có nhiều hơn một toán tử, thứ tự thực thi được xác định bởi *độ ưu tiên* của chúng, hay nói cách khác, thứ tự ưu tiên mặc định của các toán tử.
+Mục này trả lời câu hỏi: khi một biểu thức có nhiều toán tử, cái nào tính trước? Hiểu "thứ tự ưu tiên" giúp bạn đoán đúng kết quả của mọi biểu thức.
 
-Từ trường học, tất cả chúng ta đều biết rằng phép nhân trong biểu thức `1 + 2 * 2` nên được tính trước phép cộng. Đó chính xác là điều độ ưu tiên. Phép nhân được nói là có *độ ưu tiên cao hơn* so với phép cộng.
+Nếu một biểu thức có nhiều hơn một toán tử, thứ tự thực thi được quyết định bởi *độ ưu tiên* của chúng — tức là bảng xếp hạng mặc định của các toán tử.
 
-Dấu ngoặc đơn overrides bất kỳ độ ưu tiên nào, vì vậy nếu chúng ta không hài lòng với thứ tự mặc định, chúng ta có thể sử dụng chúng để thay đổi nó. Ví dụ, viết `(1 + 2) * 2`.
+Từ thời đi học, ai cũng biết phép nhân trong `1 + 2 * 2` phải tính trước phép cộng. Đó chính là độ ưu tiên. Phép nhân được nói là có *độ ưu tiên cao hơn* phép cộng.
 
-Có nhiều toán tử trong JavaScript. Mọi toán tử có một số độ ưu tiên tương ứng. Cái có số lớn hơn thực thi trước. Nếu độ ưu tiên giống nhau, thứ tự thực thi là từ trái sang phải.
+Dấu ngoặc đơn "đè bẹp" mọi độ ưu tiên, nên nếu không thích thứ tự mặc định, cứ dùng chúng. Ví dụ: `(1 + 2) * 2`.
 
-Đây là một trích xuất từ [bảng độ ưu tiên](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence) (bạn không cần nhớ điều này, nhưng lưu ý rằng các toán tử unary cao hơn các toán tử binary tương ứng):
+JavaScript có rất nhiều toán tử. Mỗi toán tử có một số độ ưu tiên. Số càng lớn thì chạy càng trước. Nếu ngang hàng, thực thi từ trái sang phải.
+
+Đây là phần trích từ [bảng độ ưu tiên](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence) (bạn không cần thuộc, chỉ cần để ý: các toán tử unary có độ ưu tiên cao hơn bản binary của chúng):
 
 | Độ ưu tiên | Tên | Ký hiệu |
 | --- | --- | --- |
@@ -204,13 +228,19 @@ Có nhiều toán tử trong JavaScript. Mọi toán tử có một số độ �
 | 2 | assignment | `=` |
 | … | … | … |
 
-Như chúng ta có thể thấy, “unary plus” có độ ưu tiên `14` cao hơn `11` của “addition” (binary plus). Vì vậy, trong biểu thức `"+apples + +oranges"`, unary plus hoạt động trước phép cộng.
+> **Cách đọc bảng này:** Cột "Độ ưu tiên" càng lớn thì toán tử chạy càng sớm. So sánh dòng `14` (unary plus) với dòng `11` (addition) để hiểu vì sao unary `+` chạy trước binary `+`.
+
+Như ta thấy, “unary plus” có độ ưu tiên `14`, cao hơn `11` của “addition” (binary plus). Vì vậy, trong biểu thức `+apples + +oranges`, unary plus chạy trước phép cộng.
+
+> **Tóm gọn 1 câu:** Toán tử có số độ ưu tiên càng cao thì chạy càng trước, và dấu ngoặc đơn luôn thắng tất cả.
 
 ## [Gán](#assignment)
 
-Hãy ghi chú rằng một phép gán `=` cũng là một toán tử. Nó được liệt kê trong bảng độ ưu tiên với độ ưu tiên rất thấp là `2`.
+Mục này chỉ ra một chi tiết thú vị: dấu `=` cũng là một toán tử, chứ không phải phép màu gì đặc biệt. Điều đó giải thích cả tốc độ gán lẫn vài cách viết "khó đỡ" trong thư viện.
 
-Vì vậy, khi chúng ta gán một biến, như `x = 2 * 2 + 1`, các phép tính được thực hiện trước và sau đó `=` được đánh giá, lưu kết quả vào `x`.
+Hãy ghi nhớ: phép gán `=` cũng là một toán tử. Nó nằm trong bảng độ ưu tiên với con số rất thấp: `2`.
+
+Vì vậy, khi gán biến như `x = 2 * 2 + 1`, mọi phép tính chạy xong trước rồi `=` mới được đánh giá, lưu kết quả vào `x`.
 
 ```
 let x = 2 * 2 + 1;
@@ -218,15 +248,19 @@ let x = 2 * 2 + 1;
 alert( x ); // 5
 ```
 
+> **Tóm gọn 1 câu:** `=` là một toán tử có độ ưu tiên rất thấp, nên phép tính bên phải luôn xong trước rồi mới gán.
+
 ### [Phép gán = trả về giá trị](#assignment-returns-a-value)
 
-Thực tế của `=` là một toán tử, không phải là một “cấu trúc ngôn ngữ kỳ diệu” có một ý nghĩa thú vị.
+Mục này đi sâu hơn vào tính "toán tử" của `=`: như mọi toán tử khác, nó trả về một giá trị. Đây là nền tảng để hiểu gán nối và những dòng mã gán-nhét vào biểu thức.
 
-Tất cả các toán tử trong JavaScript trả về một giá trị. Đó là hiển nhiên cho `+` và `-`, nhưng cũng đúng cho `=`.
+Sự thật là `=` là một toán tử, chứ không phải “cấu trúc ngôn ngữ kỳ diệu” nào cả.
 
-Lệnh gọi `x = value` ghi `value` vào `x` *và sau đó trả về nó*.
+Tất cả toán tử trong JavaScript đều trả về một giá trị. Chuyện đó hiển nhiên với `+` và `-`, nhưng cũng đúng với `=`.
 
-Đây là một demo sử dụng một phép gán như một phần của biểu thức phức tạp hơn:
+Lệnh `x = value` ghi `value` vào `x` *rồi trả về giá trị đó*.
+
+Đây là demo dùng phép gán như một phần của biểu thức lớn hơn:
 
 ```
 let a = 1;
@@ -238,13 +272,17 @@ alert( a ); // 3
 alert( c ); // 0
 ```
 
-Trong ví dụ trên, kết quả của biểu thức `(a = b + 1)` là giá trị được gán cho `a` (đó là `3`). Nó sau đó được sử dụng cho các đánh giá tiếp theo.
+Trong ví dụ trên, kết quả của biểu thức `(a = b + 1)` là giá trị được gán cho `a` (là `3`). Giá trị đó sau đó được dùng để tính tiếp.
 
-Mã vui nhộn, phải không? Chúng ta nên hiểu cách nó hoạt động, bởi vì đôi khi chúng ta thấy nó trong các thư viện JavaScript.
+Mã vui nhộn đấy chứ? Ta nên hiểu cách nó hoạt động, vì đôi khi gặp nó trong các thư viện JavaScript.
 
-Mặc dù, xin đừng viết mã như thế đó. Những thủ thuật như vậy chắc chắn không làm cho mã rõ ràng hoặc dễ đọc hơn.
+Nhưng mà, xin đừng viết mã kiểu đó. Những trò như vậy không làm mã rõ ràng hay dễ đọc hơn chút nào.
+
+> **Tóm gọn 1 câu:** `x = value` vừa gán vừa "trả về" giá trị vừa gán — hiểu được điều này là đọc được mã gán lồng nhau, nhưng đừng bắt chước viết thế.
 
 ### [Gán nối](#chaining-assignments)
+
+Mục này giới thiệu "gán nối": gán một giá trị cho nhiều biến trong một dòng. Hay để biết, nhưng đọc lại sẽ dễ hiểu hơn nếu tách dòng.
 
 Một tính năng thú vị khác là khả năng gán nối:
 
@@ -258,9 +296,9 @@ alert( b ); // 4
 alert( c ); // 4
 ```
 
-Các phép gán nối được đánh giá từ phải sang trái. Đầu tiên, biểu thức bên phải nhất `2 + 2` được đánh giá và sau đó gán cho các biến bên trái: `c`, `b` và `a`. Vào cuối, tất cả các biến chia sẻ một giá trị đơn.
+Gán nối được đánh giá từ phải sang trái. Trước tiên, biểu thức bên phải nhất `2 + 2` được tính, rồi gán cho các biến bên trái theo thứ tự: `c`, `b` rồi `a`. Kết cuộc: cả ba biến cùng một giá trị.
 
-Một lần nữa, vì mục đích readability, tốt hơn nên chia mã như vậy thành vài dòng:
+Một lần nữa, vì muốn mã dễ đọc, tốt hơn nên tách thành vài dòng:
 
 ```
 c = 2 + 2;
@@ -268,11 +306,15 @@ b = c;
 a = c;
 ```
 
-Dễ đọc hơn, đặc biệt khi mắt quét mã nhanh.
+Dễ đọc hơn nhiều, nhất là khi mắt quét mã nhanh.
+
+> **Tóm gọn 1 câu:** Gán nối `a = b = c = giá_trị` chạy từ phải sang trái cho cả ba biến cùng giá trị, nhưng tách thành ba dòng thì dễ đọc hơn.
 
 ## [Sửa đổi tại chỗ](#modify-in-place)
 
-Chúng ta thường cần áp dụng một toán tử cho một biến và lưu kết quả mới trong cùng biến đó.
+Mục này dạy cách viết ngắn gọn cho thao tác rất hay gặp: thay đổi chính biến đang tính. Ví dụ cộng thêm hay nhân thêm vào một biến rồi lưu lại ngay tại đó.
+
+Ta thường cần áp một toán tử lên một biến rồi lưu kết quả mới về chính biến đó.
 
 Ví dụ:
 
@@ -282,7 +324,7 @@ n = n + 5;
 n = n * 2;
 ```
 
-Ký hiệu này có thể được rút gọn bằng cách sử dụng các toán tử `+=` và `*=`:
+Kiểu viết này có thể rút gọn bằng các toán tử `+=` và `*=`:
 
 ```
 let n = 2;
@@ -292,9 +334,9 @@ n *= 2; // giờ n = 14 (giống như n = n * 2)
 alert( n ); // 14
 ```
 
-Các toán tử “sửa đổi-và-gán” ngắn tồn tại cho tất cả các toán tử arithmetic và bitwise: `/=`, `-=`, v.v.
+Các toán tử "sửa đổi-và-gán" ngắn gọn này tồn tại cho mọi toán tử số học và bitwise: `/=`, `-=`, v.v.
 
-Các toán tử này có cùng độ ưu tiên như một phép gán thông thường, vì vậy chúng chạy sau hầu hết các tính toán khác:
+Chúng có cùng độ ưu tiên với phép gán thường, nên cũng chạy sau hầu hết các phép tính khác:
 
 ```
 let n = 2;
@@ -304,13 +346,17 @@ n *= 3 + 5; // phần bên phải được đánh giá trước, giống như n 
 alert( n ); // 16
 ```
 
+> **Tóm gọn 1 câu:** `n += 5` chính là `n = n + 5` viết ngắn lại — tiện và dùng được cho mọi toán tử số học.
+
 ## [Tăng/giảm](#increment-decrement)
 
-Tăng hoặc giảm một số đi một là trong số các thao tác số học phổ biến nhất.
+Mục này nói về `++` và `--` — cặp toán tử dùng để cộng hoặc trừ 1, xuất hiện liên tục trong vòng lặp. Cần phân biệt dạng prefix và postfix để không bắt kết quả sai.
 
-Vì vậy, có các toán tử đặc biệt cho nó:
+Tăng hoặc giảm một số đi 1 là một trong những thao tác phổ biến nhất.
 
-- **Tăng** `++` tăng một biến đi 1:
+Vì vậy, JavaScript có các toán tử riêng cho việc này:
+
+- **Tăng** `++` tăng một biến lên 1:
 
   ```
   let counter = 2;
@@ -327,18 +373,18 @@ Vì vậy, có các toán tử đặc biệt cho nó:
 
 Quan trọng:
 
-Tăng/giảm chỉ có thể được áp dụng cho biến. Cố gắng sử dụng nó trên một giá trị như `5++` sẽ cho lỗi.
+Tăng/giảm chỉ có thể áp dụng cho biến. Cố dùng trên một giá trị như `5++` sẽ ra lỗi.
 
-Các toán tử `++` và `--` có thể được đặteither trước hoặc sau một biến.
+Các toán tử `++` và `--` có thể đặt either trước hoặc sau một biến.
 
 - Khi toán tử đi sau biến, nó ở dạng “postfix”: `counter++`.
 - Dạng “prefix” là khi toán tử đi trước biến: `++counter`.
 
-Cả hai câu lệnh này làm cùng một điều: tăng `counter` đi `1`.
+Cả hai câu lệnh này làm cùng một việc: tăng `counter` lên `1`.
 
-Có sự khác biệt không? Có, nhưng chúng ta chỉ có thể thấy nó nếu chúng ta sử dụng giá trị được trả về của `++/--`.
+Có khác gì nhau không? Có, nhưng ta chỉ thấy khác biệt khi dùng giá trị mà `++/--` trả về.
 
-Hãy làm rõ. Như chúng ta biết, tất cả các toán tử trả về một giá trị. Tăng/giảm không có ngoại lệ. Dạng prefix trả về giá trị mới trong khi dạng postfix trả về giá trị cũ (trước khi tăng/giảm).
+Hãy làm rõ. Như đã biết, mọi toán tử đều trả về một giá trị. Tăng/giảm cũng không ngoại lệ. Dạng prefix trả về giá trị *mới*, còn dạng postfix trả về giá trị *cũ* (trước khi tăng/giảm). Hãy hình dung như xổ số: prefix là "quay xong đưa kết quả mới", postfix là "đưa vé cũ trước, quay sau".
 
 Để thấy sự khác biệt, đây là một ví dụ:
 
@@ -349,9 +395,9 @@ let a = ++counter; // (*)
 alert(a); // 2
 ```
 
-Ở dòng `(*)`, dạng *prefix* `++counter` tăng `counter` và trả về giá trị mới, `2`. Vì vậy, `alert` hiển thị `2`.
+Ở dòng `(*)`, dạng *prefix* `++counter` tăng `counter` rồi trả về giá trị mới, `2`. Vì vậy, `alert` hiển thị `2`.
 
-Bây giờ, hãy sử dụng dạng postfix:
+Bây giờ, hãy dùng dạng postfix:
 
 ```
 let counter = 1;
@@ -364,7 +410,7 @@ alert(a); // 1
 
 Tóm tắt:
 
-- Nếu kết quả của tăng/giảm không được sử dụng, không có sự khác biệt trong dạng nào để sử dụng:
+- Nếu kết quả của tăng/giảm không được dùng tới, dùng dạng nào cũng như nhau:
 
   ```
   let counter = 0;
@@ -372,13 +418,13 @@ Tóm tắt:
   ++counter;
   alert( counter ); // 2, các dòng trên làm cùng một điều
   ```
-- Nếu chúng ta muốn tăng một giá trị *và* ngay lập tức sử dụng kết quả của toán tử, chúng ta cần dạng prefix:
+- Nếu muốn tăng giá trị *và* dùng luôn kết quả mới, cần dạng prefix:
 
   ```
   let counter = 0;
   alert( ++counter ); // 1
   ```
-- Nếu chúng ta muốn tăng một giá trị nhưng sử dụng giá trị trước đó của nó, chúng ta cần dạng postfix:
+- Nếu muốn tăng giá trị nhưng vẫn dùng giá trị cũ, cần dạng postfix:
 
   ```
   let counter = 0;
@@ -387,7 +433,7 @@ Tóm tắt:
 
 Tăng/giảm giữa các toán tử khác
 
-Các toán tử `++/--` có thể được sử dụng bên trong biểu thức. Độ ưu tiên của chúng cao hơn hầu hết các thao tác arithmetic khác.
+Các toán tử `++/--` có thể nằm giữa biểu thức. Độ ưu tiên của chúng cao hơn hầu hết các phép tính số học khác.
 
 Ví dụ:
 
@@ -403,11 +449,11 @@ let counter = 1;
 alert( 2 * counter++ ); // 2, vì counter++ trả về giá trị "cũ"
 ```
 
-Mặc dù về mặt kỹ thuật ổn, ký hiệu như vậy thường làm mã ít đọc hơn. Một dòng làm nhiều điều – không tốt.
+Dù về mặt kỹ thuật là ổn, kiểu viết này thường làm mã khó đọc hơn. Một dòng làm nhiều việc — không tốt.
 
-Khi đọc mã, một cái quét mắt “dọc” nhanh có thể dễ dàng bỏ qua thứ gì đó như `counter++` và nó sẽ không rõ ràng rằng biến đã tăng.
+Khi đọc mã, mắt quét "dọc" nhanh rất dễ bỏ sót thứ gì đó như `counter++`, và khi đó sẽ không rõ biến đã tăng hay chưa.
 
-Chúng ta khuyên một style “một dòng – một hành động”:
+Ta khuyên dùng style “một dòng – một hành động”:
 
 ```
 let counter = 1;
@@ -415,11 +461,15 @@ alert( 2 * counter );
 counter++;
 ```
 
+> **Tóm gọn 1 câu:** Prefix `++counter` trả về giá trị mới, postfix `counter++` trả về giá trị cũ — và tốt nhất là đừng nhét `++/--` vào giữa biểu thức cho đỡ rối mắt.
+
 ## [Toán tử bitwise](#bitwise-operators)
 
-Các toán tử bitwise xử lý các đối số như số nguyên 32-bit và làm việc ở cấp độ biểu diễn nhị phân của chúng.
+Mục này giới thiệu nhóm toán tử làm việc trực tiếp trên bit — thứ bạn hiếm khi dùng trong web nhưng cần nhận diện ra.
 
-Các toán tử này không đặc thù cho JavaScript. Chúng được hỗ trợ trong hầu hết các ngôn ngữ lập trình.
+Các toán tử bitwise coi đối số như số nguyên 32-bit và làm việc ở cấp độ biểu diễn nhị phân của chúng. Hãy tưởng tượng số như một dãy công tắc bật/tắt — các toán tử này bấm công tắc từng cái một.
+
+Các toán tử này không riêng gì JavaScript. Hầu hết ngôn ngữ lập trình đều hỗ trợ chúng.
 
 Danh sách các toán tử:
 
@@ -431,13 +481,17 @@ Danh sách các toán tử:
 - RIGHT SHIFT ( `>>` )
 - ZERO-FILL RIGHT SHIFT ( `>>>` )
 
-Các toán tử này được sử dụng rất hiếm, khi chúng ta cần sửa đổi số ở cấp thấp nhất (bitwise). Chúng ta sẽ không cần các toán tử này sớm, vì phát triển web ít sử dụng chúng, nhưng trong một số lĩnh vực đặc biệt, như mật mã, chúng hữu ích. Bạn có thể đọc chương [Bitwise Operators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_Operators#bitwise_operators) trên MDN khi có nhu cầu.
+Chúng được dùng rất hiếm, chỉ khi cần sửa số ở mức thấp nhất (bit). Ta chưa cần chúng bây giờ, vì phát triển web ít dùng lắm. Nhưng trong một số lĩnh vực đặc biệt, như mật mã, chúng rất hữu ích. Bạn có thể đọc chương [Bitwise Operators](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Expressions_and_Operators#bitwise_operators) trên MDN khi có nhu cầu.
+
+> **Tóm gọn 1 câu:** Toán tử bitwise (`&`, `|`, `^`, `~`, `<<`, `>>`, `>>>`) bấm trực tiếp vào từng bit của số — hiếm dùng trong web nhưng quan trọng với các lĩnh vực như mật mã.
 
 ## [Dấu phẩy](#comma)
 
-Toán tử dấu phẩy `,` là một trong những toán tử hiếm nhất và khác thường nhất. Đôi khi, nó được sử dụng để viết mã ngắn hơn, vì vậy chúng ta cần biết nó để hiểu những gì đang xảy ra.
+Mục này nói về toán tử dấu phẩy — ít gặp và kỳ quái nhất trong họ nhà toán tử. Biết nó để đọc hiểu mã của người khác, chứ không để bắt chước.
 
-Toán tử dấu phẩy cho phép chúng ta đánh giá nhiều biểu thức, chia chúng bằng dấu phẩy `,`. Mỗi biểu thức được đánh giá nhưng chỉ kết quả của biểu thức cuối cùng được trả về.
+Toán tử dấu phẩy `,` là một trong những toán tử hiếm và khác thường nhất. Đôi khi nó được dùng để viết mã ngắn hơn, nên ta cần biết nó để hiểu chuyện gì đang xảy ra.
+
+Toán tử dấu phẩy cho phép đánh giá nhiều biểu thức, ngăn cách bởi dấu phẩy `,`. Mỗi biểu thức đều được tính, nhưng chỉ kết quả của biểu thức cuối cùng được giữ lại — giống như mua cả giỏ hàng rồi chỉ mang về món cuối.
 
 Ví dụ:
 
@@ -447,17 +501,17 @@ let a = (1 + 2, 3 + 4);
 alert( a ); // 7 (kết quả của 3 + 4)
 ```
 
-Ở đây, biểu thức đầu tiên `1 + 2` được đánh giá và kết quả của nó bị ném đi. Sau đó, `3 + 4` được đánh giá và trả về như kết quả.
+Ở đây, biểu thức đầu tiên `1 + 2` được tính rồi kết quả bị vứt đi. Sau đó, `3 + 4` được tính và trả về làm kết quả.
 
 Dấu phẩy có độ ưu tiên rất thấp
 
-Xin lưu ý rằng toán tử dấu phẩy có độ ưu tiên rất thấp, thấp hơn `=`, vì vậy dấu ngoặc đơn quan trọng trong ví dụ ở trên.
+Xin lưu ý: dấu phẩy có độ ưu tiên rất thấp, thấp hơn cả `=`, nên dấu ngoặc đơn mới cứu được ví dụ trên.
 
-Không có chúng: `a = 1 + 2, 3 + 4` đánh giá `+` trước, cộng các số vào `a = 3, 7`, sau đó toán tử gán `=` gán `a = 3`, và phần còn lại bị bỏ qua. Nó giống như `(a = 1 + 2), 3 + 4`.
+Không có ngoặc: `a = 1 + 2, 3 + 4` tính `+` trước, thành `a = 3, 7`, rồi phép gán `=` gán `a = 3`, phần còn lại bị bỏ qua. Nó tương đương `(a = 1 + 2), 3 + 4`.
 
-Tại sao chúng ta cần một toán tử ném bỏ mọi thứ ngoại trừ biểu thức cuối cùng?
+Tại sao ta cần một toán tử mà vứt bỏ mọi thứ trừ kết quả cuối?
 
-Đôi khi, người ta sử dụng nó trong các cấu trúc phức tạp hơn để đặt nhiều hành động trong một dòng.
+Đôi khi người ta dùng nó trong các cấu trúc phức tạp hơn để gói nhiều hành động vào một dòng.
 
 Ví dụ:
 
@@ -468,7 +522,9 @@ for (a = 1, b = 3, c = a * b; a < 10; a++) {
 }
 ```
 
-Những thủ thuật như vậy được sử dụng trong nhiều framework JavaScript. Đó là lý do tại sao chúng ta đề cập đến chúng. Nhưng thường chúng không cải thiện readability của mã vì vậy chúng ta nên nghĩ kỹ trước khi sử dụng chúng.
+Những thủ thuật này xuất hiện trong nhiều framework JavaScript. Đó là lý do ta nhắc đến chúng. Nhưng chúng thường không giúp mã dễ đọc hơn, nên hãy nghĩ kỹ trước khi dùng.
+
+> **Tóm gọn 1 câu:** Dấu phẩy tính hết mọi biểu thức nhưng chỉ trả về cái cuối cùng, có độ ưu tiên thấp nhất — hay gặp trong vòng lặp `for`, nhưng nên hạn chế dùng.
 
 ---
 
@@ -482,7 +538,7 @@ Những thủ thuật như vậy được sử dụng trong nhiều framework Ja
 
 mức độ quan trọng: 5
 
-Các giá trị cuối cùng của tất cả các biến `a`, `b`, `c` và `d` sau khi mã dưới đây là gì?
+Các giá trị cuối cùng của các biến `a`, `b`, `c` và `d` sau khi chạy mã dưới đây là gì?
 
 ```
 let a = 1, b = 1;
@@ -510,6 +566,8 @@ alert( a ); // 2, đã tăng một lần
 alert( b ); // 2, đã tăng một lần
 ```
 
+> **Tóm gọn 1 câu:** Cả hai biến đều tăng lên 2, nhưng prefix trả về giá trị mới (`c = 2`) còn postfix trả về giá trị cũ (`d = 1`).
+
 ### [Kết quả gán](#assignment-result)
 
 mức độ quan trọng: 3
@@ -528,6 +586,8 @@ Câu trả lời là:
 
 - `a = 4` (nhân với 2)
 - `x = 5` (tính toán như 1 + 4)
+
+> **Tóm gọn 1 câu:** Phép gán `a *= 2` vừa sửa `a` thành `4` vừa trả về `4`, nên `x = 1 + 4 = 5`.
 
 ### [Chuyển đổi kiểu](#type-conversions)
 
@@ -573,13 +633,15 @@ undefined + 1 = NaN // (6)
 " \t \n" - 2 = -2 // (7)
 ```
 
-1. Phép cộng với chuỗi `"" + 1` chuyển đổi `1` thành chuỗi: `"" + 1 = "1"`, và sau đó chúng ta có `"1" + 0`, quy tắc tương tự được áp dụng.
-2. Phép trừ `-` (giống như hầu hết các thao tác math) chỉ làm việc với số, nó chuyển đổi chuỗi rỗng `""` thành `0`.
+1. Phép cộng với chuỗi `"" + 1` biến `1` thành chuỗi: `"" + 1 = "1"`, rồi đến `"1" + 0` cũng áp dụng đúng quy tắc đó.
+2. Phép trừ `-` (giống hầu hết phép tính số học) chỉ làm việc với số, nó biến chuỗi rỗng `""` thành `0`.
 3. Phép cộng với chuỗi nối số `5` vào chuỗi.
-4. Phép trừ luôn chuyển đổi sang số, vì vậy nó làm `" -9 "` thành số `-9` (bỏ qua khoảng trắng xung quanh nó).
-5. `null` trở thành `0` sau chuyển đổi số.
-6. `undefined` trở thành `NaN` sau chuyển đổi số.
-7. Các ký tự khoảng trắng bị loại bỏ khỏi đầu và cuối chuỗi khi một chuỗi được chuyển đổi thành số. Ở đây toàn bộ chuỗi gồm các ký tự khoảng trắng, chẳng hạn như `\t`, `\n` và một khoảng trống “thông thường” giữa chúng. Vì vậy, tương tự như chuỗi rỗng, nó trở thành `0`.
+4. Phép trừ luôn chuyển đổi sang số, nên `" -9 "` thành số `-9` (bỏ hết khoảng trắng hai đầu).
+5. `null` trở thành `0` sau khi chuyển đổi số.
+6. `undefined` trở thành `NaN` sau khi chuyển đổi số.
+7. Các ký tự khoảng trắng bị cắt bỏ khỏi đầu và cuối chuỗi khi chuỗi được chuyển thành số. Ở đây cả chuỗi toàn khoảng trắng, gồm `\t`, `\n` và một dấu cách "thông thường" xen giữa. Nên giống chuỗi rỗng, nó thành `0`.
+
+> **Tóm gọn 1 câu:** Quy tắc vàng của bài này: `+` gặp chuỗi là nối chuỗi, còn các phép tính khác luôn ép mọi thứ về số trước khi tính.
 
 ### [Sửa phép cộng](#fix-the-addition)
 
@@ -587,9 +649,9 @@ mức độ quan trọng: 5
 
 Đây là mã hỏi người dùng hai số và hiển thị tổng của chúng.
 
-Nó hoạt động sai. Output trong ví dụ dưới đây là `12` (cho các giá trị prompt mặc định).
+Nó chạy sai. Output trong ví dụ dưới đây là `12` (với các giá trị prompt mặc định).
 
-Tại sao? Sửa nó. Kết quả nên là `3`.
+Tại sao? Sửa nó. Kết quả đúng phải là `3`.
 
 ```
 let a = prompt("Số đầu tiên?", 1);
@@ -600,9 +662,9 @@ alert(a + b); // 12
 
 lời giải
 
-Nguyên nhân là prompt trả về input của người dùng dưới dạng chuỗi.
+Thủ phạm là `prompt` luôn trả về input của người dùng dưới dạng chuỗi.
 
-Vì vậy các biến có giá trị `"1"` và `"2"` tương ứng.
+Vì vậy hai biến có giá trị `"1"` và `"2"` tương ứng.
 
 ```
 let a = "1"; // prompt("Số đầu tiên?", 1);
@@ -611,7 +673,7 @@ let b = "2"; // prompt("Số thứ hai?", 2);
 alert(a + b); // 12
 ```
 
-Điều chúng ta nên làm là chuyển đổi chuỗi thành số trước `+`. Ví dụ, sử dụng `Number()` hoặc thêm chúng với `+`.
+Việc cần làm là chuyển chuỗi thành số trước khi dùng `+`. Ví dụ, dùng `Number()` hoặc thêm `+` phía trước.
 
 Ví dụ, ngay trước `prompt`:
 
@@ -622,7 +684,7 @@ let b = +prompt("Số thứ hai?", 2);
 alert(a + b); // 3
 ```
 
-Hoặc trong `alert`:
+Hoặc ngay trong `alert`:
 
 ```
 let a = prompt("Số đầu tiên?", 1);
@@ -631,4 +693,4 @@ let b = prompt("Số thứ hai?", 2);
 alert(+a + +b); // 3
 ```
 
-Sử dụng cả unary và binary `+` trong mã mới nhất. trông vui nhộn, phải không?
+Dùng cả unary và binary `+` trong mã mới nhất. Trông vui nhộn đấy chứ?

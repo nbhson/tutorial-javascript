@@ -1,0 +1,11 @@
+<!-- Light DOM (user của component) -->
+<my-card>
+  <img slot="media" src="photo.jpg">
+  <h3>Card Title</h3>
+</my-card>
+
+<!-- Shadow DOM template -->
+<div class="card">
+  <slot name="media"></slot>
+  <slot></slot> <!-- default slot -->
+</div>

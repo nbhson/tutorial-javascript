@@ -4,13 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Như chúng ta đã biết từ chương [Data types](/types), có tám data types trong JavaScript. Bảy trong số đó được gọi là "primitive", vì giá trị của chúng chỉ chứa một thứ (dù là string hay number hay bất kỳ thứ gì).
+Như chúng ta đã biết từ chương [Data types](/types), JavaScript có tám data types. Bảy loại được gọi là "primitive". Tại sao? Vì mỗi giá trị chỉ chứa đúng một thứ: một string, một số, hoặc một thứ gì đó đơn giản tương tự.
 
-Ngược lại, objects được sử dụng để lưu trữ các bộ sưu tập có key của various data và các entity phức tạp hơn. Trong JavaScript, objects thâm nhập hầu hết mọi khía cạnh của ngôn ngữ. Vì vậy chúng ta phải hiểu chúng trước khi đi sâu vào bất kỳ đâu khác.
+Objects thì khác. Nó giống một chiếc tủ hồ sơ: một nơi chứa nhiều thứ cùng lúc. Mỗi ngăn có nhãn riêng, mỗi nhãn gắn với một món đồ. Trong JavaScript, objects hiện diện ở khắp mọi nơi. Nên chúng ta phải hiểu nó trước khi đi tiếp.
 
-Một object có thể được tạo với dấu ngoặc nhọn `{…}` với một danh sách *properties* tùy chọn. Một property là cặp "key: value", trong đó `key` là một string (cũng được gọi là "tên property"), và `value` có thể là bất kỳ thứ gì.
+Một object được tạo bằng dấu ngoặc nhọn `{…}`. Bên trong là danh sách *properties*. Mỗi property là một cặp "key: value". `key` là một string (còn gọi là "tên property"), còn `value` thì có thể là bất cứ thứ gì.
 
-Chúng ta có thể hình dung một object như một tủ có các tập tin được gắn nhãn. Mọi piece data được lưu trữ trong tập tin của nó theo key. Dễ dàng tìm thấy tập tin theo tên hoặc thêm/xóa tập tin.
+Hãy hình dung một object như một tủ có các tập tin dán nhãn. Mỗi mẩu dữ liệu nằm trong tập tin của nó, đánh dấu theo key. Muốn tìm thì tra theo tên. Muốn thêm hay bỏ tập tin cũng dễ.
 
 ![](/article/object/object.svg)
 
@@ -23,9 +23,11 @@ let user = {};  // cú pháp "object literal"
 
 ![](/article/object/object-user-empty.svg)
 
-Thường thì dấu ngoặc nhọn `{...}` được sử dụng. Khai báo đó được gọi là *object literal*.
+Thường thì người ta dùng dấu ngoặc nhọn `{...}`. Cách khai báo đó được gọi là *object literal*.
 
 ## [Literals và properties](#literals-and-properties)
+
+Mục này cho bạn biết cách bỏ sẵn properties vào object ngay lúc tạo nó. Đây là cách viết phổ biến nhất hằng ngày.
 
 Chúng ta có thể ngay lập tức đặt một số properties vào `{...}` như các cặp "key: value":
 
@@ -36,20 +38,20 @@ let user = {     // một object
 };
 ```
 
-Một property có một key (còn được gọi là "tên" hoặc "identifier") trước dấu hai chấm `":"` và một value ở bên phải nó.
+Một property có một key (còn gọi là "tên" hoặc "identifier") đứng trước dấu hai chấm `":"`, và một value nằm bên phải nó.
 
-Trong object `user`, có hai properties:
+Object `user` này có hai properties:
 
-1. Property đầu tiên có tên là `"name"` và value là `"John"`.
-2. Property thứ hai có tên là `"age"` và value là `30`.
+1. Property đầu tiên tên là `"name"`, value là `"John"`.
+2. Property thứ hai tên là `"age"`, value là `30`.
 
-Object `user` resulting có thể được hình dung như một tủ với hai tập tin được gắn nhãn "name" và "age".
+Object `user` resulting có thể hình dung như một tủ với hai tập tin dán nhãn "name" và "age".
 
 ![](/article/object/object-user.svg)
 
 Chúng ta có thể thêm, xóa và đọc các tập tin từ nó bất cứ lúc nào.
 
-Giá trị của property có thể truy cập được bằng dot notation:
+Muốn lấy giá trị của property, dùng dot notation. Giống như gọi tên nhãn trên tủ:
 
 ```
 // lấy giá trị property của object:
@@ -65,7 +67,7 @@ user.isAdmin = true;
 
 ![](/article/object/object-user-isadmin.svg)
 
-Để xóa một property, chúng ta có thể sử dụng toán tử `delete`:
+Muốn bỏ một property đi, dùng toán tử `delete`. Nó như vứt hẳn một tập tin ra khỏi tủ:
 
 ```
 delete user.age;
@@ -73,7 +75,7 @@ delete user.age;
 
 ![](/article/object/object-user-delete.svg)
 
-Chúng ta cũng có thể sử dụng các property names nhiều từ, nhưng sau đó chúng phải được quoted:
+Chúng ta cũng có thể dùng property names nhiều từ. Nhưng khi đó phải đặt trong quotes:
 
 ```
 let user = {
@@ -94,9 +96,13 @@ let user = {
 }
 ```
 
-Điều đó được gọi là "trailing" hoặc "hanging" comma. Làm cho việc thêm/xóa/chuyển properties dễ dàng hơn, vì tất cả các dòng trở nên giống nhau.
+Điều đó được gọi là "trailing" hoặc "hanging" comma. Dấu phẩy cuối này rất tiện. Nó làm mọi dòng trông giống nhau. Nên thêm/xóa/chuyển properties dễ hơn nhiều.
+
+> **Tóm gọn 1 câu:** Object là tập hợp các cặp "key: value" bọc trong `{...}`, đọc bằng dấu chấm, xóa bằng `delete`, và có thể thêm dấu phẩy cuối danh sách cho tiện sửa code.
 
 ## [Square brackets](#square-brackets)
+
+Mục này giải thích khi nào dấu chấm "hụt hơi" và phải dùng ngoặc vuông. Biết cách này, bạn làm việc với property names khó nhằn sẽ không bị kẹt.
 
 Đối với các property nhiều từ, dot access không hoạt động:
 
@@ -105,11 +111,11 @@ let user = {
 user.likes birds = true
 ```
 
-JavaScript không hiểu điều đó. Nó nghĩ rằng chúng ta đang address `user.likes`, và sau đógiữ syntax error khi gặp `birds` không mong đợi.
+JavaScript không hiểu dòng đó. Nó tưởng chúng ta đang address `user.likes`, rồi gặp từ `birds` bất ngờ ở sau nên văng syntax error.
 
-Dot yêu cầu key phải là một valid variable identifier. Điều đó ngụ ý: không chứa khoảng trắng, không bắt đầu bằng số và không bao gồm các ký tự đặc biệt (`$` và `_` được phép).
+Dot có một quy tắc cứng: key phải là một valid variable identifier. Tức là: không có khoảng trắng, không bắt đầu bằng số, không chứa ký tự đặc biệt (riêng `$` và `_` thì được).
 
-Có một alternative "square bracket notation" hoạt động với bất kỳ string nào:
+Có một lựa chọn khác tên là "square bracket notation". Nó chấp nhận mọi string, không cần đúng quy tắc gì cả:
 
 ```
 let user = {};
@@ -124,9 +130,9 @@ alert(user["likes birds"]); // true
 delete user["likes birds"];
 ```
 
-Giờ mọi thứ đều ổn. Xin lưu ý rằng string bên trong brackets được quoted đúng cách (bất kỳ loại quotes nào cũng được).
+Giờ mọi thứ đều ổn. Lưu ý string bên trong brackets phải được quoted đúng cách. Loại quotes nào cũng được.
 
-Square brackets cũng cung cấp một cách để obtain tên property như kết quả của bất kỳ expression nào – khác với một literal string – như từ một variable như sau:
+Square brackets còn một chiêu hay hơn nữa: lấy tên property từ kết quả của bất kỳ expression nào, chứ không phải chỉ một literal string. Ví dụ từ một variable như sau:
 
 ```
 let key = "likes birds";
@@ -135,9 +141,9 @@ let key = "likes birds";
 user[key] = true;
 ```
 
-Ở đây, biến `key` có thể được tính toán tại run-time hoặc phụ thuộc vào input của người dùng. Và sau đó chúng ta sử dụng nó để truy cập property. Điều đó cho chúng ta một mức độ linh hoạt rất lớn.
+Ở đây, biến `key` có thể được tính tại run-time, hoặc phụ thuộc vào input người dùng. Rồi ta dùng nó để truy cập property. Kiểu này cho ta sự linh hoạt rất lớn.
 
-Ví dụ:
+Ví dụ: imagine người dùng gõ vào ô hỏi đáp, ta đọc giá trị theo đúng tên họ muốn:
 
 ```
 let user = {
@@ -151,7 +157,7 @@ let key = prompt("What do you want to know about the user?", "name");
 alert( user[key] ); // John (nếu nhập "name")
 ```
 
-Dot notation không thể được sử dụng theo cách tương tự:
+Dot notation không làm được trò tương tự:
 
 ```
 let user = {
@@ -163,7 +169,11 @@ let key = "name";
 alert( user.key ) // undefined
 ```
 
+> **Tóm gọn 1 câu:** Dùng ngoặc vuông `obj["key"]` khi tên property có khoảng trắng/ký tự đặc biệt, hoặc khi tên nằm trong một biến mà dot notation không xử lý được.
+
 ### [Computed properties](#computed-properties)
+
+Mục này chỉ cho bạn một cách viết gọn: đặt tên property ngay trong ngoặc vuông lúc khai báo object. Tiện khi tên phụ thuộc biến lúc chạy.
 
 Chúng ta có thể sử dụng square brackets trong một object literal, khi tạo một object. Điều đó được gọi là *computed properties*.
 
@@ -179,7 +189,7 @@ let bag = {
 alert( bag.apple ); // 5 nếu fruit="apple"
 ```
 
-Ý nghĩa của một computed property rất đơn giản: `[fruit]` có nghĩa là tên property nên được lấy từ `fruit`.
+Ý nghĩa của computed property rất đơn giản. Hãy đọc `[fruit]` như: "tên property cứ lấy từ biến `fruit`". Giống như dán nhãn cho ngăn tủ bằng nội dung ghi trên tờ giấy trong tay bạn.
 
 Vì vậy, nếu một visitor nhập `"apple"`, `bag` sẽ trở thành `{apple: 5}`.
 
@@ -195,7 +205,7 @@ bag[fruit] = 5;
 
 …Nhưng trông đẹp hơn.
 
-Chúng ta có thể sử dụng các expressions phức tạp hơn bên trong square brackets:
+Chúng ta có thể dùng expressions phức tạp hơn bên trong square brackets:
 
 ```
 let fruit = 'apple';
@@ -204,13 +214,17 @@ let bag = {
 };
 ```
 
-Square brackets mạnh mẽ hơn nhiều so với dot notation. Chúng cho phép bất kỳ property names nào và variables. Nhưng chúng cũng cồng kềnh hơn để viết.
+Square brackets mạnh hơn dot notation nhiều. Nó cho phép mọi property names và variables. Đổi lại, viết hơi cồng kềnh hơn.
 
-Vì vậy, phần lớn thời gian, khi property names đã biết và đơn giản, dot được sử dụng. Và nếu chúng ta cần thứ gì đó phức tạp hơn, thì chúng ta chuyển sang square brackets.
+Vì vậy, phần lớn thời gian, khi property names đã biết và đơn giản, người ta dùng dot. Còn khi cần thứ phức tạp hơn, ta chuyển sang square brackets.
+
+> **Tóm gọn 1 câu:** Computed properties cho phép đặt tên property bằng `[biến]` ngay trong object literal, giúp tạo key động mà không cần viết thêm dòng gán.
 
 ## [Property value shorthand](#property-value-shorthand)
 
-Trong code thực tế, chúng ta thường sử dụng các biến hiện có như values cho property names.
+Mục này dạy một mẹo viết ngắn giúp code bớt lặp. Bạn sẽ gặp nó khắp nơi trong code thật.
+
+Trong code thực tế, chúng ta thường dùng các biến hiện có làm values cho property names.
 
 Ví dụ:
 
@@ -227,9 +241,9 @@ let user = makeUser("John", 30);
 alert(user.name); // John
 ```
 
-Trongví dụ dụ trên, các properties có cùng tên với các biến. Trường hợp sử dụng tạo một property từ một variable rất phổ biến, vì vậy có một *property value shorthand* đặc biệt để làm cho nó ngắn hơn.
+Trong ví dụ trên, các properties có cùng tên với các biến. Trường hợp "tạo property từ một variable" quá phổ biến. Nên JavaScript cho sẵn một *property value shorthand* để viết ngắn hơn.
 
-Thay vì `name:name` chúng ta có thể chỉ viết `name`, như thế này:
+Thay vì `name:name` chúng ta chỉ cần viết `name`. Giống như khi điền form mà ô nào trùng tên giấy tờ thì chỉ cần gạch chân, khỏi chép lại:
 
 ```
 function makeUser(name, age) {
@@ -241,7 +255,7 @@ function makeUser(name, age) {
 }
 ```
 
-Chúng ta có thể sử dụng cả normal properties và shorthands trong cùng một object:
+Chúng ta có thể dùng cả normal properties và shorthands trong cùng một object:
 
 ```
 let user = {
@@ -250,11 +264,15 @@ let user = {
 };
 ```
 
+> **Tóm gọn 1 câu:** Khi tên biến trùng tên property, viết `name` thay cho `name: name` — code ngắn gọn hơn mà ý nghĩa không đổi.
+
 ## [Property names limitations](#property-names-limitations)
 
-Như chúng ta đã biết, một variable không thể có tên bằng một trong các language-reserved words như "for", "let", "return" v.v.
+Mục này trả lời câu hỏi: property có bị giới hạn đặt tên như biến không? Câu trả lời sẽ khiến bạn hơi bất ngờ.
 
-Nhưng đối với một object property, không có restriction như vậy:
+Như chúng ta đã biết, một variable không thể có tên trùng với các language-reserved words như "for", "let", "return" v.v.
+
+Nhưng với object property thì không có restriction như vậy:
 
 ```
 // these properties are all right
@@ -267,11 +285,11 @@ let obj = {
 alert( obj.for + obj.let + obj.return );  // 6
 ```
 
-Nói ngắn gọn, không có limitations trên property names. Chúng có thể là bất kỳ strings hoặc symbols nào (một type đặc biệt cho identifiers, sẽ được cover sau).
+Nói ngắn gọn: property names không có limitations. Chúng có thể là bất kỳ strings hoặc symbols nào (symbol là một type đặc biệt cho identifiers, sẽ được cover sau).
 
-Các types khác được autoconvert thành string.
+Các types khác sẽ tự động convert thành string.
 
-Ví dụ, một number `0` trở thành một string `"0"` khi được sử dụng làm property key:
+Ví dụ, một number `0` sẽ trở thành string `"0"` khi được dùng làm property key:
 
 ```
 let obj = {
@@ -283,7 +301,7 @@ alert( obj["0"] ); // test
 alert( obj[0] ); // test (cùng property)
 ```
 
-Có một gotcha nhỏ với một property đặc biệt được gọi là `__proto__`. Chúng ta không thể set nó thành một non-object value:
+Có một gotcha nhỏ với một property đặc biệt tên là `__proto__`. Chúng ta không thể set nó thành một non-object value:
 
 ```
 let obj = {};
@@ -291,15 +309,19 @@ obj.__proto__ = 5; // assign a number
 alert(obj.__proto__); // [object Object] - value là một object, không hoạt động như mong đợi
 ```
 
-Như chúng ta thấy từ code, việc assign cho một primitive `5` bị bỏ qua.
+Như chúng ta thấy từ code, việc assign cho một primitive `5` bị bỏ qua. Số 5 cứ "trượt" vào object như đá ném vào mặt nước: chìm mất, không để lại gì.
 
 Chúng ta sẽ cover bản chất đặc biệt của `__proto__` trong [các chương sau](/prototype-inheritance), và đề xuất các [cách để fix](/prototype-methods) behavior như vậy.
 
+> **Tóm gọn 1 câu:** Property names gần như tự do — kể cả từ khóa dành riêng — và mọi key không phải string/symbol đều bị tự động đổi thành string; riêng `__proto__` có hành vi đặc biệt.
+
 ## [Property existence test, "in" operator](#property-existence-test-in-operator)
 
-Một feature đáng chú ý của objects trong JavaScript, so với nhiều ngôn ngữ khác, là có thể truy cập bất kỳ property nào. Sẽ không có lỗi nếu property không tồn tại!
+Mục này dạy cách hỏi object: "bạn có property này không?". Hữu ích vì JavaScript không báo lỗi khi bạn truy cập property không tồn tại.
 
-Reading một non-existing property chỉ trả về `undefined`. Vì vậy chúng ta có thể dễ dàng kiểm tra xem property có tồn tại không:
+Một feature đáng chú ý của objects trong JavaScript, so với nhiều ngôn ngữ khác: bạn có thể truy cập bất kỳ property nào. Property không tồn tại? Cũng không có lỗi gì!
+
+Reading một non-existing property chỉ trả về `undefined`. Giống như tra từ điển mà không thấy từ — sách không chê, chỉ trả về "không có". Nhờ vậy ta có thể kiểm tra property có tồn tại không:
 
 ```
 let user = {};
@@ -307,7 +329,7 @@ let user = {};
 alert( user.noSuchProperty === undefined ); // true means "no such property"
 ```
 
-Cũng có một operator đặc biệt `"in"` cho việc đó.
+Cũng có một operator đặc biệt `"in"` làm đúng việc đó. Nó như gõ cửa hỏi: "nhà có ai tên này không?".
 
 Cú pháp là:
 
@@ -324,9 +346,9 @@ alert( "age" in user ); // true, user.age tồn tại
 alert( "blabla" in user ); // false, user.blabla không tồn tại
 ```
 
-Xin lưu ý rằng bên trái của `in` phải là *tên property*. Điều đó thường là một string được quoted.
+Xin lưu ý: bên trái của `in` phải là *tên property*. Thường là một string được quoted.
 
-Nếu chúng ta bỏ qua quotes, điều đó có nghĩa là một variable nên chứa tên thực tế để được kiểm tra. Ví dụ:
+Nếu bỏ quotes, JavaScript sẽ hiểu đó là tên một biến chứa tên property cần kiểm tra. Ví dụ:
 
 ```
 let user = { age: 30 };
@@ -335,11 +357,11 @@ let key = "age";
 alert( key in user ); // true, property "age" tồn tại
 ```
 
-Tại sao operator `in` tồn tại? Không đủ để compare với `undefined` sao?
+Tại sao operator `in` tồn tại? So sánh với `undefined` như trên chưa đủ sao?
 
-Chà, phần lớn thời gian, comparison với `undefined` hoạt động tốt. Nhưng có một trường hợp đặc biệt khi nó fail, nhưng `"in"` hoạt động chính xác.
+Chà, phần lớn thời gian, comparison với `undefined` hoạt động tốt. Nhưng có một trường hợp đặc biệt mà nó fail, còn `"in"` thì đúng.
 
-Đó là khi một object property tồn tại, nhưng lưu trữ `undefined`:
+Đó là khi property tồn tại, nhưng lại lưu trữ `undefined`:
 
 ```
 let obj = {
@@ -351,11 +373,15 @@ alert( obj.test ); // nó là undefined, vậy - không có property như vậy?
 alert( "test" in obj ); // true, property tồn tại!
 ```
 
-Trong code ở trên, property `obj.test` về mặt kỹ thuật tồn tại. Vì vậy operator `in` hoạt động đúng.
+Trong code ở trên, property `obj.test` về mặt kỹ thuật tồn tại. Vì vậy operator `in` trả lời đúng, còn phép so sánh `undefined` thì nhầm.
 
-Các tình huống như vậy xảy ra rất hiếm, vì `undefined` không nên được assign một cách explicit. Chúng ta chủ yếu sử dụng `null` cho các giá trị "unknown" hoặc "empty". Vì vậy operator `in` là một khách lạ hiếm trong code.
+Các tình huống như vậy xảy ra rất hiếm, vì `undefined` không nên được assign một cách explicit. Chúng ta chủ yếu dùng `null` cho các giá trị "unknown" hoặc "empty". Nên `in` là một khách lạ hiếm gặp trong code.
+
+> **Tóm gọn 1 câu:** Dùng `"key" in obj` để kiểm tra property có tồn tại không — chính xác cả khi property đó lưu giá trị `undefined`.
 
 ## [Vòng lặp "for..in"](#forin)
+
+Mục này dạy cách đi qua từng property của object, một lượt mỗi property. Cần nó khi bạn muốn xử lý toàn bộ dữ liệu trong object, ví dụ cộng dồn hay in ra.
 
 Để duyệt qua tất cả các keys của một object, có một dạng đặc biệt của vòng lặp: `for..in`. Đây là một thứ hoàn toàn khác từ construct `for(;;)` mà chúng ta đã học trước đó.
 
@@ -367,7 +393,7 @@ for (key in object) {
 }
 ```
 
-Ví dụ, hãy output tất cả các properties của `user`:
+Ví dụ, hãy output tất cả các properties của `user`.
 
 ```
 let user = {
@@ -384,17 +410,21 @@ for (let key in user) {
 }
 ```
 
-Lưu ý rằng tất cả các construct "for" cho phép chúng ta khai báo looping variable bên trong loop, như `let key` ở đây.
+Lưu ý: tất cả các construct "for" cho phép chúng ta khai báo looping variable bên trong loop, như `let key` ở đây.
 
-Ngoài ra, chúng ta có thể sử dụng một tên biến khác ở đây thay vì `key`. Ví dụ, `"for (let prop in obj)"` cũng được sử dụng rộng rãi.
+Ngoài ra, tên biến có thể đổi tùy ý thay vì `key`. Ví dụ, `"for (let prop in obj)"` cũng được dùng rất rộng rãi.
+
+> **Tóm gọn 1 câu:** `for (let key in object)` chạy qua từng key của object, cho phép bạn đọc hoặc xử lý mọi property chỉ với vài dòng code.
 
 ### [Ordered như một object](#ordered-like-an-object)
 
+Mục này trả lời: khi loop qua object, properties có giữ đúng thứ tự ta thêm vào không? Biết câu trả lời giúp bạn tránh bug ngớ ngẩn với các key là số.
+
 Các objects có ordered không? Nói cách khác, nếu chúng ta loop qua một object, chúng ta có nhận được tất cả các properties theo cùng thứ tự chúng được thêm không? Chúng ta có thể dựa vào điều này không?
 
-Câu trả lời ngắn gọn là: "ordered theo một cách đặc biệt": các integer properties được sort, các properties khác xuất hiện theo creation order. Chi tiết sẽ theo sau.
+Câu trả lời ngắn gọn là: "ordered theo một cách đặc biệt". Các integer properties được sort, còn các properties khác xuất hiện theo creation order. Chi tiết sẽ theo sau.
 
-Làmví dụ dụ, hãy xem xét một object với các mã điện thoại:
+Làm ví dụ, hãy xem xét một object với các mã điện thoại:
 
 ```
 let codes = {
@@ -410,9 +440,9 @@ for (let code in codes) {
 }
 ```
 
-Object có thể được sử dụng để đề xuất một danh sách các options cho người dùng. Nếu chúng ta đang tạo một site chủ yếu cho audience Đức thì chúng ta có lẽ muốn `49` là first.
+Object có thể được dùng để đưa ra một danh sách options cho người dùng. Nếu site của bạn chủ yếu dành cho audience Đức thì chắc bạn muốn `49` đứng first.
 
-Nhưng nếu chúng ta chạy code, chúng ta thấy một bức tranh hoàn toàn khác:
+Nhưng nếu chạy code, chúng ta thấy một bức tranh hoàn toàn khác:
 
 - USA (1) đi trước
 - sau đó Switzerland (41) và vân vân.
@@ -421,9 +451,9 @@ Các mã điện thoại đi theo ascending sorted order, vì chúng là integer
 
 Integer properties? Đó là gì?
 
-Thuật ngữ "integer property" ở đây có nghĩa là một string có thể được convert sang-and-from một integer mà không thay đổi.
+Thuật ngữ "integer property" ở đây nghĩa là: một string có thể được convert sang-and-from một integer mà không thay đổi. Hãy nghĩ như một tấm vé số in từ số nguyên — gập lại mở ra vẫn nguyên số đó.
 
-Vì vậy, `"49"` là một integer property name, vì khi nó được transform thành một số nguyên và trở lại, nó vẫn giống nhau. Nhưng `"+49"` và `"1.2"` thì không:
+Vì vậy, `"49"` là một integer property name. Vì khi nó được transform thành số nguyên rồi trở lại, nó vẫn giống nhau. Nhưng `"+49"` và `"1.2"` thì không:
 
 ```
 // Number(...) explicitly converts to a number
@@ -433,7 +463,7 @@ alert( String(Math.trunc(Number("+49"))) ); // "49", not same "+49" ⇒ not inte
 alert( String(Math.trunc(Number("1.2"))) ); // "1", not same "1.2" ⇒ not integer property
 ```
 
-…Mặt khác, nếu các keys là non-integer, thì chúng được liệt kê theo creation order,ví dụ dụ:
+…Mặt khác, nếu các keys là non-integer, thì chúng được liệt kê theo creation order. Ví dụ:
 
 ```
 let user = {
@@ -448,7 +478,7 @@ for (let prop in user) {
 }
 ```
 
-Vì vậy, để fix vấn đề với các mã điện thoại, chúng ta có thể "gian lận" bằng cách làm cho các mã trở thành non-integer. Thêm dấu cộng `"+"` trước mỗi mã là đủ.
+Vì vậy, để fix vấn đề với các mã điện thoại, chúng ta có thể "gian lận" một chút: làm cho các mã trở thành non-integer. Chỉ cần thêm dấu cộng `"+"` trước mỗi mã.
 
 Như thế này:
 
@@ -468,9 +498,13 @@ for (let code in codes) {
 
 Giờ nó hoạt động như mong đợi.
 
+> **Tóm gọn 1 câu:** Key dạng số nguyên bị sắp xếp tăng dần, key còn lại giữ thứ tự thêm vào — muốn giữ nguyên thứ tự, thêm `"+"` trước mã số cho key thành non-integer.
+
 ## [Tổng kết](#summary)
 
-Objects là các associative arrays với một số feature đặc biệt.
+Mục này gói lại toàn bộ những gì bạn vừa học về object, để bạn đối chiếu nhanh khi quên.
+
+Objects là các associative arrays với một số feature đặc biệt. Nói đời thường: giống một cây từ điển, tra theo nhãn là ra đồ.
 
 Chúng lưu trữ các properties (key-value pairs), trong đó:
 
@@ -488,7 +522,7 @@ Các operators bổ sung:
 - Để kiểm tra xem một property với key cho trước có tồn tại không: `"key" in obj`.
 - Để iterate qua một object: vòng lặp `for (let key in obj)`.
 
-Những gì chúng ta đã học trong chương này được gọi là "plain object", hoặc chỉ là `Object`.
+Những gì chúng ta đã học trong chương này được gọi là "plain object", hoặc chỉ là `Object`. Nó là dạng object "sạch" nhất, chưa pha thêm tính năng gì.
 
 Có nhiều kinds khác nhau của objects trong JavaScript:
 
@@ -497,9 +531,11 @@ Có nhiều kinds khác nhau của objects trong JavaScript:
 - `Error` để lưu trữ thông tin về lỗi.
 - …Vân vân.
 
-Chúng có các feature đặc biệt mà chúng ta sẽ học sau. Đôi khi người ta nói gì đó như "Array type" hoặc "Date type", nhưng chính thức chúng không phải là các types riêng biệt, mà thuộc về một single "object" data type. Và chúng extend nó theo nhiều cách khác nhau.
+Chúng có các feature đặc biệt mà chúng ta sẽ học sau. Đôi khi người ta nói "Array type" hoặc "Date type". Nhưng chính thức, chúng không phải là các types riêng biệt. Tất cả đều thuộc về một single "object" data type, và chỉ extend nó theo nhiều cách khác nhau.
 
-Objects trong JavaScript rất powerful. Ở đây chúng ta mới chỉ scratch the surface của một topic really huge. Chúng ta sẽ làm việc chặt chẽ với objects và học thêm về chúng trong các parts sau của tutorial.
+Objects trong JavaScript rất powerful. Ở đây chúng ta mới chỉ scratch the surface của một topic really huge. Hãy hình dung như mới đi được chặng đầu của một chuyến đường dài. Chúng ta sẽ làm việc chặt chẽ với objects và học thêm về chúng trong các parts sau của tutorial.
+
+> **Tóm gọn 1 câu:** Object lưu cặp key-value với key là string/symbol, truy cập bằng dot hoặc ngoặc vuông, xóa bằng `delete`, kiểm tra bằng `in`, duyệt bằng `for..in` — đó là toàn bộ nền tảng cần nhớ.
 
 ---
 
@@ -509,11 +545,13 @@ Objects trong JavaScript rất powerful. Ở đây chúng ta mới chỉ scratch
 
 ## [Tasks](#tasks)
 
+Phần này là bài tập để bạn tự tay luyện những gì vừa đọc. Làm trực tiếp trên sandbox, có tests kiểm tra sẵn.
+
 ### [Xin chào, object](#hello-object)
 
 importance: 5
 
-Viết code, một dòng cho mỗi action:
+Viết code, một dòng cho mỗi action. Như viết checklist việc cần làm, mỗi việc một dòng:
 
 1. Tạo một object trống `user`.
 2. Thêm property `name` với value `John`.
@@ -535,7 +573,7 @@ delete user.name;
 
 importance: 5
 
-Viết hàm `isEmpty(obj)` trả về `true` nếu object không có properties, `false` ngược lại.
+Viết hàm `isEmpty(obj)` trả về `true` nếu object không có properties, `false` ngược lại. Kiểu như kiểm tra ngăn tủ còn trống hay đã có đồ.
 
 Nó nên hoạt động như thế này:
 
@@ -553,7 +591,7 @@ alert( isEmpty(schedule) ); // false
 
 solution
 
-Chỉ cần loop qua object và `return false` ngay lập tức nếu có ít nhất một property.
+Cách làm rất đời thường: cứ lục lọi qua object. Gặp ngay một property thì `return false` liền, khỏi cần xem tiếp.
 
 ```
 function isEmpty(obj) {
@@ -571,7 +609,7 @@ function isEmpty(obj) {
 
 importance: 5
 
-Chúng ta có một object lưu trữ salaries của team:
+Chúng ta có một object lưu trữ salaries của team. Giống một bảng lương dán trên tủ: mỗi tên một số tiền.
 
 ```
 let salaries = {
@@ -581,9 +619,9 @@ let salaries = {
 }
 ```
 
-Viết code để sum tất cả salaries và lưu trong biến `sum`. Phải là `390` trongví dụ dụ trên.
+Viết code để sum tất cả salaries và lưu trong biến `sum`. Phải là `390` trong ví dụ trên.
 
-Nếu `salaries` trống, thì kết quả phải là `0`.
+Nếu `salaries` trống, thì kết quả phải là `0`. Giống cộng tiền lũy: không ai đóng thì tổng bằng không.
 
 solution
 
@@ -606,7 +644,7 @@ alert(sum); // 390
 
 importance: 3
 
-Tạo một hàm `multiplyNumeric(obj)` nhân tất cả các numeric property values của `obj` với `2`.
+Tạo một hàm `multiplyNumeric(obj)` nhân tất cả các numeric property values của `obj` với `2`. Chỉ nhân số thôi nhé, text thì để nguyên như cũ.
 
 Ví dụ:
 
@@ -628,7 +666,7 @@ menu = {
 };
 ```
 
-Xin lưu ý rằng `multiplyNumeric` không cần trả về gì. Nó nên modify object tại chỗ.
+Xin lưu ý rằng `multiplyNumeric` không cần trả về gì. Nó nên modify object tại chỗ — giống sửa đồ ngay trong tủ, khỏi cần mang ra rồi đắp lại.
 
 P.S. Sử dụng `typeof` để check cho một number ở đây.
 

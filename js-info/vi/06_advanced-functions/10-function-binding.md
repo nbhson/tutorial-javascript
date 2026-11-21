@@ -6,9 +6,13 @@
 
 Khi truyền phương thức của đối tượng làm callback, chẳng hạn như cho `setTimeout`, có một vấn đề đã biết: "mất `this`".
 
+Hãy nghĩ `this` như dòng tên trên phong bì: hàm cần biết mình làm việc cho "ai". Khi phong bì bị tách khỏi bìa thư, chữ trên đó mất nghĩa.
+
 Trong chương này, chúng ta sẽ xem các cách để sửa chữa nó.
 
 ## [Mất "this"](#losing-this)
+
+Mục này cho thấy `this` biến mất như thế nào trong thực tế — hiểu được bệnh mới chữa được.
 
 Chúng ta đã thấy các ví dụ về việc mất `this`. Một khi phương thức được chuyển ở đâu đó riêng biệt với đối tượng – `this` bị mất.
 
@@ -38,9 +42,13 @@ Phương thức `setTimeout` trong trình duyệt hơi đặc biệt: nó đặt
 
 Bài toán khá điển hình – chúng ta muốn truyền một phương thức đối tượng ở đâu đó (ở đây – đến bộ lập lịch) nơi nó sẽ được gọi. Làm thế nào để đảm bảo rằng nó sẽ được gọi trong đúng ngữ cảnh?
 
+> **Tóm gọn 1 câu:** Truyền phương thức đi riêng lẻ làm rớt `this` đi, nên hàm gọi không biết mình đang làm việc cho "ai".
+
 ## [Giải pháp 1: một hàm bao](#solution-1-a-wrapper)
 
-Giải pháp đơn giản nhất là sử dụng một hàm bao:
+Mục này đưa ra cách chữa đơn giản nhất: bọc phương thức trong một hàm khác.
+
+Giải pháp đơn giản nhất là sử dụng một hàm bao — giống như nhờ một người bạn giữ giùm địa chỉ nhà trước khi đi.
 
 ```
 let user = {
@@ -87,9 +95,15 @@ user = {
 
 Giải pháp tiếp theo đảm bảo rằng điều như vậy sẽ không xảy ra.
 
+> **Tóm gọn 1 câu:** Hàm bao chạy được, nhưng vì nó tra biến `user` lúc gọi nên nếu `user` đổi giữa chừng thì sẽ gọi nhầm đối tượng.
+
 ## [Giải pháp 2: bind](#solution-2-bind)
 
+Mục này giới thiệu `bind` — công cụ chính thức để "khóa cứng" `this` vào một hàm.
+
 Các hàm cung cấp một phương thức tích hợp [bind](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/bind) cho phép sửa chữa `this`.
+
+Hãy hình dung `bind` như làm chìa khóa dự phòng: bạn cố định một "chủ nhà" cho hàm từ đầu, sau đó hàm sẽ luôn mở cửa nhà đó, bất kể ai cầm chìa.
 
 Cú pháp cơ bản là:
 
@@ -192,7 +206,11 @@ for (let key in user) {
 
 Các thư viện JavaScript cũng cung cấp các hàm để bind hàng loạt tiện lợi, chẳng hạn như [\_.bindAll(object, methodNames)](https://lodash.com/docs#bindAll) trong lodash.
 
+> **Tóm gọn 1 câu:** `func.bind(context)` trả về hàm mới với `this` bị khóa vĩnh viễn, còn các đối số vẫn đi qua như thường.
+
 ## [Hàm partial](#partial-functions)
+
+Mục này cho thấy `bind` còn làm được chuyện khác: ghim cứng cả các đối số đầu vào, không chỉ `this`.
 
 Cho đến nay chúng ta chỉ đang nói về bind `this`. Hãy nâng lên một bước.
 
@@ -230,7 +248,7 @@ alert( double(5) ); // = mul(2, 5) = 10
 
 Cuộc gọi đến `mul.bind(null, 2)` tạo ra một hàm mới `double` truyền các cuộc gọi đến `mul`, cố định `null` làm context và `2` làm đối số đầu tiên. Các đối số tiếp theo được truyền "nguyên bản".
 
-Điều đó được gọi là [partial function application](https://en.wikipedia.org/wiki/Partial_application) – chúng ta tạo ra một hàm mới bằng cách cố định một số tham số của hàm hiện có.
+Điều đó được gọi là [partial function application](https://en.wikipedia.org/wiki/Partial_application) – chúng ta tạo ra một hàm mới bằng cách cố định một số tham số của hàm hiện có. Giống như đặt sẵn một nửa đơn hàng: gọi lần sau chỉ cần nói phần còn thiếu.
 
 Xin lưu ý rằng chúng ta thực sự không sử dụng `this` ở đây. Nhưng `bind` yêu cầu nó, vì vậy chúng ta phải đặt vào thứ gì đó như `null`.
 
@@ -256,7 +274,11 @@ Trong các trường hợp khác, partial application hữu ích khi chúng ta c
 
 Chẳng hạn, chúng ta có một hàm `send(from, to, text)`. Sau đó, bên trong một đối tượng `user` chúng ta có thể muốn sử dụng biến thể partial của nó: `sendTo(to, text)` gửi từ người dùng hiện tại.
 
+> **Tóm gọn 1 câu:** Partial application ghim một số đối số từ trước, tạo ra hàm mới ngắn gọn, dễ đọc hơn — như `double` từ `mul`.
+
 ## [Partial mà không cần context](#going-partial-without-context)
+
+Mục này trả lời: nếu chỉ muốn ghim đối số mà không muốn đụng tới `this` thì làm sao?
 
 Nếu chúng ta muốn cố định một số đối số, nhưng không phải context `this`? Chẳng hạn, cho một phương thức đối tượng.
 
@@ -299,6 +321,8 @@ Thật dễ dàng để làm điều đó với spread syntax, đúng không?
 
 Cũng có một sẵn [\_.partial](https://lodash.com/docs#partial) implementation từ thư viện lodash.
 
+> **Tóm gọn 1 câu:** Khi chỉ cần ghim đối số mà giữ nguyên `this`, hãy tự viết hàm `partial` (hoặc dùng lodash) thay vì `bind`.
+
 ## [Tóm tắt](#summary)
 
 Method `func.bind(context, ...args)` trả về một "biến thể bound" của hàm `func` cố định context `this` và các đối số đầu tiên nếu có.
@@ -308,6 +332,8 @@ Thông thường chúng ta áp dụng `bind` để cố định `this` cho một
 Khi chúng ta cố định một số đối số của một hàm hiện có, hàm kết quả (ít phổ quát hơn) được gọi là *partially applied* hoặc *partial*.
 
 Partials tiện lợi khi chúng ta không muốn lặp lại cùng một đối số nhiều lần. Giống như nếu chúng ta có một hàm `send(from, to)`, và `from` luôn luôn phải giống nhau cho nhiệm vụ của chúng ta, chúng ta có thể lấy một partial và tiếp tục với nó.
+
+> **Tóm gọn 1 câu:** `bind` cố định `this` (và có thể cả đối số đầu); partial là kết quả khi ta ghim cứng một vài đối số của hàm.
 
 ---
 
@@ -355,6 +381,8 @@ Context của một bound function bị hard-fixed. Không có cách nào để 
 
 Vì vậy, ngay cả khi chúng ta chạy `user.g()`, hàm gốc được gọi với `this=null`.
 
+> **Tóm gọn 1 câu:** `bind` khóa `this` vĩnh viễn — gọi qua object hay trực tiếp thì context vẫn y như lúc bind.
+
 ### [Second bind](#second-bind)
 
 importance: 5
@@ -391,6 +419,8 @@ Object [bound function](https://tc39.github.io/ecma262/#sec-bound-function-exoti
 
 Một hàm không thể được re-bind.
 
+> **Tóm gọn 1 câu:** Bind lần hai không đổi được `this` — context của lần bind đầu đã bị ghi nhớ vĩnh viễn.
+
 ### [Function property sau khi bind](#function-property-after-bind)
 
 importance: 5
@@ -415,6 +445,8 @@ solution
 Câu trả lời: `undefined`.
 
 Kết quả của `bind` là một object khác. Nó không có property `test`.
+
+> **Tóm gọn 1 câu:** `bind` tạo ra hàm mới hoàn toàn, nên các property gắn trên hàm cũ không theo sang.
 
 ### [Sửa một hàm bị mất "this"](#fix-a-function-that-loses-this)
 
@@ -493,6 +525,8 @@ Thông thường điều đó cũng hoạt động và trông tốt.
 
 Tuy nhiên, nó kém tin cậy hơn một chút trong các tình huống phức tạp hơn nơi biến `user` có thể thay đổi *sau khi* `askPassword` được gọi, nhưng *trước khi* người dùng trả lời và gọi `() => user.loginOk()`.
 
+> **Tóm gọn 1 câu:** Cách chữa là `bind(user)` cho từng phương thức; arrow function cũng chạy được nhưng dễ lệch nếu `user` đổi giữa chừng.
+
 ### [Partial application cho login](#partial-application-for-login)
 
 importance: 5
@@ -537,3 +571,5 @@ solution
    ```
    askPassword(user.login.bind(user, true), user.login.bind(user, false));
    ```
+
+> **Tóm gọn 1 câu:** Dùng arrow wrapper hoặc `bind(user, true/false)` — cả hai đều ghim được `user` và đối số `true/false` từ trước.

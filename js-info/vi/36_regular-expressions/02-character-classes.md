@@ -8,7 +8,7 @@ Hãy xem một bài toán thực tế – chúng ta có số điện thoại nh�
 
 Để làm điều đó, chúng ta có thể tìm và xóa tất cả những gì không phải số. Character class sẽ giúp ích được.
 
-*Character class* là một cách ghi đặc biệt để match bất kỳ ký tự nào thuộc một tập hợp nhất định.
+*Character class* là một cách ghi đặc biệt để match bất kỳ ký tự nào thuộc một tập hợp nhất định. Ví von: thay vì liệt kê từng mặt hàng khi đi chợ, bạn viết cả một "danh mục" — nói một chữ là chỉ trọn một nhóm.
 
 Ban đầu, hãy tìm hiểu class “chữ số”. Nó được viết là `\d` và có nghĩa là “bất kỳ một chữ số đơn lẻ”.
 
@@ -39,7 +39,7 @@ alert( str.match(regexp).join('') ); // 79031234567
 
 Đó là character class cho chữ số. Còn có các character class khác nữa.
 
-Các class được dùng nhiều nhất:
+Các class được dùng nhiều nhất — mỗi class là một "hộp phân loại" ký tự, như ba ngăn tủ đựng chữ số, khoảng trắng và ký tự thuộc từ:
 
 `\d` (“d” lấy từ “digit” – chữ số)
 :   Một chữ số: ký tự từ `0` đến `9`.
@@ -75,7 +75,9 @@ Match (mỗi character class trong regexp tương ứng với ký tự kết qu�
 
 ## [Class nghịch đảo](#inverse-classes)
 
-Với mỗi character class, luôn tồn tại một “class nghịch đảo”, được ghi bằng cùng chữ cái nhưng viết hoa.
+Mục này nói về "mặt trái" của ba class ở trên. Đọc để biết cách match **mọi thứ không thuộc nhóm** — cách làm rất hiệu quả khi bạn muốn "quét sạch" thứ không cần.
+
+Với mỗi character class, luôn tồn tại một “class nghịch đảo”, được ghi bằng cùng chữ cái nhưng viết hoa — giống như mặt bọn "từ chối": nếu `\d` nhận chữ số thì `\D` nhận tất cả trừ chữ số.
 
 “Nghịch đảo” có nghĩa là nó match mọi ký tự còn lại, ví dụ:
 
@@ -106,7 +108,9 @@ alert( str.replace(/\D/g, "") ); // 79031234567
 
 ## [Dấu chấm là “bất kỳ ký tự nào”](#a-dot-is-any-character)
 
-Dấu chấm `.` là một character class đặc biệt match “bất kỳ ký tự nào trừ xuống dòng”.
+Mục này nói về character class đặc biệt nhất: dấu chấm `.` — "con joker" khớp gần như mọi ký tự. Đọc để biết giới hạn của nó và cách bật chế độ match cả xuống dòng.
+
+Dấu chấm `.` là một character class đặc biệt match “bất kỳ ký tự nào trừ xuống dòng”. Hãy hình dung nó như một ghế trống trong đoàn hát: diễn viên nào (ký tự nào) ngồi vào cũng được, trừ "diễn viên" xuống dòng.
 
 Ví dụ:
 
@@ -131,6 +135,8 @@ alert( "CS4".match(/CS.4/) ); // null, không match vì không có ký tự cho 
 ```
 
 ### [Dấu chấm match bất kỳ ký tự với flag “s”](#dot-as-literally-any-character-with-s-flag)
+
+Mục con này nói về cách "nới lỏng" dấu chấm để nó match cả ký tự xuống dòng — có cần không tùy bài toán, nhưng biết là có công tắc này sẽ giúp bạn không bối rối khi gặp pattern có `s`.
 
 Mặc định, dấu chấm không match ký tự xuống dòng `\n`.
 
@@ -184,7 +190,7 @@ alert( "1 - 5".match(/\d\s-\s\d/) ); // 1 - 5, cũng hoạt động
 
 **Khoảng trắng là một ký tự. Quan trọng như mọi ký tự khác.**
 
-Ta không thể thêm hoặc xóa khoảng trắng khỏi regular expression và mong nó hoạt động như trước.
+Ta không thể thêm hoặc xóa khoảng trắng khỏi regular expression và mong nó hoạt động như trước. Hãy hình dung regexp như chìa khóa: mỗi rãnh (kể cả khoảng trống giữa các rãnh) đều phải khớp ổ khóa đúng từng ly — thay đổi một chỗ trống là chìa khóa không quay được.
 
 Nói cách khác, trong regular expression mọi ký tự đều quan trọng, kể cả khoảng trắng.
 
@@ -199,6 +205,8 @@ Có các character class sau:
 - `\w` – chữ cái Latin, chữ số, dấu gạch dưới `'_'`.
 - `\W` – mọi thứ trừ `\w`.
 - `.` – bất kỳ ký tự nào nếu regexp có flag `'s'`, nếu không thì bất kỳ ký tự nào trừ xuống dòng `\n`.
+
+> **Tóm gọn 1 câu:** Character class là "danh mục nhóm ký tự" — viết thường match đúng nhóm, viết hoa match phần còn lại, và dấu chấm là "joker" match gần như mọi thứ.
 
 …Nhưng chưa hết!
 

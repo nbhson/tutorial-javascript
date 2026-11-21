@@ -4,15 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Asynchronous iteration cho phép chúng ta iterate qua dữ liệu đến không đồng bộ, theo yêu cầu. Ví dụ, khi chúng ta tải một thứ gì đó từng chunk qua mạng. Và async generators làm cho nó thậm chí thuận tiện hơn.
+Asynchronous iteration cho phép chúng ta đi qua dữ liệu đến từng phần, theo kiểu "có rồi mới lấy tiếp". Ví dụ đời thường: giống như bạn đọc tin nhắn vừa nhận vừa trả lời, chứ không đợi cả hộp thư đầy mới đọc. Khi tải một file lớn qua mạng, dữ liệu về từng chunk một — đây chính là lúc cần nó. Async generators làm việc này càng dễ hơn.
 
-Hãy xem một ví dụ đơn giản trước, để nắm bắt cú pháp, và sau đó xem xét một trường hợp sử dụng thực tế.
+Trước tiên, xem ví dụ đơn giản để quen cú pháp. Sau đó mới đến ví dụ thực tế.
 
 ## [Nhắc lại iterables](#recall-iterables)
 
-Hãy nhắc lại chủ đề về iterables.
+Mục này ôn lại iterables — nền tảng để hiểu phần async phía sau. Nếu đã vững, bạn vẫn nên lướt nhanh.
 
-Ý tưởng là chúng ta có một đối tượng, như `range` ở đây:
+Ý tưởng: bạn có một đối tượng, ví dụ `range` như sau:
 
 ```
 let range = {
@@ -21,15 +21,15 @@ let range = {
 };
 ```
 
-…Và chúng ta muốn sử dụng vòng lặp `for..of` trên nó, như `for(value of range)`, để nhận các giá trị từ `1` đến `5`.
+…Và bạn muốn dùng vòng lặp `for..of` trên nó, như `for(value of range)`, để nhận các giá trị từ `1` đến `5`.
 
-Nói cách khác, chúng ta muốn thêm *khả năng iteration* cho đối tượng.
+Nói nôm na: bạn muốn "bật công tắc đi bộ từng bước" cho đối tượng — cho phép nó được đi qua giá trị từng cái một.
 
-Điều đó có thể được thực hiện bằng cách sử dụng một phương thức đặc biệt với tên `Symbol.iterator`:
+Muốn vậy, đối tượng cần một phương thức đặc biệt tên `Symbol.iterator`:
 
-- Phương thức này được gọi bởi cấu trúc `for..of` khi vòng lặp bắt đầu, và nó nên trả về một đối tượng có phương thức `next`.
-- Cho mỗi iteration, phương thức `next()` được invoke để nhận giá trị tiếp theo.
-- `next()` nên trả về một giá trị dưới dạng `{done: true/false, value:<loop value>}`, trong đó `done:true` có nghĩa là kết thúc vòng lặp.
+- `for..of` gọi phương thức này một lần khi vòng lặp bắt đầu, và nó trả về một đối tượng có phương thức `next`.
+- Mỗi vòng lặp, `next()` được gọi để lấy giá trị kế tiếp. Giống như lần lượt rút từng tờ vé số ra từ hộp.
+- `next()` trả về `{done: true/false, value:<giá trị vòng lặp>}`, trong đó `done:true` báo hiệu hết vé, dừng lại.
 
 Dưới đây là một implementation cho iterable `range`:
 
@@ -59,23 +59,27 @@ for(let value of range) {
 }
 ```
 
-Nếu có điều gì không rõ, xin hãy ghé thăm chương [Iterables](/iterable), nó cung cấp tất cả chi tiết về iterables thông thường.
+Nếu chưa rõ, hãy ghé chương [Iterables](/iterable), nó có đầy đủ chi tiết về iterables thông thường.
+
+> **Tóm gọn 1 câu:** Iterable là đối tượng có `Symbol.iterator`, cho phép `for..of` đi qua giá trị từng cái một.
 
 ## [Iterables không đồng bộ](#async-iterables)
 
-Asynchronous iteration cần thiết khi các giá trị đến không đồng bộ: sau `setTimeout` hoặc một loại delay khác.
+Mục này trả lời câu hỏi: làm sao khi giá trị "về chậm" (ví dụ qua mạng) thì vẫn đi qua được? Đó là lúc cần async iterable.
 
-Trường hợp phổ biến nhất là đối tượng cần thực hiện một yêu cầu mạng để cung cấp giá trị tiếp theo, chúng ta sẽ thấy một ví dụ thực tế của nó một chút sau.
+Asynchronous iteration cần thiết khi giá trị đến không đồng bộ: sau `setTimeout` hoặc một loại delay khác.
 
-Để làm cho một đối tượng iterable một cách asynchronous:
+Trường hợp phổ biến nhất: đối tượng phải gọi mạng để lấy giá trị tiếp theo. Ví dụ thực tế sẽ thấy ngay phía dưới.
 
-1. Sử dụng `Symbol.asyncIterator` thay vì `Symbol.iterator`.
-2. Phương thức `next()` nên trả về một promise (để fulfill với giá trị tiếp theo).
-   - Từ khóa `async` xử lý nó, chúng ta chỉ cần làm `async next()`.
-3. Để iterate qua đối tượng như vậy, chúng ta nên sử dụng vòng lặp `for await (let item of iterable)`.
-   - Lưu ý từ `await`.
+Để làm một đối tượng thành async iterable:
 
-Như một ví dụ bắt đầu, hãy tạo một đối tượng iterable `range`, giống như cái trước, nhưng bây giờ nó sẽ trả về giá trị không đồng bộ, một cái mỗi giây.
+1. Dùng `Symbol.asyncIterator` thay vì `Symbol.iterator`.
+2. Phương thức `next()` trả về một promise (tức là "hứa" sẽ có giá trị tiếp theo sau).
+   - Từ khóa `async` lo việc đó. Chỉ cần viết `async next()`.
+3. Để đi qua đối tượng như vậy, dùng vòng lặp `for await (let item of iterable)`.
+   - Chú ý chữ `await`.
+
+Ví dụ khởi động: tạo một `range` giống hệt trước, nhưng giờ mỗi giá trị về sau 1 giây delay.
 
 Tất cả những gì chúng ta cần làm là thực hiện một vài thay thế trong mã ở trên:
 
@@ -113,14 +117,14 @@ let range = {
 })();
 ```
 
-Như chúng ta có thể thấy, cấu trúc tương tự như các iterator thông thường:
+Có thể thấy, cấu trúc giống hệt iterator thường:
 
-1. Để làm cho một đối tượng asynchronously iterable, nó phải có phương thức `Symbol.asyncIterator` `(1)`.
-2. Phương thức này phải trả về đối tượng có phương thức `next()` trả về một promise `(2)`.
-3. Phương thức `next()` không nhất thiết phải `async`, nó có thể là một phương thức thông thường trả về promise, nhưng `async` cho phép chúng ta sử dụng `await`, vì vậy thuận tiện. Ở đây chúng ta chỉ delay trong một giây `(3)`.
-4. Để iterate, chúng ta sử dụng `for await(let value of range)` `(4)`, cụ thể là thêm "await" sau "for". Nó gọi `range[Symbol.asyncIterator]()` một lần, và sau đó `next()` của nó cho các giá trị.
+1. Để đối tượng đi qua được theo kiểu async, nó cần phương thức `Symbol.asyncIterator` `(1)`.
+2. Phương thức này trả về đối tượng có `next()`, và `next()` trả về promise `(2)`.
+3. `next()` không bắt buộc phải `async`; viết hàm thường trả về promise cũng được. Nhưng `async` cho phép dùng `await`, nên tiện hơn. Ở đây ta chỉ delay 1 giây `(3)`.
+4. Để đi qua, dùng `for await(let value of range)` `(4)` — thêm "await" sau "for". Nó gọi `range[Symbol.asyncIterator]()` một lần, rồi gọi `next()` liên tục để lấy giá trị.
 
-Dưới đây là một bảng nhỏ với các khác biệt:
+So sánh nhanh hai loại trong bảng dưới đây:
 
 |  | Iterators | Async iterators |
 | --- | --- | --- |
@@ -128,29 +132,33 @@ Dưới đây là một bảng nhỏ với các khác biệt:
 | Giá trị trả về của `next()` là | any value | `Promise` |
 | để loop, sử dụng | `for..of` | `for await..of` |
 
+> **Cách đọc bảng này:** Mỗi dòng so sánh một điểm giữa iterator thường (cột 2) và async iterator (cột 3). Đọc ngang để thấy chỉ khác nhau ở "có async" ở đó.
+
 Cú pháp spread `...` không hoạt động asynchronous
 
-Các tính năng yêu cầu các iterator regular, synchronous, không hoạt động với các async iterator.
+Tính năng nào yêu cầu iterator thường (synchronous) thì không dùng được với async iterator.
 
-Ví dụ, cú pháp spread sẽ không hoạt động:
+Ví dụ, spread sẽ báo lỗi:
 
 ```
 alert( [...range] ); // Error, không có Symbol.iterator
 ```
 
-Điều đó tự nhiên, vì nó mong đợi tìm thấy `Symbol.iterator`, không phải `Symbol.asyncIterator`.
+Điều đó dễ hiểu: spread tìm `Symbol.iterator`, không phải `Symbol.asyncIterator`.
 
-Cũng đúng cho `for..of`: cú pháp không có `await` cần `Symbol.iterator`.
+`for..of` cũng vậy: không có `await` thì nó cần `Symbol.iterator`.
+
+> **Tóm gọn 1 câu:** Async iterable = đổi `Symbol.iterator` thành `Symbol.asyncIterator`, `next()` trả promise, và dùng `for await..of`.
 
 ## [Nhắc lại generators](#recall-generators)
 
-Bây giờ hãy nhắc lại generators, vì chúng cho phép làm cho mã iteration ngắn hơn nhiều. Hầu hết thời gian, khi chúng ta muốn tạo một iterable, chúng ta sẽ sử dụng generators.
+Mục này ôn generators — công cụ giúp viết mã iteration gọn hơn nhiều. Về sau hầu như luôn dùng generator khi cần tạo iterable.
 
-Vì sự đơn giản thuần túy, bỏ qua một số thứ quan trọng, chúng là "các hàm tạo ra (yield) các giá trị". Chúng được giải thích chi tiết trong chương [Generators](/generators).
+Hiểu nôm na, generator là "hàm tạo ra (yield) các giá trị". Nó giống máy bán nước: bấm một lần, lấy một lon; bấm tiếp, lấy lon nữa. Chi tiết đầy đủ nằm ở chương [Generators](/generators).
 
-Generators được đánh dấu với `function*` (lưu ý ngôi sao) và sử dụng `yield` để tạo ra giá trị, sau đó chúng ta có thể sử dụng `for..of` để loop qua chúng.
+Generators được đánh dấu bằng `function*` (chú ý ngôi sao), dùng `yield` để "phát" giá trị, rồi ta dùng `for..of` để đi qua chúng.
 
-Ví dụ này tạo ra một sequence của các giá trị từ `start` đến `end`:
+Ví dụ sau tạo chuỗi giá trị từ `start` đến `end`:
 
 ```
 function* generateSequence(start, end) {
@@ -164,7 +172,7 @@ for(let value of generateSequence(1, 5)) {
 }
 ```
 
-Như chúng ta đã biết, để làm cho một đối tượng iterable, chúng ta nên thêm `Symbol.iterator` vào nó.
+Như đã biết, để đối tượng đi qua được bằng `for..of`, ta thêm `Symbol.iterator` vào nó.
 
 ```
 let range = {
@@ -176,7 +184,7 @@ let range = {
 };
 ```
 
-Practice phổ biến cho `Symbol.iterator` là trả về một generator, nó làm cho mã ngắn hơn, như bạn có thể thấy:
+Practice phổ biến cho `Symbol.iterator` là trả về một generator. Mã gọn hơn hẳn:
 
 ```
 let range = {
@@ -197,19 +205,21 @@ for(let value of range) {
 
 Xin xem chương [Generators](/generators) nếu bạn muốn thêm chi tiết.
 
-Trong các generator thông thường chúng ta không thể sử dụng `await`. Tất cả các giá trị phải đến synchronous, như yêu cầu bởi cấu trúc `for..of`.
+Trong generator thường, ta không thể dùng `await`. Tất cả giá trị phải đến ngay lập tức, như `for..of` yêu cầu.
 
-Nếu chúng ta muốn tạo ra giá trị một cách asynchronous? Từ các yêu cầu mạng, ví dụ.
+Nếu muốn phát giá trị theo kiểu "chờ rồi mới có" — ví dụ từ yêu cầu mạng thì sao?
 
-Hãy chuyển sang async generators để làm cho điều đó có thể.
+Async generators chính là lời giải, xem ngay mục sau.
+
+> **Tóm gọn 1 câu:** Generator (`function*` + `yield`) là cách ngắn gọn nhất để tạo iterable.
 
 ## [Async generators (cuối cùng)](#async-generators-finally)
 
-Đối với hầu hết các ứng dụng thực tế, khi chúng ta muốn tạo một đối tượng async tạo ra một sequence của các giá trị, chúng ta có thể sử dụng một async generator.
+Đây là mục chính của bài. Khi cần tạo đối tượng async phát ra chuỗi giá trị, hãy dùng async generator.
 
-Cú pháp đơn giản: thêm `async` trước `function*`. Điều đó làm cho generator trở nên asynchronous.
+Cú pháp đơn giản: thêm `async` trước `function*`. Generator giờ trở nên asynchronous.
 
-Và sau đó sử dụng `for await (...)` để iterate qua nó, như thế này:
+Sau đó dùng `for await (...)` để đi qua nó, như thế này:
 
 ```
 async function* generateSequence(start, end) {
@@ -234,29 +244,31 @@ async function* generateSequence(start, end) {
 })();
 ```
 
-Vì generator là asynchronous, chúng ta có thể sử dụng `await` bên trong nó, dựa vào promises, thực hiện các yêu cầu mạng và vân vân.
+Vì generator là asynchronous, ta có thể dùng `await` bên trong nó: chờ promise, gọi mạng, vân vân.
 
 Under-the-hood difference
 
-Về mặt kỹ thuật, nếu bạn là một người đọc nâng cao nhớ các chi tiết về generators, có một sự khác biệt nội bộ.
+Về mặt kỹ thuật, nếu bạn nhớ chi tiết về generators, có một khác biệt nội bộ đáng chú ý.
 
-Đối với async generators, phương thức `generator.next()` là asynchronous, nó trả về promises.
+Với async generator, phương thức `generator.next()` là asynchronous — nó trả về promises.
 
-Trong một generator thông thường chúng ta sẽ sử dụng `result = generator.next()` để nhận giá trị. Trong một async generator, chúng ta nên thêm `await`, như thế này:
+Generator thường dùng `result = generator.next()` để lấy giá trị. Async generator phải thêm `await`:
 
 ```
 result = await generator.next(); // result = {value: ..., done: true/false}
 ```
 
-Đó là lý do tại sao async generators hoạt động với `for await...of`.
+Đó là lý do async generators hoạt động với `for await...of`.
+
+> **Tóm gọn 1 câu:** Async generator = `async function*`, cho phép `await` bên trong và đi qua bằng `for await..of`.
 
 ### [Range iterable không đồng bộ](#async-iterable-range)
 
-Generators thông thường có thể được sử dụng như `Symbol.iterator` để làm cho mã iteration ngắn hơn.
+Mục này ghép hai mảnh trước lại: dùng async generator làm `Symbol.asyncIterator` cho một đối tượng.
 
-Tương tự như vậy, async generators có thể được sử dụng như `Symbol.asyncIterator` để thực hiện asynchronous iteration.
+Generator thường có thể dùng làm `Symbol.iterator` để mã ngắn hơn. Tương tự, async generator có thể dùng làm `Symbol.asyncIterator` để đi qua kiểu async.
 
-Ví dụ, chúng ta có thể làm cho đối tượng `range` tạo ra giá trị một cách asynchronous, một lần mỗi giây, bằng cách thay thế `Symbol.iterator` synchronous bằng `Symbol.asyncIterator` asynchronous:
+Ví dụ: cho `range` phát giá trị mỗi giây, bằng cách thay `Symbol.iterator` thường bằng `Symbol.asyncIterator`:
 
 ```
 let range = {
@@ -284,31 +296,33 @@ let range = {
 })();
 ```
 
-Bây giờ các giá trị đến với độ trễ 1 giây giữa chúng.
+Bây giờ các giá trị về cách nhau 1 giây.
 
 Xin lưu ý:
 
-Về mặt kỹ thuật, chúng ta có thể thêm cả `Symbol.iterator` và `Symbol.asyncIterator` vào đối tượng, vì vậy nó vừa synchronously iterable (`for..of`) vừa asynchronously iterable (`for await..of`).
+Về mặt kỹ thuật, có thể gắn cả `Symbol.iterator` và `Symbol.asyncIterator` vào một đối tượng. Khi đó nó vừa đi qua được bằng `for..of`, vừa bằng `for await..of`.
 
-Trong thực tế, điều đó sẽ là một điều kỳ lạ để làm.
+Trong thực tế, làm vậy khá hiếm và hay gây rối.
+
+> **Tóm gọn 1 câu:** Viết tắt `async *[Symbol.asyncIterator]()` giúp tạo async iterable cực gọn.
 
 ## [Ví dụ thực tế: paginated data](#real-life-example-paginated-data)
 
-Cho đến nay chúng ta đã thấy các ví dụ cơ bản, để có được sự hiểu biết. Bây giờ hãy xem xét một trường hợp sử dụng thực tế.
+Mục này cho thấy async generator dùng được ở đời thực, không chỉ trong ví dụ sách giáo khoa.
 
-Có nhiều dịch vụ online cung cấp dữ liệu phân trang. Ví dụ, khi chúng ta cần một danh sách user, một request trả về một count được định trước (ví dụ 100 users) — "một trang", và cung cấp một URL đến trang tiếp theo.
+Nhiều dịch vụ online trả dữ liệu theo trang. Ví dụ, cần danh sách user: một request trả về một số lượng định trước (ví dụ 100 users) — gọi là "một trang", kèm URL tới trang tiếp theo.
 
-Mẫu này rất phổ biến. Đó không phải là về user, mà chỉ về bất kỳ thứ gì.
+Mẫu này rất phổ biến. Không chỉ với user, mà với mọi loại dữ liệu.
 
-Ví dụ, GitHub cho phép chúng ta truy xuất commits theo cách phân trang tương tự:
+Ví dụ, GitHub cho phép lấy commits theo cách phân trang tương tự:
 
-- Chúng ta nên thực hiện yêu cầu đến `fetch` dưới dạng `https://api.github.com/repos/<repo>/commits`.
-- Nó phản hồi với một JSON của 30 commits, và cũng cung cấp một liên kết đến trang tiếp theo trong header `Link`.
-- Sau đó chúng ta có thể sử dụng liên kết đó cho yêu cầu tiếp theo, để nhận thêm commits, và cứ thế.
+- Ta gọi request tới `fetch` với địa chỉ `https://api.github.com/repos/<repo>/commits`.
+- Nó phản hồi bằng JSON gồm 30 commits, kèm liên kết tới trang tiếp theo trong header `Link`.
+- Dùng liên kết đó cho request tiếp theo để lấy thêm commits, cứ thế tiếp tục.
 
-Đối với mã của chúng ta, chúng ta muốn có một cách đơn giản hơn để nhận commits.
+Với mã của ta, muốn một cách đơn giản hơn để nhận commits.
 
-Hãy tạo một hàm `fetchCommits(repo)` nhận commits cho chúng ta, thực hiện các yêu cầu bất cứ khi nào cần. Và để nó lo lắng về tất cả các thứ pagination. Đối với chúng ta sẽ là async iteration `for await..of` đơn giản.
+Hãy tạo hàm `fetchCommits(repo)` lấy commits giúp ta, tự gọi request khi cần. Nó lo toàn bộ chuyện phân trang; với ta chỉ còn vòng lặp `for await..of` đơn giản.
 
 Vì vậy cách sử dụng sẽ giống như thế này:
 
@@ -344,17 +358,17 @@ async function* fetchCommits(repo) {
 }
 ```
 
-Giải thích thêm về cách nó hoạt động:
+Giải thích thêm cách nó hoạt động:
 
-1. Chúng ta sử dụng phương thức browser [fetch](/fetch) để tải các commits.
+1. Ta dùng phương thức [fetch](/fetch) của browser để tải commits.
 
-   - URL ban đầu là `https://api.github.com/repos/<repo>/commits`, và trang tiếp theo sẽ nằm trong header `Link` của response.
-   - Phương thức `fetch` cho phép chúng ta cung cấp authorization và các header khác nếu cần – ở đây GitHub yêu cầu `User-Agent`.
+   - URL ban đầu là `https://api.github.com/repos/<repo>/commits`, và trang tiếp theo nằm trong header `Link` của response.
+   - `fetch` cho phép cung cấp authorization và các header khác nếu cần — ở đây GitHub yêu cầu `User-Agent`.
 2. Các commits được trả về dưới dạng JSON.
-3. Chúng ta nên nhận URL trang tiếp theo từ header `Link` của response. Nó có một định dạng đặc biệt, vì vậy chúng ta sử dụng regular expression cho điều đó (chúng ta sẽ học tính năng này trong [Regular expressions](/regular-expressions)).
+3. Lấy URL trang tiếp theo từ header `Link` của response. Header này có định dạng đặc biệt, nên ta dùng regular expression (tính năng này học ở [Regular expressions](/regular-expressions)).
 
-   - URL trang tiếp theo có thể trông như `https://api.github.com/repositories/93253246/commits?page=2`. Nó được tạo bởi chính GitHub.
-4. Sau đó chúng ta yield các commits đã nhận từng cái một, và khi chúng kết thúc, iteration `while(url)` tiếp theo sẽ kích hoạt, thực hiện một yêu cầu khác.
+   - URL trang tiếp theo có thể trông như `https://api.github.com/repositories/93253246/commits?page=2`. GitHub tự tạo nó.
+4. Rồi ta yield các commits đã nhận từng cái một. Khi hết trang, vòng `while(url)` chạy tiếp và thực hiện request khác.
 
 Một ví dụ về sử dụng (hiển thị tác giả commits trong console):
 
@@ -377,15 +391,17 @@ Một ví dụ về sử dụng (hiển thị tác giả commits trong console):
 // Lưu ý: Nếu bạn đang chạy điều này trong một sandbox bên ngoài, bạn cần dán ở đây hàm fetchCommits được mô tả ở trên
 ```
 
-Đó chính xác là những gì chúng ta muốn.
+Đó chính xác là điều ta muốn.
 
-Cơ chế nội bộ của các yêu cầu phân trang là vô hình từ bên ngoài. Đối với chúng ta đó chỉ là một async generator trả về các commits.
+Cơ chế phân trang bên trong hoàn toàn vô hình với bên ngoài. Với ta, nó chỉ là một async generator trả về commits.
+
+> **Tóm gọn 1 câu:** Async generator gói toàn bộ việc lấy dữ liệu nhiều trang vào một vòng `for await..of` duy nhất.
 
 ## [Tóm tắt](#summary)
 
-Các iterator và generator thông thường hoạt động tốt với dữ liệu không mất thời gian để tạo.
+Iterators và generators thường dùng tốt cho dữ liệu có ngay lập tức.
 
-Khi chúng ta mong đợi dữ liệu đến không đồng bộ, với delays, các async counterparts của chúng có thể được sử dụng, và `for await..of` thay vì `for..of`.
+Khi dữ liệu về "chậm rãi" — có delay — hãy dùng phiên bản async, và `for await..of` thay vì `for..of`.
 
 Khác biệt cú pháp giữa async và regular iterators:
 
@@ -394,6 +410,8 @@ Khác biệt cú pháp giữa async và regular iterators:
 | Method để cung cấp iterator | `Symbol.iterator` | `Symbol.asyncIterator` |
 | Giá trị trả về của `next()` là | `{value:…, done: true/false}` | `Promise` resolve đến `{value:…, done: true/false}` |
 
+> **Cách đọc bảng này:** Cột giữa là bản thường, cột phải là bản async. Nhìn ngang một dòng là thấy ngay điểm khác biệt.
+
 Khác biệt cú pháp giữa async và regular generators:
 
 |  | Generators | Async generators |
@@ -401,6 +419,10 @@ Khác biệt cú pháp giữa async và regular generators:
 | Declaration | `function*` | `async function*` |
 | Giá trị trả về của `next()` là | `{value:…, done: true/false}` | `Promise` resolve đến `{value:…, done: true/false}` |
 
-Trong web-development chúng ta thường gặp streams dữ liệu, khi nó chảy từng chunk. Ví dụ, tải xuống hoặc tải lên một file lớn.
+> **Cách đọc bảng này:** So sánh cách khai báo và kiểu trả về của `next()` giữa generator thường và async generator.
 
-Chúng ta có thể sử dụng async generators để xử lý dữ liệu như vậy. Cũng đáng lưu ý là trong một số environments, như trong browsers, có một API khác được gọi là Streams, cung cấp các interfaces đặc biệt để làm việc với các streams như vậy, để transform dữ liệu và để truyền nó từ stream này sang stream khác (ví dụ tải xuống từ một nơi và ngay lập tức gửi đến nơi khác).
+Trong web-development, ta thường gặp streams dữ liệu — dữ liệu chảy đến từng chunk. Ví dụ: tải xuống hoặc tải lên một file lớn.
+
+Ta có thể dùng async generators để xử lý dữ liệu như vậy. Cũng đáng lưu ý: một số environments (ví dụ browsers) có API khác tên là Streams, cung cấp các interfaces đặc biệt để làm việc với streams, để transform dữ liệu và truyền từ stream này sang stream khác (ví dụ tải xuống từ một nơi rồi lập tức gửi tới nơi khác).
+
+> **Tóm gọn 1 câu:** Dữ liệu đến chậm thì dùng async iterators/generators với `for await..of`.

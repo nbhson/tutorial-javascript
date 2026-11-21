@@ -4,17 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-As we know from the chapter [Data types](/types), there are eight data types in JavaScript. Seven of them are called “primitive”, because their values contain only a single thing (be it a string or a number or whatever).
+From the chapter [Data types](/types) you already know: JavaScript has eight data types. Seven of them are “primitive”. Think of a primitive as a single item — one number, one string. Like one coin in your pocket.
 
-In contrast, objects are used to store keyed collections of various data and more complex entities. In JavaScript, objects penetrate almost every aspect of the language. So we must understand them first before going in-depth anywhere else.
+Objects are different. An object is like a drawer with many labeled compartments. Each compartment holds something: a name, a number, even another drawer. In JavaScript, objects are everywhere. That’s why we must understand them before anything else.
 
-An object can be created with curly braces `{…}` with an optional list of *properties*. A property is a “key: value” pair, where `key` is a string (also called a “property name”), and `value` can be anything.
+You create an object with curly braces `{…}`. Inside, you can list *properties*. A property is a “key: value” pair. The `key` is a string (also called a “property name”). The `value` can be anything — like the label on a folder and what’s inside the folder.
 
-We can imagine an object as a cabinet with signed files. Every piece of data is stored in its file by the key. It’s easy to find a file by its name or add/remove a file.
+A good mental picture: an object is a cabinet with signed files. Each file has a name tag. Need a file? Look it up by name. Want to add or remove one? Easy.
 
 ![](/article/object/object.svg)
 
-An empty object (“empty cabinet”) can be created using one of two syntaxes:
+An empty object (an “empty cabinet”) has two possible syntaxes:
 
 ```
 let user = new Object(); // "object constructor" syntax
@@ -23,11 +23,13 @@ let user = {};  // "object literal" syntax
 
 ![](/article/object/object-user-empty.svg)
 
-Usually, the curly braces `{...}` are used. That declaration is called an *object literal*.
+In practice, people use the curly braces `{...}`. This form is called an *object literal*.
 
 ## [Literals and properties](#literals-and-properties)
 
-We can immediately put some properties into `{...}` as “key: value” pairs:
+This section shows how to put data into an object right away and how to read, add, or remove it later.
+
+You can fill `{...}` with “key: value” pairs from the start:
 
 ```
 let user = {     // an object
@@ -36,20 +38,20 @@ let user = {     // an object
 };
 ```
 
-A property has a key (also known as “name” or “identifier”) before the colon `":"` and a value to the right of it.
+A property has a key (also called “name” or “identifier”) before the colon `":"`. The value sits to the right of it.
 
-In the `user` object, there are two properties:
+Our `user` object now holds two properties:
 
-1. The first property has the name `"name"` and the value `"John"`.
-2. The second one has the name `"age"` and the value `30`.
+1. The first is named `"name"` and holds the value `"John"`.
+2. The second is named `"age"` and holds the value `30`.
 
-The resulting `user` object can be imagined as a cabinet with two signed files labeled “name” and “age”.
+Picture `user` as a cabinet with two signed files: “name” and “age”.
 
 ![](/article/object/object-user.svg)
 
-We can add, remove and read files from it at any time.
+You can add, remove, and read files from this cabinet at any time.
 
-Property values are accessible using the dot notation:
+To read a value, use the dot notation:
 
 ```
 // get property values of the object:
@@ -57,7 +59,7 @@ alert( user.name ); // John
 alert( user.age ); // 30
 ```
 
-The value can be of any type. Let’s add a boolean one:
+A value can be of any type. Let’s add a boolean:
 
 ```
 user.isAdmin = true;
@@ -65,7 +67,7 @@ user.isAdmin = true;
 
 ![](/article/object/object-user-isadmin.svg)
 
-To remove a property, we can use the `delete` operator:
+To remove a property, use the `delete` operator — like pulling a file out of the cabinet:
 
 ```
 delete user.age;
@@ -73,7 +75,7 @@ delete user.age;
 
 ![](/article/object/object-user-delete.svg)
 
-We can also use multiword property names, but then they must be quoted:
+Multiword property names also work, but they must be quoted:
 
 ```
 let user = {
@@ -85,7 +87,7 @@ let user = {
 
 ![](/article/object/object-user-props.svg)
 
-The last property in the list may end with a comma:
+The last property may end with a comma:
 
 ```
 let user = {
@@ -94,22 +96,26 @@ let user = {
 }
 ```
 
-That is called a “trailing” or “hanging” comma. Makes it easier to add/remove/move around properties, because all lines become alike.
+That’s a “trailing” or “hanging” comma. It makes lines look identical. So adding, removing, or moving properties is easier.
+
+> **One-line summary:** An object is a set of “key: value” pairs — you can add, read, change, and delete them anytime with dot notation and `delete`.
 
 ## [Square brackets](#square-brackets)
 
-For multiword properties, the dot access doesn’t work:
+Some property names break the dot. This section shows the fix: square brackets.
+
+For multiword properties, dot access fails:
 
 ```
 // this would give a syntax error
 user.likes birds = true
 ```
 
-JavaScript doesn’t understand that. It thinks that we address `user.likes`, and then gives a syntax error when comes across unexpected `birds`.
+JavaScript can’t parse that. It reads `user.likes` first, then trips over the unexpected `birds` and throws a syntax error.
 
-The dot requires the key to be a valid variable identifier. That implies: contains no spaces, doesn’t start with a digit and doesn’t include special characters (`$` and `_` are allowed).
+Why? The dot demands a valid variable identifier as the key. That means: no spaces, no leading digit, no special characters (only `$` and `_` are allowed).
 
-There’s an alternative “square bracket notation” that works with any string:
+Square bracket notation lifts that limit. It accepts any string:
 
 ```
 let user = {};
@@ -124,9 +130,9 @@ alert(user["likes birds"]); // true
 delete user["likes birds"];
 ```
 
-Now everything is fine. Please note that the string inside the brackets is properly quoted (any type of quotes will do).
+Now everything works. Note that the string inside the brackets must be quoted (any quote type is fine).
 
-Square brackets also provide a way to obtain the property name as the result of any expression – as opposed to a literal string – like from a variable as follows:
+Square brackets can do something the dot cannot: take the property name from an expression — for example, from a variable:
 
 ```
 let key = "likes birds";
@@ -135,7 +141,7 @@ let key = "likes birds";
 user[key] = true;
 ```
 
-Here, the variable `key` may be calculated at run-time or depend on the user input. And then we use it to access the property. That gives us a great deal of flexibility.
+Here, `key` may be computed at run-time or come from user input. Then we use it to fetch the property. That’s real flexibility.
 
 For instance:
 
@@ -151,7 +157,7 @@ let key = prompt("What do you want to know about the user?", "name");
 alert( user[key] ); // John (if enter "name")
 ```
 
-The dot notation cannot be used in a similar way:
+The dot notation cannot do this:
 
 ```
 let user = {
@@ -165,7 +171,9 @@ alert( user.key ) // undefined
 
 ### [Computed properties](#computed-properties)
 
-We can use square brackets in an object literal, when creating an object. That’s called *computed properties*.
+This section introduces a shortcut: computing the key while writing the object itself.
+
+You can use square brackets inside an object literal, right at creation time. That’s called *computed properties*.
 
 For instance:
 
@@ -179,11 +187,11 @@ let bag = {
 alert( bag.apple ); // 5 if fruit="apple"
 ```
 
-The meaning of a computed property is simple: `[fruit]` means that the property name should be taken from `fruit`.
+The idea is simple: `[fruit]` means “take the property name from `fruit`”.
 
-So, if a visitor enters `"apple"`, `bag` will become `{apple: 5}`.
+So if a visitor types `"apple"`, `bag` becomes `{apple: 5}`.
 
-Essentially, that works the same as:
+It works exactly like this:
 
 ```
 let fruit = prompt("Which fruit to buy?", "apple");
@@ -193,9 +201,9 @@ let bag = {};
 bag[fruit] = 5;
 ```
 
-…But looks nicer.
+…But the bracket version reads nicer.
 
-We can use more complex expressions inside square brackets:
+Complex expressions work inside the brackets too:
 
 ```
 let fruit = 'apple';
@@ -204,13 +212,17 @@ let bag = {
 };
 ```
 
-Square brackets are much more powerful than dot notation. They allow any property names and variables. But they are also more cumbersome to write.
+Square brackets are more powerful than the dot. They accept any names and any variables. The trade-off: they’re longer to type.
 
-So most of the time, when property names are known and simple, the dot is used. And if we need something more complex, then we switch to square brackets.
+So the rule of thumb is simple. Known, simple names → use the dot. Anything dynamic or unusual → use square brackets.
+
+> **One-line summary:** Use square brackets for multiword keys or when the key comes from a variable — the dot only works for simple, fixed names.
 
 ## [Property value shorthand](#property-value-shorthand)
 
-In real code, we often use existing variables as values for property names.
+This section teaches a typing shortcut you’ll see in almost every real codebase.
+
+In real code, we often reuse existing variables as property values.
 
 For instance:
 
@@ -227,9 +239,9 @@ let user = makeUser("John", 30);
 alert(user.name); // John
 ```
 
-In the example above, properties have the same names as variables. The use-case of making a property from a variable is so common, that there’s a special *property value shorthand* to make it shorter.
+In the example above, each property shares its name with a variable. This pattern is so common that JavaScript got a special *property value shorthand*.
 
-Instead of `name:name` we can just write `name`, like this:
+Instead of `name:name`, just write `name`:
 
 ```
 function makeUser(name, age) {
@@ -241,7 +253,7 @@ function makeUser(name, age) {
 }
 ```
 
-We can use both normal properties and shorthands in the same object:
+Normal properties and shorthands mix freely in one object:
 
 ```
 let user = {
@@ -250,11 +262,15 @@ let user = {
 };
 ```
 
+> **One-line summary:** When the variable name matches the key, `{ name }` is a shorter way to write `{ name: name }`.
+
 ## [Property names limitations](#property-names-limitations)
 
-As we already know, a variable cannot have a name equal to one of the language-reserved words like “for”, “let”, “return” etc.
+This section answers: what names can a property have? The short answer — almost anything.
 
-But for an object property, there’s no such restriction:
+Variables can’t be named with reserved words like “for”, “let”, “return”, and so on.
+
+Object properties ignore that rule completely:
 
 ```
 // these properties are all right
@@ -267,11 +283,11 @@ let obj = {
 alert( obj.for + obj.let + obj.return );  // 6
 ```
 
-In short, there are no limitations on property names. They can be any strings or symbols (a special type for identifiers, to be covered later).
+In short: no limits on property names. They can be any strings or symbols (a special identifier type, covered later).
 
-Other types are automatically converted to strings.
+Other types are auto-converted to strings. It’s like writing a number on a name tag — the tag itself is still text.
 
-For instance, a number `0` becomes a string `"0"` when used as a property key:
+For example, the number `0` becomes the string `"0"` when used as a key:
 
 ```
 let obj = {
@@ -283,7 +299,7 @@ alert( obj["0"] ); // test
 alert( obj[0] ); // test (same property)
 ```
 
-There’s a minor gotcha with a special property named `__proto__`. We can’t set it to a non-object value:
+One gotcha: a special property named `__proto__`. You can’t set it to a non-object value:
 
 ```
 let obj = {};
@@ -291,15 +307,19 @@ obj.__proto__ = 5; // assign a number
 alert(obj.__proto__); // [object Object] - the value is an object, didn't work as intended
 ```
 
-As we see from the code, the assignment to a primitive `5` is ignored.
+The code shows it: assigning the primitive `5` is silently ignored.
 
-We’ll cover the special nature of `__proto__` in [subsequent chapters](/prototype-inheritance), and suggest the [ways to fix](/prototype-methods) such behavior.
+We’ll explain the special nature of `__proto__` in [subsequent chapters](/prototype-inheritance), and show [ways to fix](/prototype-methods) this behavior.
+
+> **One-line summary:** Property names are almost unrestricted — any string works, numbers become strings, only `__proto__` behaves specially.
 
 ## [Property existence test, “in” operator](#property-existence-test-in-operator)
 
-A notable feature of objects in JavaScript, compared to many other languages, is that it’s possible to access any property. There will be no error if the property doesn’t exist!
+This section shows how to check whether a property exists — a question JavaScript answers very forgivingly.
 
-Reading a non-existing property just returns `undefined`. So we can easily test whether the property exists:
+A notable JavaScript trait: you can read *any* property of an object. If it doesn’t exist, there’s no error!
+
+Reading a missing property just returns `undefined`. So that’s one way to test existence:
 
 ```
 let user = {};
@@ -307,7 +327,7 @@ let user = {};
 alert( user.noSuchProperty === undefined ); // true means "no such property"
 ```
 
-There’s also a special operator `"in"` for that.
+There’s also a dedicated operator for this: `"in"`. Think of it as asking the cabinet: “is there a file with this label?”
 
 The syntax is:
 
@@ -324,9 +344,9 @@ alert( "age" in user ); // true, user.age exists
 alert( "blabla" in user ); // false, user.blabla doesn't exist
 ```
 
-Please note that on the left side of `in` there must be a *property name*. That’s usually a quoted string.
+Note the left side of `in`: it must be a *property name*. Usually a quoted string.
 
-If we omit quotes, that means a variable should contain the actual name to be tested. For instance:
+Without quotes, JavaScript treats the left side as a variable holding the name:
 
 ```
 let user = { age: 30 };
@@ -335,11 +355,11 @@ let key = "age";
 alert( key in user ); // true, property "age" exists
 ```
 
-Why does the `in` operator exist? Isn’t it enough to compare against `undefined`?
+Why does `in` exist? Isn’t comparing with `undefined` enough?
 
-Well, most of the time the comparison with `undefined` works fine. But there’s a special case when it fails, but `"in"` works correctly.
+Most of the time, yes — the comparison works fine. But there’s one case where it fails, while `"in"` stays correct.
 
-It’s when an object property exists, but stores `undefined`:
+The case: a property exists but stores `undefined`:
 
 ```
 let obj = {
@@ -351,13 +371,17 @@ alert( obj.test ); // it's undefined, so - no such property?
 alert( "test" in obj ); // true, the property does exist!
 ```
 
-In the code above, the property `obj.test` technically exists. So the `in` operator works right.
+In the code above, `obj.test` technically exists. So `in` gives the right answer.
 
-Situations like this happen very rarely, because `undefined` should not be explicitly assigned. We mostly use `null` for “unknown” or “empty” values. So the `in` operator is an exotic guest in the code.
+This situation is rare, though. Assigning `undefined` explicitly is discouraged — we use `null` for “unknown” or “empty” values instead. So `in` is an exotic guest in real code.
+
+> **One-line summary:** Use `"key" in obj` to check for existence — unlike `=== undefined`, it stays correct even when a property holds `undefined`.
 
 ## [The "for..in" loop](#forin)
 
-To walk over all keys of an object, there exists a special form of the loop: `for..in`. This is a completely different thing from the `for(;;)` construct that we studied before.
+This section shows how to visit every key of an object, one by one.
+
+To walk over all keys of an object, JavaScript has a special loop form: `for..in`. It’s a completely different thing from the `for(;;)` construct we studied before.
 
 The syntax:
 
@@ -367,7 +391,7 @@ for (key in object) {
 }
 ```
 
-For instance, let’s output all properties of `user`:
+For instance, let’s print all properties of `user`:
 
 ```
 let user = {
@@ -384,17 +408,19 @@ for (let key in user) {
 }
 ```
 
-Note that all “for” constructs allow us to declare the looping variable inside the loop, like `let key` here.
+Note that all “for” constructs let you declare the looping variable inside the loop, like `let key` here.
 
-Also, we could use another variable name here instead of `key`. For instance, `"for (let prop in obj)"` is also widely used.
+The name `key` isn’t required either. For instance, `"for (let prop in obj)"` is also widely used.
 
 ### [Ordered like an object](#ordered-like-an-object)
 
-Are objects ordered? In other words, if we loop over an object, do we get all properties in the same order they were added? Can we rely on this?
+This section answers a practical question: in which order does `for..in` visit the keys?
 
-The short answer is: “ordered in a special fashion”: integer properties are sorted, others appear in creation order. The details follow.
+Are objects ordered? If we loop over an object, do properties come out in the order they were added? Can we rely on that?
 
-As an example, let’s consider an object with the phone codes:
+The short answer: “ordered in a special fashion”. Integer properties get sorted; the rest keep creation order. Details follow.
+
+Let’s look at an object with phone codes:
 
 ```
 let codes = {
@@ -410,20 +436,20 @@ for (let code in codes) {
 }
 ```
 
-The object may be used to suggest a list of options to the user. If we’re making a site mainly for a German audience then we probably want `49` to be the first.
+We might use this object to offer a list of options to the user. For a German audience, we’d probably want `49` first.
 
-But if we run the code, we see a totally different picture:
+But running the code shows a different picture:
 
 - USA (1) goes first
 - then Switzerland (41) and so on.
 
-The phone codes go in the ascending sorted order, because they are integers. So we see `1, 41, 44, 49`.
+The phone codes come out sorted ascending, because they are integers: `1, 41, 44, 49`.
 
-Integer properties? What’s that?
+Integer properties? What does that mean?
 
-The “integer property” term here means a string that can be converted to-and-from an integer without a change.
+Here, “integer property” means a string that converts to an integer and back without changing. Like a round trip: leave home as `"49"`, come back still `"49"`.
 
-So, `"49"` is an integer property name, because when it’s transformed to an integer number and back, it’s still the same. But `"+49"` and `"1.2"` are not:
+So `"49"` qualifies. But `"+49"` and `"1.2"` do not:
 
 ```
 // Number(...) explicitly converts to a number
@@ -433,7 +459,7 @@ alert( String(Math.trunc(Number("+49"))) ); // "49", not same "+49" ⇒ not inte
 alert( String(Math.trunc(Number("1.2"))) ); // "1", not same "1.2" ⇒ not integer property
 ```
 
-…On the other hand, if the keys are non-integer, then they are listed in the creation order, for instance:
+…For non-integer keys, the opposite holds: they stay in creation order. For instance:
 
 ```
 let user = {
@@ -448,7 +474,7 @@ for (let prop in user) {
 }
 ```
 
-So, to fix the issue with the phone codes, we can “cheat” by making the codes non-integer. Adding a plus `"+"` sign before each code is enough.
+So, to fix the phone codes, we can “cheat”: make the keys non-integer. A plus `"+"` sign before each code is enough.
 
 Like this:
 
@@ -468,9 +494,11 @@ for (let code in codes) {
 
 Now it works as intended.
 
+> **One-line summary:** `for..in` sorts integer-like keys numerically but keeps other keys in creation order — add `"+"` to keys if you need creation order.
+
 ## [Summary](#summary)
 
-Objects are associative arrays with several special features.
+Objects are associative arrays with several special features. Picture them as cabinets with labeled files: each label is a key, each file is a value.
 
 They store properties (key-value pairs), where:
 
@@ -488,18 +516,20 @@ Additional operators:
 - To check if a property with the given key exists: `"key" in obj`.
 - To iterate over an object: `for (let key in obj)` loop.
 
-What we’ve studied in this chapter is called a “plain object”, or just `Object`.
+Everything here describes a “plain object”, or just `Object`.
 
-There are many other kinds of objects in JavaScript:
+JavaScript has many other kinds of objects:
 
 - `Array` to store ordered data collections,
 - `Date` to store the information about the date and time,
 - `Error` to store the information about an error.
 - …And so on.
 
-They have their special features that we’ll study later. Sometimes people say something like “Array type” or “Date type”, but formally they are not types of their own, but belong to a single “object” data type. And they extend it in various ways.
+Each has special features we’ll study later. People sometimes say “Array type” or “Date type”. Formally, though, they all belong to one “object” data type — they just extend it in various ways.
 
-Objects in JavaScript are very powerful. Here we’ve just scratched the surface of a topic that is really huge. We’ll be closely working with objects and learning more about them in further parts of the tutorial.
+Objects are very powerful. Here we’ve only scratched the surface of a huge topic. We’ll keep working with objects throughout the tutorial.
+
+> **One-line summary:** An object stores “key: value” pairs; you can read with `.` or `[]`, and manage keys with `delete`, `in`, and `for..in`.
 
 ---
 
@@ -513,7 +543,7 @@ Objects in JavaScript are very powerful. Here we’ve just scratched the surface
 
 importance: 5
 
-Write the code, one line for each action:
+Write code, one line per action:
 
 1. Create an empty object `user`.
 2. Add the property `name` with the value `John`.
@@ -531,13 +561,15 @@ user.name = "Pete";
 delete user.name;
 ```
 
+> **One-line summary:** Practice the full property lifecycle: create, add, update, delete.
+
 ### [Check for emptiness](#check-for-emptiness)
 
 importance: 5
 
 Write the function `isEmpty(obj)` which returns `true` if the object has no properties, `false` otherwise.
 
-Should work like that:
+It should work like this:
 
 ```
 let schedule = {};
@@ -553,7 +585,7 @@ alert( isEmpty(schedule) ); // false
 
 solution
 
-Just loop over the object and `return false` immediately if there’s at least one property.
+Just loop over the object. If even one property shows up, `return false` right away.
 
 ```
 function isEmpty(obj) {
@@ -567,11 +599,13 @@ function isEmpty(obj) {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/T2UGamT15SRs5Zsd?p=preview)
 
+> **One-line summary:** An empty object is one where `for..in` never runs even once.
+
 ### [Sum object properties](#sum-object-properties)
 
 importance: 5
 
-We have an object storing salaries of our team:
+We have an object storing our team’s salaries:
 
 ```
 let salaries = {
@@ -581,9 +615,9 @@ let salaries = {
 }
 ```
 
-Write the code to sum all salaries and store in the variable `sum`. Should be `390` in the example above.
+Write the code to sum all salaries and store the result in `sum`. It should be `390` in the example above.
 
-If `salaries` is empty, then the result must be `0`.
+If `salaries` is empty, the result must be `0`.
 
 solution
 
@@ -602,11 +636,13 @@ for (let key in salaries) {
 alert(sum); // 390
 ```
 
+> **One-line summary:** Start a counter at `0`, then loop with `for..in` and add up every value.
+
 ### [Multiply numeric property values by 2](#multiply-numeric-property-values-by-2)
 
 importance: 3
 
-Create a function `multiplyNumeric(obj)` that multiplies all numeric property values of `obj` by `2`.
+Create a function `multiplyNumeric(obj)` that multiplies every numeric property value of `obj` by `2`.
 
 For instance:
 
@@ -628,7 +664,7 @@ menu = {
 };
 ```
 
-Please note that `multiplyNumeric` does not need to return anything. It should modify the object in-place.
+Note that `multiplyNumeric` doesn’t need to return anything. It should modify the object in-place.
 
 P.S. Use `typeof` to check for a number here.
 
@@ -647,3 +683,5 @@ function multiplyNumeric(obj) {
 ```
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/ktw3kzoedDNy1Lnq?p=preview)
+
+> **One-line summary:** Loop over all keys, use `typeof` to spot numbers, and double them right inside the object.

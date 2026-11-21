@@ -2,85 +2,51 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript chia thành hai nhóm theo **cách lưu và gán giá trị** trong bộ nhớ. Hiểu sự khác biệt này là **nền tảng quan trọng nhất** để tránh vô số bug về state, clone, và mutation.
+Mục này giải thích "hai thế giới" của bộ nhớ JS: tham trị (copy bản sao) và tham chiếu (chia sẻ địa chỉ). Đọc để hiểu vì sao object "dính" nhau còn số thì không — đây là nền tảng quan trọng nhất của chủ đề data types.
+
+JavaScript chia thành hai nhóm theo **cách lưu và gán giá trị** trong bộ nhớ. Hãy hình dung: tham trị như **photocopy tài liệu** — ai cũng có bản riêng, người này tô đậm không ảnh hưởng người kia; tham chiếu như **link Google Docs chung** — mọi ai giữ link đều viết lên cùng một tài liệu, người này sửa là người kia thấy ngay. Hiểu sự khác biệt này là **nền tảng quan trọng nhất** để tránh vô số bug về state, clone, và mutation.
 
 ### 1. Value Type (kiểu tham trị) — Primitive
 
+Mục con này mô tả nhóm "photocopy": primitive — đọc để hiểu vì sao primitive luôn an toàn khi chia sẻ.
+
 Mỗi lần gán hoặc truyền vào hàm, giá trị được **sao chép vào ô nhớ mới hoàn toàn**. Biến `b = a` tạo bản sao độc lập — thay đổi `a` sau đó không ảnh hưởng `b`.
 
-```js
-let a = 1;
-let b = a;    // sao chép GIÁ TRỊ (1) vào ô nhớ mới
-a = 2;
-console.log(b); // 1 — b vẫn là 1, không đổi theo a
-```
+> 📄 **Code ví dụ:** [`examples/01-1-value-type-kieu-tham-tri-primitive.js`](examples/01-1-value-type-kieu-tham-tri-primitive.js)
 
 - Tất cả primitive đều là value type: `string`, `number`, `boolean`, `bigint`, `symbol`, `undefined`, `null`.
 -primitive được lưu trên **stack memory** — truy cập nhanh, giải phóng ngay khi ra khỏi scope.
 
 ### 2. Reference Type (kiểu tham chiếu) — Object, Array, Function
 
+Mục con này mô tả nhóm "link Google Docs": object, array, function — đọc để hiểu vì sao chúng "dính" nhau khi gán.
+
 Biến chỉ lưu **tham chiếu (địa chỉ bộ nhớ)** trỏ đến object trong **heap**. Khi `b = a`, cả hai biến trỏ cùng một object — sửa `a` sẽ thấy kết quả ở `b`.
 
-```js
-let a = { name: "Mercedes" };
-let b = a;       // cả hai trỏ CÙNG MỘT object trong heap
-a.name = "BMW";
-console.log(b);  // { name: "BMW" } — b cũng đổi theo!
-console.log(b === a); // true — cùng tham chiếu (cùng địa chỉ)
-```
+> 📄 **Code ví dụ:** [`examples/02-2-reference-type-kieu-tham-chieu-object-array.js`](examples/02-2-reference-type-kieu-tham-chieu-object-array.js)
 
 - Object, array, function được lưu trên **heap memory** — shared reference, GC quản lý.
 - `const` với object **chỉ khóa tham chiếu**, không khóa nội dung — vẫn sửa được thuộc tính!
 
-```js
-const arr = [1, 2, 3];
-const arr2 = arr;      // arr2 trỏ cùng mảng
-arr2.push(4);
-console.log(arr);      // [1, 2, 3, 4] — arr cũng đổi!
-// arr = [];           // ❌ TypeError — không gán lại được tham chiếu
-```
+> 📄 **Code ví dụ:** [`examples/03-2-reference-type-kieu-tham-chieu-object-array.js`](examples/03-2-reference-type-kieu-tham-chieu-object-array.js)
 
 ### Truyền vào hàm — value copy vs reference copy
 
-```js
-// Primitive: truyền theo giá trị — hàm không thể sửa biến ngoài
-function swapValue(a, b) {
-  let temp = a;
-  a = b;
-  b = temp;
-}
-let x = 1, y = 2;
-swapValue(x, y);
-console.log(x, y); // 1 2 — không đổi!
+Mục con này trả lời câu hỏi "hàm có làm hỏng dữ liệu của tôi không?" — đọc để biết khi nào hàm chỉ nhận bản sao, khi nào cầm link gốc.
 
-// Object: truyền theo tham chiếu — hàm có thể sửa nội dung
-function updateName(obj) {
-  obj.name = 'Mercedes';
-}
-const f = { name: 'BMW' };
-updateName(f);
-console.log(f.name); // 'Mercedes' — đổi thật!
-```
+> 📄 **Code ví dụ:** [`examples/04-truyen-vao-ham-value-copy-vs-reference-copy.js`](examples/04-truyen-vao-ham-value-copy-vs-reference-copy.js)
 
 ### `const` với object — hiểu đúng bản chất
 
-```js
-const bird = { species: "Kestrel" };
+Mục con này quay lại chủ đề const nhưng "tỏa sáng" ở đây: const khóa cái link chứ không khóa tài liệu.
 
-// ✅ OK — sửa thuộc tính bên trong object (mutation)
-bird.species = "Striated Caracara";
-bird.color = "brown";
+> 📄 **Code ví dụ:** [`examples/05-const-voi-object-hieu-ung-ban-chat.js`](examples/05-const-voi-object-hieu-ung-ban-chat.js)
 
-// ✅ OK — thêm property mới
-console.log(bird); // { species: 'Striated Caracara', color: 'brown' }
-
-// ❌ TypeError — không gán lại được THAM CHIẾU
-// bird = {};
-// bird = { species: "Eagle" };
-```
+> **Tóm gọn 1 câu:** Primitive là photocopy (mỗi biến một bản riêng), object là link Google Docs (mọi biến viết chung một tài liệu) — hiểu điều này là hiểu nửa cuộc đời bug JS.
 
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 02_data-types/01_primitive-types/03_value-vs-reference/
@@ -100,7 +66,11 @@ console.log(bird); // { species: 'Striated Caracara', color: 'brown' }
 | 5 | **Debug state bug dễ hơn** | Nhận ra nguyên nhân "sửa copy làm đổi gốc" |
 | 6 | **React/Redux state management** | Immutable pattern dựa trên hiểu value vs reference |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích; dòng 1 và 5 dùng ngay từ đầu, dòng 6 là lý do dân React bắt buộc phải nắm bài này — cột "Lý do" giải thích vì sao.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của tham chiếu — bẫy 1 (`b = a` không copy) và bẫy 4 (shallow copy) là cặp bug "sửa copy làm đổi gốc" kinh điển nhất.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -111,7 +81,13 @@ console.log(bird); // { species: 'Striated Caracara', color: 'brown' }
 | 5 | **`JSON.parse(JSON.stringify(obj))` mất giá trị đặc biệt** | `undefined` → bỏ qua, `Date` → string, `NaN` → `null` | Dùng `structuredClone` thay thế |
 | 6 | **Array push/pop trên const array** | `const arr = []; arr.push(1);` — OK | Hiểu `const` khóa reference, không contents |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 3–5 đều xoay quanh "cách copy object đúng".
+
+> **Tóm gọn 1 câu:** Gán object là gửi link chứ không gửi file — muốn bản độc lập thì phải copy chủ động, và copy một tầng thì tầng sâu vẫn dùng chung.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống "copy hay không copy" — đọc để biết quyết định đúng trong từng trường hợp.
 
 1. **Primitive** — lưu ID, số, chuỗi — muốn mỗi biến tự trị, thay đổi không "lây".
 2. **Object** — lưu cấu trúc dữ liệu phức tạp (user, product, config) — muốn share chung.
@@ -122,132 +98,35 @@ console.log(bird); // { species: 'Striated Caracara', color: 'brown' }
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ: từ value copy đến const với object — làm tuần tự để "nhìn thấy" hai thế giới bộ nhớ.
+
 ### Ví dụ 1: Primitive — value copy
 
-```js
-// Primitive: value copy
-let x = "hello";
-let y = x;         // sao chép GIÁ TRỊ "hello"
-x = "world";
-console.log(y);    // "hello" — không đổi, y có bản sao riêng
-
-let a = 42;
-let b = a;
-a = 100;
-console.log(b);    // 42 — b giữ nguyên giá trị ban đầu
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-primitive-value-copy.js`](examples/06-vi-du-1-primitive-value-copy.js)
 
 ### Ví dụ 2: Object — reference copy
 
-```js
-// Object: reference copy
-let obj1 = { a: 1, b: 2 };
-let obj2 = obj1;         // cả hai trỏ CÙNG object trong heap
-obj1.a = 99;             // sửa obj1
-console.log(obj2.a);     // 99 — obj2 cũng đổi theo!
-console.log(obj1 === obj2); // true — cùng reference
-
-// Object.freeze — shallow immutable
-const frozen = Object.freeze({ x: 1, y: 2 });
-frozen.x = 99;            // silently fails (hoặc TypeError in strict mode)
-console.log(frozen.x);    // 1 — không đổi
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-object-reference-copy.js`](examples/07-vi-du-2-object-reference-copy.js)
 
 ### Ví dụ 3: Array — reference copy
 
-```js
-const arr = [1, 2, 3];
-const arr2 = arr;        // reference copy
-arr2.push(4);
-console.log(arr);        // [1, 2, 3, 4] — arr cũng đổi!
-
-// Copy array an toàn
-const arrCopy = [...arr];    // shallow copy
-arrCopy.push(5);
-console.log(arr);            // [1, 2, 3, 4] — arr gốc không đổi
-
-const arrCopy2 = arr.slice(); // shallow copy cách 2
-const arrCopy3 = arr.concat(); // shallow copy cách 3
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-array-reference-copy.js`](examples/08-vi-du-3-array-reference-copy.js)
 
 ### Ví dụ 4: Shallow vs Deep copy
 
-```js
-const original = {
-  name: "Sơn",
-  address: { city: "SG", district: "Q1" },
-  scores: [90, 85, 92]
-};
-
-// Shallow copy — chỉ copy tầng đầu
-const shallow = { ...original };
-shallow.name = "Nam";
-shallow.address.city = "HN";   // ❌ address shared!
-console.log(original.address.city); // "HN" — gốc bị đổi!
-
-// Deep copy — structuredClone (ES2022)
-const deep = structuredClone(original);
-deep.address.city = "DN";
-console.log(original.address.city); // "SG" — gốc không đổi ✓
-
-// Deep copy — JSON (cẩn thận với Date, NaN, undefined)
-const jsonCopy = JSON.parse(JSON.stringify(original));
-jsonCopy.address.city = "CT";
-console.log(original.address.city); // "SG" — cũng OK nhưng mất Date/undefined/function
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-shallow-vs-deep-copy.js`](examples/09-vi-du-4-shallow-vs-deep-copy.js)
 
 ### Ví dụ 5: Truyền vào hàm — value vs reference
 
-```js
-// Primitive parameter — copy by value
-function increment(n) {
-  n = n + 1;
-  console.log("inside:", n); // 11
-}
-let num = 10;
-increment(num);
-console.log("outside:", num); // 10 — không đổi!
-
-// Object parameter — copy by reference (mutation possible)
-function updateAge(user) {
-  user.age = 26;
-  console.log("inside:", user.age); // 26
-}
-const person = { name: "Hoa", age: 25 };
-updateAge(person);
-console.log("outside:", person.age); // 26 — đổi thật!
-
-// Safe: truyền bản sao vào hàm mutate
-function safeUpdate(user) {
-  const copy = { ...user };    // shallow copy
-  copy.age = 26;
-  return copy;                 // return new object
-}
-const updated = safeUpdate(person);
-console.log(person.age);     // 25 — gốc không đổi
-console.log(updated.age);    // 26 — copy đã đổi
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-truyen-vao-ham-value-vs.js`](examples/10-vi-du-5-truyen-vao-ham-value-vs.js)
 
 ### Ví dụ 6: const với object — tham chiếu cố định, nội dung thay đổi
 
-```js
-const config = { host: "localhost", port: 3000 };
-
-// ✅ Sửa property được
-config.host = "production";
-config.timeout = 5000;       // thêm property mới
-console.log(config);          // { host: 'production', port: 3000, timeout: 5000 }
-
-// ❌ Không gán lại được reference
-// config = { host: "staging" }; // TypeError
-
-// Object.freeze — shallow freeze
-const frozenConfig = Object.freeze({ host: "localhost", port: 3000 });
-frozenConfig.host = "production"; // silently fails
-console.log(frozenConfig.host);   // "localhost"
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-const-voi-object-tham-chieu.js`](examples/11-vi-du-6-const-voi-object-tham-chieu.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các cách copy object — đọc để chọn đúng "cấp độ sao chép" cho bài toán của mình.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -257,7 +136,11 @@ console.log(frozenConfig.host);   // "localhost"
 | **Lodash `_.cloneDeep`** | Deep copy robust, edge cases handled | Extra dependency (~7KB gzipped) | Legacy projects, complex objects |
 | **Immutable libraries (Immer, Immutable.js)** | Structural sharing, performant | Learning curve, API khác biệt | Redux state management |
 
+> **Cách đọc bảng này:** xếp từ "copy nông" đến "copy sâu"; cột "Phù hợp khi" là lời khuyên tóm tắt — đọc nó trước, quy tắc nhớ nhanh: object phẳng → spread, nested phức tạp → `structuredClone`.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen copy an toàn — đọc để không bao giờ "sửa copy làm đổi gốc" nữa.
 
 - **Mặc định dùng shallow copy `{...obj}`** cho object phẳng — nhanh và đủ.
 - **Dùng `structuredClone()`** cho nested object hoặc object chứa Date/Map/Set — chính xác nhất.
@@ -267,7 +150,11 @@ console.log(frozenConfig.host);   // "localhost"
 - **Truyền bản sao vào hàm mutate** — nếu hàm cần sửa object, copy trước rồi truyền vào, return lại.
 - **Kiểm tra `Array.isArray()`** trước khi spread/array copy — `typeof [] === "object"`.
 
+> **Tóm gọn 1 câu:** Spread cho object phẳng, `structuredClone` cho object sâu, `Object.freeze` cho config — chọn đúng cấp độ copy là cách dập tắt bug "đổi gốc".
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu clone, GC, hay array mutation.
 
 - Xem thêm: `02_data-types/01_primitive-types/` — 7 primitive types (value types)
 - Xem thêm: `02_data-types/02_objects-and-prototype/` — object reference types

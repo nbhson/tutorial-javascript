@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Nhóm này bao gồm **cách tạo hàm và truyền dữ liệu vào hàm** trong JavaScript. Six thư mục con lần lượt giải quyết các khía cạnh từ cơ bản đến nâng cao:
+Nhóm này bao gồm **cách tạo hàm và truyền dữ liệu vào hàm** trong JavaScript. Sáu thư mục con lần lượt giải quyết các khía cạnh từ cơ bản đến nâng cao:
 
 | Thư mục | Nội dung | File chính |
 |---|---|---|
@@ -13,87 +13,42 @@ Nhóm này bao gồm **cách tạo hàm và truyền dữ liệu vào hàm** tro
 | `05_arguments-object/` | Đối tượng `arguments` array-like ẩn trong hàm thường, dùng rest `...args` thay thế | `app.js` + `index.html` |
 | `06_function-parameters/` | Khái niệm tham số/tham đối, default value, rest parameter | `app.js` + `index.html` |
 
+> **Cách đọc bảng này:** mỗi dòng là một thư mục con của nhóm; cột **Nội dung** cho biết thư mục đó dạy gì, cột **File chính** cho biết mở đâu để chạy thử. Đọc từ trên xuống là đi đúng thứ tự từ dễ đến khó.
+
 **Hai kiến thức đáng chú ý nhất**:
 
 1. **Params vs Arguments**: *tham số* (parameter) là biến trong khai báo hàm; *tham đối* (argument) là giá trị thực sự truyền khi gọi.
-   ```js
-   function greet(name, age) { // name, age là parameters
-     console.log(name, age);
-   }
-   greet("Sơn", 18); // "Sơn", 18 là arguments
-   ```
+   > 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 2. **Function declaration vs expression vs arrow**: cách thứ nhất được hoisted (dùng được trước khai báo), hai cách còn lại không.
-   ```js
-   // Hoisted
-   hello(); // ✅ chạy được
-   function hello() {}
+   > 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
-   // Not hoisted
-   hi(); // ❌ ReferenceError
-   const hi = function() {};
-   ```
+> **Tóm gọn 1 câu:** Nhóm này dạy "tạo hàm và cho hàm ăn": callback là truyền hành vi, arrow là cách viết gọn, còn lại là các kỹ thuật nhận dữ liệu vào hàm.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn đường tới code mẫu của từng chủ đề — coi như mục lục: cần học phần nào thì mở đúng file ví dụ của phần đó.
+
 ### Callback
-```js
-function forEach(arr, callback) {
-  for (let i = 0; i < arr.length; i++) {
-    callback(arr[i], i, arr); // gọi callback với 3 args
-  }
-}
-forEach([1, 2, 3], (val, idx) => console.log(idx, val));
-```
+> 📄 **Code ví dụ:** [`examples/03-callback.js`](examples/03-callback.js)
 
 ### Arrow Function
-```js
-// Full syntax
-const add = (a, b) => { return a + b; };
-
-// Implicit return (1 expression)
-const add = (a, b) => a + b;
-
-// Return object — cần ()
-const createUser = (name) => ({ name });
-
-// No params
-const now = () => new Date();
-
-// One param — () optional
-const square = x => x * x;
-```
+> 📄 **Code ví dụ:** [`examples/04-arrow-function.js`](examples/04-arrow-function.js)
 
 ### Recursion
-```js
-function factorial(n) {
-  if (n <= 1) return 1; // base case
-  return n * factorial(n - 1); // recursive case
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-recursion.js`](examples/05-recursion.js)
 
 ### Arguments Object
-```js
-function sum() {
-  let total = 0;
-  for (let i = 0; i < arguments.length; i++) {
-    total += arguments[i];
-  }
-  return total;
-}
-sum(1, 2, 3, 4); // 10
-```
+> 📄 **Code ví dụ:** [`examples/06-arguments-object.js`](examples/06-arguments-object.js)
 
 ### Default + Rest Parameters
-```js
-function greet(name, age = 18, ...rest) {
-  console.log(name, age, rest);
-}
-greet("A", 20, "x", "y"); // A 20 ["x", "y"]
-greet();                  // undefined 18 []
-```
+> 📄 **Code ví dụ:** [`examples/07-default-rest-parameters.js`](examples/07-default-rest-parameters.js)
+
+> **Tóm gọn 1 câu:** Năm chủ đề, năm "ngăn kéo": callback, arrow, đệ quy, arguments, default/rest — mỗi ngăn một kỹ năng tạo và nuôi hàm.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao lộ trình sáu thư mục này dễ học — sắp xếp từ dễ đến khó, mỗi phần đều có code chạy được ngay.
 
 1. **Sắp xếp logic từ dễ đến khó**: callback → built-in → arrow → đệ quy → arguments → params — học từng bước, không bị quá tải.
 2. **Các file bài tập tự viết lại phương thức mảng** (`forEach2`, `filter2`...) giúp hiểu cơ chế sâu, không chỉ dùng "thuộc lòng".
@@ -108,63 +63,38 @@ greet();                  // undefined 18 []
 11. **Arrow function implicit return** — code cực kỳ gọn cho transformations: `arr.map(x => x * 2)`.
 12. **Mỗi file chạy độc lập** — `node <file>.js` kiểm tra kết quả ngay lập tức.
 
+> **Tóm gọn 1 câu:** Lộ trình này giống học bơi từng độ sâu: bắt đầu từ callback, kết thúc ở đệ quy — không nhảy sông mà biết bơi từ từ.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" chung của cả nhóm — đọc để biết bẫy nào thuộc về arrow, bẫy nào thuộc về đệ quy hay built-in.
+
 1. **Arrow function không có `arguments`, không làm constructor**, và `this` trong arrow là `this` của nơi định nghĩa (không phải nơi gọi).
-   ```js
-   const obj = {
-     name: "Sơn",
-     sayName: () => console.log(this.name) // undefined (this là global/Module)
-   };
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 2. **`arguments` chỉ là array-like**: không có `map`, `filter`... muốn dùng phải `Array.from(arguments)` hoặc chuyển sang rest.
-   ```js
-   function example() {
-     arguments.map(x => x); // TypeError: arguments.map is not a function
-     Array.from(arguments).map(x => x); // ✅
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 3. **Đệ quy phải có base case** — nếu không sẽ `Maximum call stack size exceeded`.
-   ```js
-   function bad(n) { return bad(n - 1); } // Infinity recursion
-   bad(10); // RangeError: Maximum call stack size exceeded
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 
 4. **Các hàm built-in như `alert`, `confirm`, `prompt` chỉ dùng được trong trình duyệt** — không chạy được trong Node.js thuần.
-   ```js
-   // Node.js
-   alert("hi"); // ReferenceError: alert is not defined
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
 
 5. **`eval` được nhắc như hàm built-in nhưng hiện "tránh dùng"** — độc hại (code injection) và chậm (không được JIT optimize).
-   ```js
-   // ❌ Tránh
-   eval("return 2 + 2");
-   // ✅ Thay thế
-   new Function("return 2 + 2")(); // tương đương, nhưng vẫn không nên dùng
-   ```
+   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
 
 6. **Default parameter_EVALUATED mỗi lần gọi** — tránh dùng mutable default (object/array).
-   ```js
-   // ❌ Danger — default array shared across calls
-   function bad(items = []) { items.push(1); return items; }
-   bad(); // [1]
-   bad(); // [1, 1] ← shared mutable default!
-
-   // ✅ Safe
-   function good(items = undefined) {
-     items = items || [];
-     items.push(1);
-     return items;
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
 
 7. **Rest parameter phải đứng cuối** — `function f(a, ...rest, b)` là SyntaxError.
 8. **Arrow function không thể dùng `new`** — `new (() => {})()` throw TypeError.
 
+> **Tóm gọn 1 câu:** Ba "pháp danh" thường gặp: arrow không có `this`/`arguments` riêng, đệ quy thiếu base case là nổ stack, và `eval` là cửa nhà xí — đừng đi vào.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — truyền hành vi, hẹn giờ, viết callback gọn hay duyệt cấu trúc phân cấp đều nằm ở đây.
 
 1. **Truyền hành vi cho hàm khác** (callback) — xử lý sự kiện, xử lý danh sách, async completion.
 2. **Dùng hàm có sẵn của trình duyệt** cho UI thông báo, hẹn giờ — `alert`, `setTimeout`, `setInterval`.
@@ -175,150 +105,47 @@ greet();                  // undefined 18 []
 7. **Dùng `arguments`** trong code legacy hoặc khi cần truy xuất tất cả đối số theo index.
 8. **Arrow implicit return** khi hàm chỉ có một biểu thức — code gọn, functional style.
 
+> **Tóm gọn 1 câu:** Mỗi tình huống "cho hàm làm việc" đều có đúng một thư mục trong nhóm này chịu trách nhiệm — tra bảng là ra.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là ôn lại toàn bộ nhóm bằng thực hành.
+
 ### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
-```js
-function myFunction(param) {
-  if (typeof param === "function") {
-    param("Sơn Nguyễn"); // gọi callback
-  }
-}
-function myCallback(value) {
-  console.log("Value:", value);
-}
-myFunction(myCallback); // "Value: Sơn Nguyễn"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-1-callback-co-ban-file-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js)
 
 ### Ví dụ 2: Arrow function + map (file `app.js` trong `03_arrow-functions/`)
-```js
-const [a] = [1, 2, 3].map(n => n * 2);
-console.log(a); // 2
-
-const doubled = [1, 2, 3].map(n => n * 2);
-console.log(doubled); // [2, 4, 6]
-
-// Implicit return object — cần ()
-const createUser = name => ({ name, id: Date.now() });
-console.log(createUser("Sơn")); // { name: "Sơn", id: ... }
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-2-arrow-function-map-file-app.js`](examples/15-vi-du-2-arrow-function-map-file-app.js)
 
 ### Ví dụ 3: Default + Rest parameters (file `app.js` trong `06_function-parameters/`)
-```js
-function greet(name, age = 18, ...rest) {
-  console.log(name, age, rest);
-}
-greet("A", 20, "x", "y"); // A 20 ["x", "y"]
-greet();                  // undefined 18 []
-greet("B", null);         // B null [] ← null KHÔNG trigger default!
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-3-default-rest-parameters-file-app.js`](examples/16-vi-du-3-default-rest-parameters-file-app.js)
 
 ### Ví dụ 4: Recursion — factorial (file `app.js` trong `04_recursion/`)
-```js
-function factorial(n) {
-  return n <= 1 ? 1 : n * factorial(n - 1);
-}
-console.log(factorial(5)); // 120
-console.log(factorial(6)); // 720
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-4-recursion-factorial-file-app-js.js`](examples/17-vi-du-4-recursion-factorial-file-app-js.js)
 
 ### Ví dụ 5: Arguments object (file `app.js` trong `05_arguments-object/`)
-```js
-function f() {
-  console.log(arguments);          // Arguments(3) [1, 2, 3]
-  console.log(Array.from(arguments)); // [1, 2, 3] — thành mảng thật
-  console.log(arguments.length);   // 3
-}
-f(1, 2, 3);
-
-// Rest parameter — mảng thật, dùng được trong arrow
-const arrow = (...args) => console.log(args);
-arrow(1, 2); // [1, 2]
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-5-arguments-object-file-app-js.js`](examples/18-vi-du-5-arguments-object-file-app-js.js)
 
 ### Ví dụ 6: Self-reproduce array methods — forEach2 (file `2_foreach.js`)
-```js
-var courses = ["HTML", "CSS", "JS"];
-Array.prototype.forEach2 = function(callBack) {
-  for (let key in this) {
-    if (this.hasOwnProperty(key)) {
-      callBack(this[key], key, this);
-    }
-  }
-};
-courses.forEach2((course, index, rootArray) => {
-  console.log(course, index, rootArray);
-});
-// HTML 0 ["HTML","CSS","JS"]
-// CSS 1 ["HTML","CSS","JS"]
-// JS 2 ["HTML","CSS","JS"]
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-6-self-reproduce-array-methods-foreach2.js`](examples/19-vi-du-6-self-reproduce-array-methods-foreach2.js)
 
 ### Ví dụ 7: Tự viết map2 (file `6_map.js`)
-```js
-var courses = ["HTML", "CSS", "JS", "PHP"];
-Array.prototype.map2 = function(callBack) {
-  var result = [];
-  for (let i = 0; i < this.length; i++) {
-    result.push(callBack(this[i], i, this));
-  }
-  return result;
-};
-console.log(courses.map2((c, i) => c + " (free)"));
-// ["HTML (free)", "CSS (free)", "JS (free)", "PHP (free)"]
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-7-tu-viet-map2-file-6.js`](examples/20-vi-du-7-tu-viet-map2-file-6.js)
 
 ### Ví dụ 8: Builtin functions — setTimeout (file `app.js` trong `02_builtin-functions/`)
-```js
-// Chỉ chạy trong browser
-setTimeout(() => console.log("setTimeout"), 1000);   // sau 1s in setTimeout
-setInterval(() => console.log("setInterval"), 1000); // mỗi 1s in setInterval
-
-// Parser helpers
-console.log(parseInt("42px"));    // 42
-console.log(parseFloat("3.14"));  // 3.14
-console.log(isNaN("abc"));        // true (deprecated — prefer Number.isNaN)
-console.log(Number.isNaN("abc")); // false — không ép kiểu
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-8-builtin-functions-settimeout-file-app.js`](examples/21-vi-du-8-builtin-functions-settimeout-file-app.js)
 
 ### Ví dụ 9: Arrow function trong object method — this behavior
-```js
-const course = {
-  name: "JS Basic",
-  // ✅ Function method — this === course
-  getName() {
-    setTimeout(() => console.log(this.name), 0); // "JS Basic"
-  },
-  // ❌ Arrow method — this === outer scope (window/Module)
-  // getName: () => { setTimeout(() => console.log(this.name), 0); }
-};
-course.getName();
-```
+> 📄 **Code ví dụ:** [`examples/22-vi-du-9-arrow-function-trong-object-method.js`](examples/22-vi-du-9-arrow-function-trong-object-method.js)
 
 ### Ví dụ 10: Arguments vs Rest — so sánh
-```js
-// Arguments object — array-like, only in regular functions
-function sum1() {
-  let total = 0;
-  for (let i = 0; i < arguments.length; i++) {
-    total += arguments[i];
-  }
-  return total;
-}
-console.log(sum1(1, 2, 3)); // 6
+> 📄 **Code ví dụ:** [`examples/23-vi-du-10-arguments-vs-rest-so-sanh.js`](examples/23-vi-du-10-arguments-vs-rest-so-sanh.js)
 
-// Rest parameter — real array, works in arrow
-const sum2 = (...nums) => nums.reduce((a, b) => a + b, 0);
-console.log(sum2(1, 2, 3)); // 6
-
-// Rest có thể kết hợp với named params
-function foo(first, ...rest) {
-  console.log(first, rest); // 1 [2, 3]
-}
-foo(1, 2, 3);
-```
+> **Tóm gọn 1 câu:** 10 ví dụ như 10 trạm dừng trên lộ trình sáu thư mục — đi hết là có trong tay trọn bộ kỹ năng tạo hàm.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt ba cách tạo hàm cạnh nhau theo từng tính năng — đọc để biết khi nào chọn declaration, khi nào chọn arrow.
 
 | Tính năng | Function Declaration | Arrow Function | Function Expression |
 |---|---|---|---|
@@ -330,7 +157,11 @@ foo(1, 2, 3);
 | Implicit return | ❌ | ✅ | ❌ |
 | Concise syntax | ⚠️ | ✅ | ⚠️ |
 
+> **Cách đọc bảng này:** mỗi dòng là một tính năng; dấu ✅ nghĩa là cách tạo hàm đó có tính năng, ❌ là không có, ⚠️ là "có nhưng với điều kiện". So cột ngang theo từng dòng để chọn đúng kiểu hàm.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về tốc độ và thói quen viết tốt — đọc để chọn đúng kiểu hàm cho từng vai trò (callback, method, constructor).
 
 **Performance**:
 - Function declaration slightly faster (engine can hoist and optimize).
@@ -349,6 +180,8 @@ foo(1, 2, 3);
 - **Kiểm tra `typeof param === "function"`** trước khi gọi callback — prevent TypeError.
 - **Built-in functions** (`alert`, `prompt`) chỉ dùng trong browser — không dùng trong Node.js.
 - **Avoid `eval()`** — security risk, performance penalty.
+
+> **Tóm gọn 1 câu:** Arrow cho callback, declaration cho method/constructor, rest thay arguments — ba quy tắc này là kim chỉ nam của cả nhóm.
 
 ## 🔗 Liên kết chéo
 

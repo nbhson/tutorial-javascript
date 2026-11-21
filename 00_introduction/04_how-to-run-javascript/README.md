@@ -2,20 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Để trình duyệt thực thi JavaScript, bạn phải **đưa mã JS vào trang HTML**. Có **3 cách chính** để làm điều này, và mỗi cách có ảnh hưởng khác nhau đến **hiệu suất tải trang** và **trật tự thực thi**.
+Mục này trả lời câu hỏi thực tế nhất của buổi đầu học JS: "viết code xong, bỏ nó vào đâu để nó chạy?" — và vì sao chỗ bỏ lại ảnh hưởng tới tốc độ trang.
+
+Để trình duyệt thực thi JavaScript, bạn phải **đưa mã JS vào trang HTML**. Có **3 cách chính** để làm điều này, và mỗi cách có ảnh hưởng khác nhau đến **hiệu suất tải trang** và **trật tự thực thi**. Hãy hình dung HTML như một cuốn sách đang in: script chèn vào đâu là máy in phải "dừng máy" nghe script nói hết mới in tiếp — chỗ dừng càng sớm, người đọc càng phải chờ lâu.
 
 ### 3 cách chèn JavaScript vào HTML
 
 #### Cách 1: Inline trong `<head>`
 
-```html
-<head>
-  <script>
-    alert("Đoạn script này chạy khi DOM chưa sẵn sàng!");
-    // document.getElementById('main') → null!
-  </script>
-</head>
-```
+> 📄 **Code ví dụ:** [`examples/01-cach-1-inline-trong-head.html`](examples/01-cach-1-inline-trong-head.html)
 
 - Chạy **trước khi** nội dung `<body>` được render → **render-blocking**.
 - Phù hợp để đặt sẵn hàm/biến dùng sau, hoặc các script analytics cần tải sớm.
@@ -23,31 +18,14 @@
 
 #### Cách 2: Inline trong `<body>` (cuối cùng)
 
-```html
-<body>
-  <h1>Nội dung trang web</h1>
-  <script>
-    // DOM đã sẵn sàng (vì script nằm sau nội dung)
-    console.log(document.querySelector("h1").textContent);
-  </script>
-</body>
-```
+> 📄 **Code ví dụ:** [`examples/02-cach-2-inline-trong-body-cuoi-cung.html`](examples/02-cach-2-inline-trong-body-cuoi-cung.html)
 
 - Trình duyệt **tạm dừng render** tại điểm gặp `<script>` để thực thi rồi tiếp tục.
 - Đặt cuối body giúp người dùng thấy nội dung trước, nhưng script lớn vẫn gây gián đoạn render.
 
 #### Cách 3: File `.js` bên ngoài (best practice)
 
-```html
-<head>
-  <script src="app.js" defer></script>
-</head>
-<!-- Hoặc cuối body -->
-<body>
-  ...
-  <script src="app.js" defer></script>
-</body>
-```
+> 📄 **Code ví dụ:** [`examples/03-cach-3-file-js-ben-ngoai-best-practice.html`](examples/03-cach-3-file-js-ben-ngoai-best-practice.html)
 
 - **Tách biệt**: cấu trúc (HTML), trình bày (CSS), hành vi (JS) — mỗi file một việc.
 - **Browser caching**: file `.js` được cache sau lần tải đầu → lần sau tải nhanh hơn.
@@ -56,6 +34,8 @@
 
 ### Thuộc tính `defer` vs `async` — khác nhau thế nào?
 
+Mục con này giải quyết cặp thuộc tính hay bị nhầm nhất — đọc để biết khi nào script được phép "xen ngang" và khi nào phải xếp hàng.
+
 Cả hai chỉ áp dụng cho **external script** (có `src`):
 
 | Thuộc tính | Tải song song? | Thực thi khi nào? | Giữ thứ tự? | Phù hợp cho |
@@ -63,17 +43,13 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 | **`defer`** | Có | Sau khi HTML parse xong | **Có** — đúng thứ tự xuất hiện | Script phụ thuộc DOM, phụ thuộc thứ tự nhau |
 | **`async`** | Có | Ngay khi tải xong (không chờ HTML) | **Không** — không đảm bảo | Script độc lập: analytics, quảng cáo, A/B test |
 
-```html
-<!-- defer: chạy sau khi DOM ready, đúng thứ tự -->
-<script src="utils.js" defer></script>
-<script src="app.js" defer></script>       <!-- app.js chạy sau utils.js -->
+> **Cách đọc bảng này:** đọc từng cột cho hai dòng `defer` và `async` để thấy khác biệt dồn về 2 điểm: "thực thi khi nào" và "giữ thứ tự không" — quy tắc nhớ nhanh: `defer` = lịch sự (chờ xong), `async` = tự do (ai xong trước chạy trước).
 
-<!-- async: chạy ngay khi tải xong, thứ tự không đảm bảo -->
-<script src="analytics.js" async></script>
-<script src="ads.js" async></script>        <!-- ads.js có thể chạy trước analytics.js -->
-```
+> 📄 **Code ví dụ:** [`examples/04-thuoc-tinh-defer-vs-async-khac-nhau-the.html`](examples/04-thuoc-tinh-defer-vs-async-khac-nhau-the.html)
 
 ### Render-blocking và impact đến performance
+
+Mục con này tổng kết 3 cách chèn + 2 thuộc tính thành một bảng khuyến nghị duy nhất — đây là bảng bạn sẽ quay lại tra nhiều nhất.
 
 | Phương pháp | Render-blocking? | Browser caching? | Khuyến nghị |
 |-------------|------------------|-------------------|--------------|
@@ -81,6 +57,8 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 | Inline cuối `<body>` | Có — chặn tại điểm chèn | Không | ⚠️ Chấp nhận được cho script nhỏ, nội bộ |
 | File `.js` + `defer` | **Không** (nếu dùng defer) | **Có** | ✅ **Khuyến nghị** — best practice |
 | File `.js` + `async` | **Không** (tải background) | **Có** | ✅ Cho script độc lập (analytics) |
+
+> **Cách đọc bảng này:** cột "Khuyến nghị" là lời chốt — ✅ dùng được, ❌ tránh; hai cột giữa giải thích tại sao. Khi lúng túng, chọn dòng "File `.js` + `defer`".
 
 ### Quy trình load & execute một script với `defer`
 
@@ -92,6 +70,8 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 ```
 
 ### DevTools — công cụ debug chính
+
+Mục con này giới thiệu 4 "ngăn tủ công cụ" trong DevTools mà bạn sẽ dùng suốt sự nghiệp — đọc để biết việc gì dùng tab nào.
 
 - **Console (F12 → Console)**: xem `console.log`, lỗi runtime, test code trực tiếp.
 - **Network (F12 → Network)**: xem file JS được tải từ đâu — `(memory cache)`, `(disk cache)`, hoặc từ server.
@@ -107,7 +87,13 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 | `404 Not Found` | Đường dẫn `src` sai | Kiểm tra tab Network, path tương đối/absolute |
 | Script chạy không theo thứ tự | Dùng `async` thay vì `defer` | Đổi `async` thành `defer` nếu cần giữ thứ tự |
 
+> **Cách đọc bảng này:** mỗi dòng là một lỗi hay gặp kèm "chẩn đoán" và "đơn thuốc" — khi gặp lỗi trong Console, tìm đúng dòng lỗi trong cột 1 rồi đọc ngang sang phải là có cách sửa.
+
+> **Tóm gọn 1 câu:** Chạy JS đúng cách = tách file riêng + `defer` — script chờ DOM sẵn sàng, trang không bị chặn, và browser còn cache được.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 04_how-to-run-javascript/
@@ -118,6 +104,8 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 ```
 
 ## ✅ Điểm mạnh — Tại sao nên học cách chạy JS đúng
+
+Mục này nêu lợi ích của việc nắm vững "chuyện đặt script" — đọc để thấy kiến thức nhỏ này tác động lớn thế nào.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -130,7 +118,11 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 | 7 | **Kiểm soát được thứ tự thực thi** | `defer` giữ thứ tự, `async` không — chọn đúng cho từng script |
 | 8 | **Tối ưu được Core Web Vitals** | LCP, FID, CLS đều bị ảnh hưởng bởi script placement |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích; dòng 1–2 giúp người mới bắt đầu nhẹ nhàng, dòng 3–4 và 8 là những gì làm trang web "nhanh có thể đo được".
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn khi chèn script — bẫy 1 (`null` vì DOM chưa có) là lỗi kinh điển của 100% người mới.
 
 | # | Bẫy | Ví dụ |
 |---|-----|-------|
@@ -142,7 +134,13 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 | 6 | **`defer` không hoạt động với `type="module"`** | Module script tự động defer — viết `defer` thêm là thừa (nhưng không lỗi) |
 | 7 | **Hard Reload (⇧⌘R) không đảm bảo cache mới** | Nếu server không set cache header đúng, hard reload vẫn có thể lấy cached version |
 
+> **Cách đọc bảng này:** mỗi dòng là một bẫy kèm tình huống tái hiện trong cột "Ví dụ"; bẫy 1–3 xoay quanh thứ tự thực thi, bẫy 5–7 xoay quanh caching — hai nhóm vấn đề khác nhau.
+
+> **Tóm gọn 1 câu:** Đa số lỗi "Cannot read properties of null" của người mới đều do script chạy trước DOM — nhớ bẫy này là tiết kiệm được cả buổi debug.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống đời thực nên chọn cách chèn nào — đọc để biết "công thức" cho từng loại script.
 
 1. **Xác thực form ngay khi gõ/submit** — inline cuối body hoặc external defer, vì cần truy cập DOM.
 2. **Dark mode toggle** — thêm/bớt class bằng JavaScript + CSS listener, cần DOM sẵn sàng → `defer`.
@@ -154,124 +152,35 @@ Cả hai chỉ áp dụng cho **external script** (có `src`):
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ cách chuẩn hiện đại đến debug script lỗi — làm tuần tự để luyện phản xạ chọn cách chèn.
+
 ### Ví dụ 1: Cách chuẩn hiện đại (defer + external file)
 
-```html
-<!-- index.html -->
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <title>Chạy JS Đúng Cách</title>
-  <!-- defer: tải song song, chạy sau DOM ready -->
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <button id="toggle">Đổi chế độ tối</button>
-  <h1 id="title">Xin chào thế giới</h1>
-  <p id="info">Click button để toggle dark mode</p>
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-cach-chuan-hien-ai-defer.html`](examples/05-vi-du-1-cach-chuan-hien-ai-defer.html)
 
-```js
-// app.js
-console.log("Script ngoài file, chạy sau khi DOM sẵn sàng ✓");
-
-const btn = document.getElementById("toggle");
-const title = document.getElementById("title");
-const info = document.getElementById("info");
-
-// Toggle dark mode
-btn.addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  const isDark = document.body.classList.contains("dark");
-  title.textContent = isDark ? "Chế độ tối" : "Chế độ sáng";
-  info.textContent = isDark ? "Đã bật dark mode" : "Đã tắt dark mode";
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-cach-chuan-hien-ai-defer.js`](examples/06-vi-du-1-cach-chuan-hien-ai-defer.js)
 
 ### Ví dụ 2: So sánh defer vs async
 
-```html
-<!DOCTYPE html>
-<html>
-<head>
-  <!-- Script A: defer — chạy sau DOM ready, đúng thứ tự -->
-  <script src="a.js" defer></script>
-  <!-- Script B: defer — chạy sau A, đúng thứ tự -->
-  <script src="b.js" defer></script>
-  <!-- Script C: async — chạy ngay khi tải xong, có thể trước A hoặc B -->
-  <script src="c.js" async></script>
-</head>
-<body>
-  <h1>Test defer vs async</h1>
-  <!-- Mở Console để xem thứ tự log -->
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-so-sanh-defer-vs-async.html`](examples/07-vi-du-2-so-sanh-defer-vs-async.html)
 
-```js
-// a.js
-console.log("A chạy sau DOM ready");
-
-// b.js
-console.log("B chạy sau A (defer giữ thứ tự)");
-
-// c.js
-console.log("C chạy khi tải xong — thứ tự không đảm bảo!");
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-so-sanh-defer-vs-async.js`](examples/08-vi-du-2-so-sanh-defer-vs-async.js)
 
 ### Ví dụ 3: Inline script cuối body (acceptable cho script nhỏ)
 
-```html
-<body>
-  <h1>Nội dung trang</h1>
-  <p>Văn bản giới thiệu...</p>
-
-  <!-- Script nhỏ, inline — DOM đã sẵn sàng vì nằm cuối body -->
-  <script>
-    const mainHeading = document.querySelector("h1");
-    mainHeading.style.color = "blue";
-    console.log("Inline script cuối body: DOM sẵn sàng ✓");
-  </script>
-</body>
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-inline-script-cuoi-body-acceptable.html`](examples/09-vi-du-3-inline-script-cuoi-body-acceptable.html)
 
 ### Ví dụ 4: Quan sát browser caching trong DevTools
 
-```js
-// app.js — thư mục 01_browser-caching
-console.log("APP");
-console.log("APP 2");
-console.log("APP 3");
-
-// Lần reload đầu tiên: Network tab hiện app.js với size ~100B, từ "localhost"
-// Lần reload thứ hai: Network tab hiện app.js với size "(memory cache)" hoặc "(disk cache)"
-// Thời gian load: ~0ms thay vì ~50ms
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-quan-sat-browser-caching-trong.js`](examples/10-vi-du-4-quan-sat-browser-caching-trong.js)
 
 ### Ví dụ 5: Error handling — debug script lỗi
 
-```js
-// Ví dụ về lỗi phổ biến và cách sửa
-try {
-  // Lỗi: document.getElementById chưa tồn tại vì script chạy trước DOM
-  const el = document.getElementById("missing");
-  console.log(el.textContent); // TypeError: Cannot read properties of null
-} catch (err) {
-  console.error("Lỗi:", err.message);
-}
-
-// Cách sửa: đặt script sau DOM hoặc dùng defer
-// Hoặc đợi DOM ready:
-document.addEventListener("DOMContentLoaded", () => {
-  const el = document.getElementById("missing");
-  console.log(el ? el.textContent : "Element not found");
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-error-handling-debug-script-loi.js`](examples/11-vi-du-5-error-handling-debug-script-loi.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này xếp các phương pháp chèn script cạnh nhau — đọc để có "bảng chọn món" khi quyết định đặt script vào đâu.
 
 | Phương pháp | Ưu điểm | Nhược điểm | Phù hợp khi |
 |------------|---------|------------|-------------|
@@ -281,7 +190,11 @@ document.addEventListener("DOMContentLoaded", () => {
 | **Inline trong head** | Nhanh chóng, accessible sớm | Render-blocking, không cache được | Analytics tracking code (cần sớm) |
 | **Module script** | Tự động defer, isolated scope | Hỗ trợ browser cũ kém hơn | Project hiện đại, dùng import/export |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" bên phải là "lời khuyên tóm tắt" — đọc nó trước; dòng 1 là lựa chọn an toàn mặc định cho hầu hết trường hợp.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các quy tắc "chạy mượt" — đọc trước khi đưa trang lên production.
 
 - **Luôn đặt `<script>` ở cuối `<body>`** hoặc dùng `defer` — tránh render-blocking, cải thiện LCP.
 - **Tách JS ra file riêng** — tận dụng browser caching, giảm HTML bundle size.
@@ -292,7 +205,11 @@ document.addEventListener("DOMContentLoaded", () => {
 - **Dùng `<script type="module">`** — tự động defer, scope isolated, phù hợp project hiện đại.
 - **Giảm số lượng script** — mỗi `<script>` là một network request (trừ khi cache); combine và minify để tối ưu.
 
+> **Tóm gọn 1 câu:** Cuối body hoặc `defer` cho script chính, `async` cho script độc lập, tách file để hưởng cache — đó là cả bài học "đặt script đúng chỗ".
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu caching, event loop, hay DevTools.
 
 - Xem thêm: `00_introduction/04_how-to-run-javascript/01_browser-caching/` — browser cache hoạt động thế nào
 - Xem thêm: `01_variables/02_hoisting/` — function declaration hoisted, script placement ảnh hưởng hoisting context

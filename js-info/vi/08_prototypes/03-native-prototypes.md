@@ -4,16 +4,18 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Tất cả các built-in constructor function có prototype.
+Tất cả các built-in constructor function có prototype. Mục này nói về việc "chạm tay vào" các prototype đó: cái nào nên, cái nào không nên, và cách làm object của bạn iterable.
 
 Ví dụ:
 - `Number.prototype` chứa các phương thức số.
 - `String.prototype` chứa các phương thức chuỗi.
 - `Array.prototype` chứa các phương thức mảng.
 
-Chúng ta có thể thêm các phương thức của riêng mình vào prototype, và chúng tự động trở nên có sẵn cho tất cả các đối tượng sử dụng prototype đó.
+Chúng ta có thể thêm các phương thức của riêng mình vào prototype, và chúng tự động trở nên có sẵn cho tất cả các đối tượng sử dụng prototype đó. Hãy hình dung prototype như tủ đồ dùng chung của cả "họ": mọi thành viên (mọi string, mọi array) đều mượn được đồ trong tủ.
 
 ## [Thay đổi prototype tích hợp sẵn](#modifying-built-in-prototypes)
+
+Mục này nói về ranh giới mỏng giữa "vá theo spec" (nên) và "tự chế đồ thêm vào tủ chung" (không nên).
 
 Đôi khi các nhà phát triển mới muốn sửa đổi prototype tích hợp sẵn.
 
@@ -29,7 +31,7 @@ Function.prototype.bind = function(item) {
 
 Có một đặc tả cho tất cả các phương thức tích hợp sẵn. Nhà phát triển browser đọc đặc tả và thực hiện chúng. Nếu browser của bạn không hỗ trợ `func.bind`, nó có thể là rất cũ và bạn nên nâng cấp browser của mình. Hoặc bạn có thể tìm một thư viện polyfill, triển khai method đó theo cách của nó và bao gồm trong dự án của bạn. Bằng cách đó, bạn sẽ không phá vỡ đặc tả.
 
-Sửa đổi prototype tích hợp sẵn được chấp nhận nếu chúng hoạt động theo đặc tả, nhưng chưa được browser hỗ trợ. Trong trường hợp đó, chúng ta có thể thêm các method đó.
+Sửa đổi prototype tích hợp sẵn được chấp nhận nếu chúng hoạt động theo đặc tả, nhưng chưa được browser hỗ trợ. Trong trường hợp đó, chúng ta có thể thêm các method đó. Nói cách khác: chỉ được "vá tủ đồ" bằng đúng món đồ mà bản thiết kế (spec) đã quy định, không được tự chế món mới.
 
 Như một ví dụ, browser hiện đại hỗ trợ `Array.prototype.map`. Nó ánh xạ một mảng qua một hàm và trả về kết quả. Nếu browser cũ không hỗ trợ nó, chúng ta có thể triển khai nó:
 
@@ -59,7 +61,11 @@ Array.prototype.delay = function(ms) {
 [1, 2, 3].delay(1000);
 ```
 
+> **Tóm gọn 1 câu:** Chỉ vá prototype built-in theo spec (polyfill) là được chấp nhận; tự chế method mới vào tủ chung là mời rắc rối.
+
 ## [Prototype symbol @@iterator](#prototype-symbol-iterator)
+
+Mục này nói về "chìa khóa đặc biệt" `Symbol.iterator` — cách báo cho `for..of` biết phải lặp object của bạn thế nào.
 
 Đối với các đối tượng, đặc tả định nghĩa nhiều "internal slots" và "well-known symbols".
 
@@ -147,6 +153,8 @@ Phương thức `range[Symbol.iterator]()` được gọi tự động bởi `fo
 
 Đó là cú pháp để làm cho đối tượng tùy chỉnh của chúng ta iterable.
 
+> **Tóm gọn 1 câu:** `Symbol.iterator` là "chìa khóa iterable": gắn method trả về `{next()}` là object của bạn lặp được với `for..of` ngay.
+
 ## [Summary](#summary)
 
 - Tất cả các built-in prototypes có thể được sửa đổi và các method có thể được thêm vào chúng.
@@ -154,3 +162,5 @@ Phương thức `range[Symbol.iterator]()` được gọi tự động bởi `fo
 - Việc sửa đổi prototype tích hợp sẵn chỉ được chấp nhận nếu chúng tuân theo đặc tả. Nhưng nếu không, hãy cẩn thận.
 - Có nhiều symbols đặc biệt được định nghĩa trong đặc tả, như `Symbol.iterator` để iterable.
 - Các symbols đó có thể được truy cập trong code bằng cách sử dụng `Symbol.*`.
+
+> **Tóm gọn 1 câu:** Built-in prototype là "tủ đồ dùng chung" — chỉ được vá theo spec (polyfill), còn `Symbol.iterator` là chìa khóa biến object bất kỳ thành iterable cho `for..of`.

@@ -1,0 +1,2 @@
+::slotted(img) { width: 100%; border-radius: 8px; }
+::slotted(.highlight) { color: red; }

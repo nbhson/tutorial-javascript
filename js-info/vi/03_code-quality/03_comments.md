@@ -12,6 +12,8 @@ Thoạt nhìn, comments có vẻ rõ ràng, nhưng những người mới lập 
 
 ## [Comments xấu](#bad-comments)
 
+Mục này nói về kiểu comment rất hay gặp ở người mới: giải thích "code đang làm gì". Đọc để hiểu vì sao đó là dấu hiệu code cần viết lại, chứ không phải comment cần thêm.
+
 Người mới có xu hướng sử dụng comments để giải thích "đang xảy ra gì trong code". Như thế này:
 
 ```
@@ -22,11 +24,13 @@ complex;
 code;
 ```
 
-Nhưng trong code tốt, lượng comments "giải thích" như vậy nên tối thiểu. Nghiêm túc mà nói, code nên dễ hiểu mà không cần chúng.
+Nhưng trong code tốt, lượng comments "giải thích" như vậy nên tối thiểu. Nghiêm túc mà nói, code nên dễ hiểu mà không cần chúng — giống như một căn phòng được dọn gọn thì không cần bảng chỉ dẫn "chỗ này để giày, chỗ này để áo".
 
 Có một quy tắc tuyệt vời về điều đó: "Nếu code không rõ ràng đến mức cần một comment, thì có lẽ nên viết lại thay thế".
 
 ### [Công thức: trích xuất thành hàm](#recipe-factor-out-functions)
+
+Mục này đưa ra "công thuốc" đầu tiên: khi định viết comment để giải thích một đoạn code, hãy bọc đoạn đó thành một hàm có tên gọi rõ nghĩa.
 
 Đôi khi có lợi khi thay thế một đoạn code bằng một hàm, như ở đây:
 
@@ -68,7 +72,11 @@ function isPrime(n) {
 
 Bây giờ chúng ta có thể hiểu code một cách dễ dàng. Bản thân hàm trở thành comment. Loại code như vậy được gọi là *self-descriptive*.
 
+Bây giờ chúng ta có thể hiểu code một cách dễ dàng. Bản thân hàm trở thành comment. Loại code như vậy được gọi là *self-descriptive* — code tự mô tả chính nó, khỏi cần ai thuyết minh.
+
 ### [Công thức: tạo hàm](#recipe-create-functions)
+
+Mục này là công thức thứ hai, dùng cho "tờ code" dài: chia thành các hàm nhỏ, mỗi hàm một việc, và tên hàm thay bạn giải thích.
 
 Và nếu chúng ta có một "tờ code" dài như thế này:
 
@@ -116,7 +124,11 @@ Một lần nữa, chính các hàm cho biết những gì đang xảy ra. Khôn
 
 Trong thực tế, chúng ta không thể tránh hoàn toàn các comment "giải thích". Có những thuật toán phức tạp. Và có những "mẹo" thông minh cho mục đích tối ưu hóa. Nhưng nói chung chúng ta nên cố gắng giữ code đơn giản và self-descriptive.
 
+> **Tóm gọn 1 câu:** Comment "code làm gì" là dấu hiệu code nên viết lại — tốt nhất là trích đoạn code thành hàm có tên rõ nghĩa để code tự thuyết minh.
+
 ## [Comments tốt](#good-comments)
+
+Mục này trả lời câu hỏi ngược lại: vậy comment nào *nên* viết? Đọc để có danh sách các loại comment thực sự đáng giá.
 
 Vậy, comments giải thích thường là xấu. Comments nào là tốt?
 
@@ -141,7 +153,7 @@ function pow(x, n) {
 }
 ```
 
-Những comments như vậy cho phép chúng ta hiểu mục đích của hàm và sử dụng nó đúng cách mà không cần xem trong code của nó.
+Những comments như vậy cho phép chúng ta hiểu mục đích của hàm và sử dụng nó đúng cách mà không cần xem trong code của nó — giống như tem hướng dẫn sử dụng dán trên sản phẩm: đọc tem là biết cách dùng, khỏi phải tháo máy ra xem bên trong.
 
 Nhân tiện, nhiều trình soạn thảo như [WebStorm](https://www.jetbrains.com/webstorm/) cũng có thể hiểu chúng và sử dụng chúng để cung cấp autocomplete và một số kiểm tra code tự động.
 
@@ -181,3 +193,5 @@ Comments tốt cho phép chúng ta duy trì code tốt, quay lại sau một kho
 - Chỉ đặt chúng nếu không thể làm cho code đơn giản và self-descriptive đến mức không cần chúng.
 
 Comments cũng được sử dụng cho các công cụ auto-documenting như JSDoc3: chúng đọc chúng và tạo HTML-docs (hoặc docs ở định dạng khác).
+
+> **Tóm gọn 1 câu:** Comment tốt là comment trả lời "tại sao" (kiến trúc, lý do chọn giải pháp, chỗ tinh tế), còn câu hỏi "làm gì" hãy để code tự trả lời.

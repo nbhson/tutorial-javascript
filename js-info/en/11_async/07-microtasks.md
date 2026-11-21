@@ -24,7 +24,11 @@ That’s strange, because the promise is definitely done from the beginning.
 
 Why did the `.then` trigger afterwards? What’s going on?
 
+Picture the queue as a coffee shop line: even if your drink (the promise) was ready before you reached the counter, the barista still serves whoever is already being served first — your handler only gets its turn when the current code finishes.
+
 ## [Microtasks queue](#microtasks-queue)
+
+This section covers the internal waiting line — read it to learn the exact rules promise handlers follow.
 
 Asynchronous tasks need proper management. For that, the ECMA standard specifies an internal queue `PromiseJobs`, more often referred to as the “microtask queue” (V8 term).
 
@@ -55,7 +59,11 @@ Promise.resolve()
 
 Now the order is as intended.
 
+> **One-line summary:** Promise handlers never run immediately — they line up in the FIFO microtask queue and execute only after the current code finishes.
+
 ## [Unhandled rejection](#unhandled-rejection)
+
+This section connects the queue to error reporting — read it to learn the precise moment `unhandledrejection` fires.
 
 Remember the `unhandledrejection` event from the article [Error handling with promises](/promise-error-handling)?
 
@@ -100,7 +108,11 @@ But now we understand that `unhandledrejection` is generated when the microtask 
 
 In the example above, `.catch` added by `setTimeout` also triggers. But it does so later, after `unhandledrejection` has already occurred, so it doesn’t change anything.
 
+> **One-line summary:** `unhandledrejection` fires the moment the microtask queue empties with a still-rejected promise — a later `.catch` arrives after the alarm has rung.
+
 ## [Summary](#summary)
+
+This section recaps the queue behavior and points to the event loop article.
 
 Promise handling is always asynchronous, as all promise actions pass through the internal “promise jobs” queue, also called “microtask queue” (V8 term).
 
@@ -109,3 +121,5 @@ So `.then/catch/finally` handlers are always called after the current code is fi
 If we need to guarantee that a piece of code is executed after `.then/catch/finally`, we can add it into a chained `.then` call.
 
 In most Javascript engines, including browsers and Node.js, the concept of microtasks is closely tied with the “event loop” and “macrotasks”. As these have no direct relation to promises, they are covered in another part of the tutorial, in the article [Event loop: microtasks and macrotasks](/event-loop).
+
+> **One-line summary:** `.then/catch/finally` always take the microtask queue — to run code after them, queue it with a `.then` too.

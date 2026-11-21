@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu ba công cụ "chặn" hành vi sự kiện — đọc để biết chặn mặc định của browser, chặn lan truyền, và chặn handler cùng element khác nhau thế nào. Ví von: preventDefault là "không cho khách tự vào cổng chính", stopPropagation là "không cho tin lan lên phòng trên", còn stopImmediatePropagation là "ngắt điện cả tầng đang ở".
+
 Ba phương thức quan trọng nhất để kiểm soát hành vi event trong DOM:
 
 | Method | Mục đích | Hiệu ứng |
@@ -9,6 +11,8 @@ Ba phương thức quan trọng nhất để kiểm soát hành vi event trong D
 | `event.preventDefault()` | Ngăn **hành vi mặc định** của browser | Link không navigate, form không submit, checkbox không toggle |
 | `event.stopPropagation()` | Ngăn **bubble/capture** lên parent | Parent handler KHÔNG chạy |
 | `event.stopImmediatePropagation()` | Ngăn cả các handler khác trên **cùng element** | Các listener cùng element cũng không chạy |
+
+> **Cách đọc bảng này:** mỗi dòng là một "cửa chặn" đặt ở mức khác nhau — cột "Mục đích" cho biết chặn cái gì, cột "Hiệu ứng" cho biết ai sẽ không chạy nữa; ba dòng này độc lập, cần cái nào gọi cái đó.
 
 ### preventDefault — chặn hành vi mặc định
 - `<a href="...">` → không navigate
@@ -30,71 +34,25 @@ document
 Nếu click `button` và gọi `stopPropagation()`, handler trên `div.box` và `document` sẽ **không chạy** (trong bubble phase).
 
 ### stopImmediatePropagation — chặn handler cùng element
-```js
-el.addEventListener('click', () => console.log('handler 1'));
-el.addEventListener('click', (e) => {
-  e.stopImmediatePropagation();
-  console.log('handler 2');
-});
-el.addEventListener('click', () => console.log('handler 3'));
-// Click → chỉ in "handler 2", handler 1 và 3 không chạy
-```
+> 📄 **Code ví dụ:** [`examples/01-stopimmediatepropagation-chan-handler-cung-element.js`](examples/01-stopimmediatepropagation-chan-handler-cung-element.js)
+
+> **Tóm gọn 1 câu:** `preventDefault` chặn browser, `stopPropagation` chặn parent, `stopImmediatePropagation` chặn cả hàng xóm cùng element — ba cửa chặn độc lập, nhớ đúng mức là không phá app.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho từng phương thức — đọc để thấy cách chặn hành vi chạy ra sao trong form, link, modal.
+
 ### preventDefault — form validation
-```js
-form.addEventListener("submit", (e) => {
-  e.preventDefault(); // dừng reload trang
-  
-  if (!emailValid(emailInput.value)) {
-    emailInput.classList.add("error");
-    return;
-  }
-  
-  // submit qua fetch thay vì reload
-  fetch("/api/login", { method: "POST", body: formData })
-    .then(res => res.json())
-    .then(data => console.log(data));
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-preventdefault-form-validation.js`](examples/02-preventdefault-form-validation.js)
 
 ### preventDefault — link trong-app navigation
-```js
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener("click", (e) => {
-    e.preventDefault(); // không cuộn lên đầu trang
-    const targetId = link.getAttribute("href").slice(1);
-    document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth' });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-preventdefault-link-trong-app-navigation.js`](examples/03-preventdefault-link-trong-app-navigation.js)
 
 ### stopPropagation — nested clickable elements
-```js
-const parent = document.querySelector('.parent');
-const child = document.querySelector('.child');
-
-parent.addEventListener("click", () => console.log("parent"));
-child.addEventListener("click", (e) => {
-  e.stopPropagation(); // parent không log
-  console.log("child");
-});
-// click child → chỉ log "child"
-// click parent area → chỉ log "parent"
-```
+> 📄 **Code ví dụ:** [`examples/04-stoppropagation-nested-clickable-elements.js`](examples/04-stoppropagation-nested-clickable-elements.js)
 
 ### stopImmediatePropagation — cùng element
-```js
-const btn = document.querySelector('button');
-btn.addEventListener('click', () => console.log('first'));
-btn.addEventListener('click', (e) => {
-  e.stopImmediatePropagation();
-  console.log('second');
-});
-btn.addEventListener('click', () => console.log('third'));
-// click → chỉ in "second"
-```
+> 📄 **Code ví dụ:** [`examples/05-stopimmediatepropagation-cung-element.js`](examples/05-stopimmediatepropagation-cung-element.js)
 
 ## ✅ Điểm mạnh
 
@@ -130,149 +88,28 @@ btn.addEventListener('click', () => console.log('third'));
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Form validation pattern
-```js
-const form = document.querySelector('#login-form');
-const emailInput = form.querySelector('#email');
-
-form.addEventListener("submit", (e) => {
-  e.preventDefault(); // ⭐ dừng reload trang
-  
-  const email = emailInput.value.trim();
-  if (!email.includes('@')) {
-    emailInput.classList.add("error");
-    emailInput.focus();
-    return;
-  }
-  
-  emailInput.classList.remove("error");
-  // process form via fetch/AJAX
-  fetch('/api/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email })
-  })
-  .then(res => res.json())
-  .then(data => console.log('Logged in:', data))
-  .catch(err => console.error('Login failed:', err));
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-form-validation-pattern.js`](examples/06-vi-du-1-form-validation-pattern.js)
 
 ### Ví dụ 2: SPA hash routing
-```js
-document.querySelectorAll('a[href^="#"]').forEach(link => {
-  link.addEventListener("click", (e) => {
-    const href = link.getAttribute("href");
-    if (href.startsWith("#")) {
-      e.preventDefault(); // không cuộn lên đầu trang
-      const target = document.querySelector(href);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-        history.pushState(null, '', href); // update URL without reload
-      }
-    }
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-spa-hash-routing.js`](examples/07-vi-du-2-spa-hash-routing.js)
 
 ### Ví dụ 3: Nested element — stopPropagation
-```js
-const parent = document.querySelector('.parent');
-const child = document.querySelector('.child');
-
-parent.addEventListener("click", () => console.log("parent clicked"));
-child.addEventListener("click", (e) => {
-  e.stopPropagation(); // ⭐ ngăn bubble lên parent
-  console.log("child clicked");
-});
-// click child → chỉ "child clicked"
-// click parent area (không phải child) → chỉ "parent clicked"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-nested-element-stoppropagation.js`](examples/08-vi-du-3-nested-element-stoppropagation.js)
 
 ### Ví dụ 4: Button inside link — both methods
-```js
-const link = document.querySelector('a.external');
-const btn = link.querySelector('button.toggle');
-
-link.addEventListener("click", (e) => {
-  // Nếu click vào link area (không phải button) → navigate
-  if (e.target === link) {
-    window.location.href = link.href;
-  }
-});
-
-btn.addEventListener("click", (e) => {
-  e.stopPropagation();   // ⭐ không navigate
-  e.preventDefault();    // ⭐ không default link behavior
-  btn.classList.toggle('active');
-});
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-button-inside-link-both-methods.js`](examples/09-vi-du-4-button-inside-link-both-methods.js)
 
 ### Ví dụ 5: Custom context menu
-```js
-const customMenu = document.querySelector('#context-menu');
-
-document.addEventListener('contextmenu', (e) => {
-  e.preventDefault(); // ⭐ chặn native context menu
-  customMenu.style.left = e.clientX + 'px';
-  customMenu.style.top = e.clientY + 'px';
-  customMenu.classList.add('visible');
-});
-
-document.addEventListener('click', () => {
-  customMenu.classList.remove('visible');
-});
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-custom-context-menu.js`](examples/10-vi-du-5-custom-context-menu.js)
 
 ### Ví dụ 6: Keyboard shortcut
-```js
-document.addEventListener('keydown', (e) => {
-  // Ctrl+S — save
-  if (e.ctrlKey && e.key === 's') {
-    e.preventDefault(); // ⭐ chặn browser save dialog
-    saveDocument();
-  }
-  // Escape — close modal
-  if (e.key === 'Escape') {
-    closeModal();
-  }
-  // F5 — prevent reload (example)
-  if (e.key === 'F5') {
-    e.preventDefault();
-    softRefresh();
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-keyboard-shortcut.js`](examples/11-vi-du-6-keyboard-shortcut.js)
 
 ### Ví dụ 7: stopImmediatePropagation
-```js
-const btn = document.querySelector('#special-btn');
-
-btn.addEventListener('click', () => console.log('Logger: button clicked'));
-btn.addEventListener('click', (e) => {
-  e.stopImmediatePropagation(); // ⭐ chặn các handler sau
-  console.log('Security check: passed');
-});
-btn.addEventListener('click', () => console.log('Analytics: track click'));
-// Chỉ in: "Logger" → "Security check" — Analytics không chạy
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-7-stopimmediatepropagation.js`](examples/12-vi-du-7-stopimmediatepropagation.js)
 
 ### Ví dụ 8: preventDefault trên checkbox
-```js
-const checkbox = document.querySelector('#agree-checkbox');
-const submitBtn = document.querySelector('#submit-btn');
-
-checkbox.addEventListener('change', (e) => {
-  submitBtn.disabled = !e.target.checked;
-});
-
-form.addEventListener('submit', (e) => {
-  if (!checkbox.checked) {
-    e.preventDefault(); // ⭐ không submit nếu chưa tick
-    checkbox.focus();
-    alert('Vui lòng đồng ý điều khoản');
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-8-preventdefault-tren-checkbox.js`](examples/13-vi-du-8-preventdefault-tren-checkbox.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -284,7 +121,11 @@ form.addEventListener('submit', (e) => {
 | **return false** (jQuery) | ✅ | ✅ | ✅ |
 | **inline `return false`** | ✅ | ❌ | ❌ |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách chặn; ba cột "Chặn..." là ba loại hành vi khác nhau — dấu ✅/❌ cho thấy phương thức nào chặn được mức nào, đọc từng cột dọc xuống sẽ thấy rõ sự phân công.
+
 ## 📊 Performance & Best Practices
+
+Mục này là nguyên tắc dùng "cửa chặn" đúng chỗ — đọc để không phá vỡ event delegation của người khác.
 
 - **Always call `preventDefault` at the start** của submit handler nếu muốn xử lý async.
 - **Use `stopPropagation` sparingly** — có thể phá event delegation patterns.
@@ -292,6 +133,8 @@ form.addEventListener('submit', (e) => {
 - **Don't preventDefault on every event** — some default behaviors are important for accessibility.
 - **Test with DevTools** — Event listener breakpoints để debug propagation chain.
 - **Passive listeners + preventDefault conflict** — `{ passive: true }` khiến preventDefault bị ignore.
+
+> **Tóm gọn 1 câu:** Chặn có mục đích, không chặn bừa — `preventDefault` cho hành vi browser, `stopPropagation` chỉ khi thật sự cần, vì mỗi lần chặn có thể cắt nốt nhạc của handler khác.
 
 ## 🔗 Liên kết chéo
 

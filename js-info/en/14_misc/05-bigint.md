@@ -11,6 +11,8 @@ You can find the current state of support at <https://caniuse.com/#feat=bigint>.
 
 `BigInt` is a special numeric type that provides support for integers of arbitrary length.
 
+Think of the regular `number` type as a pocket calculator with a fixed-size display: once the digits run out, precision is lost. A `bigint` is paper-and-pencil arithmetic — you can write as many digits as you like, and none get dropped.
+
 A bigint is created by appending `n` to the end of an integer literal or by calling the function `BigInt` that creates bigints from strings, numbers etc.
 
 ```
@@ -22,6 +24,8 @@ const bigintFromNumber = BigInt(10); // same as 10n
 ```
 
 ## [Math operators](#math-operators)
+
+This section covers how the usual arithmetic operators behave with bigints — read it to learn the one big rule (never mix the two types) and the division quirk.
 
 `BigInt` can mostly be used like a regular number, for example:
 
@@ -68,7 +72,11 @@ alert( +bigint ); // error
 
 So we should use `Number()` to convert a bigint to a number.
 
+> **One-line summary:** A bigint does math like a regular number, but the two types never mix — convert explicitly, and remember `+bigint` doesn't work.
+
 ## [Comparisons](#comparisons)
+
+This section covers how bigints compare with regular numbers — read it to learn the surprising difference between `==` and `===`.
 
 Comparisons, such as `<`, `>` work with bigints and numbers just fine:
 
@@ -86,7 +94,11 @@ alert( 1 == 1n ); // true
 alert( 1 === 1n ); // false
 ```
 
+> **One-line summary:** Loose comparison `==` happily equates `1` and `1n`, but `===` sees two different types and says no.
+
 ## [Boolean operations](#boolean-operations)
+
+This section covers how bigints behave in `if` and with `||`/`&&` — read it to confirm they follow the same truthy/falsy rules as numbers.
 
 When inside `if` or other boolean operations, bigints behave like numbers.
 
@@ -106,7 +118,11 @@ alert( 1n || 2 ); // 1 (1n is considered truthy)
 alert( 0n || 2 ); // 2 (0n is considered falsy)
 ```
 
+> **One-line summary:** In boolean contexts a bigint plays by the number rules — `0n` is falsy, everything else is truthy.
+
 ## [Polyfills](#polyfills)
+
+This section covers why bigints are so hard to polyfill — read it to understand the JSBI workaround if you must support very old browsers.
 
 Polyfilling bigints is tricky. The reason is that many JavaScript operators, such as `+`, `-` and so on behave differently with bigints compared to regular numbers.
 
@@ -127,11 +143,15 @@ This library implements big numbers using its own methods. We can use them inste
 | Subtraction | `c = a - b` | `c = JSBI.subtract(a, b)` |
 | … | … | … |
 
+> **How to read this table:** each row pairs a native bigint operation with its JSBI equivalent — left column is what you'd write on modern browsers, right column is the portable version. Scan the first two rows and the pattern is obvious.
+
 …And then use the polyfill (Babel plugin) to convert JSBI calls to native bigints for those browsers that support them.
 
 In other words, this approach suggests that we write code in JSBI instead of native bigints. But JSBI works with numbers as with bigints internally, emulates them closely following the specification, so the code will be “bigint-ready”.
 
-We can use such JSBI code “as is” for engines that don’t support bigints and for those that do support – the polyfill will convert the calls to native bigints.
+We can use such JSBI code "as is" for engines that don't support bigints and for those that do support – the polyfill will convert the calls to native bigints.
+
+> **One-line summary:** Bigints can't be faked with plain code, so JSBI lets you write bigint-style code everywhere and translate it to native bigints only where supported.
 
 ## [References](#references)
 

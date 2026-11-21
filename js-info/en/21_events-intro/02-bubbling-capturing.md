@@ -6,6 +6,8 @@
 
 Let’s start with an example.
 
+Think of events like mail. You put a mailbox (`onclick`) on one house. Yet the mail handler also shows up when someone knocks on a door inside the yard. That is what happens here.
+
 This handler is assigned to `<div>`, but also runs if you click any nested tag like `<em>` or `<code>`:
 
 ```
@@ -16,9 +18,15 @@ This handler is assigned to `<div>`, but also runs if you click any nested tag l
 
 Isn’t it a bit strange? Why does the handler on `<div>` run if the actual click was on `<em>`?
 
+The answer is event “bubbling”. Let’s unpack it next.
+
 ## [Bubbling](#bubbling)
 
+This section explains why one click can run several handlers. You need it to predict which code fires when a user clicks.
+
 The bubbling principle is simple.
+
+Imagine a bubble rising from the sea floor. It passes every water layer on its way up. Events do the same inside nested HTML tags.
 
 **When an event happens on an element, it first runs the handlers on it, then on its parent, then all the way up on other ancestors.**
 
@@ -52,13 +60,19 @@ So if we click on `<p>`, then we’ll see 3 alerts: `p` → `div` → `form`.
 
 The process is called “bubbling”, because events “bubble” from the inner element up through parents like a bubble in the water.
 
+One click, many alerts. That is the key idea here.
+
 *Almost* all events bubble.
 
 The key word in this phrase is “almost”.
 
-For instance, a `focus` event does not bubble. There are other examples too, we’ll meet them. But still it’s an exception, rather than a rule, most events do bubble.
+For instance, a `focus` event does not bubble. Picture it as a private letter for one house only. It never travels up the street. There are other examples too, we’ll meet them. But still it’s an exception, rather than a rule, most events do bubble.
+
+> **One-line summary:** After an event fires on the deepest element, it climbs up parent by parent, running their handlers too.
 
 ## [event.target](#event-target)
+
+This section shows how a parent handler can know exactly where the click landed. You need it to write one smart handler instead of many.
 
 A handler on a parent element can always get the details about where it actually happened.
 
@@ -68,6 +82,8 @@ Note the differences from `this` (=`event.currentTarget`):
 
 - `event.target` – is the “target” element that initiated the event, it doesn’t change through the bubbling process.
 - `this` – is the “current” element, the one that has a currently running handler on it.
+
+Simple picture: `event.target` is the address on the envelope. `this` is the post office currently holding the letter.
 
 For instance, if we have a single handler `form.onclick`, then it can “catch” all clicks inside the form. No matter where the click happened, it bubbles up to `<form>` and runs the handler.
 
@@ -159,11 +175,15 @@ body {
 
 It’s possible that `event.target` could equal `this` – it happens when the click is made directly on the `<form>` element.
 
+> **One-line summary:** `event.target` is where the click really happened; `this` is the element whose handler is running now.
+
 ## [Stopping bubbling](#stopping-bubbling)
+
+This section teaches how to stop an event mid-trip. You need it when a parent handler would react to something it should ignore.
 
 A bubbling event goes from the target element straight up. Normally it goes upwards till `<html>`, and then to `document` object, and some events even reach `window`, calling all handlers on the path.
 
-But any handler may decide that the event has been fully processed and stop the bubbling.
+But any handler may decide that the event has been fully processed and stop the bubbling. It is like saying “stop the elevator here, nobody above needs it”.
 
 The method for it is `event.stopPropagation()`.
 
@@ -181,11 +201,15 @@ If an element has multiple event handlers on a single event, then even if one of
 
 In other words, `event.stopPropagation()` stops the move upwards, but on the current element all other handlers will run.
 
+Need a full stop on the same element too? There is a stronger tool for that.
+
 To stop the bubbling and prevent handlers on the current element from running, there’s a method `event.stopImmediatePropagation()`. After it no other handlers execute.
 
 Don’t stop bubbling without a need!
 
 Bubbling is convenient. Don’t stop it without a real need: obvious and architecturally well thought out.
+
+Think of it as blocking a public road. Drivers behind you never know why the way is closed.
 
 Sometimes `event.stopPropagation()` creates hidden pitfalls that later may become problems.
 
@@ -197,7 +221,11 @@ For instance:
 
 There’s usually no real need to prevent the bubbling. A task that seemingly requires that may be solved by other means. One of them is to use custom events, we’ll cover them later. Also we can write our data into the `event` object in one handler and read it in another one, so we can pass to handlers on parents information about the processing below.
 
+> **One-line summary:** Use `stopPropagation()` only with a strong reason; blocking the bubble often breaks code living above.
+
 ## [Capturing](#capturing)
+
+This section reveals the hidden first phase of every event. You need it mostly for special cases, because daily work rarely touches it.
 
 There’s another phase of event processing called “capturing”. It is rarely used in real code, but sometimes can be useful.
 
@@ -217,7 +245,7 @@ Until now, we only talked about bubbling, because the capturing phase is rarely 
 
 In fact, the capturing phase was invisible for us, because handlers added using `on<event>`-property or using HTML attributes or using two-argument `addEventListener(event, handler)` don’t know anything about capturing, they only run on the 2nd and 3rd phases.
 
-To catch an event on the capturing phase, we need to set the handler `capture` option to `true`:
+To catch an event on the capturing phase, we need to set the handler `capture` option to `true`. Think of `capture: true` as a ticket for the early show, before the main crowd.
 
 ```
 elem.addEventListener(..., {capture: true})
@@ -270,7 +298,7 @@ There’s a property `event.eventPhase` that tells us the number of the phase on
 
 To remove the handler, `removeEventListener` needs the same phase
 
-If we `addEventListener(..., true)`, then we should mention the same phase in `removeEventListener(..., true)` to correctly remove the handler.
+If we `addEventListener(..., true)`, then we should mention the same phase in `removeEventListener(..., true)` to correctly remove the handler. The pair of tickets must match. Otherwise the removal misses.
 
 Listeners on the same element and same phase run in their set order
 
@@ -287,7 +315,11 @@ The `event.stopPropagation()` method and its sibling `event.stopImmediatePropaga
 
 In other words, normally the event goes first down (“capturing”) and then up (“bubbling”). But if `event.stopPropagation()` is called during the capturing phase, then the event travel stops, no bubbling will occur.
 
+> **One-line summary:** Events travel down (capturing), hit the target, then travel up (bubbling); the `capture: true` option moves your handler to the down trip.
+
 ## [Summary](#summary)
+
+This final section packs the whole event journey into one mental model. Keep it as your cheat sheet.
 
 When an event happens – the most nested element where it happens gets labeled as the “target element” (`event.target`).
 
@@ -310,3 +342,5 @@ In real world, when an accident happens, local authorities react first. They kno
 The same for event handlers. The code that set the handler on a particular element knows maximum details about the element and what it does. A handler on a particular `<td>` may be suited for that exactly `<td>`, it knows everything about it, so it should get the chance first. Then its immediate parent also knows about the context, but a little bit less, and so on till the very top element that handles general concepts and runs the last one.
 
 Bubbling and capturing lay the foundation for “event delegation” – an extremely powerful event handling pattern that we study in the next chapter.
+
+> **One-line summary:** Events travel down to `event.target` and back up; every handler can see the target, and `stopPropagation()` halts the trip.

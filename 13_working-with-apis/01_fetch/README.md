@@ -2,45 +2,29 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu fetch — công cụ gọi HTTP mặc định của JS hiện đại, và một cú "xoáy ngược" quan trọng về cách fetch xử lý lỗi.
+
+Vậy làm sao trình duyệt "đòi hàng" từ server? Dùng fetch — giống như bạn gửi yêu cầu qua app giao đồ ăn: gửi đơn (request), nhận biên nhận (Promise), và khi đơn về thì mở gói xem bên trong có gì (parse response).
+
 **Fetch API** là cách hiện đại để gọi HTTP từ JavaScript. `fetch(url, options)` nhận URL (+ tùy chọn `method`, `headers`, `body`...) và trả về một **Promise** — kết quả là object `Response`.
 
 Luồng xử lý chuẩn:
 
-```js
-fetch(url)            // → Promise<Response>
-  .then((res) => res.json()) // parse thân dữ liệu (cũng là promise)
-  .then((data) => ...)       // dùng dữ liệu
-  .catch((err) => ...);      // bắt lỗi mạng
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 `res.json()` đọc toàn bộ thân response và chuyển thành object từ JSON. Các bước nối tiếp nhau qua promise chain — cùng pattern như khi gọi `Promise.all`.
 
-> ⚠️ **Quan trọng:** `fetch` chỉ trả lỗi khi **mạng hỏng** (network error). HTTP lỗi (404, 500, 503) vẫn **resolve bình thường** — `res.ok` sẽ là `false` nhưng promise không reject. Bạn phải tự kiểm tra `res.ok` / `res.status` rồi `throw` nếu muốn bắt lỗi.
+> ⚠️ **Quan trọng:** `fetch` chỉ trả lỗi khi **mạng hỏng** (network error). HTTP lỗi (404, 500, 503) vẫn **resolve bình thường** — `res.ok` sẽ là `false` nhưng promise không reject. Bạn phải tự kiểm tra `res.ok` / `res.status` rồi `throw` nếu muốn bắt lỗi. Ví von: shipper vẫn giao "đơn hỏng" tới tận tay — việc mở gói kiểm tra (check `res.ok`) là trách nhiệm của bạn, không phải của shipper.
+
+> **Tóm gọn 1 câu:** `fetch(url)` trả về một Promise — nhưng đừng nhầm: promise resolve không có nghĩa request thành công, bạn phải tự check `res.ok`.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này liệt kê các options của fetch và "hồ sơ" đầy đủ của object Response — đọc khi cần tra nhanh thuộc tính hoặc cách parse dữ liệu.
+
 ### Fetch options
 
-```js
-fetch(url, {
-  method: "GET",           // GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS
-  headers: {
-    "Content-Type": "application/json",
-    "Authorization": "Bearer <token>",
-    "Custom-Header": "value"
-  },
-  body: JSON.stringify({ key: "value" }), // POST/PUT/PATCH only
-  credentials: "omit",     // "omit" | "same-origin" | "include"
-  mode: "cors",           // "cors" | "same-origin" | "no-cors"
-  cache: "default",       // "default" | "no-store" | "reload" | "force-cache" | "only-if-cached"
-  redirect: "follow",     // "follow" | "error" | "manual"
-  referrer: "client",     // string hoặc ""
-  integrity: "",          // subresource integrity hash
-  signal: abortController.signal, // hủy request
-  keepalive: false,       // cho background send
-  window: null            // chỉ browser, thường là null
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-fetch-options.js`](examples/02-fetch-options.js)
 
 ### Response object properties
 
@@ -54,6 +38,8 @@ fetch(url, {
 | `res.type` | `string` | "basic", "cors", "opaque", "error" |
 | `res.body` | `ReadableStream` | Raw body stream |
 
+> **Cách đọc bảng này:** hai thuộc tính dùng nhiều nhất là `res.ok` (check thành công) và `res.status` (mã lỗi cụ thể) — các cột còn lại tra cứu khi cần xử lý nâng cao như stream hay redirect.
+
 ### Response parsing methods
 
 | Method | Returns | Use case |
@@ -64,7 +50,11 @@ fetch(url, {
 | `res.formData()` | Promise\<FormData\> | Multipart form |
 | `res.arrayBuffer()` | Promise\<ArrayBuffer\> | Binary buffer |
 
+> **Cách đọc bảng này:** chọn method theo "kiểu hàng" server trả về — JSON dùng `res.json()`, ảnh/binary dùng `res.blob()`, còn lại là các trường hợp đặc biệt.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tổng hợp lý do fetch trở thành tiêu chuẩn — đọc để yên tâm chọn nó thay XHR cho code mới.
 
 1. **Promise-based** → kết hợp tốt với async/await, `Promise.all`.
 2. **Cú pháp ngắn gọn**, dễ đọc so với XMLHttpRequest.
@@ -75,82 +65,41 @@ fetch(url, {
 7. **Streaming body** — `res.body` là ReadableStream, xử lý data lớn không load hết vào memory.
 8. **CORS support** — chuẩn cross-origin, configurable qua headers.
 
+> **Tóm gọn 1 câu:** Fetch là "chuẩn cửa hàng duy nhất" cho HTTP trong JS hiện đại: promise-based, mọi method đều làm được, và có AbortController để hủy đơn khi cần.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này tập hợp 6 bẫy kinh điển của fetch — bẫy số 1 (HTTP error không throw) là bẫy nổi tiếng nhất, gặp ở hầu hết developer lần đầu dùng fetch.
 
 ### Bẫy 1: Fetch không throw với HTTP error
 
-```js
-fetch("/api/missing")
-  .then(res => {
-    console.log(res.status); // 404 — nhưng promise vẫn resolved!
-    // Phải tự check:
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  })
-  .catch(err => console.error(err)); // chỉ bắt network error
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-1-fetch-khong-throw-voi-http-error.js`](examples/03-bay-1-fetch-khong-throw-voi-http-error.js)
 
 ### Bẫy 2: Phải chờ `res.json()` (chính nó là promise) trước khi dùng dữ liệu
 
-```js
-fetch("/api/data")
-  .then(res => res.json())  // ✅ đúng — await promise
-  .then(data => console.log(data));
-
-// ❌ Sai:
-fetch("/api/data")
-  .then(res => {
-    const data = res.json(); // data là Promise, chưa resolve!
-    console.log(data); // Promise { <pending> }
-  });
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-2-phai-cho-res-json-chinh-no.js`](examples/04-bay-2-phai-cho-res-json-chinh-no.js)
 
 ### Bẫy 3: Default không gửi cookie trên cross-origin
 
-```js
-// Same-origin: cookie gửi tự động
-fetch("/api/data");
-
-// Cross-origin: phải chỉ định
-fetch("https://api.example.com/data", {
-  credentials: "include" // send cookies
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-default-khong-gui-cookie-tren-cross.js`](examples/05-bay-3-default-khong-gui-cookie-tren-cross.js)
 
 ### Bẫy 4: POST body phải stringify
 
-```js
-// ❌ Sai — object không tự convert
-fetch("/api/users", {
-  method: "POST",
-  body: { name: "John" } // → "[object Object]"
-});
-
-// ✅ Đúng
-fetch("/api/users", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ name: "John" })
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-4-post-body-phai-stringify.js`](examples/06-bay-4-post-body-phai-stringify.js)
 
 ### Bẫy 5: Redirect automatic — `res.url` là final URL
 
-```js
-fetch("http://example.com/redirect")
-  .then(res => console.log(res.url)); 
-// "https://example.com/" — sau khi redirect
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-5-redirect-automatic-res-url-la-final.js`](examples/07-bay-5-redirect-automatic-res-url-la-final.js)
 
 ### Bẫy 6: Network error chỉ bắt được bằng `.catch()`, không phải by status
 
-```js
-fetch("https://offline.example.com")
-  .catch(err => console.error("Network error:", err)); 
-// Chỉ chạy khi truly network failure, KHÔNG chạy với 404
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-6-network-error-chi-bat-uoc-bang.js`](examples/08-bay-6-network-error-chi-bat-uoc-bang.js)
+
+> **Tóm gọn 1 câu:** Fetch dễ dùng nhưng "lười báo động" — lỗi HTTP thì phải tự check `res.ok`, lỗi mạng phải tự `.catch()`, thiếu một trong hai là lỗi lọt lưới.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê các kịch bản phổ biến — đọc để thấy fetch phủ được gần hết nhu cầu gọi API của web app.
 
 1. **Tải danh sách / chi tiết dữ liệu** từ REST API.
 2. **Gửi dữ liệu lên server** (POST/PUT/PATCH/DELETE).
@@ -160,190 +109,55 @@ fetch("https://offline.example.com")
 6. **Abort long-running requests** — user navigates away.
 7. **Authenticated requests** — Bearer token in headers.
 
+> **Tóm gọn 1 câu:** Từ GET đơn giản đến upload file, streaming — fetch là lựa chọn mặc định, chỉ cần thêm AbortController khi cần hủy.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 10 ví dụ chạy được, xếp từ GET cơ bản đến fetch wrapper dùng chung cho cả project.
 
 ### Ví dụ 1: Basic GET
 
-```js
-const postApi = "https://jsonplaceholder.typicode.com/posts";
-
-fetch(postApi)
-  .then((res) => {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  })
-  .then((posts) => console.log("posts:", posts.length))   // 100
-  .catch((err) => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-basic-get.js`](examples/09-vi-du-1-basic-get.js)
 
 ### Ví dụ 2: Multi-fetch bằng Promise.all
 
-```js
-const postApi = "https://jsonplaceholder.typicode.com/posts";
-const todoApi = "https://jsonplaceholder.typicode.com/todos";
-
-Promise.all([
-  fetch(postApi).then((res) => res.json()),
-  fetch(todoApi).then((res) => res.json())
-])
-  .then(([posts, todos]) => {
-    console.log("Posts:", posts.length);    // 100
-    console.log("Todos:", todos.length);    // 200
-    console.log("Total:", posts.concat(todos).length); // 300
-  })
-  .catch((err) => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-multi-fetch-bang-promise-all.js`](examples/10-vi-du-2-multi-fetch-bang-promise-all.js)
 
 ### Ví dụ 3: GET with async/await
 
-```js
-async function getPosts() {
-  const res = await fetch("https://jsonplaceholder.typicode.com/posts");
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const posts = await res.json();
-  return posts;
-}
-
-getPosts().then(posts => console.log(posts[0].title));
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-get-with-async-await.js`](examples/11-vi-du-3-get-with-async-await.js)
 
 ### Ví dụ 4: POST create
 
-```js
-async function createPost(title, body) {
-  const res = await fetch("https://jsonplaceholder.typicode.com/posts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ title, body, userId: 1 })
-  });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-createPost("New Post", "Body content")
-  .then(post => console.log("Created:", post));
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-post-create.js`](examples/12-vi-du-4-post-create.js)
 
 ### Ví dụ 5: PUT/PATCH update
 
-```js
-// PUT — replace toàn bộ
-async function updatePost(id, data) {
-  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(data)
-  });
-  return res.json();
-}
-
-// PATCH — update một phần
-async function patchPost(id, updates) {
-  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-    method: "PATCH",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(updates)
-  });
-  return res.json();
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-put-patch-update.js`](examples/13-vi-du-5-put-patch-update.js)
 
 ### Ví dụ 6: DELETE
 
-```js
-async function deletePost(id) {
-  const res = await fetch(`https://jsonplaceholder.typicode.com/posts/${id}`, {
-    method: "DELETE"
-  });
-  // 200-299 = success, thường không có body
-  return res.ok;
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-delete.js`](examples/14-vi-du-6-delete.js)
 
 ### Ví dụ 7: AbortController — timeout/cancel
 
-```js
-async function fetchWithAbort(url, timeoutMs = 5000) {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
-  
-  try {
-    const res = await fetch(url, { signal: controller.signal });
-    clearTimeout(timeoutId);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  } catch (err) {
-    clearTimeout(timeoutId);
-    if (err.name === "AbortError") throw new Error("Request timed out");
-    throw err;
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-abortcontroller-timeout-cancel.js`](examples/15-vi-du-7-abortcontroller-timeout-cancel.js)
 
 ### Ví dụ 8: File upload với FormData
 
-```js
-async function uploadFile(file) {
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("metadata", JSON.stringify({ uploadedBy: "user1" }));
-  
-  const res = await fetch("/api/upload", {
-    method: "POST",
-    body: formData // không cần set Content-Type — browser tự thêm boundary
-  });
-  return res.json();
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-file-upload-voi-formdata.js`](examples/16-vi-du-8-file-upload-voi-formdata.js)
 
 ### Ví dụ 9: Streaming response body
 
-```js
-async function streamResponse(url) {
-  const res = await fetch(url);
-  const reader = res.body.getReader();
-  const decoder = new TextDecoder();
-  
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    const chunk = decoder.decode(value);
-    console.log("Chunk:", chunk);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-streaming-response-body.js`](examples/17-vi-du-9-streaming-response-body.js)
 
 ### Ví dụ 10: Generic fetch wrapper
 
-```js
-const api = {
-  async get(url) {
-    const res = await fetch(url);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  },
-  async post(url, data) {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  },
-  async delete(url) {
-    const res = await fetch(url, { method: "DELETE" });
-    return res.ok;
-  }
-};
-
-// Usage
-api.get("/api/posts").then(posts => console.log(posts));
-api.post("/api/posts", { title: "New" }).then(post => console.log(post));
-api.delete("/api/posts/1").then(ok => console.log("Deleted:", ok));
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-generic-fetch-wrapper.js`](examples/18-vi-du-10-generic-fetch-wrapper.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt fetch cạnh XHR, axios, jQuery.ajax — đọc khi bạn cần progress tracking hay tính năng mà fetch không có sẵn.
 
 | API | Promise? | Progress | Timeout | Browser support |
 |-----|----------|----------|---------|-----------------|
@@ -352,7 +166,11 @@ api.delete("/api/posts/1").then(ok => console.log("Deleted:", ok));
 | `axios` | ✅ | ✅ | `timeout` option | All + Node |
 | `jQuery.ajax` | ✅ | ⚠️ | `timeout` | Requires jQuery |
 
+> **Cách đọc bảng này:** cột Progress là điểm yếu duy nhất của fetch — nếu cần thanh tiến trình tải file, bạn phải chọn XHR hoặc axios; các dòng còn lại fetch đều ngang hoặc hơn.
+
 ## 📊 Performance & Best Practices
+
+Mục này là danh sách "tắc kíp" — đọc nhanh trước khi đưa fetch vào production.
 
 - **Always check `res.ok`** — fetch không throw với HTTP error.
 - **Use `Promise.all`** cho parallel requests — nhanh hơn sequential.
@@ -362,6 +180,8 @@ api.delete("/api/posts/1").then(ok => console.log("Deleted:", ok));
 - **Stream large responses** — dùng `res.body` reader thay vì `.json()` cho data lớn.
 - **Create wrapper utility** — generic `api.get/post/delete` để reuse code.
 - **Handle all error types** — network error, HTTP error, parse error.
+
+> **Tóm gọn 1 câu:** Nhớ một nguyên tắc: check `res.ok`, đặt header đúng, dùng `Promise.all` khi chạy song song và AbortController khi cần hủy — fetch sẽ không làm bạn thất vọng.
 
 ## 🔗 Liên kết chéo
 

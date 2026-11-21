@@ -10,7 +10,13 @@ For instance, if the tag is `<body id="page">`, then the DOM object has `body.id
 
 But the attribute-property mapping is not one-to-one! In this chapter we’ll pay attention to separate these two notions, to see how to work with them, when they are the same, and when they are different.
 
+Here’s a simple picture: an attribute is what you write on paper (the HTML), while a property is the record the browser keeps in its own notebook (the DOM object). The notebook usually copies the paper — but they are still two separate records.
+
+> **One-line summary:** Attributes live in the HTML, properties live in the DOM object — this chapter teaches when to use which.
+
 ## [DOM properties](#dom-properties)
+
+This section shows that a DOM node is just a normal JavaScript object, so we can freely add our own properties and methods.
 
 We’ve already seen built-in DOM properties. There are a lot. But technically no one limits us, and if there aren’t enough, we can add our own.
 
@@ -53,7 +59,13 @@ So, DOM properties and methods behave just like those of regular JavaScript obje
 - They can have any value.
 - They are case-sensitive (write `elem.nodeType`, not `elem.NoDeTyPe`).
 
+Think of it like adding notes in your own notebook: anything goes, and capital letters matter.
+
+> **One-line summary:** DOM nodes are ordinary objects, so you can attach custom properties and methods just like notes in a notebook.
+
 ## [HTML attributes](#html-attributes)
+
+This section explains how the browser maps HTML attributes to properties, and when it doesn’t.
 
 In HTML, tags may have attributes. When the browser parses the HTML to create DOM objects for tags, it recognizes *standard* attributes and creates DOM properties from them.
 
@@ -95,6 +107,8 @@ Sure. All attributes are accessible by using the following methods:
 - `elem.removeAttribute(name)` – removes the attribute.
 
 These methods operate exactly with what’s written in HTML.
+
+Think of `getAttribute` as reading the original text on the paper, even if the notebook (DOM) has something different.
 
 Also one can read all attributes using `elem.attributes`: a collection of objects that belong to a built-in [Attr](https://dom.spec.whatwg.org/#attr) class, with `name` and `value` properties.
 
@@ -140,9 +154,15 @@ Please note:
 3. All attributes including ones that we set are visible in `outerHTML`.
 4. The `attributes` collection is iterable and has all the attributes of the element (standard and non-standard) as objects with `name` and `value` properties.
 
+> **One-line summary:** To read exactly what’s written in the HTML (even odd attributes), use `getAttribute`/`setAttribute` — they work with attributes, not properties.
+
 ## [Property-attribute synchronization](#property-attribute-synchronization)
 
+This section covers whether the two records (attribute and property) stay in sync.
+
 When a standard attribute changes, the corresponding property is auto-updated, and (with some exceptions) vice versa.
+
+Picture two photocopies of the same page: edit one, and the other usually gets re-copied — with a few exceptions.
 
 In the example below `id` is modified as an attribute, and we can see the property changed too. And then the same backwards:
 
@@ -187,7 +207,13 @@ In the example above:
 
 That “feature” may actually come in handy, because the user actions may lead to `value` changes, and then after them, if we want to recover the “original” value from HTML, it’s in the attribute.
 
+Think of the attribute as the original kept in a safe, and the property as the copy the user is using. The copy can change; the original stays put.
+
+> **One-line summary:** Attributes and properties usually update each other, but `input.value` flows one way only — the attribute keeps the original value.
+
 ## [DOM properties are typed](#dom-properties-are-typed)
+
+This section reminds us that properties have their own data types, not always strings.
 
 DOM properties are not always strings. For instance, the `input.checked` property (for checkboxes) is a boolean:
 
@@ -234,7 +260,11 @@ Here’s an example:
 
 If we need the value of `href` or any other attribute exactly as written in the HTML, we can use `getAttribute`.
 
+> **One-line summary:** An attribute is always the raw string “as written”, while a property has its own type (boolean, object…) and may be reworked by the browser, like `href` becoming a full URL.
+
 ## [Non-standard attributes, dataset](#non-standard-attributes-dataset)
+
+This section answers: how do we safely attach our own data to HTML?
 
 When writing HTML, we use a lot of standard attributes. But what about non-standard, custom ones? First, let’s see whether they are useful or not? What for?
 
@@ -356,7 +386,11 @@ Here’s a rewritten “order state” example:
 
 Using `data-*` attributes is a valid, safe way to pass custom data.
 
+Think of `data-` as your own reserved plot of land in HTML: whatever you put there is safe from future changes.
+
 Please note that we can not only read, but also modify data-attributes. Then CSS updates the view accordingly: in the example above the last line `(*)` changes the color to blue.
+
+> **One-line summary:** Use `data-*` attributes and `elem.dataset` to attach custom data safely — the standard will never clash with them, and CSS can react to changes.
 
 ## [Summary](#summary)
 
@@ -369,6 +403,8 @@ A small comparison:
 | --- | --- | --- |
 | Type | Any value, standard properties have types described in the spec | A string |
 | Name | Name is case-sensitive | Name is not case-sensitive |
+
+> **How to read it:** Each row is one difference; the middle column describes properties (in the DOM), the right column describes attributes (in HTML).
 
 Methods to work with attributes are:
 
@@ -383,6 +419,8 @@ For most situations using DOM properties is preferable. We should refer to attri
 - We need a non-standard attribute. But if it starts with `data-`, then we should use `dataset`.
 - We want to read the value “as written” in HTML. The value of the DOM property may be different, for instance the `href` property is always a full URL, and we may want to get the “original” value.
 
+> **One-line summary:** Prefer properties by default; reach for attributes only when you need the raw HTML value or a non-standard one (and use `dataset` for `data-`).
+
 ---
 
 ---
@@ -390,6 +428,10 @@ For most situations using DOM properties is preferable. We should refer to attri
 ## Tasks
 
 ## [Tasks](#tasks)
+
+This section holds practice exercises with solutions.
+
+> **One-line summary:** Try the two exercises below to practice `getAttribute` and `dataset`.
 
 ### [Get the attribute](#get-the-attribute)
 
@@ -432,6 +474,8 @@ solution
 </body>
 </html>
 ```
+
+> **One-line summary:** Select the element with `[data-widget-name]`, then read its value via `dataset.widgetName` or `getAttribute('data-widget-name')`.
 
 ### [Make external links orange](#make-external-links-orange)
 
@@ -493,6 +537,8 @@ for (let link of links) {
 
 Please note: we use `link.getAttribute('href')`. Not `link.href`, because we need the value from HTML.
 
+The first way is like checking every name on a guest list by hand — longer, but each step is clear.
+
 …Another, simpler way would be to add the checks to CSS selector:
 
 ```
@@ -505,3 +551,5 @@ links.forEach(link => link.style.color = 'orange');
 ```
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/rWNJkuV9eAtLnyBL?p=preview)
+
+> **One-line summary:** The neatest trick is letting the CSS selector do the filtering: pick links whose `href` contains `://` but doesn’t start with `http://internal.com`.

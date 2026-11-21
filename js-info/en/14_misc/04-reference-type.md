@@ -12,6 +12,8 @@ It’s not important. Many experienced developers live fine without knowing it. 
 
 A dynamically evaluated method call can lose `this`.
 
+Think of `this` as a name tag that only gets handed over when you call a method "through the object's front door". Take the method out of the object first and call it separately — the name tag stays behind.
+
 For instance:
 
 ```
@@ -49,6 +51,8 @@ Why? If we want to understand why it happens, let’s get under the hood of how 
 
 ## [Reference type explained](#reference-type-explained)
 
+This section covers what really happens under the hood during `obj.method()` — read it to learn why `this` survives a direct call but gets lost on any detour.
+
 Looking closely, we may notice two operations in `obj.method()` statement:
 
 1. First, the dot `'.'` retrieves the property `obj.method`.
@@ -81,6 +85,8 @@ The value of Reference Type is a three-value combination `(base, name, strict)`,
 - `name` is the property name.
 - `strict` is true if `use strict` is in effect.
 
+Think of it as a delivery slip stapled to the function: it records where the function came from (the object), what it's called, and whether strict mode is on.
+
 The result of a property access `user.hi` is not a function, but a value of Reference Type. For `user.hi` in strict mode it is:
 
 ```
@@ -107,6 +113,8 @@ That’s for the subsequent method call `()` to get the object and set `this` to
 For all other operations, the reference type automatically becomes the property value (a function in our case).
 
 The whole mechanics is hidden from our eyes. It only matters in subtle cases, such as when a method is obtained dynamically from the object, using an expression.
+
+> **One-line summary:** The dot hands you a "delivery slip" (Reference Type), not just a function — only an immediate call `()` reads the slip and sets `this`; anything else in between throws it away.
 
 ---
 

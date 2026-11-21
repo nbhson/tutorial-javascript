@@ -1,0 +1,3 @@
+{
+  "courses": [...]  // key này phải khớp với URL trong app.js
+}

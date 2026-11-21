@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này trả lời câu hỏi "làm sao dùng một hàm của object này cho object khác?". Đọc để nắm bức tranh toàn cảnh của call/apply/bind trước khi đi vào từng bài chi tiết.
+
 **Function borrowing** là kỹ thuật **dùng chung một hàm** của object/class này cho object khác mà không cần copy hay kế thừa: bạn mượn function và ép cho nó chạy với `this` = object mong muốn.
+
+Ví von: function borrowing như mượn đồ dùng nhà hàng xóm — dao thái của nhà A vẫn thái được hành của nhà B, miễn là bạn chỉ rõ "công cụ này đang làm việc cho bếp nhà nào" (tức `this` là ai).
 
 Cơ chế nền tảng là **3 phương thức explicit binding** có sẵn trên mọi hàm (vì hàm là object trong JS, mọi hàm đều thừa kế `Function.prototype`):
 
@@ -12,25 +16,21 @@ Cơ chế nền tảng là **3 phương thức explicit binding** có sẵn trê
 | `fn.apply(thisArg, [arg1, arg2, ...])` | ✅ Có | Mảng đối số (một phần tử) | Kết quả của `fn` |
 | `fn.bind(thisArg, arg1, arg2, ...)` | ❌ Không | Từng đối số (tùy chọn) | **Hàm mới** đã khóa `this` |
 
+> **Cách đọc bảng này:** cột "Gọi ngay?" là ranh giới lớn nhất — call/apply chạy liền, bind trả hàm mới để dùng sau. Cột "Cách truyền đối số" quyết định chọn call (lẻ) hay apply (mảng).
+
 Bản chất: cả ba đều làm đúng một việc — **quyết định `this` là ai**, rồi gọi hàm (hoặc chuẩn bị gọi sau). Khác nhau ở việc gọi ngay hay không và cách nhận đối số.
 
 Arrow function là ngoại lệ: `call`/`apply`/`bind` **bị bỏ qua** vì arrow không có `this` riêng.
 
+> **Tóm gọn 1 câu:** Function borrowing = "mượn dao nhà hàng xóm thái hành nhà mình" — call/apply mượn chạy ngay, bind mượn hẳn về đóng gói dùng dần.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về signature chi tiết và bảng so sánh đầy đủ của ba phương thức. Đọc để có bản tra cứu nhanh khi phân vân dùng cái nào.
 
 ### Signature chi tiết
 
-```js
-// call: thisArg + danh sách đối số rời rạc
-result = fn.call(thisArg, arg1, arg2, arg3)
-
-// apply: thisArg + mảng đối số
-result = fn.apply(thisArg, [arg1, arg2, arg3])
-
-// bind: thisArg + optional đối số cố định → trả về hàm mới
-const newFn = fn.bind(thisArg, arg1, arg2)
-result = newFn(arg3, arg4)  // arg1, arg2 đã được chốt
-```
+> 📄 **Code ví dụ:** [`examples/01-signature-chi-tiet.js`](examples/01-signature-chi-tiet.js)
 
 ### Bảng so sánh chi tiết
 
@@ -43,7 +43,11 @@ result = newFn(arg3, arg4)  // arg1, arg2 đã được chốt
 | Dùng cho inheritance | ✅ | ✅ | ⚠️ Không khuyến khích |
 | Dùng cho borrowing | ✅ | ✅ | ✅ |
 
+> **Cách đọc bảng này:** đọc theo cột dọc là "hồ sơ" của từng phương thức. Hai dòng quyết định lựa chọn thực tế: "Gọi ngay" (call/apply vs bind) và "Truyền đối số" (danh sách vs mảng).
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về giá trị của function borrowing. Đọc để thấy nó giúp tái sử dụng code tới mức nào.
 
 1. **Tái sử dụng code tối đa** — một hàm dùng cho vô số object, không cần viết lại.
 2. **Kế thừa constructor dễ dàng** — `Parent.call(this, ...)` trong child constructor.
@@ -56,62 +60,45 @@ result = newFn(arg3, arg4)  // arg1, arg2 đã được chốt
 9. **Mixin pattern** — gán method từ nhiều object khác nhau vào một object.
 10. **Utility functions** — `Array.prototype.slice.call(nodeList)` chuyển NodeList thành array.
 
+> **Tóm gọn 1 câu:** Function borrowing là "nghệ thuật dùng chung đồ": một hàm viết một lần, phục vụ cả nghìn object khác nhau.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 7 bẫy chung của call/apply/bind. Đọc để tránh các lỗi "kinh điển" khi mượn hàm.
 
 ### Bẫy 1: `bind` không gọi hàm ngay — quên `()`
 
-```js
-const bound = greet.bind(user);
-bound;  // ❌ chỉ là hàm mới, chưa gọi
-bound(); // ✅ phải gọi thêm
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-bind-khong-goi-ham-ngay-quen.js`](examples/02-bay-1-bind-khong-goi-ham-ngay-quen.js)
 
 ### Bẫy 2: `call` vs `apply` nhầm cách truyền đối số
 
-```js
-Math.max.call(null, [1, 2, 3]);    // NaN — array là 1 đối số duy nhất
-Math.max.apply(null, [1, 2, 3]);   // 3 — ✅ spread array thành đối số
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-call-vs-apply-nham-cach-truyen.js`](examples/03-bay-2-call-vs-apply-nham-cach-truyen.js)
 
 ### Bẫy 3: Arrow function + `call`/`apply`/`bind` = vô dụng
 
-```js
-const arrow = () => console.log(this);
-arrow.call({ x: 1 }); // không đổi được this
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-function-call-apply-bind-vo.js`](examples/04-bay-3-arrow-function-call-apply-bind-vo.js)
 
 ### Bẫy 4: `thisArg` là `null`/`undefined` trong strict mode
 
-```js
-"use strict";
-function fn() { return this; }
-fn.call(null);  // null (không tự động chuyển thành window)
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-thisarg-la-null-undefined-trong-strict.js`](examples/05-bay-4-thisarg-la-null-undefined-trong-strict.js)
 
 ### Bẫy 5: `bind` chỉ ràng buộc `this` lần đầu — không gỡ được
 
-```js
-const fn = greet.bind(user1);
-fn.call(user2);  // vẫn là user1 — bind permanent
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-bind-chi-rang-buoc-this-lan.js`](examples/06-bay-5-bind-chi-rang-buoc-this-lan.js)
 
 ### Bẫy 6: Mượn method cho object không có cấu trúc tương thích
 
-```js
-const cat = { name: "Miao" };
-dog.bark.call(cat); // cat.bark is not a function — cat không có bark method
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-6-muon-method-cho-object-khong-co.js`](examples/07-bay-6-muon-method-cho-object-khong-co.js)
 
 ### Bẫy 7: `arguments` object không phải array thật
 
-```js
-function showArgs() {
-  Array.prototype.slice.call(arguments); // ✅ chuyển thành array
-  arguments.map(x => x);                 // ❌ TypeError — arguments không có map
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-7-arguments-object-khong-phai-array-that.js`](examples/08-bay-7-arguments-object-khong-phai-array-that.js)
+
+> **Tóm gọn 1 câu:** Bẫy của borrowing xoay quanh 3 chữ: "quên gọi" (bind), "sai định dạng" (call/apply), "mượn sai người" (arrow, object không tương thích).
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về "địa bàn" thật của function borrowing. Đọc để nhận diện các pattern sẵn có trong dự án của bạn.
 
 1. **Mượn `Array.prototype` method** cho `arguments`, `NodeList`, object giống mảng.
 2. **Gọi hàm cha (super)** trong function-constructor khi chưa có `class`: `Animal.call(this, name)`.
@@ -122,112 +109,39 @@ function showArgs() {
 7. **Factory function** — tạo object có sẵn method borrowed từ prototype.
 8. **Event delegation** — một handler duy nhất, `bind` giữ context controller.
 
+> **Tóm gọn 1 câu:** Dùng borrowing khi hàm của "người khác" làm được đúng việc bạn cần: mượn array method, gọi super, khóa this cho callback.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ so sánh cả ba phương thức. Đọc kèm file code để thấy chúng "phân công" thế nào.
 
 ### Ví dụ 1: Cơ bản — call, apply, bind so sánh
 
-```js
-const teacher = {
-  firstName: "Minh",
-  lastName: "Thao",
-  getFullName() {
-    return `${this.firstName} ${this.lastName}`;
-  },
-};
-
-const student = { firstName: "Dang", lastName: "Son" };
-
-console.log(teacher.getFullName());                 // Minh Thao (own)
-console.log(teacher.getFullName.call(student));     // Dang Son (mượn + call)
-console.log(teacher.getFullName.apply(student));    // Dang Son (mượn + apply)
-const bound = teacher.getFullName.bind(student);
-console.log(bound());                               // Dang Son (hàm mới)
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-call-apply-bind.js`](examples/09-vi-du-1-co-ban-call-apply-bind.js)
 
 ### Ví dụ 2: Inheritance qua call
 
-```js
-function Animal(name, weight) {
-  this.name = name;
-  this.weight = weight;
-}
-
-function Chicken(name, weight, legs) {
-  Animal.call(this, name, weight); // kế thừa name, weight từ Animal
-  this.legs = legs;
-}
-
-const son = new Chicken("Sơn", 53, 2);
-console.log(son); // Chicken { name: "Sơn", weight: 53, legs: 2 }
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-inheritance-qua-call.js`](examples/10-vi-du-2-inheritance-qua-call.js)
 
 ### Ví dụ 3: Mượn array method cho arguments
 
-```js
-function sumAll() {
-  const args = Array.prototype.slice.call(arguments); // arguments → array
-  return args.reduce((a, b) => a + b, 0);
-}
-console.log(sumAll(1, 2, 3, 4)); // 10
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-muon-array-method-cho-arguments.js`](examples/11-vi-du-3-muon-array-method-cho-arguments.js)
 
 ### Ví dụ 4: Math.max với apply
 
-```js
-const numbers = [3, 7, 1, 9, 4];
-console.log(Math.max.apply(null, numbers)); // 9
-// Tương đương: numbers.reduce((a, b) => Math.max(a, b))
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-math-max-voi-apply.js`](examples/12-vi-du-4-math-max-voi-apply.js)
 
 ### Ví dụ 5: Partial application với bind
 
-```js
-function greet(greeting, name, suffix) {
-  return `${greeting}, ${name}${suffix}`;
-}
-
-const hello Vietnamese = greet.bind(null, "Xin chào", "Minh");
-console.log(helloVietnamese("!")); // "Xin chào, Minh!"
-console.log(helloVietnamese("?")); // "Xin chào, Minh?"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-partial-application-voi-bind.js`](examples/13-vi-du-5-partial-application-voi-bind.js)
 
 ### Ví dụ 6: Event handler với bind
 
-```js
-const app = {
-  cars: ["BMW", "Audi"],
-  handleDelete(e) {
-    const index = e.target.dataset.index;
-    this.cars.splice(index, 1);
-    this.render();
-  },
-  render() {
-    console.log("Cars:", this.cars.join(", "));
-  },
-  init() {
-    // bind giữ this = app dù handler gọi bởi element
-    document.getElementById("list").onclick = this.handleDelete.bind(this);
-  }
-};
-app.init();
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-event-handler-voi-bind.js`](examples/14-vi-du-6-event-handler-voi-bind.js)
 
 ### Ví dụ 7: Polyfill pattern — self-implemented call
 
-```js
-Function.prototype.myCall = function (ctx, ...args) {
-  ctx = ctx || globalThis;
-  const key = Symbol("fn");
-  ctx[key] = this;
-  const result = ctx[key](...args);
-  delete ctx[key];
-  return result;
-};
-
-const obj = { name: "Polyfill" };
-function say() { console.log(this.name); }
-say.myCall(obj); // "Polyfill"
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-polyfill-pattern-self-implemented-call.js`](examples/15-vi-du-7-polyfill-pattern-self-implemented-call.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -239,13 +153,19 @@ say.myCall(obj); // "Polyfill"
 | Arrow lexical this | Không cần bind | Không đổi được this | Callback giữ context |
 | Object.assign methods | Copy method | Duplicate code | Mixin đơn giản |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách "dùng hàm của người khác", đọc cột "Khi dùng" để quyết định nhanh. Call cho chạy một lần, bind cho dùng nhiều lần, arrow cho callback, Object.assign cho mixin.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về hiệu năng và thói quen tốt khi borrowing. Đọc để mượn hàm mà không làm chậm chương trình.
 
 - **`call` vs `apply`**: performance gần như tương đương — chọn theo thói quen và số đối số.
 - **`bind` tạo closure mới** — tránh bind trong loop (tạo nhiều function object).
 - **Mượn built-in method** là pattern hiệu quả — `Array.prototype.slice.call` nhanh hơn loop.
 - **Luôn dùng `globalThis`** thay vì `window` trong polyfill cho cross-platform.
 - **Không bind arrow function** — vô nghĩa và gây hiểu nhầm.
+
+> **Tóm gọn 1 câu:** Borrowing nhanh và rẻ — chỉ nhớ 3 điều: bind một lần đừng lặp, arrow không mượn được, và luôn dùng `globalThis` trong polyfill.
 
 ## 🔗 Liên kết chéo
 

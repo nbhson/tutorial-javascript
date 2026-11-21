@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy đi sâu hơn vào chi tiết về các sự kiện xảy ra khi chuột di chuyển giữa các phần tử.
+Giờ ta đi sâu hơn vào các sự kiện xảy ra khi chuột di chuyển giữa các phần tử. Biết rõ chúng giúp bạn làm được tooltip, menu hover, highlight ô bảng.
 
 ## [Sự kiện mouseover/mouseout, relatedTarget](#events-mouseover-mouseout-relatedtarget)
 
-Sự kiện `mouseover` xảy ra khi con trỏ chuột di chuyển vào một phần tử, và `mouseout` – khi nó rời khỏi.
+Mục này nói về cặp sự kiện `mouseover`/`mouseout` — nền móng để biết chuột vừa vào hay vừa rời một phần tử.
+
+Sự kiện `mouseover` xảy ra khi chuột di chuyển vào một phần tử. Còn `mouseout` xảy ra khi nó rời khỏi.
 
 ![](/article/mousemove-mouseover-mouseout-mouseenter-mouseleave/mouseover-mouseout.svg)
 
-Các sự kiện này đặc biệt vì chúng có thuộc tính `relatedTarget`. Thuộc tính này bổ sung cho `target`. Khi chuột rời khỏi một phần tử để sang phần tử khác, một trong hai trở thành `target`, và phần tử kia – `relatedTarget`.
+Cặp sự kiện này đặc biệt vì có thêm thuộc tính `relatedTarget`. Hiểu đơn giản: `target` là "nơi chuột đang đứng", còn `relatedTarget` là "nơi chuột vừa đi qua". Giống như khi bạn chuyển phòng: phòng cũ và phòng mới, một phòng là `target`, phòng kia là `relatedTarget`.
 
 Đối với `mouseover`:
 
@@ -24,9 +26,7 @@ Các sự kiện này đặc biệt vì chúng có thuộc tính `relatedTarget`
 - `event.target` – là phần tử mà chuột đã rời.
 - `event.relatedTarget` – là phần tử mới bên dưới con trỏ, mà chuột đã rời khỏi (`target` → `relatedTarget`).
 
-Trong ví dụ dưới đây, mỗi khuôn mặt và các đặc điểm của nó là các phần tử riêng biệt. Khi bạn di chuyển chuột, bạn có thể thấy các sự kiện mouse trong vùng văn bản.
-
-Mỗi sự kiện có thông tin về cả `target` và `relatedTarget`:
+Trong ví dụ dưới đây, mỗi khuôn mặt và các đặc điểm của nó là các phần tử riêng biệt. Khi bạn di chuyển chuột, bạn có thể thấy các sự kiện mouse trong vùng văn bản. Mỗi sự kiện đều ghi rõ cả `target` và `relatedTarget`.
 
 Kết quả
 
@@ -286,15 +286,19 @@ html {
 
 Thuộc tính `relatedTarget` có thể là `null`.
 
-Điều đó bình thường và chỉ có nghĩa là chuột không đến từ một phần tử khác, mà từ ngoài cửa sổ. Hoặc là nó đã rời khỏi cửa sổ.
+Điều đó bình thường. Nó chỉ có nghĩa là chuột không đến từ một phần tử nào trong trang. Ví dụ: chuột đi vào từ ngoài cửa sổ trình duyệt. Hãy hình dung bạn bước vào nhà từ đường phố — "căn phòng trước đó" không tồn tại.
 
-Chúng ta nên nhớ khả năng này khi sử dụng `event.relatedTarget` trong mã của chúng ta. Nếu chúng ta truy cập `event.relatedTarget.tagName`, thì sẽ có lỗi.
+Chúng ta nên nhớ khả năng này khi dùng `event.relatedTarget`. Nếu `relatedTarget` là `null` mà bạn vẫn truy cập `event.relatedTarget.tagName`, code sẽ báo lỗi ngay.
+
+> **Tóm gọn 1 câu:** `mouseover`/`mouseout` báo lúc chuột vào/ra một phần tử, kèm `relatedTarget` chỉ phần tử "bên kia" — và nó có thể là `null` khi chuột đến từ ngoài cửa sổ.
 
 ## [Bỏ qua các phần tử](#skipping-elements)
 
-Sự kiện `mousemove` kích hoạt khi chuột di chuyển. Nhưng điều đó không có nghĩa là mọi pixel đều dẫn đến một sự kiện.
+Mục này giải thích một "bẫy" thường gặp: chuột di chuyển nhanh thì trình duyệt bỏ qua vài phần tử trên đường đi.
 
-Trình duyệt kiểm tra vị trí chuột theo thời gian. Và nếu nó nhận thấy thay đổi thì kích hoạt các sự kiện.
+Sự kiện `mousemove` kích hoạt khi chuột di chuyển. Nhưng không phải mọi pixel đều tạo ra một sự kiện.
+
+Trình duyệt kiểm tra vị trí chuột theo từng khoảnh khắc. Hãy nghĩ như chụp ảnh liên tục: chỉ chụp được vài khung hình mỗi giây, không phải mọi chuyển động. Nếu vị trí có thay đổi thì mới kích hoạt sự kiện.
 
 Điều đó có nghĩa là nếu người truy cập di chuyển chuột rất nhanh, thì một số phần tử DOM có thể bị bỏ qua:
 
@@ -302,17 +306,17 @@ Trình duyệt kiểm tra vị trí chuột theo thời gian. Và nếu nó nh�
 
 Nếu chuột di chuyển rất nhanh từ phần tử `#FROM` đến `#TO` như vẽ trên, thì các phần tử `<div>` trung gian (hoặc một số trong số chúng) có thể bị bỏ qua. Sự kiện `mouseout` có thể kích hoạt trên `#FROM` và sau đó ngay lập tức là `mouseover` trên `#TO`.
 
-Điều đó tốt cho hiệu suất, vì có thể có nhiều phần tử trung gian. Chúng ta thực sự không muốn xử lý vào và ra của mỗi phần tử.
+Điều đó tốt cho hiệu suất. Có thể có hàng chục phần tử trung gian, mà ta không muốn xử lý vào/ra cho từng phần tử.
 
-Mặt khác, chúng ta nên nhớ rằng con trỏ chuột không "ghé thăm" tất cả các phần tử dọc theo đường đi. Nó có thể "nhảy".
+Mặt khác, hãy nhớ rằng con trỏ chuột không "ghé thăm" tất cả các phần tử dọc theo đường đi. Nó có thể "nhảy" như đá viên sỏi qua mặt nước.
 
-Đặc biệt, có trường hợp con trỏ nhảy thẳng vào giữa trang từ ngoài cửa sổ. Trong trường hợp đó `relatedTarget` là `null`, vì nó đến từ "khắp đâu":
+Đặc biệt, có trường hợp con trỏ nhảy thẳng vào giữa trang từ ngoài cửa sổ. Khi đó `relatedTarget` là `null`, vì nó đến từ "khắp đâu":
 
 ![](/article/mousemove-mouseover-mouseout-mouseenter-mouseleave/mouseover-mouseout-from-outside.svg)
 
 Bạn có thể kiểm tra điều này "trực tiếp" tại teststand bên dưới.
 
-HTML của nó có hai phần tử lồng nhau: `<div id="child">` nằm trong `<div id="parent">`. Nếu bạn di chuyển chuột nhanh qua chúng, thì có thể chỉ có child div kích hoạt sự kiện, hoặc có thể là parent, hoặc có thể không có sự kiện nào.
+HTML của nó có hai phần tử lồng nhau: `<div id="child">` nằm trong `<div id="parent">`. Hãy di chuyển chuột nhanh qua chúng. Kết quả có thể chỉ có child kích hoạt sự kiện, hoặc là parent, hoặc không có sự kiện nào.
 
 Also move the pointer into the child `div`, and then move it out quickly down through the parent one. If the movement is fast enough, then the parent element is ignored. The mouse will cross the parent element without noticing it.
 
@@ -425,9 +429,13 @@ textarea {
 
 Nếu `mouseover` kích hoạt, thì phải có `mouseout`
 
-Trong trường hợp di chuyển chuột nhanh, các phần tử trung gian có thể bị bỏ qua, nhưng một điều chúng ta biết chắc chắn: nếu con trỏ "chính thức" đã vào một phần tử (sự kiện `mouseover` được tạo), thì khi rời khỏi nó, chúng ta luôn nhận được `mouseout`.
+Trong trường hợp di chuyển chuột nhanh, các phần tử trung gian có thể bị bỏ qua. Nhưng có một điều chắc chắn: nếu con trỏ "chính thức" đã vào một phần tử (tức `mouseover` đã được tạo), thì khi rời khỏi nó, ta luôn nhận được `mouseout`. Cặp này luôn đi cùng nhau như vé vào cổng và vé ra cổng.
+
+> **Tóm gọn 1 câu:** Chuột di chuyển nhanh có thể "nhảy" qua các phần tử trung gian, nhưng đã vào một phần tử bằng `mouseover` thì chắc chắn sẽ có `mouseout` khi rời đi.
 
 ## [Mouseout khi di chuyển sang phần tử con](#mouseout-when-leaving-for-a-child)
+
+Mục này nói về một hành vi gây bất ngờ: rời phần tử cha để vào đúng phần tử con của nó vẫn tính là "mouseout".
 
 Một tính năng quan trọng của `mouseout` – nó kích hoạt khi con trỏ di chuyển từ một phần tử sang phần tử con của nó, ví dụ từ `#parent` đến `#child` trong HTML sau:
 
@@ -441,15 +449,15 @@ Nếu chúng ta đang ở `#parent` và sau đó di chuyển con trỏ sâu hơn
 
 ![](/article/mousemove-mouseover-mouseout-mouseenter-mouseleave/mouseover-to-child.svg)
 
-Điều đó có vẻ lạ, nhưng có thể giải thích dễ dàng.
+Điều đó có vẻ lạ, nhưng giải thích được dễ dàng.
 
-**Theo logic của trình duyệt, con trỏ chuột chỉ có thể nằm trên *một* phần tử tại một thời điểm – phần tử lồng sâu nhất và xếp lớp cao nhất theo z-index.**
+**Theo logic của trình duyệt, con trỏ chuột chỉ có thể nằm trên *một* phần tử tại một thời điểm – phần tử lồng sâu nhất và xếp lớp cao nhất theo z-index.** Hãy tưởng tượng chồng giấy trong suốt: điểm ngón tay của bạn chỉ chạm đúng tờ trên cùng, không phải cả chồng.
 
 Vì vậy, nếu nó di chuyển sang một phần tử khác (ngay cả phần tử con), thì nó đã rời khỏi phần tử trước đó.
 
 Xin lưu ý một chi tiết quan trọng khác về xử lý sự kiện.
 
-Sự kiện `mouseover` trên phần tử con sẽ bubbling lên. Vì vậy, nếu `#parent` có handler `mouseover`, nó sẽ kích hoạt:
+Sự kiện `mouseover` trên phần tử con sẽ bubbling lên. "Bubbling" nghĩa là sự kiện nổi lên như bong bóng nước: xảy ra ở phần tử con thì cũng "dội" lên các phần tử cha. Vì vậy, nếu `#parent` có handler `mouseover`, nó sẽ kích hoạt:
 
 ![](/article/mousemove-mouseover-mouseout-mouseenter-mouseleave/mouseover-bubble-nested.svg)
 
@@ -543,11 +551,15 @@ Nhưng không phải vậy! Con trỏ vẫn nằm trên parent, nó chỉ di chu
 
 Nếu có một số hành động khi rời khỏi phần tử parent, ví dụ animation chạy trong `parent.onmouseout`, chúng ta thường không muốn nó khi con trỏ chỉ di chuyển sâu hơn vào `#parent`.
 
-Để tránh điều đó, chúng ta có thể kiểm tra `relatedTarget` trong handler và, nếu chuột vẫn nằm trong phần tử, thì bỏ qua sự kiện đó.
+Để tránh điều đó, chúng ta có thể kiểm tra `relatedTarget` trong handler. Nếu chuột vẫn nằm trong phần tử, thì bỏ qua sự kiện đó.
 
 Hoặc chúng ta có thể sử dụng các sự kiện khác: `mouseenter` và `mouseleave`, mà chúng ta sẽ đề cập đến ngay bây giờ, vì chúng không có các vấn đề như vậy.
 
+> **Tóm gọn 1 câu:** `mouseout` kích hoạt cả khi chuột rời phần tử cha để vào phần tử con (trình duyệt chỉ thấy một phần tử duy nhất dưới con trỏ), nên cần kiểm tra `relatedTarget` hoặc dùng `mouseenter/mouseleave`.
+
 ## [Sự kiện mouseenter và mouseleave](#events-mouseenter-and-mouseleave)
+
+Mục này giới thiệu cặp sự kiện "dễ chịu" hơn: `mouseenter/mouseleave` — không kích hoạt lung tung ở phần tử con như cặp trên.
 
 Các sự kiện `mouseenter/mouseleave` giống như `mouseover/mouseout`. Chúng kích hoạt khi con trỏ chuột đi vào/ra khỏi phần tử.
 
@@ -555,6 +567,8 @@ Nhưng có hai sự khác biệt quan trọng:
 
 1. Các chuyển đổi bên trong phần tử, đến/từ phần tử con, không được tính.
 2. Các sự kiện `mouseenter/mouseleave` không bubbling.
+
+Nghĩ đơn giản: `mouseover/out` báo mỗi lần bạn bước từ phòng này sang phòng khác trong nhà. Còn `mouseenter/leave` chỉ báo lúc bạn bước vào nhà và lúc bước ra nhà.
 
 Các sự kiện này cực kỳ đơn giản.
 
@@ -564,7 +578,9 @@ Khi con trỏ rời khỏi một phần tử – `mouseleave` kích hoạt.
 
 Ví dụ này tương tự như ví dụ trên, nhưng bây giờ phần tử trên cùng có `mouseenter/mouseleave` thay vì `mouseover/mouseout`.
 
-Như bạn có thể thấy, các sự kiện được tạo duy nhất là những sự kiện liên quan đến việc di chuyển con trỏ vào và ra khỏi phần tử trên cùng. Không có gì xảy ra khi con trỏ di chuyển vào child và quay lại. Các chuyển đổi giữa các phần tử con bị bỏ qua
+Như bạn có thể thấy, các sự kiện được tạo duy nhất là những sự kiện liên quan đến việc di chuyển con trỏ vào và ra khỏi phần tử trên cùng. Không có gì xảy ra khi con trỏ di chuyển vào child và quay lại. Các chuyển đổi giữa các phần tử con bị bỏ qua.
+
+> **Tóm gọn 1 câu:** `mouseenter/mouseleave` chỉ báo lúc chuột vào/ra phần tử như một tổng thể, bỏ qua các chuyển động bên trong và không bubbling.
 
 Result
 
@@ -634,7 +650,11 @@ textarea {
 
 ## [Event delegation](#event-delegation)
 
+Mục này trả lời câu hỏi: làm sao theo dõi hàng trăm ô bảng mà chỉ đặt một handler duy nhất?
+
 Các sự kiện `mouseenter/leave` rất đơn giản và dễ sử dụng. Nhưng chúng không bubbling. Vì vậy chúng ta không thể sử dụng event delegation với chúng.
+
+"Event delegation" là kỹ thuật đặt một handler ở phần tử cha, để bắt sự kiện cho tất cả con cháu của nó — như một bảo vệ tòa nhà đứng ở sảnh thay vì mỗi phòng một bảo vệ.
 
 Hãy tưởng tượng chúng ta muốn xử lý việc chuột di chuyển vào/ra khỏi các ô bảng. Và có hàng trăm ô.
 
@@ -843,7 +863,7 @@ Trong trường hợp của chúng ta, chúng ta muốn xử lý các chuyển �
 - Trên `mouseover` – bỏ qua sự kiện nếu chúng ta vẫn đang ở trong `<td>` hiện tại.
 - Trên `mouseout` – bỏ qua nếu chúng ta không rời khỏi `<td>` hiện tại.
 
-Đây là ví dụ về mãaccount tất cả các tình huống có thể:
+Đây là ví dụ về mã xử lý tất cả các tình huống có thể:
 
 ```
 // <td> under the mouse right now (if any)
@@ -1138,7 +1158,11 @@ function onLeave(elem) {
 
 Hãy thử di chuyển con trỏ vào và ra khỏi các ô bảng và bên trong chúng. Nhanh hay chậm – không quan trọng. Chỉ có `<td>` như một tổng thể được làm nổi bật, khác với ví dụ trước.
 
+> **Tóm gọn 1 câu:** Để dùng event delegation (một handler cho cả bảng), hãy dùng `mouseover/out` và lọc các chuyển động nội bộ bằng `relatedTarget` thay vì `mouseenter/leave`.
+
 ## [Tổng kết](#summary)
+
+Phần này gói lại tất cả: bạn cần nhớ gì về năm sự kiện chuột đã học.
 
 Chúng ta đã đề cập đến các sự kiện `mouseover`, `mouseout`, `mousemove`, `mouseenter` và `mouseleave`.
 
@@ -1150,6 +1174,8 @@ Những điều sau đây đáng chú ý:
 Các sự kiện `mouseover/out` kích hoạt ngay cả khi chúng ta di chuyển từ phần tử cha sang phần tử con. Trình duyệt giả định rằng chuột chỉ có thể nằm trên một phần tử tại một thời điểm – phần tử sâu nhất.
 
 Các sự kiện `mouseenter/leave` khác ở khía cạnh này: chúng chỉ kích hoạt khi chuột đi vào và ra khỏi phần tử như một tổng thể. Ngoài ra chúng không bubbling.
+
+> **Tóm gọn 1 câu:** Muốn biết từng bước di chuyển nhỏ dùng `mouseover/out` (nhớ kiểm tra `relatedTarget`); muốn chỉ biết vào/ra tổng thể dùng `mouseenter/leave`.
 
 ---
 
@@ -1163,9 +1189,11 @@ Các sự kiện `mouseenter/leave` khác ở khía cạnh này: chúng chỉ k�
 
 mức độ khó: 5
 
+Bài này luyện việc dùng `mouseover/out` với các phần tử lồng nhau: viết tooltip cho phần tử có thuộc tính `data-tooltip`.
+
 Viết JavaScript hiển thị tooltip над phần tử có thuộc tính `data-tooltip`. Giá trị của thuộc tính này sẽ trở thành văn bản tooltip.
 
-Đó là giống như bài tập [Tooltip behavior](/task/behavior-tooltip), nhưng ở đây các phần tử được chú thích có thể lồng nhau. Tooltip sâu nhất được hiển thị.
+Đó là giống như bài tập [Tooltip behavior](/task/behavior-tooltip), nhưng ở đây các phần tử được chú thích có thể lồng nhau. Tooltip sâu nhất được hiển thị. Nghĩ như các lớp hộp úp nhau: hộp trong cùng được mở là hộp ta quan tâm.
 
 Chỉ một tooltip có thể hiển thị cùng một lúc.
 
@@ -1191,11 +1219,13 @@ lời giải
 
 mức độ khó: 5
 
+Bài này khó hơn: tooltip chỉ hiện khi người dùng thực sự "dừng lại" trên phần tử, không hiện khi chỉ lướt qua.
+
 Viết một hàm hiển thị tooltip над phần tử chỉ nếu người truy cập di chuyển chuột *đến nó*, chứ không phải *qua nó*.
 
 Nói cách khác, nếu người truy cập di chuyển chuột đến phần tử và dừng lại ở đó – hiển thị tooltip. Và nếu họ chỉ di chuyển chuột qua, thì không cần, ai muốn nhấp nháy extra?
 
-Về mặt kỹ thuật, chúng ta có thể đo tốc độ chuột над phần tử, và nếu nó chậm thì chúng ta giả định rằng nó đến "above the element" và hiển thị tooltip, nếu nó nhanh – thì chúng ta bỏ qua.
+Về mặt kỹ thuật, chúng ta có thể đo tốc độ chuột над phần tử, và nếu nó chậm thì chúng ta giả định rằng nó đến "above the element" và hiển thị tooltip, nếu nó nhanh – thì chúng ta bỏ qua. Giống như cánh cửa tự động: bạn đi chậm lại gần thì nó mở, bạn chạy vụt qua thì nó kịp mở.
 
 Tạo một đối tượng `new HoverIntent(options)` universal cho nó.
 
@@ -1244,7 +1274,7 @@ Thuật toán trông đơn giản:
 3. Nếu tốc độ chậm, thì chạy `over`.
 4. Khi chúng ta đang rời khỏi phần tử, và `over` đã được thực thi, chạy `out`.
 
-Nhưng làm thế nào để đo tốc độ?
+Nhưng làm thế nào để đo tốc độ? Tốc độ chính là quãng đường chia cho thời gian, vậy ta cần biết vị trí chuột ở hai thời điểm khác nhau.
 
 Ý tưởng đầu tiên có thể là: chạy một hàm mỗi `100ms` và đo khoảng cách giữa tọa độ trước đó và mới. Nếu nó nhỏ, thì tốc độ nhỏ.
 

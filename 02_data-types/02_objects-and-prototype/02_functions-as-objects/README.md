@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Ở JavaScript, **hàm về bản chất cũng là một object đặc biệt** — bạn có thể "gọi" nó như hàm, nhưng nó vẫn mang đầy đủ đặc tính của object: có property, phương thức, có thể gán vào biến, truyền vào hàm khác. Vì vậy JS có **first-class functions** (xem `00_introduction/01_what-is-javascript/01_first-class-function`).
+Ở JavaScript, **hàm về bản chất cũng là một object đặc biệt** — bạn có thể "gọi" nó như hàm, nhưng nó vẫn mang đầy đủ đặc tính của object: có property, phương thức, có thể gán vào biến, truyền vào hàm khác. Hãy hình dung hàm như một viên đạn có gắn tem: thân là logic để "bắn" (gọi), nhưng bên hông viên đạn còn dán sẵn nhãn (`name`), số liệu (`length`) — đều là property. Vì vậy JS có **first-class functions** (xem `00_introduction/01_what-is-javascript/01_first-class-function`).
+
+> **Tóm gọn 1 câu:** Hàm trong JS = object + khả năng "bấm nút gọi" — ngoài việc chạy, nó còn được gán, truyền, gắn property như mọi object khác.
 
 ### Cơ chế hoạt động trong JavaScript engine
+
+Mục này lật "tấm nắp máy" xem bên trong engine tạo ra gì khi bạn viết một hàm — hiểu được 5 chi tiết dưới đây sẽ giúp các bài về closure, `this` sau này đỡ bí ẩn.
 
 Khi tạo một function, engine tạo một **Function object** trên heap với:
 1. **Internal slot `[[Call]]`** — đánh dấu object là callable (có thể gọi `()`).
@@ -13,43 +17,21 @@ Khi tạo một function, engine tạo một **Function object** trên heap vớ
 4. **`name` property** — tên hàm (từ function name hoặc variable name khi assign).
 5. **`length` property** — số lượng formal parameters.
 
-```js
-function greet(name) { return `Hi, ${name}`; }
-console.log(typeof greet);         // "function" (special typeof!)
-console.log(greet instanceof Function); // true
-console.log(greet.name);           // "greet"
-console.log(greet.length);         // 1 — số parameters
-console.log(typeof greet === "function" && typeof greet === "object");
-// false — typeof function trả "function", không phải "object" (spec special case)
-```
+> 📄 **Code ví dụ:** [`examples/01-co-che-hoat-ong-trong-javascript-engine.js`](examples/01-co-che-hoat-ong-trong-javascript-engine.js)
 
 ### 3 cách tạo hàm
 
-```js
-// 1. Function declaration — được hoisting (gọi trước vẫn chạy)
-function func_1() {}
+Ba "lối vào" cho cùng một đích: declaration, expression và constructor — mỗi lối có tính chất hoisting và `this` khác nhau, code ví dụ sẽ cho thấy.
 
-// 2. Function expression — gán hàm cho biến, KHÔNG hoisting
-var func_2 = function () {};
-
-// 3. Arrow function (anonymous) — thường làm callback
-setTimeout(() => {}, 1000);
-```
+> 📄 **Code ví dụ:** [`examples/02-3-cach-tao-ham.js`](examples/02-3-cach-tao-ham.js)
 
 ### Truyền tham số — Function có `arguments` object
 
+Hàm nhận được nhiều hơn số tham số bạn khai báo? Đúng vậy — `arguments` là "cái túi" chứa toàn bộ những gì người gọi nhét vào, khai báo thiếu bao nhiêu cũng không mất.
+
 Bên trong một function (không phải arrow), `arguments` là một **array-like object** chứa tất cả đối số đã truyền:
 
-```js
-function argumentFunc() {
-  console.log(arguments);
-  // { '0': 'LOG 1', '1': 'LOG 2', '2': 'LOG 3', length: 3 }
-  for (const item of arguments) {
-    console.log(item);  // LOG 1 / LOG 2 / LOG 3
-  }
-}
-argumentFunc('LOG 1', 'LOG 2', 'LOG 3');
-```
+> 📄 **Code ví dụ:** [`examples/03-truyen-tham-so-function-co-arguments-object.js`](examples/03-truyen-tham-so-function-co-arguments-object.js)
 
 > **Lưu ý:** `arguments` **chỉ tồn tại trong regular function**. Arrow function **không có `arguments`** — dùng rest parameter `(...args)` thay thế.
 
@@ -57,28 +39,11 @@ argumentFunc('LOG 1', 'LOG 2', 'LOG 3');
 
 Nếu hàm không có `return`, kết quả trả về mặc định là **`undefined`**.
 
-```js
-function noReturn() {}
-console.log(noReturn()); // undefined
-
-function explicitUndefined() { return; }
-console.log(explicitUndefined()); // undefined
-```
+> 📄 **Code ví dụ:** [`examples/04-return-mac-inh-la-undefined.js`](examples/04-return-mac-inh-la-undefined.js)
 
 ### Các dạng hàm trong object
 
-```js
-var obj1 = {
-  myFunc: function () {},   // property chứa function
-};
-
-var obj2 = {
-  myFunc() {},              // ES6 shorthand method — cùng tác dụng
-};
-
-console.log(obj1.myFunc.name); // "myFunc" — both have name
-console.log(obj2.myFunc.name); // "myFunc"
-```
+> 📄 **Code ví dụ:** [`examples/05-cac-dang-ham-trong-object.js`](examples/05-cac-dang-ham-trong-object.js)
 
 ## 📐 Cấu trúc nhóm
 
@@ -91,6 +56,8 @@ console.log(obj2.myFunc.name); // "myFunc"
 
 ## ✅ Điểm mạnh — Tại sao hàm là object
 
+Mục này điểm danh 7 lợi ích đạt được khi coi hàm như object — từ hoisting cho đến higher-order function.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Hoisting cho function declaration** | Gọi trước khi định nghĩa — tổ chức code linh hoạt hơn |
@@ -101,7 +68,13 @@ console.log(obj2.myFunc.name); // "myFunc"
 | 6 | **Method shorthand (ES6)** | `{ greet() {} }` — clean syntax, cùng behavior |
 | 7 | **Named function expressions** | `const fn = function name() {}` — tên function cho stack trace |
 
+> **Cách đọc bảng này:** mỗi dòng là một "siêu năng lực" của hàm trong JS; nếu mới học, chỉ cần nhớ dòng 1 (hoisting) và dòng 3 (first-class) trước — 5 dòng còn lại sẽ "bật đèn" khi bạn gặp chúng trong code thật.
+
+> **Tóm gọn 1 câu:** Coi hàm là object thì JS mở khoá cả một thành phố: truyền hàm, trả hàm, gắn property — nền tảng của mọi code hiện đại.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Trước khi hào hứng dùng, đọc qua 7 bẫy kinh điển — hầu hết đều xoay quanh hoisting, `arguments` và `this`.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -113,7 +86,13 @@ console.log(obj2.myFunc.name); // "myFunc"
 | 6 | **Named function expression name leak** | `var f = function foo(){};` → `foo` accessible only inside function | Not a bug, but can confuse |
 | 7 | **Function `length` excludes rest/default** | `function f(a, b=1, ...rest){}` → `f.length === 1` | Remember: only up to first non-simple param |
 
+> **Cách đọc bảng này:** cột Bẫy nêu hiện tượng, cột Ví dụ là code "dính đòn", cột Cách tránh là "thuốc" — nên thử gõ từng ví dụ vào console một lần cho nhớ lâu.
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của hàm JS là "đoán sai cái nòng": declaration được nâng lên còn arrow thì không, và `this` mỗi loại hàm neo ở chỗ khác nhau.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+6 tình huống dưới đây là những chỗ kiến thức "hàm cũng là object" trả tiền thật — callback, IIFE, factory function đều đứng trên nền tảng này.
 
 1. **Tổ chức code có mục** — function declaration hoisted, utility functions đặt dưới, logic chính ở trên.
 2. **Callback pattern** — `setTimeout(fn, ms)`, `addEventListener(event, handler)`, `arr.map(transform)`.
@@ -124,162 +103,35 @@ console.log(obj2.myFunc.name); // "myFunc"
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+6 ví dụ, mỗi cái minh họa đúng một mục lý thuyết phía trên — nên chạy song song: đọc mục nào, chạy ví dụ đó.
+
 ### Ví dụ 1: Function declaration vs expression — hoisting difference
 
-```js
-// Function declaration — HOISTED, gọi trước được
-console.log(sum(2, 3)); // 5 ✓
-function sum(a, b) { return a + b; }
-
-// Function expression — NOT hoisted, gọi trước sẽ lỗi
-// console.log(sub(5, 2)); // ❌ TypeError: sub is not a function
-var sub = function (a, b) { return a - b; };
-console.log(sub(5, 2)); // 3 — gọi sau khi assign
-
-// Arrow function — NOT hoisted (it's a const/let)
-// console.log(div(6, 2)); // ❌ ReferenceError
-const div = (a, b) => a / b;
-console.log(div(6, 2)); // 3
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-function-declaration-vs-expression-hoisting.js`](examples/06-vi-du-1-function-declaration-vs-expression-hoisting.js)
 
 ### Ví dụ 2: Function properties — name, length
 
-```js
-function greet(name, age) {
-  return `Hi ${name}, ${age} years old`;
-}
-
-// Function properties — like object properties
-console.log(typeof greet);      // "function"
-console.log(greet.name);        // "greet" — function name
-console.log(greet.length);      // 2 — số formal parameters
-console.log(greet.prototype);   // {} — prototype object for constructor
-
-// Anonymous function — name comes from variable
-const anonymous = function () {};
-console.log(anonymous.name);    // "anonymous"
-
-// Named function expression — name is function name, not variable
-const named = function myRealName() {};
-console.log(named.name);        // "myRealName"
-// myRealName();               // ❌ ReferenceError — name only accessible inside
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-function-properties-name-length.js`](examples/07-vi-du-2-function-properties-name-length.js)
 
 ### Ví dụ 3: `arguments` object — access all passed args
 
-```js
-function logAll() {
-  console.log(arguments);           // { '0': 'a', '1': 'b', '2': 'c', length: 3 }
-  console.log(arguments.length);    // 3
-
-  // Iterate with for...of
-  for (const arg of arguments) {
-    console.log(arg);               // a, b, c
-  }
-
-  // Convert to real array
-  const argsArray = Array.from(arguments);
-  console.log(argsArray.map(x => x.toUpperCase())); // ["A", "B", "C"]
-}
-logAll('a', 'b', 'c');
-
-// Modern: rest parameter thay thế arguments
-function logAllRest(...args) {
-  console.log(args.map(x => x.toUpperCase())); // ["A", "B", "C"] — args is real Array!
-}
-logAllRest('a', 'b', 'c');
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-arguments-object-access-all-passed.js`](examples/08-vi-du-3-arguments-object-access-all-passed.js)
 
 ### Ví dụ 4: Functions in objects — method patterns
 
-```js
-const calculator = {
-  result: 0,
-
-  // Regular method — `this` binds to calculator
-  add(num) {
-    this.result += num;
-    return this; // chaining!
-  },
-
-  // ES6 shorthand method
-  subtract(num) {
-    this.result -= num;
-    return this;
-  },
-
-  // Property holding function
-  multiply: function (num) {
-    this.result *= num;
-    return this;
-  },
-
-  // Arrow method — DANGER: `this` from lexical scope, not object!
-  // divide: (num) => { this.result /= num; return this; } // ❌ this ≠ calculator
-
-  reset() {
-    this.result = 0;
-    return this;
-  },
-};
-
-// Method chaining — each returns `this`
-calculator.reset().add(10).subtract(3).multiply(2);
-console.log(calculator.result); // 14
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-functions-in-objects-method-patterns.js`](examples/09-vi-du-4-functions-in-objects-method-patterns.js)
 
 ### Ví dụ 5: Higher-order function — function as parameter
 
-```js
-// Takes a function as parameter and returns a new function
-function once(fn) {
-  let called = false;
-  let result;
-  return function (...args) {
-    if (!called) {
-      called = true;
-      result = fn.apply(this, args);
-    }
-    return result; // cached first call result
-  };
-}
-
-let initialize = 0;
-const initOnce = once(() => {
-  initialize++;
-  return `initialized ${initialize} times`;
-});
-
-console.log(initOnce()); // "initialized 1 times"
-console.log(initOnce()); // "initialized 1 times" — only runs once!
-console.log(initOnce()); // "initialized 1 times"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-higher-order-function-function-as.js`](examples/10-vi-du-5-higher-order-function-function-as.js)
 
 ### Ví dụ 6: Function as object — adding properties dynamically
 
-```js
-function counter() {
-  counter.count++;
-  return counter.count;
-}
-counter.count = 0; // Add property to function object
-
-console.log(counter()); // 1
-console.log(counter()); // 2
-console.log(counter()); // 3
-console.log(counter.count); // 3
-
-// Common pattern: add utility methods to functions
-function formatDate(date) {
-  return date.toLocaleDateString("vi-VN");
-}
-formatDate.ISO = (date) => date.toISOString(); // static-like method
-
-console.log(formatDate(new Date()));     // local format
-console.log(formatDate.ISO(new Date())); // ISO format
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-function-as-object-adding-properties.js`](examples/11-vi-du-6-function-as-object-adding-properties.js)
 
 ## 🔬 So sánh với alternatives
+
+Cùng "tạo được một hàm", nhưng 5 dạng hàm dưới đây hành xử khác nhau ra sao? Bảng này là bảng tra nhanh để chọn đúng dạng cho từng tình huống.
 
 | Loại function | Hoisted? | Has `this`? | Has `arguments`? | Prototype? | Use when |
 |--------------|----------|-------------|------------------|------------|----------|
@@ -289,7 +141,13 @@ console.log(formatDate.ISO(new Date())); // ISO format
 | **Method shorthand** `{ f() {} }` | ❌ No | Dynamic | ✅ Yes | ❌ No | Object methods |
 | **Constructor** `function F() {}` | ✅ Yes | New instance | ✅ Yes | ✅ Yes | Class pattern (with `new`) |
 
+> **Cách đọc bảng này:** đọc theo hàng của dạng hàm bạn đang định dùng, đối chiếu 4 cột ✅/❌ ở giữa; dấu ✅/❌ trả lời đúng câu "hành vi này có xảy ra không?" — cột cuối là khuyến nghị dùng.
+
+> **Tóm gọn 1 câu:** Declaration để hoisting, arrow để giữ `this` theo lexical, method shorthand để viết gọn — chọn dạng hàm cũng là chọn hành vi.
+
 ## 📊 Performance & Best Practices
+
+Mục này tổng hợp 7 quy ước "viết hàm kiểu người giàu kinh nghiệm" — áp dụng được ngay vào code thường ngày.
 
 - **Dùng function declaration** cho helper/utility functions — hoisting giúp tổ chức code tự nhiên.
 - **Dùng arrow function** cho short callbacks và khi muốn lexical `this`.

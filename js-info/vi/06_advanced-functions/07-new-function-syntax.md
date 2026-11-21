@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Còn một cách nữa để tạo hàm. Cách này ít được sử dụng, nhưng đôi khi không có lựa chọn nào khác.
+Còn một cách nữa để tạo hàm. Cách này ít được sử dụng, nhưng đôi khi không có lựa chọn nào khác. Mục này cho bạn biết cách tạo hàm "từ một chuỗi văn bản" — đúng nghĩa đen.
 
 ## [Cú pháp](#syntax)
 
@@ -47,13 +47,17 @@ func();
 
 Nó được sử dụng trong rất nhiều trường hợp cụ thể, như khi chúng ta nhận mã từ máy chủ, hoặc để biên dịch động một hàm từ mẫu, trong các ứng dụng web phức tạp.
 
+> **Tóm gọn 1 câu:** `new Function` biến một chuỗi thành hàm chạy được — như in ra một bản hợp đồng mới ngay lúc cần, thay vì soạn sẵn trong code.
+
 ## [Closure](#closure)
+
+Mục này nói về "điểm khác thường" quan trọng nhất: hàm tạo bằng `new Function` không nhớ nơi nó sinh ra, và vì thế không thấy được các biến bên ngoài.
 
 Thông thường, một hàm ghi nhớ nơi nó được sinh ra trong thuộc tính đặc biệt `[[Environment]]`. Nó tham chiếu đến Lexical Environment từ nơi nó được tạo (chúng ta đã đề cập đến điều đó trong chương [Phạm vi biến, closure](/closure)).
 
 Nhưng khi một hàm được tạo bằng `new Function`, `[[Environment]]` của nó được đặt để tham chiếu không phải Lexical Environment hiện tại, mà là toàn cục.
 
-Vì vậy, hàm như vậy không thể truy cập các biến bên ngoài, chỉ có thể truy cập các biến toàn cục.
+Vì vậy, hàm như vậy không thể truy cập các biến bên ngoài, chỉ có thể truy cập các biến toàn cục. Hãy hình dung: hàm thông thường sinh ra ở nhà thì mang theo chìa khóa nhà; hàm `new Function` sinh ra "ở giữa đường" — nó chỉ biết đường về tổng hành dinh (global) thôi.
 
 ```
 function getFunc() {
@@ -101,6 +105,8 @@ Ngoài ra, mã như vậy sẽ có kiến trúc kém và dễ gặp lỗi.
 
 Để chuyển thứ gì đó vào một hàm được tạo là `new Function`, chúng ta nên sử dụng các đối số của nó.
 
+> **Tóm gọn 1 câu:** Hàm từ `new Function` chỉ thấy biến toàn cục — muốn đưa gì vào thì truyền qua đối số, đừng trông chờ vào closure.
+
 ## [Tóm tắt](#summary)
 
 Cú pháp:
@@ -120,3 +126,5 @@ new Function('a , b', 'return a + b'); // phân tách bằng dấu phẩy có kh
 ```
 
 Các hàm được tạo bằng `new Function` có `[[Environment]]` tham chiếu đến Lexical Environment toàn cục, không phải môi trường bên ngoài. Do đó, chúng không thể sử dụng các biến bên ngoài. Nhưng đó thực sự là điều tốt, vì nó bảo vệ chúng ta khỏi các lỗi. Truyền các tham số một cách rõ ràng là một phương pháp tốt hơn nhiều về mặt kiến trúc và không gây ra vấn đề với các minifier.
+
+> **Tóm gọn 1 câu:** `new Function` = tạo hàm từ chuỗi, `[[Environment]]` trỏ về global — hạn chế, nhưng cũng chính là lớp bảo vệ trước minifier và lỗi kiến trúc.

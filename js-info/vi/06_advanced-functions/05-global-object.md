@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Global object cung cấp các biến và hàm có thể truy cập ở bất kỳ đâu. Theo mặc định, những thứ được tích hợp sẵn trong ngôn ngữ hoặc môi trường.
+Vậy biến nào "đi được khắp nơi" trong code? Câu trả lời là global object — nơi lưu các biến và hàm có thể truy cập ở bất kỳ đâu. Theo mặc định, những thứ được tích hợp sẵn trong ngôn ngữ hoặc môi trường. Hãy hình dung nó như bảng thông báo chung của cả tòa nhà: ai đứng ở tầng nào cũng nhìn thấy.
 
 Trong trình duyệt nó được gọi là `window`, trong Node.js là `global`, còn các môi trường khác có thể có tên khác.
 
@@ -56,9 +56,11 @@ alert(currentUser.name);  // John
 alert(window.currentUser.name); // John
 ```
 
-Tuy nhiên, việc sử dụng global variables nói chung không được khuyến khích. Nên có càng ít global variables càng tốt. Thiết kế code mà một hàm nhận các biến "đầu vào" và tạo ra "đầu ra" nhất định rõ ràng hơn, ít bị lỗi hơn và dễ test hơn so với việc sử dụng các biến ngoài hoặc biến toàn cục.
+Tuy nhiên, việc sử dụng global variables nói chung không được khuyến khích. Nên có càng ít global variables càng tốt. Thiết kế code mà một hàm nhận các biến "đầu vào" và tạo ra "đầu ra" nhất định rõ ràng hơn, ít bị lỗi hơn và dễ test hơn so với việc sử dụng các biến ngoài hoặc biến toàn cục. Ví von: nhà nào tự nấu ăn trong bếp nhà mình (tham số vào, kết quả ra) thì dễ kiểm soát hơn là cả tòa nhà cùng nấu chung một cái nồi.
 
 ## [Sử dụng cho polyfills](#using-for-polyfills)
+
+Mục này nói về một công dụng chính đáng của global object: kiểm tra "môi trường còn thiếu gì" và vá vào đó.
 
 Ta sử dụng global object để kiểm tra khả năng hỗ trợ các tính năng hiện đại của ngôn ngữ.
 
@@ -78,6 +80,8 @@ if (!window.Promise) {
 }
 ```
 
+> **Tóm gọn 1 câu:** Global object là chỗ hợp pháp để kiểm tra và vá tính năng còn thiếu (polyfill) — ngoài việc đó, giữ cho nó thật trống.
+
 ## [Tóm tắt](#summary)
 
 - Global object lưu trữ các biến cần có sẵn ở mọi nơi.
@@ -89,3 +93,5 @@ if (!window.Promise) {
 - Ta chỉ nên lưu trữ giá trị trong global object khi chúng thực sự toàn cục cho dự án của ta. Và giữ số lượng ở mức tối thiểu.
 - Trong trình duyệt, trừ khi ta dùng [modules](/modules), các hàm và biến toàn cục được khai báo bằng `var` sẽ trở thành property của global object.
 - Để code tương lai và dễ hiểu hơn, ta nên truy cập các property của global object một cách trực tiếp, như `window.x`.
+
+> **Tóm gọn 1 câu:** Global object là "bảng thông báo chung của tòa nhà" — hữu ích cho polyfill và những thứ thật sự toàn cục, nhưng càng ít dán giấy nhớ lên đó càng tốt.

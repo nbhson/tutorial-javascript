@@ -6,6 +6,8 @@
 
 A built-in `<template>` element serves as a storage for HTML markup templates. The browser ignores its contents, only checks for syntax validity, but we can access and use it in JavaScript, to create other elements.
 
+Think of `<template>` as a sealed recipe card taped inside the kitchen cabinet: the browser knows it's there and checks it's legible, but cooks nothing until you take the card out.
+
 In theory, we could create any invisible element somewhere in HTML for HTML markup storage purposes. What’s special about `<template>`?
 
 First, its content can be any valid HTML, even if it normally requires a proper enclosing tag.
@@ -39,7 +41,11 @@ The browser considers `<template>` content “out of the document”: styles are
 
 The content becomes live (styles apply, scripts run etc) when we insert it into the document.
 
+> **One-line summary:** `<template>` is inert storage: any valid HTML stays checked-but-dormant until you insert it — then styles apply and scripts run.
+
 ## [Inserting template](#inserting-template)
+
+This section covers bringing templates to life — read it to learn the `content` property and the `cloneNode(true)` habit for reusing it.
 
 The template content is available in its `content` property as a [DocumentFragment](/modifying-document#document-fragment) – a special type of DOM node.
 
@@ -114,3 +120,5 @@ The `<template>` tag is quite unique, because:
 - The content becomes interactive: scripts run, `<video autoplay>` plays etc, when inserted into the document.
 
 The `<template>` element does not feature any iteration mechanisms, data binding or variable substitutions, but we can implement those on top of it.
+
+> **One-line summary:** `<template>` = a dormant, syntax-checked HTML blueprint: clone `template.content` and insert it whenever you need a fresh copy.

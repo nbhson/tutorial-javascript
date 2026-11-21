@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Thuộc tính prototype của một hàm là một đối tượng được JavaScript sử dụng nội bộ để làm prototype cho các instances của hàm đó. Nó cũng có thể được sử dụng để thêm các phương thức chung cho tất cả các instances.
+Thuộc tính prototype của một hàm là một đối tượng được JavaScript sử dụng nội bộ để làm prototype cho các instances của hàm đó. Nó cũng có thể được sử dụng để thêm các phương thức chung cho tất cả các instances. Mục này giúp bạn phân biệt rõ "khái niệm" và "cú pháp" — hai thứ hay bị nhầm lẫn nhất khi học prototype.
 
 Tuy nhiên, cần phân biệt giữa việc sử dụng prototype để làm prototype và việc thêm các phương thức chung.
 
 ## [Sử dụng prototype để làm prototype](#using-prototype-as-prototype)
+
+Mục này nói về cơ chế tự động: khi gọi `new`, JavaScript tự nối prototype của hàm vào object vừa tạo.
 
 Khi một hàm được gọi với `new`, JavaScript tự động đặt prototype của hàm làm prototype của đối tượng được tạo ra.
 
@@ -24,6 +26,8 @@ alert(user.__proto__ === User.prototype); // true
 Đây là cách chính để thiết lập mối quan hệ prototype giữa các đối tượng.
 
 ## [Thêm phương thức vào prototype](#adding-methods-to-prototype)
+
+Mục này cho thấy cách "đặt đồ vào tủ dùng chung": thêm method vào `User.prototype` một lần, mọi instance dùng được ngay.
 
 Chúng ta có thể thêm các phương thức vào `User.prototype`, và tất cả các instances của `User` sẽ có quyền truy cập vào chúng:
 
@@ -68,6 +72,8 @@ alert(sayHi.prototype); // undefined
 ```
 
 ## [Thuộc tính constructor](#constructor-property)
+
+Mục này nói về "tem xuất xứ" `constructor` — thuộc tính trỏ ngược lại hàm đã tạo ra object.
 
 Thuộc tính `constructor` trong `prototype` mặc định trỏ ngược lại function:
 
@@ -114,7 +120,11 @@ Object.defineProperty(User.prototype, "constructor", {
 });
 ```
 
+> **Tóm gọn 1 câu:** `constructor` là "tem xuất xứ" mặc định trên prototype — thay nguyên tủ prototype là mất tem, nhưng có thể dán lại bằng `defineProperty`.
+
 ## [Getter và Setter trong prototype](#getters-and-setters-in-prototype)
+
+Mục này xác nhận prototype không chỉ chứa method thường — getter/setter cũng đặt được vào đó.
 
 Prototype có thể chứa các getter và setter, không chỉ các phương thức thông thường:
 
@@ -169,3 +179,5 @@ Tuy nhiên, nên cẩn thận khi sửa đổi prototype của các built-in obj
 - `prototype` mặc định có `constructor` property trỏ ngược lại function.
 - Chúng ta có thể thêm các phương thức, getter và setter vào prototype.
 - Chúng ta có thể thêm các phương thức vào các built-in prototype, nhưng nên cẩn thận.
+
+> **Tóm gọn 1 câu:** `User.prototype` là "tủ đồ dùng chung" của mọi instance — đặt method/getter vào một lần là cả họ xài được, nhưng đừng tự tiện sửa tủ của JavaScript.

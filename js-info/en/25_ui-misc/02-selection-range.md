@@ -4,17 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-In this chapter we’ll cover selection in the document, as well as selection in form fields, such as `<input>`.
+This chapter is about selection — the highlight you make with your mouse. We'll cover selection in the document, and also selection inside form fields, such as `<input>`.
 
-JavaScript can access an existing selection, select/deselect DOM nodes as a whole or partially, remove the selected content from the document, wrap it into a tag, and so on.
+JavaScript can read an existing selection, select/deselect DOM nodes as a whole or partially, remove the selected content from the document, wrap it into a tag, and so on. Think of it as a highlighter pen: you can pick up any part of the page, check what's highlighted, or erase the highlight.
 
-You can find some recipes for common tasks at the end of the chapter, in “Summary” section. Maybe that covers your current needs, but you’ll get much more if you read the whole text.
+You can find some recipes for common tasks at the end of the chapter, in “Summary” section. Maybe that covers your current needs. But you'll get much more if you read the whole text.
 
-The underlying `Range` and `Selection` objects are easy to grasp, and then you’ll need no recipes to make them do what you want.
+The underlying `Range` and `Selection` objects are easy to grasp. Once you get them, you'll need no recipes to make them do what you want.
+
+> **One-line summary:** This chapter shows how JavaScript reads and controls text selection using two objects: `Range` (the highlighted span) and `Selection` (the highlighter itself).
 
 ## [Range](#range)
 
-The basic concept of selection is [Range](https://dom.spec.whatwg.org/#ranges), that is essentially a pair of “boundary points”: range start and range end.
+Let's start with the core concept of selection: [Range](https://dom.spec.whatwg.org/#ranges). A range is essentially a pair of “boundary points”: range start and range end. Picture two bookmarks stuck into a book — everything between them is your range.
 
 A `Range` object is created without parameters:
 
@@ -24,13 +26,15 @@ let range = new Range();
 
 Then we can set the selection boundaries using `range.setStart(node, offset)` and `range.setEnd(node, offset)`.
 
-As you might guess, further we’ll use the `Range` objects for selection, but first let’s create few such objects.
+As you might guess, further we'll use the `Range` objects for selection. But first let's create few such objects.
+
+> **One-line summary:** A `Range` is just two boundary points — a start and an end — and you set them with `setStart`/`setEnd`.
 
 ### [Selecting the text partially](#selecting-the-text-partially)
 
-The interesting thing is that the first argument `node` in both methods can be either a text node or an element node, and the meaning of the second argument depends on that.
+Here's the first thing to know: the first argument `node` in both methods can be either a text node or an element node. The meaning of the second argument depends on that.
 
-**If `node` is a text node, then `offset` must be the position in its text.**
+**If `node` is a text node, then `offset` must be the position in its text.** Think of it like a character counter: offset `3` means “after the 3rd character”.
 
 For example, given the element `<p>Hello</p>`, we can create the range containing the letters “ll” as follows:
 
@@ -46,15 +50,17 @@ For example, given the element `<p>Hello</p>`, we can create the range containin
 </script>
 ```
 
-Here we take the first child of `<p>` (that’s the text node) and specify the text positions inside it:
+Here we take the first child of `<p>` (that's the text node) and specify the text positions inside it:
 
 ![](/article/selection-range/range-hello-1.svg)
 
+> **One-line summary:** For a text node, `offset` counts characters — so positions 2 to 4 in `Hello` grab exactly `ll`.
+
 ### [Selecting element nodes](#selecting-element-nodes)
 
-**Alternatively, if `node` is an element node, then `offset` must be the child number.**
+Now the second case: **if `node` is an element node, then `offset` must be the child number.** It's like pointing at kids in a line: “start at child 0, stop before child 2”.
 
-That’s handy for making ranges that contain nodes as a whole, not stop somewhere inside their text.
+That's handy for making ranges that contain nodes as a whole, not stop somewhere inside their text.
 
 For example, we have a more complex document fragment:
 
@@ -62,7 +68,7 @@ For example, we have a more complex document fragment:
 <p id="p">Example: <i>italic</i> and <b>bold</b></p>
 ```
 
-Here’s its DOM structure with both element and text nodes:
+Here's its DOM structure with both element and text nodes:
 
 let selectPDomtree = {
 "name": "P",
@@ -95,7 +101,7 @@ let selectPDomtree = {
 }
 drawHtmlTree(selectPDomtree, 'div.select-p-domtree', 690, 320);
 
-Let’s make a range for `"Example: <i>italic</i>"`.
+Let's make a range for `"Example: <i>italic</i>"`.
 
 As we can see, this phrase consists of exactly two children of `<p>`, with indexes `0` and `1`:
 
@@ -108,7 +114,7 @@ As we can see, this phrase consists of exactly two children of `<p>`, with index
 
   So we can set it as `range.setEnd(p, 2)`.
 
-Here’s the demo. If you run it, you can see that the text gets selected:
+Here's the demo. If you run it, you can see that the text gets selected:
 
 ```
 <p id="p">Example: <i>italic</i> and <b>bold</b></p>
@@ -127,7 +133,7 @@ Here’s the demo. If you run it, you can see that the text gets selected:
 </script>
 ```
 
-Here’s a more flexible test stand where you can set range start/end numbers and explore other variants:
+Here's a more flexible test stand where you can set range start/end numbers and explore other variants:
 
 ```
 <p id="p">Example: <i>italic</i> and <b>bold</b></p>
@@ -154,11 +160,13 @@ E.g. selecting in the same `<p>` from offset `1` to `4` gives us the range `<i>i
 
 Starting and ending nodes can be different
 
-We don’t have to use the same node in `setStart` and `setEnd`. A range may span across many unrelated nodes. It’s only important that the end is after the start in the document.
+We don't have to use the same node in `setStart` and `setEnd`. A range may span across many unrelated nodes, like a rope thrown across several islands. It's only important that the end is after the start in the document.
+
+> **One-line summary:** For an element node, `offset` counts children — so `setStart(p, 0)` and `setEnd(p, 2)` wrap whole children 0 and 1.
 
 ### [Selecting a bigger fragment](#selecting-a-bigger-fragment)
 
-Let’s make a bigger selection in our example, like this:
+Let's make a bigger selection in our example, like this:
 
 ![](/article/selection-range/range-example-p-2-b-3.svg)
 
@@ -185,9 +193,11 @@ We need to create a range, that:
 </script>
 ```
 
-As you can see, it’s fairly easy to make a range of whatever we want.
+As you can see, it's fairly easy to make a range of whatever we want.
 
-If we’d like to take nodes as a whole, we can pass elements in `setStart/setEnd`. Otherwise, we can work on the text level.
+If we'd like to take nodes as a whole, we can pass elements in `setStart/setEnd`. Otherwise, we can work on the text level.
+
+> **One-line summary:** Mix and match freely: use elements to grab whole nodes, or text offsets to slice inside them.
 
 ## [Range properties](#range-properties)
 
@@ -199,16 +209,18 @@ The range object that we created in the example above has following properties:
   - in the example above: first text node inside `<p>` and `2`.
 - `endContainer`, `endOffset` – node and offset of the end,
   - in the example above: first text node inside `<b>` and `3`.
-- `collapsed` – boolean, `true` if the range starts and ends on the same point (so there’s no content inside the range),
+- `collapsed` – boolean, `true` if the range starts and ends on the same point (so there's no content inside the range, like a folded ruler),
   - in the example above: `false`
-- `commonAncestorContainer` – the nearest common ancestor of all nodes within the range,
+- `commonAncestorContainer` – the nearest common ancestor of all nodes within the range, like the smallest box that can hold all selected items,
   - in the example above: `<p>`
+
+> **One-line summary:** A range tells you where it starts, where it ends, whether it's empty (`collapsed`), and the smallest common parent (`commonAncestorContainer`).
 
 ## [Range selection methods](#range-selection-methods)
 
-There are many convenient methods to manipulate ranges.
+There are many convenient methods to manipulate ranges. Here's the toolbox, grouped by job.
 
-We’ve already seen `setStart` and `setEnd`, here are other similar methods.
+We've already seen `setStart` and `setEnd`. Here are other similar methods.
 
 Set range start:
 
@@ -222,7 +234,7 @@ Set range end (similar methods):
 - `setEndBefore(node)` set end at: right before `node`
 - `setEndAfter(node)` set end at: right after `node`
 
-Technically, `setStart/setEnd` can do anything, but more methods provide more convenience.
+Technically, `setStart/setEnd` can do anything. But more methods provide more convenience — like having both a wrench and pliers.
 
 In all these methods, `node` can be both a text or element node: for text nodes `offset` skips that many of characters, while for element nodes that many child nodes.
 
@@ -233,9 +245,11 @@ Even more methods to create ranges:
 - `collapse(toStart)` if `toStart=true` set end=start, otherwise set start=end, thus collapsing the range
 - `cloneRange()` creates a new range with the same start/end
 
+> **One-line summary:** `setStart/setEnd` cover everything; the other methods (`selectNode`, `collapse`, `cloneRange`...) are shortcuts for common jobs.
+
 ## [Range editing methods](#range-editing-methods)
 
-Once the range is created, we can manipulate its content using these methods:
+Once the range is created, we can manipulate its content using these methods. Think of the range as a piece of paper you've outlined: you can cut it out, photocopy it, or slide new content in.
 
 - `deleteContents()` – remove range content from the document
 - `extractContents()` – remove range content from the document and return as [DocumentFragment](/modifying-document#document-fragment)
@@ -245,7 +259,7 @@ Once the range is created, we can manipulate its content using these methods:
 
 With these methods we can do basically anything with selected nodes.
 
-Here’s the test stand to see them in action:
+Here's the test stand to see them in action:
 
 ```
 Click buttons to run methods on the selection, "resetExample" to reset it.
@@ -304,23 +318,27 @@ Click buttons to run methods on the selection, "resetExample" to reset it.
 
 There also exist methods to compare ranges, but these are rarely used. When you need them, please refer to the [spec](https://dom.spec.whatwg.org/#interface-range) or [MDN manual](https://developer.mozilla.org/en-US/docs/Web/api/Range).
 
+> **One-line summary:** Ranges can cut (`deleteContents`/`extractContents`), copy (`cloneContents`), insert (`insertNode`), and wrap (`surroundContents`) their content.
+
 ## [Selection](#selection)
 
-`Range` is a generic object for managing selection ranges. Although, creating a `Range` doesn’t mean that we see a selection on screen.
+Here's an important distinction: `Range` is a generic object for managing selection ranges. Creating a `Range` doesn't mean that we see a selection on screen.
 
-We may create `Range` objects, pass them around – they do not visually select anything on their own.
+We may create `Range` objects, pass them around – they do not visually select anything on their own. Like writing an address on paper: nothing moves until someone actually goes there.
 
 The document selection is represented by `Selection` object, that can be obtained as `window.getSelection()` or `document.getSelection()`. A selection may include zero or more ranges. At least, the [Selection API specification](https://www.w3.org/TR/selection-api/) says so. In practice though, only Firefox allows to select multiple ranges in the document by using `Ctrl+click` (`Cmd+click` for Mac).
 
-Here’s a screenshot of a selection with 3 ranges, made in Firefox:
+Here's a screenshot of a selection with 3 ranges, made in Firefox:
 
 ![](/article/selection-range/selection-firefox.svg)
 
-Other browsers support at maximum 1 range. As we’ll see, some of `Selection` methods imply that there may be many ranges, but again, in all browsers except Firefox, there’s at maximum 1.
+Other browsers support at maximum 1 range. As we'll see, some of `Selection` methods imply that there may be many ranges, but again, in all browsers except Firefox, there's at maximum 1.
 
-Here’s a small demo that shows the current selection (select something and click) as text:
+Here's a small demo that shows the current selection (select something and click) as text:
 
 alert(document.getSelection())
+
+> **One-line summary:** `Range` is only a blueprint; `Selection` (via `window.getSelection()`) is what's actually highlighted on screen.
 
 ## [Selection properties](#selection-properties)
 
@@ -330,7 +348,7 @@ As said, a selection may in theory contain multiple ranges. We can get these ran
 
 Also, there exist properties that often provide better convenience.
 
-Similar to a range, a selection object has a start, called “anchor”, and the end, called “focus”.
+Similar to a range, a selection object has a start, called “anchor”, and the end, called “focus”. Think of anchor as where you pinned the start, and focus as where the other hand is now.
 
 The main selection properties are:
 
@@ -338,18 +356,18 @@ The main selection properties are:
 - `anchorOffset` – the offset in `anchorNode` where the selection starts,
 - `focusNode` – the node where the selection ends,
 - `focusOffset` – the offset in `focusNode` where the selection ends,
-- `isCollapsed` – `true` if selection selects nothing (empty range), or doesn’t exist.
+- `isCollapsed` – `true` if selection selects nothing (empty range), or doesn't exist.
 - `rangeCount` – count of ranges in the selection, maximum `1` in all browsers except Firefox.
 
 Selection end/start vs Range
 
-There’s an important difference between a selection anchor/focus compared with a `Range` start/end.
+There's an important difference between a selection anchor/focus compared with a `Range` start/end.
 
 As we know, `Range` objects always have their start before the end.
 
-For selections, that’s not always the case.
+For selections, that's not always the case.
 
-Selecting something with a mouse can be done in both directions: either “left-to-right” or “right-to-left”.
+Selecting something with a mouse can be done in both directions: either “left-to-right” or “right-to-left”. Like dragging a shopping cart: you can push it forward or pull it back.
 
 In other words, when the mouse button is pressed, and then it moves forward in the document, then its end (focus) will be after its start (anchor).
 
@@ -361,18 +379,22 @@ E.g. if the user starts selecting with mouse and goes from “Example” to “i
 
 ![](/article/selection-range/selection-direction-backward.svg)
 
+> **One-line summary:** A selection has anchor (start) and focus (end), and — unlike a `Range` — focus can sit before anchor when the user selects backwards.
+
 ## [Selection events](#selection-events)
 
-There are events on to keep track of selection:
+There are events on to keep track of selection. They let your code react the moment the user highlights something:
 
 - `elem.onselectstart` – when a selection *starts* specifically on element `elem` (or inside it). For instance, when the user presses the mouse button on it and starts to move the pointer.
-  - Preventing the default action cancels the selection start. So starting a selection from this element becomes impossible, but the element is still selectable. The visitor just needs to start the selection from elsewhere.
+  - Preventing the default action cancels the selection start. So starting a selection from this element becomes impossible, but the element is still selectable. The visitor just needs to start the selection from elsewhere — like blocking a door, people still come in through another door.
 - `document.onselectionchange` – whenever a selection changes or starts.
   - Please note: this handler can be set only on `document`, it tracks all selections in it.
 
+> **One-line summary:** Use `onselectstart` to catch the start of a selection on an element, and `document.onselectionchange` to react to every change.
+
 ### [Selection tracking demo](#selection-tracking-demo)
 
-Here’s a small demo. It tracks the current selection on the `document` and shows its boundaries:
+Here's a small demo. It tracks the current selection on the `document` and shows its boundaries:
 
 ```
 <p id="p">Select me: <i>italic</i> and <b>bold</b></p>
@@ -391,14 +413,16 @@ From <input id="from" disabled> – To <input id="to" disabled>
 </script>
 ```
 
+> **One-line summary:** Hook `document.onselectionchange`, read `anchorNode/anchorOffset` and `focusNode/focusOffset`, and you can display selection boundaries live.
+
 ### [Selection copying demo](#selection-copying-demo)
 
-There are two approaches to copying the selected content:
+There are two approaches to copying the selected content. Pick one based on what you need to keep:
 
-1. We can use `document.getSelection().toString()` to get it as text.
+1. We can use `document.getSelection().toString()` to get it as text. Simple, but formatting is lost — like copying a photo as a written description.
 2. Otherwise, to copy the full DOM, e.g. if we need to keep formatting, we can get the underlying ranges with `getRangeAt(...)`. A `Range` object, in turn, has `cloneContents()` method that clones its content and returns as `DocumentFragment` object, that we can insert elsewhere.
 
-Here’s the demo of copying the selected content both as text and as DOM nodes:
+Here's the demo of copying the selected content both as text and as DOM nodes:
 
 ```
 <p id="p">Select me: <i>italic</i> and <b>bold</b></p>
@@ -424,6 +448,8 @@ As text: <span id="astext"></span>
 </script>
 ```
 
+> **One-line summary:** `toString()` gives plain text; `getRangeAt(i).cloneContents()` gives the full DOM with formatting intact.
+
 ## [Selection methods](#selection-methods)
 
 We can work with the selection by adding/removing ranges:
@@ -446,7 +472,7 @@ There are also convenience methods to manipulate the selection range directly, w
 - `deleteFromDocument()` – remove selected content from the document.
 - `containsNode(node, allowPartialContainment = false)` – checks whether the selection contains `node` (partially if the second argument is `true`)
 
-For most tasks these methods are just fine, there’s no need to access the underlying `Range` object.
+For most tasks these methods are just fine, there's no need to access the underlying `Range` object.
 
 For example, selecting the whole contents of the paragraph `<p>`:
 
@@ -475,13 +501,15 @@ The same thing using ranges:
 
 To select something, remove the existing selection first
 
-If a document selection already exists, empty it first with `removeAllRanges()`. And then add ranges. Otherwise, all browsers except Firefox ignore new ranges.
+If a document selection already exists, empty it first with `removeAllRanges()`. And then add ranges. Otherwise, all browsers except Firefox ignore new ranges. It's like a clipboard slot that holds one thing: the new item won't fit until you clear the old one.
 
 The exception is some selection methods, that replace the existing selection, such as `setBaseAndExtent`.
 
+> **One-line summary:** Call `removeAllRanges()` before `addRange()`; or skip the middleman with direct methods like `setBaseAndExtent` and `selectAllChildren`.
+
 ## [Selection in form controls](#selection-in-form-controls)
 
-Form elements, such as `input` and `textarea` provide [special API for selection](https://html.spec.whatwg.org/#textFieldSelection), without `Selection` or `Range` objects. As an input value is a pure text, not HTML, there’s no need for such objects, everything’s much simpler.
+Form elements, such as `input` and `textarea` provide [special API for selection](https://html.spec.whatwg.org/#textFieldSelection), without `Selection` or `Range` objects. As an input value is a pure text, not HTML, there's no need for such objects, everything's much simpler — like counting letters in a plain string instead of tracking DOM nodes.
 
 Properties:
 
@@ -508,7 +536,8 @@ Methods:
   - `"end"` – the selection range collapses just after the inserted text (the cursor will be right after it).
   - `"preserve"` – attempts to preserve the selection. This is the default.
 
-Now let’s see these methods in action.
+> **One-line summary:** In `input`/`textarea` selection is just numbers: `selectionStart`, `selectionEnd`, plus methods like `setSelectionRange` and `setRangeText` to change it.
+Now let's see these methods in action.
 
 ### [Example: tracking selection](#example-tracking-selection)
 
@@ -532,15 +561,17 @@ From <input id="from" disabled> – To <input id="to" disabled>
 Please note:
 
 - `onselect` triggers when something is selected, but not when the selection is removed.
-- `document.onselectionchange` event should not trigger for selections inside a form control, according to the [spec](https://w3c.github.io/selection-api/#dfn-selectionchange), as it’s not related to `document` selection and ranges. Some browsers generate it, but we shouldn’t rely on it.
+- `document.onselectionchange` event should not trigger for selections inside a form control, according to the [spec](https://w3c.github.io/selection-api/#dfn-selectionchange), as it's not related to `document` selection and ranges. Some browsers generate it, but we shouldn't rely on it.
+
+> **One-line summary:** Listen to `onselect` and read `selectionStart/selectionEnd` to report the chosen text span.
 
 ### [Example: moving cursor](#example-moving-cursor)
 
 We can change `selectionStart` and `selectionEnd`, that sets the selection.
 
-An important edge case is when `selectionStart` and `selectionEnd` equal each other. Then it’s exactly the cursor position. Or, to rephrase, when nothing is selected, the selection is collapsed at the cursor position.
+An important edge case is when `selectionStart` and `selectionEnd` equal each other. Then it's exactly the cursor position. Or, to rephrase, when nothing is selected, the selection is collapsed at the cursor position.
 
-So, by setting `selectionStart` and `selectionEnd` to the same value, we move the cursor.
+So, by setting `selectionStart` and `selectionEnd` to the same value, we move the cursor. Both hands on the same spot — the highlight shrinks to a blinking caret.
 
 For example:
 
@@ -561,11 +592,13 @@ Focus on me, the cursor will be at position 10.
 </script>
 ```
 
+> **One-line summary:** Setting `selectionStart = selectionEnd = n` places the blinking cursor at position `n`.
+
 ### [Example: modifying selection](#example-modifying-selection)
 
 To modify the content of the selection, we can use `input.setRangeText()` method. Of course, we can read `selectionStart/End` and, with the knowledge of the selection, change the corresponding substring of `value`, but `setRangeText` is more powerful and often more convenient.
 
-That’s a somewhat complex method. In its simplest one-argument form it replaces the user selected range and removes the selection.
+That's a somewhat complex method. In its simplest one-argument form it replaces the user selected range and removes the selection.
 
 For example, here the user selection will be wrapped by `*...*`:
 
@@ -604,13 +637,15 @@ button.onclick = () => {
 </script>
 ```
 
+> **One-line summary:** `setRangeText(text)` swaps out the selected text; add `start`, `end` and a mode like `"select"` to control exactly what is replaced and what stays highlighted.
+
 ### [Example: insert at cursor](#example-insert-at-cursor)
 
 If nothing is selected, or we use equal `start` and `end` in `setRangeText`, then the new text is just inserted, nothing is removed.
 
 We can also insert something “at the cursor” using `setRangeText`.
 
-Here’s a button that inserts `"HELLO"` at the cursor position and puts the cursor immediately after it. If the selection is not empty, then it gets replaced (we can detect it by comparing `selectionStart!=selectionEnd` and do something else instead):
+Here's a button that inserts `"HELLO"` at the cursor position and puts the cursor immediately after it. If the selection is not empty, then it gets replaced (we can detect it by comparing `selectionStart!=selectionEnd` and do something else instead):
 
 ```
 <input id="input" style="width:200px" value="Text Text Text Text Text">
@@ -624,9 +659,11 @@ Here’s a button that inserts `"HELLO"` at the cursor position and puts the cur
 </script>
 ```
 
+> **One-line summary:** With `start = end` (or nothing selected), `setRangeText` simply drops new text at the cursor and leaves everything else alone.
+
 ## [Making unselectable](#making-unselectable)
 
-To make something unselectable, there are three ways:
+Sometimes you want the opposite: to stop the user from selecting something. To make something unselectable, there are three ways:
 
 1. Use CSS property `user-select: none`.
 
@@ -639,7 +676,7 @@ To make something unselectable, there are three ways:
    <div>Selectable <div id="elem">Unselectable</div> Selectable</div>
    ```
 
-   This doesn’t allow the selection to start at `elem`. But the user may start the selection elsewhere and include `elem` into it.
+   This doesn't allow the selection to start at `elem`. But the user may start the selection elsewhere and include `elem` into it.
 
    Then `elem` will become a part of `document.getSelection()`, so the selection actually happens, but its content is usually ignored in copy-paste.
 2. Prevent default action in `onselectstart` or `mousedown` events.
@@ -654,8 +691,10 @@ To make something unselectable, there are three ways:
 
    This prevents starting the selection on `elem`, but the visitor may start it at another element, then extend to `elem`.
 
-   That’s convenient when there’s another event handler on the same action that triggers the select (e.g. `mousedown`). So we disable the selection to avoid conflict, still allowing `elem` contents to be copied.
-3. We can also clear the selection post-factum after it happens with `document.getSelection().empty()`. That’s rarely used, as this causes unwanted blinking as the selection appears-disappears.
+   That's convenient when there's another event handler on the same action that triggers the select (e.g. `mousedown`). So we disable the selection to avoid conflict, still allowing `elem` contents to be copied.
+3. We can also clear the selection post-factum after it happens with `document.getSelection().empty()`. That's rarely used, as this causes unwanted blinking as the selection appears-disappears — like a light switch someone keeps flipping on and off.
+
+> **One-line summary:** Block selection with CSS `user-select: none`, with `onselectstart` returning `false`, or clear it after the fact with `empty()` — the last one is rare.
 
 ## [References](#references)
 
@@ -665,7 +704,7 @@ To make something unselectable, there are three ways:
 
 ## [Summary](#summary)
 
-We covered two different APIs for selections:
+We covered two different APIs for selections. Two tools for two jobs:
 
 1. For document: `Selection` and `Range` objects.
 2. For `input`, `textarea`: additional methods and properties.
@@ -701,3 +740,5 @@ The most used recipes are probably:
    ```
 
 And finally, about the cursor. The cursor position in editable elements, like `<textarea>` is always at the start or the end of the selection. We can use it to get cursor position or to move the cursor by setting `elem.selectionStart` and `elem.selectionEnd`.
+
+> **One-line summary:** Two APIs — `Selection`/`Range` for the document, simple `selectionStart/End` properties for text fields — plus the rule that the cursor always sits at a selection edge.

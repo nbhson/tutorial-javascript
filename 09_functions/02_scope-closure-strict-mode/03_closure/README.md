@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Closure** là một hàm có khả năng **"ghi nhớ" nơi nó được tạo** và **truy cập được các biến ở phạm vi bên ngoài** của chính nó — ngay cả sau khi hàm ngoài đã chạy xong. Nói cách khác: hàm con "đóng gói" (bao đóng) môi trường nơi nó sinh ra.
+**Closure** là một hàm có khả năng **"ghi nhớ" nơi nó được tạo** và **truy cập được các biến ở phạm vi bên ngoài** của chính nó — ngay cả sau khi hàm ngoài đã chạy xong. Hãy hình dung như chiếc vali: hàm con rời khỏi nhà (hàm ngoài) nhưng mang theo trong vali những món đồ (biến) được đóng vào lúc xuất phát — dù ngôi nhà cũ đã "đóng cửa", vali vẫn mở ra được. Nói cách khác: hàm con "đóng gói" (bao đóng) môi trường nơi nó sinh ra.
 
 Khái niệm này có **3 yếu tố cùng xuất hiện**:
 1. Có **hàm lồng trong hàm** (`increase` nằm trong `createCounter`).
@@ -11,20 +11,7 @@ Khái niệm này có **3 yếu tố cùng xuất hiện**:
 
 Ví dụ kinh điển trong `app.js`:
 
-```js
-function createCounter() {
-  let counter = 0;
-  function increase() {
-    return ++counter; // tham chiếu biến ngoài phạm vi
-  }
-  return increase;
-}
-
-const _counter1 = createCounter();
-console.log(_counter1()); // 1
-console.log(_counter1()); // 2 — vẫn "nhớ" counter = 1 ở lần trước
-console.log(_counter1()); // 3
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Bạn gọi `createCounter()` **một lần** → tạo **một phạm vi** riêng với biến `counter = 0`. Hàm `increase` trả về được giữ ở biến ngoài, nhờ closure mà nó vẫn "nhìn thấy" `counter` và mỗi lần gọi lấy **giá trị mới nhất** của biến đó → `1, 2, 3`.
 
@@ -34,69 +21,29 @@ README cũ còn cho hai ứng dụng thực tế:
 - **`createLogger(namespace)`** — trả về hàm log "nhớ" namespace, ra `[Info] Bắt đầu gửi mail!`, `[Error] Có lỗi!`.
 - **`createStorage(key)`** — trả về module đọc/ghi localStorage; `store` được closure giữ kín.
 
+> **Tóm gọn 1 câu:** Closure là "chiếc vali của hàm con": rời khỏi nhà vẫn mang theo biến nơi mình sinh ra — đó là cách JS làm state private mà không cần class.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi từ closure cơ bản đến module pattern — đọc để thấy ba yếu tố (hàm lồng, tham chiếu biến ngoài, trả ra ngoài) hiện diện trong từng ví dụ.
+
 ### Basic closure
-```js
-function outer(outerVar) {
-  return function(innerVar) {
-    // closure: inner function remembers outerVar
-    return `${outerVar} ${innerVar}`;
-  };
-}
-const greet = outer("Xin chào");
-console.log(greet("Sơn")); // "Xin chào Sơn"
-// outerVar = "Xin chào" được closure giữ lại
-```
+> 📄 **Code ví dụ:** [`examples/02-basic-closure.js`](examples/02-basic-closure.js)
 
 ### Closure với mutable state
-```js
-function createManager() {
-  let tasks = [];
-  return {
-    add(task) { tasks.push(task); },
-    get() { return [...tasks]; }, // return copy
-    complete(index) { tasks.splice(index, 1); }
-  };
-}
-const manager = createManager();
-manager.add("task1");
-manager.add("task2");
-console.log(manager.get()); // ["task1", "task2"]
-```
+> 📄 **Code ví dụ:** [`examples/03-closure-voi-mutable-state.js`](examples/03-closure-voi-mutable-state.js)
 
 ### Closure factory
-```js
-function createValidator(rules) {
-  return function(value) {
-    for (const rule of rules) {
-      if (!rule(value)) {
-        return false;
-      }
-    }
-    return true;
-  };
-}
-const isPositiveAndEven = createValidator([
-  v => v > 0,
-  v => v % 2 === 0
-]);
-console.log(isPositiveAndEven(4)); // true
-console.log(isPositiveAndEven(-2)); // false
-```
+> 📄 **Code ví dụ:** [`examples/04-closure-factory.js`](examples/04-closure-factory.js)
 
 ### Closure with IIFE — module pattern
-```js
-const module = (function() {
-  let privateState = 0;
-  return {
-    getState() { return privateState; },
-    setState(val) { privateState = val; }
-  };
-})();
-```
+> 📄 **Code ví dụ:** [`examples/05-closure-with-iife-module-pattern.js`](examples/05-closure-with-iife-module-pattern.js)
+
+> **Tóm gọn 1 câu:** Ba "mảnh ghép" — hàm lồng, dùng biến ngoài, trả ra ngoài — thiếu một mảnh là closure không hình thành.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao closure là kỹ thuật nền của JavaScript hiện đại — từ private state đến React hooks đều có dáng bóng của nó.
 
 1. **Viết code gọn**: tạo function factory (hàm sản xuất hàm) mà không cần class — functional style, less boilerplate.
 2. **Biểu diễn tính private trong OOP**: biến nội bộ không lộ ra ngoài, chỉ lộ API trả về — encapsulation mà không cần class.
@@ -109,32 +56,17 @@ const module = (function() {
 9. **Event handler state retention** — mỗi listener có state riêng qua closure — không cần global variables.
 10. **Memoization natural** — cache trong closure persist across calls, no external state needed.
 
+> **Tóm gọn 1 câu:** Closure cho bạn "bộ nhớ riêng của hàm": giữ state giữa các lần gọi mà không cần class hay biến global.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của closure — đọc để hiểu vì sao closure dễ gây memory leak và bug vòng lặp.
+
 1. **Biến trong closure không bị dọn** khỏi bộ nhớ khi hàm ngoài kết thúc — nếu giữ tham chiếu lâu, có thể **thất thoát bộ nhớ (memory leak)**. Đây là 1 trong 4 nguyên nhân chính gây rò rỉ bộ nhớ trong JS.
-   ```js
-   function attachHandler() {
-     const largeData = new Array(1000000).fill("data"); // large array
-     document.getElementById("btn").addEventListener("click", function() {
-       console.log(largeData.length); // closure giữ largeData
-     });
-     // largeData KHÔNG bao giờ bị GC vì closure giữ reference
-   }
-   // ✅ Giải pháp: null reference khi không cần
-   // document.getElementById("btn").removeEventListener(...)
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **Nếu không hiểu rõ "tham chiếu mới nhất"**, dễ code ra bug trong vòng lặp (ví dụ gắn `setTimeout` trong `for`).
-   ```js
-   // ❌ Bug kinh điển — var share same scope
-   for (var i = 0; i < 3; i++) {
-     setTimeout(() => console.log(i), 100); // in 3 3 3 — i = 3 ở lúc callback chạy
-   }
-   // ✅ Sửa bằng let (block scope)
-   for (let i = 0; i < 3; i++) {
-     setTimeout(() => console.log(i), 100); // in 0 1 2 — mỗi closure có i riêng
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **Quá nhiều closure lồng nhau** làm code khó đọc, khó debug — scope chain dài, khó track variable origin.
 4. **Cần chủ động "release" (null ra tham chiếu)** khi không còn dùng module lớn — prevent memory leak.
@@ -143,7 +75,11 @@ const module = (function() {
 7. **Testing khó** — private state trong closure không thể unit test trực tiếp, cần qua public API.
 8. **Circular reference risk** — closure giữ reference đến object cũng giữ reference đến closure → GC không collect được.
 
+> **Tóm gọn 1 câu:** Vali của closure "không tự mở trút đồ": biến được giữ sẽ sống theo closure — quên thả tham chiếu là bộ nhớ bị chiếm mãi.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — từ factory, private state đến React hooks đều là "sân nhà" của closure.
 
 1. **Tạo factory/function riêng với cấu hình cố định** (`createLogger("Info")`) — hàm được customize bởi closure state.
 2. **Bộ đếm, cache, storage private** có API nhỏ gọn — counter, memoized function, localStorage wrapper.
@@ -154,253 +90,47 @@ const module = (function() {
 7. **Middleware pattern** — mỗi middleware có closure state, chainable.
 8. **Event bus với private listeners** — module pattern với closure giữ listeners array.
 
+> **Tóm gọn 1 câu:** Cần "trí nhớ riêng" cho hàm — đếm, cache, giữ cấu hình — mà không muốn dựng class: đó chính là lúc closure vào việc.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ counter đến memory leak detection.
+
 ### Ví dụ 1: Counter kinh điển (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-function createCounter() {
-  let counter = 0;
-  function increase() {
-    return ++counter; // tham chiếu biến ngoài phạm vi
-  }
-  return increase;
-}
-
-const _counter1 = createCounter();   // một phạm vi riêng
-console.log(_counter1()); // 1
-console.log(_counter1()); // 2
-console.log(_counter1()); // 3
-
-// Mỗi lần gọi createCounter() tạo closure MỚI, ĐỘC LẬP
-const _counter2 = createCounter();
-console.log(_counter2()); // 1 ← bắt đầu từ 0, không ảnh hưởng _counter1
-console.log(_counter1()); // 4 ← _counter1 vẫn tiếp tục từ 3
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-counter-kinh-ien-file-app.js`](examples/08-vi-du-1-counter-kinh-ien-file-app.js)
 
 ### Ví dụ 2: Factory nhớ "namespace" (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-function createLogger(namespace) {
-  return function(message) {
-    console.log(`[${namespace}] ${message}`);
-  };
-}
-const logInfo = createLogger("Info");
-const logError = createLogger("Error");
-logInfo("Bắt đầu gửi mail!"); // [Info] Bắt đầu gửi mail!
-logError("Có lỗi!");          // [Error] Có lỗi!
-// Mỗi logger nhớ namespace riêng — closure giữ giá trị tại thời điểm create
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-factory-nho-namespace-file-app.js`](examples/09-vi-du-2-factory-nho-namespace-file-app.js)
 
 ### Ví dụ 3: Multiple independent counters
-```js
-function createCounter(initial = 0) {
-  let count = initial;
-  return {
-    increment() { return ++count; },
-    decrement() { return --count; },
-    getValue() { return count; },
-    reset(val = 0) { count = val; return count; }
-  };
-}
-const c1 = createCounter(10);
-const c2 = createCounter(100);
-console.log(c1.increment()); // 11
-console.log(c2.increment()); // 101
-console.log(c1.getValue());  // 11 — độc lập với c2
-console.log(c2.getValue());  // 101 — mỗi closure có count riêng
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-multiple-independent-counters.js`](examples/10-vi-du-3-multiple-independent-counters.js)
 
 ### Ví dụ 4: Memoization với closure
-```js
-function memoize(fn) {
-  const cache = new Map(); // closure giữ cache
-  return function(...args) {
-    const key = JSON.stringify(args);
-    if (cache.has(key)) {
-      return cache.get(key);
-    }
-    const result = fn.apply(this, args);
-    cache.set(key, result);
-    return result;
-  };
-}
-
-// Fibonacci memoized — O(n) thay vì O(2^n)
-const fibMemo = memoize(function(n) {
-  if (n <= 1) return n;
-  return fibMemo(n - 1) + fibMemo(n - 2);
-});
-console.log(fibMemo(50)); // 12586269025 — instant! (memoized)
-console.log(fibMemo(50)); // same — lấy từ cache, không tính lại
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-memoization-voi-closure.js`](examples/11-vi-du-4-memoization-voi-closure.js)
 
 ### Ví dụ 5: Closure trong vòng lặp — bug và fix
-```js
-// ❌ Bug — var share same closure scope
-for (var i = 0; i < 3; i++) {
-  setTimeout(() => console.log("var bug:", i), 10);
-}
-// Kết quả: 3 3 3 — vì i = 3 khi timeout callback chạy
-
-// ✅ Fix — let tạo block scope, mỗi iter có closure riêng
-for (let i = 0; i < 3; i++) {
-  setTimeout(() => console.log("let fix:", i), 10);
-}
-// Kết quả: 0 1 2 — mỗi setTimeout closure capture i riêng
-
-// ✅ Fix — IIFE tạo scope riêng cho mỗi iter
-for (var j = 0; j < 3; j++) {
-  (function(index) {
-    setTimeout(() => console.log("IIFE fix:", index), 10);
-  })(j);
-}
-// Kết quả: 0 1 2
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-closure-trong-vong-lap-bug.js`](examples/12-vi-du-5-closure-trong-vong-lap-bug.js)
 
 ### Ví dụ 6: CreateStorage — localStorage wrapper với closure
-```js
-function createStorage(prefix) {
-  return {
-    set(key, value) {
-      localStorage.setItem(`${prefix}_${key}`, JSON.stringify(value));
-    },
-    get(key) {
-      const val = localStorage.getItem(`${prefix}_${key}`);
-      return val ? JSON.parse(val) : null;
-    },
-    remove(key) {
-      localStorage.removeItem(`${prefix}_${key}`);
-    },
-    clear() {
-      // Xóa tất cả keys với prefix này
-      for (let i = localStorage.length - 1; i >= 0; i--) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith(`${prefix}_`)) {
-          localStorage.removeItem(key);
-        }
-      }
-    }
-  };
-}
-const userStorage = createStorage("user");
-userStorage.set("profile", { name: "Sơn", age: 18 });
-console.log(userStorage.get("profile")); // { name: "Sơn", age: 18 }
-// prefix = "user" được closure giữ — không cần truyền mỗi lần gọi
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-createstorage-localstorage-wrapper-voi-closure.js`](examples/13-vi-du-6-createstorage-localstorage-wrapper-voi-closure.js)
 
 ### Ví dụ 7: Currying với closure
-```js
-// Curry — transform multi-arg function into sequence of unary functions
-const add = a => b => c => a + b + c;
-console.log(add(1)(2)(3)); // 6
-
-// Partial application — fix some args, return new function
-const multiply = a => b => a * b;
-const double = multiply(2);
-const triple = multiply(3);
-console.log(double(5)); // 10
-console.log(triple(5)); // 15
-
-// Thực tế: API builder
-const createFetcher = baseUrl => endpoint => `/api/${baseUrl}/${endpoint}`;
-const usersApi = createFetcher("users");
-console.log(usersApi("list"));    // "/api/users/list"
-console.log(usersApi("details")); // "/api/users/details"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-7-currying-voi-closure.js`](examples/14-vi-du-7-currying-voi-closure.js)
 
 ### Ví dụ 8: Event handler với closure state
-```js
-// Mỗi button có counter riêng qua closure
-function attachCounter(buttonId, initialValue = 0) {
-  const btn = document.getElementById(buttonId);
-  let count = initialValue; // closure state
-
-  btn.addEventListener("click", function() {
-    count++;
-    btn.textContent = `Clicked: ${count}`;
-  });
-
-  // Return reset function — also closure
-  return function reset() {
-    count = 0;
-    btn.textContent = "Clicked: 0";
-  };
-}
-const resetBtn1 = attachCounter("btn1");
-const resetBtn2 = attachCounter("btn2", 10); // start from 10
-// resetBtn1 và resetBtn2 là các closure riêng — đếm độc lập
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-8-event-handler-voi-closure-state.js`](examples/15-vi-du-8-event-handler-voi-closure-state.js)
 
 ### Ví dụ 9: Module pattern — complete example
-```js
-const ShoppingCart = (function() {
-  // Private state
-  let items = [];
-  let nextId = 1;
-
-  // Private helper
-  function calculateTotal() {
-    return items.reduce((sum, item) => sum + item.price, 0);
-  }
-
-  // Public API
-  return {
-    addItem(name, price) {
-      items.push({ id: nextId++, name, price });
-    },
-    removeItem(id) {
-      items = items.filter(item => item.id !== id);
-    },
-    getTotal() {
-      return calculateTotal();
-    },
-    getItems() {
-      return [...items]; // return copy, not reference
-    },
-    clear() {
-      items = [];
-      nextId = 1;
-    }
-  };
-})();
-
-ShoppingCart.addItem("Áo", 200000);
-ShoppingCart.addItem("Quần", 300000);
-console.log(ShoppingCart.getTotal()); // 500000
-console.log(ShoppingCart.getItems()); // [{id:1,name:"Áo",price:200000}, ...]
-// items và nextId không accessible từ outside
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-9-module-pattern-complete-example.js`](examples/16-vi-du-9-module-pattern-complete-example.js)
 
 ### Ví dụ 10: Memory leak detection và prevention
-```js
-function problematicPattern() {
-  const largeArray = new Array(1000000).fill("data");
-  return function() {
-    return largeArray.length; // closure giữ largeArray — memory leak!
-  };
-}
-const getter = problematicPattern();
-console.log(getter()); // 1000000
-// largeArray KHÔNG bao giờ bị GC vì getter closure giữ reference
+> 📄 **Code ví dụ:** [`examples/17-vi-du-10-memory-leak-detection-va-prevention.js`](examples/17-vi-du-10-memory-leak-detection-va-prevention.js)
 
-// ✅ Prevention 1: Null reference when done
-getter = null; // bây giờ largeArray có thể bị GC
-
-// ✅ Prevention 2: Use weakref (ES2021)
-const weakRef = new WeakRef(largeArray);
-console.log(weakRef.deref()?.length); // 1000000 or undefined if GC'd
-
-// ✅ Prevention 3: Don't close over large objects
-function safePattern() {
-  const largeArray = new Array(1000000).fill("data");
-  const len = largeArray.length; // capture primitive, not reference
-  return function() { return len; }; // chỉ giữ number, không giữ array
-}
-```
+> **Tóm gọn 1 câu:** Từ counter đến memory leak — 10 ví dụ là 10 buổi "sử dụng vali đúng cách": giữ được đồ cần, thả được đồ thừa.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt closure cạnh các cách tạo private state khác — đọc để biết khi nào closure nhẹ nhàng hơn class.
 
 | Pattern | Ưu điểm | Nhược điểm | So với closure |
 |---|---|---|---|
@@ -411,7 +141,11 @@ function safePattern() {
 | **Global variables** | Simple | Namespace pollution, no privacy | Closure: private vs global: public |
 | **Object properties** | Accessible, editable | No true privacy | Closure: private vs object: public |
 
+> **Cách đọc bảng này:** mỗi dòng là một pattern cạnh tranh với closure; cột **So với closure** trực tiếp trả lời "dòng này hơn hay kém closure ở điểm gì". Dòng Class + `#private` đáng đọc nhất nếu bạn đến từ nền tảng OOP.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về chi phí bộ nhớ và thói quen viết tốt — đọc để tận dụng closure mà không "nuốt" RAM.
 
 **Performance**:
 - Closure có overhead nhỏ do tạo scope chain — ~10-20% slower than plain function.
@@ -438,6 +172,8 @@ function safePattern() {
 - ❌ Không nên closure giữ large object không cần thiết.
 - ❌ Không nên nested closure quá 3 cấp.
 - ❌ Không nên quên release closure trong long-running app.
+
+> **Tóm gọn 1 câu:** Closure mạnh ở "ghi nhớ" và nguy hiểm ở "không quên được": giữ đúng thứ cần giữ, chủ động thả khi xong — đó là toàn bộ nghệ thuật.
 
 ## 🔗 Liên kết chéo
 

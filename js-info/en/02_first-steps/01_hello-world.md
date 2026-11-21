@@ -12,6 +12,8 @@ So first, let’s see how we attach a script to a webpage. For server-side envir
 
 ## [The “script” tag](#the-script-tag)
 
+This section covers how to attach JavaScript to a webpage. Read it to learn the `<script>` tag — the doorway between HTML and your code.
+
 JavaScript programs can be inserted almost anywhere into an HTML document using the `<script>` tag.
 
 For instance:
@@ -39,7 +41,11 @@ You can run the example by clicking the “Play” button in the right-top corne
 
 The `<script>` tag contains JavaScript code which is automatically executed when the browser processes the tag.
 
+> **One-line summary:** The `<script>` tag is the door between HTML and JavaScript — whatever you put inside runs the moment the browser reaches it.
+
 ## [Modern markup](#modern-markup)
+
+This section covers old `<script>` attributes you'll meet in legacy code. Read it so old code doesn't puzzle you — and so you never copy these habits into new code.
 
 The `<script>` tag has a few attributes that are rarely used nowadays but can still be found in old code:
 
@@ -60,7 +66,13 @@ Comments before and after scripts.
 
     This trick isn’t used in modern JavaScript. These comments hide JavaScript code from old browsers that didn’t know how to process the `<script>` tag. Since browsers released in the last 15 years don’t have this issue, this kind of comment can help you identify really old code.
 
+These attributes and tricks are like hand-crank car windows — you'll only meet them in vintage models, and spotting them tells you the code is old.
+
+> **One-line summary:** `type`, `language`, and comment-wrapped scripts are museum pieces — recognizable in legacy code, never needed in new code.
+
 ## [External scripts](#external-scripts)
+
+This section covers moving your code into separate `.js` files. Read it to learn how bigger projects stay organized (and faster, thanks to caching).
 
 If we have a lot of JavaScript code, we can put it into a separate file.
 
@@ -92,6 +104,8 @@ As a rule, only the simplest scripts are put into HTML. More complex ones reside
 
 The benefit of a separate file is that the browser will download it and store it in its [cache](https://en.wikipedia.org/wiki/Web_cache).
 
+Think of the cache as a "frequent visitor card": the first page downloads the script, every later page just shows the card and gets it instantly — no re-download.
+
 Other pages that reference the same script will take it from the cache instead of downloading it, so the file is actually downloaded only once.
 
 That reduces traffic and makes pages faster.
@@ -110,6 +124,8 @@ This won’t work:
 
 We must choose either an external `<script src="…">` or a regular `<script>` with code.
 
+A single tag can't have both — like a train seat can't belong to two passengers; `src` takes the seat and any inline code is left standing (ignored).
+
 The example above can be split into two scripts to work:
 
 ```
@@ -126,6 +142,8 @@ The example above can be split into two scripts to work:
 - A script in an external file can be inserted with `<script src="path/to/script.js"></script>`.
 
 There is much more to learn about browser scripts and their interaction with the webpage. But let’s keep in mind that this part of the tutorial is devoted to the JavaScript language, so we shouldn’t distract ourselves with browser-specific implementations of it. We’ll be using the browser as a way to run JavaScript, which is very convenient for online reading, but only one of many.
+
+> **One-line summary:** Attach code with `<script>` inline or `<script src="...">` external (not both in one tag); keep big scripts in separate files to benefit from caching.
 
 ---
 

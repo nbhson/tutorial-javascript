@@ -6,11 +6,15 @@
 
 Browser JavaScript execution flow, as well as in Node.js, is based on an *event loop*.
 
+What is an event loop? Picture a cook in a diner: cook the orders one by one, look for new orders, and rest when there are none. The JavaScript engine works the same way.
+
 Understanding how event loop works is important for optimizations, and sometimes for the right architecture.
 
 In this chapter we first cover theoretical details about how things work, and then see practical applications of that knowledge.
 
 ## [Event Loop](#event-loop)
+
+This section explains what the event loop is and the order it follows — the foundation for understanding everything asynchronous in JavaScript.
 
 The *event loop* concept is very simple. There’s an endless loop, where the JavaScript engine waits for tasks, executes them and then sleeps, waiting for more tasks.
 
@@ -41,6 +45,8 @@ For instance, while the engine is busy executing a `script`, a user may move the
 
 Tasks from the queue are processed on a “first come – first served” basis. When the engine browser is done with the `script`, it handles `mousemove` event, then `setTimeout` handler, and so on.
 
+Quick vocabulary: a *queue* is a waiting line, like people queuing for tickets — first in line gets served first. *Enqueue* means joining that line.
+
 So far, quite simple, right?
 
 Two more details:
@@ -50,7 +56,11 @@ Two more details:
 
 That was the theory. Now let’s see how we can apply that knowledge.
 
+> **One-line summary:** The event loop takes tasks from a waiting line one by one, and rendering only happens after the current task finishes.
+
 ## [Use-case 1: splitting CPU-hungry tasks](#use-case-1-splitting-cpu-hungry-tasks)
+
+This section tackles a real problem: one long calculation freezes the page. The fix is to cut the work into pieces.
 
 Let’s say we have a CPU-hungry task.
 
@@ -59,6 +69,8 @@ For example, syntax-highlighting (used to colorize code examples on this page) i
 While the engine is busy with syntax highlighting, it can’t do other DOM-related stuff, process user events, etc. It may even cause the browser to “hiccup” or even “hang” for a bit, which is unacceptable.
 
 We can avoid problems by splitting the big task into pieces. Highlight the first 100 lines, then schedule `setTimeout` (with zero-delay) for the next 100 lines, and so on.
+
+It's like moving house: don't carry everything at once. Move one box, catch your breath, then move the next.
 
 To demonstrate this approach, for the sake of simplicity, instead of text-highlighting, let’s take a function that counts from `1` to `1000000000`.
 
@@ -160,7 +172,11 @@ That’s simple: as you remember, there’s the in-browser minimal delay of 4ms 
 
 Finally, we’ve split a CPU-hungry task into parts – now it doesn’t block the user interface. And its overall execution time isn’t much longer.
 
+> **One-line summary:** Splitting a heavy task into pieces chained by `setTimeout` keeps the page responsive, at almost no total speed cost.
+
 ## [Use case 2: progress indication](#use-case-2-progress-indication)
+
+This section shows another bonus of splitting tasks: you can draw a progress bar mid-way, instead of leaving the user staring at a frozen screen.
 
 Another benefit of splitting heavy tasks for browser scripts is that we can show progress indication.
 
@@ -218,7 +234,11 @@ This looks prettier:
 
 Now the `<div>` shows increasing values of `i`, a kind of a progress bar.
 
+> **One-line summary:** Because the task is split by `setTimeout`, the screen gets repainted between pieces — so a progress bar becomes possible.
+
 ## [Use case 3: doing something after the event](#use-case-3-doing-something-after-the-event)
+
+This section answers a common need: "run this code after the event is fully handled, not right now". The trick is a zero-delay `setTimeout`.
 
 In an event handler we may decide to postpone some actions until the event bubbled up and was handled on all levels. We can do that by wrapping the code in zero delay `setTimeout`.
 
@@ -238,9 +258,17 @@ menu.onclick = function() {
 };
 ```
 
+Quick term: *bubbling* is when an event "rises" from the target element up through its parents, like noise from your room spreading to the hallway and the whole house. Running code after bubbling means every related handler has had its turn.
+
+> **One-line summary:** Wrap code in `setTimeout(..., 0)` to run it after the current event has been fully handled.
+
 ## [Macrotasks and Microtasks](#macrotasks-and-microtasks)
 
+This section separates the two waiting lines: macrotasks and microtasks. Knowing their order lets you predict how asynchronous code runs.
+
 Along with *macrotasks*, described in this chapter, there are *microtasks*, mentioned in the chapter [Microtasks](/microtask-queue).
+
+An everyday comparison: macrotasks are regular customers in line; microtasks are VIPs — after serving one regular customer, all waiting VIPs get in before the next regular one.
 
 Microtasks come solely from our code. They are usually created by promises: an execution of `.then/catch/finally` handler becomes a microtask. Microtasks are used “under the cover” of `await` as well, as it’s another form of promise handling.
 
@@ -301,7 +329,11 @@ Here’s an example with “counting progress bar”, similar to the one shown p
 </script>
 ```
 
+Because microtasks run back-to-back with no breaks, the screen is painted only when all of them are done. So the progress bar "jumps" once at the end, just like synchronous code.
+
 ## [Summary](#summary)
+
+This section packs up the whole event loop algorithm and how to schedule both task types.
 
 A more detailed event loop algorithm (though still simplified compared to the [specification](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model)):
 
@@ -340,6 +372,10 @@ Web Workers can exchange messages with the main process, but they have their own
 
 Web Workers do not have access to DOM, so they are useful, mainly, for calculations, to use multiple CPU cores simultaneously.
 
+Think of Web Workers as extra cooks in a separate kitchen: they cook on their own stove (thread), send dishes out via a waiter (messages), but can't touch the customer counter (DOM).
+
+> **One-line summary:** After every macrotask the engine drains the microtask queue before rendering; split heavy work with `setTimeout`, and push long heavy math to Web Workers.
+
 ---
 
 ---
@@ -351,6 +387,8 @@ Web Workers do not have access to DOM, so they are useful, mainly, for calculati
 ### [What will be the output of this code?](#what-will-be-the-output-of-this-code)
 
 importance: 5
+
+This task checks that you truly know the order: direct code first → microtasks → macrotasks.
 
 ```
 console.log(1);
@@ -420,3 +458,5 @@ To summarize,
 3. After the microtask queue becomes empty, the macrotask queue executes. It outputs `2`, `6`, `4`.
 
 Finally, we have the output: `1 7 3 5 2 6 4`.
+
+> **One-line summary:** The order is always: direct code first, then microtasks (3, 5), then macrotasks (2, 6, 4) — giving `1 7 3 5 2 6 4`.

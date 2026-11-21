@@ -2,20 +2,17 @@
 
 ## Khái niệm
 
+Mục này nói về "trái tim" của mọi animation trong browser: vòng lặp vẽ lại mỗi frame — đọc để hiểu vì sao `requestAnimationFrame` là người được chọn thay `setInterval`.
+
 **2D animation** trong browser dùng `requestAnimationFrame` (rAF) -- callback được gọi trước mỗi frame repaint (~60fps). Khác với `setInterval` vì rAF sync với browser refresh rate, pause khi tab inactive, tiết kiệm pin.
 
-```js
-let lastTime = 0;
-function animate(timestamp) {
-  const delta = (timestamp - lastTime) / 1000; // seconds
-  lastTime = timestamp;
-  // update position based on delta
-  requestAnimationFrame(animate);
-}
-requestAnimationFrame(animate);
-```
+Hãy hình dung rAF như người họa sĩ "lên lịch" với khán phòng: mỗi lần khán giả (màn hình) chớp mắt một nhịp, họa sĩ vẽ đúng một bức mới — không vẽ thừa, không vẽ khi khán phòng vắng (tab ẩn).
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem.js`](examples/01-khai-niem.js)
 
 ### Delta time là gì?
+
+Mục này nói về "chất bôi trơn" của animation: cách tính chuyển động theo thời gian thực thay vì theo số frame — đọc để animation chạy cùng tốc độ trên mọi màn hình.
 
 Delta time = thời gian giữa 2 frames (giây). Dùng để tính position độc lập với fps:
 
@@ -25,7 +22,13 @@ Delta time = thời gian giữa 2 frames (giây). Dùng để tính position đ�
 
 Không dùng delta time thì animation của bạn sẽ **chạy nhanh gấp đôi trên màn hình 120Hz** so với màn hình 60Hz — đây là bug rất phổ biến khi người mới viết game loop.
 
+Ví von: nếu mỗi frame di chuyển 2px cố định, thì "mỗi giây" trên 120Hz là 240px còn trên 60Hz chỉ 120px — cùng một object nhưng "chạy" khác nhau tùy máy. Delta time chuyển sang tư duy "px/giây": frame nhanh thì đi ít, frame chậm thì đi nhiều, tổng quãng đường luôn đúng.
+
+> **Tóm gọn 1 câu:** Delta time = đo thời gian giữa 2 frame và nhân vào chuyển động, để tốc độ vật lý đồng nhất dù fps của người xem là 60 hay 120.
+
 ### Tại sao không dùng setInterval?
+
+Mục này "đấu giá" trực diện setInterval với rAF — đọc bảng để hiểu vì sao animation nên dùng rAF chứ không phải timer cũ.
 
 | | `setInterval(fn, 16)` | `requestAnimationFrame` |
 |---|---|---|
@@ -35,9 +38,15 @@ Không dùng delta time thì animation của bạn sẽ **chạy nhanh gấp đ�
 | Timestamp chính xác | `Date.now()` trong callback | `DOMHighResTimeStamp` vi-độ chính xác |
 | Battery | Tốn pin | Tối ưu bởi browser |
 
+> **Cách đọc bảng này:** mỗi hàng là một tiêu chí (sync, tab ẩn, frame drop, timestamp, pin), so từng hàng giữa 2 cột là thấy rAF thắng rõ ở mọi tiêu chí liên quan animation — dùng bảng để có lý lẽ khi review code người khác.
+
 Ngoài ra `setInterval(fn, 16)` không đảm bảo 16ms — timer có tối thiểu ~4ms và có thể trễ vì main thread bận. rAF được browser lên lịch ngay trước lần vẽ tiếp theo nên không bao giờ "vẽ thừa" frame mà không ai thấy.
 
+> **Tóm gọn 1 câu:** `setInterval` chạy theo đồng hồ của OS còn rAF chạy theo nhịp vẽ của browser — nên rAF mượt, tiết kiệm pin, và không vẽ frame vô ích.
+
 ## Điểm mạnh
+
+Mục này tổng hợp lợi ích của rAF — đọc để có "bằng chứng" khi thuyết phục team chuyển từ setInterval.
 
 - Sync với monitor refresh --> mượt, không giật, không waste frames
 - Tự pause khi tab inactive --> tiết kiệm CPU/pin đáng kể
@@ -45,7 +54,11 @@ Ngoài ra `setInterval(fn, 16)` không đảm bảo 16ms — timer có tối thi
 - Callback nhận timestamp chính xác (DOMHighResTimeStamp)
 - Có thể cancel bằng `cancelAnimationFrame(id)`
 
+> **Tóm gọn 1 câu:** rAF sync nhịp màn hình, tự nghỉ khi tab ẩn, timestamp chính xác vi-độ, và cancel được — bộ tiêu chuẩn của một animation loop lành mạnh.
+
 ## Lưu ý
+
+Mục này là "bản đồ mìn" của animation loop — đọc để không dẫm phải những lỗi lặp đi lặp lại của người mới.
 
 - Không dùng `setInterval` cho animation -- không sync với refresh rate, có thể miss frames
 - rAF callback nhận `DOMHighResTimeStamp` (ms since navigationStart) -- KHÔNG phải Date.now()
@@ -55,33 +68,17 @@ Ngoài ra `setInterval(fn, 16)` không đảm bảo 16ms — timer có tối thi
 
 ### Cleanup — bẫy rò rỉ callback
 
-```js
-let rafId;
-
-function loop() {
-  // ...vẽ...
-  rafId = requestAnimationFrame(loop);
-}
-
-function start() {
-  cancelAnimationFrame(rafId); // hủy loop cũ trước khi tạo mới (no-op nếu chưa chạy)
-  rafId = requestAnimationFrame(loop);
-}
-
-function stop() {
-  cancelAnimationFrame(rafId);
-}
-
-// Ví dụ thực chiến: dừng animation khi user rời khỏi section
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach((entry) => (entry.isIntersecting ? start() : stop()));
-});
-observer.observe(document.querySelector("canvas"));
-```
+> 📄 **Code ví dụ:** [`examples/02-cleanup-bay-ro-ri-callback.js`](examples/02-cleanup-bay-ro-ri-callback.js)
 
 Nếu bạn quên cancel, mỗi lần component "tạo mới" sẽ chồng thêm một loop — animation chạy nhanh dần đều và CPU tăng vọt. Trong React, đây chính là lý do `useEffect` cần return cleanup function.
 
+Ví von: quên cancel giống như để máy bơm nước chạy thêm mỗi lần vào phòng — lần nào cũng thêm một máy, cuối cùng phòng ngập và điện cháy cầu chì.
+
+> **Tóm gọn 1 câu:** Loop không được cancel là loop "ma" — chồng chất, đốt CPU, và biểu hiện là animation tự nhanh dần đều.
+
 ## Khi nào dùng
+
+Mục này là "la bàn" chọn công cụ — đọc bảng phía dưới trước khi vội viết một animation loop tay.
 
 - Game 2D đơn giản (platformer, pong, snake)
 - Particle system, firework, rain effects
@@ -101,71 +98,25 @@ Trước khi viết animation loop, kiểm tra xem CSS có đủ dùng không �
 | Kiểm soát play/pause/reverse từ JS | Web Animations API (`element.animate()`) |
 | Vẽ hàng nghìn object mỗi frame | rAF + Canvas 2D |
 
-```js
-// Web Animations API — khi muốn điều khiển animation bằng JS mà vẫn để engine tối ưu
-element.animate(
-  [{ transform: "translateX(0)" }, { transform: "translateX(200px)" }],
-  { duration: 1000, easing: "ease-in-out", fill: "forwards" }
-);
-```
+| Vẽ hàng nghìn object mỗi frame | rAF + Canvas 2D |
+
+> **Cách đọc bảng này:** cột Nhu cầu là tình huống bạn gặp, cột Giải pháp tốt nhất là công cụ nên cầm — trước mỗi dự án animation, dò một lượt bảng này để chọn đúng "bút" ngay từ đầu.
+
+> 📄 **Code ví dụ:** [`examples/03-raf-vs-css-animation-vs-web-animations-api.js`](examples/03-raf-vs-css-animation-vs-web-animations-api.js)
+
+> **Tóm gọn 1 câu:** CSS animation rẻ hơn rAF — chỉ rơi vào rAF khi cần vật lý, tương tác, hoặc vẽ hàng nghìn object mỗi frame.
 
 ## Ví dụ 1: Bouncing Ball
 
-```js
-const canvas = document.querySelector("canvas");
-const ctx = canvas.getContext("2d");
-let x = 50, y = 50, vx = 3, vy = 3;
-const gravity = 0.5;
-const bounce = 0.8;
-const radius = 20;
+Mục này là "hello world" của game loop — đọc để ghi nhớ bộ xương 3 bước dùng lại được ở mọi project animation.
 
-function loop() {
-  vy += gravity;
-  x += vx;
-  y += vy;
-
-  // Floor collision
-  if (y > canvas.height - radius) {
-    y = canvas.height - radius;
-    vy *= -bounce;
-  }
-  // Wall collision
-  if (x > canvas.width - radius || x < radius) {
-    vx *= -1;
-  }
-
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.beginPath();
-  ctx.arc(x, y, radius, 0, Math.PI * 2);
-  ctx.fillStyle = "coral";
-  ctx.fill();
-  ctx.strokeStyle = "#333";
-  ctx.stroke();
-
-  requestAnimationFrame(loop);
-}
-loop();
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-bouncing-ball.js`](examples/04-vi-du-1-bouncing-ball.js)
 
 Đây là "hello world" của game loop: **update** trạng thái → **draw** → **hẹn frame kế tiếp**. Ba bước này xuất hiện nguyên xi trong mọi game engine.
 
 ## Ví dụ 2: Delta Time Movement
 
-```js
-let x = 0;
-const speed = 200; // pixels per second
-
-let lastTime = performance.now();
-function move(timestamp) {
-  const delta = (timestamp - lastTime) / 1000; // seconds
-  lastTime = timestamp;
-  x += speed * delta; // pixels moved this frame — độc lập với fps!
-  if (x > canvas.width) x = 0;
-  // ...draw...
-  requestAnimationFrame(move);
-}
-requestAnimationFrame(move);
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-delta-time-movement.js`](examples/05-vi-du-2-delta-time-movement.js)
 
 Giải thích đơn vị: `speed` khai báo bằng **pixels/giây** (đại lượng vật lý), còn từng frame chỉ di chuyển `speed × delta`. Frame nhanh (delta nhỏ) → đi ít; frame chậm (delta lớn) → đi nhiều. Tổng quãng đường mỗi giây luôn đúng 200px.
 
@@ -173,70 +124,13 @@ Giải thích đơn vị: `speed` khai báo bằng **pixels/giây** (đại lư�
 
 Chuyển động tuyến tính trông "robot". Thực tế vật tăng tốc rồi giảm tốc — gọi là **easing**:
 
-```js
-// t: 0 → 1 (tiến độ animation)
-const easings = {
-  linear: (t) => t,
-  easeInQuad: (t) => t * t,
-  easeOutQuad: (t) => t * (2 - t),
-  easeInOutCubic: (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2),
-};
-
-function animateValue(from, to, duration, ease, onFrame) {
-  const start = performance.now();
-  function frame(now) {
-    const t = Math.min((now - start) / duration, 1); // clamp về 1
-    onFrame(from + (to - from) * ease(t));
-    if (t < 1) requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
-}
-
-// Trượt panel từ -300px về 0 trong 600ms
-animateValue(-300, 0, 600, easings.easeOutCubic, (v) => {
-  panel.style.transform = `translateX(${v}px)`;
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-easing-chuyen-ong-tu-nhien.js`](examples/06-vi-du-3-easing-chuyen-ong-tu-nhien.js)
 
 Trong thực tế bạn có thể dùng `element.animate()` (Web Animations API) hoặc CSS `transition-timing-function` thay vì tự viết — nhưng hiểu easing tay giúp bạn tùy biến hiệu ứng mà thư viện không hỗ trợ.
 
 ## Ví dụ 4: Animation loop hoàn chỉnh — pause/resume + cleanup
 
-```js
-class AnimationLoop {
-  constructor(renderFn) {
-    this.renderFn = renderFn;
-    this.lastTime = 0;
-    this.rafId = null;
-    this.running = false;
-  }
-
-  start() {
-    if (this.running) return; // tránh chạy 2 loop song song
-    this.running = true;
-    this.lastTime = performance.now();
-    const frame = (now) => {
-      const delta = Math.min((now - this.lastTime) / 1000, 0.1); // clamp: tránh "teleport" sau khi tab ẩn lâu
-      this.lastTime = now;
-      this.renderFn(delta);
-      if (this.running) this.rafId = requestAnimationFrame(frame);
-    };
-    this.rafId = requestAnimationFrame(frame);
-  }
-
-  stop() {
-    this.running = false;
-    cancelAnimationFrame(this.rafId);
-  }
-}
-
-// Sử dụng
-const loop = new AnimationLoop((delta) => {
-  // update + draw với delta
-});
-loop.start();
-window.addEventListener("beforeunload", () => loop.stop()); // cleanup
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-animation-loop-hoan-chinh-pause.js`](examples/07-vi-du-4-animation-loop-hoan-chinh-pause.js)
 
 Ba chi tiết "pro" trong ví dụ trên đáng ghi nhớ:
 
@@ -254,7 +148,13 @@ Ba chi tiết "pro" trong ví dụ trên đáng ghi nhớ:
 | 4 | Quên `cancelAnimationFrame` | Leak, CPU nóng khi unmount | Cleanup trong effect/unmount |
 | 5 | Xóa canvas bằng `fillRect` màu trắng mờ đuổi | Hiệu ứng "trail" không chủ đích | Dùng `clearRect` hoặc chủ động muốn trail |
 
+> **Cách đọc bảng này:** mỗi dòng là một "án tích" — đọc theo thứ tự Bẫy → Hệ quả → Cách tránh, để khi gặp triệu chứng (cột Hệ quả) lần ngược ra được nguyên nhân và thuốc chữa.
+
+> **Tóm gọn 1 câu:** Delta time, clamp delta, một callback mỗi frame, cancel đúng lúc, clear đúng cách — năm nếp nhà của một animation loop khỏe mạnh.
+
 ## Checklist tự kiểm tra
+
+Mục này là "giấy ra Trưởng thành" của bài — tick đủ 5 ô là bạn tự tin viết animation loop production-ready.
 
 - [ ] Giải thích được vì sao rAF tốt hơn setInterval cho animation
 - [ ] Viết được loop có delta time, chạy đúng tốc độ trên màn hình 60Hz lẫn 120Hz

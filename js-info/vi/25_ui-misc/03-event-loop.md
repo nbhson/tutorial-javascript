@@ -6,11 +6,15 @@
 
 Luồng execution JavaScript trong browser, cũng như trong Node.js, dựa trên *event loop*.
 
+Event loop là gì? Hãy tưởng tượng một đầu bếp trong quán ăn: làm từng món theo order, xong món nào lại ngóng xem có order mới không, không có thì ngồi nghỉ. JavaScript engine cũng vậy.
+
 Hiểu cách event loop hoạt động quan trọng cho optimizations, và đôi khi cho kiến trúc đúng.
 
 Trong chương này chúng ta trước tiên cover các chi tiết lý thuyết về cách các thứ hoạt động, và sau đó xem các applications thực tế của kiến thức đó.
 
 ## [Event Loop](#event-loop)
+
+Mục này giải thích event loop là gì và nó chạy theo trật tự nào — nền tảng để hiểu mọi thứ bất đồng bộ trong JavaScript.
 
 Khái niệm *event loop* rất đơn giản. Có một vòng lặp vô tận, nơi JavaScript engine chờ các tasks, thực thi chúng và sau đó ngủ, chờ thêm tasks.
 
@@ -41,6 +45,8 @@ Ví dụ, trong khi engine đang bận thực thi `script`, người dùng có t
 
 Các tasks từ queue được xử lý theo nguyên tắc "first come – first served". Khi engine browser xong với `script`, nó xử lý sự kiện `mousemove`, sau đó handler `setTimeout`, và tương tự.
 
+Giải nghĩa nhanh: *queue* là hàng đợi, giống xếp hàng mua vé — ai đến trước được phục vụ trước. *Enqueue* là xếp vào hàng đợi.
+
 Cho đến giờ khá đơn giản, phải không?
 
 Hai chi tiết nữa:
@@ -50,7 +56,11 @@ Hai chi tiết nữa:
 
 Đó là lý thuyết. Giờ hãy xem chúng ta có thể apply kiến thức đó như thế nào.
 
+> **Tóm gọn 1 câu:** Event loop là vòng lặp "lấy task từ hàng đợi → chạy → ngủ chờ task mới", và rendering chỉ xảy ra sau khi task hiện tại xong.
+
 ## [Use-case 1: chia nhỏ các task nặng CPU](#use-case-1-splitting-cpu-hungry-tasks)
+
+Mục này chỉ ra cách giải quyết một vấn đề thực tế: một việc tính toán quá lâu làm trang web bị "đứng hình". Cách chữa là chia nhỏ công việc.
 
 Giả sử chúng ta có một task nặng CPU.
 
@@ -59,6 +69,8 @@ Ví dụ, syntax-highlighting (được dùng để colorize code examples trên
 Trong khi engine đang bận với syntax highlighting, nó không thể làm các việc liên quan đến DOM khác, xử lý user events, v.v. Nó thậm chí có thể gây cho browser "hiccup" hoặc thậm chí "treo" trong một chút, điều không thể chấp nhận được.
 
 Chúng ta có thể tránh các vấn đề bằng cách chia task lớn thành các pieces. Highlight 100 dòng đầu tiên, sau đó schedule `setTimeout` (với zero-delay) cho 100 dòng tiếp theo, và tương tự.
+
+Giống như khi khuân nhà: đừng ôm tất cả đồ một lượt. Khuân từng thùng, nghỉ lấy hơi, rồi khuân tiếp.
 
 Để demo approach này, vì mục đích đơn giản, thay vì text-highlighting, hãy lấy một hàm đếm từ `1` đến `1000000000`.
 
@@ -160,7 +172,11 @@ Tại sao?
 
 Cuối cùng, chúng ta đã chia một task nặng CPU thành các phần – giờ nó không block user interface. Và overall execution time của nó không dài hơn nhiều.
 
+> **Tóm gọn 1 câu:** Chia task nặng thành các phần nhỏ nối nhau bằng `setTimeout` giúp trang không bị treo, mà tốc độ tổng gần như không đổi.
+
 ## [Use case 2: hiển thị progress](#use-case-2-progress-indication)
+
+Mục này cho thấy một lợi ích nữa của việc chia nhỏ task: bạn có thể vẽ thanh tiến trình giữa chừng, thay vì để người dùng nhìn màn hình trơ.
 
 Lợi ích khác của việc chia nhỏ các tasks nặng cho browser scripts là chúng ta có thể hiển thị progress indication.
 
@@ -218,7 +234,11 @@ Nếu chúng ta chia task nặng thành các pieces bằng `setTimeout`, thì c�
 
 Giờ `<div>` hiển thị các giá trị tăng dần của `i`, một kind của progress bar.
 
+> **Tóm gọn 1 câu:** Nhờ chia task bằng `setTimeout`, màn hình được cập nhật giữa chừng — nên ta vẽ được progress bar thay vì chỉ thấy kết quả cuối.
+
 ## [Use case 3: làm gì đó sau event](#use-case-3-doing-something-after-the-event)
+
+Mục này giải quyết nhu cầu: "tôi muốn chạy code này sau khi sự kiện xử lý xong hẳn, không phải ngay bây giờ". Nhã giải pháp là một `setTimeout` delay 0.
 
 Trong một handler event chúng ta có thể quyết định postpone một số actions cho đến khi event đã bubbled up và được handle trên tất cả các levels. Chúng ta có thể làm điều đó bằng cách wrap code trong zero delay `setTimeout`.
 
@@ -238,9 +258,17 @@ menu.onclick = function() {
 };
 ```
 
+Giải nghĩa: *bubbling* là sự kiện "nổi lên" từ phần tử con qua các phần tử cha, như tiếng ồn từ phòng bạn lan ra ngoài hành lang rồi cả nhà. Chạy code sau khi bubbling xong nghĩa là mọi handler liên quan đã kịp xử lý.
+
+> **Tóm gọn 1 câu:** Bọc code trong `setTimeout(..., 0)` để nó chạy sau khi sự kiện hiện tại được xử lý trọn vẹn.
+
 ## [Macrotasks và Microtasks](#macrotasks-and-microtasks)
 
+Mục này phân biệt hai loại hàng đợi: macrotask và microtask. Hiểu đúng thứ tự hai hàng đợi này sẽ giúp bạn đoán được thứ tự chạy của code bất đồng bộ.
+
 Cùng với *macrotasks*, được mô tả trong chương này, có *microtasks*, được đề cập trong chương [Microtasks](/microtask-queue).
+
+So sánh đời thường: macrotask là khách xếp hàng bình thường; microtask là khách VIP — sau mỗi lượt phục vụ khách thường, toàn bộ khách VIP được mời vào hết mới tính đến khách tiếp theo.
 
 Microtasks đến duy nhất từ code của chúng ta. Chúng thường được tạo bởi promises: execution của `.then/catch/finally` handler trở thành một microtask. Microtasks được dùng "under the cover" của `await` cũng vậy, vì đó là một dạng khác của promise handling.
 
@@ -301,7 +329,11 @@ Nếu chúng ta muốn thực thi một hàm một cách bất đồng bộ (sau
 </script>
 ```
 
+Vì microtasks chạy liền nhau không ngừng nghỉ, màn hình chỉ được vẽ khi cả đống microtask xong. Nên progress bar "nhảy" cót một phát ở cuối, y như code chạy tuần tự.
+
 ## [Tóm tắt](#summary)
+
+Mục này gói lại toàn bộ thuật toán event loop và cách lên lịch hai loại task.
 
 Algorithm event loop chi tiết hơn (mặc dù vẫn simplified so với [specification](https://html.spec.whatwg.org/multipage/webappapis.html#event-loop-processing-model)):
 
@@ -340,6 +372,10 @@ Web Workers có thể exchange messages với process chính, nhưng chúng có 
 
 Web Workers không có access đến DOM, vậy chúng hữu ích, chủ yếu, cho calculations, để sử dụng nhiều CPU cores đồng thời.
 
+Hãy hình dung Web Workers như nhân viên phụ ở bếp chính: họ nấu ở bếp riêng (thread riêng), gửi món qua em phục vụ (message), nhưng không đụng vào quầy ăn của khách (DOM).
+
+> **Tóm gọn 1 câu:** Sau mỗi macrotask, engine chạy hết microtask queue rồi mới render hay nhận task mới; chia nhỏ task bằng `setTimeout`, còn tính toán nặng lâu dài thì đẩy sang Web Workers.
+
 ---
 
 ---
@@ -351,6 +387,8 @@ Web Workers không có access đến DOM, vậy chúng hữu ích, chủ yếu, 
 ### [Output của code này sẽ là gì?](#what-will-be-the-output-of-this-code)
 
 importance: 5
+
+Bài tập kiểm tra bạn có thực sự hiểu thứ tự: code chạy trực tiếp → microtask → macrotask.
 
 ```
 console.log(1);
@@ -420,3 +458,5 @@ console.log(7);
 3. Sau khi microtask queue trở nên rỗng, macrotask queue thực thi. Nó outputs `2`, `6`, `4`.
 
 Cuối cùng, chúng ta có output: `1 7 3 5 2 6 4`.
+
+> **Tóm gọn 1 câu:** Thứ tự luôn là: code chạy ngay trước, rồi microtasks (3, 5), cuối cùng macrotasks (2, 6, 4) — cho ra `1 7 3 5 2 6 4`.

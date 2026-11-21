@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
+Mục này trả lời câu hỏi: khi cộng, trừ hay in một object thì chuyện gì xảy ra? Hiểu được điều này giúp bạn không hoảng sợ khi gặp `[object Object]`.
+
 Những gì xảy ra khi các objects được thêm `obj1 + obj2`, subtracted `obj1 - obj2` hoặc printed bằng cách sử dụng `alert(obj)`?
 
-JavaScript không cho phép bạn customize cách các operators hoạt động trên objects. Khác với một số programming languages khác, như Ruby hoặc C++, chúng ta không thể implement một special object method để xử lý addition (hoặc các operators khác).
+JavaScript không cho phép bạn customize cách các operators hoạt động trên objects. Nôm na: bạn không thể "đi thương lượng" với dấu cộng. Khác với một số programming languages khác, như Ruby hoặc C++, chúng ta không thể implement một special object method để xử lý addition (hoặc các operators khác).
 
-Trong trường hợp của các operations như vậy, objects được auto-converted sang primitives, và sau đó operation được carried out over these primitives và kết quả là một primitive value.
+Trong trường hợp của các operations như vậy, objects được auto-converted sang primitives, và sau đó operation được carried out over these primitives và kết quả là một primitive value. Ví von dễ hiểu: object bị "đổi lây" thành tiền mặt trước, rồi mới tính toán.
 
 Đó là một important limitation: result của `obj1 + obj2` (hoặc một math operation khác) không thể là một object khác!
 
@@ -25,9 +27,11 @@ Chúng ta có hai purposes:
 
 ## [Conversion rules](#conversion-rules)
 
+Mục này nêu 3 luật chuyển đổi object. Cần nó để đoán được JavaScript sẽ "đổi" object của bạn theo kiểu nào.
+
 Trong chương [Type Conversions](/type-conversions) chúng ta đã thấy các rules cho numeric, string và boolean conversions của primitives. Nhưng chúng ta đã leave a gap cho objects. Giờ, khi chúng ta biết về methods và symbols, nó become possible để fill it.
 
-1. Không có conversion sang boolean. Tất cả các objects là `true` trong một boolean context, đơn giản như vậy. Chỉ tồn tại numeric và string conversions.
+1. Không có conversion sang boolean. Tất cả các objects là `true` trong một boolean context, đơn giản như vậy. Chỉ tồn tại numeric và string conversions. Nôm na: object nào cũng "có mặt" — không object nào tính là "không".
 2. Numeric conversion happens khi chúng ta subtract các objects hoặc apply mathematical functions. Ví dụ, các `Date` objects (sẽ được cover trong chương [Date and time](/date)) có thể được subtracted, và result của `date1 - date2` là time difference giữa hai dates.
 3. Như đối với string conversion – nó thường happens khi chúng ta output một object với `alert(obj)` và trong các contexts tương tự.
 
@@ -35,11 +39,15 @@ Chúng ta có thể implement string và numeric conversion của riêng chúng 
 
 Giờ hãy đi vào technical details, vì đó là cách duy nhất để cover topic in-depth.
 
+> **Tóm gọn 1 câu:** Object trong boolean luôn là `true`; chỉ còn 2 hướng chuyển: sang số (khi tính toán) và sang chuỗi (khi in ra).
+
 ## [Hints](#hints)
+
+Mục này giải thích "hint" — tấm thẻ ghi yêu cầu mà JavaScript đưa cho object trước khi chuyển đổi. Cần nó để biết vì sao cùng một object lại ra kết quả khác nhau ở từng tình huống.
 
 Làm thế nào JavaScript decide nên áp dụng conversion nào?
 
-Có ba variants của type conversion, happens trong các situations khác nhau. Chúng được gọi là "hints", như được described trong [specification](https://tc39.github.io/ecma262/#sec-toprimitive):
+Có ba variants của type conversion, happens trong các situations khác nhau. Chúng được gọi là "hints", như được described trong [specification](https://tc39.github.io/ecma262/#sec-toprimitive). Hãy hình dung hint như mảnh giấy dặn của khách hàng: "cho tôi loại này nhé".
 
 `"string"`
 :   Đối với một object-to-string conversion, khi chúng ta đang làm một operation trên một object mà expects một string, như `alert`:
@@ -90,7 +98,7 @@ Trong thực tế though, things là một chút simpler.
 
 Tất cả các built-in objects trừ một case (`Date` object, chúng ta sẽ learn nó sau) implement `"default"` conversion same way như `"number"`. Và chúng ta probably nên làm same.
 
-Vẫn, nó quan trọng để know about tất cả 3 hints, soon we'll see why.
+Vẫn, nó quan trọng để know về tất cả 3 hints, soon we'll see why.
 
 **Để làm conversion, JavaScript tries để find và call ba object methods:**
 
@@ -100,7 +108,11 @@ Vẫn, nó quan trọng để know about tất cả 3 hints, soon we'll see why.
 3. Nếu không nếu hint là `"number"` hoặc `"default"`
    - try calling `obj.valueOf()` hoặc `obj.toString()`, whatever exists.
 
+> **Tóm gọn 1 câu:** Có 3 hints — `"string"`, `"number"`, `"default"` — và JavaScript lần lượt thử `Symbol.toPrimitive`, rồi tới `toString`/`valueOf` theo thứ tự ưu tiên.
+
 ## [Symbol.toPrimitive](#symbol-toprimitive)
+
+Mục này dạy cách thứ nhất (và hiện đại nhất) để tự định nghĩa chuyển đổi. Dùng nó khi bạn muốn một object biết "khoan về" theo từng tình huống.
 
 Hãy bắt đầu từ method đầu tiên. Có một built-in symbol tên là `Symbol.toPrimitive` mà nên được sử dụng để named conversion method, như thế này:
 
@@ -112,7 +124,7 @@ obj[Symbol.toPrimitive] = function(hint) {
 };
 ```
 
-Nếu method `Symbol.toPrimitive` tồn tại, nó được sử dụng cho tất cả các hints, và không cần thêm methods nào.
+Nếu method `Symbol.toPrimitive` tồn tại, nó được sử dụng cho tất cả các hints, và không cần thêm methods nào. Tưởng tượng nó như một nhân viên đa nhiệm: khách hỏi gì cũng người này trả lời.
 
 Ví dụ, ở đây `user` object implement nó:
 
@@ -135,7 +147,11 @@ alert(user + 500); // hint: default -> 1500
 
 Như chúng ta có thể thấy từ code, `user` becomes một self-descriptive string hoặc một money amount, tùy thuộc vào conversion. Single method `user[Symbol.toPrimitive]` xử lý tất cả các conversion cases.
 
+> **Tóm gọn 1 câu:** Gán `obj[Symbol.toPrimitive]` là một method xử lý được mọi hint — gọn nhất và hiện đại nhất.
+
 ## [toString/valueOf](#tostring-valueof)
+
+Mục này dạy cách cũ nhưng vẫn gặp khắp nơi: định nghĩa `toString` và `valueOf`. Cần nó để đọc hiểu code cũ và các object built-in.
 
 Nếu không có `Symbol.toPrimitive` sau đó JavaScript tries để tìm các methods `toString` và `valueOf`:
 
@@ -160,7 +176,7 @@ alert(user); // [object Object]
 alert(user.valueOf() === user); // true
 ```
 
-Vì vậy nếu chúng ta cố gắng sử dụng một object như là một string, như trong một `alert` hoặc vậy, sau đó theo mặc định chúng ta thấy `[object Object]`.
+Vì vậy nếu chúng ta cố gắng sử dụng một object như là một string, như trong một `alert` hoặc vậy, sau đó theo mặc định chúng ta thấy `[object Object]`. Cái chữ khó hiểu quen thuộc đó chính là `toString` mặc định của object.
 
 Default `valueOf` được mentioned ở đây chỉ để completeness, để tránh any confusion. Như bạn có thể thấy, nó return objectbản thân, và vì vậy bị ignored. Đừng hỏi tôi tại sao, đó là vì historical reasons. Vì vậy chúng ta có thể assume nó không tồn tại.
 
@@ -209,7 +225,11 @@ alert(user + 500); // toString -> John500
 
 Trong absence của `Symbol.toPrimitive` và `valueOf`, `toString` sẽ xử lý tất cả các primitive conversions.
 
+> **Tóm gọn 1 câu:** Không có `Symbol.toPrimitive` thì JavaScript rơi xuống `toString` (cho string) và `valueOf` (cho số) — và chỉ cần viết `toString` là đủ dùng cho đa số trường hợp.
+
 ### [Một conversion có thể return bất kỳ primitive type nào](#a-conversion-can-return-any-primitive-type)
+
+Mục này cảnh báo một điểm dễ sai: JavaScript không bắt buộc kết quả phải đúng "loại" được xin. Cần nó để khỏi ngạc nhiên khi kiểu trả về khác hint.
 
 Thing quan trọng cần biết về tất cả các primitive-conversion methods là chúng không necessarily return "hinted" primitive.
 
@@ -223,7 +243,11 @@ Vì historical reasons, nếu `toString` hoặc `valueOf` return một object, k
 
 Ngược lại, `Symbol.toPrimitive` là stricter, nó *phải* return một primitive, nếu không sẽ có error.
 
+> **Tóm gọn 1 câu:** JavaScript chỉ bắt kết quả là primitive, còn đúng "loại" được xin hay không thì không kiểm tra.
+
 ## [Further conversions](#further-conversions)
+
+Mục này chỉ ra rằng chuyển đổi đôi khi diễn ra 2 tầng. Cần nó để giải thích được các kết quả kiểu `"22"` hay `4` ngạc nhiên.
 
 Như chúng ta đã biết, nhiều operators và functions perform type conversions,ví dụví dụ multiplication `*` converts operands sang numbers.
 
@@ -260,7 +284,11 @@ let obj = {
 alert(obj + 2); // "22" ("2" + 2), conversion sang primitive đã return một string => concatenation
 ```
 
+> **Tóm gọn 1 câu:** Object chuyển sang primitive trước, rồi primitive đó có thể bị chuyển tiếp — nên `obj * 2` ra `4` nhưng `obj + 2` ra `"22"`.
+
 ## [Tổng kết](#summary)
+
+Mục này gom lại toàn bộ chương thành vài dòng để mang theo. Đọc lại mục này mỗi khi quên thuật toán.
 
 Object-to-primitive conversion được gọi tự động bởi nhiều built-in functions và operators mà expect một primitive như là một value.
 
@@ -283,3 +311,5 @@ Conversion algorithm là:
 Tất cả các methods này phải return một primitive để work (nếu defined).
 
 Trong thực tế, thông thường đủ để implement chỉ `obj.toString()` như là một "catch-all" method cho string conversions mà nên return một "human-readable" representation của một object, cho logging hoặc debugging purposes.
+
+> **Tóm gọn 1 câu:** Nhớ 3 hints, nhớ thứ tự thử `Symbol.toPrimitive` → `toString`/`valueOf`, và trong thực tế chỉ cần viết `toString` trả về mô tả dễ đọc cho logging/debug.

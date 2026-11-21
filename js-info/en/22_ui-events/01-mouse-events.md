@@ -4,11 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This section is a field guide to mouse events: which events exist, the fixed order they fire in, and the extra information they carry (which button, modifier keys, coordinates). With it, you can handle almost any mouse interaction.
+
 In this chapter we’ll get into more details about mouse events and their properties.
 
 Please note: such events may come not only from “mouse devices”, but are also from other devices, such as phones and tablets, where they are emulated for compatibility.
 
 ## [Mouse event types](#mouse-event-types)
+
+This part is a “contact list” of the basic mouse events — knowing each name is the first step to picking the right event for the job.
 
 We’ve already seen some of these events:
 
@@ -34,6 +38,8 @@ We’ve already seen some of these events:
 
 ## [Events order](#events-order)
 
+This part explains why a single click “sets off” several events, and why their order is always fixed — it matters when you attach handlers to several events at once.
+
 As you can see from the list above, a user action may trigger multiple events.
 
 For instance, a left-button click first triggers `mousedown`, when the button is pressed, then `mouseup` and `click` when it’s released.
@@ -47,6 +53,8 @@ On the teststand below, all mouse events are logged, and if there is more than a
 Also, we can see the `button` property that allows us to detect the mouse button; it’s explained below.
 
 ## [Mouse button](#mouse-button)
+
+This part shows how to know exactly which button was pressed — left, right, or the middle wheel button — using `event.button`.
 
 Click-related events always have the `button` property, which allows to get the exact mouse button.
 
@@ -64,9 +72,11 @@ The possible values of `event.button` are:
 | X1 button (back) | 3 |
 | X2 button (forward) | 4 |
 
+> **How to read it:** Each row is a physical mouse button and the number `event.button` returns for it — memorizing 0 (left) and 2 (right) is enough for most daily work.
+
 Most mouse devices only have the left and right buttons, so possible values are `0` or `2`. Touch devices also generate similar events when one taps on them.
 
-Also there’s `event.buttons` property that has all currently pressed buttons as an integer, one bit per button. In practice this property is very rarely used, you can find details at [MDN](https://developer.mozilla.org/en-US/docs/Web/api/MouseEvent/buttons) if you ever need it.
+Also there’s `event.buttons` property (plural) that has all currently pressed buttons as an integer, one bit per button. In practice this property is very rarely used, you can find details at [MDN](https://developer.mozilla.org/en-US/docs/Web/api/MouseEvent/buttons) if you ever need it.
 
 The outdated `event.which`
 
@@ -78,7 +88,11 @@ Old code may use `event.which` property that’s an old non-standard way of gett
 
 As of now, `event.which` is deprecated, we shouldn’t use it.
 
+> **One-line summary:** Use `event.button` to tell which button was pressed (0 left, 2 right) and skip the deprecated `event.which`.
+
 ## [Modifiers: shift, alt, ctrl and meta](#modifiers-shift-alt-ctrl-and-meta)
+
+This part is about the “supporting keys” (Shift, Alt, Ctrl, Cmd) pressed along with the mouse — reading them lets you build features like “Ctrl+click to select several items”.
 
 All mouse events include the information about pressed modifier keys.
 
@@ -127,7 +141,11 @@ Keyboard combinations are good as an addition to the workflow. So that if the vi
 
 But if their device doesn’t have it – then there should be a way to live without modifier keys.
 
+> **One-line summary:** Read modifier keys via `shiftKey/altKey/ctrlKey/metaKey`, and always check `ctrlKey || metaKey` to keep Mac users happy.
+
 ## [Coordinates: clientX/Y, pageX/Y](#coordinates-clientx-y-pagex-y)
+
+This part is about the pointer position — and the key point is that there are two “reference frames”: relative to the window or to the whole document. Picking the wrong one means positions go wrong once the page scrolls.
 
 All mouse events provide coordinates in two flavours:
 
@@ -136,7 +154,7 @@ All mouse events provide coordinates in two flavours:
 
 We already covered the difference between them in the chapter [Coordinates](/coordinates).
 
-In short, document-relative coordinates `pageX/Y` are counted from the left-upper corner of the document, and do not change when the page is scrolled, while `clientX/Y` are counted from the current window left-upper corner. When the page is scrolled, they change.
+In short, document-relative coordinates `pageX/Y` are counted from the left-upper corner of the document, and do not change when the page is scrolled, while `clientX/Y` are counted from the current window left-upper corner. When the page is scrolled, they change. Think of `pageX/Y` as the kilometer markers along a highway, and `clientX/Y` as where you’re standing inside the bus.
 
 For instance, if we have a window of the size 500x500, and the mouse is in the left-upper corner, then `clientX` and `clientY` are `0`, no matter how the page is scrolled.
 
@@ -148,7 +166,11 @@ Move the mouse over the input field to see `clientX/clientY` (the example is in 
 <input onmousemove="this.value=event.clientX+':'+event.clientY" value="Mouse over me">
 ```
 
+> **One-line summary:** `pageX/Y` is anchored to the document (unchanged by scrolling), `clientX/Y` is anchored to the window (changes with scrolling) — pick the anchor that matches your task.
+
 ## [Preventing selection on mousedown](#preventing-selection-on-mousedown)
+
+This part deals with an annoying side effect: you’re building a drag-and-drop or double-click UI, and the browser keeps highlighting text. Here’s how to switch that off.
 
 Double mouse click has a side effect that may be disturbing in some interfaces: it selects text.
 
@@ -192,7 +214,11 @@ If you try to copy a piece of text in the `<div>`, that won’t work, because th
 
 Surely the user has access to HTML-source of the page, and can take the content from there, but not everyone knows how to do it.
 
+> **One-line summary:** To stop text highlighting, block the default action on `mousedown`; to block copying, use `oncopy`.
+
 ## [Summary](#summary)
+
+This part packs the whole chapter into a one-page cheat sheet — reread it right before doing the tasks.
 
 Mouse events have the following properties:
 
@@ -207,6 +233,8 @@ The default browser action of `mousedown` is text selection, if it’s not good 
 
 In the next chapter we’ll see more details about events that follow pointer movement and how to track element changes under it.
 
+> **One-line summary:** Mouse events provide: the button (`button`), modifier keys (`*Key`), and two kinds of coordinates (`clientX/Y` window-relative, `pageX/Y` document-relative).
+
 ---
 
 ---
@@ -218,6 +246,8 @@ In the next chapter we’ll see more details about events that follow pointer mo
 ### [Selectable list](#selectable-list)
 
 importance: 5
+
+The final task applies the whole chapter to a real UI: a multi-select list like the one in file managers.
 
 Create a list where elements are selectable, like in file-managers.
 
@@ -235,3 +265,5 @@ P.P.S. Prevent the native browser selection of the text on clicks.
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/uZH8Kfizo0xwn7Cb?p=preview)
+
+> **One-line summary:** Put the chapter to work: click selects one, Ctrl/Cmd+click toggles an item, and remember to block text selection with `mousedown`.

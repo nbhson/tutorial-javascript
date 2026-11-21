@@ -8,6 +8,8 @@ Let’s say we have a string like `+7(903)-123-45-67` and want to find all numbe
 
 A number is a sequence of 1 or more digits `\d`. To mark how many we need, we can append a *quantifier*.
 
+A quantifier is a volume knob for repetition: instead of writing `\d` five times in a row, you tell the engine exactly how many copies you want.
+
 ## [Quantity {n}](#quantity-n)
 
 The simplest quantifier is a number in curly braces: `{n}`.
@@ -54,6 +56,8 @@ let numbers = str.match(/\d{1,}/g);
 alert(numbers); // 7,903,123,45,67
 ```
 
+This section covers the shorthand notation you'll see in every real-world regexp: `+`, `?` and `*`. Read it to learn what each one means and how they differ at the edges (zero vs one vs many).
+
 ## [Shorthands](#shorthands)
 
 There are shorthands for most used quantifiers:
@@ -97,6 +101,8 @@ There are shorthands for most used quantifiers:
     alert( "100 10 1".match(/\d0+/g) ); // 100, 10
     // 1 not matched, as 0+ requires at least one zero
     ```
+
+This section covers complete, real-world patterns built from quantifiers. Read it to see the golden tradeoff in action: the more precise the regexp, the longer and more complex it gets.
 
 ## [More examples](#more-examples)
 
@@ -144,6 +150,8 @@ For instance, for HTML tags we could use a simpler regexp: `<\w+>`. But as HTML 
 Can we use `<\w+>` or we need `<[a-z][a-z0-9]*>`?
 
 In real life both variants are acceptable. Depends on how tolerant we can be to “extra” matches and whether it’s difficult or not to remove them from the result by other means.
+
+> **One-line summary:** Quantifiers are the volume knob of regex — `{n}`, `+`, `?` and `*` say how many copies to accept, and every extra bit of precision costs you extra pattern complexity.
 
 ---
 

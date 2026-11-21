@@ -6,7 +6,7 @@
 
 The backbone of an HTML document is tags.
 
-According to the Document Object Model (DOM), every HTML tag is an object. Nested tags are “children” of the enclosing one. The text inside a tag is an object as well.
+According to the Document Object Model (DOM), every HTML tag is an object. Think of the DOM as a company org chart: every tag is an "employee" with a badge, nested tags are "children" of the enclosing one, and the text inside a tag is an object as well.
 
 All these objects are accessible using JavaScript, and we can use them to modify the page.
 
@@ -26,9 +26,13 @@ Here we used `style.background` to change the background color of `document.body
 - `offsetWidth` – the node width (in pixels)
 - …and so on.
 
-Soon we’ll learn more ways to manipulate the DOM, but first we need to know about its structure.
+Soon we’ll learn more ways to manipulate the DOM, but first we need to know about its structure — you must see the floor plan before renovating the house.
+
+> **One-line summary:** In the DOM, every tag and every piece of text is an object that JavaScript can reach — that's the foundation for changing the page.
 
 ## [An example of the DOM](#an-example-of-the-dom)
+
+This section shows you a real DOM tree so you can picture what "tree" means here.
 
 Let’s start with the following simple document:
 
@@ -55,7 +59,7 @@ Every tree node is an object.
 
 Tags are *element nodes* (or just elements) and form the tree structure: `<html>` is at the root, then `<head>` and `<body>` are its children, etc.
 
-The text inside elements forms *text nodes*, labelled as `#text`. A text node contains only a string. It may not have children and is always a leaf of the tree.
+The text inside elements forms *text nodes*, labelled as `#text`. A text node contains only a string. It may not have children and is always a leaf of the tree — like a leaf at the tip of a branch, nothing grows out of it.
 
 For instance, the `<title>` tag has the text `"About elk"`.
 
@@ -80,6 +84,8 @@ Here are no space-only text nodes:
 <html><head><title>About elk</title></head><body>The truth about elk.</body></html>
 ```
 
+> **One-line summary:** The DOM tree is built of element nodes (tags) and text nodes — even spaces become nodes, except before `<head>` and after `</body>`.
+
 let node2 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,"children":[{"name":"TITLE","nodeType":1,"children":[{"name":"#text","nodeType":3,"content":"About elk"}]}]},{"name":"BODY","nodeType":1,"children":[{"name":"#text","nodeType":3,"content":"The truth about elk."}]}]}
 drawHtmlTree(node2, 'div.domtree', 690, 210);
 
@@ -92,6 +98,8 @@ Developer tools save screen space this way.
 On further DOM pictures we’ll sometimes omit them when they are irrelevant. Such spaces usually do not affect how the document is displayed.
 
 ## [Autocorrection](#autocorrection)
+
+This section explains why your DOM sometimes "differs" from the HTML you wrote: the browser auto-corrects mistakes, like a teacher neatly fixing a sloppy essay.
 
 If the browser encounters malformed HTML, it automatically corrects it when making the DOM.
 
@@ -135,7 +143,11 @@ drawHtmlTree(node5, 'div.domtree', 600, 200);
 
 You see? The `<tbody>` appeared out of nowhere. We should keep this in mind while working with tables to avoid surprises.
 
+> **One-line summary:** The browser always "repairs" HTML while building the DOM — adds missing tags, closes open ones, and inserts `<tbody>` into tables for you.
+
 ## [Other node types](#other-node-types)
+
+This section introduces the rarer node types: comments and other "invisible" nodes that still live in the tree.
 
 There are some other node types besides elements and text nodes.
 
@@ -175,7 +187,11 @@ There are [12 node types](https://dom.spec.whatwg.org/#node). In practice we usu
 3. text nodes – contain text.
 4. comments – sometimes we can put information there, it won’t be shown, but JS can read it from the DOM.
 
+> **One-line summary:** Everything in HTML ends up in the DOM — even comments and DOCTYPE; in practice you touch 4 types: document, elements, text, comments.
+
 ## [See it for yourself](#see-it-for-yourself)
+
+This section shows how to watch a real DOM tree using built-in tools — the fastest way to make the theory above click.
 
 To see the DOM structure in real-time, try [Live DOM Viewer](https://software.hixie.ch/utilities/js/live-dom-viewer/). Just type in the document, and it will show up as a DOM at an instant.
 
@@ -206,7 +222,11 @@ At the right part of the tools there are the following subtabs:
 
 The best way to study them is to click around. Most values are editable in-place.
 
+> **One-line summary:** Open DevTools' Elements tab to inspect and tweak the real DOM — clicking around teaches it fastest.
+
 ## [Interaction with console](#interaction-with-console)
+
+This section teaches you to "cross over" between the Elements tab and the Console — pick a node there, run commands here.
 
 As we work the DOM, we also may want to apply JavaScript to it. Like: get a node and run some code to modify it, to see the result. Here are few tips to travel between the Elements tab and the console.
 
@@ -233,7 +253,11 @@ That’s for debugging purposes of course. From the next chapter on we’ll acce
 
 The browser developer tools are a great help in development: we can explore the DOM, try things and see what goes wrong.
 
+> **One-line summary:** Use `$0` to pull a node from Elements into the Console, and `inspect(node)` to travel the other way.
+
 ## [Summary](#summary)
+
+This section packs the whole chapter into a few lines you can carry with you.
 
 An HTML/XML document is represented inside the browser as the DOM tree.
 
@@ -246,3 +270,5 @@ We can use developer tools to inspect DOM and modify it manually.
 Here we covered the basics, the most used and important actions to start with. There’s an extensive documentation about Chrome Developer Tools at <https://developers.google.com/web/tools/chrome-devtools>. The best way to learn the tools is to click here and there, read menus: most options are obvious. Later, when you know them in general, read the docs and pick up the rest.
 
 DOM nodes have properties and methods that allow us to travel between them, modify them, move around the page, and more. We’ll get down to them in the next chapters.
+
+> **One-line summary:** The DOM is a tree of nodes (elements, text, comments) — use DevTools to view and tweak it, and the next chapters cover controlling it with JavaScript.

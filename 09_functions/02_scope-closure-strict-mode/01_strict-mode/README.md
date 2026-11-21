@@ -2,7 +2,7 @@
 
 ## 🔑 Kh khái niệm cốt lõi
 
-Strict mode xuất hiện từ **ES5 (ECMAScript 2009)** với mục đích giúp JavaScript "chặt tay" hơn: **báo lỗi** thay vì âm thầm bỏ qua những tình huống nguy hiểm, từ đó code an toàn và dễ bảo trì hơn.
+Strict mode xuất hiện từ **ES5 (ECMAScript 2009)** với mục đích giúp JavaScript "chặt tay" hơn: **báo lỗi** thay vì âm thầm bỏ qua những tình huống nguy hiểm, từ đó code an toàn và dễ bảo trì hơn. Hãy hình dung như chế độ cảnh báo khẩn trên ô tô: lỗi nhỏ cũng kêu ngay, thay vì để bạn chạy tiếp rồi mới phát hiện hỏng hóc.
 
 Bật bằng cách đặt chuỗi **`"use strict";`** ở một trong ba vị trí:
 1. **Đầu file** (`app.js`) — áp dụng cho toàn file.
@@ -24,75 +24,35 @@ Bật bằng cách đặt chuỗi **`"use strict";`** ở một trong ba vị tr
 | Khai báo hàm trong block rồi gọi ngoài | `if (true) { function sum(){} } sum();` | `TypeError` (trong strict) |
 | `this` không có đối tượng gọi | `function test(){ console.log(this) } test()` | `undefined` (thay vì window) |
 
+> **Cách đọc bảng này:** mỗi dòng là một hành vi mà strict mode sẽ chặn; cột **Ví dụ** cho thấy code nào vi phạm, cột **Hành vi** cho biết lỗi gì sẽ ném ra. Đọc cột giữa lên trước là nhanh nhất để hình dung.
+
 **Nguyên nhân cốt lõi**: strict mode **ngăn các lỗi ngầm** (silent errors) của bản thân JS ở thời kỳ đầu — như tự tạo biến global từ một phép gán "lỡ tay", không cho xóa, và **tránh tạo nhiều biến global** (tiết kiệm bộ nhớ).
 
 File `app.js` trong thư mục demo `this` trong strict mode — `test()` in `undefined` thay vì `window/global`.
 
+> **Tóm gọn 1 câu:** Strict mode là "chế độ nghiêm khắc của JS": bật một dòng `"use strict";` là mọi lỗi âm thầm biến thành lỗi được báo ngay.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này cho biết bật strict mode ở đâu và những hành vi nào sẽ bị chặn — đọc để đặt `"use strict";` đúng chỗ ngay từ đầu file.
+
 ### Bật strict mode
-```js
-// 1. Toàn file
-"use strict";
-function example() { /* strict rules apply */ }
-
-// 2. Trong <script> tag
-<script>"use strict";</script>
-
-// 3. Trong hàm (local strict)
-function localStrict() {
-  "use strict";
-  // chỉ áp dụng trong hàm này
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-bat-strict-mode.js`](examples/01-bat-strict-mode.js)
 
 ### Các hành vi bị cấm
-```js
-"use strict";
-
-// ❌ Gán biến chưa khai báo
-x = 100; // TypeError
-
-// ❌ Delete biến
-let v = 10;
-delete v; // TypeError
-
-// ❌ Octal literal
-let octal = 010; // SyntaxError
-
-// ❌ Duplicate parameters
-function sum(a, a) {} // SyntaxError
-
-// ❌ with statement
-with (Math) { log(1); } // SyntaxError
-
-// ❌ delete on non-configurable property
-const obj = Object.freeze({ a: 1 });
-delete obj.a; // TypeError
-```
+> 📄 **Code ví dụ:** [`examples/02-cac-hanh-vi-bi-cam.js`](examples/02-cac-hanh-vi-bi-cam.js)
 
 ### Thay đổi `this` behavior
-```js
-"use strict";
-function test() {
-  console.log(this); // undefined (không phải window/global)
-}
-test();
-
-// Trong non-strict: this === window (browser) hoặc global (Node)
-```
+> 📄 **Code ví dụ:** [`examples/03-thay-oi-this-behavior.js`](examples/03-thay-oi-this-behavior.js)
 
 ### Functions trong block scope
-```js
-"use strict";
-if (true) {
-  function blockFn() { return 42; }
-}
-// blockFn() có thể throw TypeError trong strict mode
-// vì function declaration trong block có behavior không xác định
-```
+> 📄 **Code ví dụ:** [`examples/04-functions-trong-block-scope.js`](examples/04-functions-trong-block-scope.js)
+
+> **Tóm gọn 1 câu:** Ba vị trí bật (đầu file, đầu script, đầu hàm) — và vị trí quyết định phạm vi "chặt tay" của nó.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao strict mode đáng bật mặc định — bắt lỗi sớm, rõ `this`, và là chuẩn của mọi code hiện đại.
 
 1. **Bắt lỗi từ sớm**: tên biến sai chính tả trong phép gán sẽ lỗi ngay thay vì âm thầm tạo biến global mới — prevent hard-to-find bugs.
 2. **Ngăn dùng biến global không định trước** → sử dụng bộ nhớ hiệu quả và tránh xung đột tên giữa các script.
@@ -105,50 +65,34 @@ if (true) {
 9. **Better garbage collection** — không tạo biến global vô ý = less memory leak risk.
 10. **Self-documenting** — code strict mode thể hiện intent rõ ràng, developer nghiêm túc về quality.
 
+> **Tóm gọn 1 câu:** Strict mode như "người gác cổng miễn phí": chỉ tốn một dòng code, đổi lại mọi lỗi ẩn được đập vào mặt sớm.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của strict mode — đọc để biết vì sao đặt sai vị trí là nó "vô hình", và code cũ bật strict có thể vỡ.
+
 1. **Chỉ có tác dụng từ vị trí khai báo trở đi** — đặt sau code thì phần trước không bị kiểm soát.
-   ```js
-   console.log("non-strict part"); // chạy được, không bị check
-   "use strict"; // quá muộn cho dòng trên
-   x = 100; // TypeError — strict activated from here
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 2. **Khác với một số lầm tưởng**: `"use strict"` là **chuỗi**, không phải câu lệnh thông thường; đặt không đúng chỗ sẽ bị bỏ qua im lặng.
-   ```js
-   // ❌ Không hoạt động — có comment trước
-   // "use strict"; ← bị comment out
-   function test() {}
-
-   // ✅ Đúng — đứng đầu file, không có gì trước
-   "use strict";
-   function test() {}
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 3. **Kết hợp với code cũ** (viết theo kiểu "xả láng") có thể vỡ vì vô tình vi phạm quy tắc.
-   ```js
-   // Legacy code không strict
-   function oldCode() {
-     i = 10; // tạo global i — OK trong non-strict
-   }
-   // Bật strict + gọi oldCode → TypeError
-   "use strict";
-   oldCode(); // TypeError: i is not defined
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 4. **Các object frozen / `writable: false`** — strict mode sẽ `throw` (chứ không bỏ qua), đừng bất ngờ khi thấy lỗi.
-   ```js
-   "use strict";
-   const obj = Object.defineProperty({}, "x", { value: 1, writable: false });
-   obj.x = 2; // TypeError: Cannot assign to read only property 'x'
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 5. **Không khắc phục mọi lỗi lập trình** — chỉ giúp phát hiện sớm một lớp lỗi nhất định. Logic error vẫn cần test.
 6. **Strict mode trong hàm** không ảnh hưởng outer scope — có thể gây inconsistent behavior.
 7. **Class body mặc định strict** — không cần `"use strict";` trong class — nhưng vẫn nên đặt ở đầu file cho clarity.
 8. **Module script mặc định strict** — `<script type="module">` auto strict — nhưng IIFE hay inline script thì không.
 
+> **Tóm gọn 1 câu:** Bẫy lớn nhất là "vị trí": `"use strict";` chỉ kiểm soát từ chỗ nó đứng trở đi — đặt sai chỗ là cả phía trước "tự do" như chưa bật.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — từ file mới, thư viện cho đến migration code cũ đều có chỗ của strict mode.
 
 1. **Khởi đầu mọi file script/mô-đun mới** — thói quen tốt mặc định, prevent silent bugs ngay từ đầu.
 2. **Sửa bug "biến toàn cục mọc tùy tiện"** trong code cũ — bật strict để find và fix tất cả implicit globals.
@@ -159,208 +103,47 @@ if (true) {
 7. **Migration from non-strict** — từng bước bật strict, fix errors, rồi deploy.
 8. **Performance-critical code** — strict mode giúp engine optimize tốt hơn (V8 có strict mode fast path).
 
+> **Tóm gọn 1 câu:** Mặc định bật ở mọi file mới, bật dần khi migrate code cũ — strict mode không tốn gì mà lại được engine ưu tiên tối ưu.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Strict mode basic — `this` behavior (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-"use strict";
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được strict mode "gắt" ở chỗ nào.
 
-function test() {
-  console.log(this); // undefined (không phải window/global)
-}
-test();
-```
+### Ví dụ 1: Strict mode basic — `this` behavior (file `app.js`)
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-strict-mode-basic-this-behavior.js`](examples/09-vi-du-1-strict-mode-basic-this-behavior.js)
 
 ### Ví dụ 2: So sánh strict vs non-strict `this`
-```js
-// Non-strict
-function nonStrictTest() {
-  console.log(this); // window (browser) hoặc global (Node)
-}
-nonStrictTest();
-
-// Strict
-"use strict";
-function strictTest() {
-  console.log(this); // undefined
-}
-strictTest();
-// this === undefined trong strict — giúp detect accidental global access
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-so-sanh-strict-vs-non.js`](examples/10-vi-du-2-so-sanh-strict-vs-non.js)
 
 ### Ví dụ 3: Các hành vi bị cấm trong strict mode
-```js
-"use strict";
-
-// 1. Gán biến chưa khai báo — TypeError
-try {
-  x = 100;
-} catch (e) {
-  console.log(e.message); // "x is not defined"
-}
-
-// 2. Delete biến — TypeError
-let v = 10;
-try {
-  delete v;
-} catch (e) {
-  console.log(e.message); // "Cannot delete variable 'v'"
-}
-
-// 3. Octal literal — SyntaxError
-// let octal = 010; // SyntaxError
-
-// 4. Duplicate parameters — SyntaxError
-// function sum(a, a) {} // SyntaxError
-
-// 5. with statement — SyntaxError
-// with (Math) { log(1); } // SyntaxError
-
-// 6. delete on non-configurable — TypeError
-const frozen = Object.freeze({ a: 1 });
-try {
-  delete frozen.a;
-} catch (e) {
-  console.log(e.message); // "Cannot delete property 'a' of..."
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-cac-hanh-vi-bi-cam.js`](examples/11-vi-du-3-cac-hanh-vi-bi-cam.js)
 
 ### Ví dụ 4: eval trong strict mode — scoped differently
-```js
-"use strict";
-function testEval() {
-  eval("var x = 10;");
-  // Trong strict mode, eval tạo variable scoped TO eval, not outer
-  try {
-    console.log(x); // ReferenceError: x is not defined
-  } catch (e) {
-    console.log("eval variable not accessible:", e.message);
-  }
-}
-testEval();
-
-// Non-strict: eval creates variable in outer scope
-function nonStrictEval() {
-  eval("var y = 20;");
-  console.log(y); // 20 — accessible in outer scope
-}
-nonStrictEval();
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-eval-trong-strict-mode-scoped.js`](examples/12-vi-du-4-eval-trong-strict-mode-scoped.js)
 
 ### Ví dụ 5: Strict mode với object property assignment
-```js
-"use strict";
-const obj = Object.defineProperty({}, "secret", {
-  value: 42,
-  writable: false, // read-only
-  configurable: false
-});
-
-try {
-  obj.secret = 100; // TypeError — không thể gán cho writable: false
-} catch (e) {
-  console.log(e.message); // "Cannot assign to read only property 'secret'"
-}
-
-// Non-strict: silently fails, obj.secret vẫn = 42
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-strict-mode-voi-object-property.js`](examples/13-vi-du-5-strict-mode-voi-object-property.js)
 
 ### Ví dụ 6: Strict mode detect typo in variable name
-```js
-"use strict";
-let userName = "Sơn";
-
-// ❌ Typo — trong non-strict sẽ tạo global `us erName` vô ý
-// us erName = "An"; // tạo biến toàn cục mới!
-
-// ✅ Trong strict — TypeError ngay lập tức
-try {
-  us erName = "An"; // SyntaxError hoặc TypeError tùy cách viết
-} catch (e) {
-  console.log("Detected typo:", e.message);
-}
-
-// ✅ Cách đúng
-userName = "An"; // sửa đúng tên biến
-console.log(userName); // "An"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-strict-mode-detect-typo-in.js`](examples/14-vi-du-6-strict-mode-detect-typo-in.js)
 
 ### Ví dụ 7: Strict mode trong function vs global
-```js
-// Global non-strict
-let globalVar = "outside";
-
-function mixedScope() {
-  "use strict"; // chỉ áp dụng trong hàm này
-  console.log(this); // undefined — strict inside function
-  globalVar = "modified"; // vẫn có thể access global (strict không cấm)
-}
-mixedScope();
-console.log(globalVar); // "modified" — global access vẫn allowed
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-strict-mode-trong-function-vs.js`](examples/15-vi-du-7-strict-mode-trong-function-vs.js)
 
 ### Ví dụ 8: Strict mode với JSON and parse
-```js
-"use strict";
-// JSON.parse trong strict mode — same behavior, nhưng detect more errors
-const valid = JSON.parse('{"name": "Sơn"}');
-console.log(valid); // { name: "Sơn" }
-
-try {
-  JSON.parse('{name: "Sơn"}'); // missing quotes around key
-} catch (e) {
-  console.log(e.name); // "SyntaxError"
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-strict-mode-voi-json-and.js`](examples/16-vi-du-8-strict-mode-voi-json-and.js)
 
 ### Ví dụ 9: Strict mode và prototype manipulation
-```js
-"use strict";
-// Không thể delete prototype properties
-function Person(name) { this.name = name; }
-try {
-  delete Person.prototype; // TypeError in strict mode
-} catch (e) {
-  console.log(e.message); // "Cannot delete property 'prototype' of function..."
-}
-
-// Non-strict: delete Person.prototype returns true (silently fails)
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-strict-mode-va-prototype-manipulation.js`](examples/17-vi-du-9-strict-mode-va-prototype-manipulation.js)
 
 ### Ví dụ 10: Strict mode — comprehensive test
-```js
-"use strict";
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-strict-mode-comprehensive-test.js`](examples/18-vi-du-10-strict-mode-comprehensive-test.js)
 
-// ✅ Allowed in strict mode
-const a = 1;
-const b = "hello";
-const c = { x: 1 };
-const d = [1, 2, 3];
-function e() { return 42; }
-class F {}
-
-// ❌ Forbidden in strict mode
-try {
-  NaN = 5; // TypeError: Cannot assign to read only property 'NaN'
-} catch (e) { console.log("NaN:", e.message); }
-
-try {
-  Infinity = 5; // TypeError
-} catch (e) { console.log("Infinity:", e.message); }
-
-try {
-  let obj = { get x() {} , set x(_) {} };
-  // Duplicate property names in object literal — allowed in strict? No, different behavior
-} catch (e) { console.log("Object:", e.message); }
-
-// ✅ Strict mode makes code more predictable
-console.log(typeof undefined); // "undefined"
-console.log(typeof NaN);       // "nan"
-console.log(typeof Infinity);  // "infinity"
-```
+> **Tóm gọn 1 câu:** Từ `this` đến eval và prototype — 10 ví dụ quét hết "danh sách cấm" của strict mode.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt strict mode cạnh non-strict theo từng hành vi — đọc để thấy "sự khác biệt khi bật" cụ thể là gì.
 
 | Đặc điểm | Strict Mode | Non-Strict Mode |
 |---|---|---|
@@ -374,7 +157,11 @@ console.log(typeof Infinity);  // "infinity"
 | Engine optimization | ✅ Better | ⚠️ Slower path |
 | Modern compatibility | ✅ Required | ❌ Deprecated |
 
+> **Cách đọc bảng này:** mỗi dòng là một hành vi so sánh hai chế độ; dấu ❌ nghĩa là bị chặn kèm lỗi, ✅ là được phép, ⚠️ là "chạy được nhưng tùy trường hợp". Dòng cuối cho thấy non-strict đang bị "hạ cánh dần".
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về tốc độ và thói quen viết tốt — đọc để bật strict mode đúng cách trong code mới lẫn code cũ.
 
 **Performance**:
 - Strict mode giúp engine **tối ưu tốt hơn** — V8 có "fast path" cho strict code, skip một số runtime checks.
@@ -401,6 +188,8 @@ console.log(typeof Infinity);  // "infinity"
 - ❌ Không nên đặt `"use strict";` sau code — không có tác dụng cho phần trước.
 - ❌ Không nên dựa vào non-strict mode — deprecated, future browsers may remove support.
 - ❌ Không nên mixed strict/non-strict in same file — inconsistent behavior.
+
+> **Tóm gọn 1 câu:** Strict mode vừa an toàn vừa nhanh — một dòng `"use strict";` ở đầu file là "bảo hiểm" rẻ nhất bạn có thể mua cho code JS.
 
 ## 🔗 Liên kết chéo
 

@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Có 2 thuộc tính chính để đọc/ghi text nội dung element, và chúng **KHÔNG giống nhau**:
+Mục này so sánh các cách đọc/ghi text của element — đọc để biết `textContent` và `innerText` khác nhau ở đâu và nên dùng cái nào.
+
+Có 2 thuộc tính chính để đọc/ghi text nội dung element, và chúng **KHÔNG giống nhau**. Ví von: `textContent` đọc như người đọc bản thảo thô — cả những trang bị ghim lại (tag ẩn) vẫn đọc được; `innerText` đọc như khán giả xem sân khấu — chỉ thấy phần đang được trình chiếu.
 
 | Thuộc tính | Mô tả | Parse HTML? | Chạy CSS? | Tốc độ |
 |---|---|---|---|---|
@@ -10,63 +12,31 @@ Có 2 thuộc tính chính để đọc/ghi text nội dung element, và chúng 
 | `innerText` | Rendered text — theo CSS visibility | ❌ Không | ✅ Có | ⭐⭐ Chậm hơn |
 | `outerText` | Text + thay thế element cha | ❌ Không | ✅ Có | ⭐ Chậm |
 
+> **Cách đọc bảng này:** mỗi dòng là một thuộc tính; hai cột giữa (Parse HTML, Chạy CSS) giải thích vì sao tốc độ khác nhau — chạy CSS là phải tính layout nên chậm hơn.
+
 ### Khác biệt then chốt
 
 - **`textContent`** đọc/giữ nguyên seluruh text trong DOM tree — kể cả text trong tag ẩn (`<style>`, `<script>`, `display:none`). Không trigger layout recalculation.
 - **`innerText`** đọc text **như người dùng nhìn thấy** — bỏ qua text trong tag ẩn do CSS (`display:none`, `visibility:hidden`). Có trigger layout recalculation → chậm hơn đáng kể.
 - Cả 2 đều **escape HTML** — gán `<b>text</b>` qua `textContent` sẽ hiển thị literal `<b>text</b>`, không phải in đậm.
 
+> **Tóm gọn 1 câu:** `textContent` = đọc bản thô, nhanh và an toàn; `innerText` = đọc "màn hình đang hiển thị", đúng mắt người dùng nhưng đắt về hiệu năng.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### So sánh textContent vs innerText
-```js
-const el = document.querySelector(".container");
-// HTML: <div class="container">Hello <span style="display:none">Hidden</span> World</div>
+Mục này đi kèm code ví dụ cho từng cách gán text — đọc để thấy rõ khác biệt giữa các thuộc tính khi chạy thật.
 
-console.log(el.textContent); // "Hello Hidden World" (bao gồm hidden span text)
-console.log(el.innerText);   // "Hello World" (bỏ hidden do CSS)
-```
+### So sánh textContent vs innerText
+> 📄 **Code ví dụ:** [`examples/01-so-sanh-textcontent-vs-innertext.js`](examples/01-so-sanh-textcontent-vs-innertext.js)
 
 ### Gán text — an toàn chống XSS
-```js
-const userInput = prompt("Nhập tên:");
-
-// ✅ AN TOÀN — escapes < > & " '
-const greeting = document.createElement("p");
-greeting.textContent = "Xin chào, " + userInput;
-document.body.appendChild(greeting);
-
-// ❌ NGUY HIỂM — nếu userInput chứa <script>alert(1)</script>
-// greeting.innerHTML = "Xin chào, " + userInput; // KHÔNG DÙNG với user input
-```
+> 📄 **Code ví dụ:** [`examples/02-gan-text-an-toan-chong-xss.js`](examples/02-gan-text-an-toan-chong-xss.js)
 
 ### Tạo text node thủ công
-```js
-const textNode = document.createTextNode("Nội dung mới");
-const p = document.createElement("p");
-p.appendChild(textNode);
-// Tương đương: p.textContent = "Nội dung mới";
-```
+> 📄 **Code ví dụ:** [`examples/03-tao-text-node-thu-cong.js`](examples/03-tao-text-node-thu-cong.js)
 
 ### Performance benchmark
-```js
-const el = document.querySelector(".large-container");
-const iterations = 10000;
-
-// textContent — nhanh
-const t0 = performance.now();
-for (let i = 0; i < iterations; i++) {
-  el.textContent = `Item ${i}`;
-}
-console.log(`textContent: ${(performance.now() - t0).toFixed(2)}ms`);
-
-// innerText — chậm hơn (layout recalc mỗi lần)
-const t1 = performance.now();
-for (let i = 0; i < iterations; i++) {
-  el.innerText = `Item ${i}`;
-}
-console.log(`innerText: ${(performance.now() - t1).toFixed(2)}ms`);
-```
+> 📄 **Code ví dụ:** [`examples/04-performance-benchmark.js`](examples/04-performance-benchmark.js)
 
 ## ✅ Điểm mạnh
 
@@ -101,97 +71,25 @@ console.log(`innerText: ${(performance.now() - t1).toFixed(2)}ms`);
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: So sánh textContent vs innerText
-```js
-const el = document.querySelector(".container");
-// <div class="container">Hello <span style="display:none">Hidden</span> World</div>
-
-console.log(el.textContent); // "Hello Hidden World" (bao gồm hidden)
-console.log(el.innerText);   // "Hello World" (bỏ hidden do CSS)
-
-// Element hoàn toàn ẩn
-const fullyHidden = document.querySelector(".fully-hidden");
-console.log(fullyHidden.textContent); // "I exist" (vẫn đọc được)
-console.log(fullyHidden.innerText);   // "" (rỗng vì display:none)
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-so-sanh-textcontent-vs-innertext.js`](examples/05-vi-du-1-so-sanh-textcontent-vs-innertext.js)
 
 ### Ví dụ 2: Gán an toàn (chống XSS)
-```js
-const userInput = prompt("Nhập tên:");
-// AN TOÀN — escapes < > & " '
-const greeting = document.createElement("p");
-greeting.textContent = "Xin chào, " + userInput;
-document.body.appendChild(greeting);
-
-// Nếu userInput = "<script>alert(1)</script>"
-// Kết quả hiển thị: Xin chào, <script>alert(1)</script> (literal text)
-// Không execute!
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-gan-an-toan-chong-xss.js`](examples/06-vi-du-2-gan-an-toan-chong-xss.js)
 
 ### Ví dụ 3: Tạo text node thủ công
-```js
-const textNode = document.createTextNode("Nội dung mới");
-const p = document.createElement("p");
-p.appendChild(textNode);
-document.body.appendChild(p);
-
-// hoặc mix text node với element node
-const fragment = document.createDocumentFragment();
-fragment.appendChild(document.createTextNode("Hello "));
-const strong = document.createElement("strong");
-strong.textContent = "World";
-fragment.appendChild(strong);
-fragment.appendChild(document.createTextNode(" !"));
-document.body.appendChild(fragment);
-// Result: <body>Hello <strong>World</strong> !</body>
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-tao-text-node-thu-cong.js`](examples/07-vi-du-3-tao-text-node-thu-cong.js)
 
 ### Ví dụ 4: Dynamic title với textContent
-```js
-function updateNotificationCount(count) {
-  const badge = document.querySelector('.notification-badge');
-  if (count > 0) {
-    badge.textContent = `(${count})`;
-    badge.style.display = 'inline';
-  } else {
-    badge.textContent = '';
-    badge.style.display = 'none';
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-dynamic-title-voi-textcontent.js`](examples/08-vi-du-4-dynamic-title-voi-textcontent.js)
 
 ### Ví dụ 5: Reading rendered text for tooltip
-```js
-const el = document.querySelector('.tooltip-target');
-el.addEventListener('mouseenter', () => {
-  const visibleText = el.innerText; // chỉ text người dùng nhìn thấy
-  showTooltip(visibleText);
-});
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-reading-rendered-text-for-tooltip.js`](examples/09-vi-du-5-reading-rendered-text-for-tooltip.js)
 
 ### Ví dụ 6: Typing animation effect
-```js
-async function typeText(element, text, speed = 50) {
-  element.textContent = ''; // start empty
-  for (const char of text) {
-    element.textContent += char; // textContent nhanh, không reflow nhiều
-    await new Promise(r => setTimeout(r, speed));
-  }
-}
-typeText(document.querySelector('#output'), 'Hello World!', 80);
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-6-typing-animation-effect.js`](examples/10-vi-du-6-typing-animation-effect.js)
 
 ### Ví dụ 7: Escape HTML helper (cho trường hợp cần innerHTML an toàn)
-```js
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str; // tự động escape
-  return div.innerHTML;  // trả về escaped HTML string
-}
-
-function renderUserContent(htmlContainer, userInput) {
-  htmlContainer.innerHTML = escapeHtml(userInput);
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-7-escape-html-helper-cho-truong.js`](examples/11-vi-du-7-escape-html-helper-cho-truong.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -203,7 +101,11 @@ function renderUserContent(htmlContainer, userInput) {
 | **createTextNode** | ❌ | ✅ | ⭐⭐⭐ | ✅ Tất cả |
 | **outerText** | ❌ | ✅ | ⭐ | ❌ Chỉ IE |
 
+> **Cách đọc bảng này:** mỗi dòng là một phương pháp gán text; cột "XSS Safe" là hàng rào an ninh — dòng nào ❌ thì tuyệt đối không gán user input; cột "Speed" và "Cross-browser" là hai tiêu chí phụ để chốt.
+
 ## 📊 Performance & Best Practices
+
+Mục này là mẹo gán text vừa nhanh vừa an toàn — đọc trước khi hiển thị nội dung động.
 
 - **Prefer `textContent`** trong hầu hết trường hợp — nhanh hơn, an toàn hơn, predictible hơn.
 - **Avoid `innerText` trong loop** — layout recalculation mỗi lần gọi → severe performance hit.
@@ -212,6 +114,8 @@ function renderUserContent(htmlContainer, userInput) {
 - **`createTextNode` + `appendChild`** khi cần mix text và element nodes — precise control.
 - **Read `innerText` only when you need rendered text** — accessibility, tooltip, visible content check.
 - **For large text operations**, consider `DocumentFragment` + batch `textContent` assignment.
+
+> **Tóm gọn 1 câu:** Mặc định dùng `textContent` — nhanh, an toàn XSS; chỉ đổi sang `innerText` khi thật sự cần "cái mà người dùng đang thấy".
 
 ## 🔗 Liên kết chéo
 

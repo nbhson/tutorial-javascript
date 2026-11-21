@@ -4,31 +4,21 @@
 
 ## Khái niệm cốt lõi
 
-```js
-const ws = new WeakSet();
-ws.add({});      // OK
-ws.add([]);      // OK
-ws.add(function(){}); // OK
-ws.add(null);    // TypeError
-ws.add('str');   // TypeError
-```
+Mục này giới thiệu "anh em ruột" của WeakMap — cùng cơ chế weak reference nhưng chỉ "đánh dấu", không gắn dữ liệu.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 WeakSet là "hộp kiểm" (marker box): bạn chỉ có thể hỏi **"object này có trong hộp không?"** (`has`), thêm vào (`add`), hoặc bỏ ra (`delete`) — không liệt kê, không đếm, không đọc nội dung. Khi object bị GC, nó tự rời khỏi hộp.
 
 Cách hình dung dễ nhất: WeakSet = WeakMap mà value luôn là `true`:
 
-```js
-// 2 dòng này tương đương về mặt ngữ nghĩa
-const ws = new WeakSet();
-ws.add(obj);
-
-const wm = new WeakMap();
-wm.set(obj, true);
-```
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
 Vì vậy câu hỏi "khi nào dùng WeakSet thay vì WeakMap?" có câu trả lời đơn giản: **khi bạn không cần gắn dữ liệu, chỉ cần đánh dấu**.
 
 ### Khác Set
+
+Mục này là "bảng so sánh anh em" giữa Set và WeakSet — 6 điểm khác biệt quyết định chọn ai.
 
 | | Set | WeakSet |
 |---|---|---|
@@ -39,13 +29,19 @@ Vì vậy câu hỏi "khi nào dùng WeakSet thay vì WeakMap?" có câu trả l
 | GC-friendly | No | Yes |
 | Memory leak risk | Có (strong refs) | Không |
 
+> **Cách đọc bảng này:** hàng quyết định nhất là "GC-friendly" và "Memory leak risk" — đó là lý do WeakSet tồn tại; các hàng còn lại là thứ bạn phải *hy sinh* để đổi lấy sự không rò rỉ.
+
 ## Điểm mạnh
 
 - Không memory leak — object được GC thu hồi tự động
 - Perfect để tracking visited objects không rò rỉ
 - Ideal cho observer/cleanup patterns
 
+> **Tóm gọn 1 câu:** WeakSet là "hộp kiểm tự làm sạch" — đánh dấu thoải mái, GC phụ trách dọn, bạn không phải gỡ tay.
+
 ## Bẫy thường gặp
+
+Mục này là 5 giới hạn — đều xuất phát từ thiết kế "chỉ đánh dấu, không liệt kê".
 
 - Không iterate được, không xem được contents
 - Không lấy được size
@@ -53,16 +49,11 @@ Vì vậy câu hỏi "khi nào dùng WeakSet thay vì WeakMap?" có câu trả l
 - Object cùng structure nhưng khác reference = 2 entries
 - Không lưu được primitive (string, number) — TypeError, không phải silent fail
 
-```js
-// Bẫy: tưởng rằng có thể "xem" WeakSet để debug
-const ws = new WeakSet();
-ws.add({ a: 1 });
-console.log(ws);           // WeakSet {} — không nhìn thấy gì
-console.log([...ws]);      // TypeError: ws is not iterable
-// Debug duy nhất khả dĩ: ws.has(ObjRef) với chính ObjRef bạn đang giữ
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap.js`](examples/03-bay-thuong-gap.js)
 
 ## Khi nào dùng
+
+Mục này là 4 "kèo" của WeakSet — cycle detection là quan trọng nhất, mọi ví dụ phía dưới đều quay về nó.
 
 - Cycle detection trong graph traversal (recursive)
 - Track visited DOM nodes tránh xử lý repeat
@@ -71,83 +62,29 @@ console.log([...ws]);      // TypeError: ws is not iterable
 
 ## Ví dụ 1: Cycle detection trong object graph
 
-```js
-// Cycle detection trong object graph
-function hasCycle(obj, visited = new WeakSet()) {
-  if (typeof obj !== 'object' || obj === null) return false;
-  if (visited.has(obj)) return true;
-  visited.add(obj);
-  return Object.values(obj).some(v => hasCycle(v, visited));
-}
-
-const obj = { a: 1 };
-obj.self = obj; // circular
-console.log(hasCycle(obj)); // true
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-cycle-detection-trong-object-graph.js`](examples/04-vi-du-1-cycle-detection-trong-object-graph.js)
 
 Tại sao phải là WeakSet chứ không phải Set? Trong graph lớn (ví dụ đang traverse toàn bộ state tree), Set sẽ giữ strong reference tới **mọi node đã đi qua** trong suốt thời gian chạy hàm — làm nặng heap và ngược tinh thần "traverse" (bạn vô hiệu hóa GC trong lúc duyệt). WeakSet đánh dấu mà không giữ chặt.
 
 Ứng dụng thực tế của pattern này: `JSON.stringify` bị throw khi gặp circular reference — bạn có thể dùng chính WeakSet trên để kiểm tra trước, hoặc viết hàm serialize an toàn:
 
-```js
-function safeStringify(value, seen = new WeakSet()) {
-  if (typeof value === "object" && value !== null) {
-    if (seen.has(value)) return "[Circular]";
-    seen.add(value);
-    return Object.fromEntries(
-      Object.entries(value).map(([k, v]) => [k, safeStringify(v, seen)])
-    );
-  }
-  return value;
-}
-
-const node = { name: "root" };
-node.child = { parent: node };
-console.log(JSON.stringify(safeStringify(node))); // không throw
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-cycle-detection-trong-object-graph.js`](examples/05-vi-du-1-cycle-detection-trong-object-graph.js)
 
 ## Ví dụ 2: DOM node tracking — auto cleanup
 
-```js
-// DOM node tracking — auto cleanup
-const trackedElements = new WeakSet();
-
-function track(el) {
-  trackedElements.add(el);
-  el.addEventListener('click', () => {
-    if (trackedElements.has(el)) {
-      console.log('clicked tracked element');
-    }
-  });
-}
-
-document.querySelectorAll('.watch').forEach(track);
-// Khi el bị remove từ DOM và không còn ref -> WeakSet entry tự GC
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-dom-node-tracking-auto-cleanup.js`](examples/06-vi-du-2-dom-node-tracking-auto-cleanup.js)
 
 Use case điển hình: một thư viện widget đánh dấu "element này tôi đã init rồi" để không init hai lần. Với Set thường, các element bị remove khỏi DOM vẫn bị giữ trong Set mãi → leak. WeakSet: element remove + không còn biến nào tham chiếu → tự sạch.
 
 ## Ví dụ 3: Guard "chỉ xử lý mỗi object một lần"
 
-```js
-const processed = new WeakSet();
-
-function processNode(el) {
-  if (processed.has(el)) return; // idempotent — gọi nhiều lần vô hại
-  processed.add(el);
-  initWidget(el);
-}
-
-// An toàn khi gọi lại, ví dụ do MutationObserver bắn nhiều lần
-const observer = new MutationObserver((mutations) => {
-  document.querySelectorAll(".widget:not(.ready)").forEach(processNode);
-});
-observer.observe(document.body, { childList: true, subtree: true });
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-guard-chi-xu-ly-moi.js`](examples/07-vi-du-3-guard-chi-xu-ly-moi.js)
 
 Đây là cách nhiều thư viện lightweight (lazy-load, intersection helper) chống double-init mà không cần ghi attribute lên element (`data-initialized="true"` cũng được, nhưng WeakMap/WeakSet "sạch" hơn — không bẩn DOM markup).
 
 ## WeakSet vs WeakMap vs Set — chọn nhanh
+
+Mục này là "bảng phân vai cuối bài" — 4 tình huống, 4 người được gọi tên.
 
 | Tình huống | Chọn |
 |---|---|
@@ -156,7 +93,11 @@ observer.observe(document.body, { childList: true, subtree: true });
 | Cần liệt kê/đếm mọi phần tử đánh dấu | Set/Map (chấp nhận quản lý cleanup tay) |
 | Đánh dấu giá trị primitive | Set (primitive không thể là weak key) |
 
+> **Cách đọc bảng này:** đọc theo "câu hỏi 2 lớp": lớp 1 — có cần liệt kê/đếm không? có thì Set/Map; lớp 2 — có cần gắn dữ liệu kèm không? có thì WeakMap, không thì WeakSet.
+
 ## Ghi chú: WeakRef & FinalizationRegistry
+
+Mục này giới thiệu phần còn lại của "gia đình weak reference" — đọc để biết ranh giới, tránh lạm dụng.
 
 WeakSet thuộc "họ weak reference" cùng WeakMap, WeakRef và FinalizationRegistry. Cặp WeakRef/FinalizationRegistry (ES2021) cho phép giữ tham chiếu yếu tự do hơn và nhận callback khi object bị GC — trình bày chi tiết trong overview nhóm (`03_data-structures/02_keyed-collections/README.md`) và mirror js-info (`js-info/vi/14_misc/weakref-finalizationregistry/`). Nguyên tắc chung của cả họ: **weak reference là tối ưu bộ nhớ, không phải công cụ cleanup logic** — đừng dựa vào GC để đóng connection hay xóa file.
 
@@ -164,19 +105,7 @@ WeakSet thuộc "họ weak reference" cùng WeakMap, WeakRef và FinalizationReg
 
 Hiểu giới hạn giúp bạn không cố "xoay" WeakSet làm việc nó không thiết kế để làm:
 
-```js
-// ❌ Cần đếm có bao nhiêu object đang được track? Không có .size.
-// → Nếu cần đếm, nghĩa là bạn cần "sở hữu" các object → đó là Set, không phải WeakSet.
-
-// ❌ Cần xuất danh sách ra JSON hoặc gửi lên server? Không liệt kê được.
-// → WeakSet chỉ có nghĩa khi object sống trong cùng runtime của bạn.
-
-// ❌ Cần lưu cấu hình kèm theo mỗi object?
-// → WeakMap (có value), hoặc Map nếu cần duyệt.
-
-// ✅ Đúng chỗ của WeakSet: "đánh dấu rồi quên" — marker, guard, chống double-init,
-//    cycle detection — nơi bạn KHÔNG bao giờ cần đếm hay liệt kê.
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-khi-nao-weakset-la-lua.js`](examples/08-vi-du-4-khi-nao-weakset-la-lua.js)
 
 Một cách nhớ nhanh: **Set là "danh sách" (bạn sở hữu), WeakSet là "bảng theo dõi" (object tự quản lý sự sống còn của chính nó)**.
 

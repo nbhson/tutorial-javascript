@@ -2,11 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về Typed Array — "chiếc hộp" lưu dữ liệu nhị phân với kiểu cố định. Đọc để hiểu vì sao khi xử lý file, âm thanh hay đồ họa, người ta chọn nó thay vì array thường.
+
 **Typed Array** là các array đặc biệt lưu trữ **dữ liệu nhị phân có kiểu cố định** (integer, float...) thay vì object thông thường. Chúng được xây dựng trên **ArrayBuffer** — vùng bộ nhớ nhị phân thuần túy — giúp thao tác với dữ liệu kích thước lớn (file, audio, image, WebGL) **hiệu quả hơn nhiều** so với array thông thường.
+
+Hãy hình dung: array thường giống kệ hàng để đồ lung tung — mỗi ô chứa được bất cứ thứ gì, nên phải kiểm tra từng ô khi lấy ra. Typed Array thì như khay ice-cube: mọi ô đều cùng kích thước, cùng loại — lấy ô nào cũng biết chính xác bên trong là gì.
 
 ### Tại sao Typed Array nhanh hơn Array thông thường?
 
-Array JS thông thường: mỗi phần tử là **object reference** trên heap — cần pointer indirection, GC tracking, boxing/unboxing khi access. Typed Array: **contiguous memory block** — giống C array, compiler JIT optimize thành SIMD instruction.
+Array JS thông thường: mỗi phần tử là **object reference** trên heap — cần pointer indirection, GC tracking, boxing/unboxing khi access. Typed Array: **contiguous memory block** — giống C array, compiler JIT optimize thành SIMD instruction. Ví von: array thường là dãy nhà mỗi căn một chủ, phải gõ cửa từng nhà; Typed Array là dãy ghế rạp chiếu phim — xếp liền nhau, đếm số ghế là tới chỗ cần ngồi.
 
 ### 10 loại Typed Array phổ biến
 
@@ -24,42 +28,27 @@ Array JS thông thường: mỗi phần tử là **object reference** trên heap
 | `BigInt64Array` | signed 64-bit BigInt | 8 | -2⁶³ đến 2⁶³-1 |
 | `BigUint64Array` | unsigned 64-bit BigInt | 8 | 0 đến 2⁶⁴-1 |
 
+> **Cách đọc bảng này:** mỗi dòng là một "loại khay" — cột **Kiểu dữ liệu** cho biết ô chứa số âm được hay không (signed/unsigned), cột **Kích thước** là số byte mỗi phần tử chiếm, cột **Range** là giới hạn giá trị. Chọn dòng nào thì phần tử của bạn bị giới hạn trong range dòng đó — vượt là bị cắt cụt hoặc tràn số.
+
+> **Tóm gọn 1 câu:** Typed Array là khay đá có định sẵn từng ô — bộ nhớ gọn, truy cập nhanh, đổi lại không co giãn kiểu như array thường.
+
 ### ArrayBuffer — nền tảng bộ nhớ nhị phân
 
-```js
-// Tạo ArrayBuffer 8 bytes
-const buf = new ArrayBuffer(8);
-console.log(buf.byteLength); // 8
+Mục này nói về ArrayBuffer — "miếng đất trống" mà mọi Typed Array đều phải xây trên đó.
 
-// Views — đọc/ghi dữ liệu từ ArrayBuffer theo kiểu cụ thể
-const u8 = new Uint8Array(buf);
-u8[0] = 255;   // byte 0 = 0xFF
-u8[1] = 128;   // byte 1 = 0x80
-console.log(u8); // Uint8Array [255, 128, 0, 0, 0, 0, 0, 0]
+> 📄 **Code ví dụ:** [`examples/01-arraybuffer-nen-tang-bo-nho-nhi-phan.js`](examples/01-arraybuffer-nen-tang-bo-nho-nhi-phan.js)
 
-// Float32 view — đọc cùng 8 bytes như số float
-const f32 = new Float32Array(buf);
-console.log(f32[0]); // số float được encode từ 8 bytes đó
-```
+> **Tóm gọn 1 câu:** ArrayBuffer là vùng nhớ thô không đọc ghi trực tiếp được — muốn dùng phải "xây" một Typed Array hoặc DataView lên trên.
 
 ### DataView — precise byte-level access
 
-```js
-const buf = new ArrayBuffer(8);
-const dv = new DataView(buf);
+Mục này nói về DataView — công cụ cho phép "đọc từng byte một" với quyền kiểm soát đầy đủ, khi Typed Array thông thường quá cứng nhắc.
 
-// Write bytes at specific offsets with endianness control
-dv.setUint8(0, 0xFF);           // byte 0 = 255
-dv.setUint16(1, 0x80, true);    // little-endian uint16 tại offset 1
-dv.setInt32(5, -100, true);     // little-endian int32 tại offset 5
-
-// Read
-console.log(dv.getUint8(0));    // 255
-console.log(dv.getUint16(1, true)); // 32768
-console.log(dv.getInt32(5, true));  // -100
-```
+> 📄 **Code ví dụ:** [`examples/02-dataview-precise-byte-level-access.js`](examples/02-dataview-precise-byte-level-access.js)
 
 ## 📐 Cấu trúc nhóm
+
+Mục này cho bạn biết thư mục của bài gồm những file nào, để bạn biết mở đâu chạy thử.
 
 ```
 03_data-structures/03_typed-arrays/
@@ -69,6 +58,8 @@ console.log(dv.getInt32(5, true));  // -100
 ```
 
 ## ✅ Điểm mạnh
+
+Mục này tóm tắt những tình huống Typed Array tỏa sáng — đọc để biết lúc nào nên nghĩ tới nó.
 
 - **Hiệu suất cao** — trực tiếp truy cập bộ nhớ nhị phân, không qua object overhead.
 - **Bộ nhớ nhỏ gọn** — 1 byte per element (Uint8) so với 16-32 bytes per element (Array).
@@ -88,7 +79,13 @@ console.log(dv.getInt32(5, true));  // -100
 | 5 | **`byteOffset` phải aligned với element size** | `new Int16Array(buf, 1)` → TypeError | Offset phải là bội của element size |
 | 6 | **TypedArray không JSON-serializable** | `JSON.stringify(u8)` → `{}` | `Array.from(u8)` trước stringify |
 
+> **Cách đọc bảng này:** mỗi dòng là một "cái bẫy" đã ngáng chân người đi trước — đọc cột **Ví dụ** để nhận diện tình huống, cột **Cách tránh** chính là liều thuốc. Khi debug lỗi lạ với dữ liệu nhị phân, quét nhanh bảng này trước.
+
+> **Tóm gọn 1 câu:** Bảng bẫy này giúp bạn đỡ học bằng cách "va đầu": lỗi cố định, tràn số, endian lộn — đều có cách phòng sẵn.
+
 ## 💡 Khi nào dùng
+
+Mục này là "la bàn" chọn Typed Array — nếu dự án của bạn nằm trong các trường hợp dưới đây thì nên cân nhắc nó.
 
 - **WebGL rendering** — vertex buffers, texture data.
 - **Audio processing** — Web Audio API raw PCM data.
@@ -99,96 +96,27 @@ console.log(dv.getInt32(5, true));  // -100
 
 ## 🎯 Ví dụ minh họa
 
+Mục này là "phòng thí nghiệm" — mỗi ví dụ demo một tình huống thực tế, mở file code kèm theo để chạy thử và tự tay sửa.
+
 ### Ví dụ 1: ArrayBuffer + TypedArray basic
 
-```js
-// Tạo buffer 8 bytes
-const buf = new ArrayBuffer(8);
-console.log(buf.byteLength); // 8
-
-// Uint8 view
-const u8 = new Uint8Array(buf);
-u8[0] = 255;   // 0xFF
-u8[1] = 128;   // 0x80
-console.log(u8); // Uint8Array [255, 128, 0, 0, 0, 0, 0, 0]
-
-// Float32 view trên cùng buffer
-const f32 = new Float32Array(buf);
-console.log(f32); // [2147483648, 0] — cùng 8 bytes, hiểu là float
-
-// Đọc riêng view mới từ buffer (không shared)
-const buf2 = new ArrayBuffer(8);
-const f32_2 = new Float32Array(buf2);
-f32_2[0] = 1.5;
-f32_2[1] = 2.5;
-console.log(f32_2); // Float32Array [1.5, 2.5]
-console.log(f32_2.byteLength); // 8 bytes
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-arraybuffer-typedarray-basic.js`](examples/03-vi-du-1-arraybuffer-typedarray-basic.js)
 
 ### Ví dụ 2: DataView — precise byte access
 
-```js
-const buf = new ArrayBuffer(4);
-const dv = new DataView(buf);
-
-// Write in different formats
-dv.setUint8(0, 0xFF);          // byte 0
-dv.setInt16(1, -100, true);    // little-endian int16 tại offset 1
-dv.setFloat32(3, 3.14, false); // big-endian float32 tại offset 3
-
-console.log(dv.getUint8(0));   // 255
-console.log(dv.getInt16(1, true));  // -100
-console.log(dv.getFloat32(3, false)); // 3.14
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-dataview-precise-byte-access.js`](examples/04-vi-du-2-dataview-precise-byte-access.js)
 
 ### Ví dụ 3: Real use case — image pixel manipulation
 
-```js
-// Canvas ImageData.data là Uint8ClampedArray
-const canvas = document.createElement("canvas");
-canvas.width = 2;
-canvas.height = 2;
-const ctx = canvas.getContext("2d");
-ctx.fillStyle = "red";
-ctx.fillRect(0, 0, 2, 2);
-
-const imageData = ctx.getImageData(0, 0, 2, 2);
-const pixels = imageData.data; // Uint8ClampedArray [R,G,B,A, R,G,B,A, ...]
-
-// Invert colors
-for (let i = 0; i < pixels.length; i += 4) {
-  pixels[i]     = 255 - pixels[i];     // R
-  pixels[i + 1] = 255 - pixels[i + 1]; // G
-  pixels[i + 2] = 255 - pixels[i + 2]; // B
-  // A giữ nguyên
-}
-ctx.putImageData(imageData, 0, 0);
-// Now canvas shows inverted red → cyan
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-real-use-case-image-pixel.js`](examples/05-vi-du-3-real-use-case-image-pixel.js)
 
 ### Ví dụ 4: File read as TypedArray
 
-```js
-async function readAsBuffer(file) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = () => resolve(reader.result); // ArrayBuffer
-    reader.onerror = reject;
-    reader.readAsArrayBuffer(file);
-  });
-}
-
-async function processImage(file) {
-  const buf = await readAsBuffer(file);
-  const u8 = new Uint8Array(buf);
-  console.log(`File size: ${buf.byteLength} bytes`);
-  console.log(`First 4 bytes (magic number):`, Array.from(u8.slice(0, 4)));
-  // JPEG: [255, 216, 255, 224]
-  // PNG:   [137, 80, 78, 71]
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-file-read-as-typedarray.js`](examples/06-vi-du-4-file-read-as-typedarray.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt Typed Array cạnh các phương án khác để bạn chọn đúng "đồ nghề" cho từng việc, khỏi lấy búa để mở nắp chai.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -197,7 +125,11 @@ async function processImage(file) {
 | **ArrayBuffer + DataView** | Most flexible binary access | Verbose API | Custom binary protocol parsing |
 | **Base64 string** | Human-readable, JSON-safe | 33% size overhead | Transmission, storage |
 
+> **Cách đọc bảng này:** đọc theo cột **Phù hợp khi** trước — đó là câu trả lời trực tiếp nhất. Nếu tình huống của bạn khớp một dòng, hãy xem thêm cột **Nhược điểm** của dòng đó để biết cái giá phải trả.
+
 ## 📊 Performance & Best Practices
+
+Mục này là danh sách "mẹo vặt của thợ lành nghề" — mỗi dòng một thói quen tốt giúp code chạy nhanh và ít lỗi.
 
 - **Pre-allocate buffer size** — `new ArrayBuffer(expectedBytes)` tránh resize overhead.
 - **Use TypedArray constructors** `new Uint8Array(buf, offset, length)` cho view slice — zero-copy.
@@ -208,6 +140,8 @@ async function processImage(file) {
 - **TypedArray from existing array** — `new Uint8Array([1,2,3])` auto-copies bytes.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài liên quan — khi cần đào sâu hơn, đi theo các mũi tên dưới đây.
 
 - Xem thêm: `03_data-structures/01_arrays/` — Array basics
 - Xem thêm: `13_working-with-apis/01_fetch/` — fetch returns ArrayBuffer/Blob

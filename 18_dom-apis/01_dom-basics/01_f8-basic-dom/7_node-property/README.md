@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Mỗi node trong DOM đều có các thuộc tính chung (kể cả element, text, comment node). Hiểu rõ các property này giúp bạn **duyệt cây DOM chính xác**, phân biệt được element con vs text node, và tránh bẫy `childNodes.length` lớn hơn mong đợi.
+Mục này giới thiệu các thuộc tính chung của mọi node — đọc để biết cách "duyệt cây gia phả" DOM chính xác, phân biệt element con với text node.
+
+Mỗi node trong DOM đều có các thuộc tính chung (kể cả element, text, comment node). Hiểu rõ các property này giúp bạn **duyệt cây DOM chính xác**, phân biệt được element con vs text node, và tránh bẫy `childNodes.length` lớn hơn mong đợi. Ví von: DOM là một gia đình — mọi thành viên (node) đều biết cha mẹ là ai (`parentNode`), có anh chị em nào (`nextSibling`), và có "chứng minh nhân dân" riêng (`nodeType`).
 
 ### Bảng node properties
 
@@ -19,88 +21,30 @@ Mỗi node trong DOM đều có các thuộc tính chung (kể cả element, tex
 | `nextSibling` / `previousSibling` | Node | Anh/em cùng cấp (any node type) |
 | `nextElementSibling` / `previousElementSibling` | Element | Element anh/em cùng cấp |
 
+> **Cách đọc bảng này:** mỗi dòng là một property, xếp theo nhóm — 3 dòng đầu là "hồ sơ" của node, các dòng sau là "quan hệ họ hàng"; lưu ý cặp `Child`/`ElementChild`: có chữ Element là đã lọc bỏ text node.
+
 ### Bẫy phổ biến: childNodes vs children
 
-```html
-<ul>
-  <li>One</li>
-  <li>Two</li>
-  <li>Three</li>
-</ul>
-```
-```js
-const ul = document.querySelector('ul');
-console.log(ul.childNodes.length);   // 7 — kể cả text nodes (xuống dòng, khoảng trắng)
-console.log(ul.children.length);     // 3 — chỉ 3 <li>
+> 📄 **Code ví dụ:** [`examples/01-bay-pho-bien-childnodes-vs-children.html`](examples/01-bay-pho-bien-childnodes-vs-children.html)
+> 📄 **Code ví dụ:** [`examples/02-bay-pho-bien-childnodes-vs-children.js`](examples/02-bay-pho-bien-childnodes-vs-children.js)
 
-// childNodes content:
-// [text("\n  "), li, text("\n  "), li, text("\n  "), li, text("\n")]
-// children content:
-// [li, li, li]
-```
+> **Tóm gọn 1 câu:** `childNodes` đếm cả "khoảng trắng giữa các thành viên", `children` chỉ đếm người thật — muốn đếm element thì luôn dùng `children`.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho các thao tác duyệt cây — đọc để thấy bẫy whitespace và cách lọc node chạy ra sao.
+
 ### Kiểm tra nodeType
-```js
-const el = document.querySelector("#app");
-
-console.log(el.nodeType);       // 1 (Element)
-console.log(el.nodeName);       // "DIV"
-console.log(el.nodeValue);      // null (element không có nodeValue)
-
-const textNode = el.firstChild;
-console.log(textNode.nodeType); // 3 (Text)
-console.log(textNode.nodeName); // "#text"
-console.log(textNode.nodeValue); // "Hello "
-```
+> 📄 **Code ví dụ:** [`examples/03-kiem-tra-nodetype.js`](examples/03-kiem-tra-nodetype.js)
 
 ### childNodes vs children — thực tế
-```js
-const ul = document.querySelector("ul");
-console.log(ul.childNodes.length);  // 7 (bao gồm whitespace text nodes)
-console.log(ul.children.length);    // 3 (chỉ 3 <li>)
-
-// Duyệt chỉ element children
-for (const child of ul.children) {
-  console.log(child.tagName); // LI, LI, LI
-}
-
-// Duyệt tất cả nodes (kể text)
-for (const child of ul.childNodes) {
-  if (child.nodeType === Node.ELEMENT_NODE) {
-    console.log('Element:', child.tagName);
-  } else if (child.nodeType === Node.TEXT_NODE) {
-    const text = child.textContent.trim();
-    if (text) console.log('Text:', text);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-childnodes-vs-children-thuc-te.js`](examples/04-childnodes-vs-children-thuc-te.js)
 
 ### Duyệt siblings
-```js
-const li = document.querySelector("li.active");
-
-// Element siblings (bỏ text node)
-console.log(li.previousElementSibling?.textContent);
-console.log(li.nextElementSibling?.textContent);
-
-// Any siblings (kể text node)
-console.log(li.previousSibling?.nodeType); // 3 (text) hoặc 1 (element)
-console.log(li.nextSibling?.nodeType);
-```
+> 📄 **Code ví dụ:** [`examples/05-duyet-siblings.js`](examples/05-duyet-siblings.js)
 
 ### Filter text nodes hữu ích
-```js
-function getVisibleText(element) {
-  return [...element.childNodes]
-    .filter(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim())
-    .map(node => node.textContent.trim())
-    .join(' ');
-}
-
-const text = getVisibleText(document.querySelector('p'));
-```
+> 📄 **Code ví dụ:** [`examples/06-filter-text-nodes-huu-ich.js`](examples/06-filter-text-nodes-huu-ich.js)
 
 ## ✅ Điểm mạnh
 
@@ -135,109 +79,25 @@ const text = getVisibleText(document.querySelector('p'));
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Kiểm tra nodeType cơ bản
-```js
-const el = document.querySelector("#app");
-
-console.log(el.nodeType);       // 1 (Element)
-console.log(el.nodeName);       // "DIV"
-console.log(el.nodeValue);      // null (element không có nodeValue)
-
-const textNode = el.firstChild;
-console.log(textNode.nodeType); // 3 (Text)
-console.log(textNode.nodeName); // "#text"
-console.log(textNode.nodeValue); // "Hello "
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-kiem-tra-nodetype-co-ban.js`](examples/07-vi-du-1-kiem-tra-nodetype-co-ban.js)
 
 ### Ví dụ 2: childNodes vs children
-```js
-const ul = document.querySelector("ul");
-console.log(ul.childNodes.length);  // 7 (bao gồm whitespace text nodes)
-console.log(ul.children.length);    // 3 (chỉ 3 <li>)
-
-for (const child of ul.children) {
-  console.log(child.tagName); // LI, LI, LI
-}
-
-// Đếm số text nodes thực sự có content
-const textNodes = [...ul.childNodes].filter(
-  n => n.nodeType === Node.TEXT_NODE && n.textContent.trim()
-);
-console.log('Text nodes with content:', textNodes.length);
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-childnodes-vs-children.js`](examples/08-vi-du-2-childnodes-vs-children.js)
 
 ### Ví dụ 3: Duyệt siblings an toàn
-```js
-const li = document.querySelector("li.active");
-
-// Element siblings — bỏ qua whitespace
-console.log(li.previousElementSibling?.tagName); // "LI" hoặc undefined
-console.log(li.nextElementSibling?.tagName);     // "LI" hoặc undefined
-
-// Any siblings — kể text node
-console.log(li.previousSibling?.nodeType); // 3 (text) hoặc 1 (element)
-console.log(li.nextSibling?.nodeType);
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-duyet-siblings-an-toan.js`](examples/09-vi-du-3-duyet-siblings-an-toan.js)
 
 ### Ví dụ 4: Recursive DOM walker
-```js
-function walkTree(node, callback, depth = 0) {
-  callback(node, depth);
-  for (const child of node.childNodes) {
-    if (child.nodeType === Node.ELEMENT_NODE) {
-      walkTree(child, callback, depth + 1);
-    }
-  }
-}
-
-walkTree(document.body, (node, depth) => {
-  const indent = '  '.repeat(depth);
-  if (node.nodeType === Node.ELEMENT_NODE) {
-    console.log(`${indent}<${node.tagName.toLowerCase()}>`);
-  } else if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
-    console.log(`${indent}"${node.textContent.trim()}"`);
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-recursive-dom-walker.js`](examples/10-vi-du-4-recursive-dom-walker.js)
 
 ### Ví dụ 5: Tìm và xử lý comment nodes
-```js
-function findComments(node, results = []) {
-  if (node.nodeType === Node.COMMENT_NODE) {
-    results.push({ text: node.nodeValue, parent: node.parentNode });
-  }
-  for (const child of node.childNodes) {
-    findComments(child, results);
-  }
-  return results;
-}
-
-const comments = findComments(document.body);
-comments.forEach(c => console.log('Comment:', c.text, 'in', c.parent.tagName));
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-tim-va-xu-ly-comment.js`](examples/11-vi-du-5-tim-va-xu-ly-comment.js)
 
 ### Ví dụ 6: Extract all text (ignore tags)
-```js
-function extractText(node) {
-  if (node.nodeType === Node.TEXT_NODE) return node.textContent;
-  if (node.nodeType !== Node.ELEMENT_NODE) return '';
-  return [...node.childNodes].map(extractText).join('');
-}
-
-const pureText = extractText(document.querySelector('article'));
-console.log(pureText); // "Hello World This is a paragraph"
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-extract-all-text-ignore-tags.js`](examples/12-vi-du-6-extract-all-text-ignore-tags.js)
 
 ### Ví dụ 7: Node relationship chain
-```js
-const li = document.querySelector('ul li:nth-child(2)');
-
-console.log('Tag:', li.tagName);           // "LI"
-console.log('Parent tag:', li.parentNode.tagName); // "UL"
-console.log('Grandparent:', li.parentElement.tagName); // "BODY"
-console.log('First sibling tag:', li.previousElementSibling?.tagName);
-console.log('Last sibling tag:', li.nextElementSibling?.tagName);
-console.log('Document root:', li.ownerDocument === document); // true
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-node-relationship-chain.js`](examples/13-vi-du-7-node-relationship-chain.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -249,7 +109,11 @@ console.log('Document root:', li.ownerDocument === document); // true
 | **firstElementChild** | Element only | ❌ Không | ❌ Static | Find first element |
 | **querySelector** | CSS selector | N/A | ❌ Static | Targeted selection |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận; cột "Includes text?" là then chốt — nếu bạn không muốn text node xen vào, chỉ chọn các dòng ❌ ở cột này.
+
 ## 📊 Performance & Best Practices
+
+Mục này là mẹo duyệt cây DOM an toàn và nhanh — đọc để tránh đụng phải text node ma.
 
 - **Prefer `children` over `childNodes`** khi chỉ cần element — tránh xử lý whitespace text nodes.
 - **Use `firstElementChild` thay `firstChild`** — tránh text node whitespace trap.
@@ -257,6 +121,8 @@ console.log('Document root:', li.ownerDocument === document); // true
 - **Cache `childNodes` length** — không gọi lại nhiều lần trong loop.
 - **NodeList là iterable** — dùng `for...of` thay vì `forEach` (NodeList không có forEach trong older browsers).
 - **Avoid deep recursive traversal** — cây DOM sâu > 10 level có thể stack overflow.
+
+> **Tóm gọn 1 câu:** Muốn "người" thì dùng `children`/`firstElementChild`, muốn "tất cả" mới dùng `childNodes` — một quy tắc nhỏ cứu bạn khỏi những con số lệch lạ lùng.
 
 ## 🔗 Liên kết chéo
 

@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Ngoài việc lấy element, `document` còn cung cấp nhiều thuộc tính mô tả **trạng thái trang hiện tại**. Những thuộc tính này phản ánh metadata mà browser tự cập nhật — bạn chỉ cần đọc hoặc ghi. Đây là "cửa sổ" nhìn vào trạng thái hiện tại của trang.
+Mục này giới thiệu các thuộc tính metadata của `document` — đọc để biết cách "đọc sống" trạng thái trang như tiêu đề, URL, cookie mà không cần query selector.
+
+Ngoài việc lấy element, `document` còn cung cấp nhiều thuộc tính mô tả **trạng thái trang hiện tại**. Những thuộc tính này phản ánh metadata mà browser tự cập nhật — bạn chỉ cần đọc hoặc ghi. Hãy ví von như bảng điện tử trong sảnh tòa nhà: browser tự cập nhật số liệu, bạn chỉ đứng nhìn và ghi nhận (hoặc chỉnh một vài ô được phép). Đây là "cửa sổ" nhìn vào trạng thái hiện tại của trang.
 
 ### Bảng document properties
+
+Mục này liệt kê các thuộc tính chính cùng quyền đọc/ghi — đọc để biết thuộc tính nào chỉnh được, thuộc tính nào chỉ xem.
 
 | Thuộc tính | Kiểu | Mô tả | Đọc/ghi? |
 |---|---|---|---|
@@ -19,79 +23,26 @@ Ngoài việc lấy element, `document` còn cung cấp nhiều thuộc tính m�
 | `document.characterSet` | `string` | Character encoding (`UTF-8`) | ✅ Read-only |
 | `document.compatMode` | `string` | Rendering mode (`CSS1Compat` = standards) | ✅ Read-only |
 
-### Đối tượng `Location`
-```js
-// document.location là object có nhiều property
-console.log(document.location.href);      // URL đầy đủ
-console.log(document.location.pathname);  // path: "/about"
-console.log(document.location.search);    // query: "?q=js"
-console.log(document.location.hash);      // hash: "#section"
-console.log(document.location.hostname);  // hostname: "example.com"
+> **Cách đọc bảng này:** mỗi dòng là một thuộc tính metadata; cột "Đọc/ghi?" là điều kiện tiên quyết — ✅ Both nghĩa là chỉnh được ngay, ✅ Read-only nghĩa là chỉ xem không sửa; cột "Mô tả" giải thích thuộc tính chứa gì.
 
-// Redirect — gán href
-document.location.href = "https://example.com";
-// Hoặc ngắn gọn:
-location.assign("https://example.com");
-// Hoặc replace (không lưu history):
-location.replace("https://example.com");
-```
+### Đối tượng `Location`
+> 📄 **Code ví dụ:** [`examples/01-oi-tuong-location.js`](examples/01-oi-tuong-location.js)
 
 ## 📐 Cấu trúc / Cú pháp
 
 ### Thông tin trang
-```js
-const info = {
-  url: document.URL,
-  title: document.title,
-  domain: document.domain,
-  charset: document.characterSet,
-  lastModified: document.lastModified,
-  referrer: document.referrer || "(trang mới)",
-  compatMode: document.compatMode,
-  cookieCount: document.cookie ? document.cookie.split(';').length : 0
-};
-console.table(info);
-```
+> 📄 **Code ví dụ:** [`examples/02-thong-tin-trang.js`](examples/02-thong-tin-trang.js)
 
 ### Redirect động
-```js
-// Chuyển hướng sau 3 giây
-setTimeout(() => {
-  document.location.href = "https://example.com";
-}, 3000);
-
-// Redirect dựa trên điều kiện
-if (!isLoggedIn()) {
-  document.location.href = "/login";
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-redirect-ong.js`](examples/03-redirect-ong.js)
 
 ### Đọc/ghi cookie
-```js
-// Set cookie
-document.cookie = "theme=dark; max-age=86400; path=/";
-document.cookie = "userId=abc123; expires=" + new Date(Date.now() + 7*24*3600*1000).toUTCString();
-
-// Đọc cookie — parse manually
-function getCookie(name) {
-  const match = document.cookie.match(new RegExp('(?:^|; )' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '=([^;]*)'));
-  return match ? decodeURIComponent(match[1]) : undefined;
-}
-console.log(getCookie('theme')); // "dark"
-```
+> 📄 **Code ví dụ:** [`examples/04-oc-ghi-cookie.js`](examples/04-oc-ghi-cookie.js)
 
 ### Kết hợp với DOM manipulation
-```js
-// Đổi title và background dựa trên thời gian
-const hour = new Date().getHours();
-if (hour >= 22 || hour < 6) {
-  document.title = "Night Mode";
-  document.body.style.backgroundColor = '#1a1a2e';
-} else {
-  document.title = "Day Mode";
-  document.body.style.backgroundColor = '#ffffff';
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-ket-hop-voi-dom-manipulation.js`](examples/05-ket-hop-voi-dom-manipulation.js)
+
+> **Tóm gọn 1 câu:** `document` không chỉ để chọn element — nó là bảng điều khiển metadata của trang: đọc URL, đổi tiêu đề, ghi cookie, redirect bằng một dòng.
 
 ## ✅ Điểm mạnh
 
@@ -126,98 +77,24 @@ if (hour >= 22 || hour < 6) {
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Thông tin trang hoàn chỉnh
-```js
-const info = {
-  url: document.URL,
-  title: document.title,
-  domain: document.domain,
-  charset: document.characterSet,
-  lastModified: document.lastModified,
-  referrer: document.referrer || "(trang mới)",
-  cookieString: document.cookie || "(không có cookie)",
-  compatMode: document.compatMode,
-  elementCount: document.body?.children?.length ?? 0
-};
-console.table(info);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-thong-tin-trang-hoan-chinh.js`](examples/06-vi-du-1-thong-tin-trang-hoan-chinh.js)
 
 ### Ví dụ 2: Redirect bằng location
-```js
-// Chuyển hướng sau 3 giây
-setTimeout(() => {
-  document.location.href = "https://example.com";
-}, 3000);
-
-// Hoặc dựa trên condition
-if (window.location.pathname === '/old-page') {
-  window.location.replace('/new-page'); // replace thay vì redirect — không lưu history
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-redirect-bang-location.js`](examples/07-vi-du-2-redirect-bang-location.js)
 
 ### Ví dụ 3: Đọc/ghi cookie đầy đủ
-```js
-// Set cookie với options
-function setCookie(name, value, days = 7) {
-  const expires = new Date(Date.now() + days * 86400 * 1000).toUTCString();
-  document.cookie = `${name}=${encodeURIComponent(value)}; expires=${expires}; path=/`;
-}
-
-// Get cookie
-function getCookie(name) {
-  return document.cookie.split('; ')
-    .find(row => row.startsWith(name + '='))
-    ?.split('=')[1];
-}
-
-// Delete cookie
-function deleteCookie(name) {
-  document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/`;
-}
-
-setCookie('theme', 'dark');
-console.log(getCookie('theme')); // "dark"
-deleteCookie('theme');
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-oc-ghi-cookie-ay-u.js`](examples/08-vi-du-3-oc-ghi-cookie-ay-u.js)
 
 ### Ví dụ 4: Dynamic page title với notification count
-```js
-let unreadCount = 5;
-function updateTitle() {
-  if (unreadCount > 0) {
-    document.title = `(${unreadCount}) Tin mới — My App`;
-  } else {
-    document.title = 'My App';
-  }
-}
-updateTitle();
-// Khi đọc xong tin:
-unreadCount = 0;
-updateTitle(); // title revert về "My App"
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-dynamic-page-title-voi-notification.js`](examples/09-vi-du-4-dynamic-page-title-voi-notification.js)
 
 ### Ví dụ 5: Referrer-based content
-```js
-const referrer = document.referrer;
-if (referrer.includes('google')) {
-  console.log('User came from Google search');
-  // Show search-result-specific content
-} else if (referrer.includes('facebook')) {
-  console.log('User came from Facebook');
-  // Show social-proof content
-} else {
-  console.log('Direct visit or unknown referrer');
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-referrer-based-content.js`](examples/10-vi-du-5-referrer-based-content.js)
 
 ### Ví dụ 6: Check page state on unload
-```js
-window.addEventListener('beforeunload', (e) => {
-  if (hasUnsavedChanges()) {
-    e.preventDefault();
-    e.returnValue = ''; // modern browsers require this
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-check-page-state-on-unload.js`](examples/11-vi-du-6-check-page-state-on-unload.js)
+
+> **Tóm gọn 1 câu:** Metadata của `document` là "hồ sơ cá nhân" của trang — đọc để biết nó là ai, ghi (nơi cho phép) để đổi hành vi tức thì.
 
 ## 🔗 Liên kết chéo
 

@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The `fetch` method allows to track *download* progress.
+The `fetch` method allows to track *download* progress. Think of it as watching the progress bar fill up while a file downloads — `fetch` lets you read the very same numbers, chunk by chunk.
+
+This section covers reading a response as a stream instead of a ready-made blob. Read it to learn how to build your own progress indicator.
 
 Please note: there’s currently no way for `fetch` to track *upload* progress. For that purpose, please use [XMLHttpRequest](/xmlhttprequest), we’ll cover it later.
 
-To track download progress, we can use `response.body` property. It’s a `ReadableStream` – a special object that provides body chunk-by-chunk, as it comes. Readable streams are described in the [Streams API](https://streams.spec.whatwg.org/#rs-class) specification.
+To track download progress, we can use `response.body` property. It’s a `ReadableStream` – a special object that provides body chunk-by-chunk, as it comes. Readable streams are described in the [Streams API](https://streams.spec.whatwg.org/#rs-class) specification. Instead of waiting for the whole pizza to be delivered, you eat it slice by slice as each slice arrives.
 
 Unlike `response.text()`, `response.json()` and other methods, `response.body` gives full control over the reading process, and we can count how much is consumed at any moment.
 
@@ -114,6 +116,8 @@ Let’s explain that step-by-step:
    ```
 
 At the end we have the result (as a string or a blob, whatever is convenient), and progress-tracking in the process.
+
+> **One-line summary:** `response.body.getReader()` + a `while` loop over `reader.read()` gives you a live byte counter — assemble the chunks at the end and decode (or wrap in a `Blob`) when done.
 
 Once again, please note, that’s not for *upload* progress (no way now with `fetch`), only for *download* progress.
 

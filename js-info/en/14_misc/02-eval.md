@@ -6,6 +6,8 @@
 
 The built-in `eval` function allows to execute a string of code.
 
+Think of `eval` as letting a stranger’s handwritten note be executed as your own to-do list: powerful, occasionally useful — and you’d better be very sure who wrote the note.
+
 The syntax is:
 
 ```
@@ -70,7 +72,11 @@ alert(typeof x); // undefined (no such variable)
 
 Without `use strict`, `eval` doesn’t have its own lexical environment, so we would see `x` and `f` outside.
 
+> **One-line summary:** `eval(code)` runs a string as code in the *current* scope and returns the last statement’s result — in strict mode its declarations stay private.
+
 ## [Using “eval”](#using-eval)
+
+This section covers when (and how rarely) to reach for `eval` — read it to learn the two safe patterns that replace it.
 
 In modern programming `eval` is used very sparingly. It’s often said that “eval is evil”.
 
@@ -108,7 +114,11 @@ f(5); // 5
 
 The `new Function` construct is explained in the chapter [The "new Function" syntax](/new-function). It creates a function from a string, also in the global scope. So it can’t see local variables. But it’s so much clearer to pass them explicitly as arguments, like in the example above.
 
+> **One-line summary:** Modern code avoids `eval`: use `window.eval(...)` for global-scope strings, or better, `new Function` with explicit arguments — a sealed envelope instead of an open one.
+
 ## [Summary](#summary)
+
+This section recaps what `eval` does and the safer alternatives.
 
 A call to `eval(code)` runs the string of code and returns the result of the last statement.
 
@@ -116,6 +126,8 @@ A call to `eval(code)` runs the string of code and returns the result of the las
 - Can access outer local variables. That’s considered bad practice.
 - Instead, to `eval` the code in the global scope, use `window.eval(code)`.
 - Or, if your code needs some data from the outer scope, use `new Function` and pass it as arguments.
+
+> **One-line summary:** `eval` runs a code string in place — almost never needed today, and `new Function` with explicit arguments is the safe stand-in.
 
 ---
 

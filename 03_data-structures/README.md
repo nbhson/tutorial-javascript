@@ -4,6 +4,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này là "bản đồ tổng thể" của nhóm cấu trúc dữ liệu: 4 nhóm, mỗi nhóm sinh ra để giải một bài toán khác nhau. Đọc để biết có gì trong khu vực này trước khi đi vào từng bài chi tiết.
+
 JavaScript có 4 nhóm cấu trúc dữ liệu chính, mỗi nhóm giải quyết bài toán khác nhau:
 
 | Nhóm | Cấu trúc | Mục đích |
@@ -13,7 +15,13 @@ JavaScript có 4 nhóm cấu trúc dữ liệu chính, mỗi nhóm giải quyế
 | **Typed Array** | ArrayBuffer, Uint8Array, DataView | Binary data, xử lý byte-level |
 | **Structured Data** | JSON | Serialization/deserialization |
 
+> **Cách đọc bảng này:** mỗi dòng là một "cái tủ" chứa đồ khác nhau — Array là tủ có ngăn đánh số, Keyed Collection là tủ có nhãn dán (key), Typed Array là hộp đựng đồ thô (binary), JSON là thùng đóng gói để vận chuyển. Cột **Mục đích** chính là nhãn trên từng cái tủ.
+
+> **Tóm gọn 1 câu:** Data structures của JS là 4 loại "tủ đựng đồ" — chọn đúng tủ theo thứ bạn cần cất: thứ tự, nhãn key, byte thô, hay text vận chuyển được.
+
 ### Array vs Map — Sự khác biệt quan trọng
+
+Mục này đối chiếu trực diện hai "đối thủ" hay bị nhầm lẫn nhất — đọc để biết khi nào Array đủ dùng, khi nào phải nhường chỗ cho Map.
 
 | Tiêu chí | Array | Map |
 |---|---|---|
@@ -24,7 +32,11 @@ JavaScript có 4 nhóm cấu trúc dữ liệu chính, mỗi nhóm giải quyế
 | Performance lookup | O(1) by index | O(1) average by key |
 | Memory overhead | Thấp | Cao hơn (~2x) |
 
+> **Cách đọc bảng này:** đọc theo từng hàng — mỗi hàng là một tiêu chí "thi tài". Hàng quan trọng nhất là **Key type**: Map nhận key là bất cứ thứ gì (kể cả object), Array chỉ chấp nhận số thứ tự. Còn **Memory overhead** là cái giá Map phải trả cho sự linh hoạt đó.
+
 ## 📐 Khi nào dùng cấu trúc nào
+
+Mục này là "bảng tra nhanh" — tình huống của bạn ở cột trái, cấu trúc nên dùng ở cột giữa. Đọc khi đang phân vân giữa Array/Map/Set/WeakMap/JSON.
 
 | Tình huống | Cấu trúc | Lý do |
 |---|---|---|
@@ -36,7 +48,11 @@ JavaScript có 4 nhóm cấu trúc dữ liệu chính, mỗi nhóm giải quyế
 | Binary data (image, audio) | TypedArray | Efficient memory layout |
 | Exchange data giữa systems | JSON | Universal format |
 
+> **Cách đọc bảng này:** đọc từ trái sang phải — **Tình huống** là câu hỏi, **Cấu trúc** là câu trả lời, **Lý do** là giải thích ngắn. Tìm hàng khớp với việc bạn đang làm là xong.
+
 ## ✅ Điểm mạnh
+
+Mục này tóm tắt "sở trường" của từng cấu trúc — đọc để biết mỗi em giỏi gì, khỏi ép voi leo cây.
 
 | Cấu trúc | Ưu điểm chính |
 |---|---|
@@ -49,47 +65,25 @@ JavaScript có 4 nhóm cấu trúc dữ liệu chính, mỗi nhóm giải quyế
 
 ## ⚠️ Bẫy thường gặp
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 4 bẫy kinh điển mà người mới hay dính, kèm code ví dụ để bạn nhìn thấy lỗi ngay mà không phải tự va.
+
 ### Bẫy 1: Array không phải Map
-```js
-const arr = [];
-arr['name'] = 'test';  // thêm property, KHÔNG phải element
-arr.length;            // 0 — không tính property
-Array.isArray(arr);    // true — vẫn là array
-```
+> 📄 **Code ví dụ:** [`examples/01-bay-1-array-khong-phai-map.js`](examples/01-bay-1-array-khong-phai-map.js)
 
 ### Bẫy 2: Map vs Object key type
-```js
-const obj = {};
-obj[1] = 'one';   // key là string "1"
-obj[true] = 'yes'; // key là string "true"
-// 1 === '1' → false, nhưng obj[1] === obj['1'] → true
-
-const map = new Map();
-map.set(1, 'one');
-map.set('1', 'string-one');
-map.get(1);      // 'one'
-map.get('1');    // 'string-one' ← phân biệt được!
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-map-vs-object-key-type.js`](examples/02-bay-2-map-vs-object-key-type.js)
 
 ### Bẫy 3: WeakMap key phải là object
-```js
-const wm = new WeakMap();
-wm.set('string', 'value'); // TypeError
-wm.set(123, 'value');      // TypeError
-wm.set(null, 'value');     // TypeError
-// ONLY objects: {}, [], class instances, functions
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-weakmap-key-phai-la-object.js`](examples/03-bay-3-weakmap-key-phai-la-object.js)
 
 ### Bẫy 4: JSON không serialize được
-```js
-JSON.stringify(new Date());      // "2024-01-01T00:00:00.000Z"
-JSON.stringify(/regex/);         // undefined (bỏ qua)
-JSON.stringify(() => {});        // undefined
-JSON.stringify(new Map());       // {} (mất data)
-JSON.stringify(new Set([1,2]));  // []
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-4-json-khong-serialize-uoc.js`](examples/04-bay-4-json-khong-serialize-uoc.js)
+
+> **Tóm gọn 1 câu:** 4 bẫy này đều chung cội nguồn: dùng cấu trúc này với cách nghĩ của cấu trúc kia — nhớ đúng "loại tủ" thì khỏi dính bẫy.
 
 ## 💡 Khi nào dùng
+
+Mục này đi sâu từng cấu trúc một — mỗi em có mục "khi cần" riêng, đọc lướt để chọn đúng anh hùng cho từng nhiệm vụ.
 
 ### Array — khi cần:
 - Danh sách có thứ tự, truy cập bằng index
@@ -126,53 +120,26 @@ JSON.stringify(new Set([1,2]));  // []
 
 ## 🎯 Ví dụ minh họa
 
+Mục này là "phòng tập thực chiến" — mỗi cấu trúc một ví dụ demo, mở file code kèm theo để chạy và tự tay sửa.
+
 ### Array — basic operations
-```js
-const fruits = ['apple', 'banana', 'cherry'];
-fruits.push('date');           // thêm cuối
-fruits.unshift('apricot');     // thêm đầu
-fruits.splice(1, 1);           // xóa 'banana'
-const slice = fruits.slice(0, 2); // clone phần tử
-const found = fruits.indexOf('cherry'); // tìm index
-```
+> 📄 **Code ví dụ:** [`examples/05-array-basic-operations.js`](examples/05-array-basic-operations.js)
 
 ### Map — với object keys
-```js
-const userScores = new Map();
-userScores.set({ id: 1, name: 'Alice' }, 95);
-userScores.set({ id: 2, name: 'Bob' }, 87);
-
-const alice = { id: 1, name: 'Alice' };
-userScores.get(alice); // 95
-```
+> 📄 **Code ví dụ:** [`examples/06-map-voi-object-keys.js`](examples/06-map-voi-object-keys.js)
 
 ### Set — deduplication
-```js
-const raw = [1, 2, 2, 3, 3, 3, 4];
-const unique = [...new Set(raw)]; // [1, 2, 3, 4]
-
-const a = new Set([1, 2, 3, 4]);
-const b = new Set([3, 4, 5, 6]);
-const intersect = new Set([...a].filter(x => b.has(x))); // {3, 4}
-```
+> 📄 **Code ví dụ:** [`examples/07-set-deduplication.js`](examples/07-set-deduplication.js)
 
 ### TypedArray — binary ops
-```js
-const buf = new ArrayBuffer(16);
-const view = new DataView(buf);
-view.setInt32(0, 42, true);
-view.setFloat32(4, 3.14);
-console.log(view.getInt32(0)); // 42
-```
+> 📄 **Code ví dụ:** [`examples/08-typedarray-binary-ops.js`](examples/08-typedarray-binary-ops.js)
 
 ### JSON — serialization
-```js
-const data = { name: 'A', scores: [90, 85, 92] };
-const json = JSON.stringify(data, null, 2);
-const parsed = JSON.parse(json);
-```
+> 📄 **Code ví dụ:** [`examples/09-json-serialization.js`](examples/09-json-serialization.js)
 
 ## 🔬 Performance Comparison
+
+Mục này đo "tốc độ thi" của các cấu trúc qua từng thao tác — đọc để biết đâu nhanh, đâu tốn bộ nhớ, tránh chọn theo cảm tính.
 
 | Operation | Array | Map | Set | Object |
 |---|---|---|---|---|
@@ -184,7 +151,13 @@ const parsed = JSON.parse(json);
 
 *Map lookup O(1) average with hash table, worst case O(n) with collisions.
 
+> **Cách đọc bảng này:** mỗi ô là độ phức tạp — **O(1)** là "chộp ngay" bất kể dữ liệu to cỡ nào, **O(n)** là "phải lục từ đầu tới cuối". Hàng đáng chú ý nhất là **Delete by key**: Map/Set xóa O(1) còn Array phải dời cả dãy. Chú thích * ở dưới giải thích thêm cho Map.
+
+> **Tóm gọn 1 câu:** Performance là điểm thắng của Map/Set khi xóa và tra theo key; Array giữ ngôi khi cần index và ít tốn RAM.
+
 ## 📊 Best Practices
+
+Mục này là "quy tắc sống" — 6 thói quen tốt giúp bạn dùng cấu trúc dữ liệu đúng chuẩn ngay từ đầu, không phải sửa về sau.
 
 1. **Default:** dùng Array cho danh sách có thứ tự
 2. **Object key:** dùng Map thay Object cho frequent get/set
@@ -194,6 +167,9 @@ const parsed = JSON.parse(json);
 6. **API exchange:** JSON.stringify + JSON.parse, handle edges
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" vào từng bài chi tiết — mỗi cấu trúc một chuyên mục riêng đang chờ bạn.
+
 - Xem thêm: `03_data-structures/01_arrays` (Array chi tiết)
 - Xem thêm: `03_data-structures/02_keyed-collections` (Map/Set/WeakMap/WeakSet)
 - Xem thêm: `03_data-structures/03_typed-arrays` (Binary data)
@@ -201,31 +177,13 @@ const parsed = JSON.parse(json);
 
 ## 🆕 ES2025+ — Grouping & Set Methods
 
+Mục này giới thiệu "tân binh" của JS hiện đại: nhóm dữ liệu một dòng với `groupBy()`, và các phép toán tập hợp native của Set — thay thế mấy vòng lặp thủ công ngày xưa.
+
 ### Object.groupBy() / Map.groupBy() — nhóm dữ liệu một dòng
 
 **Browser support:** Chrome 117+, Firefox 119+, Safari 17.4+, Node 21+ (ES2024).
 
-```js
-const inventory = [
-  { name: 'asparagus', type: 'veg', qty: 5 },
-  { name: 'bananas',   type: 'fruit', qty: 0 },
-  { name: 'goat',      type: 'meat', qty: 23 },
-];
-
-// ❌ Trước: reduce thủ công
-const old = inventory.reduce((acc, item) => {
-  (acc[item.type] ??= []).push(item);
-  return acc;
-}, {});
-
-// ✅ Object.groupBy — key bị coerce thành string
-const byType = Object.groupBy(inventory, ({ type }) => type);
-// { veg: [...], fruit: [...], meat: [...] }
-
-// ✅ Map.groupBy — key giữ nguyên kiểu (object, number, NaN...)
-const byQty = Map.groupBy(inventory, ({ qty }) => (qty > 0 ? 'inStock' : 'soldOut'));
-console.log(byQty.get('inStock')); // các item còn hàng
-```
+> 📄 **Code ví dụ:** [`examples/10-object-groupby-map-groupby-nhom-du-lieu-mot.js`](examples/10-object-groupby-map-groupby-nhom-du-lieu-mot.js)
 
 > 📖 MDN: [Object.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy) · [Map.groupBy()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/groupBy)
 
@@ -233,22 +191,7 @@ console.log(byQty.get('inStock')); // các item còn hàng
 
 **Browser support:** Chrome 122+, Firefox 127+, Safari 17+, Node 22+ (Baseline 2024).
 
-```js
-const a = new Set([1, 2, 3, 4]);
-const b = new Set([3, 4, 5, 6]);
-
-// ❌ Trước: viết tay
-const intersectOld = new Set([...a].filter(x => b.has(x))); // {3, 4}
-
-// ✅ ES2025: 7 method chuẩn toán học trên Set.prototype
-console.log(a.union(b));                  // Set {1, 2, 3, 4, 5, 6}  (A ∪ B)
-console.log(a.intersection(b));           // Set {3, 4}              (A ∩ B)
-console.log(a.difference(b));             // Set {1, 2}              (A \ B)
-console.log(a.symmetricDifference(b));    // Set {1, 2, 5, 6}        (A △ B)
-console.log(a.isSubsetOf(b));             // false                   (A ⊆ B?)
-console.log(a.isSupersetOf(b));           // false                   (A ⊇ B)
-console.log(a.isDisjointFrom(new Set([9, 10]))); // true             (rời nhau)
-```
+> 📄 **Code ví dụ:** [`examples/11-set-methods-phep-toan-tap-hop-native.js`](examples/11-set-methods-phep-toan-tap-hop-native.js)
 
 | Method | Trả về | Dùng khi |
 |---|---|---|
@@ -258,6 +201,8 @@ console.log(a.isDisjointFrom(new Set([9, 10]))); // true             (rời nhau
 | `symmetricDifference()` | Set mới | Phần tử chỉ thuộc 1 trong 2 tập |
 | `isSubsetOf()` / `isSupersetOf()` | boolean | Kiểm tra quan hệ bao hàm |
 | `isDisjointFrom()` | boolean | Kiểm tra 2 tập không giao nhau |
+
+> **Cách đọc bảng này:** đây là "menu toán tập hợp" — tên method nói lên phép toán (union = hợp, intersection = giao, difference = hiệu...). Cột **Dùng khi** chính là ví dụ đời thường của phép toán đó, đọc là hiểu ngay nên dùng cái nào.
 
 > 📖 MDN: [Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) · [union()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/union) · [intersection()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/intersection) · [difference()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/difference)
 >

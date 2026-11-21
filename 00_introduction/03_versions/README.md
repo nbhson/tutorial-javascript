@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript được chuẩn hóa bởi **ECMA International** với tên chính thức là **ECMAScript** (viết tắt **ES**). Mỗi phiên bản thêm tính năng mới vào ngôn ngữ. Kể từ **ES6 (2015)**, TC39 chuyển sang mô hình **phát hành hằng năm** — mỗi tháng 6 hằng năm công bố bản mới, đặt tên theo năm (ECMAScript 2016, 2017, 2018…).
+Mục này giải thích hệ thống tên gọi "ES5, ES6, ES2020…" — đọc để không còn bối rối khi tài liệu nhắc đến các version này.
+
+JavaScript được chuẩn hóa bởi **ECMA International** với tên chính thức là **ECMAScript** (viết tắt **ES**). Mỗi phiên bản thêm tính năng mới vào ngôn ngữ. Kể từ **ES6 (2015)**, TC39 chuyển sang mô hình **phát hành hằng năm** — mỗi tháng 6 hằng năm công bố bản mới, đặt tên theo năm (ECMAScript 2016, 2017, 2018…). Hãy hình dung như các bộ lịch: từ 2015 trở đi, mỗi năm JS được "tặng" một bộ tính năng mới đúng dịp hè.
 
 Việc hiểu các phiên bản này giúp bạn:
 - Biết tính năng bạn đang dùng có từ phiên bản nào.
@@ -30,7 +32,11 @@ Việc hiểu các phiên bản này giúp bạn:
 | **ES2024** | 2024 | `Promise.withResolvers`, `RegExp v` flag (unicode sets), `Array.prototype.with`, `Set.prototype.intersection/union/difference` |
 | **ESNext** | — | Tên gọi động cho phiên bản đang phát triển (Stage 0–3 proposals) |
 
+> **Cách đọc bảng này:** đọc theo cột "Năm" từ trên xuống; cột "Tính năng tiêu biểu" liệt kê "quà" của từng version — không cần nhớ hết, chỉ cần nhớ 3 mốc lớn: ES5 (2009), ES6 (2015), và ES2020 (`?.`, `??`).
+
 ### Quy trình TC39 — 4 Giai đoạn (Stages)
+
+Mục con này giải thích "hành trình" một ý tưởng trở thành tính năng chính thức — đọc để hiểu vì sao không nên dùng tính năng "mới toanh" trong production.
 
 ```
 Stage 0 (Strawman)      → Ý tưởng, thảo luận mở trên mailing list
@@ -52,17 +58,16 @@ Stage 4 (Finished)      → Chính thức đưa vào ECMAScript standard
 
 ### Cách kiểm tra hỗ trợ trình duyệt
 
+Mục con này chỉ cho bạn 3 cách xác định "trình duyệt của người dùng có hiểu tính năng này không" — dùng trước khi đưa tính năng mới vào code.
+
 1. **[kangax.github.io/compat-table](https://kangax.github.io/compat-table/)** — bảng so sánh chi tiết theo từng tính năng, cập nhật real-time.
 2. **[caniuse.com](https://caniuse.com)** — mức hỗ trợ theo trình duyệt (phiên bản cụ thể).
 3. **Kiểm tra thủ công trong code:**
-   ```js
-   // Check tính năng có tồn tại không
-   console.log("at" in Array.prototype);          // ES2022
-   console.log("group" in Array.prototype);        // ES2023
-   console.log(typeof globalThis !== "undefined"); // ES2020
-   ```
+   > 📄 **Code ví dụ:** [`examples/01-cach-kiem-tra-ho-tro-trinh-duyet.js`](examples/01-cach-kiem-tra-ho-tro-trinh-duyet.js)
 
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết bài gồm những phần nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 03_versions/
@@ -76,6 +81,8 @@ Stage 4 (Finished)      → Chính thức đưa vào ECMAScript standard
 
 ## ✅ Điểm mạnh — Tại sao nên nắm vững
 
+Mục này nêu những việc bạn làm được khi thuộc lòng "bản đồ versions" — đọc để thấy nó không chỉ là kiến thức cho vui.
+
 | # | Lợi ích | Giải thích |
 |---|---------|-----------|
 | 1 | **Đánh giá risk tương thích** | Biết tính năng từ ES nào → ước lượng browser support |
@@ -87,7 +94,11 @@ Stage 4 (Finished)      → Chính thức đưa vào ECMAScript standard
 | 7 | **Sử dụng proper feature detection** | `if ("flatMap" in Array.prototype)` thay vì browser sniffing |
 | 8 | **Tham gia discussion TC39** | Theo dõi proposals trên github.com/tc39 |
 
+> **Cách đọc bảng này:** mỗi dòng là một việc làm được nhờ nắm versions; dòng 1 và 3 dùng nhiều nhất trong công việc hằng ngày khi quyết định "code này có chạy được trên trình duyệt của user không".
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của "chuyện versions" — đa số hiểu lầm xoay quanh tên gọi, stage, và sự khác nhau giữa transpile với polyfill.
 
 | # | Bẫy | Ví dụ |
 |---|-----|-------|
@@ -100,7 +111,13 @@ Stage 4 (Finished)      → Chính thức đưa vào ECMAScript standard
 | 7 | **Tính năng Stage 4 ≠ được hỗ trợ 100%** | Vẫn cần kiểm tra caniuse — IE11 hỗ trợ ES5 nhưng không phải ES6+ |
 | 8 | **Nhầm `nullish coalescing` với `logical OR`** | `"" ?? "default"` → `""` (vì `""` không nullish), nhưng `"" \|\| "default"` → `"default"` |
 
+> **Cách đọc bảng này:** mỗi dòng là một hiểu lầm dễ mắc, bẫy 6 (transpile ≠ polyfill) là cái gây lỗi production nhiều nhất — cột "Ví dụ" mô tả tình huống cụ thể.
+
+> **Tóm gọn 1 câu:** Hiểu versions là hiểu "tính năng này thuộc đời nào" — biết thế mới quyết định đúng: polyfill, transpile, hay dùng thoải mái.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống công việc mà kiến thức versions "đổi cơm" — đọc để thấy nó gắn với quyết định kỹ thuật hằng ngày.
 
 1. **Chọn cú pháp cho dự án** — khi phải hỗ trợ nhiều trình duyệt (trường học, government site) — ưu tiên ES5-safe hoặc transpile.
 2. **Đọc spec hoặc bảng tin "What's new in ES202X"** — phân biệt được tính năng nào đã chính thức.
@@ -112,111 +129,27 @@ Stage 4 (Finished)      → Chính thức đưa vào ECMAScript standard
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 4 ví dụ: từ so sánh "thế hệ cú pháp" đến feature detection kiểu professional — làm tuần tự để thấy lý thuyết sống dần.
+
 ### Ví dụ 1: Các "thế hệ" cú pháp khác nhau
 
-```js
-// ── ES5 (2009): var + function expression + callback ──
-var mang = [1, 2, 3];
-var gapDoi = mang.map(function (n) { return n * 2; });
-
-// ── ES6 / ES2015 (2015): arrow + template string + let/const ──
-const gapBa = mang.map((n) => n * 3);
-console.log(`ES5: ${gapDoi.join(",")} | ES6: ${gapBa.join(",")}`);
-// ES5: 2, 4, 6 | ES6: 3, 6, 9
-
-// ── ES2016 (2016): includes, exponentiation ──
-console.log(mang.includes(2));   // true
-console.log(2 ** 10);            // 1024
-
-// ── ES2017 (2017): async/await ──
-async function layDuLieu() {
-  const p = await Promise.resolve(42);
-  return p;
-}
-
-// ── ES2020 (2020): optional chaining + nullish coalescing ──
-const cauHinh = {};
-console.log(cauHinh?.server?.port ?? 3000); // 3000 — ?? chỉ thay nullish, không thay falsy
-console.log(cauHinh?.server?.port || 3000); // 3000 — || thay mọi falsy ((bao gồm 0, ""))
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-cac-the-he-cu-phap.js`](examples/02-vi-du-1-cac-the-he-cu-phap.js)
 
 ### Ví dụ 2: Feature detection — cách professional check compatibility
 
-```js
-// Kiểm tra thủ công tính năng có tồn tại
-const features = {
-  optionalChaining: typeof Symbol !== "undefined" && "optionalChaining" in {},
-  arrayFlat: "flat" in Array.prototype,
-  promiseAllSettled: "allSettled" in Promise,
-  globalThis: typeof globalThis !== "undefined",
-  atMethod: "at" in Array.prototype,
-};
-
-console.log(features);
-// {
-//   arrayFlat: true,
-//   promiseAllSettled: true,
-//   globalThis: true,
-//   atMethod: true,
-//   ...
-// }
-
-// fallback nếu không có
-const safeFlat = features.arrayFlat
-  ? (arr) => arr.flat()
-  : (arr) => arr.reduce((acc, val) => acc.concat(Array.isArray(val) ? val : [val]), []);
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-2-feature-detection-cach-professional-check.js`](examples/03-vi-du-2-feature-detection-cach-professional-check.js)
 
 ### Ví dụ 3: So sánh behavior giữa ES5 và ES6+
 
-```js
-// ── ES5: var có function scope, hoisted về undefined ──
-function testVar() {
-  if (true) {
-    var x = 10;
-  }
-  console.log(x); // 10 — var thoát khỏi if block!
-}
-testVar();
-
-// ── ES6: let có block scope, TDZ ──
-function testLet() {
-  if (true) {
-    let y = 10;
-  }
-  // console.log(y); // ReferenceError: y is not defined
-}
-testLet();
-
-// ── ES6: const không gán lại được ──
-const CONST_VAL = 100;
-// CONST_VAL = 200; // TypeError: Assignment to constant variable
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-3-so-sanh-behavior-giua-es5.js`](examples/04-vi-du-3-so-sanh-behavior-giua-es5.js)
 
 ### Ví dụ 4: Timeline — xác định version của một method
 
-```js
-// Xác định method thuộc version nào
-const methods = [
-  ["forEach", "ES5 (2009)"],
-  ["includes", "ES2016"],
-  ["flat", "ES2019"],
-  ["at", "ES2022"],
-  ["toSorted", "ES2023"],
-];
-
-for (const [method, version] of methods) {
-  const supported = method in Array.prototype;
-  console.log(`${method.padEnd(12)} → ${supported ? "✅" : "❌"} (${version})`);
-}
-// forEach         → ✅ (ES5 (2009))
-// includes        → ✅ (ES2016)
-// flat            → ✅ (ES2019)
-// at              → ✅ (ES2022)
-// toSorted        → ✅ (ES2023)
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-4-timeline-xac-inh-version-cua.js`](examples/05-vi-du-4-timeline-xac-inh-version-cua.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các cách tiếp cận học versions với nhau — đọc để chọn lộ trình hợp với mình.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -226,7 +159,11 @@ for (const [method, version] of methods) {
 | **Dùng Babel playground** | Thấy instant result của tính năng mới | Không hiểu "tại sao" và "khi nào" |
 | **Xem kangax compat-table** | Biết browser support chi tiết | Chỉ là bảng, không có giải thích |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách học; dòng 1–2 là hai lộ trình chính — theo "năm ra mắt" hay theo "chủ đề", còn dòng 3–5 là nguồn tra cứu bổ sung khi cần chính xác.
+
 ## 📊 Performance & Best Practices
+
+Mục này biến kiến thức versions thành quy tắc deploy: biết rõ target của mình trước khi bấm nút phát hành.
 
 - **Target ES2015+ cho frontend** — trừ khi phải hỗ trợ IE, hãy transpile xuống ES2015 và dùng polyfill cho tính năng mới hơn.
 - **Kiểm tra caniuse trước khi dùng tính năng ES mới** — đặc biệt quan trọng với government/school projects.
@@ -235,7 +172,11 @@ for (const [method, version] of methods) {
 - **Update dependencies định kỳ** — Babel, polyfill packages thường xuyên để support latest browser versions.
 - **Know your audience** — statistic usage của browser target project quyết định ES target.
 
+> **Tóm gọn 1 câu:** Target ES2015+ mặc định, kiểm tra caniuse trước khi xài tính năng mới, feature detection thay cho đoán mò — đó là bộ quy tắc "deploy ngủ yên".
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu lịch sử hoặc từng tính năng cụ thể.
 
 - Xem thêm: `00_introduction/02_history-of-javascript/` — lịch sử ra đời và các mốc quan trọng
 - Xem thêm: `01_variables/01_declarations/01_let-and-const/` — `let`/`const` từ ES6 thay `var`

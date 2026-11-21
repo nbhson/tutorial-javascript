@@ -2,12 +2,12 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu sự kiện trong DOM — đọc để hiểu cách "đặt tai nghe" lên phần tử và phản hồi khi người dùng thao tác. Ví von: gắn event giống cài chuông cửa — khách gõ (click, scroll, keydown) thì chuông kêu, và người ra mở cửa chính là hàm handler bạn đăng ký qua `addEventListener`.
+
 **Event** là tín hiệu trình duyệt phát ra khi có điều gì đó xảy ra với trang: click, scroll, keydown, submit, load... JavaScript có thể **đăng ký lắng nghe** để phản hồi qua `addEventListener`.
 
 ### addEventListener syntax
-```js
-element.addEventListener(type, handler, options)
-```
+> 📄 **Code ví dụ:** [`examples/01-addeventlistener-syntax.js`](examples/01-addeventlistener-syntax.js)
 
 | Option | Kiểu mặc định | Ý nghĩa |
 |---|---|---|
@@ -16,74 +16,35 @@ element.addEventListener(type, handler, options)
 | `{once: false}` | false | Tự remove sau lần gọi đầu tiên |
 | `{passive: false}` | false | Handler có thể gọi preventDefault(); `{passive: true}` thông báo handler không gọi preventDefault → browser optimize scroll |
 
+> **Cách đọc bảng này:** mỗi dòng là một option của addEventListener; cột "Kiểu mặc định" cho biết không truyền gì thì hành vi ra sao — dùng bảng này khi muốn tinh chỉnh thứ tự chạy, tự dọn listener, hay tăng tốc scroll.
+
 ### Event object — thông tin truyền vào handler
-```js
-element.addEventListener('click', (e) => {
-  e.target         // element phát sinh event (leaf/deepest)
-  e.currentTarget  // element đang lắng nghe (có thể là parent)
-  e.type           // type event: "click", "keydown"...
-  e.timeStamp      // timestamp ms khi event xảy ra
-  e.clientX/Y      // vị trí chuột trong viewport
-  e.pageX/Y        // vị trí chuột trong document
-  e.key            // phím nhấn (keydown/keyup)
-  e.preventDefault() // chặn hành vi mặc định
-  e.stopPropagation() // chặn bubbling/capturing
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-event-object-thong-tin-truyen-vao-handler.js`](examples/02-event-object-thong-tin-truyen-vao-handler.js)
 
 ### Phân biệt target vs currentTarget — bẫy phổ biến
-```html
-<ul id="list">
-  <li><button>Click</button></li>
-</ul>
-```
-```js
-document.getElementById('list').addEventListener('click', (e) => {
-  console.log(e.target.tagName);     // "BUTTON" — element click thật
-  console.log(e.currentTarget.tagName); // "UL" — element đang listen
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-phan-biet-target-vs-currenttarget-bay-pho-bien.html`](examples/03-phan-biet-target-vs-currenttarget-bay-pho-bien.html)
+> 📄 **Code ví dụ:** [`examples/04-phan-biet-target-vs-currenttarget-bay-pho-bien.js`](examples/04-phan-biet-target-vs-currenttarget-bay-pho-bien.js)
+
+> **Tóm gọn 1 câu:** Event là "chuông cửa" — `addEventListener` cài chuông, event object là "thông tin khách" (ai gõ, gõ ở đâu: `target` vs `currentTarget`).
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho từng option của addEventListener — đọc để thấy once, passive, capture chạy ra sao trong thực tế.
+
 ### Click handler cơ bản
-```js
-const btn = document.querySelector("button");
-btn.addEventListener("click", (e) => {
-  console.log("Target:", e.target.tagName);
-  console.log("CurrentTarget:", e.currentTarget.tagName);
-  console.log("Mouse x/y:", e.clientX, e.clientY);
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-click-handler-co-ban.js`](examples/05-click-handler-co-ban.js)
 
 ### Once option — tự remove sau lần đầu
-```js
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("Chỉ chạy 1 lần");
-}, { once: true });
-```
+> 📄 **Code ví dụ:** [`examples/06-once-option-tu-remove-sau-lan-au.js`](examples/06-once-option-tu-remove-sau-lan-au.js)
 
 ### Passive scroll handler
-```js
-window.addEventListener("scroll", () => {
-  // chỉ đọc, không preventDefault → passive an toàn
-  // browser có thể optimize scroll performance
-}, { passive: true });
-```
+> 📄 **Code ví dụ:** [`examples/07-passive-scroll-handler.js`](examples/07-passive-scroll-handler.js)
 
 ### Capture để đóng modal click-outside
-```js
-document.addEventListener("click", (e) => {
-  if (!modal.contains(e.target)) closeModal();
-}, { capture: true }); // bắt từ document trước khi bubble xuống button close
-```
+> 📄 **Code ví dụ:** [`examples/08-capture-e-ong-modal-click-outside.js`](examples/08-capture-e-ong-modal-click-outside.js)
 
 ### Multiple handlers trên cùng element
-```js
-btn.addEventListener('click', () => console.log('handler 1'));
-btn.addEventListener('click', () => console.log('handler 2'));
-// Click → in "handler 1" rồi "handler 2" (theo thứ tự đăng ký)
-```
+> 📄 **Code ví dụ:** [`examples/09-multiple-handlers-tren-cung-element.js`](examples/09-multiple-handlers-tren-cung-element.js)
 
 ## ✅ Điểm mạnh
 
@@ -99,10 +60,7 @@ btn.addEventListener('click', () => console.log('handler 2'));
 
 1. **`e.target` !== `e.currentTarget` khi event bubble từ con lên cha** — target là element click thật, currentTarget là element đang listen.
 2. **`removeEventListener` cần chính xác cùng function reference** — anonymous function không remove được:
-   ```js
-   btn.addEventListener('click', () => console.log('x'));
-   btn.removeEventListener('click', () => console.log('x')); // ❌ KHÔNG work — khác function reference
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 3. **`passive: true` không tương thích với `e.preventDefault()`** — nếu handler gọi preventDefault khi passive, browser sẽ ignore và log warning.
 4. **Event listener trên detached element** — element bị remove khỏi DOM nhưng listener vẫn tồn tại → memory leak.
 5. **Bubble vs Capture order** — capture chạy trước (root→leaf), bubble chạy sau (leaf→root). Hiểu sai thứ tự gây bug.
@@ -120,108 +78,28 @@ btn.addEventListener('click', () => console.log('handler 2'));
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Click handler cơ bản
-```js
-const btn = document.querySelector("button");
-btn.addEventListener("click", (e) => {
-  console.log("Target:", e.target.tagName);       // "BUTTON"
-  console.log("CurrentTarget:", e.currentTarget.tagName); // "BUTTON"
-  console.log("Mouse x/y:", e.clientX, e.clientY);
-  console.log("Time:", e.timeStamp);              // ms since page load
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-click-handler-co-ban.js`](examples/11-vi-du-1-click-handler-co-ban.js)
 
 ### Ví dụ 2: Once option
-```js
-document.addEventListener("DOMContentLoaded", () => {
-  console.log("Chỉ chạy 1 lần khi DOM ready");
-  // Tự động remove sau lần gọi đầu
-}, { once: true });
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-once-option.js`](examples/12-vi-du-2-once-option.js)
 
 ### Ví dụ 3: Passive scroll handler
-```js
-window.addEventListener("scroll", () => {
-  // Chỉ đọc scroll position, không preventDefault
-  // { passive: true } giúp browser optimize
-  const scrolled = window.pageYOffset;
-  console.log('Scrolled:', scrolled);
-}, { passive: true });
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-passive-scroll-handler.js`](examples/13-vi-du-3-passive-scroll-handler.js)
 
 ### Ví dụ 4: Capture để đóng modal click-outside
-```js
-const modal = document.querySelector('.modal');
-
-// Capture phase: document → modal
-document.addEventListener("click", (e) => {
-  if (!modal.contains(e.target)) {
-    modal.classList.add('hidden');
-  }
-}, { capture: true });
-
-// Button close vẫn hoạt động (bubble phase sau capture)
-modal.querySelector('.close-btn').addEventListener("click", (e) => {
-  e.stopPropagation(); // ngăn bubble lên document
-  modal.classList.add('hidden');
-});
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-capture-e-ong-modal-click.js`](examples/14-vi-du-4-capture-e-ong-modal-click.js)
 
 ### Ví dụ 5: Keyboard events
-```js
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') {
-    closeModal();
-  }
-  if (e.ctrlKey && e.key === 's') {
-    e.preventDefault(); // chặn browser save dialog
-    saveDocument();
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-keyboard-events.js`](examples/15-vi-du-5-keyboard-events.js)
 
 ### Ví dụ 6: Multiple handlers trên cùng element
-```js
-const btn = document.querySelector('#action-btn');
-
-btn.addEventListener('click', () => console.log('Handler 1: log'));
-btn.addEventListener('click', () => console.log('Handler 2: analytics'));
-btn.addEventListener('click', () => console.log('Handler 3: update UI'));
-
-// Click → in 3 dòng theo thứ tự
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-multiple-handlers-tren-cung-element.js`](examples/16-vi-du-6-multiple-handlers-tren-cung-element.js)
 
 ### Ví dụ 7: Touch events cho mobile
-```js
-const slider = document.querySelector('.slider');
-let startX = 0;
-
-slider.addEventListener('touchstart', (e) => {
-  startX = e.touches[0].clientX;
-}, { passive: true });
-
-slider.addEventListener('touchmove', (e) => {
-  const diff = e.touches[0].clientX - startX;
-  slider.style.transform = `translateX(${diff}px)`;
-}, { passive: true });
-
-slider.addEventListener('touchend', () => {
-  if (Math.abs(startX - /* end pos */) > 50) {
-    console.log('Swipe detected');
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-touch-events-cho-mobile.js`](examples/17-vi-du-7-touch-events-cho-mobile.js)
 
 ### Ví dụ 8: Event delegation pattern
-```js
-const list = document.querySelector('#task-list');
-list.addEventListener('click', (e) => {
-  const li = e.target.closest('li');
-  if (li && e.target.classList.contains('delete')) {
-    li.remove();
-  }
-});
-// 1 listener ở ul lo được mọi button.delete bên trong — thêm/xóa li tùy ý
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-8-event-delegation-pattern.js`](examples/18-vi-du-8-event-delegation-pattern.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -231,7 +109,11 @@ list.addEventListener('click', (e) => {
 | **onclick property** | ❌ Chỉ 1 | ✅ Có | ⚠️ `<button onclick="...">` | ❌ Legacy |
 | **inline onclick="..."** | ❌ Chỉ 1 | ❌ Khó | ✅ Có | ❌ Bad practice |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách gắn sự kiện; chốt chọn bằng cột "Modern?" — chỉ dòng đầu tiên là chuẩn hiện đại, hai dòng còn lại chỉ giữ lại khi đọc code cũ.
+
 ## 📊 Performance & Best Practices
+
+Mục này là thói quen gắn event sạch và không gây leak — đọc trước khi code tương tác.
 
 - **Prefer `addEventListener` over `onclick`** — multiple handlers, removable, cleaner.
 - **Use `{ passive: true }` cho scroll/touch** — báo cho browser biết handler không preventDefault → optimize.
@@ -240,6 +122,8 @@ list.addEventListener('click', (e) => {
 - **Store handler reference** — cần `removeEventListener` → lưu function vào biến, không dùng anonymous.
 - **Avoid listener trên document nếu không cần** — mỗi listener có overhead, giới hạn scope.
 - **Remove listeners on unmount** — component cleanup để tránh memory leak.
+
+> **Tóm gọn 1 câu:** `addEventListener` cài được nhiều chuông và gỡ được khi cần — nhớ `{once: true}`, `{passive: true}` và luôn giữ reference handler để gỡ đúng.
 
 ## 🔗 Liên kết chéo
 

@@ -6,11 +6,13 @@
 
 Shadow DOM may include both `<style>` and `<link rel="stylesheet" href="…">` tags. In the latter case, stylesheets are HTTP-cached, so they are not redownloaded for multiple components that use same template.
 
+This section answers a practical question: when component styles and page styles clash, who wins? You need it so your component never turns ugly inside a strange page.
+
 As a general rule, local styles work only inside the shadow tree, and document styles work outside of it. But there are few exceptions.
 
 ## [:host](#host)
 
-The `:host` selector allows to select the shadow host (the element containing the shadow tree).
+The `:host` selector allows to select the shadow host (the element containing the shadow tree). Picture the shadow host as a candy wrapper. The shadow tree is the candy inside. `:host` lets the candy decorate its own wrapper.
 
 For instance, we’re making `<custom-dialog>` element that should be centered. For that we need to style the `<custom-dialog>` element itself.
 
@@ -46,7 +48,11 @@ customElements.define('custom-dialog', class extends HTMLElement {
 </custom-dialog>
 ```
 
+> **One-line summary:** `:host` is the selector a component uses to style its own root element from the inside.
+
 ## [Cascading](#cascading)
+
+This section settles the “who wins” fight between inner and outer styles. You need it to predict the final look of a component.
 
 The shadow host (`<custom-dialog>` itself) resides in the light DOM, so it’s affected by document CSS rules.
 
@@ -66,11 +72,15 @@ custom-dialog {
 
 It’s very convenient, as we can setup “default” component styles in its `:host` rule, and then easily override them in the document.
 
-The exception is when a local property is labelled `!important`, for such properties, local styles take precedence.
+The exception is when a local property is labelled `!important`, for such properties, local styles take precedence. It works like a “not sold separately” sticker on a shelf — the outside cannot override it.
+
+> **One-line summary:** The document style beats `:host` on conflicts; only `!important` inside flips the winner.
 
 ## [:host(selector)](#host-selector)
 
-Same as `:host`, but applied only if the shadow host matches the `selector`.
+This section upgrades `:host` into a conditional version. You need it when the style should apply only in some situations.
+
+Same as `:host`, but applied only if the shadow host matches the `selector`. Think of “decorate the shop only on holidays” — no holiday, no decoration.
 
 For example, we’d like to center the `<custom-dialog>` only if it has `centered` attribute:
 
@@ -115,7 +125,11 @@ Now the additional centering styles are only applied to the first dialog: `<cust
 
 To summarize, we can use `:host`-family of selectors to style the main element of the component. These styles (unless `!important`) can be overridden by the document.
 
+> **One-line summary:** `:host(selector)` applies styles only when the host matches the condition — conditional styling for the root element.
+
 ## [Styling slotted content](#styling-slotted-content)
+
+This section deals with grading the content that users drop into slots. You need it because slotted content ignores local styles.
 
 Now let’s consider the situation with slots.
 
@@ -218,9 +232,15 @@ Please note, `::slotted` selector can’t descend any further into the slot. The
 
 Also, `::slotted` can only be used in CSS. We can’t use it in `querySelector`.
 
+> **One-line summary:** Slotted content follows document styles; from inside, reach it only via `<slot>` inheritance or `::slotted(selector)`.
+
 ## [CSS hooks with custom properties](#css-hooks-with-custom-properties)
 
+This section shows the official “back door” for outside styling. You need it when `:host` is not enough.
+
 How do we style internal elements of a component from the main document?
+
+Think of it like opening windows for guests. The inner walls are locked (shadow DOM), but you can leave a few windows open (CSS variables). A guest changes the curtain color by reaching through that window.
 
 Selectors like `:host` apply rules to `<custom-dialog>` element or `<user-card>`, but how to style shadow DOM elements inside them?
 
@@ -285,7 +305,11 @@ customElements.define('user-card', class extends HTMLElement {
 </user-card>
 ```
 
+> **One-line summary:** Custom CSS properties are “windows” through the shadow DOM: inside use `var(--name, default)`, outside assign the value.
+
 ## [Summary](#summary)
+
+This final part wraps up Shadow DOM styling. Skim it to recall every route a style can take.
 
 Shadow DOM can include styles, such as `<style>` or `<link rel="stylesheet">`.
 
@@ -308,3 +332,5 @@ CSS custom properties pierce through shadow DOM. They are used as “hooks” to
 2. Component author publishes these properties for developers, they are same important as other public component methods.
 3. When a developer wants to style a title, they assign `--component-name-title` CSS property for the shadow host or above.
 4. Profit!
+
+> **One-line summary:** Local and document styles split their territories, document wins conflicts; custom CSS properties are the hooks for outside customization.

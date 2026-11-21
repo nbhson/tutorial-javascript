@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này trả lời đúng câu hỏi trong tiêu đề: JavaScript là gì, nó đứng ở đâu trong bộ ba công nghệ web, và có những tính chất gì làm nên "tính cách" của nó.
+
 **JavaScript** (viết tắt **JS**) là một ngôn ngữ lập trình **thông dịch cấp cao** (high-level, compiled JIT), và là một trong ba công nghệ cốt lõi của **World Wide Web**, bên cạnh **HTML** (cấu trúc) và **CSS** (trình bày). Nếu ví trang web như một con người, thì HTML là bộ xương, CSS là quần áo, và JavaScript là **bộ não** — thứ giúp trang web "suy nghĩ", phản ứng, và tương tác với người dùng.
 
 Bạn gặp JavaScript mọi nơi: thanh trượt tìm kiếm tự động hoàn thành, menu đổ xuống khi hover, xác thực form ngay khi gõ, bản đồ tương tác, game trên trình duyệt, ứng dụng máy chủ, app desktop, app di động… Tất cả đều có thể được xây dựng bằng JavaScript.
@@ -20,6 +22,8 @@ Bạn gặp JavaScript mọi nơi: thanh trượt tìm kiếm tự động hoàn
 
 ### Tại sao JavaScript chạy được ở đâu cũng được?
 
+Mục con này giải thích câu "write once, run anywhere" của JS đến từ đâu — đam về các engine, "cỗ máy" thực thi code của bạn.
+
 JavaScript engine là trái tim của mọi môi trường chạy JS:
 
 | Engine | Trình duyệt / Môi trường |
@@ -29,42 +33,25 @@ JavaScript engine là trái tim của mọi môi trường chạy JS:
 | **JavaScriptCore (Nitro)** | Safari, WebKit |
 | **JSCore** | React Native (iOS) |
 
-Tất cả các engine này đều thực thi cùng một **đặc tả ECMAScript** — chuẩn do TC39 soạn thảo — nên code JS chạy tương đối đồng nhất giữa các môi trường (dù có chênh lệch nhỏ về API thuộc môi trường).
+> **Cách đọc bảng này:** cột "Engine" là tên "cỗ máy" dịch code JS thành hành động, cột bên phải cho biết cỗ máy đó nằm ở đâu — V8 là cái bạn sẽ nghe nhắc nhiều nhất vì Node.js và Chrome cùng dùng nó.
+
+Tất cả các engine này đều thực thi cùng một **đặc tả ECMAScript** — chuẩn do TC39 soạn thảo — nên code JS chạy tương đối đồng nhất giữa các môi trường (dù có chênh lệch nhỏ về API thuộc môi trường). Hãy hình dung ECMAScript như bản quy định chung của môn bóng đá: mỗi engine là một đội trọng tài, ai cũng theo cùng luật nên trận đấu diễn ra như nhau ở mọi sân.
+
+> **Tóm gọn 1 câu:** JavaScript là bộ não của trang web — một ngôn ngữ động, hàm là giá trị, kế thừa qua prototype, và nhờ chuẩn ECMAScript nên chạy được gần như mọi nơi.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này cho bạn "mùi vị đầu tiên" của code JS: không khai báo kiểu, không cần main(), không cần biên dịch — lưu file `.js` là chạy được.
+
 JavaScript không yêu cầu khai báo kiểu, không cần main(), không cần biên dịch. File `.js` được nhúng vào HTML hoặc chạy trực tiếp bởi Node.js:
 
-```html
-<!-- Cách nhúng JS vào trang HTML -->
-<!DOCTYPE html>
-<html>
-<head>
-  <title>JS Demo</title>
-</head>
-<body>
-  <h1 id="title">Xin chào</h1>
-  <!-- defer: tải song song, chạy sau khi HTML parse xong -->
-  <script src="app.js" defer></script>
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/01-cau-truc-cu-phap.html`](examples/01-cau-truc-cu-phap.html)
 
-```js
-// app.js — syntax cơ bản nhất
-const greeting = "Hello, JavaScript!";
-console.log(greeting); // In ra console
-
-// Arrow function (ES6)
-const add = (a, b) => a + b;
-console.log(add(2, 3)); // 5
-
-// Object literal
-const user = { name: "Sơn", age: 23 };
-console.log(user.name); // "Sơn"
-```
+> 📄 **Code ví dụ:** [`examples/02-cau-truc-cu-phap.js`](examples/02-cau-truc-cu-phap.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này là lý do JS chiếm lĩnh bảng xếp hạng ngôn ngữ — đọc để hiểu vì sao học nó là khoản đầu tư tốt.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -77,7 +64,11 @@ console.log(user.name); // "Sơn"
 | 7 | **Cross-platform UI** | Electron cho desktop, React Native cho di động — cùng một ngôn ngữ |
 | 8 | **Cộng đồng đông đảo** | Hàng triệu developer, tài liệu dồi dào,Stack Overflow hoạt động mạnh |
 
+> **Cách đọc bảng này:** cột "Điểm mạnh" nêu tên lợi thế, cột "Lý do" cho biết nó thực chất nghĩa là gì — dòng 1–3 là lý do người mới nên chọn JS, dòng 6–7 là lý do các team lớn chọn.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của JS: phần lớn bẫy dưới đây bắt nguồn từ dynamic typing và lịch sử của ngôn ngữ — đọc trước để không ngạc nhiên khi gặp.
 
 | # | Bẫy | Ví dụ code |
 |---|-----|-----------|
@@ -92,7 +83,13 @@ console.log(user.name); // "Sơn"
 | 9 | **`[] + []` cho kết quả kỳ lạ** | `[] + []` → `""`, `{}` + `[]` → `0` — do automatic type coercion |
 | 10 | **Arrow function không có `this` riêng** | `const obj = { fn: () => this }` → `this` trỏ scope ngoài, không phải `obj` |
 
+> **Cách đọc bảng này:** mỗi dòng là một bẫy kèm "mẫu hiện trường" trong cột Ví dụ code; bẫy 1–2 (dynamic typing, coercion) gặp nhiều nhất khi mới học, còn bẫy 4–10 xuất hiện khi code lớn dần.
+
+> **Tóm gọn 1 câu:** JS linh hoạt như dao đa năng — gọn nhẹ và làm được mọi thứ, nhưng chính sự "dễ dãi" về kiểu dữ liệu là nguồn gốc của hầu hết bẫy liệt kê ở trên.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các việc đời thực JS đảm nhiệm tốt — đọc để thấy phạm vi của ngôn ngữ rộng hơn nhiều so với "làm hiệu ứng trang web".
 
 1. **Xây dựng tương tác website** — xác thực form, cập nhật nội dung không reload, animation, drag-and-drop.
 2. **Viết API / máy chủ** — Node.js + Express/NestJS cho REST API, real-time (Socket.io).
@@ -105,84 +102,31 @@ console.log(user.name); // "Sơn"
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ, mỗi ví dụ "diễn lại" một tính chất đã nêu ở phần khái niệm — làm tuần tự để thấy lý thuyết sống dần.
+
 ### Ví dụ 1: First-class function — hàm là giá trị
 
-```js
-// Gán hàm cho biến
-const chao = (ten) => `Xin chào, ${ten}!`;
-console.log(chao("Nam"));            // "Xin chào, Nam!"
-
-// Truyền hàm làm đối số (callback)
-function xuLy(x, fn) { return fn(x); }
-console.log(xuLy(5, chao));          // "Xin chào, 5!"
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-first-class-function-ham-la.js`](examples/03-vi-du-1-first-class-function-ham-la.js)
 
 ### Ví dụ 2: Dynamic typing — đổi kiểu linh hoạt
 
-```js
-let bien = "chuỗi";
-console.log(typeof bien);            // "string"
-bien = 42;                           // giờ là number
-console.log(typeof bien);            // "number"
-console.log(bien + 1);              // 43 (number + number)
-bien = "42";
-console.log(bien + 1);              // "421" (string concat)
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-dynamic-typing-oi-kieu-linh.js`](examples/04-vi-du-2-dynamic-typing-oi-kieu-linh.js)
 
 ### Ví dụ 3: Prototype inheritance — kế thừa qua prototype
 
-```js
-// Tạo object gốc (prototype)
-const dongVat = { tiengKeu: "..." };
-
-// Tạo object mới kế thừa từ dongVat
-const conCho = Object.create(dongVat);
-conCho.ten = "Buddy";
-
-console.log(conCho.ten);             // "Buddy" — thuộc tính riêng
-console.log(conCho.tiengKeu);        // "..." — kế thừa từ prototype
-console.log(Object.getPrototypeOf(conCho) === dongVat); // true
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-prototype-inheritance-ke-thua-qua.js`](examples/05-vi-du-3-prototype-inheritance-ke-thua-qua.js)
 
 ### Ví dụ 4: Đa mô hình — imperative + functional
 
-```js
-// Imperative: dùng vòng lặp
-let tong = 0;
-const so = [1, 2, 3, 4, 5];
-for (let i = 0; i < so.length; i++) {
-  tong += so[i];
-}
-console.log(tong);                   // 15
-
-// Functional: dùng reduce
-const tongFunctional = so.reduce((t, n) => t + n, 0);
-console.log(tongFunctional);         // 15 — cùng kết quả, code ngắn hơn
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-a-mo-hinh-imperative-functional.js`](examples/06-vi-du-4-a-mo-hinh-imperative-functional.js)
 
 ### Ví dụ 5: Kết hợp nhiều tính chất
 
-```js
-// First-class function + prototype + dynamic typing
-const nguoi = {
-  ten: "Sơn",
-  chao: function () {
-    return `Xin chào, tôi là ${this.ten}`;
-  },
-};
-
-// Thêm method mới vào prototype (động)
-Object.setPrototypeOf(nguoi, {
-  toiTen() {
-    return this.ten.toUpperCase();
-  },
-});
-
-console.log(nguoi.chao());           // "Xin chào, tôi là Sơn"
-console.log(nguoi.toiTen());         // "SƠN"
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-ket-hop-nhieu-tinh-chat.js`](examples/07-vi-du-5-ket-hop-nhieu-tinh-chat.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt JS cạnh các ngôn ngữ khác — đọc để biết JS mạnh ở đâu và nhường chỗ ở đâu, không phải để chọn "ngôn ngữ tốt nhất".
 
 | Ngôn ngữ | Điểm mạnh hơn JS | Điểm yếu so với JS |
 |----------|-----------------|-------------------|
@@ -192,7 +136,11 @@ console.log(nguoi.toiTen());         // "SƠN"
 | **C++** | Hiệu suất cực cao, control bộ nhớ | Lập trình phức tạp, dễ leak memory |
 | **Rust** | Memory-safe, async mạnh | Learning curve rất dốc |
 
+> **Cách đọc bảng này:** mỗi dòng là một ngôn ngữ "đối thủ"; cột trái nói gì đó nó làm tốt hơn JS, cột phải nói gì nó thiếu mà JS có — lưu ý TypeScript không phải "đối thủ" mà là lớp áo trên JS.
+
 ## 📊 Performance & Best Practices
+
+Mục này là cẩm nang thói quen tốt ngay từ ngày đầu viết JS — vài dòng gọn giúp bạn tránh phần lớn bug phổ biến.
 
 - **Luôn dùng `const` mặc định**, chuyển sang `let` khi cần gán lại — giảm bug vô tình ghi đè.
 - **Tránh `var`** trong code hiện đại — block scope của `let`/`const` an toàn hơn nhiều.
@@ -201,7 +149,11 @@ console.log(nguoi.toiTen());         // "SƠN"
 - **Dùng ESLint** — phát hiện lỗi tiềm ẩn (undefined variable, unused variable, strict mode).
 - **Cân nhắc TypeScript** khi dự án lớn — static typing giúp phát hiện lỗi trước khi chạy.
 
+> **Tóm gọn 1 câu:** `const` mặc định, tránh `var`, kiểm tra kiểu khi cần, và thêm TypeScript khi dự án lớn — bốn thói quen này là "mặt nạ chống bẫy" của dynamic typing.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài chi tiết hơn — đọc khi muốn đào sâu từng tính chất đã nhắc ở trên.
 
 - Xem thêm: `00_introduction/02_history-of-javascript/` — lịch sử ra đời của JavaScript
 - Xem thêm: `00_introduction/03_versions/` — ES5, ES6, ESNext là gì

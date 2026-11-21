@@ -6,7 +6,7 @@
 
 In the first chapter of this section, we mentioned that there are modern methods to setup a prototype.
 
-Setting or reading the prototype with `obj.__proto__` is considered outdated and somewhat deprecated (moved to the so-called “Annex B” of the JavaScript standard, meant for browsers only).
+Setting or reading the prototype with `obj.__proto__` is considered outdated and somewhat deprecated (moved to the so-called “Annex B” of the JavaScript standard, meant for browsers only). Think of `__proto__` as an old side door: it still opens, but the building now has a proper main entrance.
 
 The modern methods to get/set a prototype are:
 
@@ -66,7 +66,11 @@ let clone = Object.create(
 
 This call makes a truly exact copy of `obj`, including all properties: enumerable and non-enumerable, data properties and setters/getters – everything, and with the right `[[Prototype]]`.
 
+> **One-line summary:** Use `Object.getPrototypeOf`/`setPrototypeOf` instead of `__proto__`, and `Object.create` to make objects with a chosen prototype or a perfect clone.
+
 ## [Brief history](#brief-history)
+
+This section explains why JavaScript has so many ways to manage prototypes. Knowing the history makes the current “best way” much easier to remember.
 
 There’re so many ways to manage `[[Prototype]]`. How did that happen? Why?
 
@@ -89,11 +93,15 @@ And soon we’ll get the answer.
 
 Don’t change `[[Prototype]]` on existing objects if speed matters
 
-Technically, we can get/set `[[Prototype]]` at any time. But usually we only set it once at the object creation time and don’t modify it anymore: `rabbit` inherits from `animal`, and that is not going to change.
+Technically, we can get/set `[[Prototype]]` at any time. But usually we only set it once at the object creation time and don’t modify it anymore: `rabbit` inherits from `animal`, and that is not going to change. It’s like a house foundation: poured once, then the whole building stands on it — moving it later means rebuilding everything.
 
 And JavaScript engines are highly optimized for this. Changing a prototype “on-the-fly” with `Object.setPrototypeOf` or `obj.__proto__=` is a very slow operation as it breaks internal optimizations for object property access operations. So avoid it unless you know what you’re doing, or JavaScript speed totally doesn’t matter for you.
 
+> **One-line summary:** Prototypes changed a lot over the years, and the modern rule is simple: set a prototype at creation, then never touch it again.
+
 ## ["Very plain" objects](#very-plain)
+
+This section covers a sneaky bug when using objects as dictionaries. If you store user-typed keys, you need to know this before it bites you.
 
 As we know, objects can be used as associative arrays to store key/value pairs.
 
@@ -120,7 +128,7 @@ Here the consequences are not terrible. But in other cases we may be storing obj
 
 What’s worse – usually developers do not think about such possibility at all. That makes such bugs hard to notice and even turn them into vulnerabilities, especially when JavaScript is used on server-side.
 
-Unexpected things also may happen when assigning to `obj.toString`, as it’s a built-in object method.
+Unexpected things also may happen when assigning to `obj.toString`, as it’s a built-in object method. It’s like moving into an apartment where some drawers are already occupied — your stuff may collide with what’s already there.
 
 How can we avoid this problem?
 
@@ -187,7 +195,11 @@ chineseDictionary.bye = "再见";
 alert(Object.keys(chineseDictionary)); // hello,bye
 ```
 
+> **One-line summary:** For user-provided keys, use `Map` or an object made with `Object.create(null)` — a "pure dictionary" with no occupied keys.
+
 ## [Summary](#summary)
+
+This section packs the article into a short reference list. Come back here when you forget the exact syntax.
 
 - To create an object with the given prototype, use:
 
@@ -210,11 +222,15 @@ alert(Object.keys(chineseDictionary)); // hello,bye
 
   Normally, objects inherit built-in methods and `__proto__` getter/setter from `Object.prototype`, making corresponding keys “occupied” and potentially causing side effects. With `null` prototype, objects are truly empty.
 
+> **One-line summary:** `Object.create` for prototypes and clones, `getPrototypeOf`/`setPrototypeOf` for reading and setting, and `Object.create(null)` for pure dictionaries.
+
 ---
 
 ---
 
 ## Tasks
+
+This section has two practice tasks with solutions. Try each one yourself before reading the answer.
 
 ## [Tasks](#tasks)
 
@@ -250,7 +266,7 @@ solution
 
 The method can take all enumerable keys using `Object.keys` and output their list.
 
-To make `toString` non-enumerable, let’s define it using a property descriptor. The syntax of `Object.create` allows us to provide an object with property descriptors as the second argument.
+To make `toString` non-enumerable, let’s define it using a property descriptor. The syntax of `Object.create` allows us to provide an object with property descriptors as the second argument. Properties made via a descriptor are “hidden” from loops by default — exactly what the task asks for.
 
 ```
 let dictionary = Object.create(null, {
@@ -305,7 +321,7 @@ rabbit.__proto__.sayHi();
 
 solution
 
-The first call has `this == rabbit`, the other ones have `this` equal to `Rabbit.prototype`, because it’s actually the object before the dot.
+The first call has `this == rabbit`, the other ones have `this` equal to `Rabbit.prototype`, because it’s actually the object before the dot. Think of `this` as “whoever stands before the dot owns the call”.
 
 So only the first call shows `Rabbit`, other ones show `undefined`:
 

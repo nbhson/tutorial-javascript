@@ -6,9 +6,13 @@
 
 The built-in [URL](https://url.spec.whatwg.org/#api) class provides a convenient interface for creating and parsing URLs.
 
+Think of a `URL` object as a disassembled address label: instead of one long string, you get separate labeled compartments — protocol, host, path, parameters, hash — each readable and writable on its own.
+
 There are no networking methods that require exactly a `URL` object, strings are good enough. So technically we don’t have to use `URL`. But sometimes it can be really helpful.
 
 ## [Creating a URL](#creating-a-url)
+
+This section covers creating and parsing URLs — read it to learn the `new URL(url, base)` syntax and the component properties it gives you.
 
 The syntax to create a new `URL` object:
 
@@ -70,7 +74,11 @@ We can use a `URL` object in `fetch` or `XMLHttpRequest`, almost everywhere wher
 
 Generally, the `URL` object can be passed to any method instead of a string, as most methods will perform the string conversion, that turns a `URL` object into a string with full URL.
 
+> **One-line summary:** `new URL(url, base)` splits an address into labeled compartments (`protocol`, `host`, `pathname`, …) — and the object itself is accepted anywhere a URL string is.
+
 ## [SearchParams “?…”](#searchparams)
+
+This section covers `url.searchParams` — read it to learn how to add, read, and sort query parameters without touching string encoding yourself.
 
 Let’s say we want to create a url with given search params, for instance, `https://google.com/search?query=JavaScript`.
 
@@ -115,7 +123,11 @@ for(let [name, value] of url.searchParams) {
 }
 ```
 
+> **One-line summary:** `searchParams` is a Map-like toolbox for the part after `?` — it encodes automatically on the way in and decodes on the way out.
+
 ## [Encoding](#encoding)
+
+This section covers URL encoding rules — read it to learn which characters must be encoded, and the crucial difference between `encodeURI` and `encodeURIComponent`.
 
 There’s a standard [RFC3986](https://tools.ietf.org/html/rfc3986) that defines which characters are allowed in URLs and which are not.
 
@@ -199,6 +211,8 @@ But we should encode `&` inside a search parameter, otherwise, we get `q=Rock&Ro
 
 So we should use only `encodeURIComponent` for each search parameter, to correctly insert it in the URL string. The safest is to encode both name and value, unless we’re absolutely sure that it has only allowed characters.
 
+Think of it this way: `encodeURI` encodes a whole letter (keeping the punctuation that structures it), while `encodeURIComponent` encodes one sentence inside the letter — where even the "structure" characters like `&` must be escaped.
+
 Encoding difference compared to `URL`
 
 Classes [URL](https://url.spec.whatwg.org/#url-class) and [URLSearchParams](https://url.spec.whatwg.org/#interface-urlsearchparams) are based on the latest URI specification: [RFC3986](https://tools.ietf.org/html/rfc3986), while `encode*` functions are based on the obsolete version [RFC2396](https://www.ietf.org/rfc/rfc2396.txt).
@@ -216,3 +230,5 @@ alert(new URL(url)); // http://[2607:f8b0:4005:802::1007]/
 As we can see, `encodeURI` replaced square brackets `[...]`, that’s not correct, the reason is: IPv6 urls did not exist at the time of RFC2396 (August 1998).
 
 Such cases are rare, `encode*` functions work well most of the time.
+
+> **One-line summary:** Whole URL → `encodeURI`; a single parameter → `encodeURIComponent` (it escapes the structural characters like `&` too) — or skip both and let `URL`/`searchParams` do it for you.

@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**`Error`** là built-in object đại diện cho **runtime exception** — sự kiện xảy ra khi chương trình gặp điều kiện bất thường không thể tiếp tục thực thi bình thường. Ngoài `Error` base class, JS có **7 sub-class chuyên biệt** dành cho từng loại lỗi khác nhau.
+**`Error`** là built-in object đại diện cho **runtime exception** — sự kiện xảy ra khi chương trình gặp điều kiện bất thường không thể tiếp tục thực thi bình thường. Ví von: lỗi runtime giống như đèn báo động trong tòa nhà — bấm nút (throw) là đèn kêu, có lối thoát hiểm (catch) thì an toàn ra ngoài, không có lối thoát thì cả tòa nhà dừng hoạt động. Ngoài `Error` base class, JS có **7 sub-class chuyên biệt** dành cho từng loại lỗi khác nhau.
 
 ### Cơ chế throw/catch nội tại
+
+Mục này mô tả "hành trình của một lỗi" từ lúc sinh ra tới lúc được xử lý (hoặc làm app sập) — 4 bước dưới đây.
 
 Khi engine gặp lỗi runtime:
 1. **Tạo Error object** — allocate trên heap với `name`, `message`, `stack`.
@@ -12,20 +14,15 @@ Khi engine gặp lỗi runtime:
 3. **Transfer control to catch** — chạy handler với error object.
 4. **Nếu không có catch** — propagate lên top-level → app crash (Node kill process, Browser show red).
 
+> **Tóm gọn 1 câu:** Error là "đèn báo động" có kèm bản ghi (message, stack) — có catch thì xử lý êm ru, không catch thì cả app dừng máy.
+
 ### Tạo và ném lỗi
 
-```js
-// Error constructor: Error(message)
-throw new Error("Something went wrong");
-
-// Specific subclasses (tự gán `name` property đúng)
-throw new TypeError("Expected a number, got string");
-throw new RangeError("Value out of range: " + value);
-throw new ReferenceError("Variable is not defined");
-throw new SyntaxError("Unexpected token '}'");
-```
+> 📄 **Code ví dụ:** [`examples/01-tao-va-nem-loi.js`](examples/01-tao-va-nem-loi.js)
 
 ### Thuộc tính cơ bản của Error object
+
+Bảng dưới đây là "4 dòng thông tin in trên tem báo động" — đọc được 4 property này là debug được phần lớn lỗi runtime.
 
 | Property | Type | Ý nghĩa |
 |----------|------|---------|
@@ -34,15 +31,9 @@ throw new SyntaxError("Unexpected token '}'");
 | `stack` | `string` | Call stack trace — nơi lỗi xảy ra và gọi qua đâu |
 | `cause` | `Error\|undefined` | (ES2022) lỗi gốc gây ra lỗi này |
 
-```js
-try {
-  throw new TypeError("bad type");
-} catch (e) {
-  console.log(e.name);      // "TypeError"
-  console.log(e.message);   // "bad type"
-  console.log(e.stack);     // "TypeError: bad type\n    at ..." — stack trace dài
-}
-```
+> **Cách đọc bảng này:** `message` trả lời "lỗi gì", `stack` trả lời "lỗi ở đâu, đi qua đâu", `cause` trả lời "do lỗi nào sâu hơn gây ra" — debug nên đọc theo đúng thứ tự đó.
+
+> 📄 **Code ví dụ:** [`examples/02-thuoc-tinh-co-ban-cua-error-object.js`](examples/02-thuoc-tinh-co-ban-cua-error-object.js)
 
 ## 📐 Cấu trúc nhóm
 
@@ -55,6 +46,8 @@ try {
 
 ## ✅ Điểm mạnh — Tại sao cần Error handling
 
+Mục này lý giải vì sao xử lý lỗi là "bảo hiểm" bắt buộc của app: 7 lợi ích từ graceful degradation cho tới production logging.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Kiểm soát flow lỗi** | App không "chết" khi gặp input xấu — graceful degradation |
@@ -65,7 +58,13 @@ try {
 | 6 | **Async error chaining** | `.catch()` + `try/catch(try-catch)` kết nối sync-async |
 | 7 | **Logging production** | `console.error(e.name, e.message, e.stack)` — report chính xác |
 
+> **Cách đọc bảng này:** dòng 1–2 là lợi ích "hàng ngày", dòng 5–7 là "chuyên nghiệp hóa" (custom error, async, monitoring) — đọc theo cụm như vậy sẽ dễ nhớ.
+
+> **Tóm gọn 1 câu:** Error handling là lối thoát hiểm của app: có nó thì gặp sự cố chỉ là "sự cố được ghi nhận", không có nó thì là "chết chùm".
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ hố đen" của error handling: 7 bẫy, nặng nhất là nuốt lỗi (`catch {}`) và quên bắt async error.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -77,26 +76,15 @@ try {
 | 6 | **Custom error subclass bị mất stack** | `Object.create(Error.prototype)` không auto-set stack | Dùng `class CustomError extends Error` hoặc `Object.setPrototypeOf(e, CustomError.prototype)` |
 | 7 | **`SyntaxError` bắt lúc parse, không lúc runtime** | `eval("return;")` → SyntaxError không bắt bằng try/catch bên trong cùng scope | Catch ở scope parser — thường là top-level module |
 
-```js
-// Bẫy 2: throw string mất stack trace
-try {
-  throw "something broke";
-} catch (e) {
-  console.log(e.message);  // undefined — string không có message!
-  console.log(e.stack);    // undefined
-}
+> **Cách đọc bảng này:** bẫy 3 (nuốt lỗi) là "tội phạm thầm lặng" nguy hiểm nhất — bug vẫn tồn tại nhưng không ai thấy; bẫy 4 là phân biệt sync/async bắt lỗi.
 
-// Fix: always throw Error instance
-try {
-  throw new Error("something broke");
-} catch (e) {
-  console.log(e.name);     // "Error"
-  console.log(e.message);  // "something broke"
-  console.log(typeof e.stack); // "string"
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Hai tội "tử hình" của error handling: nuốt lỗi trong `catch {}` rỗng, và dùng try/catch đồng bộ để bắt lỗi async — nhớ hai điều này là tránh được tai nạn lớn nhất.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "tình huống gọi báo động": 7 chỗ nên chủ động throw/catch thay vì để app tự sập.
 
 1. **Validate input parameters** — ném `TypeError` nếu argument sai kiểu, `RangeError` nếu ra ngoài range.
 2. **Wrap API calls** — `try { await fetch(...) } catch (e) { ... }` handle network failure.
@@ -108,162 +96,35 @@ try {
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+6 ví dụ đi từ throw/catch cơ bản tới pattern production (error chaining, defensive programming, finally).
+
 ### Ví dụ 1: Error basics — throw và catch
 
-```js
-try {
-  // Thao tác có rủi ro
-  const user = JSON.parse('{"name": "Sơn"}');
-  console.log(user.name);        // "Sơn"
-} catch (error) {
-  console.error("❌ Parse failed:", error.name, error.message);
-}
-
-// Phân loại lỗi
-try {
-  null.toFixed();                // TypeError
-} catch (error) {
-  if (error instanceof TypeError) {
-    console.log("TypeError:", error.message);
-  } else if (error instanceof RangeError) {
-    console.log("RangeError:", error.message);
-  } else {
-    console.log("Unknown:", error.name, error.message);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-error-basics-throw-va-catch.js`](examples/04-vi-du-1-error-basics-throw-va-catch.js)
 
 ### Ví dụ 2: Throw custom Error subclass
 
-```js
-// Define custom error class (ES6 class syntax)
-class ValidationError extends Error {
-  constructor(field, message) {
-    super(message);
-    this.name = "ValidationError";
-    this.field = field;        // property bổ sung
-  }
-}
-
-class AuthenticationError extends Error {
-  constructor(reason) {
-    super(reason);
-    this.name = "AuthenticationError";
-    this.reason = reason;
-  }
-}
-
-// Usage
-function loginUser(username, password) {
-  if (!username || !password) {
-    throw new ValidationError("credentials", "Username and password required");
-  }
-  if (password.length < 8) {
-    throw new ValidationError("password", "Password must be at least 8 characters");
-  }
-  return { user: username, loggedIn: true };
-}
-
-try {
-  loginUser("", "short");
-} catch (e) {
-  if (e instanceof ValidationError) {
-    console.log(`Field ${e.field}: ${e.message}`);
-  } else {
-    console.error("Login failed:", e.message);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-throw-custom-error-subclass.js`](examples/05-vi-du-2-throw-custom-error-subclass.js)
 
 ### Ví dụ 3: Async error handling — Promise và Async/Await
 
-```js
-// Pattern 1: Promise .catch()
-async function fetchUser(id) {
-  const res = await fetch(`/api/users/${id}`);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-// Sử dụng
-fetchUser(42)
-  .then(user => console.log(user))
-  .catch(err => console.error("Fetch failed:", err.message));
-
-// Pattern 2: try/catch với async/await (clean hơn)
-async function getUser(id) {
-  try {
-    const user = await fetchUser(id);
-    console.log(user);
-  } catch (err) {
-    console.error("Failed to get user:", err);
-    // Re-throw để caller xử lý tiếp
-    throw err;
-  }
-}
-
-// Pattern 3: Unhandled rejection warning
-process.on("unhandledRejection", (reason, promise) => {
-  console.error("Unhandled Rejection:", reason);
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-async-error-handling-promise-va.js`](examples/06-vi-du-3-async-error-handling-promise-va.js)
 
 ### Ví dụ 4: Error chaining — cause property (ES2022)
 
-```js
-try {
-  try {
-    JSON.parse(undefined);           // SyntaxError: ...
-  } catch (inner) {
-    // ES2022: chain error with cause
-    throw new Error("Failed to load config", { cause: inner });
-  }
-} catch (outer) {
-  console.log(outer.message);        // "Failed to load config"
-  console.log(outer.cause.message);  // "Unexpected token u in JSON at position 0"
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-error-chaining-cause-property-es2022.js`](examples/07-vi-du-4-error-chaining-cause-property-es2022.js)
 
 ### Ví dụ 5: Defensive programming — validate before act
 
-```js
-function divide(a, b) {
-  if (typeof a !== "number" || typeof b !== "number") {
-    throw new TypeError(`Expected numbers, got ${typeof a} and ${typeof b}`);
-  }
-  if (b === 0) {
-    throw new RangeError("Division by zero");
-  }
-  return a / b;
-}
-
-// Or use optional chaining + guard
-function safeDivide(a, b) {
-  if (typeof a !== "number" || typeof b !== "number" || b === 0) return null;
-  return a / b;
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-5-defensive-programming-validate-before-act.js`](examples/08-vi-du-5-defensive-programming-validate-before-act.js)
 
 ### Ví dụ 6: Finally — luôn chạy, bất kể error
 
-```js
-function readFile(path) {
-  let fileHandle;
-  try {
-    fileHandle = openFile(path);
-    return parseContent(fileHandle);
-  } catch (error) {
-    console.error("Read error:", error.message);
-    throw error; // re-throw after logging
-  } finally {
-    // Luôn chạy — release resource
-    if (fileHandle) closeFile(fileHandle);
-    console.log("File closed.");
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-6-finally-luon-chay-bat-ke.js`](examples/09-vi-du-6-finally-luon-chay-bat-ke.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này cho thấy "xử lý lỗi" không chỉ có try/catch: 5 phương án từ custom subclass tới Result type của Rust/Haskell.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -273,7 +134,13 @@ function readFile(path) {
 | **Try-pattern functions** | No exceptions, explicit error field | Verbose, no stack trace | Hot-path performance |
 | **Promise rejection** | Async-first design | Harder to trace | Async pipeline |
 
+> **Cách đọc bảng này:** 3 dòng đầu là lựa chọn phổ biến, 2 dòng sau là các mô hình chuyên biệt — mặc định dùng Native Error + subclass khi cần chi tiết.
+
+> **Tóm gọn 1 câu:** Native Error + subclass tùy biến là cặp bài tròng; những mô hình khác chỉ gọi khi có lý do đặc thù (hot-path, async-first).
+
 ## 📊 Performance & Best Practices
+
+Mục này là 7 quy tắc "làm error handling như đội sản xuất thật" — log đủ, throw cụ thể, test cả error path.
 
 - **Ghi log `e.stack`** trong production — debug lỗi runtime chính xác hơn `console.error(e.message)`.
 - **Không swallow errors** — `catch {}` là anti-pattern; log + re-throw nếu không xử lý được.

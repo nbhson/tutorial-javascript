@@ -2,16 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Bên trong **hàm thường** (không phải arrow), JavaScript tự tạo sẵn một biến đặc biệt tên là **`arguments`** — chứa tất cả tham đối (arguments) bạn truyền vào khi gọi hàm, **dù khai báo bao nhiêu tham số**.
+Bên trong **hàm thường** (không phải arrow), JavaScript tự tạo sẵn một biến đặc biệt tên là **`arguments`** — chứa tất cả tham đối (arguments) bạn truyền vào khi gọi hàm, **dù khai báo bao nhiêu tham số**. Ví von: nó giống chiếc giỏ đặt ở cửa tiệm — khách đưa bao nhiêu món cũng nhét hết vào giỏ, dù bạn không hề dán nhãn sẵn từng món.
 
-```js
-function f() {
-  console.log(arguments);          // Arguments(3) [1, 2, 3]
-  console.log(Array.from(arguments)); // [1, 2, 3] — thành mảng thật
-  console.log(arguments.length);   // 3
-}
-f(1, 2, 3);
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 **Đặc điểm quan trọng**:
 
@@ -24,57 +17,26 @@ File `app.js` demo cả hai cách: arguments object trong hàm thường và res
 
 **Sự khác biệt then chốt**: `arguments` là object được JavaScript tự động tạo, còn `...args` (rest parameter) là syntax ECMAScript 6 cho phép gom các đối số thừa thành mảng thật. Cả hai đều cho phép hàm nhận **số lượng đối số không xác định**, nhưng rest parameter hiện đại hơn, sạch hơn, và hoạt động trong arrow.
 
+> **Tóm gọn 1 câu:** `arguments` là "chiếc giỏ tự động" chứa mọi đối số nhưng không phải mảng thật — muốn giỏ thật, hiện đại, dùng được trong arrow thì dùng rest parameter `...args`.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này demo cả hai cách nhận đối số không xác định (`arguments` và rest parameter) kèm so sánh trực tiếp — đọc để thấy khác biệt trên code thật.
+
 ### Arguments object
-```js
-function example() {
-  console.log(arguments);          // Arguments(3) [1, 2, 3]
-  console.log(arguments[0]);       // 1 — truy cập bằng index
-  console.log(arguments.length);   // 3 — độ dài
-  console.log(Array.from(arguments)); // [1, 2, 3] — convert sang mảng thật
-  console.log([...arguments]);     // [1, 2, 3] — spread sang mảng thật
-}
-example(1, 2, 3);
-```
+> 📄 **Code ví dụ:** [`examples/02-arguments-object.js`](examples/02-arguments-object.js)
 
 ### Rest parameter (ES6+)
-```js
-// Rest trong regular function
-function sum(...nums) {
-  return nums.reduce((a, b) => a + b, 0);
-}
-console.log(sum(1, 2, 3, 4)); // 10
-
-// Rest trong arrow function
-const multiply = (...nums) => nums.reduce((a, b) => a * b, 1);
-console.log(multiply(2, 3, 4)); // 24
-
-// Rest kết hợp named parameters
-function greet(greeting, ...names) {
-  return names.map(name => `${greeting}, ${name}!`);
-}
-console.log(greet("Hello", "Sơn", "An")); // ["Hello, Sơn!", "Hello, An!"]
-```
+> 📄 **Code ví dụ:** [`examples/03-rest-parameter-es6.js`](examples/03-rest-parameter-es6.js)
 
 ### So sánh arguments vs rest
-```js
-// Arguments — array-like, only in regular functions
-function withArgs() {
-  console.log(typeof arguments);   // "object"
-  console.log(arguments instanceof Array); // false
-  console.log(Array.isArray(arguments));   // false
-}
+> 📄 **Code ví dụ:** [`examples/04-so-sanh-arguments-vs-rest.js`](examples/04-so-sanh-arguments-vs-rest.js)
 
-// Rest — real array, works everywhere
-const withRest = (...args) => {
-  console.log(typeof args);        // "object"
-  console.log(args instanceof Array); // true
-  console.log(Array.isArray(args));    // true
-};
-```
+> **Tóm gọn 1 câu:** Hai cách nhận "bao nhiêu cũng được": `arguments` cho code cũ, `...args` cho code mới — chọn giỏ nào thì biết rõ giỏ đó là mảng thật hay chỉ "trông như mảng".
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại giá trị của `arguments` — chủ yếu nằm ở việc đọc được legacy code và hiểu khái niệm "array-like".
 
 1. **Hàm thường nhận được vô hạn tham số** qua `arguments` mà không cần khai báo rest — legacy codebase quen thuộc.
 2. **`arguments.length`** hữu ích để kiểm tra số lượng đối số thực tế truyền vào — validation pattern.
@@ -87,59 +49,32 @@ const withRest = (...args) => {
 9. **Default parameters work with arguments** — arguments.length vẫn đúng kể cả khi dùng default.
 10. **Named parameters vẫn synchronized** với arguments (trong non-strict mode) — `arguments[0] === a`.
 
+> **Tóm gọn 1 câu:** `arguments` giúp hàm "ăn được bao nhiêu món cũng nhận" — giá trị lớn nhất là đọc legacy code và hiểu khái niệm array-like gặp lại ở DOM.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của `arguments` — đọc để biết vì sao nó không phải mảng thật và khi nào nó "rục rịch đổi giá trị" sau lưng bạn.
+
 1. **Không có các phương thức mảng**: gọi `arguments.map(...)` sẽ lỗi — phải chuyển bằng `Array.from`/`...spread` trước.
-   ```js
-   function example() {
-     arguments.map(x => x * 2); // TypeError: arguments.map is not a function
-     // ✅ Sửa
-     Array.from(arguments).map(x => x * 2);
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 2. **Không tồn tại trong arrow function** — dùng `...args` thay thế.
-   ```js
-   // ❌ ReferenceError trong arrow
-   const arrow = () => { console.log(arguments); };
-   arrow(1, 2);
-
-   // ✅ Dùng rest trong arrow
-   const arrow = (...args) => { console.log(args); };
-   arrow(1, 2); // [1, 2]
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 3. **`arguments` bị liên kết với tham số khi không dùng strict mode** — thay đổi tham số ảnh hưởng `arguments` và ngược lại — dễ gây bug.
-   ```js
-   // Non-strict mode — arguments và parameter shared reference
-   function example(a) {
-     a = 99;
-     console.log(arguments[0]); // 99 ← thay đổi!
-   }
-   example(1);
-
-   // ✅ Strict mode — decoupled
-   "use strict";
-   function exampleStrict(a) {
-     a = 99;
-     console.log(arguments[0]); // 1 ← không ảnh hưởng
-   }
-   exampleStrict(1);
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 4. **Khái niệm cũ, khó đọc hơn so với rest parameter hiện đại** — codebase mới nên dùng rest.
 5. **Arguments object được tạo ngầm** — overhead nhỏ mỗi khi gọi hàm, negligible trong practice.
 6. **Không thể dùng destructuring trực tiếp trên arguments** — phải convert sang array trước.
 7. **Arrow function kế thừa arguments từ outer scope** — nếu outer là regular function, arrow sẽ thấy arguments của outer.
-   ```js
-   function outer() {
-     const inner = () => console.log(arguments);
-     inner(100); // Arguments(1) [1] — kế thừa arguments của outer, không phải inner!
-   }
-   outer(1);
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Ba bẫy lớn: `arguments` không có method mảng, không tồn tại trong arrow, và "ràng buộc sống" với tham số khi không strict mode — đổi sang rest parameter là gọn hết.
 
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — chủ yếu xoay quanh code legacy, wrapper pattern và việc học khái niệm array-like.
 
 1. **Khi viết hàm nhận số lượng đối số không xác định** (accumulator, function đếm tổng) — rest parameter hiện đại hơn.
 2. **Trong code cũ / thư viện legacy đang phải bảo trì** — đọc và hiểu `arguments` object.
@@ -148,177 +83,47 @@ const withRest = (...args) => {
 5. **Wrapper/decorator pattern** — chuyển tiếp arguments tới hàm khác: `fn.apply(this, arguments)`.
 6. **Proxy/Reflect pattern** — intercept and forward arguments in proxied functions.
 
+> **Tóm gọn 1 câu:** Code mới dùng `...args`, code cũ phải đọc thì phải biết `arguments` — và luôn convert sang mảng thật trước khi gọi method.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ `arguments` thuần đến wrapper pattern.
+
 ### Ví dụ 1: Cơ bản — arguments object (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-function f() {
-  console.log(arguments);            // Arguments(3) [1, 2, 3]
-  console.log(Array.from(arguments)); // [1, 2, 3] — thành mảng thật
-  console.log(arguments.length);     // 3
-}
-f(1, 2, 3); // Arguments(3) [1, 2, 3] / [1, 2, 3] / 3
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-arguments-object-file.js`](examples/09-vi-du-1-co-ban-arguments-object-file.js)
 
 ### Ví dụ 2: Rest parameter trong arrow (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-const arrow = (...args) => console.log(args);
-arrow(1, 2); // [1, 2] — rest thay thế arguments trong arrow
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-rest-parameter-trong-arrow-file.js`](examples/10-vi-du-2-rest-parameter-trong-arrow-file.js)
 
 ### Ví dụ 3: Cộng mọi đối số không cần khai báo (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-function sum() {
-  let total = 0;
-  for (let i = 0; i < arguments.length; i++) total += arguments[i];
-  return total;
-}
-console.log(sum(1, 2, 3, 4)); // 10
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-cong-moi-oi-so-khong.js`](examples/11-vi-du-3-cong-moi-oi-so-khong.js)
 
 ### Ví dụ 4: Convert arguments sang mảng thật
-```js
-function example() {
-  // ❌ Không dùng được map trực tiếp
-  // arguments.map(x => x * 2); // TypeError
-
-  // ✅ Convert sang mảng
-  const args = Array.from(arguments);
-  console.log(args.map(x => x * 2)); // [2, 4, 6]
-
-  // ✅ Spread syntax
-  const args2 = [...arguments];
-  console.log(args2.sort((a, b) => b - a)); // [3, 2, 1]
-}
-example(1, 3, 2);
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-convert-arguments-sang-mang-that.js`](examples/12-vi-du-4-convert-arguments-sang-mang-that.js)
 
 ### Ví dụ 5: Arguments với named parameters — synchronization
-```js
-// Non-strict mode — arguments và parameter linked
-function linked(a, b) {
-  console.log(a, arguments[0]); // 10 10 — linked
-  a = 99;
-  console.log(a, arguments[0]); // 99 99 — thay đổi cả hai
-}
-linked(10, 20);
-
-// ✅ Strict mode — decoupled
-"use strict";
-function decoupled(a, b) {
-  console.log(a, arguments[0]); // 10 10
-  a = 99;
-  console.log(a, arguments[0]); // 99 10 — KHÔNG linked!
-}
-decoupled(10, 20);
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-arguments-voi-named-parameters-synchronization.js`](examples/13-vi-du-5-arguments-voi-named-parameters-synchronization.js)
 
 ### Ví dụ 6: Rest parameter — modern replacement
-```js
-// Regular function with rest
-function sumAll(...nums) {
-  return nums.reduce((acc, n) => acc + n, 0);
-}
-console.log(sumAll(1, 2, 3, 4)); // 10
-
-// Arrow with rest
-const product = (...nums) => nums.reduce((a, b) => a * b, 1);
-console.log(product(2, 3, 4)); // 24
-
-// Mixed: named params + rest
-function describe(type, ...items) {
-  return `Type: ${type}, Items: ${items.join(", ")}`;
-}
-console.log(describe("fruit", "apple", "banana"));
-// "Type: fruit, Items: apple, banana"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-rest-parameter-modern-replacement.js`](examples/14-vi-du-6-rest-parameter-modern-replacement.js)
 
 ### Ví dụ 7: Argument forwarding — wrapper pattern
-```js
-// Wrapper function that forwards all arguments
-function logger(fn) {
-  return function(...args) {
-    console.log(`Calling ${fn.name} with`, args);
-    const result = fn.apply(this, args); // forward arguments
-    console.log(`Result:`, result);
-    return result;
-  };
-}
-
-function add(a, b) { return a + b; }
-const loggedAdd = logger(add);
-loggedAdd(2, 3);
-// "Calling add with" [2, 3]
-// "Result:" 5
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-argument-forwarding-wrapper-pattern.js`](examples/15-vi-du-7-argument-forwarding-wrapper-pattern.js)
 
 ### Ví dụ 8: Arguments trong nested function
-```js
-function outer(a, b) {
-  console.log("outer arguments:", arguments.length); // 2
-
-  function inner(c, d) {
-    console.log("inner arguments:", arguments.length); // 2
-    // inner có arguments riêng, KHÔNG kế thừa outer
-  }
-  inner(10, 20);
-
-  // Arrow inner kế thừa arguments của outer
-  const arrowInner = () => {
-    console.log("arrow arguments:", arguments.length); // 2 — from outer!
-  };
-  arrowInner();
-}
-outer(1, 2);
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-arguments-trong-nested-function.js`](examples/16-vi-du-8-arguments-trong-nested-function.js)
 
 ### Ví dụ 9: Validator với arguments length check
-```js
-function validateRequired(...args) {
-  const missing = [];
-  args.forEach((arg, i) => {
-    if (arg === undefined || arg === null) {
-      missing.push(`argument ${i + 1}`);
-    }
-  });
-  if (missing.length > 0) {
-    throw new Error(`Missing required: ${missing.join(", ")}`);
-  }
-  return true;
-}
-
-validateRequired(1, "hello", true);  // true
-validateRequired(1, null);           // throws Error: Missing required: argument 2
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-validator-voi-arguments-length-check.js`](examples/17-vi-du-9-validator-voi-arguments-length-check.js)
 
 ### Ví dụ 10: Math.max với arguments vs spread
-```js
-// Cách cũ — dùng arguments
-function maxOld() {
-  let max = -Infinity;
-  for (let i = 0; i < arguments.length; i++) {
-    if (arguments[i] > max) max = arguments[i];
-  }
-  return max;
-}
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-math-max-voi-arguments-vs.js`](examples/18-vi-du-10-math-max-voi-arguments-vs.js)
 
-// Cách mới — spread + Math.max
-function maxNew(...nums) {
-  return Math.max(...nums);
-}
-
-console.log(maxOld(1, 5, 3, 9, 2)); // 9
-console.log(maxNew(1, 5, 3, 9, 2)); // 9
-
-// Math.max native với spread
-console.log(Math.max(...[1, 5, 3, 9, 2])); // 9
-// ⚠️ Giới hạn: spread có thể overflow với mảng >100k elements
-```
+> **Tóm gọn 1 câu:** Từ "cái giỏ tự động" đến rest parameter — mỗi ví dụ là một lần so và một bước tiến về cách viết hiện đại.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt `arguments` cạnh rest parameter theo từng tiêu chí — đọc để thấy vì sao codebase mới nên chuyển hẳn sang rest.
 
 | Đặc điểm | `arguments` | Rest parameter `...args` |
 |---|---|---|
@@ -331,7 +136,11 @@ console.log(Math.max(...[1, 5, 3, 9, 2])); // 9
 | Readability | Less clear | More clear |
 | Recommended | Legacy code only | Modern code (preferred) |
 
+> **Cách đọc bảng này:** mỗi dòng so `arguments` với `...args` theo một tiêu chí; đọc cột **Rest parameter** là thấy hướng đi khuyến nghị — chỉ quay lại cột `arguments` khi bảo trì code cũ.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về tốc độ và thói quen viết tốt — đọc để chọn rest parameter làm mặc định và dùng `arguments` đúng lúc.
 
 **Performance**:
 - `arguments` object creation có overhead nhỏ — engine must create array-like object.
@@ -356,6 +165,8 @@ console.log(Math.max(...[1, 5, 3, 9, 2])); // 9
 - ❌ Không nên dùng `arguments.callee` — deprecated, strict mode forbidden.
 - ❌ Không nên mong đợi `arguments` trong arrow function.
 - ❌ Không nên rely trên arguments synchronization — dùng strict mode hoặc rest.
+
+> **Tóm gọn 1 câu:** Rest parameter là "cửa ngõ vào mảng thật": nhanh hơn, rõ hơn, chạy cả trong arrow — `arguments` chỉ còn là chìa khóa mở code cũ.
 
 ## 🔗 Liên kết chéo
 

@@ -6,6 +6,8 @@
 
 The global object provides variables and functions that are available anywhere. By default, those that are built into the language or the environment.
 
+Think of the global object as the town square of your code: a shared plaza where anyone, from any street (any function, any script), can walk up and use what’s placed there.
+
 In a browser it is named `window`, for Node.js it is `global`, for other environments it may have another name.
 
 Recently, `globalThis` was added to the language, as a standardized name for a global object, that should be supported across all environments. It’s supported in all major browsers.
@@ -58,7 +60,11 @@ alert(window.currentUser.name); // John
 
 That said, using global variables is generally discouraged. There should be as few global variables as possible. The code design where a function gets “input” variables and produces certain “outcome” is clearer, less prone to errors and easier to test than if it uses outer or global variables.
 
+> **One-line summary:** The global object is the town square everyone can reach — handy for built-ins and rare shared values, but keep your own “statues” there to a minimum.
+
 ## [Using for polyfills](#using-for-polyfills)
+
+This section covers the one modern, legitimate use of the global object — read it to learn how feature checks and polyfills are written against it.
 
 We use the global object to test for support of modern language features.
 
@@ -78,7 +84,11 @@ if (!window.Promise) {
 }
 ```
 
+> **One-line summary:** Check the global object for a feature, and if it’s missing, install a polyfill right on the square — `if (!window.Promise) window.Promise = ...`.
+
 ## [Summary](#summary)
+
+This section lists the five facts worth remembering about the global object.
 
 - The global object holds variables that should be available everywhere.
 
@@ -89,3 +99,5 @@ if (!window.Promise) {
 - We should store values in the global object only if they’re truly global for our project. And keep their number at minimum.
 - In-browser, unless we’re using [modules](/modules), global functions and variables declared with `var` become a property of the global object.
 - To make our code future-proof and easier to understand, we should access properties of the global object directly, as `window.x`.
+
+> **One-line summary:** One plaza, many names (`window`, `global`, standard `globalThis`) — keep your own global additions rare and access them explicitly.

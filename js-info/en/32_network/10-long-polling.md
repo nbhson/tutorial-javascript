@@ -4,11 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Long polling is the simplest way of having persistent connection with server, that doesn’t use any specific protocol like WebSocket or Server Sent Events.
+This section answers: how can the server push news to the browser without any special protocol?
+
+Long polling is the simplest way of having a persistent connection with the server, that doesn’t use any specific protocol like WebSocket or Server Sent Events.
 
 Being very easy to implement, it’s also good enough in a lot of cases.
 
 ## [Regular Polling](#regular-polling)
+
+This section shows the old-school way of asking the server, so you can see why something better is needed.
 
 The simplest way to get new information from the server is periodic polling. That is, regular requests to the server: “Hello, I’m here, do you have any information for me?”. For example, once every 10 seconds.
 
@@ -16,12 +20,16 @@ In response, the server first takes a notice to itself that the client is online
 
 That works, but there are downsides:
 
-1. Messages are passed with a delay up to 10 seconds (between requests).
+1. Messages are passed with a delay up to 10 seconds (between requests). Like walking to the mailbox only every ten minutes — even an early letter has to wait.
 2. Even if there are no messages, the server is bombed with requests every 10 seconds, even if the user switched somewhere else or is asleep. That’s quite a load to handle, speaking performance-wise.
 
 So, if we’re talking about a very small service, the approach may be viable, but generally, it needs an improvement.
 
+> **One-line summary:** Regular polling just asks the server on a timer — simple, but messages arrive late and the server drowns in pointless requests.
+
 ## [Long polling](#long-polling)
+
+This section introduces the better way: ask once, then let the server answer when there’s news.
 
 So-called “long polling” is a much better way to poll the server.
 
@@ -72,7 +80,9 @@ subscribe();
 
 As you can see, `subscribe` function makes a fetch, then waits for the response, handles it and calls itself again.
 
-Server should be ok with many pending connections
+**Server should be ok with many pending connections**
+
+This part covers the condition on the server side.
 
 The server architecture must be able to work with many pending connections.
 
@@ -82,11 +92,15 @@ That’s often the case for backends written in languages like PHP and Ruby.
 
 Servers written using Node.js usually don’t have such problems.
 
-That said, it isn’t a programming language issue. Most modern languages, including PHP and Ruby allow to implement a proper backend. Just please make sure that your server architecture works fine with many simultaneous connections.
+That said, it isn’t a programming language issue. Most modern languages, including PHP and Ruby, allow implementing a proper backend. Just please make sure that your server architecture works fine with many simultaneous connections.
+
+> **One-line summary:** Long polling keeps one request hanging until news arrives, then instantly asks again — like holding the phone until the other side has something to say.
 
 ## [Demo: a chat](#demo-a-chat)
 
-Here’s a demo chat, you can also download it and run locally (if you’re familiar with Node.js and can install modules):
+This section is a complete demo: a multi-user chat built on long polling, ready to download and run.
+
+Here’s a demo chat; you can also download it and run locally (if you’re familiar with Node.js and can install modules):
 
 Result
 
@@ -266,12 +280,18 @@ All visitors of this page will see messages of each other.
 
 Browser code is in `browser.js`.
 
+> **One-line summary:** The demo chat has three parts: POST to send, long polling to receive, and a tiny HTML page — enough to run right away.
+
 ## [Area of usage](#area-of-usage)
+
+This section tells you when long polling fits and when to switch tools.
 
 Long polling works great in situations when messages are rare.
 
 If messages come very often, then the chart of requesting-receiving messages, painted above, becomes saw-like.
 
-Every message is a separate request, supplied with headers, authentication overhead, and so on.
+Every message is a separate request, supplied with headers, authentication overhead, and so on — like sending each sticky note by its own taxi ride.
 
 So, in this case, another method is preferred, such as [Websocket](/websocket) or [Server Sent Events](/server-sent-events).
+
+> **One-line summary:** Use long polling for rare, sparse messages; for a heavy stream, switch to WebSocket or Server Sent Events.

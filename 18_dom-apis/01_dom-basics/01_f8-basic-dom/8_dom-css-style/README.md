@@ -2,12 +2,16 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Có 2 cách đọc/ghi style element trong JS, và chúng **khác nhau căn bản**:
+Mục này trả lời câu hỏi "đọc và ghi style bằng cách nào?" — đọc để hiểu vì sao có lúc `style.prop` trả về chuỗi rỗng dù phần tử vẫn có màu.
+
+Có 2 cách đọc/ghi style element trong JS, và chúng **khác nhau căn bản**. Ví von: `element.style` là nhật ký do bạn tự tay ghi (chỉ thấy những gì bạn đã viết), còn `getComputedStyle` là bản sao chép cuối cùng sau khi mọi "phòng ban" (CSS file, inline, thừa kế) đã đóng dấu — phản ánh giá trị thật trên màn hình.
 
 | Cách | Đọc | Ghi | Mô tả |
 |---|---|---|---|
 | `element.style.prop` | Inline style hiện tại | Ghi inline style | Chỉ đọc được style inline (directly set via JS/HTML `style=""`) |
 | `getComputedStyle(el)` | Giá trị thực tế (sau cascade) | Không ghi được | Đọc computed value — tổng hợp CSS file + inline + inherited |
+
+> **Cách đọc bảng này:** mỗi dòng là một cách; cột "Đọc" và "Ghi" cho biết nó làm được gì — lưu ý `getComputedStyle` đọc được tất cả nhưng không ghi được ngược lại.
 
 ### CSS property naming in JS
 Thuộc tính CSS viết **camelCase** trong JavaScript:
@@ -19,65 +23,28 @@ Thuộc tính CSS viết **camelCase** trong JavaScript:
 - `box-shadow` → `style.boxShadow`
 
 ### Khi nào `style.prop` trả về empty string
-```js
-// CSS file: .box { color: red; }
-const box = document.querySelector('.box');
-console.log(box.style.color); // "" — empty! Vì color đến từ CSS class, không phải inline
-box.style.color = 'blue';     // giờ có inline style
-console.log(box.style.color); // "blue"
-```
+> 📄 **Code ví dụ:** [`examples/01-khi-nao-style-prop-tra-ve-empty-string.js`](examples/01-khi-nao-style-prop-tra-ve-empty-string.js)
+
+> **Tóm gọn 1 câu:** `style.prop` ghi và đọc inline style, `getComputedStyle` đọc giá trị thật sau cascade — ghi qua style, đọc qua computed, đó là sự phân công.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho từng tình huống style — đọc để thấy cách đổi màu, đo kích thước, gán hàng loạt chạy ra sao.
+
 ### Đổi inline style
-```js
-const box = document.querySelector(".box");
-box.style.width = "200px";
-box.style.height = "100px";
-box.style.backgroundColor = "coral";
-box.style.borderRadius = "8px";
-box.style.transition = "all 0.3s ease";
-```
+> 📄 **Code ví dụ:** [`examples/02-oi-inline-style.js`](examples/02-oi-inline-style.js)
 
 ### Đọc computed style
-```js
-const box = document.querySelector(".box");
-const styles = getComputedStyle(box);
-
-console.log(styles.width);          // "200px" (kể cả từ class)
-console.log(styles.backgroundColor); // "rgb(255, 127, 80)" (converted to rgb)
-console.log(styles.display);        // "block"
-console.log(styles.opacity);        // "1"
-```
+> 📄 **Code ví dụ:** [`examples/03-oc-computed-style.js`](examples/03-oc-computed-style.js)
 
 ### Hover effect động
-```js
-box.addEventListener("mouseenter", () => {
-  const current = getComputedStyle(box).width;
-  box.style.width = `calc(${current} * 1.2)`;
-});
-box.addEventListener("mouseleave", () => {
-  box.style.width = ""; // revert về CSS class
-});
-```
+> 📄 **Code ví dụ:** [`examples/04-hover-effect-ong.js`](examples/04-hover-effect-ong.js)
 
 ### Object.assign để set nhiều style cùng lúc
-```js
-Object.assign(box.style, {
-  width: '200px',
-  height: '100px',
-  backgroundColor: 'coral',
-  borderRadius: '8px',
-  transition: 'all 0.3s ease'
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-object-assign-e-set-nhieu-style-cung-luc.js`](examples/05-object-assign-e-set-nhieu-style-cung-luc.js)
 
 ### Đọc giá trị số từ computed style
-```js
-const styles = getComputedStyle(box);
-const width = parseInt(styles.width, 10); // 200 (number)
-const opacity = parseFloat(styles.opacity); // 0.8 (number)
-```
+> 📄 **Code ví dụ:** [`examples/06-oc-gia-tri-so-tu-computed-style.js`](examples/06-oc-gia-tri-so-tu-computed-style.js)
 
 ## ✅ Điểm mạnh
 
@@ -112,93 +79,25 @@ const opacity = parseFloat(styles.opacity); // 0.8 (number)
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Đổi inline style cơ bản
-```js
-const box = document.querySelector(".box");
-box.style.width = "200px";
-box.style.height = "100px";
-box.style.backgroundColor = "coral";
-box.style.borderRadius = "8px";
-box.style.transition = "all 0.3s ease";
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-oi-inline-style-co-ban.js`](examples/07-vi-du-1-oi-inline-style-co-ban.js)
 
 ### Ví dụ 2: Đọc computed style
-```js
-const box = document.querySelector(".box");
-const styles = getComputedStyle(box);
-
-console.log(styles.width);           // "200px" (kể cả từ class)
-console.log(styles.backgroundColor); // "rgb(255, 127, 80)"
-console.log(styles.display);         // "block"
-console.log(styles.opacity);         // "1"
-
-// Parse thành số
-const w = parseInt(styles.width, 10); // 200
-const h = parseInt(styles.height, 10); // 100
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-oc-computed-style.js`](examples/08-vi-du-2-oc-computed-style.js)
 
 ### Ví dụ 3: Hover effect động (read-compute-set)
-```js
-box.addEventListener("mouseenter", () => {
-  const current = getComputedStyle(box).width;
-  box.style.width = `calc(${current} * 1.2)`;
-  box.style.backgroundColor = 'darkcoral';
-});
-box.addEventListener("mouseleave", () => {
-  box.style.width = ""; // revert về CSS class
-  box.style.backgroundColor = "";
-});
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-hover-effect-ong-read-compute.js`](examples/09-vi-du-3-hover-effect-ong-read-compute.js)
 
 ### Ví dụ 4: Batch style với Object.assign
-```js
-const box = document.querySelector(".box");
-Object.assign(box.style, {
-  width: '300px',
-  height: '150px',
-  backgroundColor: '#3498db',
-  borderRadius: '12px',
-  boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-  transition: 'all 0.3s ease'
-});
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-batch-style-voi-object-assign.js`](examples/10-vi-du-4-batch-style-voi-object-assign.js)
 
 ### Ví dụ 5: Dynamic CSS variable
-```js
-const root = document.documentElement;
-
-// Set CSS custom property
-root.style.setProperty('--primary-color', '#e74c3c');
-root.style.setProperty('--font-size', '18px');
-
-// Read CSS custom property
-const primaryColor = getComputedStyle(root).getPropertyValue('--primary-color').trim();
-console.log(primaryColor); // "#e74c3c"
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-dynamic-css-variable.js`](examples/11-vi-du-5-dynamic-css-variable.js)
 
 ### Ví dụ 6: Scroll-based parallax
-```js
-window.addEventListener('scroll', () => {
-  const scrolled = window.pageYOffset;
-  const hero = document.querySelector('.hero');
-  hero.style.transform = `translateY(${scrolled * 0.5}px)`;
-});
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-scroll-based-parallax.js`](examples/12-vi-du-6-scroll-based-parallax.js)
 
 ### Ví dụ 7: Read all computed styles (debug)
-```js
-function logComputedStyles(el) {
-  const styles = getComputedStyle(el);
-  const props = [
-    'display', 'width', 'height', 'padding', 'margin',
-    'border', 'color', 'backgroundColor', 'fontSize',
-    'fontWeight', 'lineHeight', 'position', 'top', 'left'
-  ];
-  props.forEach(prop => {
-    console.log(`${prop}: ${styles[prop]}`);
-  });
-}
-logComputedStyles(document.querySelector('.box'));
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-read-all-computed-styles-debug.js`](examples/13-vi-du-7-read-all-computed-styles-debug.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -210,7 +109,11 @@ logComputedStyles(document.querySelector('.box'));
 | **CSS class toggle** | ✅ (via class) | ✅ (indirect) | ⭐⭐⭐ | Theme switching |
 | **`element.sheet`** | ✅ (read CSSOM) | ✅ (modify CSSOM) | ⭐ Chậm | Dynamic stylesheet |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận style; cột "Ghi được?" là điều kiện lọc đầu tiên — cần sửa style thì chỉ chọn dòng ✅, cần đo giá trị thật thì chọn dòng có cột "Đọc CSS file?" là ✅.
+
 ## 📊 Performance & Best Practices
+
+Mục này là mẹo đổi style không làm trang giật — đọc trước khi viết animation.
 
 - **Cache `getComputedStyle` result** — gọi nhiều lần trong loop → chậm. Gán biến rồi dùng lại.
 - **Prefer class toggle over inline style** — CSS class được browser optimize tốt hơn, dễ maintain.
@@ -220,6 +123,8 @@ logComputedStyles(document.querySelector('.box'));
 - **Use CSS variables for theming** — `setProperty('--var', val)` + read via `getPropertyValue`.
 - **`cssText` for bulk inline** — `el.style.cssText = 'a:1;b:2;c:3'` — overwrite all inline styles.
 - **Unit reminder** — hầu hết property cần unit (`px`, `%`, `em`); trừ opacity, zIndex, index-based properties.
+
+> **Tóm gọn 1 câu:** Ghi style thì qua `element.style` (đừng quên `px`), đọc giá trị thật thì qua `getComputedStyle` — và đổi style hàng loạt thì gộp một lần cho khỏi giật.
 
 ## 🔗 Liên kết chéo
 

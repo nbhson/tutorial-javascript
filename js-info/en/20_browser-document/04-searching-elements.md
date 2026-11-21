@@ -4,13 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-DOM navigation properties are great when elements are close to each other. What if they are not? How to get an arbitrary element of the page?
+Think of the DOM as a big family tree. Navigation properties are like walking from one room to the next. They work well only when elements are neighbors. What if the element you need is on the other side of the house? You need a way to call it by name and jump straight to it.
 
 There are additional searching methods for that.
 
 ## [document.getElementById or just id](#document-getelementbyid-or-just-id)
 
-If an element has the `id` attribute, we can get the element using the method `document.getElementById(id)`, no matter where it is.
+The `id` attribute is like a personal name tag: each element can wear one. With `document.getElementById(id)` you call that name, and the browser hands you the element — no matter how deep it hides in the page.
 
 For instance:
 
@@ -28,7 +28,7 @@ For instance:
 </script>
 ```
 
-Also, there’s a global variable named by `id` that references the element:
+Here's a shortcut: the browser also creates a global variable named after each `id`. That variable points straight to the element:
 
 ```
 <div id="elem">
@@ -44,7 +44,7 @@ Also, there’s a global variable named by `id` that references the element:
 </script>
 ```
 
-…That’s unless we declare a JavaScript variable with the same name, then it takes precedence:
+…Unless you declare your own JavaScript variable with the same name. Your variable wins, and the automatic one steps aside:
 
 ```
 <div id="elem"></div>
@@ -58,27 +58,29 @@ Also, there’s a global variable named by `id` that references the element:
 
 Please don’t use id-named global variables to access elements
 
-This behavior is described [in the specification](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object), but it is supported mainly for compatibility.
+This behavior is described [in the specification](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object), but browsers keep it mostly for compatibility with old code.
 
-The browser tries to help us by mixing namespaces of JS and DOM. That’s fine for simple scripts, inlined into HTML, but generally isn’t a good thing. There may be naming conflicts. Also, when one reads JS code and doesn’t have HTML in view, it’s not obvious where the variable comes from.
+Think of it as a helpful neighbor who walks into your house uninvited. Nice gesture, risky habit. The browser mixes the namespaces of JS and DOM, so names can collide. And when someone reads `elem` in the code, with no HTML in view, it's a mystery where that variable came from.
 
-Here in the tutorial we use `id` to directly reference an element for brevity, when it’s obvious where the element comes from.
+Here in the tutorial we use `id` to reference an element directly, for brevity, when it's obvious where the element comes from.
 
-In real life `document.getElementById` is the preferred method.
+In real life, `document.getElementById` is the preferred method.
 
 The `id` must be unique
 
-The `id` must be unique. There can be only one element in the document with the given `id`.
+The `id` must be unique. Only one element in the document may carry a given `id`.
 
-If there are multiple elements with the same `id`, then the behavior of methods that use it is unpredictable, e.g. `document.getElementById` may return any of such elements at random. So please stick to the rule and keep `id` unique.
+Two elements with the same `id` confuse the browser. It's like two houses on the same street sharing one address — the mail goes wherever it wants. Methods like `document.getElementById` may return any of those elements at random. So keep every `id` unique.
 
 Only `document.getElementById`, not `anyElem.getElementById`
 
-The method `getElementById` can be called only on `document` object. It looks for the given `id` in the whole document.
+The method `getElementById` works only on the `document` object. It searches the whole document, not a subtree.
+
+> **One-line summary:** `getElementById` fetches one element by its unique `id`, and the automatic id-named global is a handy but risky shortcut.
 
 ## [querySelectorAll](#querySelectorAll)
 
-By far, the most versatile method, `elem.querySelectorAll(css)` returns all elements inside `elem` matching the given CSS selector.
+This is the most versatile tool: `elem.querySelectorAll(css)` accepts any CSS selector and returns all matching elements inside `elem` — like asking a librarian for every book with a red cover.
 
 Here we look for all `<li>` elements that are last children:
 
@@ -100,25 +102,29 @@ Here we look for all `<li>` elements that are last children:
 </script>
 ```
 
-This method is indeed powerful, because any CSS selector can be used.
+This method is powerful because any CSS selector works with it.
 
 Can use pseudo-classes as well
 
-Pseudo-classes in the CSS selector like `:hover` and `:active` are also supported. For instance, `document.querySelectorAll(':hover')` will return the collection with elements that the pointer is over now (in nesting order: from the outermost `<html>` to the most nested one).
+Pseudo-classes are the selector extras like `:hover` and `:active`, and they work here too. For instance, `document.querySelectorAll(':hover')` returns the elements the pointer is over right now (in nesting order: from the outermost `<html>` to the most nested one).
+
+> **One-line summary:** `querySelectorAll` collects every element matching any CSS selector you give it.
 
 ## [querySelector](#querySelector)
 
-The call to `elem.querySelector(css)` returns the first element for the given CSS selector.
+The call `elem.querySelector(css)` returns the first element matching the given CSS selector.
 
-In other words, the result is the same as `elem.querySelectorAll(css)[0]`, but the latter is looking for *all* elements and picking one, while `elem.querySelector` just looks for one. So it’s faster and also shorter to write.
+In other words, the result equals `elem.querySelectorAll(css)[0]`. The difference is effort: `querySelectorAll` gathers *all* matches and then you pick one, while `querySelector` stops at the first. It's faster, and shorter to write, too.
+
+> **One-line summary:** `querySelector` grabs just the first matching element instead of collecting all of them.
 
 ## [matches](#matches)
 
-Previous methods were searching the DOM.
+The previous methods searched the DOM.
 
-The [elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) does not look for anything, it merely checks if `elem` matches the given CSS-selector. It returns `true` or `false`.
+[elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) searches nothing. It only checks whether `elem` fits the given CSS selector — like trying a key in a lock. It answers `true` or `false`.
 
-The method comes in handy when we are iterating over elements (like in an array or something) and trying to filter out those that interest us.
+That's handy when you iterate over elements and want to filter out the ones you care about.
 
 For instance:
 
@@ -136,13 +142,13 @@ For instance:
 </script>
 ```
 
+> **One-line summary:** `matches` does not search — it just answers yes or no when you check one element against a selector.
+
 ## [closest](#closest)
 
-*Ancestors* of an element are: parent, the parent of parent, its parent and so on. The ancestors together form the chain of parents from the element to the top.
+Ancestors of an element are its parent, the parent's parent, and so on. Together they form the chain of parents from the element up to the top — like a family line of elders.
 
-The method `elem.closest(css)` looks for the nearest ancestor that matches the CSS-selector. The `elem` itself is also included in the search.
-
-In other words, the method `closest` goes up from the element and checks each of parents. If it matches the selector, then the search stops, and the ancestor is returned.
+`elem.closest(css)` climbs this chain and returns the first ancestor that fits the CSS selector. It asks each elder in turn: "Is it you?" The element itself is checked too. Once a match is found, the search stops.
 
 For instance:
 
@@ -166,17 +172,17 @@ For instance:
 </script>
 ```
 
+> **One-line summary:** `closest` climbs the ancestor chain and returns the first element (or the element itself) that fits the selector.
+
 ## [getElementsBy\*](#getelementsby)
 
-There are also other methods to look for nodes by a tag, class, etc.
+There are also older methods that search by tag, class, or name.
 
-Today, they are mostly history, as `querySelector` is more powerful and shorter to write.
+Today they are mostly history, because `querySelector` is more powerful and shorter to write. Still, you'll meet them in old scripts, so here's a quick tour:
 
-So here we cover them mainly for completeness, while you can still find them in the old scripts.
-
-- `elem.getElementsByTagName(tag)` looks for elements with the given tag and returns the collection of them. The `tag` parameter can also be a star `"*"` for “any tags”.
-- `elem.getElementsByClassName(className)` returns elements that have the given CSS class.
-- `document.getElementsByName(name)` returns elements with the given `name` attribute, document-wide. Very rarely used.
+- `elem.getElementsByTagName(tag)` collects elements with the given tag. The `tag` can also be a star `"*"` meaning "any tags".
+- `elem.getElementsByClassName(className)` collects elements that have the given CSS class.
+- `document.getElementsByName(name)` collects elements with the given `name` attribute, document-wide. Very rarely used.
 
 For instance:
 
@@ -217,22 +223,22 @@ Let’s find all `input` tags inside the table:
 
 Don’t forget the `"s"` letter!
 
-Novice developers sometimes forget the letter `"s"`. That is, they try to call `getElementByTagName` instead of `getElementsByTagName`.
+Beginners sometimes drop the letter `"s"`: they call `getElementByTagName` instead of `getElementsByTagName`.
 
-The `"s"` letter is absent in `getElementById`, because it returns a single element. But `getElementsByTagName` returns a collection of elements, so there’s `"s"` inside.
+A simple way to remember: `getElementById` returns a single element, so there's no `"s"`. `getElementsByTagName` returns a whole crowd of elements, so the `"s"` is there.
 
 It returns a collection, not an element!
 
-Another widespread novice mistake is to write:
+Another widespread beginner mistake is writing:
 
 ```
 // doesn't work
 document.getElementsByTagName('input').value = 5;
 ```
 
-That won’t work, because it takes a *collection* of inputs and assigns the value to it rather than to elements inside it.
+That won't work, because it assigns the value to the *collection* itself rather than to the elements inside. Like trying to hand a glass of water to a crowd instead of to one person.
 
-We should either iterate over the collection or get an element by its index, and then assign, like this:
+We should either iterate over the collection or pick an element by index first, then assign:
 
 ```
 // should work (if there's an input)
@@ -257,14 +263,16 @@ Looking for `.article` elements:
 </script>
 ```
 
+> **One-line summary:** the `getElementsBy*` family searches by tag, class, or name — remember the `"s"` and remember you get a collection, not one element.
+
 ## [Live collections](#live-collections)
 
-All methods `"getElementsBy*"` return a *live* collection. Such collections always reflect the current state of the document and “auto-update” when it changes.
+All methods `"getElementsBy*"` return a *live* collection. It works like a mirror of the document: whenever the document changes, the collection updates itself.
 
 In the example below, there are two scripts.
 
-1. The first one creates a reference to the collection of `<div>`. As of now, its length is `1`.
-2. The second scripts runs after the browser meets one more `<div>`, so its length is `2`.
+1. The first one stores a reference to the collection of `<div>`. At that moment, its length is `1`.
+2. The second script runs after the browser meets one more `<div>`, so its length is `2`.
 
 ```
 <div>First div</div>
@@ -281,7 +289,7 @@ In the example below, there are two scripts.
 </script>
 ```
 
-In contrast, `querySelectorAll` returns a *static* collection. It’s like a fixed array of elements.
+In contrast, `querySelectorAll` returns a *static* collection. It's like a photo: taken once, it never changes.
 
 If we use it instead, then both scripts output `1`:
 
@@ -300,7 +308,9 @@ If we use it instead, then both scripts output `1`:
 </script>
 ```
 
-Now we can easily see the difference. The static collection did not increase after the appearance of a new `div` in the document.
+Now the difference is easy to see. The static collection did not grow after the new `div` appeared in the document.
+
+> **One-line summary:** live collections auto-update with the document; `querySelectorAll` returns a frozen snapshot instead.
 
 ## [Summary](#summary)
 
@@ -315,16 +325,20 @@ There are 6 main methods to search for nodes in DOM:
 | `getElementsByTagName` | tag or `'*'` | ✔ | ✔ |
 | `getElementsByClassName` | class | ✔ | ✔ |
 
-By far the most used are `querySelector` and `querySelectorAll`, but `getElement(s)By*` can be sporadically helpful or found in the old scripts.
+> **How to read it:** each row is one search method. The second column shows what it searches by, the third whether you can call it on any element (not just `document`), and the last whether the result auto-updates.
+
+By far the most used are `querySelector` and `querySelectorAll`, but `getElement(s)By*` still helps now and then, and you'll meet them in old scripts.
 
 Besides that:
 
-- There is `elem.matches(css)` to check if `elem` matches the given CSS selector.
-- There is `elem.closest(css)` to look for the nearest ancestor that matches the given CSS-selector. The `elem` itself is also checked.
+- There is `elem.matches(css)` to check if `elem` fits the given CSS selector.
+- There is `elem.closest(css)` to find the nearest ancestor fitting the given CSS selector. The `elem` itself is also checked.
 
-And let’s mention one more method here to check for the child-parent relationship, as it’s sometimes useful:
+One more method checks the parent-child relationship. It's sometimes useful:
 
 - `elemA.contains(elemB)` returns true if `elemB` is inside `elemA` (a descendant of `elemA`) or when `elemA==elemB`.
+
+> **One-line summary:** for daily work, `querySelector`/`querySelectorAll` cover most needs; `matches`, `closest`, and `contains` round out the toolbox.
 
 ---
 
@@ -388,3 +402,5 @@ form.querySelector('input')
 let inputs = form.querySelectorAll('input') // find all inputs
 inputs[inputs.length-1] // take the last one
 ```
+
+> **One-line summary:** any element can be reached with a mix of `getElementById`, `querySelector*`, and `getElementsBy*` — pick whichever reads best.

@@ -4,20 +4,20 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hai data structures được used nhiều nhất trong JavaScript là `Object` và `Array`.
+Trong JavaScript, `Object` và `Array` là hai cấu trúc dữ liệu được dùng thường xuyên nhất.
 
-- Objects cho phép chúng ta create một single entity mà store data items bởi key.
-- Arrays cho phép chúng ta gather data items vào một ordered list.
+- Object giúp bạn gom nhiều dữ liệu vào một chỗ, rồi đánh dấu từng món bằng key — như tủ có nhiều ngăn, mỗi ngăn dán nhãn.
+- Array xếp dữ liệu thành một danh sách có thứ tự — như hàng đợi xếp hàng theo thứ tự.
 
-Tuy nhiên, khi chúng ta pass这些 vào một function, chúng ta có thể không need tất cả của nó. Function có thể chỉ require certain elements hoặc properties.
+Tuy nhiên, khi truyền chúng vào function, đôi khi bạn chỉ cần một vài phần tử chứ không cần hết.
 
-*Destructuring assignment* là một special syntax mà allows chúng ta để "unpack" arrays hoặc objects vào một bunch của variables, vì đôi khi điều đó là more convenient.
+*Destructuring assignment* là cú pháp đặc biệt giúp "bóc tách" array hoặc object thành nhiều biến riêng lẻ. Ví dụ đời thường: như xé túi quà ra và chia từng món cho từng người.
 
-Destructuring cũng work well với complex functions mà có nhiều parameters, default values, và vân vân. Sớm chúng ta sẽ see điều đó.
+Destructuring cũng rất tiện khi làm việc với function có nhiều parameters, default values, vân vân. Chúng ta sẽ thấy ngay.
 
 ## [Array destructuring](#array-destructuring)
 
-Đây là một ví例 của cách một array được destructured vào variables:
+Mục này nói về cách bóc tách một array thành nhiều biến — thao tác bạn sẽ dùng thường xuyên nhất. Hãy xem ví dụ:
 
 ```
 // chúng ta có một array với name và surname
@@ -32,9 +32,9 @@ alert(firstName); // John
 alert(surname);  // Smith
 ```
 
-Giờ chúng ta có thể làm việc với variables thay vì array members.
+Giờ bạn làm việc với các biến tên rõ ràng thay vì phải nhớ `arr[0]`, `arr[1]` là gì.
 
-Nó看起来 great khi combined với `split` hoặc các array-returning methods khác:
+Kết hợp với `split` hoặc các method trả về array khác thì càng gọn:
 
 ```
 let [firstName, surname] = "John Smith".split(' ');
@@ -42,13 +42,13 @@ alert(firstName); // John
 alert(surname);  // Smith
 ```
 
-Như bạn có thể see, syntax là simple. Có một few peculiar details though. Hãy xem thêm examples để understand nó better.
+Như bạn thấy, cú pháp rất đơn giản. Nhưng có vài chi tiết nhỏ đáng lưu ý. Hãy xem thêm ví dụ.
 
-"Destructuring" không có nghĩa "destructive".
+"Destructuring" không có nghĩa "destructive" — tức là không phá hủy gì cả.
 
-Nó được gọi là "destructuring assignment," vì nó "destructurizes" bằng cách copying items vào variables. Tuy nhiên, array本身 không được modified.
+Nó được gọi vậy vì nó "bóc cấu trúc" bằng cách copy các phần tử vào biến. Còn array gốc vẫn nguyên vẹn, như bạn photo tờ giấy chứ không xé nó.
 
-Nó chỉ là một shorter way để viết:
+Nó chỉ là cách viết ngắn gọn hơn cho:
 
 ```
 // let [firstName, surname] = arr;
@@ -56,9 +56,9 @@ let firstName = arr[0];
 let surname = arr[1];
 ```
 
-Ignore elements sử dụng commas
+Bỏ qua phần tử bằng dấu phẩy
 
-Unwanted elements của array cũng có thể được thrown away qua một extra comma:
+Có phần tử bạn không cần? Đặt thêm một dấu phẩy để "nhảy cóc" qua nó:
 
 ```
 // second element không needed
@@ -67,24 +67,24 @@ let [firstName, , title] = ["Julius", "Caesar", "Consul", "of the Roman Republic
 alert( title ); // Consul
 ```
 
-Trong code ở trên, second element của array được skipped, third một được assigned đến `title`, và rest của array items cũng bị skipped (vì không có variables cho chúng).
+Trong code trên, phần tử thứ hai bị bỏ qua, phần tử thứ ba được gán cho `title`, còn các phần tử sau cũng bị bỏ (vì không còn biến nào nhận chúng).
 
-WorksWith bất kỳ iterable trên right-side
+Dùng được với mọi iterable, không chỉ array
 
-…Thực tế, chúng ta có thể sử dụng nó với bất kỳ iterable nào, không chỉ arrays:
+Thực ra, bạn có thể dùng destructuring với bất kỳ iterable nào — tức bất kỳ thứ gì có thể duyệt tuần tự, như chuỗi hay `Set`:
 
 ```
 let [a, b, c] = "abc"; // ["a", "b", "c"]
 let [one, two, three] = new Set([1, 2, 3]);
 ```
 
-Điều đó work, vì nội bộ một destructuring assignment làm việc bằng cách iterating qua right value. Đó là một kind của syntax sugar cho calling `for..of` qua value bên phải của `=` và assigning values.
+Điều này hoạt động vì destructuring bên trong cứ duyệt (iterate) qua giá trị bên phải rồi gán lần lượt. Nói nôm na, nó chỉ là "đường" (syntax sugar) cho việc chạy `for..of` qua vế phải của `=` và gán giá trị.
 
-Assign to bất kỳ cái gì trên left-side
+Gán vào bất kỳ thứ gì ở vế trái
 
-Chúng ta có thể sử dụng bất kỳ "assignables" nào trên left side.
+Vế trái không nhất thiết là biến thường. Bất kỳ thứ gì gán được đều dùng được.
 
-Ví例, một property của object:
+Ví dụ, property của object:
 
 ```
 let user = {};
@@ -94,11 +94,11 @@ alert(user.name); // John
 alert(user.surname); // Smith
 ```
 
-Looping với .entries()
+Vòng lặp với .entries()
 
-Trong previous chapter, chúng ta đã thấy [Object.entries(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) method.
+Ở chương trước, chúng ta đã gặp [Object.entries(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) — method trả về cặp key-value của object.
 
-Chúng ta có thể sử dụng nó với destructuring để loop qua keys-and-values của một object:
+Kết hợp nó với destructuring, bạn có thể vừa duyệt vừa tách key và value ra hai biến riêng:
 
 ```
 let user = {
@@ -112,7 +112,7 @@ for (let [key, value] of Object.entries(user)) {
 }
 ```
 
-Similar code cho một `Map` là simpler hơn, vì nó iterable:
+Với `Map` thì code còn gọn hơn, vì `Map` sẵn là iterable:
 
 ```
 let user = new Map();
@@ -125,9 +125,9 @@ for (let [key, value] of user) {
 }
 ```
 
-Swap variables trick
+Mẹo hoán đổi hai biến
 
-Có một well-known trick cho swapping values của hai variables sử dụng một destructuring assignment:
+Đây là trick kinh điển: hoán đổi giá trị của hai biến chỉ trong một dòng, không cần biến tạm:
 
 ```
 let guest = "Jane";
@@ -139,15 +139,17 @@ let admin = "Pete";
 alert(`${guest} ${admin}`); // Pete Jane (successfully swapped!)
 ```
 
-Ở đây chúng ta create một temporary array của hai variables và ngay lập tức destructure nó trong swapped order.
+Ở đây chúng ta tạo một array tạm gồm hai biến, rồi lập tức bóc tách nó theo thứ tự ngược lại.
 
-Chúng ta có thể swap nhiều hơn hai variables theo cách này.
+Cách này dùng được cho nhiều hơn hai biến.
+
+> **Tóm gọn 1 câu:** Destructuring array cho phép gán các phần tử vào biến theo thứ tự, bỏ qua phần tử không cần, dùng được với mọi iterable, và hỗ trợ cả mẹo hoán đổi biến.
 
 ### [The rest '…'](#the-rest)
 
-Thông thường, nếu array dài hơn list ở left, "extra" items bị omitted.
+Mục này giải quyết trường hợp array dài hơn số biến bạn có: phần thừa bỏ đi hay giữ lại? Thông thường, các phần tử "thừa" bị bỏ qua.
 
-Ví例, ở đây chỉ hai items được take, và rest bị ignore:
+Ví dụ, ở đây chỉ lấy hai phần tử, phần còn lại bị bỏ:
 
 ```
 let [name1, name2] = ["Julius", "Caesar", "Consul", "of the Roman Republic"];
@@ -157,7 +159,7 @@ alert(name2); // Caesar
 // Further items không được assigned ở đâu
 ```
 
-Nếu chúng ta muốn cũng để gather tất cả that follows – chúng ta có thể add một another parameter mà gets "the rest" sử dụng ba dots `"..."`:
+Nếu bạn muốn gom hết phần còn lại vào một chỗ, thêm một parameter với ba dấu chấm `"..."` — giống như túi hứng phần thừa:
 
 ```
 let [name1, name2, ...rest] = ["Julius", "Caesar", "Consul", "of the Roman Republic"];
@@ -168,18 +170,20 @@ alert(rest[1]); // of the Roman Republic
 alert(rest.length); // 2
 ```
 
-Value của `rest` là array của remaining array elements.
+`rest` là array chứa các phần tử còn lại.
 
-Chúng ta có thể sử dụng bất kỳ other variable name thay vì `rest`, just make sure nó có ba dots trước nó và goes last trong destructuring assignment.
+Bạn có thể đặt tên bất kỳ thay vì `rest`, miễn là nó có ba dấu chấm phía trước và đứng cuối trong destructuring.
 
 ```
 let [name1, name2, ...titles] = ["Julius", "Caesar", "Consul", "of the Roman Republic"];
 // giờ titles = ["Consul", "of the Roman Republic"]
 ```
 
+> **Tóm gọn 1 câu:** Dùng `...rest` ở vị trí cuối để gom mọi phần tử thừa của array vào một array duy nhất.
+
 ### [Default values](#default-values)
 
-Nếu array ngắn hơn list của variables ở left, sẽ không có errors. Absent values được considered undefined:
+Nếu array ngắn hơn số biến ở vế trái thì sao? Không sao cả — sẽ không có lỗi. Biến thiếu giá trị sẽ là `undefined`:
 
 ```
 let [firstName, surname] = [];
@@ -188,7 +192,7 @@ alert(firstName); // undefined
 alert(surname); // undefined
 ```
 
-Nếu chúng ta muốn một "default" value để replace missing một, chúng ta có thể cung cấp nó sử dụng `=`:
+Nếu muốn có giá trị dự phòng cho phần thiếu, dùng dấu `=` — giống như để sẵn chìa khóa dự phòng:
 
 ```
 // default values
@@ -198,9 +202,9 @@ alert(name);    // Julius (từ array)
 alert(surname); // Anonymous (default được used)
 ```
 
-Default values có thể là phức tạp hơn expressions hoặc thậm chí function calls. Chúng được evaluated chỉ nếu value không được provided.
+Default values có thể là biểu thức phức tạp hoặc thậm chí lời gọi function. Chúng chỉ được chạy khi giá trị không được cung cấp.
 
-Ví例, ở đây chúng ta sử dụng `prompt` function cho hai defaults:
+Ví dụ, ở đây dùng `prompt` cho hai defaults:
 
 ```
 // runs only prompt cho surname
@@ -210,21 +214,23 @@ alert(name);    // Julius (từ array)
 alert(surname); // whatever prompt gets
 ```
 
-Xin lưu ý: `prompt` sẽ run chỉ cho missing value (`surname`).
+Lưu ý: `prompt` chỉ chạy cho giá trị thiếu (`surname`), không chạy cho `name`.
+
+> **Tóm gọn 1 câu:** Biến không có giá trị tương ứng là `undefined`, trừ khi bạn đặt default bằng dấu `=` — và default chỉ được tính khi thật sự thiếu.
 
 ## [Object destructuring](#object-destructuring)
 
-Destructuring assignment cũng work với objects.
+Mục này chuyển sang bóc tách object — nơi bạn lấy giá trị theo tên property thay vì theo vị trí. Destructuring assignment cũng work với objects.
 
-Basic syntax là:
+Cú pháp cơ bản là:
 
 ```
 let {var1, var2} = {var1:…, var2:…}
 ```
 
-Chúng ta nên có một existing object ở right side, mà chúng ta muốn split vào variables. Left side chứa một object-like "pattern" cho corresponding properties. Trong simplest case, đó là một list của variable names trong `{...}`.
+Ta cần có một object sẵn ở vế phải, muốn chia nó ra thành các biến. Vế trái là một "pattern" trông giống object, mô tả cách lấy từng property. Đơn giản nhất, pattern chỉ là danh sách tên biến trong `{...}`.
 
-Ví例:
+Ví dụ:
 
 ```
 let options = {
@@ -240,18 +246,18 @@ alert(width);  // 100
 alert(height); // 200
 ```
 
-Properties `options.title`, `options.width` và `options.height` được assigned đến corresponding variables.
+Property `options.title`, `options.width` và `options.height` được gán vào các biến tương ứng.
 
-Order không matter. Điều này work cũng:
+Thứ tự không quan trọng. Cách này cũng chạy được:
 
 ```
 // thay đổi order trong let {...}
 let [height, width, title] = { title: "Menu", height: 200, width: 100 }
 ```
 
-Pattern ở left side có thể là more complex và specify mapping giữa properties và variables.
+Pattern ở vế trái có thể phức tạp hơn, chỉ định rõ property nào vào biến nào.
 
-Nếu chúng ta muốn assign một property đến một variable với另一个 name, ví例, make `options.width` go vào variable tên là `w`, sau đó chúng ta có thể set variable name sử dụng một colon:
+Nếu muốn gán property vào biến có tên khác — ví dụ lấy `options.width` đưa vào biến tên `w` — dùng dấu hai chấm:
 
 ```
 let options = {
@@ -272,9 +278,9 @@ alert(w);      // 100
 alert(h);      // 200
 ```
 
-Colon shows "what : goes where". Trong ví例 này property `width` goes đến `w`, property `height` goes đến `h`, và `title` được assigned đến same name.
+Dấu hai chấm nghĩa là "cái gì : đi vào đâu". Ở đây property `width` đi vào `w`, property `height` đi vào `h`, còn `title` giữ nguyên tên.
 
-Cho potentially missing properties chúng ta có thể set default values sử dụng `"="`, như thế này:
+Với những property có thể không tồn tại, ta đặt giá trị mặc định bằng `"="`, như thế này:
 
 ```
 let options = {
@@ -288,9 +294,9 @@ alert(width);  // 100
 alert(height); // 200
 ```
 
-Giống như với arrays hoặc function parameters, default values có thể là bất kỳ expressions hoặc thậm chí function calls. Chúng sẽ được evaluated nếu value không được provided.
+Giống như với arrays hay function parameters, default values có thể là bất kỳ biểu thức nào, kể cả lời gọi function. Chúng chỉ được chạy khi giá trị thiếu.
 
-Trong code dưới đây `prompt` hỏi cho `width`, nhưng không cho `title`:
+Trong code dưới đây, `prompt` chỉ hỏi `width`, không hỏi `title`:
 
 ```
 let options = {
@@ -303,7 +309,7 @@ alert(title);  // Menu
 alert(width);  // (whatever result của prompt là)
 ```
 
-Chúng ta cũng có thể kết hợp cả colon và equality:
+Có thể kết hợp cả dấu hai chấm và dấu bằng:
 
 ```
 let options = {
@@ -317,7 +323,7 @@ alert(w);      // 100
 alert(h);      // 200
 ```
 
-Nếu chúng ta có một complex object với nhiều properties, chúng ta có thể extract chỉ những gì chúng ta cần:
+Với object có nhiều property, bạn chỉ "múc" đúng phần mình cần:
 
 ```
 let options = {
@@ -332,13 +338,15 @@ let [title] = options;
 alert(title); // Menu
 ```
 
+> **Tóm gọn 1 câu:** Với object, vế trái là pattern `{...}`: gọi đúng tên property để lấy, dùng `:` để đổi tên biến và `=` để đặt giá trị mặc định.
+
 ### [The rest pattern """]( #the-rest-pattern)
 
-What nếu object có nhiều properties hơn chúng ta có variables? Có thể take some và sau đó assign "rest" ở đâu?
+Mục này trả lời: nếu object có nhiều property hơn số biến, lấy phần thừa bỏ vào đâu? Câu trả lời là rest pattern — y như với arrays.
 
-Chúng ta có thể sử dụng rest pattern, giống như chúng ta đã làm với arrays. Nó không được supported bởi một số older browsers (IE, use Babel để polyfill nó), nhưng work trong modern ones.
+Lưu ý: một số trình duyệt cũ (IE) không hỗ trợ, cần dùng Babel để polyfill, còn các trình duyệt hiện đại thì chạy tốt.
 
-Nó看起来 như thế này:
+Nó trông như thế này:
 
 ```
 let options = {
@@ -356,11 +364,11 @@ alert(rest.height);  // 200
 alert(rest.width);   // 100
 ```
 
-Gotcha nếu không có `let`
+Lỗi nếu quên `let`
 
-Trong các ví例 ở trên variables được declared right trong assignment: `let {...} = {...}`. Tất nhiên, chúng ta có thể sử dụng existing variables too, mà không có `let`. Nhưng có một catch.
+Các ví dụ trên khai báo biến ngay trong phép gán: `let {...} = {...}`. Tất nhiên bạn cũng có thể dùng biến có sẵn, không cần `let`. Nhưng có một cái bẫy.
 
-Điều này sẽ không work:
+Cách này sẽ báo lỗi:
 
 ```
 let title, width, height;
@@ -369,7 +377,7 @@ let title, width, height;
 {title, width, height} = {title: "Menu", width: 200, height: 100};
 ```
 
-Problem là JavaScript treats `{...}` trong main code flow (không phải bên trong một expression khác) như một code block. Such blocks có thể được used để group statements, như thế này:
+Vấn đề là JavaScript coi `{...}` đứng một mình trong luồng code (không nằm trong biểu thức nào khác) là một code block. Code block dùng để gom các câu lệnh, như thế này:
 
 ```
 {
@@ -380,9 +388,9 @@ Problem là JavaScript treats `{...}` trong main code flow (không phải bên t
 }
 ```
 
-Vì vậy ở đây JavaScript giả định rằng chúng ta có một code block, đó là lý do tại sao có một error. Chúng ta want destructuring thay vì.
+Vì vậy JavaScript tưởng ta đang mở một code block, nên báo lỗi. Trong khi ta muốn destructuring.
 
-Để show JavaScript rằng nó không phải là một code block, chúng ta có thể wrap expression trong parentheses `(...)`:
+Cách sửa: bọc biểu thức trong cặp ngoặc đơn `(...)` để JavaScript hiểu đây không phải code block:
 
 ```
 let title, width, height;
@@ -393,11 +401,13 @@ let title, width, height;
 alert( title ); // Menu
 ```
 
+> **Tóm gọn 1 câu:** `...rest` gom phần thừa của object thành object mới; còn khi gán destructuring cho biến có sẵn, phải bọc trong `(...)` để JavaScript không nhầm với code block.
+
 ## [Nested destructuring](#nested-destructuring)
 
-Nếu một object hoặc một array chứa các nested objects và arrays khác, chúng ta có thể sử dụng more complex left-side patterns để extract deeper portions.
+Mục này nói về cách bóc tách dữ liệu lồng nhau — khi object chứa object, array chứa array. Nếu object hoặc array chứa các tầng bên trong, ta viết pattern ở vế trái phức tạp hơn theo đúng cấu trúc đó để lấy được các giá trị nằm sâu.
 
-Trong code dưới đây `options` có một another object trong property `size` và một array trong property `items`. Pattern ở left side của assignment có same structure để extract values từ chúng:
+Trong code dưới đây, `options` có một object con trong property `size` và một array trong property `items`. Pattern ở vế trái có cấu trúc y hệt để bóc từng tầng:
 
 ```
 let options = {
@@ -426,19 +436,21 @@ alert(item1);  // Cake
 alert(item2);  // Donut
 ```
 
-Tất cả properties của `options` object ngoại trừ `extra` mà absent trong left part, được assigned đến corresponding variables:
+Hãy tưởng tượng như mở vali trong vali: pattern bên ngoài mở tầng đầu, rồi tiếp tục mở các tầng bên trong. Tất cả property của `options` (trừ `extra` vì không được liệt kê ở vế trái) được gán vào biến tương ứng:
 
 ![](/article/destructuring-assignment/destructuring-complex.svg)
 
-Cuối cùng, chúng ta có `width`, `height`, `item1`, `item2` và `title` từ default value.
+Kết quả cuối: ta có `width`, `height`, `item1`, `item2` và `title` lấy từ default value.
 
-Note rằng không có variables cho `size` và `items`, vì chúng ta take content của họ thay vì.
+Lưu ý: không có biến nào tên `size` hay `items`, vì ta lấy trực tiếp nội dung bên trong của chúng.
+
+> **Tóm gọn 1 câu:** Với dữ liệu lồng nhau, hãy viết pattern ở vế trái có cấu trúc y hệt dữ liệu gốc, và từng tầng sẽ được bóc ra thành biến.
 
 ## [Smart function parameters](#smart-function-parameters)
 
-Có những times khi một function có nhiều parameters, most của chúng là optional. Điều đó đặc biệt true cho user interfaces. Imagine một function mà tạo một menu. Nó có thể có một width, một height, một title, một item list và vân vân.
+Mục này cho thấy destructuring giúp function có nhiều parameters dễ đọc, dễ gọi hơn — đây là cách dùng phổ biến nhất trong thực tế. Có những function có rất nhiều parameters, phần lớn là tùy chọn. Trường hợp này hay gặp với giao diện người dùng. Hãy tưởng tượng function tạo menu: nó có width, height, title, danh sách items, vân vân.
 
-Đây là một bad way để viết这样的 function:
+Cách viết dưới đây là cách xấu:
 
 ```
 function showMenu(title = "Untitled", width = 200, height = 100, items = []) {
@@ -446,20 +458,20 @@ function showMenu(title = "Untitled", width = 200, height = 100, items = []) {
 }
 ```
 
-Trong thực life, problem là làm thế nào để remember order của arguments. Thông thường, IDEs try để help chúng ta, đặc biệt nếu code là well-documented, nhưng still… Một另一个 problem là làm thế nào để call một function khi most parameters là ok bởi default.
+Vấn đề trong thực tế: làm sao nhớ nổi thứ tự các arguments? IDE có thể gợi ý nếu code được chú thích tốt, nhưng vẫn dễ nhầm. Một vấn đề nữa: làm sao gọi function khi muốn giữ default cho hầu hết parameters?
 
-Như thế này?
+Gọi kiểu này?
 
 ```
 // undefined nơi default values là fine
 showMenu("My Menu", undefined, undefined, ["Item1", "Item2"])
 ```
 
-Đó là ugly. Và trở nên unreadable khi chúng ta deal với nhiều parameters.
+Trông rất khó nhìn. Parameters càng nhiều thì càng khó đọc.
 
-Destructuring comes to rescue!
+Destructuring giải cứu ta ở đây!
 
-Chúng ta có thể pass parameters như một object, và function ngay lập tức destructurizes chúng vào variables:
+Ta truyền parameters như một object, và function lập tức bóc nó ra thành các biến:
 
 ```
 // chúng ta pass object đến function
@@ -479,7 +491,7 @@ function showMenu({title = "Untitled", width = 200, height = 100, items = []}) {
 showMenu(options);
 ```
 
-Chúng ta cũng có thể sử dụng more complex destructuring với nested objects và colon mappings:
+Có thể dùng cả destructuring phức tạp hơn với object lồng nhau và dấu hai chấm:
 
 ```
 let options = {
@@ -501,7 +513,7 @@ function showMenu({
 showMenu(options);
 ```
 
-Full syntax là same như cho một destructuring assignment:
+Cú pháp đầy đủ giống hệt destructuring assignment:
 
 ```
 function({
@@ -510,9 +522,9 @@ function({
 })
 ```
 
-Sau đó, cho một object của parameters, sẽ có một variable `varName` cho property `incomingProperty`, với `defaultValue` bởi default.
+Nghĩa là: với property `incomingProperty` của object truyền vào, sẽ có biến `varName` nhận giá trị, và nếu thiếu thì dùng `defaultValue`.
 
-Xin lưu ý rằng such destructuring assumes rằng `showMenu()` có một argument. Nếu chúng ta muốn tất cả values bởi default, sau đó chúng ta nên specify một empty object:
+Lưu ý: kiểu destructuring này giả định `showMenu()` luôn nhận ít nhất một argument. Nếu muốn mọi giá trị dùng default, hãy truyền vào object rỗng:
 
 ```
 showMenu({}); // ok, tất cả values là default
@@ -520,7 +532,7 @@ showMenu({}); // ok, tất cả values là default
 showMenu(); // điều đó sẽ give một error
 ```
 
-Chúng ta có thể fix điều này bằng cách making `{}` default value cho whole object của parameters:
+Có thể sửa bằng cách đặt `{}` làm default value cho cả object parameters:
 
 ```
 function showMenu({ title = "Menu", width = 100, height = 200 } = {}) {
@@ -530,28 +542,32 @@ function showMenu({ title = "Menu", width = 100, height = 200 } = {}) {
 showMenu(); // Menu 100 200
 ```
 
-Trong code ở trên, whole arguments object là `{}` bởi default, vì vậy luôn luôn có gì đó để destructurize.
+Trong code trên, toàn bộ object arguments có default là `{}`, nên luôn có thứ để bóc tách.
+
+> **Tóm gọn 1 câu:** Thay danh sách parameters dài bằng một object để destructuring trong function — dễ gọi, dễ đặt default, và nhớ đặt `= {}` nếu muốn gọi không cần argument.
 
 ## [Tổng kết](#summary)
 
-- Destructuring assignment allows cho instantly mapping một object hoặc array onto many variables.
-- Full object syntax:
+- Destructuring assignment giúp gán nhanh một object hoặc array vào nhiều biến cùng lúc.
+- Cú pháp đầy đủ cho object:
 
   ```
   let {prop : varName = defaultValue, ...rest} = object
   ```
 
-  Điều đó mean property `prop` nên go vào variable `varName` và, nếu không có property như vậy tồn tại, sau đó `default` value nên được used.
+  Nghĩa là property `prop` được đưa vào biến `varName`; nếu property không tồn tại thì dùng `default` value.
 
-  Object properties mà không có mapping được copied đến `rest` object.
-- Full array syntax:
+  Các property không được liệt kê sẽ được copy vào object `rest`.
+- Cú pháp đầy đủ cho array:
 
   ```
   let [item1 = defaultValue, item2, ...rest] = array
   ```
 
-  First item goes đến `item1`; second vào `item2`, và rest làm array `rest`.
-- Có thể extract data từ nested arrays/objects, cho điều đó left side phải có same structure như right one.
+  Phần tử đầu vào `item1`; phần tử hai vào `item2`; phần còn lại vào array `rest`.
+- Có thể bóc tách dữ liệu từ arrays/objects lồng nhau, miễn là vế trái có cấu trúc giống vế phải.
+
+> **Tóm gọn 1 câu:** Destructuring là cách viết ngắn gọn để chia dữ liệu từ array/object (kể cả lồng nhau) vào nhiều biến, với hỗ trợ đổi tên, giá trị mặc định và gom phần thừa vào `rest`.
 
 ---
 
@@ -565,6 +581,8 @@ Trong code ở trên, whole arguments object là `{}` bởi default, vì vậy l
 
 mức độ quan trọng: 5
 
+Bài đầu tiên luyện destructuring object cơ bản kèm đổi tên và giá trị mặc định.
+
 Chúng ta có một object:
 
 ```
@@ -574,13 +592,13 @@ let user = {
 };
 ```
 
-Viết destructuring assignment mà reads:
+Viết destructuring assignment để đọc:
 
 - `name` property vào variable `name`.
 - `years` property vào variable `age`.
 - `isAdmin` property vào variable `isAdmin` (false, nếu không có property như vậy)
 
-Đây là một ví例 về values sau assignment của bạn:
+Đây là một ví dụ về values sau assignment của bạn:
 
 ```
 let user = { name: "John", years: 30 };
@@ -611,6 +629,8 @@ alert( isAdmin ); // false
 ### [Maximal salary](#the-maximal-salary)
 
 mức độ quan trọng: 5
+
+Bài cuối luyện kết hợp `Object.entries` với destructuring trong vòng lặp.
 
 Có một `salaries` object:
 

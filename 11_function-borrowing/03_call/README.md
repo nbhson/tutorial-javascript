@@ -2,22 +2,28 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về `call()`: mượn hàm của người khác để chạy ngay một lần. Đọc để hiểu khác biệt then chốt giữa "chạy liền" (call) và "đóng gói để dùng sau" (bind).
+
 `fn.call(thisArg, arg1, arg2, ...)` **gọi ngay lập tức** hàm `fn` với `this` được gán bằng `thisArg`, các đối số truyền theo kiểu **danh sách** (list). Nếu không truyền `thisArg`, `this` mặc định là object global (`window` trong browser, `globalThis` trong Node).
 
 Khác biệt quan trọng nhất so với `bind`: `call` **không tạo hàm mới** — nó gọi luôn và trả về kết quả của hàm. `bind` chỉ khóa `this` để dùng sau; `call` làm xong luôn một lần.
+
+Ví von: `call` giống mượn xe của hàng xóm chạy một chuyến rồi trả ngay — còn `bind` là đứng tên thuê hẳn chiếc xe để cả tháng chạy thoải mái.
 
 Ba ứng dụng lớn của `call`:
 1. **Bind `this` khi gọi** — `obj2.method.call(obj1)` mượn method của obj2 cho obj1.
 2. **Kế thừa trong constructor** — `Parent.call(this, ...)` để child nhận property của parent.
 3. **Mượn method built-in** — `Array.prototype.forEach.call(arguments, fn)` xử lý object giống mảng.
 
+> **Tóm gọn 1 câu:** `call()` = "mượn hàm chạy một phát ăn ngay" — ép `this`, truyền đối số rời, trả kết quả luôn, không tạo hàm mới.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về cú pháp của `call` và cách `thisArg` ứng xử trong các mode khác nhau. Đọc để biết khi nào dùng call thay vì apply.
 
 ### Signature
 
-```js
-result = fn.call(thisArg, arg1, arg2, arg3, ...)
-```
+> 📄 **Code ví dụ:** [`examples/01-signature.js`](examples/01-signature.js)
 
 ### Bảng so sánh call vs apply
 
@@ -29,6 +35,8 @@ result = fn.call(thisArg, arg1, arg2, arg3, ...)
 | Phù hợp khi | Đối số cố định, biết trước | Đối số động, trong mảng/arguments |
 | Đọc hiểu | Dễ hơn với ít đối số | Dễ hơn với mảng đã có sẵn |
 
+> **Cách đọc bảng này:** hai cột cuối là hai anh em song sinh — chỉ khác "cách bê đối số": call bê lẻ từng cái, apply bê cả thùng (mảng). Chọn theo hình dạng dữ liệu bạn đang có.
+
 ### Bảng `thisArg` behavior
 
 | `thisArg` truyền vào | Non-strict mode | Strict mode |
@@ -37,7 +45,13 @@ result = fn.call(thisArg, arg1, arg2, arg3, ...)
 | `null` / `undefined` | `window` / `globalThis` | `null` / `undefined` |
 | Primitive (string, number) | Boxed object | Primitive (nhưng method thường expect object) |
 
+> **Cách đọc bảng này:** bảng trả lời câu hỏi "nếu truyền thisArg lạ thì `this` thành gì?" — so sánh hai cột Non-strict vs Strict để thấy strict mode "trung thực" hơn: không bọc, không đổi thành global.
+
+> **Tóm gọn 1 câu:** `call(thisArg, ...args)`: truyền tường minh thì this chuẩn, truyền null trong strict mode thì this là null — biết rõ mode đang chạy để không bất ngờ.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về các lợi thế của call. Đọc để thấy call phù hợp nhất ở các tác vụ "mượn rồi trả ngay".
 
 1. **Gọi hàm và ép `this` trong một cú pháp duy nhất** — trả về ngay kết quả, không cần biến trung gian.
 2. **Kế thừa property+method** từ constructor khác không cần prototype phức tạp.
@@ -48,55 +62,37 @@ result = fn.call(thisArg, arg1, arg2, arg3, ...)
 7. **Test mocking** — ép `this` thành mock object để test method độc lập.
 8. **Function composition** — gọi function với context khác nhau trong pipeline.
 
+> **Tóm gọn 1 câu:** Call mạnh nhất ở "mượn nhanh — trả ngay": một dòng code vừa ép this vừa có kết quả.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 5 bẫy của call. Đọc để tránh nhầm call với bind và hiểu giới hạn của kế thừa qua call.
 
 ### Bẫy 1: Quên `call` — method chạy với wrong `this`
 
-```js
-const dog = { speak() { return `${this.name} speaks`; } };
-const cat = { name: "Cat" };
-dog.speak();      // "undefined speaks" (this = dog, dog.name undefined)
-dog.speak.call(cat); // "Cat speaks" ✅
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-call-method-chay-voi-wrong.js`](examples/02-bay-1-quen-call-method-chay-voi-wrong.js)
 
 ### Bẫy 2: Không truyền `thisArg` trong strict mode
 
-```js
-"use strict";
-function fn() { return this; }
-fn.call(); // undefined — không tự động thành window
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-khong-truyen-thisarg-trong-strict-mode.js`](examples/03-bay-2-khong-truyen-thisarg-trong-strict-mode.js)
 
 ### Bẫy 3: `call` gọi ngay — không dùng được cho callback
 
-```js
-// ❌ sai — call gọi ngay, không trả về hàm
-setTimeout(obj.method.call(obj), 1000);
-// ✅ đúng — bind tạo hàm mới
-setTimeout(obj.method.bind(obj), 1000);
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-call-goi-ngay-khong-dung-uoc.js`](examples/04-bay-3-call-goi-ngay-khong-dung-uoc.js)
 
 ### Bẫy 4: Kế thừa qua `call` chỉ copy property, không nối prototype
 
-```js
-function Parent() { this.x = 1; }
-Parent.prototype.add = function() { return this.x + 1; };
-
-function Child() { Parent.call(this); }
-// Child.prototype không kế thừa Parent.prototype!
-// Cần thêm: Child.prototype = Object.create(Parent.prototype);
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-ke-thua-qua-call-chi-copy.js`](examples/05-bay-4-ke-thua-qua-call-chi-copy.js)
 
 ### Bẫy 5: Mượn method cho object không có cấu trúc phù hợp
 
-```js
-const empty = {};
-Array.prototype.push.call(empty, 1, 2, 3);
-console.log(empty.length); // 3
-console.log(empty[0]);     // 1 — hoạt động vì empty có property numeric
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-muon-method-cho-object-khong-co.js`](examples/06-bay-5-muon-method-cho-object-khong-co.js)
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của call là quên nó "chạy liền" — gán `fn.call(obj)` vào event handler nghĩa là hàm đã chạy xong từ lúc gán, handler nhận chỉ có kết quả.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật của call. Đọc để nhận diện pattern kế thừa cũ và method borrowing trong codebase.
 
 1. **Gọi constructor cha** ngay trong constructor con: `Animal.call(this, name, weight)`.
 2. **Mượn array method** cho `arguments`/`NodeList`: `[].forEach.call(...)`, `[].slice.call(...)`.
@@ -106,102 +102,39 @@ console.log(empty[0]);     // 1 — hoạt động vì empty có property numeri
 6. **Function pipeline** — gọi cùng function với different contexts.
 7. **Data transformation** — mượn array method cho custom collections.
 
+> **Tóm gọn 1 câu:** Dùng call khi cần "mượn một lần trả ngay": gọi constructor cha, mượn array method cho arguments, hoặc ép this tức thời khi test.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ từ mượn method đến mixin pattern. Đọc kèm file code để xem call vận hành trong từng case.
 
 ### Ví dụ 1: Basic call — mượn method
 
-```js
-const teacher = {
-  firstName: "Thu",
-  lastName: "Minh",
-  introduce() {
-    return `Tôi tên là ${this.firstName} ${this.lastName}`;
-  }
-};
-
-const student = { firstName: "Nam", lastName: "Anh" };
-
-console.log(teacher.introduce());           // "Tôi tên là Thu Minh"
-console.log(teacher.introduce.call(student)); // "Tôi tên là Nam Anh"
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-basic-call-muon-method.js`](examples/07-vi-du-1-basic-call-muon-method.js)
 
 ### Ví dụ 2: Inheritance qua call
 
-```js
-function Animal(name, weight) {
-  this.name = name;
-  this.weight = weight;
-}
-
-function Chicken(name, weight, legs) {
-  Animal.call(this, name, weight); // kế thừa name, weight
-  this.legs = legs;
-}
-
-const son = new Chicken("Sơn", 53, 2);
-console.log(son); // Chicken { name: "Sơn", weight: 53, legs: 2 }
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-inheritance-qua-call.js`](examples/08-vi-du-2-inheritance-qua-call.js)
 
 ### Ví dụ 3: Mượn Array method cho arguments
 
-```js
-function showAll() {
-  // arguments là array-like, không có push
-  const arr = [];
-  Array.prototype.push.call(arr, ...arguments); // spread arguments vào push
-  return arr;
-}
-console.log(showAll(1, 2, 3)); // [1, 2, 3]
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-muon-array-method-cho-arguments.js`](examples/09-vi-du-3-muon-array-method-cho-arguments.js)
 
 ### Ví dụ 4: Mượn Array method cho string
 
-```js
-const str = "hello";
-// String có length và numeric index → array-like
-const chars = Array.prototype.slice.call(str);
-console.log(chars); // ["h", "e", "l", "l", "o"]
-
-const reversed = Array.prototype.reverse.call(chars);
-console.log(reversed.join("")); // "olleh"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-muon-array-method-cho-string.js`](examples/10-vi-du-4-muon-array-method-cho-string.js)
 
 ### Ví dụ 5: Mượn Math method cho array
 
-```js
-const numbers = [3, 7, 1, 9, 4];
-// Math.max không nhận array — phải spread hoặc dùng apply
-console.log(Math.max.call(null, ...numbers)); // 9 ✅ (spread)
-console.log(Math.max.apply(null, numbers));   // 9 ✅ (apply)
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-muon-math-method-cho-array.js`](examples/11-vi-du-5-muon-math-method-cho-array.js)
 
 ### Ví dụ 6: Mixin pattern
 
-```js
-const flyable = {
-  fly() { return `${this.name} is flying!`; }
-};
-
-function Bird(name) {
-  this.name = name;
-}
-// Mixin: gán method của flyable vào Bird.prototype
-Object.assign(Bird.prototype, flyable);
-
-const sparrow = new Bird("Sparrow");
-console.log(sparrow.fly()); // "Sparrow is flying!"
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-mixin-pattern.js`](examples/12-vi-du-6-mixin-pattern.js)
 
 ### Ví dụ 7: Call với primitive thisArg
 
-```js
-function greet() {
-  return `Hello, ${this.toUpperCase()}!`;
-}
-// Primitive được auto-box thành object
-console.log(greet.call("world")); // "Hello, WORLD!"
-console.log(greet.call(42));      // "Hello, 42!" (42 → Number {42})
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-call-voi-primitive-thisarg.js`](examples/13-vi-du-7-call-voi-primitive-thisarg.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -212,13 +145,19 @@ console.log(greet.call(42));      // "Hello, 42!" (42 → Number {42})
 | `bind` | ❌ | Danh sách | Hàm mới | Callback, partial application |
 | Direct call | ✅ | — | Kết quả fn | Không cần ép this |
 
+> **Cách đọc bảng này:** hỏi bản thân 2 câu để chọn dòng: (1) có cần ép `this` không? (2) cần chạy ngay hay dùng sau? Call/apply cho "chạy ngay", bind cho "dùng sau", direct call cho "không cần ép this".
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về hiệu năng và thói quen tốt với call. Đọc để code sạch và không tốn công vô ích.
 
 - **`call` vs `apply`**: performance tương đương — chọn theo readability và cách dữ liệu đến.
 - **Spread `...args`** hiện đại thay `apply` khi engine hỗ trợ ES2015+.
 - **Không gọi `call` trong loop** — tạo overhead nhỏ, pre-compute nếu có thể.
 - **Luôn truyền `thisArg` tường minh** — đặc biệt trong strict mode.
 - **Kết hợp `Object.assign`** với mixin pattern cho multiple method borrowing.
+
+> **Tóm gọn 1 câu:** Call và apply nhanh ngang nhau — chọn theo dạng dữ liệu; code hiện đại thì cân nhắc spread `...` cho dễ đọc.
 
 ## 🔗 Liên kết chéo
 

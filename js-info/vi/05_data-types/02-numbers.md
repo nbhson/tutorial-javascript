@@ -4,32 +4,34 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Trong modern JavaScript, có hai types của numbers:
+Mục này là điểm khởi đầu của chương số học. Trong JavaScript hiện đại, chỉ có hai loại số:
 
-1. Regular numbers trong JavaScript được stored trong 64-bit format [IEEE-754](https://en.wikipedia.org/wiki/IEEE_754), còn được gọi là "double precision floating point numbers". Đây là những numbers mà chúng ta đang sử dụng most of the time, và chúng ta sẽ talk về chúng trong chương này.
-2. BigInt numbers đại diện cho các integers of arbitrary length. Chúng đôi khi cần thiết vì một regular integer number không thể safely exceed `(2^53-1)` hoặc be less than `-(2^53-1)`, như chúng ta đã đề cập earlier trong chương [Data types](/types). Vì bigints được sử dụng trong một few special areas, chúng ta devote them cho một special chapter [BigInt](/bigint).
+1. **Số thường** — được lưu theo định dạng 64-bit [IEEE-754](https://en.wikipedia.org/wiki/IEEE_754), còn gọi là "số thực chính xác kép". Hãy hình dung nó như một cái thùng nước có dung tích cố định: chứa được dải số rất rộng, nhưng dung tích luôn là thế. Đây là loại số bạn dùng gần như mọi lúc, và cả chương này sẽ nói về nó.
+2. **BigInt** — đại diện cho các số nguyên dài tùy ý. Giống như bạn chuyển từ ghi số trên giấy nhớ sang một cuốn sổ dày: muốn ghi dài bao nhiêu cũng được. Nó cần thiết vì số nguyên thường không vượt quá `(2^53-1)` hay thấp hơn `-(2^53-1)` một cách an toàn, như đã nhắc ở chương [Data types](/types). Vì bigint chỉ dùng trong vài lĩnh vực đặc biệt nên có một chương riêng dành cho nó: [BigInt](/bigint).
 
-Vì vậy ở đây chúng ta sẽ talk về regular numbers. Hãy expand knowledge của chúng ta về chúng.
+Ở đây chúng ta sẽ nói về số thường. Hãy cùng mở rộng hiểu biết về chúng.
+
+> **Tóm gọn 1 câu:** JavaScript có hai loại số — số thường 64-bit dùng hằng ngày và BigInt cho số nguyên dài đặc biệt.
 
 ## [Nhiều ways to write a number](#more-ways-to-write-a-number)
 
-Hãy tưởng tượng chúng ta cần viết 1 tỷ. Way obvious là:
+Hãy tưởng tượng bạn cần viết số 1 tỷ. Cách "nguyên xi" nhất là:
 
 ```
 let billion = 1000000000;
 ```
 
-Chúng ta cũng có thể sử dụng underscore `_` như là một separator:
+Chúng ta cũng có thể chèn dấu gạch dưới `_` vào làm dấu ngăn cách:
 
 ```
 let billion = 1_000_000_000;
 ```
 
-Ở đây underscore `_` plays the role của "[syntactic sugar](https://en.wikipedia.org/wiki/Syntactic_sugar)", nó làm cho number dễ đọc hơn. JavaScript engine đơn giản ignore `_` giữa các digits, vì vậy nó exactly cùng một billion như ở trên.
+Dấu `_` ở đây là một loại "[syntactic sugar](https://en.wikipedia.org/wiki/Syntactic_sugar)" — nghĩa là "đường" thêm vào cho dễ chịu, giống như phủ kem lên bánh: bản chất vẫn vậy nhưng dễ dùng hơn. JavaScript bỏ qua hoàn toàn `_` giữa các chữ số, nên giá trị vẫn đúng một tỷ như trên.
 
-Trong thực life though, chúng ta try để tránh writing long sequences của zeroes. Chúng ta quá lazy для điều đó. Chúng ta sẽ try để viết something like `"1 tỷ"` cho một tỷ hoặc `"7.3 tỷ"` cho 7 tỷ 300 triệu. Điều tương tự đúng cho most large numbers.
+Trong đời thực, người ta lười gõ những dãy số không dài thẳng thun. Thay vào đó, ta nói "1 tỷ" cho một tỷ, hay "7.3 tỷ" cho 7 tỷ 300 triệu. Số lớn nói chung cũng hay được viết kiểu đó.
 
-Trong JavaScript, chúng ta có thể shorten một number bằng cách appending letter `"e"` vào nó và specifying the zeroes count:
+Trong JavaScript, bạn có thể rút gọn số bằng cách nối chữ `"e"` vào đuôi, kèm số lượng số không:
 
 ```
 let billion = 1e9;  // 1 tỷ, literally: 1 và 9 zeroes
@@ -37,28 +39,28 @@ let billion = 1e9;  // 1 tỷ, literally: 1 và 9 zeroes
 alert( 7.3e9 );  // 7.3 tỷ (giống như 7300000000 hoặc 7_300_000_000)
 ```
 
-Nói cách khác, `e` multiplies the number by `1` với given zeroes count.
+Nói cách khác, `e` nhân số gốc với `1` kèm theo số lượng số không đã cho. Giống như nói "1 nhân với một tỷ" — chỉ ngắn hơn cách gõ cả dãy số không.
 
 ```
 1e3 === 1 * 1000; // e3 means *1000
 1.23e6 === 1.23 * 1000000; // e6 means *1000000
 ```
 
-Giờ hãy viết một thứ gì đó very small. Ví例, 1 microsecond (một-millionth của a second):
+Giờ thử viết một số rất nhỏ. Ví dụ, 1 microsecond — tức một phần triệu giây, nhỏ hơn một chớp mắt hàng nghìn lần:
 
 ```
 let mсs = 0.000001;
 ```
 
-Giống như trước đó, sử dụng `"e"` có thể help. Nếu chúng ta muốn avoid writing các zeroes explicitly, chúng ta có thể viết same as:
+Giống như lúc nãy, chữ `"e"` lại giúp ích. Thay vì gõ đủ các số không, ta có thể viết:
 
 ```
 let mcs = 1e-6; // năm zeroes ở bên trái từ 1
 ```
 
-Nếu chúng ta đếm các zeroes trong `0.000001`, có 6 cái. Vì vậy naturally nó là `1e-6`.
+Nếu đếm các số không trong `0.000001`, ta thấy có 6 cái. Nên tự nhiên nó chính là `1e-6`.
 
-Nói cách khác, một negative number sau `"e"` means một division by 1 với given number của zeroes:
+Nói cách khác, số âm đứng sau `"e"` nghĩa là lấy 1 chia cho số lượng số không đó. Ví dụ như chia một cái bánh cho 10 người: mỗi phần là `1e-1`, tức `0.1`.
 
 ```
 // -3 divides by 1 với 3 zeroes
@@ -71,18 +73,20 @@ Nói cách khác, một negative number sau `"e"` means một division by 1 vớ
 1234e-2 === 1234 / 100; // 12.34, decimal point moves 2 times
 ```
 
+> **Tóm gọn 1 câu:** Thêm dấu gạch dưới cho dễ đọc, dùng chữ `e` để rút gọn số không và số nhỏ, còn `0x`/`0b`/`0o` để viết hex, nhị phân và bát phân.
+
 ### [Hex, binary and octal numbers](#hex-binary-and-octal-numbers)
 
-[Hexadecimal](https://en.wikipedia.org/wiki/Hexadecimal) numbers được widely used trong JavaScript để đại diện cho colors, encode characters, và for many other things. Vì vậy naturally, có một shorter way để viết them: `0x` và sau đó là number.
+Mục này giới thiệu ba cách viết số theo hệ đếm khác hệ thập phân — bạn sẽ gặp chúng khi làm việc với màu sắc và mã ký tự. [Hexadecimal](https://en.wikipedia.org/wiki/Hexadecimal) (hệ 16) được dùng rất phổ biến trong JavaScript để diễn tả màu sắc, mã hóa ký tự và nhiều việc khác. Vì thế có cách viết ngắn gọn: `0x` đứng trước, số đứng sau.
 
-Ví例:
+Ví dụ:
 
 ```
 alert( 0xff ); // 255
 alert( 0xFF ); // 255 (same, case không matters)
 ```
 
-Binary và octal numeral systems là rarely used, nhưng also supported bằng cách sử dụng `0b` và `0o` prefixes:
+Hệ nhị phân (binary) và hệ bát phân (octal) thì hiếm khi dùng, nhưng JavaScript vẫn hỗ trợ qua tiền tố `0b` và `0o`:
 
 ```
 let a = 0b11111111; // binary form của 255
@@ -91,13 +95,15 @@ let b = 0o377; // octal form của 255
 alert( a == b ); // true, cùng một number 255 ở cả two sides
 ```
 
-Có only 3 numeral systems với such support. Cho các numeral systems khác, chúng ta nên sử dụng function `parseInt` (mà chúng ta sẽ thấy sau trong chương này).
+Chỉ có đúng 3 hệ đếm được ưu đãi như vậy. Muốn dùng hệ đếm khác, bạn phải nhờ đến hàm `parseInt` — ta sẽ gặp nó ở phần sau của chương.
+
+> **Tóm gọn 1 câu:** Dùng `0x`, `0b`, `0o` cho ba hệ đếm quen thuộc, còn hệ nào khác thì đợi `parseInt` ở phần sau.
 
 ## [toString(base)](#tostring-base)
 
-Method `num.toString(base)` trả về một string representation của `num` trong numeral system với given `base`.
+Mục này trả lời câu hỏi: làm sao đổi một số sang hệ đếm khác? Method `num.toString(base)` trả về một chuỗi thể hiện `num` trong hệ đếm với cơ số `base`. Hãy tưởng tượng bạn dịch số 255 sang "tiếng" khác — cùng một giá trị, nhưng cách viết khác đi.
 
-Ví例:
+Ví dụ:
 
 ```
 let num = 255;
@@ -106,13 +112,13 @@ alert( num.toString(16) );  // ff
 alert( num.toString(2) );   // 11111111
 ```
 
-`base` có thể vary từ `2` đến `36`. Theo mặc định, nó là `10`.
+`base` có thể dao động từ `2` đến `36`. Nếu không nói gì, mặc định là `10` — hệ thập phân quen thuộc.
 
-Common use cases cho cái này là:
+Các trường hợp hay dùng nhất là:
 
-- **base=16** được sử dụng cho hex colors, character encodings v.v., digits có thể là `0..9` hoặc `A..F`.
-- **base=2** là mostly cho debugging bitwise operations, digits có thể là `0` hoặc `1`.
-- **base=36** là maximum, digits có thể là `0..9` hoặc `A..Z`. Toàn bộ Latin alphabet được sử dụng để đại diện cho một number. Một funny, nhưng useful case cho `36` là khi chúng ta cần turn a long numeric identifier into something shorter, ví例, để make a short url. Có thể simply represent it trong numeral system với base `36`:
+- **base=16**: dùng cho màu hex, mã hóa ký tự v.v. Chữ số có thể là `0..9` hoặc `A..F`.
+- **base=2**: chủ yếu để debug các phép toán trên bit. Chữ số chỉ là `0` hoặc `1`.
+- **base=36**: mức tối đa. Chữ số có thể là `0..9` hoặc `A..Z` — cả bảng chữ Latin đều được huy động để diễn tả số. Một trường hợp vui nhưng hữu ích: khi bạn có một mã số dài và muốn biến nó thành thứ ngắn gọn hơn, ví dụ để tạo đường dẫn ngắn. Chỉ cần viết nó ở hệ cơ số `36`:
 
   ```
   alert( 123456..toString(36) ); // 2n9c
@@ -120,31 +126,33 @@ Common use cases cho cái này là:
 
 Hai dots để call một method
 
-Xin lưu ý rằng hai dots trong `123456..toString(36)` không phải là a typo. Nếu chúng ta muốn call một method trực tiếp trên một number, như `toString` trong ví例 ở trên, sau đó chúng ta cần đặt hai dots `..` sau nó.
+Xin lưu ý: hai dấu chấm trong `123456..toString(36)` không phải lỗi đánh máy. Khi muốn gọi method trực tiếp lên một số, bạn phải đặt hai dấu chấm `..` sau số đó.
 
-Nếu chúng ta đặt một single dot: `123456.toString(36)`, sau đó sẽ có một error, vì JavaScript syntax implies một decimal part sau dot đầu tiên. Và nếu chúng ta đặt một dot nữa, sau đó JavaScript biết rằng decimal part là empty và giờ sử dụng method.
+Tại sao vậy? Nếu chỉ đặt một dấu chấm, `123456.toString(36)` sẽ báo lỗi. Vì JavaScript hiểu dấu chấm đầu tiên là phần thập phân của số — giống như trong `3.14`. Thêm một dấu chấm nữa, JavaScript mới biết phần thập phân là rỗng và phần sau là tên method.
 
-Cũng có thể viết `(123456).toString(36)`.
+Cách khác cũng được: bọc số trong ngoặc `(123456).toString(36)`.
+
+> **Tóm gọn 1 câu:** `toString(base)` đổi một số sang hệ đếm khác, và nhớ dùng hai dấu chấm khi gọi method trực tiếp trên số.
 
 ## [Rounding](#rounding)
 
-Một trong những used operations khi làm việc với numbers là rounding.
+Làm tròn là một trong những việc bạn gặp thường xuyên nhất khi làm việc với số. Ví dụ: tính tổng tiền rồi làm tròn thành số nguyên, hay làm tròn điểm trung bình.
 
-Có một few built-in functions cho rounding:
+JavaScript có sẵn vài hàm để làm tròn:
 
 `Math.floor`
-:   Rounds down: `3.1` becomes `3`, và `-1.1` becomes `-2`.
+:   Làm tròn **xuống**: `3.1` thành `3`, còn `-1.1` thành `-2`. Như trượt xuống dưới cùng của thang tầng hầm — đi về phía âm vô cực.
 
 `Math.ceil`
-:   Rounds up: `3.1` becomes `4`, và `-1.1` becomes `-1`.
+:   Làm tròn **lên**: `3.1` thành `4`, còn `-1.1` thành `-1`. Ngược lại với floor: như trượt lên trên cùng.
 
 `Math.round`
-:   Rounds to the nearest integer: `3.1` becomes `3`, `3.6` becomes `4`. Trong middle cases `3.5` rounds up to `4`, và `-3.5` rounds up to `-3`.
+:   Làm tròn **số gần nhất**: `3.1` thành `3`, `3.6` thành `4`. Số `.5` thì đi lên: `3.5` thành `4`, và `-3.5` thành `-3`. Cách này giống cách người ta "làm tròn tiền" ngoài đời.
 
-`Math.trunc` (không được support bởi Internet Explorer)
-:   Removes anything sau decimal point mà không rounding: `3.1` becomes `3`, `-1.1` becomes `-1`.
+`Math.trunc` (không được hỗ trợ bởi Internet Explorer)
+:   **Cắt bỏ** phần sau dấu chấm, không làm tròn gì cả: `3.1` thành `3`, `-1.1` thành `-1`. Như cắt phăng phần lẻ đi.
 
-Đây là một table để summarize những differences giữa chúng:
+Bảng dưới đây tổng hợp khác biệt giữa bốn hàm:
 
 |  | `Math.floor` | `Math.ceil` | `Math.round` | `Math.trunc` |
 | --- | --- | --- | --- | --- |
@@ -155,75 +163,77 @@ Có một few built-in functions cho rounding:
 | `-1.5` | `-2` | `-1` | `-1` | `-1` |
 | `-1.6` | `-2` | `-1` | `-2` | `-1` |
 
-Các functions này cover all của the possible ways để deal với decimal part của một number. Nhưng nếu chúng ta muốn round number đến `n-th` digit sau decimal?
+> **Cách đọc bảng này:** Cột là bốn hàm làm tròn, dòng là số gốc đưa vào. Ô bên trong là kết quả sau khi làm tròn.
 
-Ví例, chúng ta có `1.2345` và muốn round nó đến 2 digits, getting only `1.23`.
+Bốn hàm trên đã phủ hết các cách xử lý phần thập phân của một số. Nhưng nếu bạn muốn làm tròn đến chữ số thập phân thứ `n` thì sao? Ví dụ, có `1.2345` và chỉ muốn giữ `1.23`.
 
-Có hai ways để làm điều đó:
+Có hai cách để làm điều đó:
 
-1. Multiply-and-divide.
+1. Nhân rồi chia.
 
-   Ví例, để round number đến 2nd digit sau decimal, chúng ta có thể multiply number by `100`, gọi rounding function và sau đó divide it back.
+   Ví dụ, để làm tròn đến chữ số thập phân thứ 2, ta nhân số với `100`, gọi hàm làm tròn, rồi chia lại cho `100`. Như dịch dấu phẩy sang phải để làm tròn phần nguyên, rồi dịch dấu phẩy trả về chỗ cũ.
 
    ```
    let num = 1.23456;
 
    alert( Math.round(num * 100) / 100 ); // 1.23456 -> 123.456 -> 123 -> 1.23
    ```
-2. Method [toFixed(n)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed) rounds number to `n` digits sau point và returns một string representation của result.
+2. Method [toFixed(n)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed) làm tròn số đến `n` chữ số sau dấu chấm và trả về một chuỗi.
 
    ```
    let num = 12.34;
    alert( num.toFixed(1) ); // "12.3"
    ```
 
-   Điều này rounds up hoặc down đến nearest value, tương tự như `Math.round`:
+   Cách làm tròn của nó cũng lên hoặc xuống theo số gần nhất, tương tự `Math.round`:
 
    ```
    let num = 12.36;
    alert( num.toFixed(1) ); // "12.4"
    ```
 
-   Xin lưu ý rằng result của `toFixed` là một string. Nếu decimal part là shorter than required, zeroes được appended đến end:
+   Lưu ý quan trọng: kết quả của `toFixed` là một **chuỗi**, không phải số. Nếu phần thập phân ngắn hơn yêu cầu, các số không sẽ được nối vào đuôi cho đủ chỗ:
 
    ```
    let num = 12.34;
    alert( num.toFixed(5) ); // "12.34000", added zeroes để make exactly 5 digits
    ```
 
-   Chúng ta có thể convert nó sang một number bằng cách sử dụng unary plus hoặc một `Number()` call, ví例 viết `+num.toFixed(5)`.
+   Muốn biến chuỗi đó trở lại thành số, dùng toán tử cộng đơn (unary plus) hoặc gọi `Number()`, ví dụ viết `+num.toFixed(5)`.
+
+> **Tóm gọn 1 câu:** Có bốn hàm làm tròn khác nhau: floor trượt xuống, ceil trượt lên, round lấy số gần nhất, trunc cắt phăng phần lẻ.
 
 ## [Imprecise calculations](#imprecise-calculations)
 
-Internally, một number được represented trong 64-bit format [IEEE-754](https://en.wikipedia.org/wiki/IEEE_754), vì vậy có exactly 64 bits để store một number: 52 của chúng được sử dụng để store các digits, 11 của chúng store position của decimal point, và 1 bit là cho sign.
+Mục này giải thích vì sao máy tính thỉnh thoảng tính sai số lẻ — một cái bẫy rất hay gặp. Trong bộ nhớ, một số được lưu theo định dạng 64-bit [IEEE-754](https://en.wikipedia.org/wiki/IEEE_754). Có đúng 64 bits cho mỗi số: 52 bits chứa chữ số, 11 bits chứa vị trí dấu chấm thập phân, và 1 bit chứa dấu dương/âm.
 
-Nếu một number really huge, nó có thể overflow 64-bit storage và become một special numeric value `Infinity`:
+Nếu một số quá khổng lồ, nó tràn cả "thùng" 64-bit và trở thành một giá trị đặc biệt là `Infinity`:
 
 ```
 alert( 1e500 ); // Infinity
 ```
 
-What có thể là một little less obvious, nhưng happens quite often, là loss of precision.
+Ít lộ rõ hơn, nhưng xảy ra thường xuyên hơn nhiều, là mất độ chính xác.
 
-Hãy xem xét cái (falsy!) equality test này:
+Hãy xem một phép so sánh (sai!) này:
 
 ```
 alert( 0.1 + 0.2 == 0.3 ); // false
 ```
 
-Đúng vậy, nếu chúng ta check whether sum của `0.1` và `0.2` là `0.3`, chúng ta get `false`.
+Đúng vậy, nếu bạn hỏi tổng của `0.1` và `0.2` có bằng `0.3` không, câu trả lời là `false`.
 
-Strange! Thế thì nó là gì nếu không phải `0.3`?
+Kỳ lạ! Vậy kết quả là gì nếu không phải `0.3`?
 
 ```
 alert( 0.1 + 0.2 ); // 0.30000000000000004
 ```
 
-Ouch! Hãy tưởng tượng bạn đang making một e-shopping site và visitor put `$0.10` và `$0.20` goods vào cart của họ. Order total sẽ là `$0.30000000000000004`. Điều đó sẽ surprise bất kỳ ai.
+Úi chao! Hãy tưởng tượng bạn mở một trang bán hàng online, khách cho vào giỏ món `$0.10` và món `$0.20`. Tổng tiền hiện lên `$0.30000000000000004`. Khách hàng nào thấy cũng giật mình.
 
-Nhưng tại sao điều này happens?
+Nhưng tại sao chuyện này xảy ra?
 
-Một number được stored trong memory trong binary form của nó, một sequence của bits – ones và zeroes. Nhưng fractions như `0.1`, `0.2` mà look simple trong decimal numeral system là actually unending fractions trong binary form của chúng.
+Máy tính lưu số dưới dạng nhị phân — một dãy bit gồm toàn số 0 và số 1. Nhưng các phân số như `0.1`, `0.2` nhìn thì đơn giản trong hệ thập phân, thực chất lại là những phân số vô tận khi viết bằng nhị phân.
 
 ```
 alert(0.1.toString(2)); // 0.0001100110011001100110011001100110011001100110011001101
@@ -231,98 +241,100 @@ alert(0.2.toString(2)); // 0.001100110011001100110011001100110011001100110011001
 alert((0.1 + 0.2).toString(2)); // 0.0100110011001100110011001100110011001100110011001101
 ```
 
-`0.1` là gì? Đó là one divided by ten `1/10`, one-tenth. Trong decimal numeral system, such numbers được easily representable. So sánh nó với one-third: `1/3`. Nó trở thành một endless fraction `0.33333(3)`.
+`0.1` là gì? Là `1/10`, tức một phần mười. Trong hệ thập phân, loại số này rất dễ viết. Hãy so sánh nó với một phần ba: `1/3`. Ta phải viết `0.33333(3)` — lặp mãi không thôi.
 
-Vì vậy, division by powers `10` được guaranteed để work well trong decimal system, nhưng division by `3` thì không. Cho cùng lý do, trong binary numeral system, division by powers của `2` được guaranteed để work, nhưng `1/10` trở thành một endless binary fraction.
+Vì thế, chia cho các lũy thừa của `10` luôn suôn sẻ trong hệ thập phân, nhưng chia cho `3` thì không. Cùng một lý do: trong hệ nhị phân, chia cho lũy thừa của `2` luôn được bảo đảm, còn `1/10` lại thành phân số nhị phân vô tận.
 
-Không có way nào để store *exactly 0.1* hoặc *exactly 0.2* bằng cách sử dụng binary system, giống như không có way nào để store one-third như một decimal fraction.
+Không có cách nào lưu *chính xác 0.1* hay *chính xác 0.2* bằng hệ nhị phân — giống như không thể viết hết phân số một phần ba bằng số thập phân.
 
-Numeric format IEEE-754 solves this bằng cách rounding đến nearest possible number. Những rounding rules normally không allow us để see rằng "tiny precision loss", nhưng nó exists.
+Định dạng IEEE-754 xử lý việc này bằng cách làm tròn về số khả dĩ gần nhất. Luật làm tròn thường giấu đi phần "mất độ chính xác tí xíu" đó, nhưng nó vẫn tồn tại.
 
-Chúng ta có thể see điều này in action:
+Ta có thể thấy nó lộ diện thế này:
 
 ```
 alert( 0.1.toFixed(20) ); // 0.10000000000000000555
 ```
 
-Và khi chúng ta sum hai numbers, "precision losses" của chúng add up.
+Và khi cộng hai số, phần "mất độ chính xác" của mỗi số cộng dồn vào nhau.
 
-Đó là lý do tại sao `0.1 + 0.2` không exactly `0.3`.
+Đó là lý do `0.1 + 0.2` không bằng chính xác `0.3`. Giống như hai sai số nhỏ mỗi cái một chút, cộng lại vẫn là sai.
 
 Không chỉ JavaScript
 
-Same issue exists trong many other programming languages.
+Vấn đề này không riêng gì JavaScript.
 
-PHP, Java, C, Perl, và Ruby give exactly cùng result, vì chúng是基于 cùng numeric format.
+PHP, Java, C, Perl, và Ruby cho kết quả y hệt, vì chúng đều dùng chung định dạng số như trên.
 
-Có thể work around problem không? Chắc chắn, reliable method nhất là round result với help của method [toFixed(n)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed):
+Có cách nào để né vấn đề này không? Có chứ. Đáng tin nhất là làm tròn kết quả bằng method [toFixed(n)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/toFixed):
 
 ```
 let sum = 0.1 + 0.2;
 alert( sum.toFixed(2) ); // "0.30"
 ```
 
-Xin lưu ý rằng `toFixed` luôn luôn trả về một string. Nó ensures rằng nó có 2 digits sau decimal point. Điều đó actually convenient nếu chúng ta có một e-shopping và cần show `$0.30`. Cho các cases khác, chúng ta có thể sử dụng unary plus để coerce nó vào một number:
+Lưu ý rằng `toFixed` luôn trả về một chuỗi. Nó bảo đảm có đủ 2 chữ số sau dấu chấm — chẳng hạn `$0.30`. Với trang bán hàng thì lại tiện đấy. Với các trường hợp khác, dùng unary plus để ép chuỗi về thành số:
 
 ```
 let sum = 0.1 + 0.2;
 alert( +sum.toFixed(2) ); // 0.3
 ```
 
-Chúng ta cũng có thể temporarily multiply các numbers by 100 (hoặc một bigger number) để turn chúng thành integers, do maths, và sau đó divide back. Sau đó, vì chúng ta đang doing maths với integers, error somewhat decreases, nhưng chúng ta vẫn get it trên division:
+Ta cũng có thể tạm nhân các số với 100 (hoặc lớn hơn nữa) để biến chúng thành số nguyên, tính toán xong rồi chia lại. Vì lúc đó ta làm việc với số nguyên nên lỗi giảm bớt — nhưng vẫn còn sót lại khi chia:
 
 ```
 alert( (0.1 * 10 + 0.2 * 10) / 10 ); // 0.3
 alert( (0.28 * 100 + 0.14 * 100) / 100); // 0.4200000000000001
 ```
 
-Vì vậy, multiply/divide approach reduces error, nhưng không remove it totally.
+Nói cách khác, cách nhân/chia làm giảm lỗi, nhưng không xóa sạch được.
 
-Đôi khi chúng ta có thể try để evade fractions at all. Như nếu chúng ta đang dealing với một shop, sau đó chúng ta có thể store prices trong cents thay vì dollars. Nhưng nếu chúng ta apply một discount của 30%? Trong thực tế, totally evading fractions là rarely possible. Just round them để cut "tails" khi needed.
+Đôi khi ta có thể né hoàn toàn phân số. Ví dụ với cửa hàng: lưu giá tiền bằng xu thay vì đô-la. Nhưng nếu áp giảm giá 30% thì sao? Phân số lại nhảy vào ngay. Trên thực tế, né hoàn toàn phân số gần như bất khả thi. Cứ làm tròn để "cắt đuôi" khi cần là được.
 
 Funny thing
 
-Hãy thử chạy cái này:
+Hãy thử chạy cái này mà xem:
 
 ```
 // Hello! Tôi là một self-increasing number!
 alert( 9999999999999999 ); // shows 10000000000000000
 ```
 
-Điều này suffers từ cùng issue: một loss of precision. Có 64 bits cho number, 52 của chúng có thể được sử dụng để store digits, nhưng điều đó không đủ. Vì vậy least significant digits disappear.
+Đây cũng chính là bệnh mất độ chính xác. Có 64 bits cho một số, trong đó 52 bits chứa chữ số — mà 16 chữ số liên tiếp là quá nhiều rồi. Nên những chữ số ít quan trọng nhất bị "rơi mất".
 
-JavaScript không trigger một error trong such events. Nó does its best để fit number vào desired format, nhưng unfortunately, format đó không big enough.
+JavaScript không báo lỗi trong những trường hợp như thế. Nó cố hết sức nhét số vào định dạng, nhưng tiếc là định dạng không đủ chỗ chứa.
 
 Hai zeroes
 
-Một consequence funny khác của internal representation của numbers là existence của hai zeroes: `0` và `-0`.
+Một hệ quả hài hước khác của cách máy tính lưu số là tồn tại hai số không: `0` và `-0`. Giống như hai tờ hóa đơn có cùng số tiền 0 đồng, nhưng một tờ ghi "+0", một tờ ghi "-0".
 
-Đó là vì một sign được represented bởi một single bit, vì vậy nó có thể được set hoặc không set cho bất kỳ number nào bao gồm một zero.
+Lý do là dấu được lưu bằng đúng một bit, nên bit đó có thể bật hoặc tắt với bất kỳ số nào — kể cả số không.
 
-Trong hầu hết các cases, distinction là unnoticeable, vì operators được suited để treat them như same.
+Trên thực tế, sự khác nhau này gần như không bao giờ lộ ra, vì các toán tử được thiết kế để coi chúng như một.
+
+> **Tóm gọn 1 câu:** Máy tính lưu số theo IEEE-754 nên `0.1 + 0.2` không bằng `0.3` — cứ làm tròn bằng `toFixed` khi cần hiện kết quả.
 
 ## [Tests: isFinite và isNaN](#tests-isfinite-and-isnan)
 
-Hãy nhớ hai special numeric values này?
+Mục này trang bị cho bạn các công cụ kiểm tra "số có ổn không" — thứ bạn sẽ dùng rất nhiều khi nhận dữ liệu từ người dùng. Hãy nhớ hai giá trị số đặc biệt này?
 
-- `Infinity` (và `-Infinity`) là một special numeric value mà lớn hơn (nhỏ hơn) bất kỳ thing nào.
-- `NaN` đại diện cho một error.
+- `Infinity` (và `-Infinity`) là giá trị đặc biệt, lớn hơn (hoặc nhỏ hơn) bất cứ thứ gì. Giống như nhiệt kế chỉ ra "trên 45 độ" mà vạch không có giới hạn.
+- `NaN` đại diện cho một lỗi tính toán, tạm hiểu là "không phải số".
 
-Chúng thuộc về type `number`, nhưng không phải là "normal" numbers, vì vậy có special functions để check cho chúng:
+Cả hai đều thuộc kiểu `number`, nhưng không phải số "bình thường". Vì vậy có các hàm riêng để kiểm tra chúng:
 
-- `isNaN(value)` converts argument của nó sang một number và sau đó tests it để being `NaN`:
+- `isNaN(value)` đổi tham số của nó thành số, rồi kiểm tra xem có phải `NaN` hay không:
 
   ```
   alert( isNaN(NaN) ); // true
   alert( isNaN("str") ); // true
   ```
 
-  Nhưng chúng ta có cần function này không? Không thể just use comparison `=== NaN` sao? Unfortunately không. Value `NaN` là unique trong that nó không equal anything, including itself:
+  Nhưng có cần hàm này không? So sánh trực tiếp `=== NaN` không được sao? Tiếc là không. `NaN` là một giá trị lập dị: nó không bằng bất cứ thứ gì, kể cả chính nó. Như một người từ chối bắt tay cả với chính mình:
 
   ```
   alert( NaN === NaN ); // false
   ```
-- `isFinite(value)` converts argument của nó sang một number và trả về `true` nếu nó là một regular number, không phải `NaN/Infinity/-Infinity`:
+- `isFinite(value)` đổi tham số của nó thành số và trả về `true` nếu đó là số thường — không phải `NaN/Infinity/-Infinity`. Hãy nghĩ như kiểm tra vé: vé hợp lệ (số thường) thì vào cửa, vé giả (`NaN`) hay vé vô hạn thì bị từ chối:
 
   ```
   alert( isFinite("15") ); // true
@@ -330,7 +342,7 @@ Chúng thuộc về type `number`, nhưng không phải là "normal" numbers, v�
   alert( isFinite(Infinity) ); // false, vì một special value: Infinity
   ```
 
-Đôi khi `isFinite` được sử dụng để validate whether một string value là một regular number:
+Đôi khi `isFinite` được dùng để kiểm tra xem một chuỗi có phải số hợp lệ hay không:
 
 ```
 let num = +prompt("Nhập một số", '');
@@ -339,13 +351,13 @@ let num = +prompt("Nhập một số", '');
 alert( isFinite(num) );
 ```
 
-Xin lưu ý rằng một empty hoặc space-only string được treat như `0` trong all numeric functions including `isFinite`.
+Lưu ý: chuỗi rỗng hoặc chỉ toàn dấu cách được coi là `0` trong mọi hàm số học, kể cả `isFinite`. Đây là "phép lịch sự" mặc định của JavaScript.
 
 `Number.isNaN` và `Number.isFinite`
 
-[Number.isNaN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN) và [Number.isFinite](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isFinite) methods là các "strict" hơn versions của `isNaN` và `isFinite` functions. Chúng không autoconvert argument của chúng vào một number, nhưng check nếu nó thuộc về `number` type thay vì.
+[Number.isNaN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isNaN) và [Number.isFinite](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Number/isFinite) là hai bản "nghiêm khắc" hơn của `isNaN` và `isFinite`. Chúng không tự động đổi tham số thành số, mà chỉ kiểm tra xem giá trị có thuộc kiểu `number` hay không. Giống như bảo vệ không đổi trang phục cho khách nữa — khách mặc gì thì kiểm tra cái đó.
 
-- `Number.isNaN(value)` trả về `true` nếu argument thuộc về `number` type và nó là `NaN`. Trong bất kỳ case khác, nó trả về `false`.
+- `Number.isNaN(value)` trả về `true` chỉ khi tham số thuộc kiểu `number` và là `NaN`. Trường hợp khác thì trả về `false`.
 
   ```
   alert( Number.isNaN(NaN) ); // true
@@ -355,7 +367,7 @@ Xin lưu ý rằng một empty hoặc space-only string được treat như `0` 
   alert( Number.isNaN("str") ); // false, vì "str" thuộc về string type, không phải number type
   alert( isNaN("str") ); // true, vì isNaN converts string "str" vào một number và gets NaN như là result của conversion này
   ```
-- `Number.isFinite(value)` trả về `true` nếu argument thuộc về `number` type và nó không phải là `NaN/Infinity/-Infinity`. Trong bất kỳ case khác, nó trả về `false`.
+- `Number.isFinite(value)` trả về `true` chỉ khi tham số thuộc kiểu `number` và không phải `NaN/Infinity/-Infinity`. Trường hợp khác thì trả về `false`.
 
   ```
   alert( Number.isFinite(123) ); // true
@@ -367,34 +379,36 @@ Xin lưu ý rằng một empty hoặc space-only string được treat như `0` 
   alert( isFinite("123") ); // true, vì isFinite converts string "123" vào một number 123
   ```
 
-Theo một way, `Number.isNaN` và `Number.isFinite` là simpler và more straightforward hơn `isNaN` và `isFinite` functions. Trong thực tế though, `isNaN` và `isFinite` được mostly used, vì chúng ngắn hơn để写.
+Nói cách nào đó, `Number.isNaN` và `Number.isFinite` đơn giản và dễ đoán hơn các hàm cùng tên không có tiền tố. Nhưng thực tế, `isNaN` và `isFinite` lại được dùng phổ biến hơn, vì chúng gọn nhẹ hơn để viết.
 
 Comparison với `Object.is`
 
-Có một special built-in method `Object.is` mà compares values như `===`, nhưng là more reliable cho hai edge cases:
+Có một method sẵn có đặc biệt là `Object.is`, so sánh giá trị giống `===`, nhưng đáng tin hơn ở hai trường hợp biên:
 
-1. Nó work với `NaN`: `Object.is(NaN, NaN) === true`, đó là một good thing.
-2. Values `0` và `-0` là different: `Object.is(0, -0) === false`, technically đó là correct vì internally number có một sign bit mà có thể different ngay cả nếu all other bits là zeroes.
+1. Nó xử lý được `NaN`: `Object.is(NaN, NaN) === true` — một điều tốt, vì `===` làm không được.
+2. Giá trị `0` và `-0` bị coi là khác nhau: `Object.is(0, -0) === false`. Về kỹ thuật, điều này chuẩn, vì trong bộ nhớ số có một bit dấu, và bit đó có thể khác nhau dù mọi bit còn lại đều là số không.
 
-Trong tất cả các cases khác, `Object.is(a, b)` là same như `a === b`.
+Ngoài hai trường hợp trên, `Object.is(a, b)` hoạt động y như `a === b`.
 
-Chúng ta mention `Object.is` ở đây, vì nó thường được used trong JavaScript specification. Khi một internal algorithm needs để compare hai values để being exactly same, nó uses `Object.is` (internally called [SameValue](https://tc39.github.io/ecma262/#sec-samevalue)).
+Ta nhắc đến `Object.is` ở đây vì nó hay được dùng trong đặc tả JavaScript. Khi một thuật toán bên trong cần so sánh hai giá trị có "giống hệt nhau" không, nó dùng `Object.is` (tên nội bộ là [SameValue](https://tc39.github.io/ecma262/#sec-samevalue)).
+
+> **Tóm gọn 1 câu:** Dùng `isNaN`/`isFinite` để kiểm tra số sau khi tự đổi kiểu, dùng `Number.isNaN`/`Number.isFinite` khi muốn kiểm tra nghiêm ngặt kiểu `number`.
 
 ## [parseInt và parseFloat](#parseint-and-parsefloat)
 
-Numeric conversion sử dụng một plus `+` hoặc `Number()` là strict. Nếu một value không exactly là một number, nó fails:
+Mục này dạy bạn cách "bóc" số ra từ chuỗi có kèm chữ — một tình huống cực kỳ đời thường. Chuyển đổi số bằng dấu cộng `+` hoặc `Number()` rất khắt khe. Giá trị mà không thuần túy là số là fail ngay:
 
 ```
 alert( +"100px" ); // NaN
 ```
 
- Ngoại lệ duy nhất là spaces ở beginning hoặc ở end của string, vì chúng được ignored.
+ Ngoại lệ duy nhất là dấu cách ở đầu hoặc cuối chuỗi, vì chúng bị bỏ qua.
 
-Nhưng trong thực life, chúng ta thường have values trong units, như `"100px"` hoặc `"12pt"` trong CSS. Cũng trong nhiều countries, currency symbol goes sau amount, vì vậy chúng ta có `"19€"` và would like để extract một numeric value out của that.
+Nhưng đời thực không đẹp thế. Ta thường gặp giá trị kèm đơn vị, như `"100px"` hay `"12pt"` trong CSS. Ở nhiều nước, ký hiệu tiền tệ còn đứng sau số, như `"19€"`, và ta muốn rút phần số ra khỏi chuỗi đó.
 
-Đó là những gì `parseInt` và `parseFloat` là for.
+`parseInt` và `parseFloat` sinh ra là để làm việc đó.
 
-Chúng "read" một number từ một string cho đến khi chúng không thể. Trong case của một error, gathered number được returned. Function `parseInt` trả về một integer, trong khi `parseFloat` sẽ trả về một floating-point number:
+Hai hàm này "đọc" số từ một chuỗi cho đến khi đọc tiếp không nổi nữa thì dừng. Phần đọc được sẽ được trả về. `parseInt` trả về số nguyên, còn `parseFloat` trả về số thực (có phần lẻ). Giống như đọc bảng số xe buýt: đọc được bao nhiêu số thì lấy bấy nhiêu.
 
 ```
 alert( parseInt('100px') ); // 100
@@ -404,7 +418,7 @@ alert( parseInt('12.3') ); // 12, only integer part được returned
 alert( parseFloat('12.3.4') ); // 12.3, second point stops reading
 ```
 
-Có situations khi `parseInt/parseFloat` sẽ trả về `NaN`. Nó happens khi no digits có thể được read:
+Có tình huống `parseInt/parseFloat` trả về `NaN`. Điều đó xảy ra khi không đọc nổi một chữ số nào:
 
 ```
 alert( parseInt('a123') ); // NaN, first symbol stops process
@@ -412,7 +426,7 @@ alert( parseInt('a123') ); // NaN, first symbol stops process
 
 Second argument của `parseInt(str, radix)`
 
-Function `parseInt()` có một optional second parameter. Nó specifies base của numeral system, vì vậy `parseInt` cũng có thể parse strings của hex numbers, binary numbers và vân vân:
+`parseInt()` còn có một tham số thứ hai không bắt buộc. Nó chỉ định hệ đếm cần dùng, nên `parseInt` có thể phân tích cả chuỗi hex, chuỗi nhị phân vân vân:
 
 ```
 alert( parseInt('0xff', 16) ); // 255
@@ -421,14 +435,16 @@ alert( parseInt('ff', 16) ); // 255, without 0x cũng work
 alert( parseInt('2n9c', 36) ); // 123456
 ```
 
+> **Tóm gọn 1 câu:** `parseInt`/`parseFloat` đọc số từ chuỗi có kèm chữ như `"100px"` cho đến khi đọc không nổi nữa.
+
 ## [Other math functions](#other-math-functions)
 
-JavaScript có một built-in [Math](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math) object chứa một small library của mathematical functions và constants.
+Mục này điểm nhanh mấy hàm toán học tiện dụng khác trong JavaScript. Object [Math](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math) sẵn có, chứa một thư viện nhỏ gồm các hàm và hằng số toán học. Coi nó như hộp dụng cụ bỏ túi: không đầy đủ mọi thứ, nhưng thứ hay dùng thì có.
 
-Một vài ví例:
+Một vài ví dụ:
 
 `Math.random()`
-:   Trả về một random number từ 0 đến 1 (không包括 1).
+:   Trả về một số ngẫu nhiên từ 0 đến 1 (không gồm 1). Giống như quay xổ số vi mô: lúc nào cũng ra số lẻ, và không bao giờ trúng "trọn vẹn 1".
 
     ```
     alert( Math.random() ); // 0.1234567894322
@@ -437,7 +453,7 @@ Một vài ví例:
     ```
 
 `Math.max(a, b, c...)` và `Math.min(a, b, c...)`
-:   Trả về greatest và smallest từ arbitrary number của arguments.
+:   Trả về số lớn nhất và nhỏ nhất trong danh sách tham số bất kỳ.
 
     ```
     alert( Math.max(3, 5, -10, 0, 1) ); // 5
@@ -445,46 +461,48 @@ Một vài ví例:
     ```
 
 `Math.pow(n, power)`
-:   Trả về `n` raised to given power.
+:   Trả về `n` mũ với số mũ đã cho.
 
     ```
     alert( Math.pow(2, 10) ); // 2 trong power 10 = 1024
     ```
 
-Có more functions và constants trong `Math` object, bao gồm trigonometry, mà bạn có thể find trong [docs cho Math object](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math).
+Trong object `Math` còn nhiều hàm và hằng số khác, gồm cả lượng giác, mà bạn có thể tra trong [docs cho Math object](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math).
+
+> **Tóm gọn 1 câu:** Object `Math` là hộp dụng cụ toán học bỏ túi: `Math.random()` quay số, `Math.max/min` tìm lớn nhỏ, `Math.pow` tính lũy thừa.
 
 ## [Tổng kết](#summary)
 
-Để viết numbers với nhiều zeroes:
+Muốn viết số có nhiều số không:
 
-- Append `"e"` với zeroes count vào number. Như: `123e6` là same như `123` với 6 zeroes `123000000`.
-- Một negative number sau `"e"` causes number để được divided by 1 với given zeroes. Ví例. `123e-6` means `0.000123` (`123` millionths).
+- Thêm `"e"` kèm số lượng số không vào đuôi số. Ví dụ: `123e6` cũng là `123` với 6 số không, tức `123000000`.
+- Số âm đứng sau `"e"` thì lấy 1 chia cho số lượng số không đó. Ví dụ: `123e-6` là `0.000123` (`123` phần triệu).
 
-Cho các numeral systems khác nhau:
+Muốn dùng các hệ đếm khác nhau:
 
-- Có thể viết numbers directly trong hex (`0x`), octal (`0o`) và binary (`0b`) systems.
-- `parseInt(str, base)` parses string `str` vào một integer trong numeral system với given `base`, `2 ≤ base ≤ 36`.
-- `num.toString(base)` converts một number sang một string trong numeral system với given `base`.
+- Có thể viết số trực tiếp ở hệ hex (`0x`), octal (`0o`) và binary (`0b`).
+- `parseInt(str, base)` phân tích chuỗi `str` thành số nguyên theo hệ đếm có cơ số `base`, với `2 ≤ base ≤ 36`.
+- `num.toString(base)` đổi một số thành chuỗi theo hệ đếm có cơ số `base`.
 
-Cho regular number tests:
+Muốn kiểm tra số thường:
 
-- `isNaN(value)` converts argument của nó sang một number và sau đó tests it để being `NaN`
-- `Number.isNaN(value)` checks whether argument thuộc về `number` type, và nếu vậy, tests it để being `NaN`
-- `isFinite(value)` converts argument của nó sang một number và sau đó tests it để not being `NaN/Infinity/-Infinity`
-- `Number.isFinite(value)` checks whether argument thuộc về `number` type, và nếu vậy, tests it để not being `NaN/Infinity/-Infinity`
+- `isNaN(value)` đổi tham số thành số rồi kiểm tra có phải `NaN` không
+- `Number.isNaN(value)` kiểm tra tham số có thuộc kiểu `number` không, nếu có thì kiểm tra có phải `NaN` không
+- `isFinite(value)` đổi tham số thành số rồi kiểm tra có khác `NaN/Infinity/-Infinity` không
+- `Number.isFinite(value)` kiểm tra tham số có thuộc kiểu `number` không, nếu có thì kiểm tra có khác `NaN/Infinity/-Infinity` không
 
-Cho converting values như `12pt` và `100px` vào một number:
+Muốn chuyển giá trị như `12pt`, `100px` thành số:
 
-- Sử dụng `parseInt/parseFloat` cho "soft" conversion, mà read một number từ một string và sau đó trả về value mà chúng có thể read trước error.
+- Dùng `parseInt/parseFloat` để chuyển "mềm": đọc số từ chuỗi và trả về phần đọc được trước khi gặp lỗi.
 
-Cho fractions:
+Muốn làm tròn phân số:
 
-- Round bằng cách sử dụng `Math.floor`, `Math.ceil`, `Math.trunc`, `Math.round` hoặc `num.toFixed(precision)`.
-- Make sure để remember có một loss of precision khi làm việc với fractions.
+- Dùng `Math.floor`, `Math.ceil`, `Math.trunc`, `Math.round` hoặc `num.toFixed(precision)`.
+- Nhớ rằng luôn có mất độ chính xác khi tính toán với phân số.
 
-More mathematical functions:
+Muốn thêm hàm toán học:
 
-- Xem [Math](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math) object khi bạn cần chúng. Library là very small nhưng có thể cover basic needs.
+- Xem object [Math](https://developer.mozilla.org/en/docs/Web/JavaScript/Reference/Global_Objects/Math) khi cần. Thư viện tuy nhỏ nhưng đủ cho nhu cầu cơ bản.
 
 ---
 
@@ -498,11 +516,11 @@ More mathematical functions:
 
 mức độ quan trọng: 5
 
-Tạo một script mà prompts visitor để enter two numbers và sau đó shows their sum.
+Bài tập đầu tiên luyện cách lấy số từ người dùng. Hãy tạo một script hỏi khách gõ vào hai con số, rồi hiện tổng của chúng.
 
 [Chạy demo](#)
 
-P.S. Có một gotcha với types.
+P.S. Có một cái bẫy về kiểu dữ liệu ẩn ở đây.
 
 lời giải
 
@@ -513,59 +531,59 @@ let b = +prompt("Số thứ hai?", "");
 alert( a + b );
 ```
 
-Note unary plus `+` trước `prompt`. Nó immediately converts value vào một number.
+Để ý dấu cộng đơn `+` đứng trước `prompt`. Nó lập tức đổi giá trị gõ vào thành số.
 
-Nếu không, `a` và `b` sẽ là string và sum của chúng sẽ là concatenation của chúng, tức là: `"1" + "2" = "12"`.
+Không có nó, `a` và `b` sẽ là chuỗi, và "tổng" thành việc ghép chuỗi: `"1" + "2" = "12"`. Giống như dán hai mảnh giấy lại với nhau chứ không cộng hai số.
 
 ### [Tại sao 6.35.toFixed(1) == 6.3?](#why-6-35-tofixed-1-6-3)
 
 mức độ quan trọng: 4
 
-Theo documentation `Math.round` và `toFixed` both round to the nearest number: `0..4` lead down trong khi `5..9` lead up.
+Bài này gỡ một tình huống khiến nhiều người ngạc nhiên. Theo tài liệu, `Math.round` và `toFixed` đều làm tròn theo số gần nhất: `0..4` thì đi xuống, `5..9` thì đi lên.
 
-Ví例:
+Ví dụ:
 
 ```
 alert( 1.35.toFixed(1) ); // 1.4
 ```
 
-Trong ví例 tương tự dưới đây, tại sao `6.35` được rounded to `6.3`, không phải `6.4`?
+Nhưng trong ví dụ dưới đây, tại sao `6.35` lại bị làm tròn thành `6.3`, chứ không phải `6.4`?
 
 ```
 alert( 6.35.toFixed(1) ); // 6.3
 ```
 
-Làm thế nào để round `6.35` the right way?
+Làm thế nào để làm tròn `6.35` đúng như mong đợi?
 
 lời giải
 
-Internally decimal fraction `6.35` là một endless binary. Như always trong such cases, nó được stored với một precision loss.
+Bên trong bộ nhớ, phân số thập phân `6.35` là một phân số nhị phân vô tận. Như thường lệ, nó bị lưu với một chút mất độ chính xác.
 
-Hãy xem:
+Xem thử:
 
 ```
 alert( 6.35.toFixed(20) ); // 6.34999999999999964473
 ```
 
-Precision loss có thể cause cả increase và decrease của một number. Trong particular case này number trở thành một tiny bit less, đó là lý do tại sao nó rounded down.
+Mất độ chính xác có thể làm số tăng hoặc giảm. Ở trường hợp này, `6.35` trở thành tí xíu nhỏ hơn — nên nó bị làm tròn xuống.
 
-Và còn `1.35` thì sao?
+Còn `1.35` thì sao?
 
 ```
 alert( 1.35.toFixed(20) ); // 1.35000000000000008882
 ```
 
-Ở đây precision loss làm cho number một little bit greater, vì vậy nó rounded up.
+Ở đây mất độ chính xác làm số trở nên tí xíu lớn hơn, nên nó được làm tròn lên.
 
-**Làm thế nào chúng ta có thể fix problem với `6.35` nếu chúng ta muốn nó được rounded the right way?**
+**Vậy làm sao sửa vấn đề với `6.35` nếu ta muốn nó được làm tròn đúng?**
 
-Chúng ta nên bring it closer to an integer prior to rounding:
+Ta nên đưa nó về gần số nguyên hơn trước khi làm tròn:
 
 ```
 alert( (6.35 * 10).toFixed(20) ); // 63.50000000000000000000
 ```
 
-Note rằng `63.5` không có precision loss at all. Đó là vì decimal part `0.5` là actually `1/2`. Fractions divided by powers của `2` được exactly represented trong binary system, giờ chúng ta có thể round nó:
+Để ý `63.5` không hề mất độ chính xác. Vì phần thập phân `0.5` thực ra là `1/2`. Phân số có mẫu là lũy thừa của `2` luôn được lưu chính xác trong hệ nhị phân. Giờ ta có thể làm tròn thoải mái:
 
 ```
 alert( Math.round(6.35 * 10) / 10 ); // 6.35 -> 63.5 -> 64(rounded) -> 6.4
@@ -575,11 +593,11 @@ alert( Math.round(6.35 * 10) / 10 ); // 6.35 -> 63.5 -> 64(rounded) -> 6.4
 
 mức độ quan trọng: 5
 
-Tạo một function `readNumber` mà prompts cho một number cho đến khi visitor enter một valid numeric value.
+Bài này luyện vòng lặp và kiểm tra dữ liệu vào. Hãy viết hàm `readNumber` cứ hỏi mãi cho tới khi khách gõ một số hợp lệ.
 
-Resulting value phải được returned như là một number.
+Giá trị nhận được phải được trả về dưới dạng số.
 
-Visitor cũng có thể stop process bằng cách enter một empty line hoặc nhấn "CANCEL". Trong case đó, function nên trả về `null`.
+Khách cũng có thể dừng cuộc chơi bằng cách gõ dòng rỗng hoặc bấm "CANCEL". Khi đó hàm trả về `null`.
 
 [Chạy demo](#)
 
@@ -603,11 +621,11 @@ function readNumber() {
 alert(`Read: ${readNumber()}`);
 ```
 
-Solution là một little bit more intricate that nó có thể là vì chúng ta cần để handle `null`/empty lines.
+Lời giải rắc rối hơn bạn tưởng một chút, vì ta phải xử lý `null` và dòng rỗng.
 
-Vì vậy chúng ta thực sự accept input cho đến khi nó là một "regular number". Cả `null` (cancel) và empty line cũng fit that condition, vì trong numeric form chúng là `0`.
+Thật ra ta chấp nhận dữ liệu vào cho đến khi nó là "số thường". Cả `null` (cancel) lẫn dòng rỗng đều lọt qua điều kiện đó, vì đổi sang dạng số chúng đều là `0`.
 
-Sau khi chúng ta stopped, chúng ta cần để treat `null` và empty line đặc biệt (return `null`), vì converting chúng vào một number sẽ trả về `0`.
+Sau khi dừng, ta phải xử lý riêng `null` và dòng rỗng (trả về `null`), vì nếu đổi chúng thành số thì kết quả sẽ là `0` — không đúng ý bài toán.
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/pUfTpGVg7d4H0bvC?p=preview)
 
@@ -615,7 +633,7 @@ Sau khi chúng ta stopped, chúng ta cần để treat `null` và empty line đ�
 
 mức độ quan trọng: 4
 
-Loop này là infinite. Nó không bao giờ结束. Tại sao?
+Vòng lặp này chạy mãi không dứt. Nó không bao giờ kết thúc. Tại sao?
 
 ```
 let i = 0;
@@ -626,9 +644,9 @@ while (i != 10) {
 
 lời giải
 
-Đó là vì `i` sẽ không bao giờ equal `10`.
+Vì `i` sẽ không bao giờ đúng bằng `10`. Cộng `0.2` nhiều lần như xếp các viên sỏi có kích thước "lệch" tí xíu — tổng chỉ gần 10 chứ không chạm đúng 10.
 
-Run nó để see *real* values của `i`:
+Chạy thử để xem giá trị *thật* của `i`:
 
 ```
 let i = 0;
@@ -638,21 +656,21 @@ while (i < 11) {
 }
 ```
 
-Không có một trong số chúng là exactly `10`.
+Không giá trị nào trong số chúng đúng bằng `10`.
 
-Such things happens vì precision losses khi adding fractions như `0.2`.
+Chuyện đó xảy ra vì mất độ chính xác khi cộng các phân số như `0.2`.
 
-Conclusion: evade equality checks khi làm việc với decimal fractions.
+Bài học: tránh so sánh bằng tuyệt đối khi làm việc với phân số thập phân.
 
 ### [Một random number từ min đến max](#a-random-number-from-min-to-max)
 
 mức độ quan trọng: 2
 
-Built-in function `Math.random()` creates một random value từ `0` đến `1` (không包括 `1`).
+Bài này luyện biến đổi khoảng giá trị. Hàm sẵn có `Math.random()` tạo giá trị ngẫu nhiên từ `0` đến `1` (không gồm `1`).
 
-Viết function `random(min, max)` để generate một random floating-point number từ `min` đến `max` (không包括 `max`).
+Hãy viết hàm `random(min, max)` để tạo một số ngẫu nhiên có phần lẻ, từ `min` đến `max` (không gồm `max`).
 
-Các ví例 về work của nó:
+Vài ví dụ về kết quả:
 
 ```
 alert( random(1, 5) ); // 1.2345623452
@@ -662,12 +680,12 @@ alert( random(1, 5) ); // 4.3435234525
 
 lời giải
 
-Chúng ta cần để "map" all values từ interval 0…1 vào values từ `min` đến `max`.
+Ta cần "co giãn" toàn bộ các giá trị từ khoảng 0…1 sang khoảng từ `min` đến `max`. Như co giãn một chiếc thun: căng ra cho đúng chiều dài, rồi dịch sang vị trí mong muốn.
 
-Điều đó có thể được done trong hai stages:
+Có thể làm trong hai bước:
 
-1. Nếu chúng ta multiply một random number từ 0…1 by `max-min`, sau đó interval của possible values increases `0..1` to `0..max-min`.
-2. Giờ nếu chúng ta add `min`, possible interval trở thành từ `min` đến `max`.
+1. Nhân một số ngẫu nhiên từ 0…1 với `max-min`, khoảng giá trị sẽ phình từ `0..1` thành `0..max-min`.
+2. Cộng thêm `min`, khoảng giá trị chuyển hẳn thành từ `min` đến `max`.
 
 Function:
 
@@ -685,11 +703,11 @@ alert( random(1, 5) );
 
 mức độ quan trọng: 2
 
-Tạo một function `randomInteger(min, max)` mà generates một random *integer* number từ `min` đến `max` including both `min` và `max` như là possible values.
+Bài cuối cùng khó hơn một chút: làm sao để các số nguyên xuất hiện đều nhau. Hãy tạo hàm `randomInteger(min, max)` sinh một số *nguyên* ngẫu nhiên từ `min` đến `max`, gồm cả hai đầu `min` và `max`.
 
-Bất kỳ number nào từ interval `min..max` phải appear với same probability.
+Mọi số trong khoảng `min..max` phải có xác suất xuất hiện như nhau.
 
-Các ví例 về work của nó:
+Vài ví dụ về kết quả:
 
 ```
 alert( randomInteger(1, 5) ); // 1
@@ -697,7 +715,7 @@ alert( randomInteger(1, 5) ); // 3
 alert( randomInteger(1, 5) ); // 5
 ```
 
-Bạn có thể sử dụng solution của [previous task](/task/random-min-max) như là base.
+Bạn có thể dùng lời giải của [previous task](/task/random-min-max) làm nền.
 
 lời giải
 
@@ -705,7 +723,7 @@ Simple nhưng wrong solution
 
 #### Simple nhưng wrong solution
 
-Simplest, nhưng wrong solution sẽ là để generate một value từ `min` đến `max` và round nó:
+Cách đơn giản nhất — nhưng sai — là sinh một giá trị từ `min` đến `max` rồi làm tròn:
 
 ```
 function randomInteger(min, max) {
@@ -716,11 +734,11 @@ function randomInteger(min, max) {
 alert( randomInteger(1, 3) );
 ```
 
-Function hoạt động, nhưng nó là incorrect. Probability để get edge values `min` và `max` là hai times less hơn bất kỳ other.
+Hàm chạy được, nhưng kết quả không đều. Xác suất trúng hai số biên `min` và `max` chỉ bằng một nửa so với các số khác.
 
-Nếu bạn run ví例 ở trên many times, bạn would dễ dàng thấy rằng `2` appears the most often.
+Nếu chạy ví dụ trên nhiều lần, bạn dễ nhận ra `2` xuất hiện thường nhất. Giống như quay số mà dải của số 2 dài gấp đôi dải của số 1 và số 3.
 
-Điều đó happens vì `Math.round()` gets random numbers từ interval `1..3` và rounds them như sau:
+Điều đó xảy ra vì `Math.round()` nhận các số ngẫu nhiên từ khoảng `1..3` rồi làm tròn như sau:
 
 ```
 values từ 1    ... đến 1.4999999999  become 1
@@ -728,13 +746,13 @@ values từ 1.5  ... đến 2.4999999999  become 2
 values từ 2.5  ... đến 2.9999999999  become 3
 ```
 
-Giờ chúng ta có thể clearly see rằng `1` gets twice less values hơn `2`. Và same với `3`.
+Giờ thấy rõ: dải giá trị để ra `1` ngắn bằng một nửa dải của `2`. Số `3` cũng chịu cảnh tương tự.
 
 Correct solution
 
 #### Correct solution
 
-Có nhiều correct solutions cho task. Một trong số chúng là để adjust interval borders. Để ensure same intervals, chúng ta có thể generate values từ `0.5 đến 3.5`, do đó adding required probabilities đến edges:
+Có nhiều lời giải đúng cho bài này. Một trong số đó là nới rộng hai biên của khoảng. Để các dải giá trị được đều nhau, ta sinh số từ `0.5` đến `3.5` — coi như "bù" phần xác suất bị thiếu vào hai đầu:
 
 ```
 function randomInteger(min, max) {
@@ -746,7 +764,7 @@ function randomInteger(min, max) {
 alert( randomInteger(1, 3) );
 ```
 
-Một alternative way có thể là để sử dụng `Math.floor` cho một random number từ `min` đến `max+1`:
+Một cách khác là dùng `Math.floor` cho một số ngẫu nhiên từ `min` đến `max+1`:
 
 ```
 function randomInteger(min, max) {
@@ -758,7 +776,7 @@ function randomInteger(min, max) {
 alert( randomInteger(1, 3) );
 ```
 
-Giờ tất cả intervals được map theo cách này:
+Giờ mọi dải giá trị được gán như sau:
 
 ```
 values từ 1  ... đến 1.9999999999  become 1
@@ -766,4 +784,6 @@ values từ 2  ... đến 2.9999999999  become 2
 values từ 3  ... đến 3.9999999999  become 3
 ```
 
-Tất cả intervals có same length, making final distribution uniform.
+Mọi dải giờ có chiều dài như nhau, nên phân phối cuối cùng đều tăm tắp. Mỗi số có cùng "lượng vé" như các số khác.
+
+> **Tóm gọn 1 câu:** Để sinh số nguyên ngẫu nhiên đều xác suất, hãy nới rộng khoảng rồi làm tròn — hoặc dùng `Math.floor` trên khoảng `min..max+1`.

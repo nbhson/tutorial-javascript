@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giải thích Iterator Protocol — "hợp đồng" chuẩn mà mọi thứ duyệt được trong JS đều ký — đọc để hiểu vì sao `for...of` chạy được với đủ loại dữ liệu, và làm sao cho object của bạn cũng "cắm" được vào.
+
+Hãy hình dung iterator như một **người dẫn tour một chiều**: mỗi lần bạn hỏi "tiếp theo có gì?" (`next()`), anh ta trả lời "đây, và chưa hết đường" (`{ value, done: false }`) hoặc "hết đường rồi" (`done: true`). Một khi tour kết thúc, người dẫn này không quay lại điểm xuất phát — muốn đi lại thì phải thuê người dẫn mới.
+
 **Iterator** là một object interface chuẩn trong JavaScript, được định nghĩa bởi **Iterator Protocol** (ECMAScript specification). Theo protocol này, một object được coi là **iterator** khi nó có phương thức `next()` trả về object `{ value, done }`:
 
 - `value`: phần tử hiện tại đang duyệt (hoặc `undefined` nếu đã hết).
@@ -23,52 +27,23 @@ Trong ví dụ `02_iterators/app.js`, một object thường được biến th�
 - **Iterable** = object có `Symbol.iterator` (dùng được trong `for...of`).
 - **Generator** = `function*` dùng `yield`; gọi generator là có ngay một iterator mà không cần viết `next()` thủ công.
 
+> **Tóm gọn 1 câu:** Iterable là "tòa nhà có quầy phát thăm", iterator là "người dẫn tour cầm thăm", generator là cách thuê người dẫn nhanh nhất mà không phải tự viết.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này đi qua ba tầng: protocol gốc, protocol iterable, và "cửa tắt" bằng generator — rồi chốt bằng bảng so sánh Iterator vs Iterable.
 
 ### Iterator Protocol — chuẩn ECMAScript
 
-```js
-const iterator = {
-  next() {
-    // Must return { value: any, done: boolean }
-    return { value: /* some value */, done: false };
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/01-iterator-protocol-chuan-ecmascript.js`](examples/01-iterator-protocol-chuan-ecmascript.js)
 
 ### Iterable Protocol — để dùng trong `for...of`
 
-```js
-const iterable = {
-  [Symbol.iterator]() {
-    let count = 0;
-    return {
-      next() {
-        count++;
-        return count <= 3
-          ? { value: count, done: false }
-          : { value: undefined, done: true };
-      }
-    };
-  }
-};
-
-// Dùng được ngay:
-for (const n of iterable) console.log(n); // 1, 2, 3
-console.log([...iterable]);               // [1, 2, 3]
-```
+> 📄 **Code ví dụ:** [`examples/02-iterable-protocol-e-dung-trong-for-of.js`](examples/02-iterable-protocol-e-dung-trong-for-of.js)
 
 ### Generator shorthand (loophole tiện lợi)
 
-```js
-const obj = {
-  *[Symbol.iterator]() {   // * ở trước Symbol.iterator = generator method
-    yield 1;
-    yield 2;
-    yield 3;
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/03-generator-shorthand-loophole-tien-loi.js`](examples/03-generator-shorthand-loophole-tien-loi.js)
 
 ### Bảng so sánh Iterator vs Iterable
 
@@ -80,7 +55,11 @@ const obj = {
 | Trả về từ `Symbol.iterator` | — | ✅ Phải là Iterator |
 | Ví dụ | `array[Symbol.iterator]()` | `array`, `string`, `map` |
 
+> **Cách đọc bảng này:** hai hàng đầu là "chữ ký" của mỗi loại (cái này bắt buộc, cái kia không cần) — nhớ hàng cuối: iterable là thứ bạn cầm trong tay, iterator là thứ iterable phát ra khi được hỏi.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tổng hợp 10 lợi ích của iterable protocol — đọc để thấy "cắm vào" được bao nhiêu cú pháp có sẵn của JS.
 
 1. **Chuẩn chung của ngôn ngữ** — iterable "cắm" được vào mọi cú pháp duyệt có sẵn của JS (`for...of`, spread, `Array.from`, destructuring).
 2. **Tách biệt cấu trúc dữ liệu khỏi cách duyệt** — bạn định nghĩa logic `next()`, code dùng chỉ cần `for...of`. Không ghép nối.
@@ -93,65 +72,35 @@ const obj = {
 9. **No runtime overhead** — pure JS native, không cần polyfill trong browser hiện đại.
 10. **Debug-friendly** — có thể inspect iterator state (value, done) tại mọi thời điểm qua Console.
 
+> **Tóm gọn 1 câu:** Thêm `Symbol.iterator` là object của bạn "cắm" được vào mọi cú pháp duyệt của JS — một hợp đồng, mọi cửa đều mở.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của iterator — bẫy số 1 (dùng một lần) là bản chất của thiết kế, không phải lỗi, nhưng đánh lừa rất nhiều người.
+
 ### Bẫy 1: Iterator "dùng một lần" — phải lấy lại
-```js
-const arr = [1, 2, 3];
-const it = arr[Symbol.iterator]();
-console.log([...it]); // [1, 2, 3]
-console.log([...it]); // []  ← iterator đã done, phải lấy lại
-const it2 = arr[Symbol.iterator]();
-console.log([...it2]); // [1, 2, 3] ✅
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-1-iterator-dung-mot-lan-phai-lay.js`](examples/04-bay-1-iterator-dung-mot-lan-phai-lay.js)
 
 ### Bẫy 2: Thiếu `Symbol.iterator` → "not iterable"
-```js
-const obj = { first: 1, second: 2 };
-// obj[Symbol.iterator] là undefined
-for (const v of obj) {
-  // ❌ TypeError: obj is not iterable
-}
-// Fix: thêm Symbol.iterator
-obj[Symbol.iterator] = function*() { yield* Object.values(this); };
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-2-thieu-symbol-iterator-not-iterable.js`](examples/05-bay-2-thieu-symbol-iterator-not-iterable.js)
 
 ### Bẫy 3: Gọi `next()` sau khi `done` vẫn hợp lệ (không lỗi nhưng vô nghĩa)
-```js
-function* gen() { yield 1; }
-const g = gen();
-g.next(); // { value: 1, done: false }
-g.next(); // { value: undefined, done: true }
-g.next(); // { value: undefined, done: true }  ← vẫn return đúng, nhưng không có giá trị
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-3-goi-next-sau-khi-done-van.js`](examples/06-bay-3-goi-next-sau-khi-done-van.js)
 
 ### Bẫy 4: Nhầm Iterator vs Iterable
-```js
-// Iterator có next()
-const it = [1,2,3][Symbol.iterator]();
-console.log(typeof it.next); // 'function' ✅ là iterator
-
-// Iterable có Symbol.iterator
-console.log(typeof [1,2,3][Symbol.iterator]); // 'function' ✅ là iterable
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-4-nham-iterator-vs-iterable.js`](examples/07-bay-4-nham-iterator-vs-iterable.js)
 
 ### Bẫy 5: NodeList không phải Array — không có `map/filter`
-```js
-const nodes = document.querySelectorAll('div');
-nodes.map(...); // ❌ TypeError: nodes.map is not a function
-// Fix:
-[...nodes].map(...); // ✅
-Array.from(nodes).map(...); // ✅
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-5-nodelist-khong-phai-array-khong-co.js`](examples/08-bay-5-nodelist-khong-phai-array-khong-co.js)
 
 ### Bẫy 6: HTMLCollection (live) vs NodeList (static) — khác nhau khi DOM đổi
-```js
-const divs = document.getElementsByTagName('div'); // HTMLCollection — LIVE
-const nodes = document.querySelectorAll('div');     // NodeList — STATIC snapshot
-// Thêm div mới → divs.length tăng, nodes.length không đổi
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-6-htmlcollection-live-vs-nodelist-static-khac.js`](examples/09-bay-6-htmlcollection-live-vs-nodelist-static-khac.js)
+
+> **Tóm gọn 1 câu:** Iterator là "người dẫn tour một chiều" — hết tour phải thuê lại, thiếu `Symbol.iterator` là không mời được ai, và NodeList ≠ Array nên không có map/filter.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê các tình huống đáng "ký hợp đồng" iterable cho object của bạn — đa số xoay quanh câu chữ "duyệt được".
 
 1. **Class tùy chỉnh cần `for...of`** — linked list, tree, Range, Queue đều có thể iterable.
 2. **Chuỗi giá trị theo quy tắc** — bộ đếm, bảng cửu chương, dãy số, sinh ngẫu nhiên có giới hạn.
@@ -162,144 +111,35 @@ const nodes = document.querySelectorAll('div');     // NodeList — STATIC snaps
 7. **Large dataset sampling** — iterator tạo mẫu ngẫu nhiên từ tập dữ liệu khổng lồ.
 8. **DOM traversal abstraction** — bọc DOM API thành iterable cho code downstream sạch hơn.
 
+> **Tóm gọn 1 câu:** Bất cứ khi nào bạn viết tay vòng lặp để "đi qua" một cấu trúc — hãy cân nhắc gói nó thành iterable cho `for...of` dùng luôn.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là "phòng tập" 8 ví dụ — từ object tự định nghĩa iterator đến linked list và utility skip-take.
+
 ### Ví dụ 1: Object tự định nghĩa Iterator (file `app.js`)
-```js
-// Object thường + generator shorthand làm iterable
-const obj = {
-  *[Symbol.iterator]() {   // * = generator method
-    yield 1;
-    yield 2;
-    yield 3;
-  }
-};
-
-// Dùng với for...of
-for (const x of obj) console.log(x); // 1, 2, 3
-
-// Gọi tay next()
-const it = obj[Symbol.iterator]();
-console.log(it.next()); // { value: 1, done: false }
-console.log(it.next()); // { value: 2, done: false }
-console.log(it.next()); // { value: 3, done: false }
-console.log(it.next()); // { value: undefined, done: true }
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-object-tu-inh-nghia-iterator.js`](examples/10-vi-du-1-object-tu-inh-nghia-iterator.js)
 
 ### Ví dụ 2: Range class — số từ start đến end
-```js
-class Range {
-  constructor(start, end) {
-    this.start = start;
-    this.end = end;
-  }
-  *[Symbol.iterator]() {
-    for (let i = this.start; i <= this.end; i++) {
-      yield i;
-    }
-  }
-}
-
-console.log([...new Range(1, 5)]); // [1, 2, 3, 4, 5]
-for (const n of new Range(10, 12)) console.log(n); // 10, 11, 12
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-range-class-so-tu-start.js`](examples/11-vi-du-2-range-class-so-tu-start.js)
 
 ### Ví dụ 3: Fibonacci iterable
-```js
-const fibonacci = {
-  *[Symbol.iterator]() {
-    let a = 0, b = 1;
-    for (let i = 0; i < 10; i++) {
-      yield a;
-      [a, b] = [b, a + b];
-    }
-  }
-};
-
-console.log([...fibonacci]); // [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-fibonacci-iterable.js`](examples/12-vi-du-3-fibonacci-iterable.js)
 
 ### Ví dụ 4: Duyệt đối tượng (object entries iterable)
-```js
-const person = { name: 'Sơn', age: 25, city: 'Hà Nội' };
-
-// Object.entries đã là iterable
-for (const [key, value] of Object.entries(person)) {
-  console.log(`${key}: ${value}`);
-}
-// name: Sơn
-// age: 25
-// city: Hà Nội
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-duyet-oi-tuong-object-entries.js`](examples/13-vi-du-4-duyet-oi-tuong-object-entries.js)
 
 ### Ví dụ 5: String iterable — duyệt ký tự
-```js
-const str = 'JavaScript';
-for (const char of str) {
-  console.log(char); // J, a, v, a, S, c, r, i, p, t
-}
-
-// Spread string thành array
-const chars = [...str]; // ['J','a','v','a','S','c','r','i','p','t']
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-string-iterable-duyet-ky-tu.js`](examples/14-vi-du-5-string-iterable-duyet-ky-tu.js)
 
 ### Ví dụ 6: Linked List iterable
-```js
-class Node {
-  constructor(value) { this.value = value; this.next = null; }
-}
-
-class LinkedList {
-  constructor() { this.head = null; }
-  add(value) {
-    const node = new Node(value);
-    if (!this.head) { this.head = node; return; }
-    let current = this.head;
-    while (current.next) current = current.next;
-    current.next = node;
-  }
-  *[Symbol.iterator]() {
-    let current = this.head;
-    while (current) {
-      yield current.value;
-      current = current.next;
-    }
-  }
-}
-
-const list = new LinkedList();
-list.add(1); list.add(2); list.add(3);
-console.log([...list]); // [1, 2, 3]
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-linked-list-iterable.js`](examples/15-vi-du-6-linked-list-iterable.js)
 
 ### Ví dụ 7: Custom Map iterable (pairs)
-```js
-const myMap = new Map([['a', 1], ['b', 2], ['c', 3]]);
-
-// Map đã iterable theo [key, value] pairs
-for (const [k, v] of myMap) {
-  console.log(k, v); // a 1, b 2, c 3
-}
-
-// Chuyển sang object
-const obj = Object.fromEntries(myMap); // { a: 1, b: 2, c: 3 }
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-custom-map-iterable-pairs.js`](examples/16-vi-du-7-custom-map-iterable-pairs.js)
 
 ### Ví dụ 8: Skip-take utility (lấy N phần tử, bỏ M phần tử)
-```js
-function* skipTake(iterable, skip, take) {
-  let i = 0;
-  for (const item of iterable) {
-    if (i < skip) { i++; continue; }     // bỏ skip phần tử đầu
-    if (take <= 0) break;                 // đủ take rồi thì dừng
-    yield item;
-    take--;
-    i++;
-  }
-}
-
-console.log([...skipTake([1,2,3,4,5,6,7,8], 2, 3)]); // [3, 4, 5]
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-8-skip-take-utility-lay-n.js`](examples/17-vi-du-8-skip-take-utility-lay-n.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -311,7 +151,11 @@ console.log([...skipTake([1,2,3,4,5,6,7,8], 2, 3)]); // [3, 4, 5]
 | **Array methods (map/filter)** | Chức năng phong phú | Tạo array mới mỗi lần | Dữ liệu nhỏ, cần chaining |
 | **RxJS Observable** | Operators phong phú, async | Thư viện nặng | Reactive app phức tạp |
 
+> **Cách đọc bảng này:** đi từ hàng "Generator `[Symbol.iterator]()`" — đó là lựa chọn mặc định cho hầu hết trường hợp; các hàng khác chỉ thắng trong bối cảnh đặc thù ghi ở cột cuối.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" dùng iterator hiệu quả và không rơi vào bẫy hiệu năng.
 
 - **Iterator overhead**: mỗi `next()` call có chi phí function invocation ~microsecond, chấp nhận được.
 - **Prefer generator shorthand** `*[Symbol.iterator]()` hơn viết tay object `next()` — code sạch hơn, ít lỗi hơn.
@@ -321,6 +165,8 @@ console.log([...skipTake([1,2,3,4,5,6,7,8], 2, 3)]); // [3, 4, 5]
 - **For large collections**: prefer streaming/iterator thay vì `Array.from()` toàn bộ nếu chỉ duyệt một lần.
 - **Browser support**: IE không hỗ trợ `Symbol.iterator` — cần polyfill hoặc transpile.
 - **TypeScript**: dùng `Iterable<T>` và `Iterator<T>` types để type-safe.
+
+> **Tóm gọn 1 câu:** Viết iterator tay thì luôn check `done`; muốn code sạch thì dùng generator shorthand — và đừng gọi `Symbol.iterator()` trong vòng lặp.
 
 ## 🔗 Liên kết chéo
 

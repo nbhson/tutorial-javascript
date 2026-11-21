@@ -8,6 +8,8 @@ Mỗi thư mục `js/XX_.../` tương ứng 1 chương của javascript.info. M�
 
 Chạy ví dụ: mở file, copy code block và chạy `node` hoặc trong browser console.
 
+> **Tóm gọn 1 câu:** Đây là "tủ sách đối chiếu" 1:1 với javascript.info — khi cần đọc sâu hơn một chủ đề của khóa, tra theo slug trong bảng bên dưới rồi mở file tương ứng.
+
 ## Tổng quan 3 phần
 
 ### Part 1 — The JavaScript Language (14 chương, 76 bài)
@@ -52,6 +54,8 @@ Chạy ví dụ: mở file, copy code block và chạy `node` hoặc trong brows
 **Tổng cộng: 175 bài leaf + 27 trang section = 202 URLs tutorial (không tính tasks/about).**
 
 ## Chi tiết từng bài (đã review 2026-09-14)
+
+Mục này là "biên bản kiểm kê" của lần mirror gần nhất — đọc để biết các file local đã được xác minh thế nào, khỏi phải tự soát lại.
 
 Tất cả 175 file đã được kiểm tra:
 - Giữ nguyên tiêu đề, anchors, code blocks, hình ảnh (`/article/...` giữ đường dẫn gốc)

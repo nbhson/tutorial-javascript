@@ -1,0 +1,14 @@
+<!-- Blocking — parser dừng lại -->
+<script src="heavy.js"></script>
+
+<!-- Deferred — tải song song, chạy SAU DOM parse -->
+<script defer src="app.js"></script>
+
+<!-- Async — tải song song, chạy NGAY khi xong (không đảm bảo order) -->
+<script async src="analytics.js"></script>
+
+<!-- Inline deferred -->
+<script>
+  // inline script chạy ngay tại vị trí này (blocking)
+  console.log('inline');
+</script>

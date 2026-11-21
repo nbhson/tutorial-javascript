@@ -4,7 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-In JavaScript, a function is not a “magical language structure”, but a special kind of value.
+This section answers a basic question: what is a function in JavaScript, really, and how many ways are there to create one? Get this, and "hoisting" surprises stop being mysterious.
+
+In JavaScript, a function is not a “magical language structure”, but a special kind of value. Think of it like a physical object: you can put it in a box (a variable), hand it to someone, or throw it away.
 
 The syntax that we used before is called a *Function Declaration*:
 
@@ -28,7 +30,7 @@ let sayHi = function() {
 
 Here we can see a variable `sayHi` getting a value, the new function, created as `function() { alert("Hello"); }`.
 
-As the function creation happens in the context of the assignment expression (to the right side of `=`), this is a *Function Expression*.
+As the function creation happens in the context of the assignment expression (to the right side of `=`), this is a *Function Expression*. Quick rule of thumb: if the function sits on the right side of `=` or inside another statement, it's an Expression; if it stands on its own line, it's a Declaration.
 
 Please note, there’s no name after the `function` keyword. Omitting a name is allowed for Function Expressions.
 
@@ -37,6 +39,8 @@ Here we immediately assign it to the variable, so the meaning of these code samp
 In more advanced situations, that we’ll come across later, a function may be created and immediately called or scheduled for a later execution, not stored anywhere, thus remaining anonymous.
 
 ## [Function is a value](#function-is-a-value)
+
+This section hammers home the key idea of the whole chapter: a function is just a value, like a number or a string, so you can copy it, pass it around, or discard it.
 
 Let’s reiterate: no matter how the function is created, a function is a value. Both examples above store a function in the `sayHi` variable.
 
@@ -50,7 +54,7 @@ function sayHi() {
 alert( sayHi ); // shows the function code
 ```
 
-Please note that the last line does not run the function, because there are no parentheses after `sayHi`. There are programming languages where any mention of a function name causes its execution, but JavaScript is not like that.
+Please note that the last line does not run the function, because there are no parentheses after `sayHi`. There are programming languages where any mention of a function name causes its execution, but JavaScript is not like that. Easy rule: `()` makes the function run; without it you're just "mentioning" it.
 
 In JavaScript, a function is a value, so we can deal with it as a value. The code above shows its string representation, which is the source code.
 
@@ -58,7 +62,7 @@ Surely, a function is a special value, in the sense that we can call it like `sa
 
 But it’s still a value. So we can work with it like with other kinds of values.
 
-We can copy a function to another variable:
+We can copy a function to another variable — like copying a phone number into another notebook: both notebooks now reach the same person:
 
 ```
 function sayHi() {   // (1) create
@@ -74,7 +78,7 @@ sayHi(); // Hello    //     this still works too (why wouldn't it)
 Here’s what happens above in detail:
 
 1. The Function Declaration `(1)` creates the function and puts it into the variable named `sayHi`.
-2. Line `(2)` copies it into the variable `func`. Please note again: there are no parentheses after `sayHi`. If there were, then `func = sayHi()` would write *the result of the call* `sayHi()` into `func`, not *the function* `sayHi` itself.
+2. Line `(2)` copies it into the variable `func`. Please note again: there are no parentheses after `sayHi`. If there were, then `func = sayHi()` would write *the result of the call* `sayHi()` into `func`, not *the function* `sayHi` itself. Handing someone the phone (the function) is not the same as making the call and passing over the text message (the result).
 3. Now the function can be called as both `sayHi()` and `func()`.
 
 We could also have used a Function Expression to declare `sayHi`, in the first line:
@@ -104,11 +108,15 @@ let sayHi = function() {
 };
 ```
 
-The answer is simple: a Function Expression is created here as `function(…) {…}` inside the assignment statement: `let sayHi = …;`. The semicolon `;` is recommended at the end of the statement, it’s not a part of the function syntax.
+The answer is simple: a Function Expression is created here as `function(…) {…}` inside the assignment statement: `let sayHi = …;`. The semicolon `;` is recommended at the end of the statement, it’s not a part of the function syntax. Think of it as belonging to the "assignment sentence", not to the function itself.
 
 The semicolon would be there for a simpler assignment, such as `let sayHi = 5;`, and it’s also there for a function assignment.
 
+> **One-line summary:** A function is a value like any other: it can be copied into another variable, `()` is what actually runs it, and the trailing `;` belongs to the assignment statement.
+
 ## [Callback functions](#callback-functions)
+
+This section introduces a hugely important concept: callbacks — passing a function into another function so it can be "called back" later.
 
 Let’s look at more examples of passing functions as values and using function expressions.
 
@@ -147,6 +155,8 @@ In practice, such functions are quite useful. The major difference between a rea
 
 **The arguments `showOk` and `showCancel` of `ask` are called *callback functions* or just *callbacks*.**
 
+In everyday terms, a callback is a "call me back" promise: you leave your number and ask someone to ring you when a task is done. `ask` receives the `yes`/`no` functions and calls exactly one of them, depending on the user's answer.
+
 The idea is that we pass a function and expect it to be “called back” later if necessary. In our case, `showOk` becomes the callback for “yes” answer, and `showCancel` for “no” answer.
 
 We can use Function Expressions to write an equivalent, shorter function:
@@ -164,19 +174,23 @@ ask(
 );
 ```
 
-Here, functions are declared right inside the `ask(...)` call. They have no name, and so are called *anonymous*. Such functions are not accessible outside of `ask` (because they are not assigned to variables), but that’s just what we want here.
+Here, functions are declared right inside the `ask(...)` call. They have no name, and so are called *anonymous*. Such functions are not accessible outside of `ask` (because they are not assigned to variables), but that’s just what we want here. It's like handing over a written note directly — no need to label it with a name.
 
 Such code appears in our scripts very naturally, it’s in the spirit of JavaScript.
 
 A function is a value representing an “action”
 
-Regular values like strings or numbers represent the *data*.
+Regular values like strings or numbers represent the *data* — things you hold, look at, and read.
 
-A function can be perceived as an *action*.
+A function can be perceived as an *action* — something that runs and produces a result when triggered.
 
 We can pass it between variables and run when we want.
 
+> **One-line summary:** A callback is a function handed to another function to be "called back" when needed, and it can be written as an anonymous function right at the call site.
+
 ## [Function Expression vs Function Declaration](#function-expression-vs-function-declaration)
+
+This section compares the two ways of creating functions: they differ in syntax, and more importantly in *when* the function actually gets created.
 
 Let’s formulate the key differences between Function Declarations and Expressions.
 
@@ -199,11 +213,11 @@ First, the syntax: how to differentiate between them in the code.
   };
   ```
 
-The more subtle difference is *when* a function is created by the JavaScript engine.
+The more subtle difference is *when* a function is created by the JavaScript engine. This is the point that interviews love and real bugs come from.
 
 **A Function Expression is created when the execution reaches it and is usable only from that moment.**
 
-Once the execution flow passes to the right side of the assignment `let sum = function…` – here we go, the function is created and can be used (assigned, called, etc. ) from now on.
+Once the execution flow passes to the right side of the assignment `let sum = function…` – here we go, the function is created and can be used (assigned, called, etc. ) from now on. Like a parcel that only exists once the delivery truck drops it off.
 
 Function Declarations are different.
 
@@ -211,7 +225,7 @@ Function Declarations are different.
 
 For example, a global Function Declaration is visible in the whole script, no matter where it is.
 
-That’s due to internal algorithms. When JavaScript prepares to run the script, it first looks for global Function Declarations in it and creates the functions. We can think of it as an “initialization stage”.
+That’s due to internal algorithms. When JavaScript prepares to run the script, it first looks for global Function Declarations in it and creates the functions. We can think of it as an “initialization stage”. Analogy: before the restaurant opens its doors, the kitchen has already prepared every dish on the menu.
 
 And after all Function Declarations are processed, the code is executed. So it has access to these functions.
 
@@ -237,7 +251,7 @@ let sayHi = function(name) {  // (*) no magic any more
 };
 ```
 
-Function Expressions are created when the execution reaches them. That would happen only in the line `(*)`. Too late.
+Function Expressions are created when the execution reaches them. That would happen only in the line `(*)`. Too late — like trying to order a dish while the ingredients truck hasn't arrived yet.
 
 Another special feature of Function Declarations is their block scope.
 
@@ -245,7 +259,7 @@ Another special feature of Function Declarations is their block scope.
 
 For instance, let’s imagine that we need to declare a function `welcome()` depending on the `age` variable that we get during runtime. And then we plan to use it some time later.
 
-If we use Function Declaration, it won’t work as intended:
+If we use Function Declaration, it won’t work as intended — a function declared inside a block only "lives" in that block, like an item left in a bedroom that people in the living room can't see:
 
 ```
 let age = prompt("What is your age?", 18);
@@ -298,7 +312,7 @@ if (age < 18) {
 welcome(); // Error: welcome is not defined
 ```
 
-What can we do to make `welcome` visible outside of `if`?
+What can we do to make `welcome` visible outside of `if`? We need a "bag" declared outside, so anyone inside the blocks can put things into it.
 
 The correct approach would be to use a Function Expression and assign `welcome` to the variable that is declared outside of `if` and has the proper visibility.
 
@@ -338,7 +352,7 @@ let welcome = (age < 18) ?
 welcome(); // ok now
 ```
 
-When to choose Function Declaration versus Function Expression?
+When to choose Function Declaration versus Function Expression? This is a decision you'll face every day.
 
 As a rule of thumb, when we need to declare a function, the first thing to consider is Function Declaration syntax. It gives more freedom in how to organize our code, because we can call such functions before they are declared.
 
@@ -346,7 +360,11 @@ That’s also better for readability, as it’s easier to look up `function f(�
 
 …But if a Function Declaration does not suit us for some reason, or we need a conditional declaration (we’ve just seen an example), then Function Expression should be used.
 
+> **One-line summary:** A Function Expression only exists once execution reaches that line, while a Function Declaration is created upfront — prefer Declarations by default and switch to Expressions for conditional creation.
+
 ## [Summary](#summary)
+
+Let's wrap the chapter up in a few lines:
 
 - Functions are values. They can be assigned, copied or declared in any place of the code.
 - If the function is declared as a separate statement in the main code flow, that’s called a “Function Declaration”.
@@ -357,3 +375,5 @@ That’s also better for readability, as it’s easier to look up `function f(�
 In most cases when we need to declare a function, a Function Declaration is preferable, because it is visible prior to the declaration itself. That gives us more flexibility in code organization, and is usually more readable.
 
 So we should use a Function Expression only when a Function Declaration is not fit for the task. We’ve seen a couple of examples of that in this chapter, and will see more in the future.
+
+> **One-line summary:** Functions are values; default to Function Declarations for readability and early availability, and use Function Expressions only when you need to create a function conditionally.

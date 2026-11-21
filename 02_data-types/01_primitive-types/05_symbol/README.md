@@ -2,66 +2,39 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Symbol** là kiểu primitive **duy nhất (unique)** và **bất biến (immutable)**. Mỗi lần gọi `Symbol("mô tả")` ta nhận một instance mới **không bao giờ trùng** với Symbol khác — ngay cả khi cùng mô tả:
+Mục này giới thiệu Symbol — kiểu dữ liệu "hàng độc" của JS: mỗi giá trị là duy nhất, không bao giờ đụng hàng. Đọc để hiểu vì sao nó được sinh ra và dùng vào việc gì.
 
-```js
-const s1 = Symbol("id");
-const s2 = Symbol("id");
-console.log(s1 === s2); // false ← mỗi Symbol là duy nhất!
-```
+**Symbol** là kiểu primitive **duy nhất (unique)** và **bất biến (immutable)**. Mỗi lần gọi `Symbol("mô tả")` ta nhận một instance mới **không bao giờ trùng** với Symbol khác — ngay cả khi cùng mô tả. Hãy hình dung như vé số: hai tấm in cùng dãy số mô tả cũng vẫn là hai tấm vé khác nhau, mỗi vé chỉ có một chủ.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 **Mô tả (description)** chỉ dùng để debug — không ảnh hưởng giá trị:
 
-```js
-const a = Symbol("foo");
-const b = Symbol("foo");
-console.log(a.description); // "foo"
-console.log(b.description); // "foo"
-console.log(a === b);       // false — cùng description nhưng khác symbol
-```
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
 ### Công dụng chính: làm key ẩn (hidden key) cho object
 
+Mục con này trình bày "công việc chính" của Symbol: làm khóa ẩn trên object — đọc để hiểu cách tạo "sổ tiết kiệm bí mật" trong object mà vòng lặp thường không nhìn thấy.
+
 Khác với string key, **Symbol key không xuất hiện** trong `Object.keys()`, `for...in`, hay `JSON.stringify()` — rất hợp để làm "private field" trước khi ES2022 có `#private`:
 
-```js
-const s1 = Symbol("id");
-const obj = {
-  name: "A",
-  [s1]: 42,               // computed property key — symbol key
-};
-
-console.log(Object.keys(obj));               // ["name"] ← không thấy s1
-console.log(Object.getOwnPropertySymbols(obj)); // [Symbol(id)] ← chỉ thấy qua API này
-console.log(obj[s1]);                        // 42 — truy cập bằng chính biến symbol
-```
+> 📄 **Code ví dụ:** [`examples/03-cong-dung-chinh-lam-key-an-hidden-key.js`](examples/03-cong-dung-chinh-lam-key-an-hidden-key.js)
 
 > Muốn "liệt kê" các Symbol key thì dùng `Object.getOwnPropertySymbols(obj)`.
 
 ### Well-known Symbols (built-in symbols)
 
+Mục con này giới thiệu bộ "ổ cắm chuẩn" do ngôn ngữ quy ước sẵn — gắn Symbol nào là object "cắm vào" được hành vi tương ứng.
+
 JavaScript quy ước một loạt `Symbol.xxx` để móc vào hành vi nội bộ của object. Hai ví dụ kinh điển:
 
 **`Symbol.iterator`** — đánh dấu object "iterate được" (dùng trong `for...of`, spread):
 
-```js
-const arr = [1, 2];
-console.log(arr[Symbol.iterator].toString());
-// function values() { [native code] }
-
-// Object tự thân đã có iterator — nên for...of làm việc được
-for (const item of arr) {
-  console.log(item); // 1, 2
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-well-known-symbols-built-in-symbols.js`](examples/04-well-known-symbols-built-in-symbols.js)
 
 **`Symbol.toStringTag`** — tùy biến kết quả `Object.prototype.toString`:
 
-```js
-const customObj = { [Symbol.toStringTag]: "MyType" };
-console.log(Object.prototype.toString.call(customObj));
-// "[object MyType]" — thay vì "[object Object]"
-```
+> 📄 **Code ví dụ:** [`examples/05-well-known-symbols-built-in-symbols.js`](examples/05-well-known-symbols-built-in-symbols.js)
 
 **Các well-known symbol phổ biến:**
 
@@ -74,7 +47,13 @@ console.log(Object.prototype.toString.call(customObj));
 | `Symbol.hasInstance` | Tùy biến `instanceof` check |
 | `Symbol.match`, `Symbol.replace`, `Symbol.search`, `Symbol.split` | RegExp method overrides |
 
+> **Cách đọc bảng này:** mỗi dòng là một "ổ cắm" chuẩn; quan trọng nhất là dòng đầu `Symbol.iterator` — gắn nó vào object là `for...of` và spread tự hoạt động. Không cần nhớ hết, biết có và tra khi cần.
+
+> **Tóm gọn 1 câu:** Symbol là "vé số không trùng" — dùng làm khóa ẩn cho object hay "ổ cắm chuẩn" để tùy biến hành vi ngôn ngữ, mà không sợ ai ghi đè nhầm.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 02_data-types/01_primitive-types/05_symbol/
@@ -85,6 +64,8 @@ console.log(Object.prototype.toString.call(customObj));
 
 ## ✅ Điểm mạnh — Tại sao nên dùng symbol
 
+Mục này nêu lợi thế của Symbol — đọc để biết nó giải quyết vấn đề gì mà string key không làm được.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Bảo đảm duy nhất** | Không bao giờ trùng khóa — tránh ghi đè ngẫu nhiên từ bên ngoài |
@@ -94,7 +75,11 @@ console.log(Object.prototype.toString.call(customObj));
 | 5 | **Là primitive — nhẹ** | Memory footprint nhỏ, được nhiều thư viện (React key cache, redux) sử dụng |
 | 6 | **Mixin pattern an toàn** | Ghép nhiều prototype không sợ name collision |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế; dòng 1–3 là bộ ba "unique + ẩn + cần đúng chìa" — cột "Lý do" giải thích cơ chế đằng sau từng lợi thế.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của Symbol — bẫy 1 ("không phải private thật") là hiểu lầm phổ biến nhất: symbol key ẩn nhưng không phải khóa kín.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -104,7 +89,13 @@ console.log(Object.prototype.toString.call(customObj));
 | 4 | **Không dùng được `new Symbol()`** | `new Symbol()` → TypeError | Luôn dùng `Symbol()` function call |
 | 5 | **Symbol key không enumerable** | `for...in` bỏ qua symbol keys | Hiểu rõ enumerable vs non-enumerable |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 1 và 2 xoay quanh "ẩn nhưng không phải biến mất".
+
+> **Tóm gọn 1 câu:** Symbol key là "ngăn kéo giấu" chứ không phải "cái két sắt" — người tinh ý vẫn tìm ra được, nên private thật sự thì dùng `#privateField`.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các tình huống Symbol phát huy tác dụng — đọc để biết nó "đúng việc" ở đâu.
 
 1. **Thêm tính năng "private"/metadata cho object** truyền qua API — tránh đụng độ tên key với code khác.
 2. **Tạo "enum" kiểu che giấu**: `const Status = { DONE: Symbol("done"), FAIL: Symbol("fail") }` — chỉ đúng giá trị của nó.
@@ -115,130 +106,35 @@ console.log(Object.prototype.toString.call(customObj));
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ: từ uniqueness đến Symbol.toStringTag — làm tuần tự để thấy Symbol "sống" trong code thật.
+
 ### Ví dụ 1: Symbol uniqueness — foundational concept
 
-```js
-const s1 = Symbol("id");
-const s2 = Symbol("id");
-console.log(s1 === s2);        // false — MỖI symbol là duy nhất!
-console.log(s1.description);   // "id"
-console.log(s2.description);   // "id" — cùng description nhưng khác symbol
-
-// Symbol khác nhau hoàn toàn, ngay cả cùng description
-console.log(Symbol("a") === Symbol("a")); // false
-console.log(Symbol() === Symbol());        // false
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-symbol-uniqueness-foundational-concept.js`](examples/06-vi-du-1-symbol-uniqueness-foundational-concept.js)
 
 ### Ví dụ 2: Symbol làm hidden key trong object
 
-```js
-const s1 = Symbol("id");
-const s2 = Symbol("name");
-const obj = {
-  name: "A",
-  [s1]: 42,
-  [s2]: "hidden-name",
-};
-
-console.log(Object.keys(obj));                    // ["name"] — chỉ string keys
-console.log(Object.getOwnPropertyNames(obj));      // ["name"]
-console.log(Object.getOwnPropertySymbols(obj));    // [Symbol(id), Symbol(name)]
-
-console.log(obj[s1]);                              // 42 — truy cập bằng symbol variable
-console.log(obj[s2]);                              // "hidden-name"
-
-// JSON bỏ qua symbol keys
-console.log(JSON.stringify(obj));                  // {"name":"A"} — s1, s2 biến mất!
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-symbol-lam-hidden-key-trong.js`](examples/07-vi-du-2-symbol-lam-hidden-key-trong.js)
 
 ### Ví dụ 3: Well-known Symbol — Symbol.iterator
 
-```js
-// Array có Symbol.iterator sẵn
-const arr = [1, 2, 3];
-const iterator = arr[Symbol.iterator]();
-console.log(iterator.next()); // { value: 1, done: false }
-console.log(iterator.next()); // { value: 2, done: false }
-console.log(iterator.next()); // { value: 3, done: false }
-console.log(iterator.next()); // { value: undefined, done: true }
-
-// for...of tự động dùng Symbol.iterator
-for (const item of arr) {
-  console.log(item); // 1, 2, 3
-}
-
-// Spread also uses Symbol.iterator
-const copied = [...arr];
-console.log(copied); // [1, 2, 3]
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-well-known-symbol-symbol-iterator.js`](examples/08-vi-du-3-well-known-symbol-symbol-iterator.js)
 
 ### Ví dụ 4: Custom iterator với Symbol.iterator
 
-```js
-// Tạo object tự iterable
-const range = {
-  start: 1,
-  end: 5,
-  [Symbol.iterator]() {
-    let current = this.start;
-    const end = this.end;
-    return {
-      next() {
-        if (current <= end) {
-          return { value: current++, done: false };
-        }
-        return { value: undefined, done: true };
-      },
-    };
-  },
-};
-
-for (const n of range) {
-  console.log(n); // 1, 2, 3, 4, 5
-}
-console.log([...range]); // [1, 2, 3, 4, 5]
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-custom-iterator-voi-symbol-iterator.js`](examples/09-vi-du-4-custom-iterator-voi-symbol-iterator.js)
 
 ### Ví dụ 5: Symbol.for — global symbol registry
 
-```js
-// Symbol.local — unique, không share
-const local1 = Symbol("shared");
-const local2 = Symbol("shared");
-console.log(local1 === local2); // false
-
-// Symbol.for — global registry, cùng key string = cùng symbol
-const global1 = Symbol.for("shared");
-const global2 = Symbol.for("shared");
-console.log(global1 === global2); // true — cùng symbol trong global registry!
-
-// Useful cho cross-frame hoặc module communication
-console.log(Symbol.for("app.version")); // Symbol(app.version)
-console.log(Symbol.for("app.version") === Symbol.for("app.version")); // true
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-symbol-for-global-symbol-registry.js`](examples/10-vi-du-5-symbol-for-global-symbol-registry.js)
 
 ### Ví dụ 6: Symbol.toStringTag — customize object inspection
 
-```js
-class CustomCollection {
-  constructor(items) {
-    this.items = items;
-  }
-  // Tùy biến Object.prototype.toString
-  get [Symbol.toStringTag]() {
-    return "CustomCollection";
-  }
-}
-
-const col = new CustomCollection([1, 2, 3]);
-console.log(Object.prototype.toString.call(col));
-// "[object CustomCollection]" — thay vì "[object Object]"
-
-// Ứng dụng: library có thể tự định danh type
-console.log(col + ""); // "[object CustomCollection]"
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-symbol-tostringtag-customize-object-inspection.js`](examples/11-vi-du-6-symbol-tostringtag-customize-object-inspection.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt Symbol cạnh các cách giấu dữ liệu khác — đọc để chọn đúng "mức độ ẩn" cho nhu cầu của mình.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -248,7 +144,11 @@ console.log(col + ""); // "[object CustomCollection]"
 | **WeakMap key** | Private data attached to object, GC-safe | Chỉ object key, không iterate được | Cache/metadata per object instance |
 | **Closure private** | Truly private, no external access | Memory overhead per instance | Functional programming pattern |
 
+> **Cách đọc bảng này:** xếp từ "ẩn nhẹ" đến "private thật sự"; cột "Phù hợp khi" là lời khuyên tóm tắt — đọc nó trước, quy tắc nhanh: metadata → Symbol, private thật → `#privateField` hoặc closure.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen tốt khi dùng Symbol — đọc để biết khi nào dùng, khi nào tránh.
 
 - **Dùng `Symbol()` cho unique keys** — mỗi lần gọi tạo symbol mới, tránh collision.
 - **Dùng `Symbol.for()` cho shared symbols** — global registry, cùng string = cùng symbol instance.
@@ -258,7 +158,11 @@ console.log(col + ""); // "[object CustomCollection]"
 - **Combine với `Object.getOwnPropertySymbols`** — debug/list symbol keys khi cần.
 - **ES2022 `#privateField`** thay thế Symbol cho private class fields — cleaner syntax.
 
+> **Tóm gọn 1 câu:** `Symbol()` cho khóa duy nhất cục bộ, `Symbol.for()` cho khóa chia sẻ toàn cục, tránh Symbol cho dữ liệu cần JSON — ba hướng dùng chuẩn của Symbol.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu object keys, Map/Set, hay private fields.
 
 - Xem thêm: `02_data-types/01_primitive-types/` — overview 7 primitive types
 - Xem thêm: `02_data-types/02_objects-and-prototype/01_object-basics/` — object key types

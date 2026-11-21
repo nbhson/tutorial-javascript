@@ -4,16 +4,16 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy meet một new built-in object: [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date). Nó store date, time và provides methods cho date/time management.
+Hãy làm quen với một object có sẵn mới: [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date). Nó lưu ngày, giờ, và cung cấp các method để quản lý date/time.
 
-Ví例, chúng ta có thể sử dụng nó để store creation/modification times, để measure time, hoặc just để print out current date.
+Hãy hình dung `Date` như một chiếc đồng hồ thông minh: nó vừa biết "bây giờ là mấy giờ", vừa ghi lại được các mốc quan trọng (như thời điểm tạo hay sửa một file). Ta có thể dùng nó để lưu thời điểm tạo/cập nhật, để đo thời gian, hoặc đơn giản là in ra ngày hiện tại.
 
 ## [Creation](#creation)
 
-Để tạo một new `Date` object call `new Date()` với một trong các following arguments:
+Muốn tạo một `Date` object mới, bạn gọi `new Date()` với một trong các tham số sau:
 
 `new Date()`
-:   Không có arguments – create một `Date` object cho current date và time:
+:   Không truyền tham số nào – nó tạo một `Date` object cho ngày và giờ hiện tại, giống như bạn nhìn vào đồng hồ ngay đúng lúc đó:
 
     ```
     let now = new Date();
@@ -21,7 +21,7 @@ Ví例, chúng ta có thể sử dụng nó để store creation/modification ti
     ```
 
 `new Date(milliseconds)`
-:   Create một `Date` object với time equal đến number của milliseconds (1/1000 của một second) passed sau Jan 1st của 1970 UTC+0.
+:   Tạo một `Date` object với thời điểm bằng số millisecond (1/1000 giây) đã trôi qua kể từ 1/1/1970 theo giờ UTC+0.
 
     ```
     // 0 means 01.01.1970 UTC+0
@@ -33,11 +33,11 @@ Ví例, chúng ta có thể sử dụng nó để store creation/modification ti
     alert( Jan02_1970 );
     ```
 
-    Một integer number representing number của milliseconds đã passed từ beginning của 1970 được gọi là *timestamp*.
+    Một số nguyên đếm số millisecond đã trôi qua từ đầu năm 1970 được gọi là *timestamp*.
 
-    Nó là một lightweight numeric representation của một date. Chúng ta có thể luôn luôn create một date từ một timestamp sử dụng `new Date(timestamp)` và convert existing `Date` object sang một timestamp sử dụng `date.getTime()` method (xem bên dưới).
+    Hãy coi timestamp như số km ghi trên đồng hồ công-tơ-mét của xe: chỉ là một con số, nhưng nó cho biết đã "đi" được bao xa tính từ mốc xuất phát. Ta luôn tạo lại được một date từ timestamp bằng `new Date(timestamp)`, và đổi ngược một `Date` thành timestamp bằng method `date.getTime()` (xem bên dưới).
 
-    Dates trước 01.01.1970 có negative timestamps, ví例:
+    Các ngày trước 1/1/1970 có timestamp âm, giống như km chạy lùi:
 
     ```
     // 31 Dec 1969
@@ -46,7 +46,7 @@ Ví例, chúng ta có thể sử dụng nó để store creation/modification ti
     ```
 
 `new Date(datestring)`
-:   Nếu có một single argument, và nó's một string, sau đó nó được parsed tự động. Algorithm là same như `Date.parse` sử dụng, chúng ta sẽ cover nó sau.
+:   Nếu bạn truyền đúng một tham số, và nó là một string, JS sẽ tự đọc hiểu nó. Cách đọc giống hệt `Date.parse` sử dụng — ta sẽ nói kỹ hơn ở phần sau.
 
     ```
     let date = new Date("2017-01-26");
@@ -60,57 +60,61 @@ Ví例, chúng ta có thể sử dụng nó để store creation/modification ti
     ```
 
 `new Date(year, month, date, hours, minutes, seconds, ms)`
-:   Create date với given components trong local time zone. Chỉ first two arguments là obligatory.
+:   Tạo date từ các thành phần cụ thể, theo múi giờ local (giờ trên máy bạn). Chỉ hai tham số đầu là bắt buộc.
 
-    - `year` nên có 4 digits. Cho compatibility, 2 digits cũng được accepted và considered `19xx`, ví例 `98` là same như `1998` ở đây, nhưng luôn luôn sử dụng 4 digits là strongly encouraged.
-    - `month` count bắt đầu từ `0` (Jan), đến `11` (Dec).
-    - `date` parameter thực sự là day của month, nếu absent sau đó `1` được assumed.
-    - Nếu `hours/minutes/seconds/ms` là absent, chúng được assumed để equal `0`.
+    - `year` nên có 4 chữ số. Vì lý do tương thích, 2 chữ số vẫn được nhận và hiểu là `19xx` — ví dụ `98` nghĩa là `1998`. Nhưng bạn nên luôn dùng 4 chữ số cho chắc.
+    - `month` đếm từ `0` (tháng Giêng) đến `11` (tháng 12). Giống như số tầng hầm: tầng 0 là tầng ngay dưới mặt đất, chứ không phải "không có tầng".
+    - `date` thực ra là ngày trong tháng. Nếu bỏ trống, nó hiểu là `1`.
+    - Nếu `hours/minutes/seconds/ms` bị bỏ trống, chúng được hiểu là `0`.
 
-    Ví例:
+    Ví dụ:
 
     ```
     new Date(2011, 0, 1, 0, 0, 0, 0); // 1 Jan 2011, 00:00:00
     new Date(2011, 0, 1); // same, hours etc là 0 bởi default
     ```
 
-    Maximal precision là 1 ms (1/1000 sec):
+    Độ chính xác tối đa là 1 ms (1/1000 giây):
 
     ```
     let date = new Date(2011, 0, 1, 2, 3, 4, 567);
     alert( date ); // 1.01.2011, 02:03:04.567
     ```
 
+> **Tóm gọn 1 câu:** `new Date()` có 4 cách tạo — không tham số (lấy giờ hiện tại), truyền timestamp, truyền một chuỗi ngày, hoặc truyền từng thành phần năm/tháng/ngày — và phải nhớ tháng đếm từ 0.
+
 ## [Access date components](#access-date-components)
 
-Có các methods để access year, month và vân vân từ `Date` object:
+Mục này nói về cách "mở nắp" một `Date` để lấy ra từng mảnh thông tin: năm, tháng, ngày, giờ… Ta cần nó vì thường chỉ muốn dùng một phần của thời điểm, ví dụ chỉ lấy năm để hiện thị bản quyền.
+
+Có các method để lấy năm, tháng, vân vân từ `Date` object:
 
 [getFullYear()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getFullYear)
-:   Get year (4 digits)
+:   Lấy năm (4 chữ số)
 
 [getMonth()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getMonth)
-:   Get month, **từ 0 đến 11**.
+:   Lấy tháng, **từ 0 đến 11**.
 
 [getDate()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDate)
-:   Get day của month, từ 1 đến 31, tên của method看起来 một little bit strange.
+:   Lấy ngày trong tháng, từ 1 đến 31. Tên method nghe hơi lạ: dễ nhầm với `getDay` bên dưới, nhưng `getDate` là lấy ngày mấy, không phải thứ mấy.
 
 [getHours()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getHours), [getMinutes()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getMinutes), [getSeconds()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getSeconds), [getMilliseconds()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getMilliseconds)
-:   Get corresponding time components.
+:   Lấy giờ, phút, giây, millisecond tương ứng.
 
 Không `getYear()`, mà là `getFullYear()`
 
-Nhiều JavaScript engines implement một non-standard method `getYear()`. Method này deprecated. Nó trả về 2-digit year đôi khi. Please không bao giờ use nó. Có `getFullYear()` cho year.
+Nhiều engine JavaScript từng có method `getYear()`. Method này đã bị ngừng khuyến khích (deprecated). Đôi khi nó trả về năm chỉ có 2 chữ số, ví dụ `98` thay vì `1998`. Đừng dùng nó. Muốn lấy năm, hãy dùng `getFullYear()`.
 
-Additionally, chúng ta có thể get một day của week:
+Ngoài ra, ta còn lấy được thứ trong tuần:
 
 [getDay()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getDay)
-:   Get day của week, từ `0` (Sunday) đến `6` (Saturday). First day là luôn Sunday, trong một số countries điều đó không phải vậy, nhưng không thể được changed.
+:   Lấy thứ trong tuần, từ `0` (Chủ nhật) đến `6` (Thứ bảy). Ngày đầu luôn là Chủ nhật, dù một số nước tính thứ Hai là ngày đầu — không đổi được.
 
-**Tất cả các methods trên trả về components tương đối với local time zone.**
+**Tất cả các methods trên trả về components theo múi giờ local trên máy bạn.**
 
-Cũng có counterparts UTC của chúng, mà trả về day, month, year và vân vân cho time zone UTC+0: [getUTCFullYear()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCFullYear), [getUTCMonth()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCMonth), [getUTCDay()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay). Chỉ insert `"UTC"` right sau `"get"`.
+Cũng có các bản UTC của chúng, trả về ngày, tháng, năm và vân vân theo múi giờ UTC+0: [getUTCFullYear()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCFullYear), [getUTCMonth()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCMonth), [getUTCDay()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getUTCDay). Bạn chỉ cần chèn `"UTC"` ngay sau `"get"`.
 
-Nếu local time zone của bạn shifted tương đối với UTC, sau đó code dưới đây shows different hours:
+UTC+0 là "giờ quốc tế gốc", không lệch theo múi giờ nào. Nếu múi giờ của bạn lệch so với UTC, code dưới đây sẽ hiện giờ khác nhau — giống như nhìn hai chiếc đồng hồ: một cái theo giờ nhà, một cái theo giờ sân bay:
 
 ```
 // current date
@@ -123,13 +127,13 @@ alert( date.getHours() );
 alert( date.getUTCHours() );
 ```
 
-Bên cạnh các methods đã cho, có hai specials mà không có một UTC-variant:
+Ngoài các method trên, còn hai method đặc biệt mà không có bản UTC:
 
 [getTime()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTime)
-:   Returns timestamp cho date – một number của milliseconds passed từ January 1st của 1970 UTC+0.
+:   Trả về timestamp của date – số millisecond đã trôi qua kể từ 1/1/1970 UTC+0.
 
 [getTimezoneOffset()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/getTimezoneOffset)
-:   Returns difference giữa UTC và local time zone, trong minutes:
+:   Trả về độ lệch giữa UTC và múi giờ local, tính bằng phút. Lưu ý dấu ngược đời: bạn càng ở phía Đông (giờ nhiều hơn UTC) thì số càng âm:
 
     ```
     // nếu bạn là trong timezone UTC-1, outputs 60
@@ -137,9 +141,13 @@ Bên cạnh các methods đã cho, có hai specials mà không có một UTC-var
     alert( new Date().getTimezoneOffset() );
     ```
 
+> **Tóm gọn 1 câu:** Muốn đọc từng thành phần của `Date`, dùng `getFullYear/getMonth/getDate/getHours...` (theo giờ local) hoặc thêm `UTC` vào giữa tên method — nhớ tháng và thứ trong tuần đều đếm từ 0.
+
 ## [Setting date components](#setting-date-components)
 
-Following methods allow để set date/time components:
+Mục này nói về việc làm ngược lại: không đọc ra từ `Date` mà gán giá trị mới vào — đổi năm, đổi giờ, đẩy ngày tới lui. Bạn cần nó khi muốn chỉnh sửa một mốc thời gian đã có.
+
+Các method sau cho phép gán giá trị cho date/time components:
 
 - [`setFullYear(year, [month], [date])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setFullYear)
 - [`setMonth(month, [date])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMonth)
@@ -148,13 +156,13 @@ Following methods allow để set date/time components:
 - [`setMinutes(min, [sec], [ms])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMinutes)
 - [`setSeconds(sec, [ms])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setSeconds)
 - [`setMilliseconds(ms)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setMilliseconds)
-- [`setTime(milliseconds)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setTime) (sets whole date bởi milliseconds từ 01.01.1970 UTC)
+- [`setTime(milliseconds)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/setTime) (gán cả date bằng số millisecond tính từ 01.01.1970 UTC)
 
-Mỗi một trong số chúng ngoại trừ `setTime()` có một UTC-variant, ví例: `setUTCHours()`.
+Mỗi method ở trên (trừ `setTime()`) đều có một bản UTC, ví dụ: `setUTCHours()`.
 
-Như chúng ta có thể see, một số methods có thể set nhiều components tại một time, ví例 `setHours`. Các components mà không được mentioned là không modified.
+Như bạn thấy, một số method gán được nhiều components cùng lúc, ví dụ `setHours`. Các components không được nhắc tới thì giữ nguyên, không bị động đến.
 
-Ví例:
+Ví dụ:
 
 ```
 let today = new Date();
@@ -166,20 +174,26 @@ today.setHours(0, 0, 0, 0);
 alert(today); // vẫn today, giờ 00:00:00 sharp.
 ```
 
+> **Tóm gọn 1 câu:** Dùng bộ method `setFullYear/setMonth/setHours...` để gán giá trị mới; những thành phần không được gán thì giữ nguyên, và gần như mỗi method đều có bản `setUTC...`.
+
 ## [Autocorrection](#autocorrection)
 
-*Autocorrection* là một very handy feature của `Date` objects. Chúng ta có thể set out-of-range values, và nó sẽ auto-adjust本身.
+Mục này nói về một tính năng "thông minh" của `Date`: bạn đưa nó giá trị sai phạm vi, nó tự sửa lại cho đúng. Cần nó vì khi cộng trừ ngày tháng, bạn không phải tự tính tháng nào 30, tháng nào 31.
 
-Ví例:
+*Autocorrection* là một tính năng rất tiện của `Date`. Ta có thể gán giá trị ngoài phạm vi, và nó sẽ tự điều chỉnh lại.
+
+Giống như khi bạn nói "mùng 32 tháng 1" — không có ngày đó, nên mọi người tự hiểu là mùng 1 tháng 2:
+
+Ví dụ:
 
 ```
 let date = new Date(2013, 0, 32); // 32 Jan 2013 ?!?
 alert(date); // ...là 1st Feb 2013!
 ```
 
-Out-of-range date components được distributed tự động.
+Out-of-range date components được "dàn" tự động sang các đơn vị lớn hơn.
 
-Hãy nói chúng ta cần để increase date "28 Feb 2016" bởi 2 days. Nó có thể là "2 Mar" hoặc "1 Mar" trong case của một leap-year. Chúng ta không cần để think về điều đó. Just add 2 days. `Date` object sẽ làm rest:
+Giả sử ta cần cộng thêm 2 ngày vào "28 Feb 2016". Kết quả có thể là "2 Mar" hoặc "1 Mar" nếu năm nhuận. Ta không cần bận tâm. Chỉ cần cộng 2 ngày, `Date` object sẽ lo phần còn lại:
 
 ```
 let date = new Date(2016, 1, 28);
@@ -188,7 +202,7 @@ date.setDate(date.getDate() + 2);
 alert( date ); // 1 Mar 2016
 ```
 
-Feature đó thường được used để get date sau given period của time. Ví例, hãy get date cho "70 seconds sau now":
+Tính năng này hay được dùng để lấy ngày sau một khoảng thời gian. Ví dụ, hãy lấy ngày "70 giây sau bây giờ":
 
 ```
 let date = new Date();
@@ -197,7 +211,7 @@ date.setSeconds(date.getSeconds() + 70);
 alert( date ); // shows correct date
 ```
 
-Chúng ta cũng có thể set zero hoặc thậm chí negative values. Ví例:
+Ta cũng có thể gán số 0 hoặc thậm chí số âm. Ví dụ:
 
 ```
 let date = new Date(2016, 0, 2); // 2 Jan 2016
@@ -209,9 +223,13 @@ date.setDate(0); // min day là 1, vì vậy last day của previous month đư�
 alert( date ); // 31 Dec 2015
 ```
 
+> **Tóm gọn 1 câu:** `Date` tự "vắt sang tháng/năm sau" khi bạn gán giá trị ngoài phạm vi, nên cộng trừ ngày tháng rất dễ — cứ cộng bừa, nó sửa giúp.
+
 ## [Date to number, date diff](#date-to-number-date-diff)
 
-Khi một `Date` object được converted sang number, nó become timestamp same như `date.getTime()`:
+Mục này nói về cách biến một `Date` thành một con số và vì sao điều đó hữu ích: một khi là con số, ta lấy được hiệu giữa hai mốc thời gian — tức là đo được khoảng cách giữa chúng.
+
+Khi một `Date` object được đổi sang số, nó thành timestamp, y hệt `date.getTime()`:
 
 ```
 let date = new Date();
@@ -220,7 +238,9 @@ alert(+date); // number của milliseconds, same như date.getTime()
 
 Important side effect: dates có thể được subtracted, result là difference của chúng trong ms.
 
-Điều đó có thể được used cho time measurements:
+Tác dụng phụ quan trọng: hai date có thể trừ nhau trực tiếp, kết quả là khoảng cách giữa chúng tính bằng millisecond. Như hai cột mốc km: lấy số km cột sau trừ cột trước là ra quãng đường.
+
+Ta dùng điều này để đo thời gian chạy của một đoạn code:
 
 ```
 let start = new Date(); // start measuring time
@@ -235,17 +255,21 @@ let end = new Date(); // end measuring time
 alert( `Loop took ${end - start} ms` );
 ```
 
+> **Tóm gọn 1 câu:** Ép `Date` thành số là ra timestamp, nên hai date trừ được nhau trực tiếp và cho ra khoảng cách tính bằng millisecond.
+
 ## [Date.now()](#date-now)
 
-Nếu chúng ta chỉ muốn để measure time, chúng ta không cần `Date` object.
+Mục này giới thiệu một cách đo thời gian nhẹ hơn: bỏ qua `Date` object, lấy thẳng con số timestamp. Cần nó khi chỉ cần bấm giờ, không cần thao tác ngày tháng.
 
-Có một special method `Date.now()` mà trả về current timestamp.
+Nếu ta chỉ muốn đo thời gian, ta không cần `Date` object.
 
-Nó semantically equivalent đến `new Date().getTime()`, nhưng nó không create intermediate `Date` object. Vì vậy nó faster và không put pressure lên garbage collection.
+Có một method đặc biệt `Date.now()` trả về timestamp hiện tại.
 
-Nó được used chủ yếu cho convenience hoặc khi performance matters, như trong games trong JavaScript hoặc các specialized applications khác.
+Nó tương đương về mặt ý nghĩa với `new Date().getTime()`, nhưng không tạo `Date` object trung gian. Nên nó nhanh hơn và không tạo rác cho garbage collection (bộ dọn rác tự động của JS) xử lý. Giống như bạn bấm đồng hồ bấm giây thay vì phải cài cả một chiếc điện thoại mới chỉ để xem giờ.
 
-Vì vậy có lẽ tốt hơn:
+Nó thường được dùng cho tiện, hoặc khi hiệu năng quan trọng, như trong game JavaScript hay các ứng dụng chuyên biệt khác.
+
+Vì vậy cách này có lẽ tốt hơn:
 
 ```
 let start = Date.now(); // milliseconds count từ 1 Jan 1970
@@ -260,13 +284,17 @@ let end = Date.now(); // done
 alert( `Loop took ${end - start} ms` ); // subtract numbers, không phải dates
 ```
 
+> **Tóm gọn 1 câu:** Chỉ cần bấm giờ thì dùng `Date.now()` — nhanh hơn và nhẹ hơn vì không tạo `Date` object trung gian.
+
 ## [Benchmarking](#benchmarking)
 
-Nếu chúng ta muốn một reliable benchmark của CPU-hungry function, chúng ta nên cẩn thận.
+Mục này nói về cách đo hiệu năng đáng tin cậy: so xem hàm nào chạy nhanh hơn. Cần nó vì đo vội một lần thì kết quả dễ bị nhiễu, giống như bấm giờ một vận động viên chạy đúng lúc đường đông xe.
 
-Ví例, hãy measure hai functions mà calculate difference giữa hai dates:哪一个 nhanh hơn?
+Nếu ta muốn một benchmark đáng tin cậy cho một function ngốn CPU, ta phải cẩn thận.
 
-Such performance measurements thường được gọi là "benchmarks".
+Ví dụ, hãy đo hai function cùng tính khoảng cách giữa hai dates: function nào nhanh hơn?
+
+Kiểu đo hiệu năng như vậy thường được gọi là "benchmark".
 
 ```
 // chúng ta có date1 và date2, function nào nhanh hơn trả về difference của chúng trong ms?
@@ -280,13 +308,13 @@ function diffGetTime(date1, date2) {
 }
 ```
 
-Cả hai làm exactly same thing, nhưng một trong số chúng sử dụng explicit `date.getTime()` để get date trong ms, và one còn lại dựa vào một date-to-number transform. Result của chúng luôn luôn same.
+Cả hai làm đúng một việc, nhưng một cái dùng `date.getTime()` tường minh để lấy date dưới dạng ms, một cái dựa vào phép tự đổi date thành số. Kết quả luôn giống nhau.
 
-Vì vậy,哪一个 nhanh hơn?
+Vậy, cái nào nhanh hơn?
 
-Ideas đầu tiên có thể là để chạy chúng nhiều lần trong hàng và measure time difference. Cho trường hợp của chúng ta, functions là very simple, vì vậy chúng ta phải do it at least 100000 times.
+Ý tưởng đầu tiên có thể là chạy chúng liên tiếp nhiều lần rồi đo chênh lệch thời gian. Với hai function đơn giản này, ta phải chạy ít nhất 100000 lần mới thấy khác biệt.
 
-Hãy measure:
+Hãy đo:
 
 ```
 function diffSubtract(date1, date2) {
@@ -310,19 +338,19 @@ alert( 'Time của diffSubtract: ' + bench(diffSubtract) + 'ms' );
 alert( 'Time của diffGetTime: ' + bench(diffGetTime) + 'ms' );
 ```
 
-Wow! Sử dụng `getTime()` là so much faster! Đó là vì không có type conversion, nó much easier cho engines để optimize.
+Wow! Dùng `getTime()` nhanh hơn hẳn! Vì không phải chuyển đổi kiểu, engine dễ tối ưu hơn nhiều.
 
-Okay, chúng ta có một cái gì đó. Nhưng đó là không phải một good benchmark yet.
+Được, ta có kết quả rồi. Nhưng đó chưa phải một benchmark tốt.
 
-Imagine rằng tại thời điểm running `bench(diffSubtract)` CPU đang doing something trong parallel, và nó đang taking resources. Và bằng thời điểm running `bench(diffGetTime)` work đó đã finished.
+Hãy tưởng tượng: trong lúc chạy `bench(diffSubtract)`, CPU đang làm việc gì đó song song và chiếm tài nguyên. Đến lúc chạy `bench(diffGetTime)` thì việc đó đã xong.
 
-Một pretty real scenario cho một modern multi-process OS.
+Đây là kịch bản rất thật trên hệ điều hành đa nhiệm hiện đại — giống như bạn bấm giờ hai học sinh làm bài nhưng học sinh đầu bị bố mẹ gọi ra gác cửa hàng giữa chừng.
 
-Như result, first benchmark sẽ có less CPU resources hơn second. Điều đó có thể lead đến wrong results.
+Hệ quả là benchmark đầu có ít tài nguyên CPU hơn benchmark sau. Kết quả dễ sai.
 
-**Để benchmarking more reliable, whole pack của benchmarks nên được rerun multiple times.**
+**Để benchmark đáng tin hơn, cả "gói" benchmark nên chạy lặp lại nhiều lần, xen kẽ nhau.**
 
-Ví例, như thế này:
+Ví dụ, như thế này:
 
 ```
 function diffSubtract(date1, date2) {
@@ -355,7 +383,7 @@ alert( 'Total time cho diffSubtract: ' + time1 );
 alert( 'Total time cho diffGetTime: ' + time2 );
 ```
 
-Modern JavaScript engines start applying advanced optimizations chỉ đến "hot code" mà executes many times (không cần để optimize rarely executed things). Vì vậy, trong ví例 ở trên, first executions không được well-optimized. Chúng ta có thể want để add một heat-up run:
+Modern JavaScript engines chỉ áp dụng các tối ưu nâng cao cho "hot code" — code chạy đi chạy lại nhiều lần (còn code chạy vài lần thì khỏi tối ưu). Vì vậy trong ví dụ trên, các lượt chạy đầu chưa được tối ưu tốt. Ta nên thêm một lượt "làm nóng" trước khi đo chính thức:
 
 ```
 // added cho "heating up" prior đến main loop
@@ -371,26 +399,30 @@ for (let i = 0; i < 10; i++) {
 
 Be careful làm microbenchmarking
 
-Modern JavaScript engines perform many optimizations. Chúng có thể tweak results của "artificial tests" so với "normal usage", đặc biệt khi chúng ta benchmark something very small, như cách một operator hoạt động, hoặc một built-in function. Vì vậy nếu bạn seriously muốn hiểu performance, sau đó please study cách JavaScript engine làm việc. Và sau đó bạn có lẽ không cần microbenchmarks at all.
+Modern JavaScript engines thực hiện rất nhiều tối ưu. Chúng có thể làm kết quả "bài test nhân tạo" lệch so với "dùng thật", nhất là khi bạn đo thứ rất nhỏ, như một toán tử hay một built-in function. Vì vậy nếu bạn nghiêm túc muốn hiểu hiệu năng, hãy nghiên cứu cách JavaScript engine hoạt động. Và khi đó có lẽ bạn không cần microbenchmark làm gì.
 
-Great pack của articles về V8 có thể được found tại <https://mrale.ph>.
+Một loạt bài rất hay về V8 có thể xem tại <https://mrale.ph>.
+
+> **Tóm gọn 1 câu:** Benchmark đáng tin phải chạy nhiều gói xen kẽ nhau và có lượt làm nóng trước, vì engine chỉ tối ưu code chạy nhiều lần và CPU có thể bận việc khác.
 
 ## [Date.parse từ một string](#date-parse-from-a-string)
 
-Method [Date.parse(str)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse) có thể read một date từ một string.
+Mục này nói về cách đọc một ngày được viết dưới dạng chuỗi theo định dạng chuẩn quốc tế. Cần nó khi ngày đến từ API, log hay file — nơi ta nhận được text chứ không phải object.
 
-String format nên là: `YYYY-MM-DDTHH:mm:ss.sssZ`, nơi:
+Method [Date.parse(str)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/parse) có thể đọc một date từ một string.
 
-- `YYYY-MM-DD` – là date: year-month-day.
-- Character `"T"` được used như delimiter.
-- `HH:mm:ss.sss` – là time: hours, minutes, seconds và milliseconds.
-- Optional `'Z'` part denotes time zone trong format `+-hh:mm`. Một single letter `Z` sẽ có nghĩa UTC+0.
+Định dạng chuỗi nên là: `YYYY-MM-DDTHH:mm:ss.sssZ`, trong đó:
 
-Shorter variants cũng có thể, như `YYYY-MM-DD` hoặc `YYYY-MM` hoặc thậm chí `YYYY`.
+- `YYYY-MM-DD` – là ngày: năm-tháng-ngày.
+- Ký tự `"T"` đóng vai trò dấu ngăn cách.
+- `HH:mm:ss.sss` – là giờ: giờ, phút, giây và millisecond.
+- Phần `'Z'` tùy chọn ghi múi giờ theo dạng `+-hh:mm`. Chữ `Z` đơn lẻ nghĩa là UTC+0.
 
-Call đến `Date.parse(str)` parses string trong given format và trả về timestamp (number của milliseconds từ 1 Jan 1970 UTC+0). Nếu format là invalid, trả về `NaN`.
+Các dạng ngắn hơn cũng được, như `YYYY-MM-DD` hoặc `YYYY-MM` hoặc thậm chí chỉ `YYYY`.
 
-Ví例:
+Lời gọi `Date.parse(str)` đọc chuỗi theo định dạng trên và trả về timestamp (số millisecond từ 1/1/1970 UTC+0). Nếu định dạng sai, trả về `NaN`.
+
+Ví dụ:
 
 ```
 let ms = Date.parse('2012-01-26T13:51:50.417-07:00');
@@ -398,7 +430,7 @@ let ms = Date.parse('2012-01-26T13:51:50.417-07:00');
 alert(ms); // 1327611110417  (timestamp)
 ```
 
-Chúng ta có thể instantly create một `new Date` object từ timestamp:
+Chúng ta có thể tạo ngay một `new Date` object từ timestamp:
 
 ```
 let date = new Date( Date.parse('2012-01-26T13:51:50.417-07:00') );
@@ -406,18 +438,20 @@ let date = new Date( Date.parse('2012-01-26T13:51:50.417-07:00') );
 alert(date);
 ```
 
+> **Tóm gọn 1 câu:** `Date.parse` đọc chuỗi theo định dạng chuẩn `YYYY-MM-DDTHH:mm:ss.sssZ` và trả về timestamp; chuỗi sai thì trả về `NaN`.
+
 ## [Tổng kết](#summary)
 
-- Date và time trong JavaScript được represented với [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) object. Chúng ta không thể create "only date" hoặc "only time": `Date` objects luôn luôn carry cả hai.
-- Months được counted từ zero (có, January là zero month).
-- Days của week trong `getDay()` cũng được counted từ zero (đó là Sunday).
-- `Date` auto-corrects本身 khi out-of-range components được set. Good cho adding/subtracting days/months/hours.
-- Dates có thể được subtracted, giving difference của chúng trong milliseconds. Đó là vì một `Date` become timestamp khi converted sang một number.
-- Sử dụng `Date.now()` để get current timestamp fast.
+- Date và time trong JavaScript được thể hiện bằng [Date](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date) object. Ta không tạo được "chỉ ngày" hay "chỉ giờ": `Date` luôn mang cả hai.
+- Tháng đếm từ zero (đúng vậy, tháng Giêng là tháng số 0).
+- Thứ trong tuần trong `getDay()` cũng đếm từ zero (0 là Chủ nhật).
+- `Date` tự sửa lại khi bạn gán giá trị ngoài phạm vi. Tiện để cộng/trừ ngày/tháng/giờ.
+- Hai date trừ được nhau cho ra khoảng cách bằng millisecond. Vì `Date` đổi thành số là ra timestamp.
+- Dùng `Date.now()` để lấy timestamp hiện tại cho nhanh.
 
-Note rằng khác với nhiều anderen systems, timestamps trong JavaScript là trong milliseconds, không phải trong seconds.
+Lưu ý: khác với nhiều hệ thống khác, timestamp trong JavaScript tính bằng millisecond, không phải giây.
 
-Đôi khi chúng ta cần more precise time measurements. JavaScript本身 không có một way để measure time trong microseconds (1 millionth của một second), nhưng most environments provide nó. Ví例, browser có [performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now) mà gives number của milliseconds từ start của page loading với microsecond precision (3 digits sau point):
+Đôi khi ta cần đo thời gian chính xác hơn. JavaScript bản thân nó không có cách đo theo microsecond (một phần triệu giây), nhưng hầu hết môi trường đều cung cấp. Ví dụ, browser có [performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now) trả về số millisecond kể từ lúc trang bắt đầu tải, với độ chính xác microsecond (3 chữ số sau dấu phẩy):
 
 ```
 alert(`Loading started ${performance.now()}ms ago`);
@@ -426,7 +460,9 @@ alert(`Loading started ${performance.now()}ms ago`);
 // more than 3 digits sau decimal point là precision errors, chỉ first 3 là correct
 ```
 
-Node.js có `microtime` module và các ways khác. Về mặt kỹ thuật, almost any device và environment cho phép để get more precision, đó là just không trong `Date`.
+Node.js có module `microtime` và nhiều cách khác. Về mặt kỹ thuật, gần như thiết bị và môi trường nào cũng cho phép lấy độ chính xác cao hơn — chỉ là không nằm trong `Date` thôi.
+
+> **Tóm gọn 1 câu:** `Date` luôn mang cả ngày lẫn giờ, tháng và thứ đếm từ 0, tự sửa giá trị ngoài phạm vi, trừ được nhau ra millisecond — và timestamp trong JS tính bằng millisecond chứ không phải giây.
 
 ---
 
@@ -436,21 +472,25 @@ Node.js có `microtime` module và các ways khác. Về mặt kỹ thuật, alm
 
 ## [Các bài tập](#tasks)
 
+Phần này là nơi bạn tự tay luyện những gì đã đọc ở trên. Mỗi bài có đề, gợi ý và lời giải — nên thử sức trước khi xem đáp án.
+
+> **Tóm gọn 1 câu:** Làm thử từng bài trước khi xem lời giải — chìa khóa nằm ở auto-correction và phép trừ hai date.
+
 ### [Create một date](#create-a-date)
 
 mức độ quan trọng: 5
 
-Tạo một `Date` object cho date: Feb 20, 2012, 3:12am. Time zone là local.
+Tạo một `Date` object cho ngày: Feb 20, 2012, 3:12am. Múi giờ là local.
 
 Show nó sử dụng `alert`.
 
 lời giải
 
-`new Date` constructor sử dụng local time zone. Vì vậy important thing duy nhất để remember là months bắt đầu từ zero.
+`new Date` dùng múi giờ local, nên điều quan trọng duy nhất cần nhớ là tháng bắt đầu từ zero.
 
-Vì vậy February có number 1.
+Vậy February là số 1.
 
-Đây là một ví例 với numbers như date components:
+Đây là ví dụ dùng các con số làm thành phần ngày:
 
 ```
 //new Date(year, month, date, hour, minute, second, millisecond)
@@ -458,7 +498,7 @@ let d1 = new Date(2012, 1, 20, 3, 12);
 alert( d1 );
 ```
 
-Chúng ta cũng có thể tạo một date từ một string, như thế này:
+Ta cũng có thể tạo date từ một string, như thế này:
 
 ```
 //new Date(datastring)
@@ -466,13 +506,15 @@ let d2 = new Date("2012-02-20T03:12");
 alert( d2 );
 ```
 
+> **Tóm gọn 1 câu:** Chỉ cần nhớ "tháng đếm từ 0" là tạo được date chính xác, dù dùng số hay chuỗi.
+
 ### [Show weekday](#show-a-weekday)
 
 mức độ quan trọng: 5
 
-Viết function `getWeekDay(date)` để show weekday trong short format: 'MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'.
+Viết function `getWeekDay(date)` để hiện thứ trong tuần dạng ngắn: 'MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'.
 
-Ví例:
+Ví dụ:
 
 ```
 let date = new Date(2012, 0, 3);  // 3 Jan 2012
@@ -483,9 +525,9 @@ alert( getWeekDay(date) );        // nên output "TU"
 
 lời giải
 
-Method `date.getDay()` trả về number của weekday, bắt đầu từ sunday.
+Method `date.getDay()` trả về số thứ tự của thứ trong tuần, bắt đầu từ Chủ nhật (0).
 
-Hãy make một array của weekdays, vì vậy chúng ta có thể get proper day name bởi number của nó:
+Vậy ta làm một mảng tên thứ, để tra tên theo số — giống như tra danh bạ theo số nhà:
 
 ```
 function getWeekDay(date) {
@@ -500,11 +542,13 @@ alert( getWeekDay(date) ); // FR
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/ZjPlwWmWqlM0z3Ny?p=preview)
 
+> **Tóm gọn 1 câu:** Đưa tên thứ vào mảng theo đúng thứ tự "bắt đầu từ Chủ nhật", rồi tra bằng `getDay()` là xong.
+
 ### [European weekday](#european-weekday)
 
 mức độ quan trọng: 5
 
-Các European countries có days của week bắt đầu với Monday (number 1), sau đó Tuesday (number 2) và till Sunday (number 7). Viết function `getLocalDay(date)` mà trả về "European" day của week cho `date`.
+Các nước châu Âu tính thứ trong tuần bắt đầu từ thứ Hai (số 1), rồi thứ Ba (số 2) cho đến Chủ nhật (số 7). Viết function `getLocalDay(date)` trả về thứ theo kiểu "châu Âu" của `date`.
 
 ```
 let date = new Date(2012, 0, 3);  // 3 Jan 2012
@@ -530,15 +574,17 @@ function getLocalDay(date) {
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/URgnxXZ63sXs43N0?p=preview)
 
+> **Tóm gọn 1 câu:** `getDay()` cho 0 là Chủ nhật, nên chỉ cần đổi số 0 thành 7 là ra chuẩn châu Âu.
+
 ### [Which day của month was many days ago?](#which-day-of-month-was-many-days-ago)
 
 mức độ quan trọng: 4
 
-Tạo function `getDateAgo(date, days)` để trả về day của month `days` ago từ `date`.
+Tạo function `getDateAgo(date, days)` trả về ngày trong tháng tính từ `days` ngày trước mốc `date`.
 
-Ví例, nếu today là 20th, sau đó `getDateAgo(new Date(), 1)` nên là 19th và `getDateAgo(new Date(), 2)` nên là 18th.
+Ví dụ, nếu hôm nay là ngày 20, thì `getDateAgo(new Date(), 1)` phải ra 19 và `getDateAgo(new Date(), 2)` phải ra 18.
 
-Nên work reliably cho `days=365` hoặc nhiều hơn:
+Function phải chạy đúng cho `days=365` hoặc hơn nữa:
 
 ```
 let date = new Date(2015, 0, 2);
@@ -554,7 +600,7 @@ P.S. Function không nên modify given `date`.
 
 lời giải
 
-Idea là simple: để substract given number của days từ `date`:
+Ý tưởng đơn giản: trừ đi số ngày cho trước từ `date`:
 
 ```
 function getDateAgo(date, days) {
@@ -563,9 +609,9 @@ function getDateAgo(date, days) {
 }
 ```
 
-…Nhưng function không nên thay đổi `date`. Đó là một important thing, vì outer code mà gives chúng ta date không expect nó để thay đổi.
+…Nhưng function không được làm thay đổi `date` gốc. Đây là điều quan trọng: code bên ngoài đưa date cho ta, họ không mong nó bị sửa. Giống như bạn mượn tài liệu của ai đó để tra — không được viết bẩn lên nó.
 
-Để implement nó hãy clone date, như thế này:
+Vậy hãy clone date ra bản sao trước:
 
 ```
 function getDateAgo(date, days) {
@@ -584,24 +630,26 @@ alert( getDateAgo(date, 365) ); // 2, (2 Jan 2014)
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/ak3n6AKGwa3nth59?p=preview)
 
+> **Tóm gọn 1 câu:** Trừ ngày nhờ auto-correction của `setDate`, nhưng luôn làm việc trên bản sao để không làm hỏng `date` gốc.
+
 ### [Last day của month?](#last-day-of-month)
 
 mức độ quan trọng: 5
 
-Viết function `getLastDayOfMonth(year, month)` mà trả về last day của month. Đôi khi nó là 30th, 31st hoặc ngay cả 28/29th cho Feb.
+Viết function `getLastDayOfMonth(year, month)` trả về ngày cuối cùng của tháng. Đôi khi là 30, 31, hoặc thậm chí 28/29 với tháng Hai.
 
-Parameters:
+Tham số:
 
-- `year` – four-digits year, ví例 2012.
-- `month` – month, từ 0 đến 11.
+- `year` – năm 4 chữ số, ví dụ 2012.
+- `month` – tháng, từ 0 đến 11.
 
-Ví例, `getLastDayOfMonth(2012, 1) = 29` (leap year, Feb).
+Ví dụ, `getLastDayOfMonth(2012, 1) = 29` (năm nhuận, tháng Hai).
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/mQ3ST6aen98dHxA0?p=preview)
 
 lời giải
 
-Hãy create một date sử dụng next month, nhưng pass zero như day:
+Hãy tạo một date của tháng kế tiếp, nhưng truyền số 0 làm ngày — giống như "quay lùi một bước" để đứng ngay ở ngày cuối tháng trước:
 
 ```
 function getLastDayOfMonth(year, month) {
@@ -614,29 +662,31 @@ alert( getLastDayOfMonth(2012, 1) ); // 29
 alert( getLastDayOfMonth(2013, 1) ); // 28
 ```
 
-Normally, dates bắt đầu từ 1, nhưng về mặt kỹ thuật chúng ta có thể pass bất kỳ number nào, date sẽ autoadjust本身. Vì vậy khi chúng ta pass 0, sau đó nó mean "one day trước 1st day của month", nói cách khác: "last day của previous month".
+Ngày trong tháng bình thường bắt đầu từ 1, nhưng về mặt kỹ thuật ta có thể truyền số nào cũng được — date sẽ tự điều chỉnh. Truyền 0 nghĩa là "một ngày trước ngày mùng 1", nói cách khác: "ngày cuối cùng của tháng trước".
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/GJa2j6kDX97v1hoG?p=preview)
+
+> **Tóm gọn 1 câu:** Mẹo hay: tạo date của "ngày 0" của tháng kế tiếp — auto-correction sẽ đưa bạn về đúng ngày cuối tháng cần tìm.
 
 ### [How many seconds have passed today?](#how-many-seconds-have-passed-today)
 
 mức độ quan trọng: 5
 
-Viết function `getSecondsToday()` mà trả về number của seconds từ beginning của today.
+Viết function `getSecondsToday()` trả về số giây đã trôi qua kể từ đầu ngày hôm nay.
 
-Ví例, nếu giờ là `10:00 am`, và không có daylight savings shift, sau đó:
+Ví dụ, nếu bây giờ là `10:00 am`, và không có ngày chuyển giờ (daylight savings), thì:
 
 ```
 getSecondsToday() == 36000 // (3600 * 10)
 ```
 
-Function nên work trong bất kỳ day nào. Tức là, nó không nên có một hard-coded value của "today".
+Function phải chạy đúng vào mọi ngày. Tức là không được gắn cứng giá trị "hôm nay" vào code.
 
 lời giải
 
-Để get number của seconds, chúng ta có thể generate một date sử dụng current day và time 00:00:00, sau đó substract nó từ "now".
+Để lấy số giây, ta tạo một date với ngày hiện tại nhưng giờ 00:00:00, rồi lấy "bây giờ" trừ đi nó.
 
-Difference là number của milliseconds từ beginning của day, mà chúng ta nên divide bằng 1000 để get seconds:
+Hiệu là số millisecond từ đầu ngày, chia 1000 để ra giây — giống như lấy giờ hiện tại trừ giờ xuất phát để biết đã đi bao lâu:
 
 ```
 function getSecondsToday() {
@@ -652,7 +702,7 @@ function getSecondsToday() {
 alert( getSecondsToday() );
 ```
 
-Một alternative solution sẽ là để get hours/minutes/seconds và convert chúng vào seconds:
+Một cách giải khác: lấy giờ/phút/giây rồi quy hết ra giây rồi cộng lại:
 
 ```
 function getSecondsToday() {
@@ -663,25 +713,27 @@ function getSecondsToday() {
 alert( getSecondsToday() );
 ```
 
+> **Tóm gọn 1 câu:** Tạo mốc "00:00:00 hôm nay" rồi lấy thời điểm hiện tại trừ đi (hoặc quy giờ:phút:giây ra giây) là ra đáp số.
+
 ### [How many seconds till tomorrow?](#how-many-seconds-till-tomorrow)
 
 mức độ quan trọng: 5
 
-Tạo function `getSecondsToTomorrow()` mà trả về number của seconds till tomorrow.
+Tạo function `getSecondsToTomorrow()` trả về số giây còn lại tới ngày mai.
 
-Ví例, nếu giờ là `23:00`, sau đó:
+Ví dụ, nếu bây giờ là `23:00`, thì:
 
 ```
 getSecondsToTomorrow() == 3600
 ```
 
-P.S. Function nên work tại bất kỳ day nào, "today" không được hardcoded.
+P.S. Function phải chạy đúng vào mọi ngày, "today" không được gắn cứng vào code.
 
 lời giải
 
-Để get number của milliseconds till tomorrow, chúng ta có thể từ "tomorrow 00:00:00" substract current date.
+Để lấy số millisecond còn lại tới ngày mai, ta lấy "ngày mai lúc 00:00:00" trừ đi thời điểm hiện tại.
 
-Trước tiên, chúng ta generate "tomorrow", và sau đó làm điều đó:
+Trước tiên ta tạo mốc "ngày mai", rồi làm phép trừ:
 
 ```
 function getSecondsToTomorrow() {
@@ -695,7 +747,7 @@ function getSecondsToTomorrow() {
 }
 ```
 
-Alternative solution:
+Cách giải khác:
 
 ```
 function getSecondsToTomorrow() {
@@ -710,20 +762,22 @@ function getSecondsToTomorrow() {
 }
 ```
 
-Please note rằng nhiều countries có Daylight Savings Time (DST), vì vậy có thể có days với 23 hoặc 25 hours. Chúng ta có thể want để treat such days riêng.
+Xin lưu ý: nhiều nước có Daylight Savings Time (ngày đồng hồ cộng/bớt một giờ theo mùa), nên có thể tồn tại ngày dài 23 hoặc 25 giờ. Ta có thể muốn xử lý riêng những ngày đó.
+
+> **Tóm gọn 1 câu:** Lấy "ngày mai 00:00" trừ "bây giờ" (hoặc lấy 86400 trừ số giây đã trôi trong ngày) là ra số giây còn lại — nhưng nhớ để ý những ngày lệch giờ theo mùa.
 
 ### [Format relative date](#format-the-relative-date)
 
 mức độ quan trọng: 4
 
-Viết function `formatDate(date)` mà nên format `date` như sau:
+Viết function `formatDate(date)` định dạng `date` như sau:
 
-- Nếu từ `date` passed less than 1 second, sau đó `"right now"`.
-- Ngược lại, nếu từ `date` passed less than 1 minute, sau đó `"n sec. ago"`.
-- Ngược lại, nếu less than một hour, sau đó `"m min. ago"`.
-- Ngược lại, full date trong format `"DD.MM.YY HH:mm"`. Tức là: `"day.month.year hours:minutes"`, tất cả trong 2-digit format, ví例. `31.12.16 10:00`.
+- Nếu từ `date` tới nay chưa đầy 1 giây, trả về `"right now"`.
+- Nếu chưa đầy 1 phút, trả về `"n sec. ago"`.
+- Nếu chưa đầy một giờ, trả về `"m min. ago"`.
+- Còn lại, in ngày đầy đủ dạng `"DD.MM.YY HH:mm"`. Tức là `"ngày.tháng.năm giờ:phút"`, tất cả ghi bằng 2 chữ số, ví dụ `31.12.16 10:00`.
 
-Ví例:
+Ví dụ:
 
 ```
 alert( formatDate(new Date(new Date - 1)) ); // "right now"
@@ -740,7 +794,7 @@ alert( formatDate(new Date(new Date - 86400 * 1000)) );
 
 lời giải
 
-Để get time từ `date` till now – hãy substract dates.
+Để lấy khoảng thời gian từ `date` tới bây giờ — hãy trừ hai date cho nhau.
 
 ```
 function formatDate(date) {
@@ -786,7 +840,7 @@ alert( formatDate(new Date(new Date - 5 * 60 * 1000)) ); // "5 min. ago"
 alert( formatDate(new Date(new Date - 86400 * 1000)) );
 ```
 
-Alternative solution:
+Cách giải khác:
 
 ```
 function formatDate(date) {
@@ -820,3 +874,5 @@ function formatDate(date) {
 ```
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/7ddZvBCnN68gruHs?p=preview)
+
+> **Tóm gọn 1 câu:** Trừ hai date lấy số millisecond, rồi đi lần lượt các mức 1 giây – 1 phút – 1 giờ; phần in ngày chỉ là bổ sung số 0 vào trước cho đủ 2 chữ số.

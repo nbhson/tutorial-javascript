@@ -6,6 +6,8 @@
 
 Bezier curves are used in computer graphics to draw shapes, for CSS animation and in many other places.
 
+Think of them as tent ropes: plant the control points (the stakes), and the curve drapes itself between them — move a stake, and the rope reshapes smoothly.
+
 They are a very simple thing, worth to study once and then feel comfortable in the world of vector graphics and advanced animations.
 
 Some theory, please
@@ -15,6 +17,8 @@ This article provides a theoretical, but very needed insight into what Bezier cu
 Please take your time to read and understand the concept, it’ll serve you well.
 
 ## [Control points](#control-points)
+
+This section covers the anatomy of a bezier curve — read it to learn what control points are, what stays true for any number of them, and why graphics engines love that.
 
 A [bezier curve](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) is defined by control points.
 
@@ -57,6 +61,8 @@ Here are some examples:
 
 ## [De Casteljau’s algorithm](#de-casteljau-s-algorithm)
 
+This section covers how the curve is actually drawn — read it to learn the step-by-step recipe that turns control points into a curve, one `t` at a time.
+
 There’s a mathematical formula for Bezier curves, but let’s cover it a bit later, because
 [De Casteljau’s algorithm](https://en.wikipedia.org/wiki/De_Casteljau%27s_algorithm) is identical to the mathematical definition and visually shows how it is constructed.
 
@@ -82,6 +88,8 @@ Control points (1,2 and 3) can be moved by the mouse. Press the “play” butto
 | For `t=0.25` | For `t=0.5` |
 | --- | --- |
 |  |  |
+
+   > **How to read this table:** the two cells hold snapshots of the same construction at `t=0.25` and `t=0.5` — watch how the red point slides along the blue segment as `t` grows.
 
 4. Now in the blue segment take a point on the distance proportional to the same value of `t`. That is, for `t=0.25` (the left picture) we have a point at the end of the left quarter of the segment, and for `t=0.5` (the right picture) – in the middle of the segment. On pictures above that point is red.
 5. As `t` runs from `0` to `1`, every value of `t` adds a point to the curve. The set of such points forms the Bezier curve. It’s red and parabolic on the pictures above.
@@ -132,7 +140,11 @@ Sometimes we have another task: to draw a curve *through several points*, so tha
 
 There are mathematical formulas for such curves, for instance [Lagrange polynomial](https://en.wikipedia.org/wiki/Lagrange_polynomial). In computer graphics [spline interpolation](https://en.wikipedia.org/wiki/Spline_interpolation) is often used to build smooth curves that connect many points.
 
+> **One-line summary:** De Casteljau's algorithm draws the curve by repeatedly "folding" segments proportional to `t` — control points shape the curve from outside, like tent stakes pulling ropes.
+
 ## [Maths](#maths)
+
+This section covers the formulas — read it only if you want the algebra behind the pictures; the drawings above are enough for everyday use.
 
 A Bezier curve can be described using a mathematical formula.
 
@@ -185,3 +197,5 @@ Usage:
 - In computer graphics, modeling, vector graphic editors. Fonts are described by Bezier curves.
 - In web development – for graphics on Canvas and in the SVG format. By the way, “live” examples above are written in SVG. They are actually a single SVG document that is given different points as parameters. You can open it in a separate window and see the source: [demo.svg](/article/bezier-curve/demo.svg?p=0,0,1,0.5,0,0.5,1,1&animate=1).
 - In CSS animation to describe the path and speed of animation.
+
+> **One-line summary:** A bezier curve is fully determined by its control points — understand the stakes-and-ropes picture once, and vector graphics, fonts, and CSS easing all start making sense.

@@ -2,17 +2,25 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về một ví dụ tổng hợp "lấy dữ liệu → biến đổi → hiển thị" bằng promise. Đọc để thấy các khái niệm đã học ghép lại thành một luồng thật.
+
 Ví dụ tổng hợp ứng dụng promise trong một luồng xử lý dữ liệu thực tế có **3 bước phụ thuộc nhau**:
 
 1. Lấy danh sách **comments**.
 2. Từ comments lấy ra các `userId`.
 3. Từ userIds lấy các **user** tương ứng → ghép lại → render UI.
 
+Hãy hình dung như nấu một món ăn nhiều công đoạn: phải có nguyên liệu comments (bước 1), mới chọn được "gia vị" userId (bước 2), rồi mới nạp "thịt" users (bước 3) — thứ tự không thể xáo trộn vì bước sau cần sản phẩm của bước trước.
+
 Trong đó dữ liệu là mảng object `users` và `comments`; hai hàm `getComment()` và `getUsersByIds(userId)` đều trả về promise (qua `Promise.resolve`) để mô phỏng dữ liệu từ server. Các bước được nối bằng `Promise chain`, kết quả cuối cùng là object `{ users, comments }` được render vào `<ul id="comments-block">`.
 
 Pattern này là **khuôn mẫu chuẩn** cho mọi ứng dụng "lấy dữ liệu → biến đổi → hiển thị" — từ todo app đến social media feed.
 
+> **Tóm gọn 1 câu:** Luồng chuẩn 3 bước phụ thuộc: comments → userIds → users — mỗi bước là một `.then()` chờ kết quả bước trước, rồi mới render.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về sơ đồ dòng dữ liệu và hình dạng dữ liệu đầu vào. Đọc để hình dung dữ liệu "chảy" qua chain như thế nào.
 
 ### Data flow diagram
 
@@ -30,27 +38,13 @@ getUsersByIds() ──→ Promise.resolve(users)
 
 ### Expected data shape
 
-```js
-// comments
-[
-  { id: 1, userId: 1, content: "Hay quá!" },
-  { id: 2, userId: 2, content: "Tôi cũng vậy" },
-  { id: 3, userId: 1, content: "Cảm ơn bạn" }
-]
+> 📄 **Code ví dụ:** [`examples/01-expected-data-shape.js`](examples/01-expected-data-shape.js)
 
-// users
-[
-  { id: 1, name: "Kien Nguyen" },
-  { id: 2, name: "Mai Tran" }
-]
-
-// rendered output
-<li><strong>Kien Nguyen</strong>: Hay quá!</li>
-<li><strong>Mai Tran</strong>: Tôi cũng vậy</li>
-<li><strong>Kien Nguyen</strong>: Cảm ơn bạn</li>
-```
+> **Tóm gọn 1 câu:** Sơ đồ: comments chảy vào chain, biến thành userIds, rồi users — cuối cùng gộp `{ users, comments }` đưa cho hàm render.
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về giá trị của pattern ví dụ này. Đọc để thấy đây là "khuôn" dùng lại được cho mọi màn hình.
 
 1. **Khuôn mẫu chuẩn** cho mọi ứng dụng "lấy dữ liệu → biến đổi → hiển thị".
 2. **Tách logic lấy dữ liệu** (promise) khỏi logic render (function).
@@ -59,42 +53,35 @@ getUsersByIds() ──→ Promise.resolve(users)
 5. **Handle missing data gracefully** — `comments.find()` trả về undefined nếu không match.
 6. **Scalable** — thêm bước mới chỉ cần thêm `.then()`.
 
+> **Tóm gọn 1 câu:** Pattern này là "khuôn bánh đa năng": thay đổi nguồn dữ liệu hay thêm bước mới, khuôn vẫn giữ nguyên — code chỉ nới thêm mắt xích.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 4 bẫy khi áp dụng pattern. Đọc để tránh then lồng then và quên xử lý dữ liệu trống.
 
 ### Bẫy 1: `.then` lồng trong `.then` — chain phức tạp
 
-```js
-// ❌ Nested then — khó đọc
-.getUsersByIds(userIds).then((users) => ({ users, comments }))
+Ví von: then lồng trong then giống như phải đi qua 3 cửa có 3 người gác, mỗi người lại giữ chìa khóa cửa tiếp — vẫn đi được, nhưng nhìn circuit càng lúc càng rối. Lót phẳng thành chuỗi (chain) thì chỉ cần "dẫn tuyến" một đường thẳng.
 
-// ✅ Flatten với Promise.all
-Promise.all([getComments(), getUsersByIds(userIds)]).then(([comments, users]) => ...)
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-then-long-trong-then-chain-phuc.js`](examples/02-bay-1-then-long-trong-then-chain-phuc.js)
 
 ### Bẫy 2: userId không tồn tại trong users → `find()` returns undefined
 
-```js
-const c = comments.find((c) => c.userId === u.id);
-// Nếu c = undefined → c.content → TypeError
-// Fix: thêm null check
-if (!c) return null;
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-userid-khong-ton-tai-trong-users.js`](examples/03-bay-2-userid-khong-ton-tai-trong-users.js)
 
 ### Bẫy 3: Dữ liệu mẫu cứng (hard-code) trong file
 
-```js
-// Cần thay bằng fetch thật khi có backend
-return Promise.resolve(mockComments); // hard-coded
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-du-lieu-mau-cung-hard-code.js`](examples/04-bay-3-du-lieu-mau-cung-hard-code.js)
 
 ### Bẫy 4: Chưa xử lý khi dữ liệu trống
 
-```js
-// Nếu comments = [] → html = "" → render empty list
-// Cần thêm "No comments" message
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-chua-xu-ly-khi-du-lieu.js`](examples/05-bay-4-chua-xu-ly-khi-du-lieu.js)
+
+> **Tóm gọn 1 câu:** Bẫy pattern thực tế: then lồng nhau, `find()` trả undefined khi không match, và dữ liệu trống chưa được chào đón tử tế.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật dùng pattern này. Đọc để nhận ra màn hình nào của bạn đang cần nó.
 
 1. **Mọi màn hình cần lấy nhiều nguồn dữ liệu** rồi gộp để render.
 2. **Quy trình comments → userIds → users** (dữ liệu quan hệ kiểu "khóa ngoại").
@@ -102,153 +89,31 @@ return Promise.resolve(mockComments); // hard-coded
 4. **E-commerce**: getProduct → getReviews → getSeller → render page.
 5. **Dashboard**: nhiều widgets với data từ các API khác nhau.
 
+> **Tóm gọn 1 câu:** Mọi màn hình "dữ liệu quan hệ" — comment cần user, review cần seller, dashboard cần nhiều API — đều là ca diễn xuất của pattern này.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 5 ví dụ đi từ base implementation đến loading state. Đọc theo thứ tự để thấy pattern "lột xác" dần qua từng phiên bản.
 
 ### Ví dụ 1: Base implementation
 
-```js
-// Mock data
-const users = [
-  { id: 1, name: "Kien Nguyen" },
-  { id: 2, name: "Mai Tran" }
-];
-
-const comments = [
-  { id: 1, userId: 1, content: "Anh Son chua ra video" },
-  { id: 2, userId: 2, content: "Hoan toan dong y" },
-  { id: 3, userId: 1, content: "Video hay lam" }
-];
-
-function getComments() {
-  return Promise.resolve(comments);
-}
-
-function getUsersByIds(userIds) {
-  const filtered = users.filter(u => userIds.includes(u.id));
-  return Promise.resolve(filtered);
-}
-
-// Chain
-getComments()
-  .then((comments) => {
-    const userIds = comments.map((c) => c.userId);
-    return getUsersByIds(userIds).then((users) => ({ users, comments }));
-  })
-  .then(({ users, comments }) => {
-    const html = users
-      .map((u) => {
-        const c = comments.find((c) => c.userId === u.id);
-        return `<li><strong>${u.name}</strong>: ${c ? c.content : "No comment"}</li>`;
-      })
-      .join("");
-    document.querySelector("#comments-block").innerHTML = html;
-  })
-  .catch((err) => console.error("Failed:", err));
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-base-implementation.js`](examples/06-vi-du-1-base-implementation.js)
 
 ### Ví dụ 2: Refactored with Promise.all
 
-```js
-getComments()
-  .then((comments) => {
-    const userIds = [...new Set(comments.map((c) => c.userId))];
-    return Promise.all([
-      Promise.resolve(comments),
-      getUsersByIds(userIds)
-    ]);
-  })
-  .then(([comments, users]) => {
-    const html = comments
-      .map((c) => {
-        const u = users.find((u) => u.id === c.userId);
-        return `<li><strong>${u ? u.name : "Unknown"}</strong>: ${c.content}</li>`;
-      })
-      .join("");
-    document.querySelector("#comments-block").innerHTML = html;
-  });
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-refactored-with-promise-all.js`](examples/07-vi-du-2-refactored-with-promise-all.js)
 
 ### Ví dụ 3: Async/await version
 
-```js
-async function renderComments() {
-  try {
-    const comments = await getComments();
-    const userIds = [...new Set(comments.map((c) => c.userId))];
-    const users = await getUsersByIds(userIds);
-    
-    const html = comments
-      .map((c) => {
-        const u = users.find((u) => u.id === c.userId);
-        return `<li><strong>${u ? u.name : "Unknown"}</strong>: ${c.content}</li>`;
-      })
-      .join("");
-    
-    document.querySelector("#comments-block").innerHTML = html || "<li>No comments</li>";
-  } catch (err) {
-    console.error("Failed to render comments:", err);
-  }
-}
-renderComments();
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-async-await-version.js`](examples/08-vi-du-3-async-await-version.js)
 
 ### Ví dụ 4: With real fetch API
 
-```js
-async function renderCommentsLive() {
-  try {
-    const [commentsRes, usersRes] = await Promise.all([
-      fetch("https://jsonplaceholder.typicode.com/comments"),
-      fetch("https://jsonplaceholder.typicode.com/users")
-    ]);
-    
-    const comments = await commentsRes.json();
-    const users = await usersRes.json();
-    
-    const html = comments.slice(0, 10) // show first 10
-      .map((c) => {
-        const u = users.find((u) => u.id === c.userId);
-        return `<li><strong>${u ? u.name : "Unknown"}</strong>: ${c.body}</li>`;
-      })
-      .join("");
-    
-    document.querySelector("#comments-block").innerHTML = html;
-  } catch (err) {
-    console.error("Failed:", err);
-  }
-}
-renderCommentsLive();
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-with-real-fetch-api.js`](examples/09-vi-du-4-with-real-fetch-api.js)
 
 ### Ví dụ 5: Loading state management
 
-```js
-async function renderCommentsWithLoading() {
-  const block = document.querySelector("#comments-block");
-  block.innerHTML = "<li>Loading...</li>";
-  
-  try {
-    const [commentsRes, usersRes] = await Promise.all([
-      fetch("https://jsonplaceholder.typicode.com/comments"),
-      fetch("https://jsonplaceholder.typicode.com/users")
-    ]);
-    
-    const comments = await commentsRes.json();
-    const users = await usersRes.json();
-    
-    const html = comments
-      .map((c) => {
-        const u = users.find((u) => u.id === c.userId);
-        return `<li><strong>${u ? u.name : "?"}</strong>: ${c.body}</li>`;
-      })
-      .join("");
-    
-    block.innerHTML = html || "<li>No comments found</li>";
-  } catch (err) {
-    block.innerHTML = `<li class="error">Failed to load: ${err.message}</li>`;
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-loading-state-management.js`](examples/10-vi-du-5-loading-state-management.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -258,13 +123,19 @@ async function renderCommentsWithLoading() {
 | Promise.all + chain | Parallel load | `.catch()` | Multiple sources |
 | Async/await | Linear | `try/catch` | Complex flows |
 
+> **Cách đọc bảng này:** ba dòng là ba phiên bản của cùng một luồng dữ liệu — chain cho quy trình đơn giản, Promise.all cho nhiều nguồn song song, async/await cho quy trình phức tạp. Chọn theo độ phức tạp của màn hình.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt khi áp pattern vào dự án thật. Đọc để render nhanh và UX mượt.
 
 - **Dùng `Promise.all`** khi các requests độc lập — parallel thay vì sequential.
 - **Add loading state** — UX tốt hơn khi chờ data.
 - **Handle empty results** — show "No data" message instead of blank.
 - **Limit results** — `slice(0, N)` để tránh render quá nhiều DOM nodes.
 - **Migrate to fetch** — thay mock data bằng real API calls khi ready.
+
+> **Tóm gọn 1 câu:** Best practice: requests độc lập → Promise.all, chờ data → loading state, dữ liệu trống → message thân thiện — ba chi tiết nhỏ làm app "thật" hơn hẳn.
 
 ## 🔗 Liên kết chéo
 

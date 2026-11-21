@@ -6,11 +6,15 @@
 
 The `submit` event triggers when the form is submitted, it is usually used to validate the form before sending it to the server or to abort the submission and process it in JavaScript.
 
+Think of `submit` as the final gate at the airport: everyone's data passes through it, and it's your last chance to inspect (validate) or stop the departure.
+
 The method `form.submit()` allows to initiate form sending from JavaScript. We can use it to dynamically create and send our own forms to server.
 
 Let’s see more details of them.
 
 ## [Event: submit](#event-submit)
+
+This section covers the `submit` event — read it to learn the two user actions that trigger it and how to stop a bad form from leaving.
 
 There are two main ways to submit a form:
 
@@ -48,7 +52,11 @@ Here’s the demo:
 </form>
 ```
 
+> **One-line summary:** Both the submit button and `Enter` trigger the form's `submit` event — stop the departure with `event.preventDefault()` when validation fails.
+
 ## [Method: submit](#method-submit)
+
+This section covers the `form.submit()` method — read it to learn the quiet side door that sends a form without firing any event.
 
 To submit a form to the server manually, we can call `form.submit()`.
 
@@ -68,6 +76,8 @@ document.body.append(form);
 
 form.submit();
 ```
+
+> **One-line summary:** `form.submit()` is the express lane: it sends the form immediately and skips the `submit` event entirely — validation is on you.
 
 ---
 

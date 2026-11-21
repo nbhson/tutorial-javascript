@@ -18,7 +18,11 @@ Here are the Unicode values of some characters:
 | 𝒴 | `0x1d4b4` | 4 |
 | 😄 | `0x1f604` | 4 |
 
+> **How to read this table:** each row is one character — the middle column is its Unicode code point, the last column tells how many bytes it occupies in memory. The key thing to spot is the last column: 2 versus 4.
+
 So characters like `a` and `≈` occupy 2 bytes, while codes for `𝒳`, `𝒴` and `😄` are longer, they have 4 bytes.
+
+Think of it like a parking garage built for compact cars: a stretch limo (a 4-byte character) has to take two spots — and some older JavaScript features still count the *spots*, not the car. That's where the mismatch below comes from.
 
 Long time ago, when JavaScript language was created, Unicode encoding was simpler: there were no 4-byte characters. So, some language features still handle them incorrectly.
 
@@ -34,6 +38,8 @@ alert('𝒳'.length); // 2
 By default, regular expressions also treat 4-byte “long characters” as a pair of 2-byte ones. And, as it happens with strings, that may lead to odd results. We’ll see that a bit later, in the article [Sets and ranges [...]](/regexp-character-sets-and-ranges).
 
 Unlike strings, regular expressions have flag `u` that fixes such problems. With such flag, a regexp handles 4-byte characters correctly. And also Unicode property search becomes available, we’ll get to it next.
+
+This section covers Unicode *properties* — the labels every character carries (Letter, Number, Currency…). Read it to learn how to search characters by what they *are*, not by what they look like, using `\p{…}`.
 
 ## [Unicode properties \p{…}](#unicode-properties-p)
 
@@ -163,3 +169,5 @@ That means two things:
 2. Unicode properties can be used in the search: `\p{…}`.
 
 With Unicode properties we can look for words in given languages, special characters (quotes, currencies) and so on.
+
+> **One-line summary:** Flag `u` makes regexps "see" long characters as one whole (not two halves) and unlocks `\p{…}` — a way to pick characters by their passport data instead of their appearance.

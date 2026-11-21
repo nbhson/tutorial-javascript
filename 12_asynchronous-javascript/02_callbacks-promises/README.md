@@ -2,20 +2,28 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu ba "thế hệ" công cụ xử lý bất đồng bộ — đọc để hiểu vì sao Promise ra đời, và vì sao async/await đang là lựa chọn mặc định ngày nay.
+
+Hãy hình dung: callback giống như nhờ hàng xóm "nhớ gọi lại cho mình khi có hàng" — đơn giản nhưng nhờ vài việc chồng lên nhau là bạn rối không biết ai gọi ai; promise thì như cầm **tờ phiếu xuất kho** — hàng chưa về nhưng giấy hẹn đã trong tay, đến giờ ra nhận (`.then`) hoặc nhận thông báo hủy (`.catch`); async/await là cách đọc tờ phiếu ấy sao cho giống như đang xếp hàng mua trực tiếp.
+
 Đây là phần đi sâu vào hai công cụ xử lý bất đồng bộ phổ biến nhất:
 
 - **Callback**: hàm được truyền vào hàm khác và gọi lại sau khi tác vụ hoàn thành. Là nền tảng, nhưng lồng nhau nhiều tầng sẽ thành **callback hell**.
 - **Promise**: đối tượng đại diện cho kết quả của một tác vụ bất đồng bộ (đang chờ, thành công hoặc thất bại), với các bước `.then()/.catch()/.finally()`. Ra đời từ ES6 để giải quyết callback hell.
-- **async/await**: cú pháp (ES2017) viết promise gọn như code đồng bộ, dễ đọc/dễ giữ lỗi.
+- **async/await**: cú pháp (ES2017) viết promise gọn như code đồng bộ, dễ đọc/dễ bắt lỗi.
 
-Promise có 3 trạng thái:
+Promise có 3 trạng thái — giống một đơn hàng online: đang đóng gói, giao thành công, hoặc giao hủy:
 - `pending` — tác vụ chưa xong.
 - `fulfilled` — thành công, các `.then()` được gọi.
 - `rejected` — thất bại, `.catch()` được gọi.
 
-Promise là **microtask** — chạy trước `setTimeout` (macrotask) trong mỗi tick của event loop. Điều này có nghĩa Promise callback luôn chạy trước timer callback, dù timer được set trước promise.
+Promise là **microtask** — chạy trước `setTimeout` (macrotask) trong mỗi tick của event loop. Điều này có nghĩa Promise callback luôn chạy trước timer callback, dù timer được set trước promise. Ví von: microtask là **quầy ưu tiên** ở siêu thị — ai cầm vé promise được thanh toán trước, dù người ở hàng thường (setTimeout) tới xếp hàng sớm hơn.
+
+> **Tóm gọn 1 câu:** Callback là nền móng, Promise là tờ phiếu hẹn nhận kết quả, còn async/await là cách viết để tờ phiếu ấy trông như code chạy tuần tự.
 
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này vẽ lại vòng đời của promise, cho xem cú pháp async/await viết ra sao, rồi chốt bằng bảng so sánh ba cách tiếp cận — đọc để chọn đúng công cụ cho từng bài toán.
 
 ### Promise lifecycle
 
@@ -40,17 +48,7 @@ new Promise(executor)
 
 ### Async/Await syntax
 
-```js
-async function fetchData() {
-  try {
-    const response = await fetch("/api/data");
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("Failed:", error);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-async-await-syntax.js`](examples/01-async-await-syntax.js)
 
 ### Bảng so sánh 3 approaches
 
@@ -62,9 +60,15 @@ async function fetchData() {
 | Debugging | Stack trace sâu | Clean stack | Clean stack |
 | Browser support | All | ES6+ | ES2017+ |
 
+> **Cách đọc bảng này:** mỗi hàng là một tiêu chí đánh giá, so từ trái sang phải để thấy callback → promise → async/await cải thiện dần ở mọi điểm; riêng dòng Browser support giải thích vì sao bạn vẫn bắt gặp code callback trong project cũ.
+
+> **Tóm gọn 1 câu:** Promise ra đời để thay callback, async/await là "lớp áo gọn" của promise — chọn cấp nào tùy độ phức tạp của bài toán.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
-1. **Promise xử lý lỗi tập trung** qua `.catch`, không phải truyền lỗi lồng nhau.
+Mục này gom lại những gì promise và async/await mang lại — đọc để biết công sức học đền đáp ở chỗ nào.
+
+1. **Promise xử lý lỗi tập trung** qua `.catch`, không phải truyền lỗi lồng nhau — như mọi khiếu nại đều về một bàn tiếp nhận duy nhất.
 2. **Chain `.then()`** cho phép nối các bước bất đồng bộ rõ ràng.
 3. **`Promise.all`/`Promise.race`** chạy song song, kết hợp nhiều tác vụ.
 4. **async/await** làm code gần với suy nghĩ tuần tự, dễ debug.
@@ -73,71 +77,41 @@ async function fetchData() {
 7. **Standardized error handling** — lỗi tự động propagate xuống `.catch()`.
 8. **Native browser support** — fetch, Web API đều return promise.
 
+> **Tóm gọn 1 câu:** Promise biến "kim tự tháp" callback thành dòng thẳng, và gom hết lỗi về một chỗ `.catch()` duy nhất.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" — từng bẫy đều có code ví dụ kèm theo, đọc trước để khỏi sập sau khi code chạy được vài ngày.
 
 ### Bẫy 1: Quên `return` trong `.then()` — chain break
 
-```js
-fetch("/api")
-  .then(res => res.json())     // ✅ return promise
-  .then(data => data.items);   // ✅
-  
-// ❌ Không return:
-fetch("/api")
-  .then(res => res.json())
-  .then(data => { console.log(data); }) // undefined — không return
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-return-trong-then-chain-break.js`](examples/02-bay-1-quen-return-trong-then-chain-break.js)
 
 ### Bẫy 2: Promise chỉ settle một lần
 
-```js
-const p = new Promise((resolve) => {
-  resolve(1);
-  resolve(2); // bị bỏ qua — promise đã fulfilled
-});
-p.then(v => console.log(v)); // 1
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-promise-chi-settle-mot-lan.js`](examples/03-bay-2-promise-chi-settle-mot-lan.js)
 
 ### Bẫy 3: `await` ngoài async function → SyntaxError
 
-```js
-const data = await fetch("/api"); // ❌ SyntaxError
-async function main() {
-  const data = await fetch("/api"); // ✅
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-await-ngoai-async-function-syntaxerror.js`](examples/04-bay-3-await-ngoai-async-function-syntaxerror.js)
 
 ### Bẫy 4: Await tuần tự nhiều task độc lập — chậm không cần
 
-```js
-// Chậm: chờ từng cái
-const a = await fetch("/a");
-const b = await fetch("/b");
-
-// Nhanh: song song
-const [a, b] = await Promise.all([fetch("/a"), fetch("/b")]);
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-await-tuan-tu-nhieu-task-oc.js`](examples/05-bay-4-await-tuan-tu-nhieu-task-oc.js)
 
 ### Bẫy 5: Fetch không throw với HTTP error
 
-```js
-fetch("/nonexistent")
-  .then(res => {
-    console.log(res.status); // 404 — nhưng KHÔNG throw!
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  });
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-fetch-khong-throw-voi-http-error.js`](examples/06-bay-5-fetch-khong-throw-voi-http-error.js)
 
 ### Bẫy 6: Unhandled rejection — quên `.catch()`
 
-```js
-Promise.reject("Oops").then(() => {}); 
-// Unhandled rejection warning in console
-// Fix: thêm .catch(() => {})
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-6-unhandled-rejection-quen-catch.js`](examples/07-bay-6-unhandled-rejection-quen-catch.js)
+
+> **Tóm gọn 1 câu:** Promise không tự độn thổ khi lỗi xảy ra — quên `return`, quên `.catch()`, quên `res.ok` là bạn tự đào bẫy cho mình.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra chỗ nào nên bấm "nút bật" bất đồng bộ — đọc để không lạm dụng cũng không bỏ sót.
 
 1. **Bất kỳ tác vụ bất đồng bộ nào**: fetch, đọc file, database, timer.
 2. **Xử lý theo chuỗi**: lấy comment → lấy user từ comment → render.
@@ -146,125 +120,43 @@ Promise.reject("Oops").then(() => {});
 5. **Timeout pattern**: `Promise.race([fetch, timeout])`.
 6. **Retry logic**: wrap fetch trong loop với delay.
 
+> **Tóm gọn 1 câu:** Bất cứ việc nào cần "chờ" — mạng, file, timer — đều là sân nhà của promise/async-await.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập thực hành": 7 ví dụ xếp từ promise đơn giản đến retry pattern, mỗi ví dụ một file chạy được.
 
 ### Ví dụ 1: Promise cơ bản
 
-```js
-const p = new Promise((resolve, reject) => {
-  setTimeout(() => resolve("Success"), 1000);
-});
-p.then((msg) => console.log(msg))   // Success
- .catch((err) => console.log(err))
- .finally(() => console.log("Done"));
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-promise-co-ban.js`](examples/08-vi-du-1-promise-co-ban.js)
 
 ### Ví dụ 2: Promise chain — sequential dependency
 
-```js
-fetch("/api/posts")
-  .then(res => {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  })
-  .then(posts => {
-    return Promise.all(posts.map(post => 
-      fetch(`/api/users/${post.userId}`).then(r => r.json())
-    ));
-  })
-  .then(users => {
-    console.log("Users:", users.length);
-  })
-  .catch(err => console.error("Failed:", err));
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-promise-chain-sequential-dependency.js`](examples/09-vi-du-2-promise-chain-sequential-dependency.js)
 
 ### Ví dụ 3: Promise.all — parallel operations
 
-```js
-async function loadDashboard() {
-  const [postsRes, usersRes, statsRes] = await Promise.all([
-    fetch("/api/posts"),
-    fetch("/api/users"),
-    fetch("/api/stats")
-  ]);
-  
-  const [posts, users, stats] = await Promise.all([
-    postsRes.json(),
-    usersRes.json(),
-    statsRes.json()
-  ]);
-  
-  renderDashboard({ posts, users, stats });
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-promise-all-parallel-operations.js`](examples/10-vi-du-3-promise-all-parallel-operations.js)
 
 ### Ví dụ 4: Promise.race — timeout pattern
 
-```js
-async function fetchWithTimeout(url, timeoutMs = 5000) {
-  const timeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Timeout")), timeoutMs)
-  );
-  const result = await Promise.race([fetch(url), timeout]);
-  return result.json();
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-promise-race-timeout-pattern.js`](examples/11-vi-du-4-promise-race-timeout-pattern.js)
 
 ### Ví dụ 5: Async/await cơ bản
 
-```js
-async function getUser(id) {
-  const res = await fetch(`https://jsonplaceholder.typicode.com/users/${id}`);
-  if (!res.ok) throw new Error("Bad request");
-  return res.json();
-}
-
-async function main() {
-  try {
-    const user = await getUser(1);
-    console.log(user.name); // Leanne Graham
-  } catch (err) {
-    console.error(err.message);
-  }
-}
-main();
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-async-await-co-ban.js`](examples/12-vi-du-5-async-await-co-ban.js)
 
 ### Ví dụ 6: Multiple await — đúng vs sai
 
-```js
-// ❌ Sai: tuần tự, chậm
-async function bad() {
-  const a = await fetch("/a");
-  const b = await fetch("/b");
-  const c = await fetch("/c");
-}
-
-// ✅ Đúng: song song, nhanh
-async function good() {
-  const [a, b, c] = await Promise.all([
-    fetch("/a"), fetch("/b"), fetch("/c")
-  ]);
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-multiple-await-ung-vs-sai.js`](examples/13-vi-du-6-multiple-await-ung-vs-sai.js)
 
 ### Ví dụ 7: Retry pattern với async/await
 
-```js
-async function retryFetch(url, retries = 3, delay = 1000) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return res.json();
-    } catch (err) {
-      if (i === retries - 1) throw err;
-    }
-    await new Promise(r => setTimeout(r, delay * Math.pow(2, i)));
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-7-retry-pattern-voi-async-await.js`](examples/14-vi-du-7-retry-pattern-voi-async-await.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này mở rộng bảng so sánh ở trên thêm cả Observable — đọc khi bạn cân nhắc giữa promise "gốc JS" và thư viện reactive bên ngoài.
 
 | Approach | Readability | Error Handling | Parallel Support |
 |----------|-------------|----------------|------------------|
@@ -273,7 +165,11 @@ async function retryFetch(url, retries = 3, delay = 1000) {
 | Async/Await | ✅ Good | `try/catch` | `Promise.all` + `await` |
 | Observable | ⚠️ Steep | `.error()` | `forkJoin` |
 
+> **Cách đọc bảng này:** cột Error Handling và Parallel Support là hai tiêu chí quyết định nhất — nếu chỉ cần gọi vài API thì async/await đủ dùng, còn stream dữ liệu liên tục (realtime) mới là lúc Observable phát huy.
+
 ## 📊 Performance & Best Practices
+
+Mục này là danh sách "tắc kíp" — đọc nhanh trước khi merge code bất đồng bộ vào production.
 
 - **Dùng `Promise.all`** cho requests độc lập — parallel thay vì sequential.
 - **Always add `.catch()`** hoặc `try/catch` — tránh unhandled rejection.
@@ -281,6 +177,8 @@ async function retryFetch(url, retries = 3, delay = 1000) {
 - **Avoid nested promises** — dùng async/await thay chain dài.
 - **Use async IIFE** nếu cần top-level await: `(async () => { await ... })();`.
 - **Reuse promises** — không create mới nếu data không đổi.
+
+> **Tóm gọn 1 câu:** Chạy được là chuyện một, không chặn luồng và không bỏ lọt lỗi mới là chuyện hai — hai dòng `Promise.all` và `.catch()` giúp bạn qua 80% tình huống.
 
 ## 🔗 Liên kết chéo
 

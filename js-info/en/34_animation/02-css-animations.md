@@ -4,15 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-CSS animations make it possible to do simple animations without JavaScript at all.
+CSS animations let you animate things on a page without writing any JavaScript.
 
-JavaScript can be used to control CSS animations and make them even better, with little code.
+Think of it like a washing machine: you press one button (set some CSS), and it runs the whole cycle by itself. JavaScript can still join in, like a hand tweaking the dial mid-cycle. It can control CSS animations and make them better with very little code.
 
 ## [CSS transitions](#css-transition)
 
-The idea of CSS transitions is simple. We describe a property and how its changes should be animated. When the property changes, the browser paints the animation.
+A CSS transition tells the browser: "when this property changes, don't jump — slide there smoothly." Like a dimmer switch instead of a plain on/off switch. You describe which property to animate, and the browser paints every in-between frame.
 
-That is, all we need is to change the property, and the fluid transition will be done by the browser.
+You only change the property. The browser does the smooth sliding for you.
 
 For instance, the CSS below animates changes of `background-color` for 3 seconds:
 
@@ -23,7 +23,7 @@ For instance, the CSS below animates changes of `background-color` for 3 seconds
 }
 ```
 
-Now if an element has `.animated` class, any change of `background-color` is animated during 3 seconds.
+Now any element with the `.animated` class gets its `background-color` changes stretched over 3 seconds. Instead of snapping to the new color, it fades there.
 
 Click the button below to animate the background:
 
@@ -51,7 +51,7 @@ There are 4 properties to describe CSS transitions:
 - `transition-timing-function`
 - `transition-delay`
 
-We’ll cover them in a moment, for now let’s note that the common `transition` property allows declaring them together in the order: `property duration timing-function delay`, as well as animating multiple properties at once.
+We’ll cover them one by one below. For now, note one shortcut: the shorthand `transition` property packs them together in the order `property duration timing-function delay`. It can also animate several properties at once — like packing four items into one bag.
 
 For instance, this button animates both `color` and `font-size`:
 
@@ -72,23 +72,29 @@ growing.onclick = function() {
 </script>
 ```
 
-Now, let’s cover animation properties one by one.
+Now let’s walk through these properties one by one.
+
+> **One-line summary:** A CSS transition tells the browser to smoothly slide a property from its old value to the new one instead of snapping instantly.
 
 ## [transition-property](#transition-property)
 
-In `transition-property`, we write a list of properties to animate, for instance: `left`, `margin-left`, `height`, `color`. Or we could write `all`, which means “animate all properties”.
+This is the guest list: which properties get the smooth treatment. You write names like `left`, `margin-left`, `height`, `color`. Or write `all` to invite every property to the party.
 
-Do note that, there are properties which can not be animated. However, [most of the generally used properties are animatable](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animated_properties).
+One caveat: some properties simply can’t be animated. But [most of the generally used properties are animatable](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_animated_properties), so you’re covered for everyday work.
+
+> **One-line summary:** `transition-property` picks which CSS properties get animated — name them, or use `all` for everything.
 
 ## [transition-duration](#transition-duration)
 
-In `transition-duration` we can specify how long the animation should take. The time should be in [CSS time format](https://www.w3.org/TR/css3-values/#time): in seconds `s` or milliseconds `ms`.
+This is the trip time: how long the whole ride takes. Write it in [CSS time format](https://www.w3.org/TR/css3-values/#time): seconds `s` or milliseconds `ms`. Think `3s` for a relaxed walk, `300ms` for a quick blink.
+
+> **One-line summary:** `transition-duration` sets how long the animation runs, in seconds (`s`) or milliseconds (`ms`).
 
 ## [transition-delay](#transition-delay)
 
-In `transition-delay` we can specify the delay *before* the animation. For instance, if `transition-delay` is `1s` and `transition-duration` is `2s`, then the animation starts 1 second after the property change and the total duration will be 2 seconds.
+This is a countdown before the ride starts. If `transition-delay` is `1s` and `transition-duration` is `2s`, the property changes but the animation waits 1 second first. Then it runs for 2 seconds.
 
-Negative values are also possible. Then the animation is shown immediately, but the starting point of the animation will be after given value (time). For example, if `transition-delay` is `-1s` and `transition-duration` is `2s`, then animation starts from the halfway point and total duration will be 1 second.
+Negative values work like skipping ahead in a video. A `-1s` delay on a `2s` animation means: start immediately, but from the halfway point. Total remaining time: 1 second.
 
 Here the animation shifts numbers from `0` to `9` using CSS `translate` property:
 
@@ -157,13 +163,13 @@ The `transform` property is animated like this:
 }
 ```
 
-In the example above JavaScript adds the class `.animate` to the element – and the animation starts:
+In the example above, JavaScript adds the `.animate` class to the element — like pressing the start button — and the animation begins:
 
 ```
 stripe.classList.add('animate');
 ```
 
-We could also start it from somewhere in the middle of the transition, from an exact number, e.g. corresponding to the current second, using a negative `transition-delay`.
+Thanks to negative delays, we can also jump into the middle of a transition. Here we start from an exact number, matching the current second:
 
 Here if you click the digit – it starts the animation from the current second:
 
@@ -233,36 +239,40 @@ stripe.onclick = function() {
 };
 ```
 
+> **One-line summary:** `transition-delay` waits before starting; a negative value skips ahead, starting the animation partway through.
+
 ## [transition-timing-function](#transition-timing-function)
 
-The timing function describes how the animation process is distributed along its timeline. Will it start slowly and then go fast, or vice versa.
+This property sets the pace of the trip. Does the animation leave the station slowly, then speed up? Or race off and brake at the end? The timing function decides.
 
-It appears to be the most complicated property at first. But it becomes very simple if we devote a bit time to it.
+It looks like the scariest of the four at first glance. Give it a few minutes, and it turns out to be quite friendly.
 
-That property accepts two kinds of values: a Bezier curve or steps. Let’s start with the curve, as it’s used more often.
+It accepts two kinds of values: a Bezier curve or steps. Let’s start with the curve, since it’s the more common one.
+
+> **One-line summary:** `transition-timing-function` sets the pace of the animation — either a smooth curve or discrete steps.
 
 ### [Bezier curve](#bezier-curve)
 
-The timing function can be set as a [Bezier curve](/bezier-curve) with 4 control points that satisfy the conditions:
+A [Bezier curve](/bezier-curve) is a way to draw a smooth line with a few control points — like pins on a board that bend a rubber band. The timing function can be set as such a curve with 4 control points that satisfy the conditions:
 
 1. First control point: `(0,0)`.
 2. Last control point: `(1,1)`.
 3. For intermediate points, the values of `x` must be in the interval `0..1`, `y` can be anything.
 
-The syntax for a Bezier curve in CSS: `cubic-bezier(x2, y2, x3, y3)`. Here we need to specify only 2nd and 3rd control points, because the 1st one is fixed to `(0,0)` and the 4th one is `(1,1)`.
+In CSS you write: `cubic-bezier(x2, y2, x3, y3)`. You only give the 2nd and 3rd points. The 1st is pinned at `(0,0)` and the 4th at `(1,1)` — they never move.
 
 The timing function describes how fast the animation process goes.
 
 - The `x` axis is the time: `0` – the start, `1` – the end of `transition-duration`.
 - The `y` axis specifies the completion of the process: `0` – the starting value of the property, `1` – the final value.
 
-The simplest variant is when the animation goes uniformly, with the same linear speed. That can be specified by the curve `cubic-bezier(0, 0, 1, 1)`.
+The simplest case: a steady cruise at constant speed, like a train on a straight track. That is the curve `cubic-bezier(0, 0, 1, 1)`.
 
 Here’s how that curve looks:
 
 ![](/article/css-animations/bezier-linear.svg)
 
-…As we can see, it’s just a straight line. As the time (`x`) passes, the completion (`y`) of the animation steadily goes from `0` to `1`.
+…As you can see, it’s just a straight line. Time (`x`) passes, and completion (`y`) climbs steadily from `0` to `1`.
 
 The train in the example below goes from left to right with the permanent speed (click it):
 
@@ -319,7 +329,7 @@ The graph:
 
 ![](/article/css-animations/train-curve.svg)
 
-As we can see, the process starts fast: the curve soars up high, and then slower and slower.
+See how the curve shoots up early and then flattens? The process starts fast and eases off, like a cyclist coasting to a stop.
 
 Here’s the timing function in action (click the train):
 
@@ -368,9 +378,9 @@ CSS:
 }
 ```
 
-There are several built-in curves: `linear`, `ease`, `ease-in`, `ease-out` and `ease-in-out`.
+You don’t have to draw curves by hand. There are built-in ones: `linear`, `ease`, `ease-in`, `ease-out` and `ease-in-out` — like preset stations on a radio.
 
-The `linear` is a shorthand for `cubic-bezier(0, 0, 1, 1)` – a straight line, which we described above.
+The `linear` is shorthand for `cubic-bezier(0, 0, 1, 1)` — the straight line we saw above.
 
 Other names are shorthands for the following `cubic-bezier`:
 
@@ -378,6 +388,8 @@ Other names are shorthands for the following `cubic-bezier`:
 | --- | --- | --- | --- |
 | `(0.25, 0.1, 0.25, 1.0)` | `(0.42, 0, 1.0, 1.0)` | `(0, 0, 0.58, 1.0)` | `(0.42, 0, 0.58, 1.0)` |
 |  |  |  |  |
+
+> **How to read it:** each column is a shorthand name, and the cell below it is the full `cubic-bezier(...)` value that name stands for.
 
 `*` – by default, if there’s no timing function, `ease` is used.
 
@@ -395,7 +407,7 @@ But it looks a bit differently.
 
 **A Bezier curve can make the animation exceed its range.**
 
-The control points on the curve can have any `y` coordinates: even negative or huge ones. Then the Bezier curve would also extend very low or high, making the animation go beyond its normal range.
+The `y` coordinates of the control points can be anything — even negative or huge numbers. The curve then stretches beyond the normal box, so the animation overshoots its range. Think of a runner who backs up before the start line, then charges past the finish.
 
 In the example below the animation code is:
 
@@ -450,15 +462,15 @@ index.html
 </html>
 ```
 
-Why it happens is pretty obvious if we look at the graph of the given Bezier curve:
+The reason is clear from the graph of this Bezier curve:
 
 ![](/article/css-animations/bezier-train-over.svg)
 
-We moved the `y` coordinate of the 2nd point below zero, and for the 3rd point we made it over `1`, so the curve goes out of the “regular” quadrant. The `y` is out of the “standard” range `0..1`.
+We pushed the `y` of the 2nd point below zero, and the 3rd point’s `y` above `1`. So the curve escapes the “regular” quadrant — the `y` leaves the standard `0..1` range.
 
-As we know, `y` measures “the completion of the animation process”. The value `y = 0` corresponds to the starting property value and `y = 1` – the ending value. So values `y<0` move the property beyond the starting `left` and `y>1` – past the final `left`.
+Remember, `y` measures “how done the animation is”. `y = 0` is the starting value and `y = 1` is the ending value. So `y<0` pushes the property before the starting `left`, and `y>1` past the final `left`.
 
-That’s a “soft” variant for sure. If we put `y` values like `-99` and `99` then the train would jump out of the range much more.
+That was a “soft” overshoot. With `y` values like `-99` and `99`, the train would fly out of the range much further.
 
 But how do we make a Bezier curve for a specific task? There are many tools.
 
@@ -469,9 +481,11 @@ But how do we make a Bezier curve for a specific task? There are many tools.
   3. CSS properties with a word `cubic-bezier` will have an icon before this word.
   4. Click this icon to edit the curve.
 
+> **One-line summary:** A Bezier curve (`cubic-bezier`) shapes the animation’s pace, and its `y` values can even push the animation past its start and end.
+
 ### [Steps](#steps)
 
-The timing function `steps(number of steps[, start/end])` allows splitting an transition into multiple steps.
+This second kind of timing function breaks the smooth ride into discrete hops. The timing function `steps(number of steps[, start/end])` allows splitting a transition into multiple steps.
 
 Let’s see that in an example with digits.
 
@@ -520,9 +534,7 @@ In the HTML, a stripe of digits is enclosed into a fixed-length `<div id="digits
 </div>
 ```
 
-The `#digit` div has a fixed width and a border, so it looks like a red window.
-
-We’ll make a timer: the digits will appear one by one, in a discrete way.
+The `#digit` div has a fixed width and a border, so it looks like a red window. We’ll make a timer: the digits will appear one by one, in discrete jumps. Like flipping through pages, not sliding a scrollbar.
 
 To achieve that, we’ll hide the `#stripe` outside of `#digit` using `overflow: hidden`, and then shift the `#stripe` to the left step-by-step.
 
@@ -535,11 +547,11 @@ There will be 9 steps, a step-move for each digit:
 }
 ```
 
-The first argument of `steps(9, start)` is the number of steps. The transform will be split into 9 parts (10% each). The time interval is automatically divided into 9 parts as well, so `transition: 9s` gives us 9 seconds for the whole animation – 1 second per digit.
+The first argument of `steps(9, start)` is the number of steps. The transform will be split into 9 parts (10% each). The time interval is automatically divided into 9 parts as well, so `transition: 9s` gives us 9 seconds for the whole animation – 1 second per digit. Like climbing a staircase: one step per second, no gliding.
 
 The second argument is one of two words: `start` or `end`.
 
-The `start` means that in the beginning of animation we need to make the first step immediately.
+`start` means the first step happens immediately, right at the beginning of the animation.
 
 In action:
 
@@ -605,9 +617,9 @@ The process is progressing like this:
 - `8s` – `-90%`
 - (the last second shows the final value).
 
-Here, the first change was immediate because of `start` in the `steps`.
+The first change was immediate because of `start` in the `steps`.
 
-The alternative value `end` would mean that the change should be applied not in the beginning, but at the end of each second.
+The alternative value `end` means the change lands at the *end* of each second, not the beginning. Like a clock that ticks after the second has passed, not before.
 
 So the process for `steps(9, end)` would go like this:
 
@@ -673,16 +685,18 @@ index.html
 
 There are also some pre-defined shorthands for `steps(...)`:
 
-- `step-start` – is the same as `steps(1, start)`. That is, the animation starts immediately and takes 1 step. So it starts and finishes immediately, as if there were no animation.
+- `step-start` – the same as `steps(1, start)`. The animation starts immediately and takes 1 step. So it starts and finishes instantly, as if there were no animation.
 - `step-end` – the same as `steps(1, end)`: make the animation in a single step at the end of `transition-duration`.
 
-These values are rarely used, as they represent not a real animation, but rather a single-step change. We mention them here for completeness.
+These values are rarely used. They aren’t a real animation, just a single-step change. We mention them here for completeness.
+
+> **One-line summary:** `steps(...)` chops the animation into equal discrete jumps, with `start` jumping first and `end` jumping after each interval.
 
 ## [Event: “transitionend”](#event-transitionend)
 
-When the CSS animation finishes, the `transitionend` event triggers.
+When the CSS animation finishes, the `transitionend` event fires. It’s the doorbell that rings when the animation is done.
 
-It is widely used to do an action after the animation is done. Also we can join animations.
+It is widely used to run an action after the animation. We can also chain animations together this way.
 
 For instance, the ship in the example below starts to sail there and back when clicked, each time farther and farther to the right:
 
@@ -718,16 +732,18 @@ boat.onclick = function() {
 The event object for `transitionend` has a few specific properties:
 
 `event.propertyName`
-:   The property that has finished animating. Can be good if we animate multiple properties simultaneously.
+:   The property that finished animating. Handy when we animate multiple properties at once — like knowing which guest arrived.
 
 `event.elapsedTime`
-:   The time (in seconds) that the animation took, without `transition-delay`.
+:   The time (in seconds) the animation took, without `transition-delay`.
+
+> **One-line summary:** `transitionend` fires when a CSS transition finishes, letting JavaScript run follow-up code or chain the next animation.
 
 ## [Keyframes](#keyframes)
 
-We can join multiple simple animations together using the `@keyframes` CSS rule.
+Sometimes one smooth slide isn’t enough — you want a whole routine. We can join multiple simple animations together using the `@keyframes` CSS rule.
 
-It specifies the “name” of the animation and rules – what, when and where to animate. Then using the `animation` property, we can attach the animation to the element and specify additional parameters for it.
+Think of `@keyframes` as a dance choreography sheet. It specifies the “name” of the animation and the moves — what, when and where to animate. Then the `animation` property puts the dancer (element) on stage and sets extra parameters.
 
 Here’s an example with explanations:
 
@@ -759,13 +775,15 @@ Here’s an example with explanations:
 
 There are many articles about `@keyframes` and a [detailed specification](https://drafts.csswg.org/css-animations/).
 
-You probably won’t need `@keyframes` often, unless everything is in constant motion on your sites.
+You probably won’t need `@keyframes` often. Reach for it only when things must be in constant motion on your site, like a spinning logo.
+
+> **One-line summary:** `@keyframes` defines a named multi-step animation routine, and the `animation` property attaches it to an element.
 
 ## [Performance](#performance)
 
 Most CSS properties can be animated, because most of them are numeric values. For instance, `width`, `color`, `font-size` are all numbers. When you animate them, the browser gradually changes these numbers frame by frame, creating a smooth effect.
 
-However, not all animations will look as smooth as you’d like, because different CSS properties cost differently to change.
+However, not all animations will look as smooth as you’d like. Different properties cost different amounts of effort to change — some are cheap, some are heavy. Like carrying one bag versus moving the whole wardrobe.
 
 In more technical details, when there’s a style change, the browser goes through 3 steps to render the new look:
 
@@ -773,9 +791,9 @@ In more technical details, when there’s a style change, the browser goes throu
 2. **Paint**: re-compute how everything should look like at their places, including background, colors,
 3. **Composite**: render the final results into pixels on screen, apply CSS transforms if they exist.
 
-During a CSS animation, this process repeats every frame. However, CSS properties that never affect geometry or position, such as `color`, may skip the Layout step. If a `color` changes, the browser doesn’t calculate any new geometry, it goes to Paint → Composite. And there are few properties that directly go to Composite. You can find a longer list of CSS properties and which stages they trigger at <https://csstriggers.com>.
+During a CSS animation, this process repeats every frame. However, CSS properties that never affect geometry or position, such as `color`, may skip the Layout step. If a `color` changes, the browser doesn’t calculate any new geometry, it goes to Paint → Composite. And a few properties go straight to Composite. You can find a longer list of CSS properties and which stages they trigger at <https://csstriggers.com>.
 
-The calculations may take time, especially on pages with many elements and a complex layout. And the delays are actually visible on most devices, leading to “jittery”, less fluid animations.
+The calculations may take time, especially on pages with many elements and a complex layout. The delays are actually visible on most devices — the result is “jittery”, less fluid animations.
 
 Animations of properties that skip the Layout step are faster. It’s even better if Paint is skipped too.
 
@@ -786,15 +804,15 @@ The `transform` property is a great choice, because:
 
 …So browsers apply `transform` “on top” of existing Layout and Paint calculations, in the Composite stage.
 
-In other words, the browser calculates the Layout (sizes, positions), paints it with colors, backgrounds, etc at the Paint stage, and then applies `transform` to element boxes that need it.
+In other words, the browser first calculates the Layout (sizes, positions), then paints colors and backgrounds at the Paint stage, and only then applies `transform` to the element boxes that need it.
 
-Changes (animations) of the `transform` property never trigger Layout and Paint steps. More than that, the browser leverages the graphics accelerator (a special chip on the CPU or graphics card) for CSS transforms, thus making them very efficient.
+Changes (animations) of the `transform` property never trigger Layout and Paint steps. Better still, the browser uses the graphics accelerator (a special chip on the CPU or graphics card) for CSS transforms, making them very efficient.
 
-Luckily, the `transform` property is very powerful. By using `transform` on an element, you could rotate and flip it, stretch and shrink it, move it around, and [much more](https://developer.mozilla.org/docs/Web/CSS/transform#syntax). So instead of `left/margin-left` properties we can use `transform: translateX(…)`, use `transform: scale` for increasing element size, etc.
+Luckily, `transform` is very powerful. With `transform` on an element, you can rotate and flip it, stretch and shrink it, move it around, and [much more](https://developer.mozilla.org/docs/Web/CSS/transform#syntax). So instead of `left/margin-left` we can use `transform: translateX(…)`, and `transform: scale` to change size.
 
-The `opacity` property also never triggers Layout (also skips Paint in Mozilla Gecko). We can use it for show/hide or fade-in/fade-out effects.
+The `opacity` property also never triggers Layout (and skips Paint in Mozilla Gecko too). We can use it for show/hide or fade-in/fade-out effects.
 
-Paring `transform` with `opacity` can usually solve most of our needs, providing fluid, good-looking animations.
+Pairing `transform` with `opacity` usually solves most needs, giving fluid, good-looking animations.
 
 For example, here clicking on the `#boat` element adds the class with `transform: translateX(300px)` and `opacity: 0`, thus making it move `300px` to the right and disappear:
 
@@ -843,11 +861,13 @@ Here’s a more complex example, with `@keyframes`:
 </style>
 ```
 
+> **One-line summary:** Prefer `transform` and `opacity` for animations — they skip the heavy Layout/Paint stages and use the graphics chip, so they run smoothly.
+
 ## [Summary](#summary)
 
 CSS animations allow smoothly (or step-by-step) animated changes of one or multiple CSS properties.
 
-They are good for most animation tasks. We’re also able to use JavaScript for animations, the next chapter is devoted to that.
+They are good for most animation tasks. We can also use JavaScript for animations — the next chapter is devoted to that.
 
 Limitations of CSS animations compared to JavaScript animations:
 
@@ -863,9 +883,11 @@ Demerits
 
 In early examples in this chapter, we animate `font-size`, `left`, `width`, `height`, etc. In real life projects, we should use `transform: scale()` and `transform: translate()` for better performance.
 
-The majority of animations can be implemented using CSS as described in this chapter. And the `transitionend` event allows JavaScript to be run after the animation, so it integrates fine with the code.
+The majority of animations can be implemented using CSS as described in this chapter. And the `transitionend` event lets JavaScript run after the animation, so it integrates fine with the code.
 
 But in the next chapter we’ll do some JavaScript animations to cover more complex cases.
+
+> **One-line summary:** CSS transitions and keyframes cover most animation needs cheaply; use `transform`/`opacity` for speed and `transitionend` to hook in JavaScript.
 
 ---
 
@@ -884,7 +906,7 @@ Show the animation like on the picture below (click the plane):
 - The picture grows on click from `40x24px` to `400x240px` (10 times larger).
 - The animation takes 3 seconds.
 - At the end output: “Done!”.
-- During the animation process, there may be more clicks on the plane. They shouldn’t “break” anything.
+- During the animation process, there may be more clicks on the plane. They shouldn’t “break” anything — extra clicks must be harmless, like knocking on a door that’s already open.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/KHFIZQde023GpAh4?p=preview)
 
@@ -906,15 +928,17 @@ CSS to animate both `width` and `height`:
 }
 ```
 
-Please note that `transitionend` triggers two times – once for every property. So if we don’t perform an additional check then the message would show up 2 times.
+Please note that `transitionend` triggers two times – once for every property. So if we don’t perform an additional check then the message would show up 2 times. Like a doorbell wired to two buttons: one press of the door, two rings.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/dJPTPqcl2XV55DPu?p=preview)
+
+> **One-line summary:** Animate `width` and `height` with `transition: all 3s`, and remember `transitionend` fires once per property.
 
 ### [Animate the flying plane (CSS)](#animate-the-flying-plane-css)
 
 importance: 5
 
-Modify the solution of the previous task [Animate a plane (CSS)](/task/animate-logo-css) to make the plane grow more than its original size 400x240px (jump out), and then return to that size.
+Modify the solution of the previous task [Animate a plane (CSS)](/task/animate-logo-css) to make the plane grow more than its original size 400x240px (jump out), and then return to that size. The plane should overshoot, like a person who leans too far forward and steps back.
 
 Here’s how it should look (click on the plane):
 
@@ -922,7 +946,7 @@ Take the solution of the previous task as the source.
 
 solution
 
-We need to choose the right Bezier curve for that animation. It should have `y>1` somewhere for the plane to “jump out”.
+We need to choose the right Bezier curve for that animation. It should have `y>1` somewhere for the plane to “jump out”. Remember, `y>1` means the animation goes past its final value before settling back.
 
 For instance, we can take both control points with `y>1`, like: `cubic-bezier(0.25, 1.5, 0.75, 1.5)`.
 
@@ -932,11 +956,13 @@ The graph:
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/Bg8o7SFJIh2bcZNs?p=preview)
 
+> **One-line summary:** Pick a Bezier curve with `y>1` control points so the plane overshoots its final size and settles back.
+
 ### [Animated circle](#animated-circle)
 
 importance: 5
 
-Create a function `showCircle(cx, cy, radius)` that shows an animated growing circle.
+Create a function `showCircle(cx, cy, radius)` that shows an animated growing circle. Think of a soap bubble inflating from a point.
 
 - `cx,cy` are window-relative coordinates of the center of the circle,
 - `radius` is the radius of the circle.
@@ -951,15 +977,17 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/GdNDBSIAExU66SrG?p=preview)
 
+> **One-line summary:** Write `showCircle(cx, cy, radius)` so the circle animates smoothly from nothing to its full size.
+
 ### [Animated circle with callback](#animated-circle-with-callback)
 
 In the task [Animated circle](/task/animate-circle) an animated growing circle is shown.
 
-Now let’s say we need not just a circle, but to show a message inside it. The message should appear *after* the animation is complete (the circle is fully grown), otherwise it would look ugly.
+Now let’s say we need not just a circle, but to show a message inside it. The message should appear *after* the animation is complete (the circle is fully grown). Otherwise it would look ugly — like putting the frosting on before the cake is baked.
 
 In the solution of the task, the function `showCircle(cx, cy, radius)` draws the circle, but gives no way to track when it’s ready.
 
-Add a callback argument: `showCircle(cx, cy, radius, callback)` to be called when the animation is complete. The `callback` should receive the circle `<div>` as an argument.
+Add a callback argument: `showCircle(cx, cy, radius, callback)` to be called when the animation is complete. A callback is a function you hand over now, to be called later — like leaving your number so the shop calls you when the order is ready. The `callback` should receive the circle `<div>` as an argument.
 
 Here’s the example:
 
@@ -977,3 +1005,5 @@ Take the solution of the task [Animated circle](/task/animate-circle) as the bas
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/sJbTVivu38I4jIY2?p=preview)
+
+> **One-line summary:** Add a `callback` argument to `showCircle(...)` so code runs only after the circle finishes growing.

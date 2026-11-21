@@ -4,7 +4,7 @@
 
 ## Khái niệm cốt lõi
 
-JavaScript Array có **3 nhóm methods** quan trọng nhất:
+JavaScript Array có **3 nhóm methods** quan trọng nhất — hãy hình dung như 3 bộ phận của một dây chuyền: nhóm *duyệt* đi qua từng phần tử, nhóm *biến đổi* tạo ra sản phẩm mới, nhóm *gom* thu về một kết quả cuối. Bảng dưới đây phân loại đầy đủ:
 
 | Nhóm | Methods | Mục đích | Trả về |
 |---|---|---|---|
@@ -14,7 +14,11 @@ JavaScript Array có **3 nhóm methods** quan trọng nhất:
 | **Test** | some, every, includes | Kiểm tra điều kiện | boolean |
 | **Search** | indexOf, findIndex, includes | Tìm kiếm | number/boolean |
 
+> **Cách đọc bảng này:** cột "Trả về" là cột quan trọng nhất — nó quyết định method đó có thể nối tiếp (chain) được không: trả về undefined/một giá trị thì dừng, trả về array thì tiếp tục `.map()` tiếp.
+
 ### Phân biệt mutate vs non-mutate
+
+Đây là ranh giới quan trọng nhất của array: method nào *sửa đĩa món đang dọn* (mutate), method nào *bưng ra đĩa mới* (non-mutate) — làm sai chỗ này là bug âm thầm.
 
 | Mutate (đổi original) | Non-mutate (tạo mới) |
 |---|---|
@@ -23,47 +27,31 @@ JavaScript Array có **3 nhóm methods** quan trọng nhất:
 | fill, splice | — |
 | delete (sparse) | — |
 
+> **Tóm gọn 1 câu:** Ghi nhớ hai trục của array methods: nhóm chức năng (duyệt/biến đổi/gom) và đĩa nào bị động đến (mutate hay tạo đĩa mới).
+
 ## Điểm mạnh
 
-- Immutable pattern: map/filter/reduce tạo array mới, không mutate
-- Chainable: `[...].map(...).filter(...).reduce(...)`
+- Immutable pattern: map/filter/reduce tạo array mới, không mutate — "bưng ra đĩa mới" an toàn cho dữ liệu gốc
+- Chainable: `[...].map(...).filter(...).reduce(...)` — như dây chuyền lắp ráp, mỗi trạm nhận hàng từ trạm trước
 - Arrow function syntax gọn gàng
 - Built-in optimized native code
 
 ## Bẫy thường gặp
+
+Mục này là 4 chỗ "lệch một ký tự, sai cả kết quả" khi dùng array methods — đọc để nhận diện trước khi tự gặp bằng bug.
 
 - forEach không return được giá trị (khác map)
 - filter return boolean, không phải truthy/falsy check
 - reduce không có initial value → dùng element đầu làm accumulator
 - map callback nhận (value, index, array) — index thường bỏ qua
 
+> **Tóm gọn 1 câu:** Bẫy array nằm ở "kỳ vọng sai về trả về": forEach không trả gì, reduce cần giá trị khởi đầu — hiểu cột "Trả về" ở bảng trên là giải quyết được 3/4 bẫy.
+
 ## Ví dụ từ 5 files
 
-```js
-// 1_mang.js — basic ops
-const arr = [1, 2, 3, 4, 5];
-arr.push(6);          // thêm cuối → [1,2,3,4,5,6]
-arr.pop();            // xóa cuối → 6, arr=[1,2,3,4,5]
-arr.shift();          // xóa đầu → 1, arr=[2,3,4,5]
-arr.unshift(0);       // thêm đầu → [0,2,3,4,5]
-arr.splice(1, 1);     // xóa 1 phần tử tại index 1 → [0,3,4,5]
+Mục này gom toàn bộ 5 file demo thành một điểm chạy thử duy nhất — nên chạy trước khi đọc tiếp các bài con.
 
-// 2_foreach.js
-arr.forEach((v, i) => console.log(`[${i}]: ${v}`));
-// forEach KHÔNG thể break — dùng for...of thay thế
-
-// 3_filter.js
-const evens = arr.filter(x => x % 2 === 0);
-// filter tạo array mới với các phần tử thỏa condition
-
-// 4_map.js
-const doubled = arr.map(x => x * 2);
-// map transform mỗi phần tử, trả array cùng length
-
-// 5_reduce.js
-const sum = arr.reduce((acc, x) => acc + x, 0);
-// reduce gom tất cả thành 1 giá trị (initial=0)
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-tu-5-files.js`](examples/01-vi-du-tu-5-files.js)
 
 ## Liên kết chéo
 

@@ -10,6 +10,8 @@
 
 ## 🗂️ Cấu trúc 23 nhóm chủ đề
 
+Mục này là "bản đồ tòa nhà" của repo: mỗi dòng là một tầng (nhóm chủ đề) kèm ghi chú ngắn về nội dung. Đọc để định vị nhanh nhóm mình cần học.
+
 ```
 tutorial-javascript/
 ├── 00_introduction/               ← JavaScript là gì? Lịch sử, phiên bản, cách chạy
@@ -41,21 +43,11 @@ tutorial-javascript/
 
 ## 🚀 Quick start
 
-```bash
-# Xem tổng quan một nhóm chủ đề
-cat 00_introduction/README.md
-
-# Đọc một bài học cụ thể
-cat 02_data-types/01_primitive-types/01_string/README.md
-
-# Tìm kiếm nội dung
-grep -r "Promise" 12_asynchronous-javascript/
-
-# Đếm tổng số bài học
-find . -name "*.md" ! -name "README.md" ! -path "./js-info/*" | wc -l
-```
+> 📄 **Code ví dụ:** [`examples/01-quick-start.sh`](examples/01-quick-start.sh)
 
 ## 🧭 Lộ trình học đề xuất
+
+Mục này xếp các nhóm chủ đề thành 5 chặng có thứ tự, mỗi chặng ~2 tuần. Đọc để có kế hoạch học — đừng học dàn trải, cứ đi theo chặng như chặng đua.
 
 ### Giai đoạn 1 — Nền tảng ngôn ngữ (~2 tuần)
 
@@ -91,12 +83,18 @@ find . -name "*.md" ! -name "README.md" ! -path "./js-info/*" | wc -l
 | ES2025 | 06/2025 | Iterator Helpers, Set Methods, `Promise.try`, `RegExp.escape` |
 | ES2026 | 06/2026 | `Array.fromAsync`, `Map.getOrInsert`, `Math.sumPrecise`, `Error.isError`, Uint8Array Base64/Hex |
 
+> **Cách đọc bảng này:** mỗi dòng là một phiên bản ECMAScript, xếp từ cũ đến mới; cột "Tính năng nổi bật" chỉ gợi ý điểm nhấn chứ không liệt kê hết. Đọc theo hướng: cần biết "tính năng X ra đời từ bản nào" thì dò ngược lên từ bản mới nhất.
+
 > **Lưu ý:** Temporal API đạt Stage 3 → dự kiến hoàn thiện cho **ES2027**, không phải ES2025/ES2026. Luôn kiểm tra [TC39 finished proposals](https://github.com/tc39/proposals/blob/main/finished-proposals.md) trước khi dùng tính năng mới trong production.
 
 ## 🔗 Nguồn tham khảo
+
+Mục này tập hợp các "địa chỉ tin cậy" để đối chiếu khi cần thông tin chuẩn. Đọc để bookmark sẵn trước khi vào học.
 
 - [MDN Web Docs — JavaScript](https://developer.mozilla.org/en-US/docs/Web/JavaScript)
 - [javascript.info](https://javascript.info/) — nguồn chính của khóa học (bản gốc tiếng Anh, bản Việt do cộng đồng dịch tại `js-info/`)
 - [TC39 Proposals](https://github.com/tc39/proposals)
 - [caniuse.com](https://caniuse.com/) — kiểm tra browser support
 - [web.dev Baseline](https://web.dev/baseline/)
+
+> **Tóm gọn 1 câu:** Khóa học gồm 23 nhóm chủ đề theo 5 chặng lộ trình — js-info chỉ là tủ tra cứu kèm theo, còn lịch sử phiên bản JS thì dò qua bảng ECMAScript khi cần.

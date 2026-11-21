@@ -10,6 +10,8 @@ The section goes deeper into string internals. This knowledge will be useful for
 
 As we already know, JavaScript strings are based on [Unicode](https://en.wikipedia.org/wiki/Unicode): each character is represented by a byte sequence of 1-4 bytes.
 
+Think of Unicode as a giant catalog where every symbol ever written — letters, emoji, hieroglyphs — has its own number. This section is about how JavaScript lets you write those numbers directly and what quirks come with them.
+
 JavaScript allows us to insert a character into a string by specifying its hexadecimal Unicode code with one of these three notations:
 
 - `\xXX`
@@ -43,13 +45,21 @@ JavaScript allows us to insert a character into a string by specifying its hexad
   alert( "\u{1F60D}" ); // 😍, a smiling face symbol (another long Unicode)
   ```
 
+The three notations are like luggage sizes: `\xXX` is the small carry-on (only 256 characters fit), `\uXXXX` is the standard suitcase (65,536 characters), and `\u{…}` is the oversized container that fits everything Unicode has.
+
+> **One-line summary:** Three escape notations — `\xXX`, `\uXXXX`, `\u{…}` — from smallest to largest, cover every Unicode character JavaScript can hold.
+
 ## [Surrogate pairs](#surrogate-pairs)
+
+This section covers the awkward trick JavaScript uses for rare characters — read it to understand why some symbols report a `length` of 2 and how to read them correctly.
 
 All frequently used characters have 2-byte codes (4 hex digits). Letters in most European languages, numbers, and the basic unified CJK ideographic sets (CJK – from Chinese, Japanese, and Korean writing systems), have a 2-byte representation.
 
 Initially, JavaScript was based on UTF-16 encoding that only allowed 2 bytes per character. But 2 bytes only allow 65536 combinations and that’s not enough for every possible symbol of Unicode.
 
-So rare symbols that require more than 2 bytes are encoded with a pair of 2-byte characters called “a surrogate pair”.
+So rare symbols that require more than 2 bytes are encoded with a pair of 2-byte characters called "a surrogate pair".
+
+Picture it as booking two adjacent bus seats for one tall passenger: the passenger is one symbol, but occupies two seats.
 
 As a side effect, the length of such symbols is `2`:
 
@@ -113,7 +123,11 @@ Here we can see a garbage character (first half of the smile surrogate pair) in 
 
 Just be aware of it if you intend to reliably work with surrogate pairs. May not be a big problem, but at least you should understand what happens.
 
+> **One-line summary:** Rare symbols ride on two "seats" (surrogate pairs) — cutting a string between those seats produces garbage, so slice carefully.
+
 ## [Diacritical marks and normalization](#diacritical-marks-and-normalization)
+
+This section covers characters built from a base letter plus decorative marks — read it to learn why two visually identical strings can compare as different, and how `normalize()` fixes that.
 
 In many languages, there are symbols that are composed of the base character with a mark above/under it.
 
@@ -171,3 +185,5 @@ alert( "S\u0307\u0323".normalize() == "\u1e68" ); // true
 In reality, this is not always the case. The reason is that the symbol `Ṩ` is “common enough”, so Unicode creators included it in the main table and gave it the code.
 
 If you want to learn more about normalization rules and variants – they are described in the appendix of the Unicode standard: [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/), but for most practical purposes the information from this section is enough.
+
+> **One-line summary:** The same-looking character can be built several ways — `str.normalize()` puts all spellings into one canonical form before you compare.

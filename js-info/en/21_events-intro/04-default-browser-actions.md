@@ -4,17 +4,25 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Many events automatically lead to certain actions performed by the browser.
+The browser has built-in habits. Click a link and it opens that URL. Click a submit button and it sends the form. Drag the mouse over text and the text gets selected.
+
+Think of these habits as "default actions" — things the browser does by itself, before any of our code runs.
+
+Sometimes we want the browser to step aside. We handle the event in JavaScript and do something else instead.
 
 For instance:
 
-- A click on a link – initiates navigation to its URL.
-- A click on a form submit button – initiates its submission to the server.
-- Pressing a mouse button over a text and moving it – selects the text.
+- A click on a link – starts navigation to its URL.
+- A click on a form submit button – starts sending the form to the server.
+- Pressing a mouse button over text and moving it – selects the text.
 
-If we handle an event in JavaScript, we may not want the corresponding browser action to happen, and want to implement another behavior instead.
+If we handle an event in JavaScript, we may not want the browser to do its usual thing. We want our own behavior instead.
+
+> **One-line summary:** The browser auto-runs certain actions on events; this chapter shows how to cancel them when our code takes over.
 
 ## [Preventing browser actions](#preventing-browser-actions)
+
+This section gives the two tools for telling the browser "don't do your usual thing here". You will use them in almost every form and menu.
 
 There are two ways to tell the browser we don’t want it to act:
 
@@ -40,6 +48,8 @@ The only exception is `return false` from a handler assigned using `on<event>`.
 In all other cases, `return` value is ignored. In particular, there’s no sense in returning `true`.
 
 ### [Example: the menu](#example-the-menu)
+
+Let's build a real menu and see the trick in action. This is the classic use case for stopping a default action.
 
 Consider a site menu, like this:
 
@@ -77,6 +87,8 @@ If we omit `return false`, then after our code executes the browser will do its 
 
 By the way, using event delegation here makes our menu very flexible. We can add nested lists and style them using CSS to “slide down”.
 
+> **One-line summary:** Keep `<a>` in the markup for its free browser features, and cancel the navigation with `return false` so JavaScript handles the click.
+
 Follow-up events
 
 Certain events flow one into another. If we prevent the first event, there will be no second.
@@ -94,6 +106,8 @@ That’s because the browser action is canceled on `mousedown`. The focusing is 
 
 ## [The “passive” handler option](#the-passive-handler-option)
 
+This section is about making scrolling smooth on mobile. One small option saves the browser from waiting for us.
+
 The optional `passive: true` option of `addEventListener` signals the browser that the handler is not going to call `preventDefault()`.
 
 Why might that be needed?
@@ -106,7 +120,11 @@ The `passive: true` options tells the browser that the handler is not going to c
 
 For some browsers (Firefox, Chrome), `passive` is `true` by default for `touchstart` and `touchmove` events.
 
+> **One-line summary:** `passive: true` is a promise "I won't cancel scrolling", so the browser can scroll at once instead of waiting for handlers.
+
 ## [event.defaultPrevented](#event-defaultprevented)
+
+Here we learn to read a flag instead of blocking events. It solves the "who already handled this?" problem between nested handlers.
 
 The property `event.defaultPrevented` is `true` if the default action was prevented, and `false` otherwise.
 
@@ -208,7 +226,11 @@ The object will catch any right-click, look through stored handlers and run the 
 
 But then each piece of code that wants a context menu should know about that object and use its help instead of the own `contextmenu` handler.
 
+> **One-line summary:** Check `event.defaultPrevented` in outer handlers to skip already-handled events — it informs without cutting off bubbling.
+
 ## [Summary](#summary)
+
+Let's pack the chapter into a short cheat list you can recall later.
 
 There are many default browser actions:
 
@@ -236,6 +258,8 @@ But we should generally keep the semantic meaning of HTML elements. For instance
 Besides being “just a good thing”, that makes your HTML better in terms of accessibility.
 
 Also if we consider the example with `<a>`, then please note: a browser allows us to open such links in a new window (by right-clicking them and other means). And people like that. But if we make a button behave as a link using JavaScript and even look like a link using CSS, then `<a>`-specific browser features still won’t work for it.
+
+> **One-line summary:** Use `event.preventDefault()` (or `return false` for `on<event>` handlers) to cancel browser defaults, `passive: true` for smooth scrolling, and `event.defaultPrevented` to coordinate handlers.
 
 ---
 
@@ -306,6 +330,8 @@ Also we can use `event.preventDefault()`, like this:
 <a href="https://w3.org" onclick="handler(event)">w3.org</a>
 ```
 
+> **One-line summary:** `onclick="handler()"` throws away the returned value — write `return handler()` or call `event.preventDefault()` inside.
+
 ### [Catch links in the element](#catch-links-in-the-element)
 
 importance: 5
@@ -331,6 +357,8 @@ All we need is to catch the `contents.onclick` and use `confirm` to ask the user
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/aleE38sfmV3CM7kB?p=preview)
 
+> **One-line summary:** One delegated click handler on the container plus `confirm` on the link catches every link, even ones added later.
+
 ### [Image gallery](#image-gallery)
 
 importance: 5
@@ -348,3 +376,5 @@ solution
 The solution is to assign the handler to the container and track clicks. If a click is on the `<a>` link, then change `src` of `#largeImg` to the `href` of the thumbnail.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/M87V9DEGPlAgeyOk?p=preview)
+
+> **One-line summary:** Delegate clicks on the gallery container and copy the thumbnail's `href` into the big image's `src`.

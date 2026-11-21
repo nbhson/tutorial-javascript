@@ -4,17 +4,21 @@
 
 <!-- fetched: 2026-09-14 -->
 
-An element receives the focus when the user either clicks on it or uses the `Tab` key on the keyboard. There’s also an `autofocus` HTML attribute that puts the focus onto an element by default when a page loads and other means of getting the focus.
+An element receives the focus when the user either clicks on it or uses the `Tab` key on the keyboard. Think of focus as a stage spotlight: whatever it shines on is the element currently taking input. There's also an `autofocus` HTML attribute that puts the focus onto an element by default when a page loads and other means of getting the focus.
 
-Focusing on an element generally means: “prepare to accept the data here”, so that’s the moment when we can run the code to initialize the required functionality.
+Focusing on an element generally means: "prepare to accept the data here", so that's the moment when we can run the code to initialize the required functionality.
 
-The moment of losing the focus (“blur”) can be even more important. That’s when a user clicks somewhere else or presses `Tab` to go to the next form field, or there are other means as well.
+The moment of losing the focus ("blur") can be even more important. That's when a user clicks somewhere else or presses `Tab` to go to the next form field, or there are other means as well.
 
-Losing the focus generally means: “the data has been entered”, so we can run the code to check it or even to save it to the server and so on.
+Losing the focus generally means: "the data has been entered", so we can run the code to check it or even to save it to the server and so on — like a cashier double-checking the receipt the moment you step away from the counter.
 
-There are important peculiarities when working with focus events. We’ll do the best to cover them further on.
+There are important peculiarities when working with focus events. We'll do the best to cover them further on.
+
+> **One-line summary:** Focus is the spotlight marking where input goes, and blur is the best moment to check what was typed.
 
 ## [Events focus/blur](#events-focus-blur)
+
+This section introduces the two core events `focus`/`blur` and puts them straight to work on form validation — something you'll do in every project.
 
 The `focus` event is called on focusing, and `blur` – when the element loses the focus.
 
@@ -53,9 +57,13 @@ input.onfocus = function() {
 </script>
 ```
 
-Modern HTML allows us to do many validations using input attributes: `required`, `pattern` and so on. And sometimes they are just what we need. JavaScript can be used when we want more flexibility. Also we could automatically send the changed value to the server if it’s correct.
+Modern HTML allows us to do many validations using input attributes: `required`, `pattern` and so on. And sometimes they are just what we need. JavaScript can be used when we want more flexibility. Also we could automatically send the changed value to the server if it's correct.
+
+> **One-line summary:** `focus` fires when an input is entered and `blur` when it's left — a perfect pair for validating form fields.
 
 ## [Methods focus/blur](#methods-focus-blur)
+
+This section moves from listening to commanding: setting or removing focus from code, plus a way to trap the user in a field — with a warning about when not to.
 
 Methods `elem.focus()` and `elem.blur()` set/unset the focus on the element.
 
@@ -89,9 +97,9 @@ It works in all browsers except Firefox ([bug](https://bugzilla.mozilla.org/show
 
 If we enter something into the input and then try to use `Tab` or click away from the `<input>`, then `onblur` returns the focus back.
 
-Please note that we can’t “prevent losing focus” by calling `event.preventDefault()` in `onblur`, because `onblur` works *after* the element lost the focus.
+Please note that we can't "prevent losing focus" by calling `event.preventDefault()` in `onblur`, because `onblur` works *after* the element lost the focus.
 
-In practice though, one should think well, before implementing something like this, because we generally *should show errors* to the user, but *should not prevent their progress* in filling our form. They may want to fill other fields first.
+In practice though, one should think well, before implementing something like this, because we generally *should show errors* to the user, but *should not prevent their progress* in filling our form. They may want to fill other fields first — holding a visitor at the counter by force only annoys them.
 
 JavaScript-initiated focus loss
 
@@ -100,21 +108,25 @@ A focus loss can occur for many reasons.
 One of them is when the visitor clicks somewhere else. But also JavaScript itself may cause it, for instance:
 
 - An `alert` moves focus to itself, so it causes the focus loss at the element (`blur` event), and when the `alert` is dismissed, the focus comes back (`focus` event).
-- If an element is removed from DOM, then it also causes the focus loss. If it is reinserted later, then the focus doesn’t return.
+- If an element is removed from DOM, then it also causes the focus loss. If it is reinserted later, then the focus doesn't return — like taking a chair away and putting it back: the person who sat there has already left.
 
 These features sometimes cause `focus/blur` handlers to misbehave – to trigger when they are not needed.
 
 The best recipe is to be careful when using these events. If we want to track user-initiated focus-loss, then we should avoid causing it ourselves.
 
+> **One-line summary:** `focus()`/`blur()` control focus from code, but don't trap users — and remember that alerts and DOM removal also steal focus.
+
 ## [Allow focusing on any element: tabindex](#allow-focusing-on-any-element-tabindex)
+
+This section explains `tabindex` — the key to making any element (even a `<div>`) focusable, which you'll need for custom components and accessibility.
 
 By default, many elements do not support focusing.
 
 The list varies a bit between browsers, but one thing is always correct: `focus/blur` support is guaranteed for elements that a visitor can interact with: `<button>`, `<input>`, `<select>`, `<a>` and so on.
 
-On the other hand, elements that exist to format something, such as `<div>`, `<span>`, `<table>` – are unfocusable by default. The method `elem.focus()` doesn’t work on them, and `focus/blur` events are never triggered.
+On the other hand, elements that exist to format something, such as `<div>`, `<span>`, `<table>` – are unfocusable by default. The method `elem.focus()` doesn't work on them, and `focus/blur` events are never triggered.
 
-This can be changed using HTML-attribute `tabindex`.
+This can be changed using HTML-attribute `tabindex`. Think of it as issuing an entry ticket: only elements with a ticket may join the `Tab` queue.
 
 Any element becomes focusable if it has `tabindex`. The value of the attribute is the order number of the element when `Tab` (or something like that) is used to switch between them.
 
@@ -129,7 +141,7 @@ There are two special values:
 - `tabindex="0"` puts an element among those without `tabindex`. That is, when we switch elements, elements with `tabindex=0` go after elements with `tabindex ≥ 1`.
 
   Usually it’s used to make an element focusable, but keep the default switching order. To make an element a part of the form on par with `<input>`.
-- `tabindex="-1"` allows only programmatic focusing on an element. The `Tab` key ignores such elements, but method `elem.focus()` works.
+- `tabindex="-1"` allows only programmatic focusing on an element. The `Tab` key ignores such elements, but method `elem.focus()` works — like a guest entering through the back door, skipping the main queue.
 
 For instance, here’s a list. Click the first item and press `Tab`:
 
@@ -154,9 +166,13 @@ The property `elem.tabIndex` works too
 
 We can add `tabindex` from JavaScript by using the `elem.tabIndex` property. That has the same effect.
 
+> **One-line summary:** `tabindex` opens the focus door for any element: `0` keeps the default order, positive numbers go first, and `-1` means focus-by-code only.
+
 ## [Delegation: focusin/focusout](#delegation-focusin-focusout)
 
-Events `focus` and `blur` do not bubble.
+This section tackles a classic annoyance: `focus/blur` don't bubble, so a handler on the `<form>` never fires — and shows two ways around it.
+
+Events `focus` and `blur` do not bubble. (Bubbling is when an event "floats up" from a child to its ancestors — like a rumor spreading from the person involved to the whole neighborhood.)
 
 For instance, we can’t put `onfocus` on the `<form>` to highlight it, like this:
 
@@ -197,7 +213,7 @@ Second, there are `focusin` and `focusout` events – exactly the same as `focus
 
 Note that they must be assigned using `elem.addEventListener`, not `on<event>`.
 
-So here’s another working variant:
+So here's another working variant:
 
 ```
 <form id="form">
@@ -213,6 +229,8 @@ So here’s another working variant:
 </script>
 ```
 
+> **One-line summary:** Since `focus/blur` don't bubble, use a capturing handler or the bubbling pair `focusin/focusout` when catching events on a parent.
+
 ## [Summary](#summary)
 
 Events `focus` and `blur` trigger on an element focusing/losing focus.
@@ -223,6 +241,8 @@ Their specials are:
 - Most elements do not support focus by default. Use `tabindex` to make anything focusable.
 
 The current focused element is available as `document.activeElement`.
+
+> **One-line summary:** Remember three things: `focus/blur` don't bubble, `tabindex` makes anything focusable, and `document.activeElement` tells you who holds the spotlight.
 
 ---
 
@@ -250,6 +270,8 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/c9KqjiReHjcIkGvo?p=preview)
 
+> **One-line summary:** Practice toggling `<div>` ↔ `<textarea>` using click, `Enter` and blur events.
+
 ### [Edit TD on click](#edit-td-on-click)
 
 importance: 5
@@ -274,6 +296,8 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/Lnr1JsNqWZe8KpeL?p=preview)
 
+> **One-line summary:** Practice turning a table cell into a same-size input and managing exactly one editing cell at a time.
+
 ### [Keyboard-driven mouse](#keyboard-driven-mouse)
 
 importance: 4
@@ -292,8 +316,10 @@ solution
 
 We can use `mouse.onclick` to handle the click and make the mouse “moveable” with `position:fixed`, then `mouse.onkeydown` to handle arrow keys.
 
-The only pitfall is that `keydown` only triggers on elements with focus. So we need to add `tabindex` to the element. As we’re forbidden to change HTML, we can use `mouse.tabIndex` property for that.
+The only pitfall is that `keydown` only triggers on elements with focus. So we need to add `tabindex` to the element. As we're forbidden to change HTML, we can use `mouse.tabIndex` property for that.
 
 P.S. We also can replace `mouse.onclick` with `mouse.onfocus`.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/FzIo4brtQ43K5fGI?p=preview)
+
+> **One-line summary:** Practice combining focus, `keydown` and `mouse.tabIndex` to control an element from the keyboard.

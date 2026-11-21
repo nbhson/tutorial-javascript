@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Có 6 static methods trong class `Promise`. Chúng ta sẽ nhanh chóng đề cập đến các trường hợp sử dụng của chúng ở đây.
+Có 6 static methods trong class `Promise`. Chúng ta sẽ nhanh chóng đề cập đến các trường hợp sử dụng của chúng ở đây. Hãy hình dung promise như các đơn hàng đang giao: 6 phương thức này là 6 cách chờ và gom đơn khác nhau.
 
 ## [Promise.all](#promise-all)
+
+Mục này nói về `Promise.all` — cách chạy nhiều việc song song rồi chờ tất cả cùng xong. Bạn cần nó khi kết quả chỉ dùng được khi đủ cả.
 
 Giả sử chúng ta muốn nhiều promise thực hiện song song và chờ đến khi tất cả chúng sẵn sàng.
 
@@ -34,7 +36,7 @@ Promise.all([
 ]).then(alert); // 1,2,3 khi các promise sẵn sàng: mỗi promise đóng góp một thành viên mảng
 ```
 
-Xin lưu ý rằng thứ tự của các thành viên mảng kết quả giống như trong các promise nguồn của nó. Mặc dù promise đầu tiên mất nhiều thời gian nhất để resolve, nó vẫn là đầu tiên trong mảng kết quả.
+Xin lưu ý rằng thứ tự của các thành viên mảng kết quả giống như trong các promise nguồn của nó. Mặc dù promise đầu tiên mất nhiều thời gian nhất để resolve, nó vẫn là đầu tiên trong mảng kết quả. Nghĩa là mảng kết quả giữ đúng "chỗ ngồi" như lúc xuất phát, bất kể ai về trước ai về sau.
 
 Một mẹo phổ biến là ánh xạ một mảng dữ liệu công việc vào một mảng các promise, và sau đó gói nó vào `Promise.all`.
 
@@ -95,7 +97,7 @@ Promise.all([
 
 Trong trường hợp có lỗi, các promise khác bị bỏ qua
 
-Nếu một promise reject, `Promise.all` ngay lập tức reject, hoàn toàn quên các promise khác trong danh sách. Kết quả của chúng bị bỏ qua.
+Nếu một promise reject, `Promise.all` ngay lập tức reject, hoàn toàn quên các promise khác trong danh sách. Kết quả của chúng bị bỏ qua. Giống như chuyến xe đò: một người hủy vé là cả chuyến coi như hủy, dù những người khác vẫn ngồi trên xe.
 
 Ví dụ, nếu có nhiều lệnh gọi `fetch`, như trong ví dụ ở trên, và một cái thất bại, những cái khác sẽ tiếp tục thực thi, nhưng `Promise.all` sẽ không theo dõi chúng nữa. Chúng sẽ cuối cùng settle, nhưng kết quả của chúng sẽ bị bỏ qua.
 
@@ -119,7 +121,11 @@ Promise.all([
 
 Vì vậy chúng ta có thể chuyển các giá trị sẵn có đến `Promise.all` khi tiện lợi.
 
+> **Tóm gọn 1 câu:** `Promise.all` chạy nhiều việc song song và trả mảng kết quả đúng thứ tự — nhưng một lỗi là toàn bộ coi như hỏng.
+
 ## [Promise.allSettled](#promise-allsettled)
+
+Mục này nói về `Promise.allSettled` — phiên bản khoan dung hơn của `Promise.all`. Nó không bỏ cuộc khi có một promise lỗi.
 
 Một bổ sung gần đây
 
@@ -179,6 +185,8 @@ Vì vậy cho mỗi promise chúng ta nhận được trạng thái và `value/e
 
 ### [Polyfill](#polyfill)
 
+Mục này cho bạn cách "tự chế" `Promise.allSettled` cho browser cũ chưa hỗ trợ. Polyfill là miếng vá: viết lại tính năng mới bằng công cụ cũ.
+
 Nếu trình duyệt không hỗ trợ `Promise.allSettled`, dễ dàng để polyfill:
 
 ```
@@ -200,7 +208,11 @@ Handler đó biến một kết quả thành công `value` thành `{status:'fulf
 
 Bây giờ chúng ta có thể sử dụng `Promise.allSettled` để nhận kết quả của *tất cả* các promise đã cho, ngay cả khi một số trong số chúng reject.
 
+> **Tóm gọn 1 câu:** `Promise.allSettled` chờ tất cả rồi báo từng kết quả thành công hay thất bại — dùng khi bạn cần trọn bộ kết quả dù có lỗi lẻ tẻ.
+
 ## [Promise.race](#promise-race)
+
+Mục này nói về `Promise.race` — cuộc đua: ai về trước thì lấy kết quả của người đó. Hữu ích khi bạn muốn "đặt giới hạn thời gian" cho một tác vụ.
 
 Giống như `Promise.all`, nhưng chỉ chờ promise settle đầu tiên và nhận kết quả (hoặc lỗi) của nó.
 
@@ -222,9 +234,13 @@ Promise.race([
 
 Promise đầu tiên ở đây nhanh nhất, vì vậy nó trở thành kết quả. Sau khi promise đã settled đầu tiên "chiến thắng cuộc đua", tất cả các kết quả/lỗi tiếp theo bị bỏ qua.
 
+> **Tóm gọn 1 câu:** `Promise.race` lấy kết quả của promise về trước — kể cả lỗi, còn lại bị bỏ qua.
+
 ## [Promise.any](#promise-any)
 
-Giống như `Promise.race`, nhưng chỉ chờ promise fulfilled đầu tiên và nhận kết quả của nó. Nếu tất cả các promise đã cho đều reject, thì promise được trả về bị reject với [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) — một đối tượng lỗi đặc biệt lưu trữ tất cả các lỗi promise trong thuộc tính `errors` của nó.
+Mục này nói về `Promise.any` — cũng là cuộc đua nhưng chỉ tính thành công. Lỗi giữa đường không được tính, phải tìm người chiến thắng "đẹp" đầu tiên.
+
+Giống như `Promise.race`, nhưng chỉ chờ promise fulfilled đầu tiên và nhận kết quả của nó. Nếu tất cả các promise đã cho đều reject, thì promise được trả về bị reject với [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) — một đối tượng lỗi đặc biệt lưu trữ tất cả các lỗi promise trong thuộc tính `errors` của nó. Hãy tưởng tượng gọi lần lượt các tiệm pizza: tiệm nào nhận đơn trước thì lấy tiệm đó, còn nếu tất cả đều từ chối thì bạn có danh sách các lời từ chối.
 
 Cú pháp là:
 
@@ -259,13 +275,19 @@ Promise.any([
 
 Như bạn có thể thấy, các đối tượng lỗi cho các promise thất bại có sẵn trong thuộc tính `errors` của đối tượng `AggregateError`.
 
+> **Tóm gọn 1 câu:** `Promise.any` lấy thành công đầu tiên, bỏ qua lỗi; tất cả đều lỗi thì nhận `AggregateError` gom đủ danh sách lỗi.
+
 ## [Promise.resolve/reject](#promise-resolve-reject)
+
+Mục này nói về hai phương thức tạo promise "tức thì" — không cần `new Promise` dài dòng. Ngày nay chúng ít dùng, nhưng bạn vẫn gặp trong code cũ.
 
 Các phương thức `Promise.resolve` và `Promise.reject` hiếm khi cần trong mã hiện đại, vì cú pháp `async/await` (chúng ta sẽ đề cập đến nó [một chút sau](/async-await)) làm cho chúng hơi lỗi thời.
 
 Chúng ta đề cập đến chúng ở đây cho đầy đủ và cho những người không thể sử dụng `async/await` vì lý do nào đó.
 
 ### [Promise.resolve](#promise-resolve)
+
+Mục này nói về `Promise.resolve` — cách bọc một giá trị sẵn có vào promise. Hữu ích khi hàm của bạn bắt buộc phải trả về promise.
 
 `Promise.resolve(value)` tạo một promise đã resolved với kết quả `value`.
 
@@ -298,7 +320,11 @@ function loadCached(url) {
 
 Chúng ta có thể viết `loadCached(url).then(…)`, vì hàm được đảm bảo trả về một promise. Chúng ta luôn có thể sử dụng `.then` sau `loadCached`. Đó là mục đích của `Promise.resolve` ở dòng `(*)`.
 
+> **Tóm gọn 1 câu:** `Promise.resolve` bọc giá trị sẵn có thành promise — để hàm luôn trả cùng một dạng, có cache hay không.
+
 ### [Promise.reject](#promise-reject)
+
+Mục này nói về `Promise.reject` — đối nghịch với `Promise.resolve`: tạo promise lỗi ngay lập tức.
 
 `Promise.reject(error)` tạo một promise đã rejected với `error`.
 
@@ -310,7 +336,11 @@ let promise = new Promise((resolve, reject) => reject(error));
 
 Trong thực tế, phương thức này hầu như không bao giờ được sử dụng.
 
+> **Tóm gọn 1 câu:** `Promise.reject` tạo promise lỗi ngay tại chỗ — hiếm khi cần trong code hiện đại.
+
 ## [Tóm tắt](#summary)
+
+Mục này gom lại 6 phương thức thành danh sách tra nhanh. Khi quên cú pháp, quay lại đây là đủ.
 
 Có 6 static methods của class `Promise`:
 
@@ -324,3 +354,5 @@ Có 6 static methods của class `Promise`:
 6. `Promise.reject(error)` – tạo một promise đã rejected với lỗi đã cho.
 
 Trong tất cả những cái này, `Promise.all` có lẽ là phổ biến nhất trong thực tế.
+
+> **Tóm gọn 1 câu:** `Promise.all` gom kết quả (một lỗi là hỏng cả), `allSettled` chờ đủ, `race` lấy người về trước, `any` lấy thành công đầu tiên, còn `resolve`/`reject` tạo promise tức thì.

@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hàm tích hợp sẵn `eval` cho phép thực thi một chuỗi mã.
+Hàm tích hợp sẵn `eval` cho phép thực thi một chuỗi mã. Mục này giải thích `eval` làm được gì, vì sao nó có tiếng xấu ("eval là evil"), và các cách an toàn hơn để thay thế.
 
 Cú pháp là:
 
@@ -65,14 +65,14 @@ Trong chế độ strict, `eval` có môi trường lexical riêng. Vì vậy c�
 eval("let x = 5; function f() {}");
 
 alert(typeof x); // undefined (không có variable như vậy)
-// function f cũng không可见
+// function f cũng không nhìn thấy
 ```
 
 Nếu không có `use strict`, `eval` không có môi trường lexical riêng, vì vậy chúng ta sẽ thấy `x` và `f` từ bên ngoài.
 
 ## [Sử dụng "eval"](#using-eval)
 
-Trong lập trình hiện đại, `eval` được sử dụng rất hạn chế. Người ta thường nói rằng "eval là evil".
+Trong lập trình hiện đại, `eval` được sử dụng rất hạn chế. Người ta thường nói rằng "eval là evil". Hãy hình dung `eval` như cho người lạ chiếc chìa khóa vạn năng vào nhà bạn: tiện thì có tiện, nhưng ai cầm chìa cũng mở được mọi cánh cửa — kể cả cánh cửa bạn không muốn ai mở.
 
 Lý do đơn giản: từ rất lâu, JavaScript là một ngôn ngữ yếu hơn nhiều, nhiều thứ chỉ có thể được thực hiện với `eval`. Nhưng thời gian đó đã qua một thập kỷ.
 
@@ -80,11 +80,11 @@ Hiện tại, gần như không có lý do gì để sử dụng `eval`. Nếu a
 
 Xin lưu ý rằng khả năng truy cập các biến outer của nó có các side-effects.
 
-Các công cụ minify mã (được sử dụng trước khi JS được đưa vào production, để nén nó) đổi tên các biến local thành các tên ngắn hơn (như `a`, `b` v.v.) để làm cho mã nhỏ hơn. Điều đó thường an toàn, nhưng không nếu `eval` được sử dụng, vì các biến local có thể được truy cập từ chuỗi mã eval. Vì vậy các công cụ minify không thực hiện đổi tên đó cho tất cả các biến có thể可见 từ `eval`. Điều đó ảnh hưởng tiêu cực đến tỷ lệ nén mã.
+Các công cụ minify mã (được sử dụng trước khi JS được đưa vào production, để nén nó) đổi tên các biến local thành các tên ngắn hơn (như `a`, `b` v.v.) để làm cho mã nhỏ hơn. Điều đó thường an toàn, nhưng không nếu `eval` được sử dụng, vì các biến local có thể được truy cập từ chuỗi mã eval. Vì vậy các công cụ minify không thực hiện đổi tên đó cho tất cả các biến có thể nhìn thấy từ `eval`. Điều đó ảnh hưởng tiêu cực đến tỷ lệ nén mã.
 
 Sử dụng các biến local outer bên trong `eval` cũng được coi là thực hành lập trình kém, vì nó làm cho việc bảo trì mã khó khăn hơn.
 
-Có hai cách để hoàn toàn an toàn khỏi các vấn đề như vậy.
+Có hai cách để hoàn toàn an toàn khỏi các vấn đề như vậy. Coi đây là "hai con đường lối ra" nếu buộc phải chạy mã từ chuỗi.
 
 **Nếu mã eval không sử dụng các biến outer, xin vui lòng gọi `eval` dưới dạng `window.eval(...)`:**
 
@@ -116,6 +116,8 @@ Một cuộc gọi đến `eval(code)` chạy chuỗi mã và trả về kết q
 - Có thể truy cập các biến local outer. Điều đó được coi là thực hành không tốt.
 - Thay vào đó, để eval mã trong global scope, sử dụng `window.eval(code)`.
 - Hoặc, nếu mã của bạn cần một số dữ liệu từ outer scope, sử dụng `new Function` và chuyển nó dưới dạng các đối số.
+
+> **Tóm gọn 1 câu:** `eval` chạy chuỗi mã và trả về kết quả câu cuối — nhưng trong code hiện đại, hãy coi nó là "chìa khóa vạn năng cho người lạ": cần thì dùng `window.eval` (global) hoặc `new Function` (truyền đối số) để khóa an toàn.
 
 ---
 

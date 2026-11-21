@@ -2,76 +2,39 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**String** là kiểu primitive dùng để biểu diễn **chuỗi ký tự** (văn bản). Trong JavaScript, string là **bất biến (immutable)** — mọi thao tác trên string đều tạo ra string mới, không sửa string gốc.
+Mục này giới thiệu kiểu string — "nguyên liệu văn bản" của mọi ứng dụng — và một đặc tính quan trọng: string là bất biến. Đọc để hiểu nền móng trước khi học các phương thức.
+
+**String** là kiểu primitive dùng để biểu diễn **chuỗi ký tự** (văn bản). Trong JavaScript, string là **bất biến (immutable)** — mọi thao tác trên string đều tạo ra string mới, không sửa string gốc. Hãy hình dung string như bản in sẵn trên giấy: bạn không tẩy xóa được chữ trên tờ giấy cũ — muốn thay đổi thì in một tờ mới.
 
 ### 3 cách tạo string
 
-```js
-var fullName_1 = 'Sơn Nguyễn';          // 1. dấu nháy đơn (single quotes)
-var fullName_2 = "Sơn Nguyễn";          // 2. dấu nháy kép (double quotes)
-var fullName_3 = `Tôi là ${firstName}`; // 3. template string (backticks, ES6)
-```
+Mục con này so sánh ba cách viết string — đọc để biết cách nào nên dùng cho tình huống nào.
+
+> 📄 **Code ví dụ:** [`examples/01-3-cach-tao-string.js`](examples/01-3-cach-tao-string.js)
 
 **Cách nên dùng:** Template string `` ` `` khi cần chèn biến (`${ten}`) hoặc viết chuỗi nhiều dòng; nháy đơn/kép tùy quán đội nhóm nhưng **giữ nhất quán** ( ESLint `quotes` rule enforce).
 
 **Cách tránh:** `new String('...')` — kết quả là **object** wrapper, không phải primitive:
 
-```js
-var fullName_2 = new String('Sơn Nguyễn'); // typeof === "object" ❌
-console.log(typeof fullName_2);            // "object"
-// Đừng dùng — mất tính primitive, methods khác primitive string
-```
+> 📄 **Code ví dụ:** [`examples/02-3-cach-tao-string.js`](examples/02-3-cach-tao-string.js)
 
 ### Ký tự đặc biệt (escape) bằng backslash `\`
 
-```js
-var fullName_3 = 'Sơn Nguyễn \\ là \'Siêu Nhân\'';
-console.log(fullName_3);
-// Sơn Nguyễn \ là 'Siêu Nhân'
-
-// Common escape sequences
-console.log("Line 1\nLine 2");     // newline
-console.log("Tab\there");         // tab
-console.log("Quote: \"hello\"");  // escaped quote
-console.log("Path: C:\\Users\\name"); // escaped backslash
-```
+> 📄 **Code ví dụ:** [`examples/03-ky-tu-ac-biet-escape-bang-backslash.js`](examples/03-ky-tu-ac-biet-escape-bang-backslash.js)
 
 ### Độ dài chuỗi — `.length`
 
-```js
-var fullName_4 = 'Sơn Nguyễn';
-console.log(fullName_4.length); // 10
-
-// Chú ý: `.length` đếm theo UTF-16 code units — ký tự Unicode phức tạp (emoji,một số characters) có thể tính thành 2
-console.log("😀".length);        // 2 — emoji là surrogate pair
-console.log("😀".length === 1);  // false
-// Dùng `[..."😀"].length` hoặc `Array.from("😀").length` để đếm đúng code points
-```
+> 📄 **Code ví dụ:** [`examples/04-o-dai-chuoi-length.js`](examples/04-o-dai-chuoi-length.js)
 
 ### Template string (ES6) — chèn biến + xuống dòng thoải mái
 
-```js
-var firstName = 'Sơn';
-var lastName = 'Nguyễn';
-var age = 23;
+Mục con này giới thiệu "công cụ tiên phong" của ES6: backtick ` — chèn biến `${...}` và xuống dòng tự nhiên như viết văn.
 
-var fullName_5 = `Tôi là ${firstName} ${lastName}, ${age} tuổi.`;
-console.log(fullName_5); // Tôi là Sơn Nguyễn, 23 tuổi.
-
-// Multi-line string — xuống dòng tự nhiên
-var html = `
-  <div class="card">
-    <h1>${title}</h1>
-    <p>${description}</p>
-  </div>
-`;
-
-// Expression trong template — tính toán được
-var result = `Tổng: ${1 + 2 + 3} | Format: ${(42).toFixed(2)}`;
-console.log(result); // "Tổng: 6 | Format: 42.00"
-```
+> 📄 **Code ví dụ:** [`examples/05-template-string-es6-chen-bien-xuong-dong-thoai.js`](examples/05-template-string-es6-chen-bien-xuong-dong-thoai.js)
 
 ### Các phương thức thao tác chuỗi thường dùng
+
+Mục con này là "hộp dụng cụ" đầy đủ nhất của string — không cần nhớ hết, chỉ cần biết có gì để quay lại tra khi cần.
 
 | Phương thức | Ý nghĩa | Trả về | Mutable? |
 |-------------|---------|--------|----------|
@@ -99,7 +62,13 @@ console.log(result); // "Tổng: 6 | Format: 42.00"
 | `padStart/targetWidth, padString)` | ES2017: padding đầu | string | — |
 | `padEnd(targetWidth, padString)` | ES2017: padding cuối | string | — |
 
+> **Cách đọc bảng này:** cột "Phương thức" là tên dụng cụ, "Ý nghĩa" cho biết nó làm gì, "Trả về" cho biết nhận lại cái gì — chú ý cột "Mutable?" toàn "—" vì string bất biến: không method nào sửa chuỗi gốc, tất cả trả về chuỗi mới.
+
+> **Tóm gọn 1 câu:** String là "tờ giấy in" bất biến — mọi method đều in ra tờ mới thay vì tẩy sửa tờ cũ, và template string là cách in đẹp nhất.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng string
+
+Mục này nêu lợi thế của string trong JS — đọc để thấy bộ công cụ văn bản đã sẵn sàng mà không cần thư viện.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -111,7 +80,11 @@ console.log(result); // "Tổng: 6 | Format: 42.00"
 | 6 | **Native JSON serialization** | `JSON.stringify()` serialize object → string, `JSON.parse()` ngược lại |
 | 7 | **DOM text content** | `.textContent`, `.innerText` — tương tác trực tiếp với DOM |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế; dòng 1 (bất biến) và dòng 2 (template string) là hai điểm JS string "ăn tiền" nhất — cột "Lý do" giải thích vì sao.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của string — bẫy 1 (method không sửa gốc) là hiểu lầm phổ biến nhất, bẫy 2 (`replace` chỉ thay lần đầu) là bug "âm thầm" hay gặp nhất.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -123,7 +96,13 @@ console.log(result); // "Tổng: 6 | Format: 42.00"
 | 6 | **Emoji length ≠ visual length** | `"😀".length` → `2` (surrogate pair) | Dùng `[...str].length` hoặc `Array.from(str).length` |
 | 7 | **`slice` vs `substring` khác âm index** | `"-1"`: `slice(-1)` = last char, `substring(-1)` = same as `substring(0)` | Dùng `slice` cho flexibility, nhớ `substring` không support âm |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 1–2 là "bắt buộc phải thuộc" còn 3–7 tra khi cần.
+
+> **Tóm gọn 1 câu:** Nhớ 2 điều là tránh 90% bẫy string: method trả về chuỗi mới (không sửa gốc), và `replace` thường chỉ thay lần đầu.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các việc đời thực với string — đọc để biết method nào "đúng việc" cho từng tình huống.
 
 1. **Hiển thị/chèn dữ liệu động vào giao diện** — `` `Chào ${name}` `` template string.
 2. **Xử lý form input** — `trim()` đầu vào, `includes('@')` validate email sơ bộ.
@@ -135,159 +114,35 @@ console.log(result); // "Tổng: 6 | Format: 42.00"
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ: từ method cơ bản đến kiểm tra chuỗi — làm tuần tự để thành thạo từng nhóm công cụ.
+
 ### Ví dụ 1: Các phương thức cơ bản
 
-```js
-var myString = 'Hoc JS tai JS F8 JS!';
-
-console.log(myString.length);           // 20 — độ dài
-console.log(myString.indexOf('JS'));    // 4  — vị trí đầu tiên
-console.log(myString.lastIndexOf('JS')); // 17 — vị trí cuối cùng
-console.log(myString.slice(4, 6));      // "JS" — cắt từ index 4 đến 5
-console.log(myString.slice(-6, -4));    // "F8" — index âm tính từ cuối
-console.log(myString.replace('JS', 'Javascript'));  // thay 1 chỗ đầu: "Hoc Javascript tai JS F8 JS!"
-console.log(myString.replace(/JS/g, 'Javascript')); // thay TẤT CẢ: "Hoc Javascript tai Javascript F8 Javascript!"
-
-var language = 'PHP, JS, CSS, HTML';
-console.log(language.split(','));       // ['PHP', ' JS', ' CSS', ' HTML'] — mảng 4 phần tử
-console.log('Javascript'.split(''));    // ['J','a','v','a','s','c','r','i','p','t'] — mảng ký tự
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-cac-phuong-thuc-co-ban.js`](examples/06-vi-du-1-cac-phuong-thuc-co-ban.js)
 
 ### Ví dụ 2: Template string — chèn biến và expression
 
-```js
-var ten = 'Sơn';
-var tuoi = 23;
-var khoahoc = 'JavaScript';
-
-// Cú pháp cơ bản
-var greeting = `Xin chào, tôi là ${ten}, ${tuoi} tuổi, học ${khoahoc}.`;
-console.log(greeting);
-// "Xin chào, tôi là Sơn, 23 tuổi, học JavaScript."
-
-// Expression phức tạp trong template
-var result = `Tổng: ${1 + 2 + 3} | Trung bình: ${((1 + 2 + 3) / 3).toFixed(2)}`;
-console.log(result);
-// "Tổng: 6 | Trung bình: 2.00"
-
-// Multi-line HTML generation
-var cardHTML = `
-  <div class="card">
-    <h2>${ten}</h2>
-    <p>Tuổi: ${tuoi}</p>
-    <span>Khoa: ${khoahoc}</span>
-  </div>
-`;
-console.log(cardHTML);
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-template-string-chen-bien-va.js`](examples/07-vi-du-2-template-string-chen-bien-va.js)
 
 ### Ví dụ 3: Tìm kiếm và thay thế
 
-```js
-var text = 'JavaScript là ngôn ngữ thú vị. Học JavaScript rất vui!';
-
-// indexOf — vị trí đầu tiên
-console.log(text.indexOf('ngôn ngữ'));   // 11
-console.log(text.indexOf('Python'));     // -1 (không tìm thấy)
-
-// lastIndexOf — vị trí cuối cùng
-console.log(text.lastIndexOf('JavaScript')); // 31
-
-// includes — kiểm tra tồn tại (ES2015)
-console.log(text.includes('thú vị'));    // true
-console.log(text.includes('Python'));    // false
-
-// search — regex
-console.log(text.search(/ngôn\s+ngữ/)); // 11
-
-// replace — thay 1 lần
-console.log(text.replace('JavaScript', 'TypeScript'));
-// "TypeScript là ngôn ngữ thú vị. Học JavaScript rất vui!"
-
-// replaceAll — thay tất cả (ES2021)
-console.log(text.replaceAll('JavaScript', 'TypeScript'));
-// "TypeScript là ngôn ngữ thú vị. Học TypeScript rất vui!"
-
-// replace với regex + flag g
-console.log(text.replace(/JavaScript/g, 'TypeScript'));
-// "TypeScript là ngôn ngữ thú vị. Học TypeScript rất vui!"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-tim-kiem-va-thay-the.js`](examples/08-vi-du-3-tim-kiem-va-thay-the.js)
 
 ### Ví dụ 4: Cắt và tách chuỗi
 
-```js
-var url = 'https://example.com/path/page.html';
-
-// slice — cắt (hỗ trợ index âm)
-console.log(url.slice(8));           // "example.com/path/page.html" — từ index 8 đến cuối
-console.log(url.slice(-5));          // ".html" — 5 ký tự cuối
-console.log(url.slice(8, 19));       // "example.com"
-
-// substring — tương tự slice nhưng không hỗ trợ index âm
-console.log(url.substring(8, 19));   // "example.com"
-
-// split — tách thành mảng
-var parts = url.split('/');
-console.log(parts);  // ['https:', '', 'example.com', 'path', 'page.html']
-
-var csv = 'Sơn,23,JavaScript';
-var [name, age, subject] = csv.split(',');
-console.log(name, age, subject);  // "Sơn" "23" "JavaScript"
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-cat-va-tach-chuoi.js`](examples/09-vi-du-4-cat-va-tach-chuoi.js)
 
 ### Ví dụ 5: Chuẩn hóa và format
 
-```js
-var rawInput = '  Hello   World  ';
-
-// trim — bỏ khoảng trắng hai đầu
-console.log(rawInput.trim());        // "Hello   World"
-
-// normalize khoảng trắng thừa
-var normalized = rawInput.trim().replace(/\s+/g, ' ');
-console.log(normalized);             // "Hello World"
-
-// toLowerCase / toUpperCase
-console.log('JavaScript'.toLowerCase()); // "javascript"
-console.log('JavaScript'.toUpperCase()); // "JAVASCRIPT"
-
-// padStart / padEnd — format số, ngày
-console.log(String(5).padStart(2, '0'));   // "05"
-console.log(String(42).padStart(5, '0'));  // "00042"
-console.log('abc'.padEnd(5, '-'));         // "abc--"
-
-// repeat
-console.log('=-'.repeat(5));               // "=-=-=-=-="
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-chuan-hoa-va-format.js`](examples/10-vi-du-5-chuan-hoa-va-format.js)
 
 ### Ví dụ 6: Kiểm tra chuỗi — startsWith, endsWith, includes
 
-```js
-var email = 'user@example.com';
-var filename = 'report.pdf';
-
-// startsWith — kiểm tra prefix
-console.log(email.startsWith('user'));     // true
-console.log(email.startsWith('@'));        // false
-
-// endsWith — kiểm tra suffix (phổ biến validate file extension)
-console.log(filename.endsWith('.pdf'));    // true
-console.log(filename.endsWith('.doc'));    // false
-
-// includes — kiểm tra containment
-console.log(email.includes('@'));          // true
-console.log(email.includes('gmail'));      // false
-
-// Kết hợp validate email đơn giản
-function isValidEmail(email) {
-  return email.includes('@') &&
-         email.startsWith('user') &&
-         email.endsWith('.com');
-}
-console.log(isValidEmail('user@example.com')); // true
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-kiem-tra-chuoi-startswith-endswith.js`](examples/11-vi-du-6-kiem-tra-chuoi-startswith-endswith.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt string methods cạnh các công cụ xử lý văn bản khác — đọc để biết khi nào nên mượn thêm "đồ nghề" ngoài.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -297,7 +152,11 @@ console.log(isValidEmail('user@example.com')); // true
 | **Library (Lodash `_.truncate`, `_.chars`)** | Consistent API, edge cases handled | Extra dependency | Large projects with many string ops |
 | **Template literals (ES6)** | Clean interpolation, multi-line | Slightly more memory than concat | Dynamic content generation |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" bên phải là "lời khuyên tóm tắt" — đọc nó trước; native methods là lựa chọn mặc định, regex và library chỉ mời khi bài toán phức tạp hơn.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen tốt khi xử lý chuỗi — vài quy tắc ngắn giúp code sạch và nhanh hơn.
 
 - **Dùng template literals** thay string concatenation `+` — clean hơn, ít bug quote nesting.
 - **Dùng `includes`/`startsWith`/`endsWith`** thay `indexOf > -1` — readable hơn, intent clear.
@@ -308,7 +167,11 @@ console.log(isValidEmail('user@example.com')); // true
 - **Tránh `new String()`** — luôn dùng literal hoặc `String()` function.
 - **Cache kết quả `split`/`replace`** nếu dùng nhiều lần — string immutable, gọi lại tốn CPU.
 
+> **Tóm gọn 1 câu:** Template literal cho ghép chuỗi, `includes`/`startsWith` cho kiểm tra, `replaceAll` cho thay toàn bộ, `trim` trước khi validate — bộ tứ thói quen của code xử lý văn bản sạch.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu coercion, regex, hay string operators.
 
 - Xem thêm: `02_data-types/01_primitive-types/` — overview 7 primitive types
 - Xem thêm: `02_data-types/01_primitive-types/03_value-vs-reference/` — string là primitive, copy by value

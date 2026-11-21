@@ -2,21 +2,19 @@
 
 ## Khái niệm
 
+Mục này nói về "tấm vải" thứ hai của browser: một tấm bitmap bạn tô trực tiếp bằng lệnh — đọc để hiểu tư duy canvas khác SVG chỗ nào và hệ quả của nó.
+
 `<canvas>` là vùng raster (pixel-based) vẽ bằng **Canvas 2D Context API**. Khác SVG -- canvas là 1 bitmap, không phải DOM tree. Mỗi pixel được vẽ trực tiếp vào buffer bộ nhớ.
 
-```js
-const canvas = document.querySelector("canvas");
-const ctx = canvas.getContext("2d");
-ctx.fillStyle = "coral";
-ctx.fillRect(50, 50, 100, 100);
-ctx.beginPath();
-ctx.arc(150, 100, 50, 0, Math.PI * 2);
-ctx.stroke();
-```
+Hãy hình dung: SVG là một bản vẽ kỹ thuật gồm nhiều mảnh ghép riêng (mỗi mảnh là một DOM node, cầm được, di chuyển được); canvas là một tờ giấy — bạn tô màu lên tờ giấy, và sau khi tô thì màu chỉ là màu, không còn "vật thể" nào để cầm.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem.js`](examples/01-khai-niem.js)
 
 Tư duy then chốt: khi bạn vẽ một hình tròn lên canvas, **không có "object hình tròn" nào tồn tại** — chỉ có màu các pixel thay đổi. Muốn di chuyển hình, bạn phải xóa vùng vẽ và vẽ lại toàn bộ. Đây là lý do mọi canvas app đều có animation loop (xem bài 02_2d-animation).
 
 ### Canvas vs SVG -- Sự khác biệt cốt lõi
+
+Mục này đặt hai "họa sĩ" cạnh nhau để so tài từng hạng mục — đọc bảng để quyết định công nghệ nào hợp bài toán của bạn.
 
 | | Canvas 2D | SVG |
 |---|---|---|
@@ -28,7 +26,13 @@ Tư duy then chốt: khi bạn vẽ một hình tròn lên canvas, **không có 
 | Animation | Native (clear + redraw) | CSS/JS on elements |
 | Use case | Games, image processing | Icons, charts, illustrations |
 
+> **Cách đọc bảng này:** mỗi hàng là một tiêu chí so sánh, mỗi cột là một "họa sĩ" — đọc theo hàng để trả lời từng câu hỏi cụ thể; hàng Use case là tóm tắt "mỗi người hợp nghề gì".
+
+> **Tóm gọn 1 câu:** Canvas là tờ giấy tô màu trực tiếp (nhanh, nhưng không cầm được từng hình), SVG là bộ mảnh ghép DOM (chậm hơn nhưng mỗi mảnh điều khiển riêng được).
+
 ## Điểm mạnh
+
+Mục này điểm lại sức mạnh của canvas — đọc để biết nó "vua" ở lĩnh vực nào.
 
 - Hiệu suất cao -- vẽ hàng ngàn object 60fps
 - Pixel-level control --> image filter, drawing app, photo editor
@@ -37,7 +41,11 @@ Tư duy then chốt: khi bạn vẽ một hình tròn lên canvas, **không có 
 - OffscreenCanvas cho web worker (không block main thread)
 - WebGL extension cho 3D graphics
 
+> **Tóm gọn 1 câu:** Canvas mạnh nhất ở số lượng (hàng ngàn object 60fps) và mức độ chi tiết (từng pixel) — vương quốc của game 2D, filter, drawing app.
+
 ## Lưu ý
+
+Mục này là "bản đồ mìn" — canvas trả hiệu năng bằng sự bất tiện, đọc để biết "giá" đó gồm những gì.
 
 - Canvas **không phải DOM** -- không attach event listener trực tiếp lên shape đã vẽ
 - Mỗi frame phải **clear** rồi **redraw** tất cả (không có incremental render)
@@ -50,20 +58,15 @@ Tư duy then chốt: khi bạn vẽ một hình tròn lên canvas, **không có 
 
 Trên màn hình Retina (dpr = 2), một canvas 300×300 CSS sẽ bị render ở 300×300 device pixels rồi phóng to 2 lần → **nhòe**. Cách chuẩn:
 
-```js
-function setupCanvas(canvas) {
-  const dpr = window.devicePixelRatio || 1;
-  const rect = canvas.getBoundingClientRect();
-  canvas.width = rect.width * dpr;   // buffer thật lớn hơn
-  canvas.height = rect.height * dpr;
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);               // hệ tọa độ code vẫn dùng CSS pixel
-  return ctx;
-}
-// Từ đây bạn vẽ theo tọa độ CSS pixel, browser tự scale sắc nét.
-```
+Ví von: giống như in ảnh 300px lên giấy khổ 600px rồi kéo dãn — ảnh không tự nét thêm, bạn phải chuẩn bị ảnh độ phân giải gấp đôi ngay từ đầu (`buffer = CSS size × dpr`).
+
+> 📄 **Code ví dụ:** [`examples/02-retina-hidpi-bay-so-1-cua-nguoi-moi.js`](examples/02-retina-hidpi-bay-so-1-cua-nguoi-moi.js)
+
+> **Tóm gọn 1 câu:** Nhòe trên Retina là vì buffer nhỏ hơn số pixel thật — nhân buffer với `devicePixelRatio` là hết.
 
 ## Khi nào dùng
+
+Mục này là "la bàn" — những tình huống dưới đây là vùng sở trường của canvas.
 
 - Game 2D (platformer, breakout, snake)
 - Drawing/painting app (brush, eraser, layers)
@@ -73,119 +76,35 @@ function setupCanvas(canvas) {
 
 ## Ví dụ 1: Basic Shapes
 
-```js
-const ctx = canvas.getContext("2d");
-
-// Rectangle
-ctx.fillStyle = "teal";
-ctx.fillRect(10, 10, 80, 60);
-ctx.strokeStyle = "#333";
-ctx.lineWidth = 2;
-ctx.strokeRect(10, 10, 80, 60);
-
-// Circle
-ctx.beginPath();
-ctx.arc(120, 40, 30, 0, Math.PI * 2);
-ctx.fillStyle = "crimson";
-ctx.fill();
-
-// Line
-ctx.beginPath();
-ctx.moveTo(10, 100);
-ctx.lineTo(200, 150);
-ctx.strokeStyle = "purple";
-ctx.lineWidth = 3;
-ctx.stroke();
-
-// Triangle
-ctx.beginPath();
-ctx.moveTo(100, 200);
-ctx.lineTo(150, 280);
-ctx.lineTo(50, 280);
-ctx.closePath();
-ctx.fillStyle = "orange";
-ctx.fill();
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-basic-shapes.js`](examples/03-vi-du-1-basic-shapes.js)
 
 Quy trình path cần thuộc như bảng cửu chương: `beginPath()` → `moveTo()` → các lệnh vẽ (`lineTo`, `arc`, `quadraticCurveTo`...) → `closePath()` (nếu muốn kín) → `fill()` và/hoặc `stroke()`. Quên gọi `fill()`/`stroke()` thì đường chỉ tồn tại trong bộ nhớ, không hiện lên.
 
+Hãy hình dung như vẽ bằng bút chì rồi mới tô màu: `beginPath` là nhấc bút, các lệnh vẽ là phác nét, còn `fill()`/`stroke()` mới là lúc mực thấm xuống giấy.
+
+> **Tóm gọn 1 câu:** Path canvas có 2 pha: phác nét trong bộ nhớ, rồi `fill()`/`stroke()` mới hiển thị — quên pha 2 là hình "vô hình".
+
 ## Ví dụ 2: Animation loop
 
-```js
-let x = 0;
-function draw() {
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
-  ctx.beginPath();
-  ctx.arc(x, 50, 20, 0, Math.PI * 2);
-  ctx.fillStyle = "coral";
-  ctx.fill();
-  x += 2;
-  if (x > canvas.width + 20) x = -20;
-  requestAnimationFrame(draw);
-}
-draw();
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-animation-loop.js`](examples/04-vi-du-2-animation-loop.js)
 
 ## Ví dụ 3: Transform & save/restore
 
 Transform (translate, rotate, scale) là cách "di chuyển bút vẽ" thay vì tự cộng tọa độ. `save()`/`restore()` hoạt động như một **stack** — save đẩy trạng thái hiện tại vào stack, restore lấy ra:
 
-```js
-// Vẽ 5 hình vuông xoay quanh một điểm, mỗi cái lệch 72°
-ctx.save();
-ctx.translate(150, 150);        // dời gốc tọa độ về tâm
-for (let i = 0; i < 5; i++) {
-  ctx.rotate((Math.PI * 2) / 5);
-  ctx.fillStyle = `hsl(${i * 72}, 70%, 60%)`;
-  ctx.fillRect(40, -10, 50, 20);
-}
-ctx.restore(); // trở về trạng thái trước khi translate/rotate — như chưa có gì xảy ra
-
-// Sau dòng này, vẽ tiếp ở (0,0) vẫn là góc trên trái như thường
-ctx.fillRect(0, 0, 20, 20);
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-transform-save-restore.js`](examples/05-vi-du-3-transform-save-restore.js)
 
 Tại sao cần save/restore? Vì `fillStyle`, `lineWidth`, transform... là **trạng thái toàn cục** của context — nếu hàm vẽ của bạn đổi trạng thái mà không restore, mọi hình vẽ sau đó đều bị ảnh hưởng.
 
+Ví von: `save()`/`restore()` như đặt lại bàn làm việc — trước khi thử kiểu vẽ mới, chụp lại "cảnh" bàn hiện tại; thử xong, restore là về đúng cảnh cũ, không lo lỡ tay đổi màu hay xoay bút quên trả.
+
 ## Ví dụ 4: Gradient & text
 
-```js
-// Gradient tuyến tính
-const grad = ctx.createLinearGradient(0, 0, 200, 0);
-grad.addColorStop(0, "coral");
-grad.addColorStop(1, "steelblue");
-ctx.fillStyle = grad;
-ctx.fillRect(10, 10, 200, 60);
-
-// Text
-ctx.fillStyle = "#333";
-ctx.font = "16px system-ui, sans-serif";
-ctx.fillText("Xin chào Canvas", 10, 100);
-ctx.font = "bold 24px sans-serif";
-ctx.textAlign = "center";
-ctx.fillText("Đậm hơn", 100, 140);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-gradient-text.js`](examples/06-vi-du-4-gradient-text.js)
 
 ## Ví dụ 5: Vẽ ảnh & image processing
 
-```js
-const img = new Image();
-img.onload = () => {
-  ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-
-  // Đọc pixel — nền tảng của mọi image filter
-  const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-  const d = imgData.data; // Uint8ClampedArray: [r,g,b,a, r,g,b,a, ...]
-
-  // Filter grayscale — truy cập pixel thô
-  for (let i = 0; i < d.length; i += 4) {
-    const gray = d[i] * 0.299 + d[i + 1] * 0.587 + d[i + 2] * 0.114;
-    d[i] = d[i + 1] = d[i + 2] = gray;
-  }
-  ctx.putImageData(imgData, 0, 0);
-};
-img.src = "photo.jpg"; // cùng origin, hoặc server phải có CORS header
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-ve-anh-image-processing.js`](examples/07-vi-du-5-ve-anh-image-processing.js)
 
 Lưu ý: `ctx.drawImage` với ảnh cross-origin (không có CORS) khiến canvas bị "tainted" — các lệnh `toDataURL()`, `toBlob()`, `getImageData()` sẽ throw `SecurityError`.
 
@@ -193,58 +112,17 @@ Lưu ý: `ctx.drawImage` với ảnh cross-origin (không có CORS) khiến canv
 
 Vì shape không phải DOM node, bạn tự kiểm tra tọa độ click:
 
-```js
-const circles = [{ x: 100, y: 100, r: 30 }];
-
-canvas.addEventListener("click", (e) => {
-  // đổi tọa độ chuột về hệ tọa độ canvas
-  const rect = canvas.getBoundingClientRect();
-  const mx = e.clientX - rect.left;
-  const my = e.clientY - rect.top;
-
-  // hit-test thủ công: duyệt các shape đã vẽ (bạn phải tự lưu chúng)
-  const hit = circles.find((c) => {
-    const dx = mx - c.x, dy = my - c.y;
-    return mx * mx + my * my <= c.r * c.r; // nằm trong đường tròn
-  });
-  if (hit) console.log("Clicked circle at", hit.x, hit.y);
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-6-hit-detection-tuong-tac-voi.js`](examples/08-vi-du-6-hit-detection-tuong-tac-voi.js)
 
 Đây là "giá" phải trả cho hiệu năng của canvas: thay vì browser lo hit-testing (như SVG), bạn tự quản lý danh sách object và viết thuật toán kiểm tra click. Với nhiều loại shape phức tạp, dùng `ctx.isPointInPath(x, y)` sau khi dựng path lại.
 
 ## Ví dụ 7: Tính năng tiện dụng của API hiện đại
 
-```js
-// roundRect — Baseline 2023, không cần tự viết path bo góc nữa
-ctx.roundRect(10, 10, 100, 50, 12); // cạnh cuối có bán kính bo
-ctx.fill();
-
-// Gradients, patterns
-const pattern = ctx.createPattern(img, "repeat");
-
-// Shadow
-ctx.shadowColor = "rgba(0,0,0,0.3)";
-ctx.shadowBlur = 8;
-ctx.shadowOffsetY = 3;
-
-// Compositing — vẽ sprite với blend mode
-ctx.globalCompositeOperation = "multiply";
-
-// Export
-canvas.toDataURL("image/png");           // string data URL
-canvas.toBlob((blob) => save(blob));      // Blob — nhẹ hơn cho file lớn
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-7-tinh-nang-tien-dung-cua.js`](examples/09-vi-du-7-tinh-nang-tien-dung-cua.js)
 
 ### OffscreenCanvas — vẽ ngoài main thread
 
-```js
-// Vẽ ở web worker, không block UI — hữu ích khi có hàng chục nghìn object
-const offscreen = new OffscreenCanvas(800, 600);
-const octx = offscreen.getContext("2d");
-// ...vẽ trong worker...
-// Chuyển kết quả về main thread: transferToImageBitmap() hoặc postMessage transfer
-```
+> 📄 **Code ví dụ:** [`examples/10-offscreencanvas-ve-ngoai-main-thread.js`](examples/10-offscreencanvas-ve-ngoai-main-thread.js)
 
 `OffscreenCanvas` được hỗ trợ tốt trên các browser hiện đại (Baseline 2024). Dùng khi canvas của bạn cần recompute nặng (filter, particle lớn) mà không muốn UI khựng.
 
@@ -258,7 +136,11 @@ Hỏi bản thân 3 câu, theo thứ tự:
 
 Trường hợp biên: chart vài trăm điểm nhưng cần hiệu năng mobile → vẫn nên cân nhắc Canvas; icon cần đổi màu theo theme → SVG với `currentColor`.
 
+> **Tóm gọn 1 câu:** Ba câu hỏi phóng to / tương tác / khối lượng — trả lời được là chọn được canvas hay SVG, không cần cảm tính.
+
 ## Bẫy tổng hợp
+
+Mục này là "hồ sơ án tích" của canvas — 6 lỗi phổ biến nhất, kèm triệu chứng và thuốc chữa.
 
 | # | Bẫy | Triệu chứng | Cách tránh |
 |---|---|---|---|
@@ -269,7 +151,11 @@ Trường hợp biên: chart vài trăm điểm nhưng cần hiệu năng mobile
 | 5 | Quên `restore()` | Màu/transform "dính" sang shape sau | `save()`/`restore()` theo cặp |
 | 6 | Vẽ trước khi `DOMContentLoaded` | Canvas size = 0 | Chạy code sau khi DOM ready |
 
+> **Cách đọc bảng này:** mỗi dòng là một "án tích" — nhìn cột Triệu chứng để nhận diện lỗi mình đang gặp, lần ngược ra cột Bẫy, rồi dùng cột Cách tránh như đơn thuốc.
+
 ## Checklist tự kiểm tra
+
+Mục này là "giấy ra Trưởng thành" của cả nhóm đồ họa — tick đủ 6 ô là bạn tự tin dùng canvas trong dự án thật.
 
 - [ ] Giải thích được canvas = bitmap vs SVG = DOM, và hệ quả của mỗi mô hình
 - [ ] Vẽ được rect, arc, line, path tự do

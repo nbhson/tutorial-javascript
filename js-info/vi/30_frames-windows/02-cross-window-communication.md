@@ -4,13 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Chính sách "Same Origin" (cùng trang/web) hạn chế quyền truy cập của các cửa sổ và khung vào nhau.
+Chính sách "Same Origin" (cùng trang/web) hạn chế quyền truy cập giữa các cửa sổ và khung.
 
-Ý tưởng là nếu một người dùng có hai trang mở: một từ `john-smith.com`, và trang kia là `gmail.com`, thì họ không muốn một script từ `john-smith.com` đọc thư của họ từ `gmail.com`. Vì vậy, mục đích của chính sách "Same Origin" là bảo vệ người dùng khỏi đánh cắp thông tin.
+Hãy hình dung nó như nội quy chung cư. Cư dân tòa này không được tự tiện vào tòa kia.
+
+Vì sao cần luật này? Tưởng tượng bạn mở hai tab: một tab `john-smith.com`, một tab `gmail.com`. Không ai muốn script của `john-smith.com` lục lọi thư trong `gmail.com`. Nên mục đích của chính sách này là bảo vệ người dùng khỏi đánh cắp thông tin.
 
 ## [Cùng origin (Same Origin)](#same-origin)
 
-Hai URL được gọi là có "cùng origin" nếu chúng có cùng giao thức, miền và cổng.
+Mục này trả lời câu hỏi: hai trang web khi nào được coi là "người cùng nhà". Bạn cần biết điều đó để đoán được script nào đụng được vào script nào.
+
+Hai URL gọi là có "cùng origin" khi chúng giống nhau ở 3 thứ: giao thức, miền và cổng.
+
+Hãy xem origin như địa chỉ nhà. Thiếu giống một mục là coi như khác nhà.
 
 Các URL sau đây đều có cùng origin:
 
@@ -27,19 +33,21 @@ Các URL sau đây thì không:
 
 Chính sách "Same Origin" quy định rằng:
 
-- nếu chúng ta có tham chiếu đến một cửa sổ khác, ví dụ popup được tạo bởi `window.open` hoặc một cửa sổ bên trong `<iframe>`, và cửa sổ đó đến từ cùng origin, thì chúng ta có quyền truy cập đầy đủ vào cửa sổ đó.
-- ngược lại, nếu nó đến từ origin khác, thì chúng ta không thể truy cập nội dung của cửa sổ đó: biến, tài liệu, bất cứ thứ gì. Ngoại lệ duy nhất là `location`: chúng ta có thể thay đổi nó (do đó chuyển hướng người dùng). Nhưng chúng ta không thể *đọc* location (vì vậy không thể biết người dùng đang ở đâu, không có rò rỉ thông tin).
+- Có tham chiếu tới cửa sổ khác, ví dụ popup từ `window.open` hay cửa sổ trong `<iframe>`? Nếu cùng origin, bạn được làm mọi thứ với nó.
+- Khác origin thì ngược lại. Không đụng được gì: biến, tài liệu, hết. Chỉ có một ngoại lệ là `location`: bạn được *ghi* (tức chuyển hướng người dùng), nhưng không được *đọc*. Nghĩa là không biết người dùng đang ở đâu. Không rò rỉ thông tin.
 
 ### [Trong thực tế: iframe](#in-action-iframe)
 
-Thẻ `<iframe>` chứa một cửa sổ nhúng riêng biệt, với các đối tượng `document` và `window` riêng biệt.
+Mục này cho thấy Same Origin áp dụng vào `<iframe>` ra sao. Iframe là thứ bạn sẽ gặp rất nhiều khi nhúng trang khác vào trang của mình.
+
+Thẻ `<iframe>` giống như một chiếc hộp kính đặt trong trang web. Bên trong là một cửa sổ riêng, có `document` và `window` riêng.
 
 Chúng ta có thể truy cập chúng bằng các thuộc tính:
 
 - `iframe.contentWindow` để lấy cửa sổ bên trong `<iframe>`.
 - `iframe.contentDocument` để lấy tài liệu bên trong `<iframe>`, viết tắt của `iframe.contentWindow.document`.
 
-Khi chúng ta truy cập thứ gì đó bên trong cửa sổ nhúng, trình duyệt kiểm tra xem iframe có cùng origin không. Nếu không thì quyền truy cập bị từ chối (ghi vào `location` là ngoại lệ, vẫn được phép).
+Khi bạn đụng vào thứ gì trong hộp kính, trình duyệt sẽ "soi" xem iframe có cùng origin không. Khác origin thì từ chối (ghi `location` vẫn được phép).
 
 Ví dụ, hãy thử đọc và ghi vào `<iframe>` từ origin khác:
 
@@ -73,12 +81,12 @@ Ví dụ, hãy thử đọc và ghi vào `<iframe>` từ origin khác:
 </script>
 ```
 
-Mã ở trên hiển thị lỗi cho mọi thao tác ngoại trừ:
+Mã ở trên hiển thị lỗi cho mọi thao tác, trừ:
 
-- Lấy tham chiếu đến cửa sổ con `iframe.contentWindow` – điều đó được phép.
+- Lấy tham chiếu đến cửa sổ con `iframe.contentWindow` – được phép.
 - Ghi vào `location`.
 
-Ngược lại, nếu `<iframe>` có cùng origin, chúng ta có thể làm mọi thứ với nó:
+Ngược lại, nếu `<iframe>` có cùng origin, chúng ta thoải mái làm mọi thứ với nó:
 
 ```
 <!-- iframe từ cùng trang web -->
@@ -94,37 +102,47 @@ Ngược lại, nếu `<iframe>` có cùng origin, chúng ta có thể làm mọ
 
 `iframe.onload` vs `iframe.contentWindow.onload`
 
-Sự kiện `iframe.onload` (trên thẻ `<iframe>`) về cơ bản giống với `iframe.contentWindow.onload` (trên đối tượng cửa sổ nhúng). Nó kích hoạt khi cửa sổ nhúng tải hoàn toàn với tất cả tài nguyên.
+Sự kiện `iframe.onload` (trên thẻ `<iframe>`) về cơ bản giống `iframe.contentWindow.onload` (trên cửa sổ nhúng). Cả hai đều kích hoạt khi iframe tải xong toàn bộ tài nguyên.
 
-…Nhưng chúng ta không thể truy cập `iframe.contentWindow.onload` cho iframe từ origin khác, vì vậy sử dụng `iframe.onload`.
+…Nhưng với iframe khác origin, chúng ta không đụng được `iframe.contentWindow.onload`. Nên cứ dùng `iframe.onload` cho an toàn.
+
+> **Tóm gọn 1 câu:** Cùng origin thì cửa sổ với nhau như người một nhà, khác origin thì chỉ được gõ cửa qua `location` (ghi) — và origin gồm 3 thứ: giao thức, miền, cổng.
 
 ## [Cửa sổ trên các subdomain: document.domain](#windows-on-subdomains-document-domain)
 
-Theo định nghĩa, hai URL với miền khác nhau có origin khác nhau.
+Mục này chỉ cách "xích lại gần nhau" giữa các subdomain. Bạn cần nó khi vài trang con của cùng một trang lớn phải nói chuyện với nhau.
 
-Nhưng nếu các cửa sổ chia sẻ cùng miền cấp hai, ví dụ `john.site.com`, `peter.site.com` và `site.com` (vì vậy miền cấp hai chung của chúng là `site.com`), chúng ta có thể khiến trình duyệt bỏ qua sự khác biệt đó, vì vậy chúng có thể được coi là đến từ "cùng origin" cho mục đích giao tiếp giữa các cửa sổ.
+Theo định nghĩa, hai URL khác miền là khác origin.
 
-Để làm được điều đó, mỗi cửa sổ như vậy nên chạy mã:
+Nhưng nếu các cửa sổ cùng miền cấp hai, ví dụ `john.site.com`, `peter.site.com` và `site.com` (miền cấp hai chung là `site.com`), chúng ta có thể bảo trình duyệt "nhắm mắt". Các cửa sổ được coi là "cùng origin" khi nói chuyện với nhau.
+
+Cách làm: mỗi cửa sổ như vậy chạy mã:
 
 ```
 document.domain = 'site.com';
 ```
 
-Vậy là đủ. Bây giờ chúng có thể tương tác mà không có hạn chế. Một lần nữa, điều đó chỉ có thể xảy ra đối với các trang có cùng miền cấp hai.
+Vậy là đủ. Giờ chúng tương tác thoải mái, không hạn chế. Chỉ áp dụng cho các trang cùng miền cấp hai thôi nhé.
 
 Đã lỗi thời, nhưng vẫn hoạt động
 
-Thuộc tính `document.domain` đang trong quá trình bị loại bỏ khỏi [specification](https://html.spec.whatwg.org/multipage/origin.html#relaxing-the-same-origin-restriction). Giao tiếp giữa các cửa sổ (được giải thích sớm hơn bên dưới) là giải pháp thay thế được đề xuất.
+Thuộc tính `document.domain` đang bị loại bỏ khỏi [specification](https://html.spec.whatwg.org/multipage/origin.html#relaxing-the-same-origin-restriction). Giao tiếp giữa các cửa sổ (postMessage, giới thiệu bên dưới) là giải pháp thay thế được khuyên dùng.
 
-Tuy nhiên, hiện tại tất cả các trình duyệt đều hỗ trợ nó. Và việc hỗ trợ sẽ được duy trì trong tương lai, để không phá vỡ mã cũ dựa vào `document.domain`.
+Tuy nhiên, hiện tại tất cả trình duyệt đều hỗ trợ nó. Và hỗ trợ sẽ được giữ trong tương lai, để không làm vỡ mã cũ đang dùng `document.domain`.
+
+> **Tóm gọn 1 câu:** Các subdomain cùng miền cấp hai đặt `document.domain` giống nhau thì được coi là cùng origin — nhưng cách này đang lỗi thời.
 
 ## [Iframe: cạm bẫy document sai](#iframe-wrong-document-pitfall)
 
-Khi một iframe đến từ cùng origin, và chúng ta có thể truy cập `document` của nó, có một cạm bẫy. Nó không liên quan đến các vấn đề cross-origin, nhưng quan trọng cần biết.
+Mục này cảnh báo một bẫy kinh điển với iframe cùng origin: nhặt nhầm "tài liệu giả". Biết bẫy này sẽ cứu bạn khỏi những bug rất khó hiểu.
 
-Ngay khi được tạo, iframe ngay lập tức có một tài liệu. Nhưng tài liệu đó khác với tài liệu đang tải vào nó!
+Khi iframe cùng origin và chúng ta đụng được `document` của nó, có một cạm bẫy. Nó không liên quan cross-origin, nhưng quan trọng cần biết.
 
-Vì vậy, nếu chúng ta làm điều gì đó với tài liệu ngay lập tức, nó có thể bị mất.
+Ngay khi vừa tạo, iframe lập tức có một tài liệu. Nhưng đó chưa phải tài liệu bạn chờ — tài liệu thật đang được nạp vào sau!
+
+Giống như bước vào quán quá sớm: bàn đã có người ngồi, nhưng chưa phải bàn của bạn.
+
+Vì vậy, nếu làm gì đó với tài liệu ngay lập tức, việc làm đó có thể bị mất.
 
 Hãy xem:
 
@@ -141,13 +159,13 @@ Hãy xem:
 </script>
 ```
 
-Chúng ta không nên làm việc với tài liệu của iframe chưa tải, vì đó là *tài liệu sai*. Nếu chúng ta đặt bất kỳ trình xử lý sự kiện nào lên nó, chúng sẽ bị bỏ qua.
+Chúng ta không nên làm việc với tài liệu của iframe chưa tải. Đó là *tài liệu sai*. Gắn trình xử lý sự kiện lên nó thì bị bỏ qua hết.
 
-Làm thế nào để phát hiện khoảnh khắc khi tài liệu có đó?
+Làm sao biết khoảnh khắc tài liệu đúng có mặt?
 
-Tài liệu đúng chắc chắn có đó khi `iframe.onload` kích hoạt. Nhưng nó chỉ kích hoạt khi toàn bộ iframe với tất cả tài nguyên được tải.
+Chắc chắn nhất là khi `iframe.onload` kích hoạt. Nhưng nó chỉ chạy khi cả iframe với mọi tài nguyên tải xong.
 
-Chúng ta có thể cố gắng bắt khoảnh khắc sớm hơn bằng cách sử dụng các kiểm tra trong `setInterval`:
+Muốn bắt sớm hơn? Dùng `setInterval` kiểm tra:
 
 ```
 <iframe src="/" id="iframe"></iframe>
@@ -167,7 +185,11 @@ Chúng ta có thể cố gắng bắt khoảnh khắc sớm hơn bằng cách s�
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Đừng đụng vào `document` của iframe chưa tải — đó là tài liệu giả; chờ `iframe.onload` hoặc dùng `setInterval` để bắt tài liệu thật.
+
 ## [Danh sách: window.frames](#collection-window-frames)
+
+Mục này giới thiệu `window.frames` — danh bạ cho các khung. Nó giúp bạn tìm cửa sổ con theo số thứ tự hoặc theo tên.
 
 Một cách khác để lấy đối tượng cửa sổ cho `<iframe>` – là lấy nó từ danh sách có tên `window.frames`:
 
@@ -185,13 +207,13 @@ Ví dụ:
 </script>
 ```
 
-Một iframe có thể có các iframe khác bên trong. Các đối tượng `window` tương ứng tạo thành một hệ thống phân cấp.
+Một iframe có thể chứa các iframe khác bên trong. Các đối tượng `window` tương ứng tạo thành một gia phả.
 
-Các liên kết điều hướng là:
+Các "liên hệ" trong gia phả là:
 
 - `window.frames` – danh sách các cửa sổ "con" (đối với các khung lồng nhau).
 - `window.parent` – tham chiếu đến cửa sổ "cha" (bên ngoài).
-- `window.top` – tham chiếu đến cửa sổ cha lớn nhất.
+- `window.top` – tham chiếu đến cửa sổ trên cùng, "ông tổ" của tất cả.
 
 Ví dụ:
 
@@ -199,7 +221,7 @@ Ví dụ:
 window.frames[0].parent === window; // true
 ```
 
-Chúng ta có thể sử dụng thuộc tính `top` để kiểm tra xem tài liệu hiện tại có đang mở trong khung hay không:
+Thuộc tính `top` còn giúp kiểm tra trang có đang nằm trong khung hay không:
 
 ```
 if (window == top) { // cửa sổ hiện tại == window.top?
@@ -209,18 +231,22 @@ if (window == top) { // cửa sổ hiện tại == window.top?
 }
 ```
 
+> **Tóm gọn 1 câu:** `window.frames`, `window.parent`, `window.top` là ba "liên hệ" giúp đi lên đi xuống trong gia phả các khung.
+
 ## [Thuộc tính iframe "sandbox"](#the-sandbox-iframe-attribute)
 
-Thuộc tính `sandbox` cho phép loại bỏ một số hành vi nhất định bên trong một `<iframe>` để ngăn nó thực thi mã không đáng tin cậy. Nó "sandbox" iframe bằng cách coi nó đến từ origin khác và/hoặc áp dụng các hạn chế khác.
+Mục này giải thích thuộc tính `sandbox` — "phòng giam" cho iframe. Bạn cần nó khi phải nhúng mã không đáng tin cậy vào trang của mình.
 
-Có một "tập hợp mặc định" các hạn chế được áp dụng cho `<iframe sandbox src="...">`. Nhưng nó có thể được nới lỏng nếu chúng ta cung cấp một danh sách các hạn chế được phân cách bằng khoảng trắng không nên áp dụng làm giá trị của thuộc tính, như thế này: `<iframe sandbox="allow-forms allow-popups">`.
+Thuộc tính `sandbox` cho phép khóa bớt một số hành vi bên trong `<iframe>`, để nó không chạy mã đáng ngờ. Nó "sandbox" iframe bằng cách coi nó đến từ origin khác và/hoặc áp thêm hạn chế.
 
-Nói cách khác, một thuộc tính `"sandbox"` trống đặt các hạn chế nghiêm ngặt nhất có thể, nhưng chúng ta có thể đặt một danh sách được phân cách bằng dấu cách của những cái chúng ta muốn bỏ.
+Có một "tập hợp mặc định" các hạn chế áp dụng cho `<iframe sandbox src="...">`. Muốn nới lỏng chỗ nào, liệt kê chỗ đó bằng dấu cách: `<iframe sandbox="allow-forms allow-popups">`.
+
+Nói cách khác: `sandbox` trống là khóa chặt nhất. Danh sách sau nó là những ổ khóa ta chọn tháo.
 
 Đây là danh sách các hạn chế:
 
 `allow-same-origin`
-:   Theo mặc định, `"sandbox"` bắt buộc chính sách "origin khác" cho iframe. Nói cách khác, nó khiến trình duyệt coi `iframe` đến từ origin khác, ngay cả khi `src` của nó trỏ đến cùng trang web. Với tất cả các hạn chế ám chỉ cho script. Tùy chọn này loại bỏ tính năng đó.
+:   Theo mặc định, `"sandbox"` ép iframe vào trạng thái "origin khác", kể cả khi `src` trỏ tới cùng trang web. Script trong đó dính đủ mọi hạn chế theo đó. Tùy chọn này gỡ khóa đó.
 
 `allow-top-navigation`
 :   Cho phép `iframe` thay đổi `parent.location`.
@@ -287,31 +313,35 @@ sandboxed.html
 
 Xin lưu ý:
 
-Mục đích của thuộc tính `"sandbox"` chỉ là *thêm nhiều hạn chế hơn*. Nó không thể xóa chúng. Cụ thể, nó không thể nới lỏng các hạn chế same-origin nếu iframe đến từ origin khác.
+Mục đích của `"sandbox"` chỉ là *thêm hạn chế*. Nó không thể bớt hạn chế. Đặc biệt, không thể nới lỏng same-origin nếu iframe vốn đến từ origin khác.
+
+> **Tóm gọn 1 câu:** `sandbox` là phòng giam cho iframe: mặc định khóa chặt, muốn tháo ổ khóa nào phải liệt kê ra — và chỉ thêm khóa được, không bớt khóa được.
 
 ## [Giao tiếp giữa các cửa sổ](#cross-window-messaging)
 
-Giao diện `postMessage` cho phép các cửa sổ trò chuyện với nhau bất kể chúng đến từ origin nào.
+Mục này dạy `postMessage` — "dịch vụ chuyển thư" giữa các cửa sổ. Nó hoạt động kể cả khi hai bên khác origin, miễn cả hai đồng ý.
 
-Vì vậy, đó là cách vượt qua chính sách "Same Origin". Nó cho phép một cửa sổ từ `john-smith.com` trò chuyện với `gmail.com` và trao đổi thông tin, nhưng chỉ khi cả hai đều đồng ý và gọi các hàm JavaScript tương ứng. Điều đó làm cho nó an toàn cho người dùng.
+Giao diện `postMessage` cho phép các cửa sổ trò chuyện với nhau bất kể origin.
+
+Đây là cách đi vòng qua chính sách "Same Origin". Cửa sổ từ `john-smith.com` nói chuyện được với `gmail.com` và trao đổi thông tin. Nhưng chỉ khi cả hai đồng ý và tự gọi các hàm JavaScript tương ứng. Nhờ đó vẫn an toàn cho người dùng.
 
 Giao diện có hai phần.
 
 ### [postMessage](#postmessage)
 
-Cửa sổ muốn gửi tin nhắn gọi phương thức [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window.postMessage) của cửa sổ nhận. Nói cách khác, nếu chúng ta muốn gửi tin nhắn đến `win`, chúng ta nên gọi `win.postMessage(data, targetOrigin)`.
+Cửa sổ muốn gửi thư thì gọi phương thức [postMessage](https://developer.mozilla.org/en-US/docs/Web/API/Window.postMessage) của cửa sổ nhận. Nói cách khác, muốn gửi tin nhắn tới `win`, hãy gọi `win.postMessage(data, targetOrigin)`.
 
 Các đối số:
 
 `data`
-:   Dữ liệu để gửi. Có thể là bất kỳ đối tượng nào, dữ liệu được sao chép bằng "thuật toán serialization có cấu trúc". IE chỉ hỗ trợ chuỗi, vì vậy chúng ta nên `JSON.stringify` các đối tượng phức tạp để hỗ trợ trình duyệt đó.
+:   Dữ liệu để gửi. Đối tượng nào cũng được. Dữ liệu được sao chép bằng "thuật toán serialization có cấu trúc" — như photo công chứng: bên nhận được bản riêng, không dùng chung bản gốc. IE chỉ hỗ trợ chuỗi, nên với đối tượng phức tạp hãy `JSON.stringify` để hỗ trợ trình duyệt đó.
 
 `targetOrigin`
-:   Chỉ định origin cho cửa sổ mục tiêu, vì vậy chỉ một cửa sổ từ origin đã cho mới nhận được tin nhắn.
+:   Chỉ định origin mà cửa sổ nhận phải có. Nhờ đó, chỉ cửa sổ từ đúng origin mới nhận được tin nhắn.
 
-`targetOrigin` là biện pháp an toàn. Hãy nhớ lại, nếu cửa sổ mục tiêu đến từ origin khác, chúng ta không thể đọc `location` của nó trong cửa sổ người gửi. Vì vậy, chúng ta không thể chắc chắn trang web nào đang mở trong cửa sổ dự định: người dùng có thể đã điều hướng đi chỗ khác, và cửa sổ người gửi không biết về điều đó.
+`targetOrigin` là biện pháp an toàn. Nhớ nhé: nếu cửa sổ nhận khác origin, chúng ta không đọc được `location` của nó. Nên chúng ta không chắc trang nào đang mở trong cửa sổ đó: người dùng có thể đã lướt đi chỗ khác, và cửa sổ gửi không hề hay biết.
 
-Việc chỉ định `targetOrigin` đảm bảo rằng cửa sổ chỉ nhận dữ liệu nếu nó vẫn đang ở trang web đúng. Quan trọng khi dữ liệu nhạy cảm.
+Chỉ định `targetOrigin` đảm bảo: thư chỉ được nhận nếu cửa sổ vẫn ở đúng trang. Quan trọng khi dữ liệu nhạy cảm.
 
 Ví dụ, ở đây `win` sẽ chỉ nhận tin nhắn nếu nó có tài liệu từ origin `http://example.com`:
 
@@ -325,7 +355,7 @@ Ví dụ, ở đây `win` sẽ chỉ nhận tin nhắn nếu nó có tài liệu
 </script>
 ```
 
-Nếu chúng ta không muốn kiểm tra đó, chúng ta có thể đặt `targetOrigin` thành `*`.
+Nếu không muốn kiểm tra đó, đặt `targetOrigin` thành `*`.
 
 ```
 <iframe src="http://example.com" name="example">
@@ -337,22 +367,26 @@ Nếu chúng ta không muốn kiểm tra đó, chúng ta có thể đặt `targe
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Gửi thư bằng `win.postMessage(data, targetOrigin)` — `targetOrigin` là trạm gác kiểm tra người nhận có đúng người không.
+
 ### [onmessage](#onmessage)
+
+Mục này nói về phía nhận thư. Cửa sổ nhận cần gắn trình xử lý cho sự kiện `message`, và nên kiểm tra người gửi trước khi tin.
 
 Để nhận tin nhắn, cửa sổ mục tiêu cần có trình xử lý trên sự kiện `message`. Nó kích hoạt khi `postMessage` được gọi (và kiểm tra `targetOrigin` thành công).
 
 Đối tượng sự kiện có các thuộc tính đặc biệt:
 
 `data`
-:   Dữ liệu từ `postMessage`.
+:   Dữ liệu từ `postMessage` — món quà trong thùng thư.
 
 `origin`
 :   Origin của người gửi, ví dụ `http://javascript.info`.
 
 `source`
-:   Tham chiếu đến cửa sổ người gửi. Chúng ta có thể ngay lập tức `source.postMessage(...)` lại nếu muốn.
+:   Tham chiếu đến cửa sổ người gửi. Muốn trả lời thì gọi ngay `source.postMessage(...)`.
 
-Để gán trình xử lý đó, chúng ta nên sử dụng `addEventListener`, cú pháp ngắn `window.onmessage` không hoạt động.
+Để gán trình xử lý đó, chúng ta phải dùng `addEventListener`. Cú pháp gọn `window.onmessage` không hoạt động.
 
 Đây là một ví dụ:
 
@@ -426,9 +460,11 @@ index.html
 </html>
 ```
 
+> **Tóm gọn 1 câu:** Bên nhận lắng nghe qua `addEventListener("message", ...)`, đọc `event.data`, và kiểm tra `event.origin` trước khi tin.
+
 ## [Tóm tắt](#summary)
 
-Để gọi các phương thức và truy cập nội dung của cửa sổ khác, chúng ta cần trước tiên có tham chiếu đến nó.
+Muốn gọi phương thức hay đụng vào nội dung của cửa sổ khác, trước hết phải có "tấm danh thiếp" — tham chiếu đến nó.
 
 Đối với popup, chúng ta có các tham chiếu sau:
 
@@ -441,7 +477,7 @@ index.html
 - `window.parent`, `window.top` là các tham chiếu đến cửa sổ cha và cửa sổ trên cùng,
 - `iframe.contentWindow` là cửa sổ bên trong thẻ `<iframe>`.
 
-Nếu các cửa sổ chia sẻ cùng origin (host, cổng, giao thức), thì các cửa sổ có thể làm bất cứ điều gì chúng muốn với nhau.
+Nếu các cửa sổ cùng origin (host, cổng, giao thức), chúng là người một nhà. Làm gì cũng được với nhau.
 
 Nếu không, chỉ các hành động sau là có thể:
 
@@ -464,3 +500,5 @@ Giao diện `postMessage` cho phép hai cửa sổ với mọi origin trò chuy�
    - `data` – dữ liệu, bất kỳ đối tượng nào ở mọi nơi ngoại trừ IE chỉ hỗ trợ chuỗi.
 
    Chúng ta nên sử dụng `addEventListener` để đặt trình xử lý cho sự kiện này bên trong cửa sổ mục tiêu.
+
+> **Tóm gọn 1 câu:** Có tham chiếu + cùng origin thì làm được mọi thứ; khác origin thì chỉ ghi `location` hoặc gửi thư qua `postMessage`.

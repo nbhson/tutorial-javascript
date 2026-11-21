@@ -1,0 +1,9 @@
+<!-- preload: tải sớm, ưu tiên cao — dùng cho font, CSS critical, JS entry -->
+<link rel="preload" href="/fonts/main.woff2" as="font" crossorigin>
+<link rel="preload" href="/css/critical.css" as="style">
+
+<!-- prefetch: tải khi rảnh — dùng cho tài nguyên trang kế tiếp -->
+<link rel="prefetch" href="/page2.js">
+
+<!-- preconnect: thiết lập kết nối TCP/TLS sớm — dùng cho domain bên thứ 3 -->
+<link rel="preconnect" href="https://cdn.example.com">

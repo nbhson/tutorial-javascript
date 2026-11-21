@@ -1,0 +1,10 @@
+# Express.js (Node)
+app.use(express.static('public', {
+  maxAge: '1y',                         # 1 year cache
+  immutable: true
+}));
+
+app.get('/api/data', (req, res) => {
+  res.set('Cache-Control', 'no-store'); // API response: never cache
+  res.json({ data: '...' });
+});

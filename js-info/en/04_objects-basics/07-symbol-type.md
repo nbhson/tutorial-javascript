@@ -4,20 +4,24 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This section answers a basic question: besides strings, what else can act as an object property key?
+
 By specification, only two primitive types may serve as object property keys:
 
 - string type, or
 - symbol type.
 
-Otherwise, if one uses another type, such as number, it’s autoconverted to string. So that `obj[1]` is the same as `obj["1"]`, and `obj[true]` is the same as `obj["true"]`.
+Otherwise, if one uses another type, such as a number, it’s autoconverted to string. So `obj[1]` is the same as `obj["1"]`, and `obj[true]` is the same as `obj["true"]`.
 
 Until now we’ve been using only strings.
 
-Now let’s explore symbols, see what they can do for us.
+Now let’s explore symbols and see what they can do for us.
 
 ## [Symbols](#symbols)
 
-A “symbol” represents a unique identifier.
+This section explains what a symbol is and how to create one.
+
+A “symbol” represents a unique identifier. Think of it like a freshly cut key: every call to `Symbol()` makes a new key, and two keys that look identical still open different locks.
 
 A value of this type can be created using `Symbol()`:
 
@@ -25,7 +29,7 @@ A value of this type can be created using `Symbol()`:
 let id = Symbol();
 ```
 
-Upon creation, we can give symbols a description (also called a symbol name), mostly useful for debugging purposes:
+Upon creation, we can give symbols a description (also called a symbol name), mostly useful for debugging purposes — like sticking a name label on your key:
 
 ```
 // id is a symbol with the description "id"
@@ -47,7 +51,9 @@ If you are familiar with Ruby or another language that also has some sort of “
 
 So, to summarize, a symbol is a “primitive unique value” with an optional description. Let’s see where we can use them.
 
-Symbols don’t auto-convert to a string
+**Symbols don’t auto-convert to a string**
+
+This part covers one surprising property of symbols: they refuse to turn into strings the way most values do.
 
 Most values in JavaScript support implicit conversion to a string. For instance, we can `alert` almost any value, and it will work. Symbols are special. They don’t auto-convert.
 
@@ -58,7 +64,7 @@ let id = Symbol("id");
 alert(id); // TypeError: Cannot convert a Symbol value to a string
 ```
 
-That’s a “language guard” against messing up, because strings and symbols are fundamentally different and should not accidentally convert one into another.
+That’s a “language guard” against messing up, because strings and symbols are fundamentally different and should not be accidentally converted into one another — like keeping house keys and sticky notes in separate pockets.
 
 If we really want to show a symbol, we need to explicitly call `.toString()` on it, like here:
 
@@ -67,18 +73,22 @@ let id = Symbol("id");
 alert(id.toString()); // Symbol(id), now it works
 ```
 
-Or get `symbol.description` property to show the description only:
+Or get the `symbol.description` property to show the description only:
 
 ```
 let id = Symbol("id");
 alert(id.description); // id
 ```
 
+> **One-line summary:** A symbol is JavaScript’s unique key — created with `Symbol()`, never duplicated, and never auto-converted to a string.
+
 ## [“Hidden” properties](#hidden-properties)
+
+This section shows the most useful trick with symbols: hiding properties that other code can’t touch by accident.
 
 Symbols allow us to create “hidden” properties of an object, that no other part of code can accidentally access or overwrite.
 
-For instance, if we’re working with `user` objects, that belong to a third-party code. We’d like to add identifiers to them.
+For instance, we’re working with `user` objects that belong to a third-party code. We’d like to add identifiers to them.
 
 Let’s use a symbol key for it:
 
@@ -96,7 +106,7 @@ alert( user[id] ); // we can access the data using the symbol as the key
 
 What’s the benefit of using `Symbol("id")` over a string `"id"`?
 
-As `user` objects belong to another codebase, it’s unsafe to add fields to them, since we might affect pre-defined behavior in that other codebase. However, symbols cannot be accessed accidentally. The third-party code won’t be aware of newly defined symbols, so it’s safe to add symbols to the `user` objects.
+As `user` objects belong to another codebase, it’s unsafe to add fields to them, since we might affect pre-defined behavior in that other codebase. However, symbols cannot be accessed accidentally. The third-party code won’t be aware of newly defined symbols, so it’s safe to add symbols to the `user` objects. Think of it like keeping a private box in a rented flat: the owner lives normally and never touches your box.
 
 Also, imagine that another script wants to have its own identifier inside `user`, for its own purposes.
 
@@ -125,7 +135,11 @@ user.id = "Their id value"
 // Boom! overwritten by another script!
 ```
 
+> **One-line summary:** A symbol key is your "private box" inside someone else's object: nobody knows about it, nobody touches it, so it never gets overwritten by accident.
+
 ### [Symbols in an object literal](#symbols-in-an-object-literal)
+
+This part points out a small syntax detail that’s easy to forget.
 
 If we want to use a symbol in an object literal `{...}`, we need square brackets around it.
 
@@ -142,9 +156,13 @@ let user = {
 
 That’s because we need the value from the variable `id` as the key, not the string “id”.
 
+> **One-line summary:** To use a symbol as a key in an object literal, wrap it in square brackets `[id]` — without them you’d get the string "id".
+
 ### [Symbols are skipped by for…in](#symbols-are-skipped-by-for-in)
 
-Symbolic properties do not participate in `for..in` loop.
+This section explains why symbol properties are “invisible” to ordinary loops and listing methods.
+
+Symbolic properties do not participate in the `for..in` loop.
 
 For instance:
 
@@ -179,15 +197,21 @@ alert( clone[id] ); // 123
 
 There’s no paradox here. That’s by design. The idea is that when we clone an object or merge objects, we usually want *all* properties to be copied (including symbols like `id`).
 
+> **One-line summary:** `for..in` and `Object.keys` never see symbol properties, but `Object.assign` copies them anyway — one hides, the other clones everything.
+
 ## [Global symbols](#global-symbols)
+
+This section answers the opposite need: what if we *want* same-named symbols to be one and the same?
 
 As we’ve seen, usually all symbols are different, even if they have the same name. But sometimes we want same-named symbols to be same entities. For instance, different parts of our application want to access symbol `"id"` meaning exactly the same property.
 
-To achieve that, there exists a *global symbol registry*. We can create symbols in it and access them later, and it guarantees that repeated accesses by the same name return exactly the same symbol.
+To achieve that, there exists a *global symbol registry*. Picture it as a city-wide register: one name, one entry, shared by everyone.
+
+We can create symbols in it and access them later, and it guarantees that repeated accesses by the same name return exactly the same symbol.
 
 In order to read (create if absent) a symbol from the registry, use `Symbol.for(key)`.
 
-That call checks the global registry, and if there’s a symbol described as `key`, then returns it, otherwise creates a new symbol `Symbol(key)` and stores it in the registry by the given `key`.
+That call checks the global registry, and if there’s a symbol described as `key`, then returns it; otherwise it creates a new symbol `Symbol(key)` and stores it in the registry under the given `key`.
 
 For instance:
 
@@ -204,13 +228,19 @@ alert( id === idAgain ); // true
 
 Symbols inside the registry are called *global symbols*. If we want an application-wide symbol, accessible everywhere in the code – that’s what they are for.
 
-That sounds like Ruby
+**That sounds like Ruby**
+
+This aside is here to prevent a mix-up with other languages.
 
 In some programming languages, like Ruby, there’s a single symbol per name.
 
 In JavaScript, as we can see, that’s true for global symbols.
 
+> **One-line summary:** Want same-named symbols to be one and the same? Use `Symbol.for(key)` — it reads from and creates in a shared registry, so every caller gets the exact same symbol.
+
 ### [Symbol.keyFor](#symbol-keyfor)
+
+This part introduces the function that works in the opposite direction of `Symbol.for`.
 
 We have seen that for global symbols, `Symbol.for(key)` returns a symbol by name. To do the opposite – return a name by global symbol – we can use: `Symbol.keyFor(sym)`:
 
@@ -242,7 +272,11 @@ alert( Symbol.keyFor(localSymbol) ); // undefined, not global
 alert( localSymbol.description ); // name
 ```
 
+> **One-line summary:** `Symbol.for(key)` and `Symbol.keyFor(sym)` are a matched pair in the global registry — one maps name to symbol, the other symbol to name.
+
 ## [System symbols](#system-symbols)
+
+This section opens the door to a built-in “control panel” you can tweak.
 
 There exist many “system” symbols that JavaScript uses internally, and we can use them to fine-tune various aspects of our objects.
 
@@ -254,15 +288,19 @@ They are listed in the specification in the [Well-known symbols](https://tc39.gi
 - `Symbol.toPrimitive`
 - …and so on.
 
-For instance, `Symbol.toPrimitive` allows us to describe object to primitive conversion. We’ll see its use very soon.
+For instance, `Symbol.toPrimitive` allows us to describe object-to-primitive conversion. We’ll see its use very soon.
 
 Other symbols will also become familiar when we study the corresponding language features.
 
+> **One-line summary:** JavaScript ships many built-in `Symbol.*` dials — each one adjusts a built-in behavior, and you’ll meet them one by one.
+
 ## [Summary](#summary)
+
+This section packs up everything worth remembering about symbols.
 
 `Symbol` is a primitive type for unique identifiers.
 
-Symbols are created with `Symbol()` call with an optional description (name).
+Symbols are created with a `Symbol()` call with an optional description (name).
 
 Symbols are always different values, even if they have the same name. If we want same-named symbols to be equal, then we should use the global registry: `Symbol.for(key)` returns (creates if needed) a global symbol with `key` as the name. Multiple calls of `Symbol.for` with the same `key` return exactly the same symbol.
 
@@ -276,3 +314,5 @@ Symbols have two main use cases:
 2. There are many system symbols used by JavaScript which are accessible as `Symbol.*`. We can use them to alter some built-in behaviors. For instance, later in the tutorial we’ll use `Symbol.iterator` for [iterables](/iterable), `Symbol.toPrimitive` to setup [object-to-primitive conversion](/object-toprimitive) and so on.
 
 Technically, symbols are not 100% hidden. There is a built-in method [Object.getOwnPropertySymbols(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) that allows us to get all symbols. Also there is a method named [Reflect.ownKeys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) that returns *all* keys of an object including symbolic ones. But most libraries, built-in functions and syntax constructs don’t use these methods.
+
+> **One-line summary:** A symbol is an object’s unique key — used to hide properties safely, or to tweak built-in behavior through the ready-made `Symbol.*` symbols.

@@ -8,11 +8,13 @@ As we know from the chapter [Code structure](/structure), comments can be single
 
 We normally use them to describe how and why the code works.
 
+Think of comments as sticky notes left in the kitchen: the meal (code) should taste good on its own, but a note explaining “why this weird ingredient” saves the next cook a lot of guesswork.
+
 At first sight, commenting might be obvious, but novices in programming often use them wrongly.
 
 ## [Bad comments](#bad-comments)
 
-Novices tend to use comments to explain “what is going on in the code”. Like this:
+This section covers the comments that hurt more than help — read it to learn which notes to stop writing today. Novices tend to use comments to explain “what is going on in the code”, narrating every line like a sports commentator. Like this:
 
 ```
 // This code will do this thing (...) and that thing (...)
@@ -70,6 +72,8 @@ Now we can understand the code easily. The function itself becomes the comment. 
 
 ### [Recipe: create functions](#recipe-create-functions)
 
+This second recipe handles the opposite case: not one tangled block, but a long “shopping list” of steps — read it to learn how naming turns the list into a story.
+
 And if we have a long “code sheet” like this:
 
 ```
@@ -116,9 +120,11 @@ Once again, functions themselves tell what’s going on. There’s nothing to co
 
 In reality, we can’t totally avoid “explanatory” comments. There are complex algorithms. And there are smart “tweaks” for purposes of optimization. But generally we should try to keep the code simple and self-descriptive.
 
+> **One-line summary:** If you feel the urge to explain *what* code does, try renaming or factoring it into a function instead — the best comment is code that explains itself.
+
 ## [Good comments](#good-comments)
 
-So, explanatory comments are usually bad. Which comments are good?
+This section covers the comments worth keeping — read it to learn what to write when the code alone can’t tell the whole story. So, explanatory comments are usually bad. Which comments are good?
 
 Describe the architecture
 :   Provide a high-level overview of components, how they interact, what’s the control flow in various situations… In short – the bird’s eye view of the code. There’s a special language [UML](http://wikipedia.org/wiki/Unified_Modeling_Language) to build high-level architecture diagrams explaining the code. Definitely worth studying.
@@ -163,7 +169,11 @@ Why is the task solved this way?
 Any subtle features of the code? Where they are used?
 :   If the code has anything subtle and counter-intuitive, it’s definitely worth commenting.
 
+> **One-line summary:** Good comments answer *why* — the architecture, the usage, the reasoning behind a choice — not *what*, which the code should say by itself.
+
 ## [Summary](#summary)
+
+This section distills the article into a “comment this / avoid this” checklist.
 
 An important sign of a good developer is comments: their presence and even their absence.
 
@@ -181,3 +191,5 @@ Good comments allow us to maintain the code well, come back to it after a delay 
 - Put them in only if it’s impossible to make the code so simple and self-descriptive that it doesn’t require them.
 
 Comments are also used for auto-documenting tools like JSDoc3: they read them and generate HTML-docs (or docs in another format).
+
+> **One-line summary:** Comments are the sign of a good developer both when present and when absent — write *why*, let the code say *what*.

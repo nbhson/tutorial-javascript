@@ -6,6 +6,8 @@
 
 Quantifier thoạt nhìn trông rất đơn giản, nhưng thực ra chúng có thể gây khó hiểu.
 
+Quantifier giống như "nút nhân bản" trong máy photocopy. Bạn ra lệnh: nhân bản ký tự này mấy lần? Một lần, nhiều lần, hay tùy hỉ?
+
 Nếu ta dự định tìm kiếm thứ gì phức tạp hơn `/\d+/`, thì phải hiểu rõ cách thức hoạt động của quá trình tìm kiếm.
 
 Hãy lấy một bài toán dưới đây làm ví dụ.
@@ -17,6 +19,8 @@ Ví dụ: `"Hello, world"` nên trở thành `«Hello, world»`. Có những ki�
 Điều đầu tiên cần làm là định vị các chuỗi có dấu nháy, rồi ta có thể thay thế chúng.
 
 Một regular expression dạng `/".+"/g` (một dấu nháy, sau đó là nội dung gì đó, rồi đến dấu nháy còn lại) nghe có vẻ hợp lý, nhưng thực ra không phải vậy!
+
+Quan sát quan trọng: dấu chấm `.` trong regex là "thẻ vào cửa toàn phần". Nó cho phép vào bất kỳ ký tự nào, trừ xuống dòng.
 
 Hãy thử:
 
@@ -36,6 +40,8 @@ Có thể diễn đạt điều này rằng “sự tham lam là nguyên nhân c
 
 ## [Tìm kiếm kiểu greedy](#greedy-search)
 
+Mục này giải thích vì sao regex "tham lam" lấy nhiều hơn bạn cần. Hiểu được điều này, bạn sẽ tự sửa được regex.
+
 Để tìm một kết quả khớp, engine regular expression sử dụng thuật toán sau:
 
 - Với mỗi vị trí trong chuỗi
@@ -43,6 +49,8 @@ Có thể diễn đạt điều này rằng “sự tham lam là nguyên nhân c
   - Nếu không khớp, chuyển sang vị trí tiếp theo.
 
 Những cách diễn đạt chung chung này không cho thấy rõ tại sao regexp lại thất bại, vì vậy hãy làm rõ cách tìm kiếm hoạt động với pattern `".+"`.
+
+Trước khi đi từng bước, cần hiểu hai từ khóa. **Greedy** nghĩa là "tham lam": lấy càng nhiều càng tốt, như đi ăn buffet cứ chất đầy đĩa. **Backtrack** nghĩa là "đi lùi": lấy thừa rồi phải trả lại từng cái một.
 
 1. Ký tự đầu tiên của pattern là dấu nháy `"`.
 
@@ -85,15 +93,23 @@ Những cách diễn đạt chung chung này không cho thấy rõ tại sao reg
 
 Đó có lẽ không phải điều ta mong đợi, nhưng đó là cách nó hoạt động.
 
+Giống như bạn mặc cả mua 1 kg cam mà người bán cứ gom cả sạp vào túi. Rồi lần lượt bỏ bớt ra, đến khi đúng 1 kg mới dừng.
+
 **Ở chế độ greedy (mặc định), ký tự có quantifier được lặp lại càng nhiều lần càng tốt.**
 
 Engine regexp thêm vào kết quả khớp càng nhiều ký tự càng có thể với `.+`, rồi nếu phần còn lại của pattern không khớp, sẽ rút ngắn lại một một.
 
 Với bài toán của ta, ta muốn thứ khác. Đó là nơi chế độ lazy có thể giúp ích.
 
+> **Tóm gọn 1 câu:** Greedy là mặc định — regex lấy dài nhất có thể rồi mới lùi từng bước (backtrack) để khớp phần còn lại.
+
 ## [Chế độ lazy](#lazy-mode)
 
-Chế độ lazy của quantifier là ngược lại với chế độ greedy. Nó có nghĩa: “lặp lại với số lần tối thiểu”.
+Mục này chỉ ra cách "kìm hãm" regex tham lam. Chỉ cần thêm một dấu `?` là đủ.
+
+Chế độ lazy của quantifier là ngược lại với chế độ greedy. Nó có nghĩa: "lặp lại với số lần tối thiểu".
+
+Nếu greedy là khách buffet chất đầy đĩa, thì lazy là người đi chợ: cần bao nhiêu lấy bấy nhiêu, thiếu lại mua sau.
 
 Ta có thể bật nó bằng cách đặt dấu hỏi `'?'` sau quantifier, để nó trở thành `*?` hoặc `+?` hoặc thậm chí `??` với `'?'`.
 
@@ -154,6 +170,8 @@ alert( "123 456".match(/\d+ \d+?/) ); // 123 4
 
    Chế độ lazy không lặp lại thứ gì nếu không cần. Pattern đã hoàn tất, nên ta xong việc. Ta có kết quả khớp `123 4`.
 
+> **Tóm gọn 1 câu:** Thêm `?` sau quantifier (`+?`, `*?`, `??`) để chuyển sang lazy — chỉ lặp đủ ít nhất rồi thử khớp phần còn lại ngay.
+
 Tối ưu hóa
 
 Các engine regular expression hiện đại có thể tối ưu các thuật toán nội bộ để chạy nhanh hơn. Vì vậy chúng có thể hoạt động hơi khác so với thuật toán được mô tả.
@@ -162,11 +180,17 @@ Nhưng để hiểu regular expression hoạt động như thế nào và để 
 
 Các regular expression phức tạp khó tối ưu, nên việc tìm kiếm có thể hoạt động y như cách đã mô tả.
 
+> **Tóm gọn 1 câu:** Engine thật có thể tối ưu nhanh hơn, nhưng mô hình greedy/lazy ở trên vẫn là cách đúng để suy luận khi viết regex.
+
 ## [Cách tiếp cận khác](#alternative-approach)
+
+Mục này cho thấy trick khác hay hơn lazy trong nhiều tình huống: dùng "lớp ký tự loại trừ".
 
 Với regexp, thường có nhiều hơn một cách để làm cùng một việc.
 
 Trong trường hợp của ta, ta có thể tìm các chuỗi có dấu nháy mà không cần chế độ lazy bằng regexp `"[^"]+"`:
+
+Cú pháp `[^"]` giống như bouncer ở cửa quán: "ai trừ dấu nháy đều được vào". Gặp dấu nháy là đá ra — vòng lặp dừng ngay.
 
 ```
 let regexp = /"[^"]+"/g;
@@ -283,6 +307,10 @@ alert( str1.match(regexp) ); // null, no matches, that's correct
 alert( str2.match(regexp) ); // <a href="link1" class="doc">, <a href="link2" class="doc">
 ```
 
+Giải thích nhanh vì sao `[^"]*` thắng cuộc: nó dừng tại dấu nháy *gần nhất*. Còn `.*?` lazy thì đi tìm cặp `" class="doc">` xa nhất, dễ tràn qua tag khác.
+
+> **Tóm gọn 1 câu:** Khi lazy vẫn tràn, hãy dùng lớp loại trừ như `[^"]*` — dừng đúng tại ký tự ngăn cách gần nhất.
+
 ## [Tóm tắt](#summary)
 
 Quantifier có hai chế độ hoạt động:
@@ -293,7 +321,9 @@ Greedy
 Lazy
 :   Được bật bằng dấu hỏi `?` sau quantifier. Engine regexp thử khớp phần còn lại của pattern trước mỗi lần lặp của ký tự có quantifier.
 
-Như ta đã thấy, chế độ lazy không phải là “thần dược” cho việc tìm kiếm kiểu greedy. Một phương án thay thế là tìm kiếm greedy được “tinh chỉnh” với các ngoại lệ, như trong pattern `"[^"]+"`.
+Như ta đã thấy, chế độ lazy không phải là "thần dược" cho việc tìm kiếm kiểu greedy. Một phương án thay thế là tìm kiếm greedy được "tinh chỉnh" với các ngoại lệ, như trong pattern `"[^"]+"`.
+
+> **Tóm gọn 1 câu:** Greedy lấy tối đa, lazy lấy tối thiểu (`+?`, `*?`), và khi cả hai lúng túng thì dùng lớp loại trừ `[^"]+`.
 
 ---
 
@@ -318,6 +348,8 @@ Kết quả là: `123 4`.
 Đầu tiên, `\d+?` kiểu lazy thử lấy ít chữ số nhất có thể, nhưng nó phải đạt đến khoảng trắng, nên nó lấy `123`.
 
 Sau đó `\d+?` thứ hai chỉ lấy một chữ số, vì như vậy là đủ.
+
+> **Tóm gọn 1 câu:** Lazy lấy ít nhất có thể nhưng vẫn phải để pattern tổng thể khớp, nên `123` và `4` là kết quả.
 
 ### [Tìm chú thích HTML](#find-html-comments)
 
@@ -351,6 +383,8 @@ let str = `... <!-- My -- comment
 alert( str.match(regexp) ); // '<!-- My -- comment \n test -->', '<!---->'
 ```
 
+> **Tóm gọn 1 câu:** `<!--.*?-->` với flag `s` dừng ngay trước `-->` đầu tiên và ăn cả chú thích nhiều dòng.
+
 ### [Tìm tag HTML](#find-html-tags)
 
 Tạo một regular expression để tìm tất cả các tag HTML (cả mở và đóng) với thuộc tính của chúng.
@@ -378,3 +412,5 @@ let str = '<> <a href="/"> <input type="radio" checked> <b>';
 
 alert( str.match(regexp) ); // '<a href="/">', '<input type="radio" checked>', '<b>'
 ```
+
+> **Tóm gọn 1 câu:** `<[^<>]+>` là "khu vực cấm ngoặc nhọn" — ăn mọi thứ giữa hai dấu `<>` rồi dừng đúng ở đó.

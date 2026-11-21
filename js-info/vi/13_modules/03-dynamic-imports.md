@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Export và import statements mà chúng ta đã đề cập trong các chương trước được gọi là "static". Cú pháp rất đơn giản và nghiêm ngặt.
+Export và import statements mà chúng ta đã đề cập trong các chương trước được gọi là "static". Cú pháp rất đơn giản và nghiêm ngặt. Mục này trước tiên cho bạn thấy "nghiêm ngặt" nghĩa là gì, rồi giới thiệu cửa hậu linh hoạt: `import()`.
 
 Đầu tiên, chúng ta không thể dynamic generate bất kỳ parameters nào của `import`.
 
@@ -26,11 +26,13 @@ if(...) {
 }
 ```
 
-Đó là vì `import`/`export` nhằm cung cấp một backbone cho cấu trúc mã. Đó là một điều tốt, vì cấu trúc mã có thể được phân tích, các module có thể được gather và bundle vào một file bởi các công cụ đặc biệt, unused exports có thể được xóa ("tree-shaken"). Điều đó chỉ có thể vì cấu trúc của imports/exports là đơn giản và cố định.
+Đó là vì `import`/`export` nhằm cung cấp một backbone cho cấu trúc mã. Đó là một điều tốt, vì cấu trúc mã có thể được phân tích, các module có thể được gather và bundle vào một file bởi các công cụ đặc biệt, unused exports có thể được xóa ("tree-shaken"). Điều đó chỉ có thể vì cấu trúc của imports/exports là đơn giản và cố định — như bản đồ nhà được vẽ sẵn từ trước thì thợ (bundlers) mới đo đạc được.
 
 Nhưng làm thế nào để chúng ta import một module một cách dynamic, theo yêu cầu?
 
 ## [Biểu thức import()](#the-import-expression)
+
+Mục này giới thiệu biểu thức `import(module)` — "gọi món theo yêu cầu": module nào cần thì lúc đó mới tải.
 
 Biểu thức `import(module)` tải module và trả về một promise resolve vào một module object chứa tất cả exports của nó. Nó có thể được gọi từ bất cứ đâu trong mã.
 
@@ -131,3 +133,5 @@ Xin lưu ý:
 Mặc dù `import()` trông giống như một function call, nó là một cú pháp đặc biệt chỉ tình cờ sử dụng parentheses (tương tự như `super()`).
 
 Vì vậy chúng ta không thể copy `import` vào một variable hoặc sử dụng `call/apply` với nó. Nó không phải là một function.
+
+> **Tóm gọn 1 câu:** `import()` là "gọi món theo yêu cầu" — trả về promise, gọi được từ bất cứ đâu, nhưng nhớ rằng nó là cú pháp đặc biệt chứ không phải hàm thật.

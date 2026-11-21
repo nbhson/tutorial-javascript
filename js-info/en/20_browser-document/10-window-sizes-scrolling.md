@@ -8,7 +8,11 @@ How do we find the width and height of the browser window? How do we get the ful
 
 For this type of information, we can use the root document element `document.documentElement`, that corresponds to the `<html>` tag. But there are additional methods and peculiarities to consider.
 
+Think of this chapter as measuring a window before hanging curtains: you need to know the glass size, the full wall size including hidden parts, and how to slide the view up or down.
+
 ## [Width/height of the window](#width-height-of-the-window)
+
+This section covers measuring the visible area of the browser window — read it to learn which property to use and why `window.innerWidth` can mislead you.
 
 To get window width and height, we can use the `clientWidth/clientHeight` of `document.documentElement`:
 
@@ -41,7 +45,11 @@ Please note: top-level geometry properties may work a little bit differently whe
 
 In modern HTML we should always write `DOCTYPE`.
 
+> **One-line summary:** For the usable window size use `documentElement.clientWidth/clientHeight` — it subtracts the scrollbar, which `window.innerWidth/innerHeight` includes.
+
 ## [Width/height of the document](#width-height-of-the-document)
+
+This section covers measuring the whole document, including the part scrolled out of view — read it to learn the odd `Math.max` recipe that works reliably everywhere.
 
 Theoretically, as the root document element is `document.documentElement`, and it encloses all the content, we could measure the document’s full size as `document.documentElement.scrollWidth/scrollHeight`.
 
@@ -61,7 +69,11 @@ alert('Full document height, with scrolled out part: ' + scrollHeight);
 
 Why so? Better don’t ask. These inconsistencies come from ancient times, not a “smart” logic.
 
+> **One-line summary:** The document's full height is the *maximum* of six geometry properties — an ugly historical workaround, but the only one that's reliable.
+
 ## [Get the current scroll](#page-scroll)
+
+This section covers reading the current scroll position — read it to learn the one property pair that works in all browsers.
 
 DOM elements have their current scroll state in their `scrollLeft/scrollTop` properties.
 
@@ -83,9 +95,13 @@ For historical reasons, both properties exist, but they are the same:
 - `window.pageXOffset` is an alias of `window.scrollX`.
 - `window.pageYOffset` is an alias of `window.scrollY`.
 
+> **One-line summary:** `window.pageXOffset/pageYOffset` (aliases: `scrollX/scrollY`) read the current scroll — simple, universal, and read-only.
+
 ## [Scrolling: scrollTo, scrollBy, scrollIntoView](#window-scroll)
 
 Important:
+
+This section covers changing the scroll position from code — read it to learn the difference between scrolling *relatively* and scrolling *to absolute coordinates*.
 
 To scroll the page with JavaScript, its DOM must be fully built.
 
@@ -110,7 +126,11 @@ Alternatively, there’s a simpler, universal solution: special methods [window.
 
 These methods work for all browsers the same way.
 
+> **One-line summary:** `scrollBy` moves the page *by* some pixels, `scrollTo` jumps *to* a fixed spot — like walking a few steps versus teleporting to an address.
+
 ## [scrollIntoView](#scrollintoview)
+
+This section covers the most convenient scrolling method — read it to learn how to bring any element into view with one call.
 
 For completeness, let’s cover one more method: [elem.scrollIntoView(top)](https://developer.mozilla.org/en-US/docs/Web/API/Element/scrollIntoView).
 
@@ -127,7 +147,11 @@ And this button scrolls the page to position itself at the bottom:
 
 this.scrollIntoView(false)
 
+> **One-line summary:** `elem.scrollIntoView(top)` is the "spotlight" button: it scrolls the page until `elem` is on stage, aligned to the top (default) or bottom.
+
 ## [Forbid the scrolling](#forbid-the-scrolling)
+
+This section covers freezing the page in place — read it to learn the `overflow: "hidden"` trick and its one drawback.
 
 Sometimes we need to make the document “unscrollable”. For instance, when we need to cover the page with a large message requiring immediate attention, and we want the visitor to interact with that message, not with the document.
 
@@ -147,7 +171,11 @@ The drawback of the method is that the scrollbar disappears. If it occupied some
 
 That looks a bit odd, but can be worked around if we compare `clientWidth` before and after the freeze. If it increased (the scrollbar disappeared), then add `padding` to `document.body` in place of the scrollbar to keep the content width the same.
 
+> **One-line summary:** `document.body.style.overflow = "hidden"` is the page's parking brake — but compensate the vanished scrollbar with padding, or the content will jump.
+
 ## [Summary](#summary)
+
+This section recaps all the geometry and scrolling tools in two short lists — read it as a cheat sheet before writing layout code.
 
 Geometry:
 
@@ -170,3 +198,5 @@ Scrolling:
   - `window.scrollTo(pageX,pageY)` – absolute coordinates,
   - `window.scrollBy(x,y)` – scroll relative the current place,
   - `elem.scrollIntoView(top)` – scroll to make `elem` visible (align with the top/bottom of the window).
+
+> **One-line summary:** Measure with `clientWidth/clientHeight`, read scroll with `pageXOffset/pageYOffset`, move scroll with `scrollTo`/`scrollBy`/`scrollIntoView` — that's the whole toolkit.

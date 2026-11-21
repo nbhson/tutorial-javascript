@@ -2,12 +2,18 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về `Object.is()` — "phiên bản nghiêm ngặt hơn" của `===`, chỉ khác đúng 2 trường hợp đặc biệt. Đọc để biết khi nào phép so sánh thông thường trượt bài và `Object.is` vào cuộc.
+
 `Object.is(a, b)` (ES2015/ES6) thực hiện **SameValue** algorithm — giống `===` nhưng sửa 2 lỗi thiết kế:
 
 1. **NaN** được coi là bằng chính nó (`NaN === NaN` → `false`, `Object.is(NaN, NaN)` → `true`)
 2. **`-0` và `+0`** được phân biệt (`-0 === +0` → `true`, `Object.is(-0, +0)` → `false`)
 
+Ví von: `===` là cửa hàng bán "số 0 chung chung" — 0 nào cũng là 0; `Object.is` là cửa hàng ghi chú kỹ — số 0 âm và dương là hai món hàng khác nhau, còn NaN thì hai "khách ma" trùng tên vẫn được nhận ra là một người.
+
 ### Thuật toán SameValue (ECMA-262 §7.2.13)
+
+Mục này là "sổ tay nội quy" của `Object.is` — bạn sẽ thấy toàn bộ khác biệt nằm gọn trong phần xử lý Number.
 
 ```
 1. Nếu a cùng kiểu (Type):
@@ -22,25 +28,13 @@
 
 Tóm lại, toàn bộ khác biệt giữa `Object.is` và `===` nằm trong **2 dòng** xử lý Number: NaN và ±0. Mọi kiểu khác (string, boolean, null, undefined, object) hành xử y hệt `===`.
 
+> **Tóm gọn 1 câu:** `Object.is` = `===` + hai bản vá: nhận ra NaN bằng chính nó, và tách riêng -0 với +0.
+
 ### Polyfill — tự viết Object.is() bằng ===
 
-Đây là câu hỏi phỏng vấn kinh điển, và cũng là polyfill chính thức trong spec (ECMA-262 Annex B):
+Mục này mổ xẻ câu hỏi phỏng vấn kinh điển: viết lại `Object.is` chỉ bằng `===` — vừa luyện tư duy, vừa là polyfill chính thức trong spec (ECMA-262 Annex B).
 
-```js
-if (!Object.is) {
-  Object.is = function (x, y) {
-    // Trường hợp giống === :
-    if (x === y) {
-      // Lưu ý đặc biệt duy nhất: 0 === -0 nhưng Object.is(-0, 0) phải là false.
-      // Mẹo: 1/0 = +Infinity, 1/-0 = -Infinity → phân biệt được hai dấu zero
-      return x !== 0 || 1 / x === 1 / y;
-    }
-    // Trường hợp khác === : NaN !== NaN, nhưng Object.is(NaN, NaN) = true
-    // (x !== x chỉ đúng khi x là NaN — đây là cách nhận diện NaN duy nhất trước Number.isNaN)
-    return x !== x && y !== y;
-  };
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-polyfill-tu-viet-object-is-bang.js`](examples/01-polyfill-tu-viet-object-is-bang.js)
 
 Cả hai dòng "ma thuật" đều đáng hiểu kỹ:
 
@@ -48,6 +42,8 @@ Cả hai dòng "ma thuật" đều đáng hiểu kỹ:
 - `x !== x && y !== y` — NaN là giá trị duy nhất không bằng chính nó, nên phép kiểm tra "không tự bằng chính mình" chính là NaN detector.
 
 ## 📐 Khác biệt `===` vs `Object.is`
+
+Mục này đặt hai phép so sánh lên bàn cân từng trường hợp — đọc một lượt là thuộc lòng ranh giới giữa chúng.
 
 | Trường hợp | `===` | `Object.is` | Ghi chú |
 |---|---|---|---|
@@ -60,31 +56,21 @@ Cả hai dòng "ma thuật" đều đáng hiểu kỹ:
 | `{} === {}` | false | false | Khác reference |
 | `Object.is(NaN, NaN)` trong Map/Set | — | luôn true | Map/Set dùng SameValueZero (khác SameValue ở ±0!) |
 
+> **Cách đọc bảng này:** chỉ cần soi 2 dòng **in đậm** — đó là toàn bộ chỗ hai phép so sánh chia đường. Các dòng "Bình thường" chứng minh chúng đồng hành ở mọi trường hợp còn lại. Dòng cuối cảnh báo thêm một "người thứ ba" (SameValueZero) sẽ gặp ở bài sau.
+
 Chú ý dòng cuối: **Map/Set dùng SameValueZero**, không phải SameValue — SameValueZero coi `-0 === +0` (cùng entry), còn `Object.is` phân biệt. Đây là sự khác biệt tinh tế giữa 3 thuật toán, chi tiết đầy đủ ở `04_equality-comparisons/03_samevaluezero`.
 
 ### Nguồn gốc của -0 trong thực tế
 
+Mục này chứng minh `-0` không phải lý thuyết suông — nó sinh ra tự nhiên từ những phép tính bạn viết hằng ngày.
+
 `-0` không phải lý thuyết suông — nó sinh ra từ phép tính thông thường:
 
-```js
-Math.round(-0.4);   // -0
-Math.round(-0.5);   // -0
--1 * 0;             // -0
-0 * -Infinity;      // -0
--0;                 // -0 (literal)
-Object.freeze([-0])[0]; // -0
-Math.min(-0, -1) + 1;   // -0
-JSON.parse("-0");       // -0 (JSON hỗ trợ -0!)
-
-// Nhưng các phép "làm mờ dấu" dễ khiến bạn không nhận ra:
--0 + 0;              // 0  — cộng thêm thì mất dấu
--0 * 1;              // -0 — nhân vẫn giữ dấu
-Math.abs(-0);        // 0
--0 === 0;            // true — === che mất khác biệt
-Object.is(-0, 0);    // false — chỉ Object.is thấy được
-```
+> 📄 **Code ví dụ:** [`examples/02-nguon-goc-cua-0-trong-thuc-te.js`](examples/02-nguon-goc-cua-0-trong-thuc-te.js)
 
 ## ✅ Điểm mạnh
+
+Mục này kể "sở trường" của `Object.is` — đọc để biết nó được sinh ra để làm những việc gì.
 
 | Ưu điểm | Ứng dụng |
 |---|---|
@@ -95,43 +81,29 @@ Object.is(-0, 0);    // false — chỉ Object.is thấy được
 
 ## ⚠️ Bẫy thường gặp
 
+Mục này là "ghi chú từ hiện trường" — 4 bẫy khi dùng `Object.is`, từ hiệu năng cho tới kỳ vọng sai về Set/Map.
+
 ### Bẫy 1: Hiệu năng
 
-```js
-// Object.is chậm hơn === ~2x do function call overhead
-for (let i = 0; i < 1_000_000; i++) {
-  Object.is(a, b); // ~2x slower than a === b
-}
-// Chỉ dùng khi cần SameValue semantics, không phải hot path
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-1-hieu-nang.js`](examples/03-bay-1-hieu-nang.js)
 
 ### Bẫy 2: Không so sánh được object cấu trúc
 
-```js
-Object.is({a: 1}, {a: 1})  // false — khác reference
-Object.is([1,2], [1,2])   // false — khác reference
-// Dùng deep equality library (lodash isEqual) cho structural comparison
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-2-khong-so-sanh-uoc-object-cau.js`](examples/04-bay-2-khong-so-sanh-uoc-object-cau.js)
 
 ### Bẫy 3: Không tự unwrap Promise
 
-```js
-const p1 = Promise.resolve(1);
-const p2 = Promise.resolve(1);
-Object.is(p1, p2) // false — 2 promise objects khác nhau
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-khong-tu-unwrap-promise.js`](examples/05-bay-3-khong-tu-unwrap-promise.js)
 
 ### Bẫy 4: Kỳ vọng sai về Set/Map
 
-```js
-// Nhầm tưởng: "Map dùng Object.is nên -0 và +0 là 2 key"
-const m = new Map();
-m.set(0, "zero");
-m.has(-0); // true — Map dùng SameValueZero: -0 và +0 là CÙNG key!
-// Object.is phân biệt ±0, SameValueZero thì không — khác nhau đúng một điểm này.
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-4-ky-vong-sai-ve-set-map.js`](examples/06-bay-4-ky-vong-sai-ve-set-map.js)
+
+> **Tóm gọn 1 câu:** `Object.is` mạnh về so sánh giá trị đặc biệt (NaN, ±0) nhưng không phải "phép so sánh vạn năng" — object cấu trúc và Promise vẫn ngoài tầm với.
 
 ## 💡 Khi nào dùng
+
+Mục này là "bảng chỉ dẫn" — liệt kê đúng những tình huống `Object.is` là lựa chọn sáng suốt, khỏi lạm dụng nó thay `===`.
 
 | Tình huống | Lý do |
 |---|---|
@@ -140,82 +112,37 @@ m.has(-0); // true — Map dùng SameValueZero: -0 và +0 là CÙNG key!
 | Financial/numerical apps | Phân biệt -0/+0 quan trọng |
 | Deep equality replacement | Partial replace cho object comparison |
 
+> **Cách đọc bảng này:** mỗi dòng là một "chỉ định" — tình huống bên trái chính là lý do `Object.is` tồn tại. Nếu tình huống của bạn không nằm trong bảng, khả năng cao `===` là đủ.
+
 ## 🎯 Ví dụ minh họa
+
+Mục này là "phòng triển lãm" — 4 ví dụ đời thực từ React, Map cho tới tính toán tài chính, cho thấy ±0 và NaN hiện diện ngay trong công việc hằng ngày.
 
 ### React dùng Object.is cho memoization
 
-```js
-// React internal:
-function is(x, y) {
-  if (x === y) return x !== 0 || 1 / x === 1 / y;
-  return x !== x && y !== y; // NaN check
-}
-
-// Equivalent to Object.is in modern JS
-```
+> 📄 **Code ví dụ:** [`examples/07-react-dung-object-is-cho-memoization.js`](examples/07-react-dung-object-is-cho-memoization.js)
 
 Đây chính là lý do `Object.is` được nhắc trong tài liệu React: `useMemo`, `memo`, `useEffect` dependency so sánh bằng hàm `is` này. Hệ quả thực tế:
 
-```js
-function Component() {
-  const [count, setCount] = useState(0);
-  // Nếu setState bằng -0 rồi +0, React (với Object.is) coi là THAY ĐỔI → re-render.
-  // Nếu là 0 → 0, Object.is(0, 0) = true → không re-render.
-  setCount(-0);
-  setCount(0); // vẫn re-render vì Object.is(-0, 0) === false
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-react-dung-object-is-cho-memoization.js`](examples/08-react-dung-object-is-cho-memoization.js)
 
 ### Map với NaN key
 
-```js
-const cache = new Map();
-cache.set(NaN, "not-a-number");
-cache.get(NaN); // "not-a-number" ← hoạt động vì Map dùng SameValue
-
-// Nếu dùng ===:
-const obj = {};
-obj[NaN] = "value";
-obj[NaN]; // "value" (JavaScript coerces NaN key to "NaN" string)
-```
+> 📄 **Code ví dụ:** [`examples/09-map-voi-nan-key.js`](examples/09-map-voi-nan-key.js)
 
 ### Phân biệt -0 và +0 trong tính toán
 
-```js
-function normalizeAngle(angle) {
-  // Trong graphics, -0 và +0 góc khác nhau
-  return Object.is(angle, -0) ? 360 : angle;
-}
-
-function signedZero(x) {
-  return Object.is(x, -0) ? "-0" : String(x);
-}
-console.log(signedZero(0));   // "0"
-console.log(signedZero(-0));  // "-0"
-```
+> 📄 **Code ví dụ:** [`examples/10-phan-biet-0-va-0-trong-tinh-toan.js`](examples/10-phan-biet-0-va-0-trong-tinh-toan.js)
 
 Ứng dụng thực tế của việc phân biệt ±0: định dạng số tài chính (hiển thị `-$0.00` cho khoản nợ bằng 0), phát hiện hướng di chuyển (vận tốc -0 nghĩa là đang giảm tốc), vẽ biểu đồ (góc quay -0° và 0° khác chiều animation).
 
 ### Kiểm tra -0/NaN một cách tường minh
 
-```js
-// Tại sao phải Object.is mà không dùng ===?
-console.log(-0 === 0);            // true — vô dụng để phát hiện -0
-console.log(Object.is(-0, -0));   // true
-console.log(Object.is(-0, 0));    // false ← cách duy nhất để phát hiện -0
-
-// Kiểm tra NaN:
-console.log(NaN === NaN);         // false — vô dụng
-console.log(NaN !== NaN);         // true — mẹo cũ
-console.log(Object.is(NaN, NaN)); // true
-console.log(Number.isNaN(NaN));   // true — cách ưa dùng ngày nay
-
-// Lưu ý global isNaN vs Number.isNaN:
-console.log(isNaN("hello"));        // true! — ép kiểu "NaN" → NaN trước
-console.log(Number.isNaN("hello")); // false — không ép kiểu, đúng nghĩa hơn
-```
+> 📄 **Code ví dụ:** [`examples/11-kiem-tra-0-nan-mot-cach-tuong-minh.js`](examples/11-kiem-tra-0-nan-mot-cach-tuong-minh.js)
 
 ## 🔬 So sánh các thuật toán so sánh
+
+Mục này xếp hàng cả "đội quân" phép so sánh của JS lên một bàn — từ `==` tới thư viện deep-equal — để bạn nhìn toàn cảnh trước khi chọn.
 
 | Method | NaN | ±0 | Objects | Performance |
 |---|---|---|---|---|
@@ -226,6 +153,8 @@ console.log(Number.isNaN("hello")); // false — không ép kiểu, đúng nghĩ
 | `lodash.isEqual` | ✓ | ✓ | deep | ~100x slower |
 | JSON.stringify | ✓ | ✗ | structural | slow + order-dependent |
 
+> **Cách đọc bảng này:** mỗi cột giữa là một "môn thi" (NaN có bằng nhau không? ±0 có phân biệt không?), cột **Performance** là thời gian về đích. Chọn method theo hàng khớp nhu cầu của bạn — không có hàng nào thắng tuyệt đối.
+
 Bảng tóm tắt cả 3 thuật toán của spec:
 
 | | NaN vs NaN | +0 vs -0 | Nơi dùng |
@@ -235,7 +164,13 @@ Bảng tóm tắt cả 3 thuật toán của spec:
 | SameValue (`Object.is`) | true | false | hiếm, React |
 | SameValueZero (Map/Set/`includes`) | true | true | Map, Set, `Array.prototype.includes` |
 
+> **Cách đọc bảng này:** bảng này gọn hơn — so sánh từng cặp cột NaN / ±0 để thấy 4 thuật toán "lệch nhau" đúng ở 2 ô này mà thôi.
+
+> **Tóm gọn 1 câu:** Toàn bộ rối rắm của so sánh bằng trong JS quy về 2 ô nhỏ: NaN có tự bằng không, và -0 có khác +0 không — mỗi thuật toán một cách trả lời.
+
 ## 📊 Best Practices
+
+Mục này là "quy tắc sống" — 7 thói quen giúp bạn chọn đúng phép so sánh ngay từ đầu.
 
 1. **Default:** dùng `===` cho 99% trường hợp
 2. **Map/Set keys:** `Object.is` hoặc mặc định (Map/Set tự dùng SameValue)
@@ -246,6 +181,8 @@ Bảng tóm tắt cả 3 thuật toán của spec:
 7. **Đừng dùng Object.is thay `===` "cho chắc"**: chậm hơn và ngữ cảnh ±0 hiếm khi quan trọng
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài liên quan về so sánh và collections.
 
 - Xem thêm: `04_equality-comparisons/01_loose-strict` (== vs ===)
 - Xem thêm: `04_equality-comparisons/03_samevaluezero` (SameValueZero)

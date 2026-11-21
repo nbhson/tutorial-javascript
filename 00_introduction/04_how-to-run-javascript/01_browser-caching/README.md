@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Browser caching** là cơ chế mà trình duyệt **lưu lại các tài nguyên** (file JS, CSS, ảnh, font…) ngay trên máy người dùng sau lần tải đầu tiên, để những lần truy cập sau **không cần tải lại từ server**. Đây là một trong những kỹ thuật **hiệu suất quan trọng nhất** cho web development — file tĩnh tải một lần, dùng mãi cho đến khi nội dung thay đổi.
+Mục này giải thích browser caching là gì và JS hưởng lợi từ nó thế nào — đọc để hiểu vì sao trang reload lần 2 luôn nhanh hơn lần 1.
+
+**Browser caching** là cơ chế mà trình duyệt **lưu lại các tài nguyên** (file JS, CSS, ảnh, font…) ngay trên máy người dùng sau lần tải đầu tiên, để những lần truy cập sau **không cần tải lại từ server**. Đây là một trong những kỹ thuật **hiệu suất quan trọng nhất** cho web development — file tĩnh tải một lần, dùng mãi cho đến khi nội dung thay đổi. Ví von: giống như bạn mua một lần muối để nấu cả tháng, thay vì mỗi bữa lại chạy chợ mua gói mới.
 
 ### Tại sao caching quan trọng với JavaScript?
+
+Mục con này nêu "cái giá" của việc không có cache — đọc để hiểu vì sao đây không phải chuyện tối ưu nhỏ nhặt.
 
 JavaScript thường là **file lớn nhất** trong trang web (bundle React, Vue, hoặc đa module). Nếu không có caching, mỗi lần người dùng reload trang sẽ phải tải lại toàn bộ — gây:
 - **Chậm perceived performance**: trắng màn hình chờ tải script.
@@ -15,15 +19,21 @@ Khi cache hoạt động đúng, trải nghiệm người dùng cải thiện đ
 
 ### Nơi JavaScript được cache — 3 loại cache
 
+Mục con này giới thiệu 3 "kho" mà trình duyệt dùng để cất file JS — mỗi kho có tốc độ và tuổi thọ khác nhau.
+
 | Loại cache | Vị trí lưu | Tốc độ | Đặc điểm |
 |-----------|-----------|--------|---------|
 | **Memory cache** | RAM của trình duyệt | **Nhanh nhất** (~0ms) | Xóa khi đóng tab/trình duyệt; dùng cho trang đang active |
 | **Disk cache** | Ổ cứng (localStorage-like) | Nhanh (~1–10ms) | Bền qua các phiên trình duyệt; dùng cho trang đã visit gần đây |
 | **Service Worker cache** | Kho lưu trữ SW riêng | Nhanh (~0–5ms) | Cache có lập trình được; hỗ trợ **offline-first** PWA |
 
+> **Cách đọc bảng này:** mỗi dòng là một "kho hàng", xếp từ nhanh nhất đến linh hoạt nhất; cột "Tốc độ" cho biết lấy file mất bao lâu, cột "Đặc điểm" cho biết kho đó "sống" bao lâu — Memory nhanh nhưng hay quên, Disk chậm hơn nhưng nhớ lâu.
+
 > **Lưu ý:** Service Worker cache là cơ chế lập trình được (code cache logic), khác với HTTP cache (browser tự quyết theo headers).
 
 ### Quy trình hoạt động của HTTP caching
+
+Mục con này đi qua kịch bản 2 lần truy cập — đọc để hiểu chính xác lời nói dối lịch sự "304 Not Modified" diễn ra lúc nào.
 
 ```
 Lần 1 (First visit):
@@ -39,24 +49,11 @@ Lần 2 (Subsequent visit):
 
 ### Cache headers quan trọng
 
-```http
-# Cache dài hạn (file tĩnh, hash-based)
-Cache-Control: public, max-age=31536000       # 1 năm
-Cache-Control: immutable                      # không bao giờ revalidate
-
-# Cache ngắn hạn (file thay đổi thường xuyên)
-Cache-Control: public, max-age=3600           # 1 giờ
-Cache-Control: must-revalidate                # phải check server trước khi dùng cache
-
-# Không cache (dữ liệu nhạy cảm, auth token)
-Cache-Control: no-cache, no-store             # luôn tải mới từ server
-Cache-Control: private                        # chỉ cache per-user (CDN không cache)
-
-# Shared cache (CDN, proxy)
-Cache-Control: public, max-age=60, s-maxage=3600  # browser 60s, CDN 1h
-```
+> 📄 **Code ví dụ:** [`examples/01-cache-headers-quan-trong.http`](examples/01-cache-headers-quan-trong.http)
 
 ### Cache invalidation — 4 chiến lược
+
+Mục con này trả lời câu hỏi khó nhất của caching: "làm sao bảo browser dùng bản mới khi file đã đổi?" — mỗi chiến lược là một cách trả lời.
 
 | Chiến lược | Cách hoạt động | Ví dụ |
 |-----------|---------------|-------|
@@ -65,7 +62,11 @@ Cache-Control: public, max-age=60, s-maxage=3600  # browser 60s, CDN 1h
 | **Must-revalidate** | Yêu cầu browser check server trước khi dùng cache | `Cache-Control: must-revalidate` |
 | **Manual purge** | Xóa cache thủ công trên server/CDN | Cloudflare Purge, AWS CloudFront Invalidate |
 
+> **Cách đọc bảng này:** mỗi dòng là một "chiêu" force browser dùng bản mới; chiến lược Version/Hash (dòng 2) là chuẩn hiện đại — build tool tự đổi tên file, nên bạn không phải can thiệp gì thêm.
+
 ### Cách nhận biết file đã được cache — DevTools Network
+
+Mục con này dạy bạn "bắt tại trận" cache hoạt động: mở Network panel và đọc cột Size — đây là kỹ năng kiểm chứng mọi thứ ở trên bằng mắt thường.
 
 Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 
@@ -76,9 +77,15 @@ Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 | `(from ServiceWorker)` | Load từ SW cache | ~0–5 ms |
 | `1.2 kB (gzip)` | Tải mới từ server | ~50–500 ms |
 
+> **Cách đọc bảng này:** 3 dòng đầu là "đã cache" (kèm nguồn kho), dòng cuối là "tải mới" — nếu bạn thấy dòng có đơn vị kB sau khi reload, tức là file đó chưa được cache.
+
 > **Mẹo:** reload lần 2 sẽ thấy `(disk cache)` hoặc `(memory cache)` — đây là dấu hiệu cache hoạt động đúng.
 
+> **Tóm gọn 1 câu:** Browser caching là "kho đồ" của trình duyệt — file tĩnh mua một lần dùng mãi, miễn là bạn biết đánh dấu "hết hạn" đúng lúc bằng version/hash.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết bài gồm những file nào — lướt qua để có bản đồ trước khi thực hành.
 
 ```
 04_how-to-run-javascript/
@@ -89,6 +96,8 @@ Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 ```
 
 ## ✅ Điểm mạnh — Tại sao nên hiểu browser caching
+
+Mục này nêu lợi ích của caching — đọc để thấy nó ảnh hưởng từ tốc độ trang đến hóa đơn server.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -101,7 +110,11 @@ Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 | 7 | **Tiết kiệm chi phí hosting** | Giảm bandwidth bill, giảm request count lên origin server |
 | 8 | **Hiểu được DevTools** | Đọc được Network panel, chẩn đoán performance issue |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích; dòng 1–3 là lợi ích người dùng thấy ngay, dòng 6–7 là lợi ích business — khi cần thuyết phục sếp đầu tư tối ưu, dùng nhóm thứ hai.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của caching — bẫy số 1 (user mắc kẹt bản cũ) là cơn ác mộng kinh điển của mọi lần deploy.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -114,7 +127,13 @@ Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 | 7 | **CDN cache không invalidate đúng cách** | Cloudflare cache giữ file cũ sau deploy | Configure cache purge API, hoặc hash-based filename |
 | 8 | **Hard Reload không phải lúc nào cũng clear cache** | ⇧⌘R bỏ qua một số cache entries | Clear storage trong Application tab |
 
+> **Cách đọc bảng này:** bảng có 4 cột — cột "Bẫy" nêu vấn đề, "Ví dụ" mô tả hiện tượng, và "Cách tránh" là liều thuốc; đọc theo hướng "bẫy → cách tránh" là đủ xử lý.
+
+> **Tóm gọn 1 câu:** Cache sai cách thì user ôm mãi bản cũ — nên với file tĩnh hãy dùng hash, còn `index.html` thì luôn bắt check server.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "cẩm nang phối header" theo từng loại tài nguyên — đọc để biết cache gì, cache bao lâu.
 
 1. **File JS/CSS/ảnh tĩnh, không đổi** → cache dài hạn (1 năm) kèm hashing khi build.
 2. **`index.html` luôn tải mới** → `Cache-Control: no-cache` để browser luôn check bản mới của HTML (vì HTML dẫn đến các file versioned).
@@ -126,36 +145,13 @@ Mở **DevTools (F12) → Tab Network** → Reload trang → Xem cột **Size**:
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ quan sát cache bằng mắt đến Service Worker lập trình được — làm tuần tự theo thứ tự số.
+
 ### Ví dụ 1: Demo cơ bản — quan sát cache trong DevTools
 
-```html
-<!-- index.html — thư mục 01_browser-caching -->
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <title>Browser Caching Demo</title>
-  <script src="app.js" defer></script>
-</head>
-<body>
-  <h1>Browser Caching Demo</h1>
-  <p>Mở DevTools → Network tab → Reload để quan sát cache behavior.</p>
-  <p>Lần 1: app.js load từ localhost (~bytes)</p>
-  <p>Lần 2: app.js load từ (memory cache) hoặc (disk cache) — ~0ms</p>
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-demo-co-ban-quan-sat.html`](examples/02-vi-du-1-demo-co-ban-quan-sat.html)
 
-```js
-// app.js — file JS riêng biệt
-console.log("APP loaded from cache or network");
-console.log("APP 2");
-console.log("APP 3");
-
-// Lần reload thứ nhất: Network tab thấy app.js với size ~100B, từ localhost
-// Lần reload thứ hai: Network tab thấy app.js với size "(memory cache)" hoặc "(disk cache)"
-// Thời gian: ~0ms thay vì ~50ms
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-demo-co-ban-quan-sat.js`](examples/03-vi-du-1-demo-co-ban-quan-sat.js)
 
 **Hướng dẫn quan sát:**
 1. Mở `index.html` trong trình duyệt.
@@ -167,102 +163,27 @@ console.log("APP 3");
 
 ### Ví dụ 2: Versioning/Hashing — cache invalidation chiến lược
 
-```html
-<!-- Cách 1: Hash-based filename (build tool tự làm) -->
-<head>
-  <script src="app.md4h3kf8.js" defer></script>
-  <link rel="stylesheet" href="styles.a1b2c3d4.css">
-</head>
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-versioning-hashing-cache-invalidation-chien.html`](examples/04-vi-du-2-versioning-hashing-cache-invalidation-chien.html)
 
-<!-- Cách 2: Query string (ít được khuyến nghị — một số CDN không cache query string) -->
-<head>
-  <script src="app.js?v=2.1.3" defer></script>
-</head>
-```
-
-```js
-// Với hash-based: khi nội dung app.js đổi, build tool tạo tên file mới
-// app.md4h3kf8.js → app.xyz987ab.js
-// Browser tải file mới vì tên khác nhau — file cũ tự "biến mất" khỏi cache
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-versioning-hashing-cache-invalidation-chien.js`](examples/05-vi-du-2-versioning-hashing-cache-invalidation-chien.js)
 
 ### Ví dụ 3: Cache-Control headers — cấu hình server
 
-```http
-# nginx config
-location ~* \.(js|css|png|jpg|svg|woff2)$ {
-  expires 1y;                           # max-age=31536000
-  add_header Cache-Control "public, immutable";
-}
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-cache-control-headers-cau-hinh.http`](examples/06-vi-du-3-cache-control-headers-cau-hinh.http)
 
-location /index.html {
-  expires -1;                           # no-cache
-  add_header Cache-Control "no-cache, must-revalidate";
-}
-```
-
-```http
-# Express.js (Node)
-app.use(express.static('public', {
-  maxAge: '1y',                         # 1 year cache
-  immutable: true
-}));
-
-app.get('/api/data', (req, res) => {
-  res.set('Cache-Control', 'no-store'); // API response: never cache
-  res.json({ data: '...' });
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-cache-control-headers-cau-hinh.http`](examples/07-vi-du-3-cache-control-headers-cau-hinh.http)
 
 ### Ví dụ 4: Service Worker cache — lập trình cache
 
-```js
-// service-worker.js — cache chiến lược lập trình được
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open('v1-static').then((cache) => {
-      return cache.addAll([
-        '/app.js',
-        '/styles.css',
-        '/logo.png'
-      ]);
-    })
-  );
-});
-
-self.addEventListener('fetch', (event) => {
-  event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      // Cache-first: dùng cache nếu có, còn không thì fetch từ network
-      return cachedResponse || fetch(event.request);
-    })
-  );
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-service-worker-cache-lap-trinh.js`](examples/08-vi-du-4-service-worker-cache-lap-trinh.js)
 
 ### Ví dụ 5: Đo lường hiệu quả cache
 
-```js
-// Measure load time difference with/without cache
-const measureLoad = async () => {
-  const start = performance.now();
-
-  // Hard reload to bypass cache
-  await fetch('/app.js', { cache: 'no-store' });
-  const noCacheTime = performance.now() - start;
-
-  // Normal load (uses cache on 2nd visit)
-  const start2 = performance.now();
-  await fetch('/app.js', { cache: 'default' });
-  const withCacheTime = performance.now() - start2;
-
-  console.log(`Không cache: ${noCacheTime.toFixed(1)}ms`);
-  console.log(`Có cache:    ${withCacheTime.toFixed(1)}ms`);
-  console.log(`T tiết kiệm: ${(noCacheTime - withCacheTime).toFixed(1)}ms`);
-};
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-o-luong-hieu-qua-cache.js`](examples/09-vi-du-5-o-luong-hieu-qua-cache.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các chiến lược cache với nhau — đọc để chọn đúng chiến lược cho loại tài nguyên của mình.
 
 | Chiến lược | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -272,7 +193,11 @@ const measureLoad = async () => {
 | **Query string versioning** | Đơn giản, không cần build tool | Một số CDN/proxy không cache query string | Quick fix, legacy projects |
 | **Manual purge (CDN)** | Kiểm soát tuyệt đối | Thủ công, cần trigger purge API | Enterprise, multi-CDN setups |
 
+> **Cách đọc bảng này:** mỗi dòng là một chiến lược; cột "Phù hợp khi" ở tận cùng bên phải chính là "lời khuyên tóm tắt" — đọc nó trước, rồi đi ngược lại cân ưu/nhược nếu cần.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các quy tắc cấu hình cache "chuẩn sống còn" — đọc trước khi deploy production.
 
 - **Đặt `Cache-Control: max-age=31536000, immutable`** cho static assets (JS, CSS, images) — cache 1 năm, không bao giờ revalidate.
 - **Đặt `Cache-Control: no-cache`** cho `index.html` — luôn check server để lấy version mới (vì HTML dẫn đến file versioned).
@@ -283,7 +208,11 @@ const measureLoad = async () => {
 - **Balance giữa cache lifetime và update frequency** — file rarely changes → cache dài; file thường đổi → cache ngắn hoặc hash.
 - **Test trên connection chậm** — dùng DevTools Network "Slow 3G" để đo impact của cache real-world.
 
+> **Tóm gọn 1 câu:** File tĩnh cache dài hạn kèm hash, `index.html` luôn `no-cache`, và kiểm chứng bằng Network panel — ba quy tắc này giải quyết 90% bài toán caching.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu performance hoặc cách chèn script.
 
 - Xem thêm: `00_introduction/04_how-to-run-javascript/` — cách chèn script vào HTML
 - Xem thêm: `00_introduction/04_how-to-run-javascript/01_browser-caching/` — bài thực hành này

@@ -10,6 +10,8 @@ For example, `alert` automatically converts any value to a string to show it. Ma
 
 There are also cases when we need to explicitly convert a value to the expected type.
 
+Think of type conversion as "changing currency": sometimes the machine converts automatically at the counter (operators), sometimes you need to visit the exchange desk yourself (`String()`, `Number()`, `Boolean()`).
+
 Not talking about objects yet
 
 In this chapter, we won’t cover objects. For now, we’ll just be talking about primitives.
@@ -17,6 +19,8 @@ In this chapter, we won’t cover objects. For now, we’ll just be talking abou
 Later, after we learn about objects, in the chapter [Object to primitive conversion](/object-toprimitive) we’ll see how objects fit in.
 
 ## [String Conversion](#string-conversion)
+
+This section covers converting values to strings. Read it to learn when it happens automatically and how to do it explicitly.
 
 String conversion happens when we need the string form of a value.
 
@@ -34,7 +38,11 @@ alert(typeof value); // string
 
 String conversion is mostly obvious. A `false` becomes `"false"`, `null` becomes `"null"`, etc.
 
+> **One-line summary:** `String(value)` turns any primitive into its text form — and it's usually exactly what you'd guess.
+
 ## [Numeric Conversion](#numeric-conversion)
+
+This section covers converting values to numbers — the conversion with the most traps. Read it carefully, especially the rules table and the `null` vs `undefined` difference.
 
 Numeric conversion in mathematical functions and expressions happens automatically.
 
@@ -74,6 +82,8 @@ Numeric conversion rules:
 | `true and false` | `1` and `0` |
 | `string` | Whitespaces (includes spaces, tabs `\t`, newlines `\n` etc.) from the start and end are removed. If the remaining string is empty, the result is `0`. Otherwise, the number is “read” from the string. An error gives `NaN`. |
 
+> **How to read this table:** each row is a value type and what `Number(value)` turns it into — read top to bottom, and pay special attention to the `string` row: it explains the "trim, then read" behavior behind the surprising results in the examples below.
+
 Examples:
 
 ```
@@ -87,7 +97,11 @@ Please note that `null` and `undefined` behave differently here: `null` becomes 
 
 Most mathematical operators also perform such conversion, we’ll see that in the next chapter.
 
+> **One-line summary:** `Number(value)` trims whitespace then "reads" the number — and remember the classic difference: `null` becomes `0` while `undefined` becomes `NaN`.
+
 ## [Boolean Conversion](#boolean-conversion)
+
+This section covers converting values to `true`/`false`. Read it to master the "empty means false" rule — and the famous `"0"` exception.
 
 Boolean conversion is the simplest one.
 
@@ -97,6 +111,8 @@ The conversion rule:
 
 - Values that are intuitively “empty”, like `0`, an empty string, `null`, `undefined`, and `NaN`, become `false`.
 - Other values become `true`.
+
+Think of it as an "empty pocket" rule: whatever is empty (zero, empty string, nothing at all) counts as `false`; anything holding *something* counts as `true`.
 
 For instance:
 
@@ -117,7 +133,11 @@ alert( Boolean("0") ); // true
 alert( Boolean(" ") ); // spaces, also true (any non-empty string is true)
 ```
 
+> **One-line summary:** `Boolean(value)`: anything "empty" is `false`, everything else is `true` — including the strings `"0"` and `" "`, which catch many people off guard.
+
 ## [Summary](#summary)
+
+This section packs the three conversions into one reference card — keep it handy for the exceptions.
 
 The three most widely used type conversions are to string, to number, and to boolean.
 
@@ -143,9 +163,13 @@ Follows the rules:
 | `0`, `null`, `undefined`, `NaN`, `""` | `false` |
 | any other value | `true` |
 
+> **How to read this table:** two rows cover everything — the first lists exactly which values are "empty" (false), the second hands `true` to all the rest. If a value isn't in row one, it's `true`.
+
 Most of these rules are easy to understand and memorize. The notable exceptions where people usually make mistakes are:
 
 - `undefined` is `NaN` as a number, not `0`.
 - `"0"` and space-only strings like `" "` are true as a boolean.
 
 Objects aren’t covered here. We’ll return to them later in the chapter [Object to primitive conversion](/object-toprimitive) that is devoted exclusively to objects after we learn more basic things about JavaScript.
+
+> **One-line summary:** Three conversions — `String()` (obvious), `Number()` (watch `null`→0 vs `undefined`→NaN), `Boolean()` (empty is false, `"0"` is true).

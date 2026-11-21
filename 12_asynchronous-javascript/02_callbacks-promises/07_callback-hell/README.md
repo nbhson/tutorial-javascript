@@ -2,16 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về "quái vật" nổi tiếng của JS: callback hell — và cách dùng promise/async-await để dẹp nó. Đọc để nhận diện mùi code và biết lối thoát.
+
 **Callback hell** xảy ra khi bạn lồng callback này vào callback khác nhiều tầng để xử lý các tác vụ bất đồng bộ tuần tự. Càng lồng sâu, thụt vào càng nhiều — hình dạng giống một **kim tự tháp** (pyramid of doom), khiến code **khó đọc và khó gỡ lỗi**.
 
-```js
-async1((a) =>
-  async2(a, (b) =>
-    async3(b, (c) =>
-      async4(c, (d) =>
-        console.log(d)))); // pyramid!
-);
-```
+Hãy hình dung callback hell như bọc quà nhiều lớp giấy — muốn lấy món đồ ở giữa, bạn phải mở từng lớp một, và nếu quên lớp nào thì món đồ ở trong vẫn không ra được. Mỗi lớp là một callback, mỗi dấu `}` là một nếp giấy.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Thông thường các hàm `async1/async2/async3` là các tác vụ bất đồng bộ (timer, fetch, I/O) nhận callback, và mỗi bước cần dữ liệu của bước trước.
 
@@ -23,53 +20,29 @@ Callback hell không chỉ là vấn đề readability — nó còn gây khó kh
 - **Testing**: khó mock và test từng step độc lập.
 - **Maintenance**: thêm/bớt bước phải sửa nhiều level indentation.
 
+> **Tóm gọn 1 câu:** Callback hell = kim tự tháp lồng nhau: đọc mệt, truyền lỗi bằng tay, debug mất dấu — promise/await là "máy đào" san phẳng kim tự tháp đó.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về 3 phiên bản của cùng một logic: callback hell, promise chain, async/await. Đọc so sánh để cảm nhận sự khác biệt bằng chính đôi mắt mình.
 
 ### Callback hell pattern
 
-```js
-// ❌ Pyramid of doom
-step1(function(result1) {
-  step2(result1, function(result2) {
-    step3(result2, function(result3) {
-      step4(result3, function(result4) {
-        console.log(result4);
-      });
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-callback-hell-pattern.js`](examples/02-callback-hell-pattern.js)
 
 ### Promise chain solution
 
-```js
-// ✅ Flat structure
-step1()
-  .then(result1 => step2(result1))
-  .then(result2 => step3(result2))
-  .then(result3 => step4(result3))
-  .then(result4 => console.log(result4))
-  .catch(err => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/03-promise-chain-solution.js`](examples/03-promise-chain-solution.js)
 
 ### Async/await solution
 
-```js
-// ✅ Most readable
-async function run() {
-  try {
-    const result1 = await step1();
-    const result2 = await step2(result1);
-    const result3 = await step3(result2);
-    const result4 = await step4(result3);
-    console.log(result4);
-  } catch (err) {
-    console.error(err);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-async-await-solution.js`](examples/04-async-await-solution.js)
+
+> **Tóm gọn 1 câu:** Ba phiên bản, một logic: callback lồng thành tháp, chain san thành đường dốc, await san thành đường bằng — cùng làm việc, khác nhau ở "độ cao code".
 
 ## ✅ Điểm mạnh — Tại sao hiểu rõ callback hell quan trọng
+
+Mục này nói về vì sao cần học về một "thứ xấu" như callback hell. Đọc để biết nhận diện mùi code và xử lý legacy code.
 
 1. **Nhận diện ngay "mùi code"** khi viết callback lồng nhau.
 2. **Biết lý do vì sao Promise/async/await tồn tại** — đánh giá đúng công cụ.
@@ -77,207 +50,72 @@ async function run() {
 4. **Chuyển đổi callback → promise** bằng `new Promise`.
 5. **Debug legacy code** hiệu quả hơn.
 
+> **Tóm gọn 1 câu:** Hiểu callback hell để "đọc vị" code cũ — nhận ra tháp, biết khi nào cần đào xuống và dùng gì để san phẳng.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 4 hệ lụy cụ thể của callback hell. Đọc để hiểu vì sao nó "tội nghiệp" đến mức cả một thế hệ công cụ ra đời để diệt nó.
 
 ### Bẫy 1: Mỗi cấp lồng làm tăng biến cục bộ khó quản lý
 
-```js
-step1(function(a) {
-  step2(a, function(b) {
-    step3(b, function(c) {
-      // a, b, c đều accessible — nhưng chỉ trong scope này
-      // muốn dùng ra ngoài? phải lift lên
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-1-moi-cap-long-lam-tang-bien.js`](examples/05-bay-1-moi-cap-long-lam-tang-bien.js)
 
 ### Bẫy 2: Lỗi phải truyền bằng tay qua từng callback — dễ bỏ sót
 
-```js
-function async1(callback) {
-  // forgot error handling
-  callback(null, result);
-}
-function async2(a, callback) {
-  if (!a) return callback(new Error("a is required")); // phải remember ở every step
-  callback(null, result);
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-2-loi-phai-truyen-bang-tay-qua.js`](examples/06-bay-2-loi-phai-truyen-bang-tay-qua.js)
 
 ### Bẫy 3: Luồng rẽ nhánh, lỗi, hay thoát sớm rất khó viết
 
-```js
-step1(function(err, a) {
-  if (err) return handleErr(err);
-  step2(a, function(err, b) {
-    if (err) return handleErr(err); // repetitive!
-    if (b < 0) return done(null, -1); // early exit
-    step3(b, function(err, c) {
-      // ...
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-3-luong-re-nhanh-loi-hay-thoat.js`](examples/07-bay-3-luong-re-nhanh-loi-hay-thoat.js)
 
 ### Bẫy 4: Debug stack trace bị mất thông tin
 
-```js
-// Error trong callback sâu khó trace back vì nhiều layers
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-4-debug-stack-trace-bi-mat-thong.js`](examples/08-bay-4-debug-stack-trace-bi-mat-thong.js)
+
+> **Tóm gọn 1 câu:** Bẫy của hell: biến phình theo tầng, lỗi truyền tay dễ sót, stack trace mất dấu — cả bốn đều chữa được bằng promise/await.
 
 ## 💡 Khi nào dùng (khi nào gặp phải)
+
+Mục này nói về các tình huống thật mà bạn sẽ "gặp" callback hell. Đọc để biết nó còn tồn tại ở đâu trong thế giới hiện đại.
 
 1. **Đọc/ghi file tuần tự** trong Node.js với callback API.
 2. **Gọi API nối tiếp nhau**, bước sau cần dữ liệu bước trước, dùng callback style.
 3. **Legacy codebase** sử dụng error-first callback pattern.
 4. **Library cũ** chưa migrate sang promise (older jQuery AJAX, some DB drivers).
 
+> **Tóm gọn 1 câu:** Callback hell ngày nay chủ yếu ở legacy code — biết nhận diện nó là biết đường migrate sang promise.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ so sánh ba phiên bản của cùng một logic. Đọc ví dụ 1→3 liền tay để cảm nhận "san phẳng kim tự tháp" rõ nhất.
 
 ### Ví dụ 1: Callback hell — đọc 3 file tuần tự
 
-```js
-// ❌ Callback hell
-const fs = require("fs");
-
-fs.readFile("a.txt", "utf8", function(err, a) {
-  if (err) return console.error(err);
-  fs.readFile(bFileName(a), "utf8", function(err, b) {
-    if (err) return console.error(err);
-    fs.readFile(cFileName(b), "utf8", function(err, c) {
-      if (err) return console.error(err);
-      console.log(c);
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-callback-hell-oc-3-file.js`](examples/09-vi-du-1-callback-hell-oc-3-file.js)
 
 ### Ví dụ 2: Same logic với Promise chain
 
-```js
-// ✅ Flat structure
-function readFile(path) {
-  return new Promise((resolve, reject) => {
-    fs.readFile(path, "utf8", (err, data) => err ? reject(err) : resolve(data));
-  });
-}
-
-readFile("a.txt")
-  .then(a => readFile(bFileName(a)))
-  .then(b => readFile(cFileName(b)))
-  .then(c => console.log(c))
-  .catch(err => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-same-logic-voi-promise-chain.js`](examples/10-vi-du-2-same-logic-voi-promise-chain.js)
 
 ### Ví dụ 3: Same logic với async/await
 
-```js
-// ✅ Most readable
-async function readFiles() {
-  try {
-    const a = await readFile("a.txt");
-    const b = await readFile(bFileName(a));
-    const c = await readFile(cFileName(b));
-    console.log(c);
-  } catch (err) {
-    console.error(err);
-  }
-}
-readFiles();
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-same-logic-voi-async-await.js`](examples/11-vi-du-3-same-logic-voi-async-await.js)
 
 ### Ví dụ 4: API call cascade — callback vs promise
 
-```js
-// ❌ Callback
-function getPostComments(postId, callback) {
-  fetch(`/api/posts/${postId}`, (err, post) => {
-    if (err) return callback(err);
-    fetch(`/api/comments?post=${postId}`, (err, comments) => {
-      if (err) return callback(err);
-      callback(null, { post, comments });
-    });
-  });
-}
-
-// ✅ Promise
-function getPostComments(postId) {
-  return fetch(`/api/posts/${postId}`)
-    .then(post => fetch(`/api/comments?post=${postId}`).then(comments => ({ post, comments })));
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-api-call-cascade-callback-vs.js`](examples/12-vi-du-4-api-call-cascade-callback-vs.js)
 
 ### Ví dụ 5: Real-world — authentication flow
 
-```js
-// ❌ Callback hell: login → getUser → getPreferences → render
-function login(username, password, callback) {
-  auth.authenticate(username, password, (err, token) => {
-    if (err) return callback(err);
-    user.get(token, (err, userData) => {
-      if (err) return callback(err);
-      prefs.get(userData.id, (err, preferences) => {
-        if (err) return callback(err);
-        callback(null, { user: userData, prefs: preferences });
-      });
-    });
-  });
-}
-
-// ✅ Promise
-function loginFlow(username, password) {
-  return auth.authenticate(username, password)
-    .then(token => user.get(token))
-    .then(userData => prefs.get(userData.id))
-    .then(preferences => ({ user: userData, prefs: preferences }));
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-real-world-authentication-flow.js`](examples/13-vi-du-5-real-world-authentication-flow.js)
 
 ### Ví dụ 6: Turning callback into promise (util function)
 
-```js
-// Utility: convert any callback-style function to promise
-function promisify(fn) {
-  return function (...args) {
-    return new Promise((resolve, reject) => {
-      fn(...args, (err, result) => err ? reject(err) : resolve(result));
-    });
-  };
-}
-
-// Usage
-const readFileAsync = promisify(fs.readFile);
-const unlinkAsync = promisify(fs.unlink);
-
-// Bây giờ dùng async/await
-async function processFiles() {
-  const a = await readFileAsync("a.txt", "utf8");
-  const b = await readFileAsync("b.txt", "utf8");
-  console.log(a, b);
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-turning-callback-into-promise-util.js`](examples/14-vi-du-6-turning-callback-into-promise-util.js)
 
 ### Ví dụ 7: So sánh readability
 
-```js
-// Callback: 7 cấp indent, 21 dòng
-async1((a) => async2(a, (b) => async3(b, (c) => console.log("hell result", c))));
-
-// Promise: 5 dòng, flat
-Promise.resolve(1)
-  .then((x) => x + 1)
-  .then((x) => x + 1)
-  .then(console.log); // 3
-
-// Async/await: 4 dòng, linear
-(async () => {
-  let x = await Promise.resolve(1);
-  x = await Promise.resolve(x + 1);
-  x = await Promise.resolve(x + 1);
-  console.log(x);
-})();
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-so-sanh-readability.js`](examples/15-vi-du-7-so-sanh-readability.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -287,13 +125,19 @@ Promise.resolve(1)
 | Promise chain | Flat (1 cấp) | `.catch()` centralized | ⚠️ Medium |
 | Async/await | Flat (0 cấp extra) | `try/catch` | ✅ Excellent |
 
+> **Cách đọc bảng này:** cột "Indentation level" là thước đo mức "chìm" của code — callback xuống N cấp, promise một cấp, await gần như không xuống cấp nào. Càng phẳng càng dễ đọc, dễ test, dễ sửa.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen refactor để không "xây tháp". Đọc để có nguyên tắc hành động ngay khi thấy dấu hiệu.
 
 - **Refactor ngay khi thấy 2-3 cấp callback lồng** — đừng để thành pyramid.
 - **Mỗi callback step nên là function riêng** — lift out named functions.
 - **Dùng `promisify` utility** để convert legacy callback APIs.
 - **Promise/async-await** luôn preferred cho code mới.
 - **Callback vẫn hữu ích** cho simple one-off operations.
+
+> **Tóm gọn 1 câu:** Nguyên tắc phòng tháp: thấy 2–3 cấp lồng là refactor ngay — dùng promisify cho code cũ, async/await cho code mới, callback chỉ giữ cho việc đơn giản một lần.
 
 ## 🔗 Liên kết chéo
 

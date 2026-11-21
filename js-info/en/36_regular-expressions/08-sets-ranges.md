@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Several characters or character classes inside square brackets `[…]` mean to “search for any character among given”.
+Several characters or character classes inside square brackets `[…]` mean to “search for any character among given”. Think of square brackets as a menu: the regex picks exactly one item from that menu.
 
 ## [Sets](#sets)
 
@@ -34,11 +34,15 @@ The pattern searches for:
 
 So there would be a match for `Vola` or `Vila`.
 
+> **One-line summary:** A set `[...]` is a menu — the regex picks exactly one character from it, no matter how many items the menu lists.
+
 ## [Ranges](#ranges)
+
+This section shows a shortcut: instead of listing characters one by one, use a from–to range.
 
 Square brackets may also contain *character ranges*.
 
-For instance, `[a-z]` is a character in range from `a` to `z`, and `[0-5]` is a digit from `0` to `5`.
+For instance, `[a-z]` is a character in range from `a` to `z`, and `[0-5]` is a digit from `0` to `5`. It’s like saying “houses 1 to 10” instead of naming every house.
 
 In the example below we’re searching for `"x"` followed by two digits or letters from `A` to `F`:
 
@@ -66,7 +70,9 @@ For instance:
 
 ### [Example: multi-language \w](#example-multi-language-w)
 
-As the character class `\w` is a shorthand for `[a-zA-Z0-9_]`, it can’t find Chinese hieroglyphs, Cyrillic letters, etc.
+Signpost: `\w` only knows Latin letters — this part shows how to match word characters in any language using Unicode properties.
+
+As the character class `\w` is a shorthand for `[a-zA-Z0-9_]`, it can’t find Chinese hieroglyphs, Cyrillic letters, etc. A character class is a short name for a group of characters — like saying “fast food” instead of listing every item.
 
 We can write a more universal pattern, that looks for wordly characters in any language. That’s easy with Unicode properties: `[\p{Alpha}\p{M}\p{Nd}\p{Pc}\p{Join_C}]`.
 
@@ -97,11 +103,15 @@ Unicode properties `p{…}` are not implemented in IE. If we really need them, w
 
 Or just use ranges of characters in a language that interests us, e.g. `[а-я]` for Cyrillic letters.
 
+> **One-line summary:** `\w` covers Latin letters only — for any language, build your own set with Unicode properties `\p{...}` and flag `u`.
+
 ## [Excluding ranges](#excluding-ranges)
+
+Signpost: this part shows how to “select in reverse” — match everything except the listed characters.
 
 Besides normal ranges, there are “excluding” ranges that look like `[^…]`.
 
-They are denoted by a caret character `^` at the start and match any character *except the given ones*.
+They are denoted by a caret character `^` at the start and match any character *except the given ones*. Think of a guest list that says: “everyone is welcome except the people on this list.”
 
 For instance:
 
@@ -115,9 +125,13 @@ The example below looks for any characters except letters, digits and spaces:
 alert( "alice15@gmail.com".match(/[^\d\sA-Z]/gi) ); // @ and .
 ```
 
+> **One-line summary:** A `^` right after `[` means “everything but”: `[^0-9]` matches any character that is not a digit.
+
 ## [Escaping in […]](#escaping-in-)
 
-Usually when we want to find exactly a special character, we need to escape it like `\.`. And if we need a backslash, then we use `\\`, and so on.
+Signpost: this part answers “do I need a `\` before special characters inside square brackets?” — mostly no.
+
+Usually when we want to find exactly a special character, we need to escape it like `\.`. And if we need a backslash, then we use `\\`, and so on. Escaping is like putting quotes around a word to say “take it literally, not as a command.”
 
 In square brackets we can use the vast majority of special characters without escaping:
 
@@ -148,9 +162,13 @@ let regexp = /[\-\(\)\.\^\+]/g;
 alert( "1 + 2 - 3".match(regexp) ); // also works: +, -
 ```
 
+> **One-line summary:** Inside `[...]`, most special characters lose their magic — no escaping needed, except `]` and a leading `^`.
+
 ## [Ranges and flag “u”](#ranges-and-flag-u)
 
-If there are surrogate pairs in the set, flag `u` is required for them to work correctly.
+Signpost: this part covers the most common pitfall with rare characters (emoji, fancy letters) — without flag `u`, regex misreads them.
+
+If there are surrogate pairs in the set, flag `u` is required for them to work correctly. A surrogate pair is a “big” Unicode character that JavaScript stores as two 16-bit pieces — like needing two tiles to write one fancy letter.
 
 For instance, let’s look for `[𝒳𝒴]` in the string `𝒳`:
 
@@ -201,6 +219,8 @@ With the flag `u` the pattern works correctly:
 alert( '𝒴'.match(/[𝒳-𝒵]/u) ); // 𝒴
 ```
 
+> **One-line summary:** Characters outside the BMP (𝒳, emoji...) require flag `u`, otherwise the regex splits them in half and fails.
+
 ---
 
 ---
@@ -208,6 +228,8 @@ alert( '𝒴'.match(/[𝒳-𝒵]/u) ); // 𝒴
 ## Tasks
 
 ## [Tasks](#tasks)
+
+Signpost: two exercises to check your understanding before moving on.
 
 ### [Java[^script]](#java-script)
 
@@ -253,3 +275,5 @@ alert( "Breakfast at 09:00. Dinner at 21-30".match(regexp) ); // 09:00, 21-30
 ```
 
 Please note that the dash `'-'` has a special meaning in square brackets, but only between other characters, not when it’s in the beginning or at the end, so we don’t need to escape it.
+
+> **One-line summary:** The answer is `\d\d[-:]\d\d` — two digits, then a `-` or `:`, then two more digits.

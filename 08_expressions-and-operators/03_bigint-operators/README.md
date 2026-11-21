@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về BigInt — "con số không sợ tràn" của JavaScript khi số nguyên vượt xa giới hạn an toàn của Number. Đọc để hiểu BigInt là gì, viết thế nào, và khác biệt quan trọng nhất so với Number.
+
 **BigInt** là kiểu số nguyên chính xác tuyệt đối trong JavaScript, khắc phục giới hạn của `Number` khi làm việc với các số nguyên rất lớn. Giới hạn an toàn của Number là `Number.MAX_SAFE_INTEGER = 2^53 - 1 = 9007199254740991` — mọi số nguyên lớn hơn con số này có thể bị **mất precision** (mất chữ số cuối).
+
+Ví von: Number là chiếc xô có vạch chia tối đa 2^53 — đổ đầy hơn nữa thì nước tràn ra mất; BigInt là thùng phuy không đáy — chứa được số nguyên dài bao nhiêu cũng không rớt giọt nào.
 
 Viết BigInt bằng cách **thêm hậu tố `n`**: `10n`, `9007199254740991n`, `BigInt("9007199254740993")`.
 
@@ -16,67 +20,32 @@ BigInt dùng các toán tử **giống hệt** Number: `+ - * / % **`. Tuy nhiê
 
 File `app.js` trong thư mục demo các phép toán cơ bản với BigInt.
 
+> **Tóm gọn 1 câu:** BigInt là "số nguyên không đáy" — thêm chữ `n` vào cuối là có chính xác tuyệt đối, đổi lại phép chia chỉ giữ phần nguyên và không trộn được với Number.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi qua 4 thao tác nền: khai báo, phép toán, so sánh và chuyển đổi — mỗi thao tác một file code chạy thử được.
+
 ### Khai báo BigInt
-```js
-// Literal syntax — thêm "n" ở cuối
-const big = 9007199254740993n;
-
-// Constructor — từ string hoặc number
-const fromString = BigInt("9007199254740993");
-const fromNumber = BigInt(42); // chỉ an toàn với số ≤ MAX_SAFE_INTEGER
-
-// ❌ Không được: BigInt(0.5) — throw TypeError (chỉ accept integer)
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-bao-bigint.js`](examples/01-khai-bao-bigint.js)
 
 ### Phép toán với BigInt
-```js
-console.log(10n + 5n);  // 15n
-console.log(10n - 3n);  // 7n
-console.log(10n * 2n);  // 20n
-console.log(10n / 3n);  // 3n  ← luôn nguyên, cắt thập phân!
-console.log(10n % 3n);  // 1n
-console.log(2n ** 10n); // 1024n
-
-// Mixed operations throw TypeError
-10n + 1;  // TypeError: Cannot mix BigInt and other types
-```
+> 📄 **Code ví dụ:** [`examples/02-phep-toan-voi-bigint.js`](examples/02-phep-toan-voi-bigint.js)
 
 ### So sánh
-```js
-console.log(10n > 9);   // true — so sánh được giữa BigInt và Number
-console.log(10n === 10); // false — khác kiểu!
-console.log(10n == 10);  // true  — == ép kiểu, === nghiêm ngặt
-```
+> 📄 **Code ví dụ:** [`examples/03-so-sanh.js`](examples/03-so-sanh.js)
 
 ### Chuyển đổi
-```js
-// BigInt → Number (có thể mất precision!)
-const num = Number(bigIntValue);
+> 📄 **Code ví dụ:** [`examples/04-chuyen-oi.js`](examples/04-chuyen-oi.js)
 
-// Number → BigInt (chỉ được với số nguyên ≤ MAX_SAFE_INTEGER)
-const big = BigInt(42);
-
-// BigInt → String
-const str = bigIntValue.toString(); // "9007199254740993"
-
-// String → BigInt
-const fromStr = BigInt("9007199254740993");
-```
+> **Tóm gọn 1 câu:** Bốn kỹ năng gốc của BigInt: khai báo bằng hậu tố `n`, tính toán như Number, so sánh (lỏng được, nghiêm ngặt giữ kiểu), và chuyển đổi bằng `Number()`/`BigInt()`.
 
 ## ✅ Điểm mạnh
 
-1. **Chính xác tuyệt đối** với số nguyên cực lớn — không sợ mất chữ số cuối như Number.
-   ```js
-   // Number mất precision
-   console.log(9007199254740993);    // 9007199254740992 ← sai!
-   console.log(9007199254740993 + 1); // 9007199254740992 ← vẫn sai!
+Mục này kể 10 "sở trường" của BigInt — từ precision tuyệt đối cho tới native ES2020 không cần thư viện.
 
-   // BigInt chính xác
-   console.log(9007199254740993n);         // 9007199254740992n ✓
-   console.log(9007199254740993n + 1n);    // 9007199254740994n ✓
-   ```
+1. **Chính xác tuyệt đối** với số nguyên cực lớn — không sợ mất chữ số cuối như Number.
+   > 📄 **Code ví dụ:** [`examples/05-iem-manh.js`](examples/05-iem-manh.js)
 
 2. **Dùng chung cú pháp toán tử với Number** → học nhanh, code tương tự.
 3. **Tốt cho**: số ID ngân hàng, số serial, hash, tiền tệ kỹ thuật số, mật mã.
@@ -90,39 +59,30 @@ const fromStr = BigInt("9007199254740993");
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 8 bẫy với BigInt: trộn với Number là TypeError, JSON không serialize, Math.* không hỗ trợ...
+
 1. **Không trộn lẫn BigInt với Number** trong cùng phép toán: `10n + 1` → `TypeError`. Phải chuyển đổi qua lại bằng `Number(n)` / `BigInt(x)`.
-   ```js
-   10n + 1;  // TypeError: Cannot mix BigInt and other types
-   10n + BigInt(1); // 11n ✓
-   Number(10n) + 1; // 11 ✓
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **Phép `/` trên BigInt cắt phần thập phân** — cần tự xử lý nếu muốn số thập phân.
-   ```js
-   console.log(10n / 3n); // 3n — không phải 3.333...
-   // Nếu cần precision, chuyển sang Number rồi tính
-   const result = Number(10n) / Number(3n); // 3.333...
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **Một số thư viện/hàm không hỗ trợ BigInt**: `Math.*`, `toFixed()`, `parseFloat()`, `parseInt()`.
-   ```js
-   Math.max(1n, 2n); // TypeError: Cannot convert a BigInt value to a number
-   (10n).toFixed(2); // TypeError
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 4. **`JSON.stringify(BigInt)` không hỗ trợ trực tiếp** — phải chuyển thành chuỗi trước.
-   ```js
-   JSON.stringify({ id: 123n }); // TypeError: Do not know how to serialize a BigInt
-   // ✅ Workaround
-   JSON.stringify({ id: "123" }, (_, v) => typeof v === "bigint" ? v.toString() : v);
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 5. **Vẫn có giới hạn bộ nhớ** khi số quá khổng lồ — BigInt lưu trữ động, số càng lớn càng tốn bộ nhớ.
 6. **Performance chậm hơn Number** — BigInt operations không được hardware accelerate như Number.
 7. **`typeof 10n === "bigint"`** — khác với Number, phải check riêng.
 8. **BigInt không có NaN, Infinity, -0** — chỉ có số nguyên.
 
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của BigInt là "cửa khẩu quốc tế": BigInt và Number không tự trộn được — chuyển đổi rõ ràng trước mỗi phép tính là an toàn tuyệt đối.
+
 ## 💡 Khi nào dùng
+
+Mục này là "6 tình huống cần con số không đáy" — từ ID lớn của API, tài chính, cho tới mật mã học.
 
 1. **Xử lý ID lớn vượt quá 2^53** từ API/CSDL (Firebase, Instagram, Shopify IDs).
 2. **Các phép toán chính xác trong tài chính**, blockchain, tiền tệ kỹ thuật số — không chấp nhận sai số.
@@ -133,162 +93,37 @@ const fromStr = BigInt("9007199254740993");
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là "phòng tập 10 bài" — từ phép toán cơ bản, vượt giới hạn 2^53, cho tới giai thừa lớn, JSON serializer và demo precision.
+
 ### Ví dụ 1: Cơ bản — các phép toán (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-console.log(10n + 5n, 10n * 2n, 10n / 3n, 10n % 3n, 2n ** 10n);
-// 15n 20n 3n 1n 1024n
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-co-ban-cac-phep-toan.js`](examples/10-vi-du-1-co-ban-cac-phep-toan.js)
 
 ### Ví dụ 2: Số lớn hơn giới hạn an toàn của Number
-```js
-// Number mất precision ở đây
-console.log(9007199254740991);       // 9007199254740991
-console.log(9007199254740991 + 1);   // 9007199254740992 ← sai! Number không phân biệt được
-console.log(9007199254740991 + 2);   // 9007199254740992 ← vẫn sai!
-
-// BigInt chính xác
-console.log(9007199254740991n);      // 9007199254740991n
-console.log(9007199254740991n + 1n); // 9007199254740992n ✓
-console.log(9007199254740991n + 2n); // 9007199254740993n ✓
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-so-lon-hon-gioi-han.js`](examples/11-vi-du-2-so-lon-hon-gioi-han.js)
 
 ### Ví dụ 3: So sánh BigInt với Number
-```js
-// So sánh được giữa BigInt và Number
-console.log(10n > 9);   // true
-console.log(10n >= 10); // true
-console.log(10n < 11);  // true
-
-// Nhưng === phân biệt kiểu
-console.log(10n === 10); // false — khác kiểu (bigint vs number)
-console.log(10n == 10);  // true  — == ép kiểu, so sánh giá trị
-
-// ✅ Best practice: so sánh cùng kiểu
-console.log(10n === 10n); // true
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-so-sanh-bigint-voi-number.js`](examples/12-vi-du-3-so-sanh-bigint-voi-number.js)
 
 ### Ví dụ 4: Chuyển đổi giữa BigInt và Number
-```js
-// BigInt → Number (có thể mất precision!)
-const big = 9007199254740993n;
-const num = Number(big);
-console.log(num); // 9007199254740992 ← mất precision!
-
-// Number → BigInt (chỉ an toàn với số ≤ MAX_SAFE_INTEGER)
-const safeNum = 42;
-const safeBig = BigInt(safeNum);
-console.log(safeBig); // 42n
-
-// String → BigInt (an toàn với mọi độ dài)
-const fromString = BigInt("9007199254740993");
-console.log(fromString); // 9007199254740993n
-
-// BigInt → String
-console.log(big.toString()); // "9007199254740993"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-chuyen-oi-giua-bigint-va.js`](examples/13-vi-du-4-chuyen-oi-giua-bigint-va.js)
 
 ### Ví dụ 5: BigInt trong function — tính giai thừa lớn
-```js
-function factorial(n) {
-  let result = 1n;
-  for (let i = 2n; i <= BigInt(n); i++) {
-    result *= i;
-  }
-  return result;
-}
-
-console.log(factorial(50)); // 30414093201713378043612608166064768843612604160768000000000000n
-console.log(factorial(100)); // 933262154439441526816992388562667004907159682643816214685929638952175999932299156089414640671394971074233120827223758251185210916864000000000000000000000000n
-
-// So với Number — mất precision từ 21!
-console.log(factorial(20)); // 2432902008176640000n ✓
-// console.log(20!); using Number: 2432902008176640000 ← đúng
-// console.log(21!); using Number: 51090942171709440000 ← SAI (Number losing precision)
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-bigint-trong-function-tinh-giai.js`](examples/14-vi-du-5-bigint-trong-function-tinh-giai.js)
 
 ### Ví dụ 6: BigInt array — xử lý danh sách ID lớn
-```js
-const largeIds = [
-  BigInt("9007199254740991"),
-  BigInt("9007199254740992"),
-  BigInt("9007199254740993"),
-];
-
-// Tìm ID lớn nhất
-const maxId = largeIds.reduce((a, b) => (a > b ? a : b));
-console.log(maxId); // 9007199254740993n
-
-// Lọc ID > threshold
-const threshold = BigInt("9007199254740992");
-const filtered = largeIds.filter(id => id > threshold);
-console.log(filtered); // [9007199254740993n]
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-bigint-array-xu-ly-danh.js`](examples/15-vi-du-6-bigint-array-xu-ly-danh.js)
 
 ### Ví dụ 7: BigInt trong JSON (với custom serializer)
-```js
-const data = {
-  userId: 9007199254740993n,
-  amount: 10000000000000001n,
-  timestamp: Date.now(),
-};
-
-// Serialize — phải convert BigInt to string
-const json = JSON.stringify(data, (_, value) =>
-  typeof value === "bigint" ? value.toString() + "n" : value
-);
-console.log(json); // '{"userId":"9007199254740993n","amount":"10000000000000001n","timestamp":...}'
-
-// Deserialize
-const parsed = JSON.parse(json, (_, value) =>
-  typeof value === "string" && value.endsWith("n") ? BigInt(value.slice(0, -1)) : value
-);
-console.log(parsed.userId); // 9007199254740993n
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-bigint-trong-json-voi-custom.js`](examples/16-vi-du-7-bigint-trong-json-voi-custom.js)
 
 ### Ví dụ 8: BigInt và toán tử logical
-```js
-// BigInt có truthy/falsy như Number
-console.log(0n ? "truthy" : "falsy");    // "falsy"
-console.log(5n ? "truthy" : "falsy");    // "truthy"
-console.log(-3n ? "truthy" : "falsy");   // "truthy"
-
-// && và || hoạt động với BigInt
-console.log(5n && 3n);   // 3n — left truthy → return right
-console.log(0n && 3n);   // 0n — left falsy → return left
-console.log(5n || 3n);   // 5n — left truthy → return left
-console.log(0n || 3n);   // 3n — left falsy → return right
-
-// ! ép BigInt thành boolean
-console.log(!0n);        // true
-console.log(!5n);        // false
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-8-bigint-va-toan-tu-logical.js`](examples/17-vi-du-8-bigint-va-toan-tu-logical.js)
 
 ### Ví dụ 9: Tính tổng mảng BigInt
-```js
-function sumBigInts(arr) {
-  return arr.reduce((acc, val) => acc + val, 0n);
-}
-
-const numbers = [10000000000000000n, 20000000000000000n, 30000000000000001n];
-console.log(sumBigInts(numbers)); // 60000000000000001n
-// ✅ Chính xác — Number sẽ mất precision
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-9-tinh-tong-mang-bigint.js`](examples/18-vi-du-9-tinh-tong-mang-bigint.js)
 
 ### Ví dụ 10: BigInt vs Number precision demonstration
-```js
-// Demonstrate Number precision loss
-const bigNum = 9007199254740993;
-console.log(bigNum);           // 9007199254740992 ← mất precision!
-console.log(bigNum + 1);       // 9007199254740992 ← vẫn vậy, không tăng!
-console.log(bigNum === bigNum + 2); // true ← sai! hai số khác nhau nhưng === true
-
-// BigInt correct
-const bigBig = 9007199254740993n;
-console.log(bigBig);           // 9007199254740993n ✓
-console.log(bigBig + 1n);      // 9007199254740994n ✓
-console.log(bigBig === bigBig + 2n); // false ✓
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-10-bigint-vs-number-precision-demonstration.js`](examples/19-vi-du-10-bigint-vs-number-precision-demonstration.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -300,7 +135,11 @@ console.log(bigBig === bigBig + 2n); // false ✓
 | **Library (Big.js, bignumber.js)** | Floating point, currency, API rich | Extra dependency, bundle size | Financial apps cần decimal precision |
 | **Decimal.js** | Exact decimal representation | Extra dependency | Currency, exact decimal math |
 
+> **Cách đọc bảng này:** mỗi hàng là một ứng viên cho vai trò "số lớn" — cột **Phù hợp khi** là lời khuyên nhanh. Quy tắc chọn: số nguyên > 2^53 → BigInt, cần số thập phân chính xác (tiền tệ) → Decimal.js/Big.js, chỉ hiển thị ID → String là đủ.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt chuyện tốc độ (BigInt chậm hơn Number 10-100x) và quy tắc coding — đặc biệt phần "khi nào KHÔNG dùng BigInt" đáng đọc kỹ.
 
 **Performance**: BigInt **chậm hơn Number** ~10-100x tùy operation — không được hardware accelerate. Tránh dùng trong **vòng lặp tight** hoặc **performance-critical path**.
 
@@ -319,6 +158,8 @@ console.log(bigBig === bigBig + 2n); // false ✓
 - Display only (ID, reference) → String đủ, không cần tính toán.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các nhóm toán tử khác và chủ đề liên quan.
 
 - Tổng quan Operators: `08_expressions-and-operators/README.md` — all operator groups overview.
 - Arithmetic operators: `08_expressions-and-operators/01_operators/1_toan-tu-so-hoc.js` — basic arithmetic.

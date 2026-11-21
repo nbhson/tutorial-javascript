@@ -4,7 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Trong JavaScript chúng ta chỉ có thể kế thừa từ một object. Chỉ có một `[[Prototype]]` cho một object. Và một class có thể chỉ extends một class khác.
+Trong JavaScript chúng ta chỉ có thể kế thừa từ một object. Chỉ có một `[[Prototype]]` cho một object. Và một class có thể chỉ extends một class khác. Mục này nói về cách "góp sức" khi một đường kế thừa là không đủ: mixin.
+
+Hãy hình dung: kế thừa là dòng họ — mỗi người chỉ có một dòng họ; còn mixin là khóa học kỹ năng — bạn có thể đăng ký bao nhiêu khóa tùy thích.
 
 Nhưng đôi khi điều đó cảm thấy giới hạn. Ví dụ, chúng ta có một class `StreetSweeper` và một class `Bicycle`, và muốn tạo mix của chúng: một `StreetSweepingBicycle`.
 
@@ -17,6 +19,8 @@ Theo định nghĩa trong Wikipedia, một [mixin](https://en.wikipedia.org/wiki
 Nói cách khác, một *mixin* cung cấp các methods triển khai một hành vi nhất định, nhưng chúng ta không sử dụng nó đơn lẻ, chúng ta sử dụng nó để thêm hành vi vào các classes khác.
 
 ## [Ví dụ về mixin](#mot-vi-du-mixin)
+
+Mục này cho thấy cách triển khai mixin đơn giản nhất: một object chứa methods, rồi `Object.assign` copy vào prototype của class.
 
 Cách đơn giản nhất để triển khai một mixin trong JavaScript là tạo một object có các methods hữu ích, vì vậy chúng ta có thể dễ dàng gộp chúng vào prototype của bất kỳ class nào.
 
@@ -103,7 +107,11 @@ Xin lưu ý rằng cuộc gọi đến parent method `super.say()` từ `sayHiMi
 
 Vì `super` tìm kiếm các parent methods trong `[[HomeObject]].[[Prototype]]`, điều đó có nghĩa là nó tìm kiếm `sayHiMixin.[[Prototype]]`.
 
+> **Tóm gọn 1 câu:** Mixin là "khóa học kỹ năng" copy vào class bằng `Object.assign` — class vẫn chỉ kế thừa một dòng họ, nhưng học được bao nhiêu kỹ năng cũng được.
+
 ## [EventMixin](#eventmixin)
+
+Mục này xây dựng một mixin "ra việc": thêm khả năng phát/nghe sự kiện (`on`, `off`, `trigger`) cho bất kỳ class nào.
 
 Bây giờ hãy tạo một mixin cho thực tế.
 
@@ -201,3 +209,5 @@ Một số ngôn ngữ khác cho phép kế thừa đa thừa. JavaScript không
 Chúng ta có thể sử dụng mixins như một cách để mở rộng một class bằng cách thêm nhiều hành vi, như xử lý sự kiện như chúng ta đã thấy ở trên.
 
 Các mixins có thể trở thành điểm xung đột nếu chúng vô tình ghi đè các methods class hiện có. Vì vậy nói chung một người nên suy nghĩ kỹ về việc đặt tên các methods của mixin, để giảm thiểu khả năng xảy ra điều đó.
+
+> **Tóm gọn 1 câu:** JavaScript không có đa thừa? Mixin "vá" được bằng cách copy methods vào prototype — miễn là đặt tên khéo để không đè lên method có sẵn.

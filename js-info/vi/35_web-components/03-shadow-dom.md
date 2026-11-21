@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Shadow DOM phục vụ cho encapsulation. Nó cho phép một component có cây DOM “shadow” riêng của mình, không thể bị truy cập nhầm từ document chính, có thể có các quy tắc style cục bộ, và nhiều hơn nữa.
+Shadow DOM phục vụ cho encapsulation. Nó cho phép một component có cây DOM “shadow” riêng của mình, không thể bị truy cập nhầm từ document chính, có thể có các quy tắc style cục bộ, và nhiều hơn nữa. Hãy hình dung mỗi component được cấp một "phòng riêng có khóa": khách ngoài không tình cờ đi lọt vào, và đồ đạc trong phòng (style, id) không ảnh hưởng đến những phòng khác.
 
 ## [Shadow DOM tích hợp sẵn](#built-in-shadow-dom)
+
+Mục này nói về shadow DOM mà chính trình duyệt đang dùng ngầm cho các control như thanh trượt. Đọc để thấy encapsulation không phải khái niệm xa lạ — bạn đã từng nhìn thấy nó, chỉ là chưa biết tên.
 
 Bạn đã bao giờ nghĩ xem các control của trình duyệt phức tạp được tạo và định style như thế nào chưa?
 
@@ -39,7 +41,11 @@ Một lần nữa, `pseudo` là attribute không chuẩn. Theo thời gian, các
 
 Tiếp theo, chúng ta sẽ sử dụng tiêu chuẩn shadow DOM hiện đại, được bao phủ bởi [DOM spec](https://dom.spec.whatwg.org/#shadow-trees) và các quy tắc liên quan khác.
 
+> **Tóm gọn 1 câu:** Trình duyệt đã dùng shadow DOM từ lâu để "giấu ruột" các control — tiêu chuẩn hiện đại chỉ là mở cách làm đó cho bạn.
+
 ## [Cây shadow](#shadow-tree)
+
+Mục này nói về hai loại cây con DOM (light và shadow) và cách tạo shadow tree bằng `attachShadow`. Đọc để biết cách "khai phòng riêng" cho component và hai mức khóa `open`/`closed`.
 
 Một phần tử DOM có thể có hai loại cây con DOM:
 
@@ -82,10 +88,10 @@ Tùy chọn `mode` thiết lập mức độ encapsulation. Nó phải có một
 
 - `"open"` – shadow root có sẵn dưới dạng `elem.shadowRoot`.
 
-  Bất kỳ mã nào cũng có thể truy cập shadow tree của `elem`.
+  Bất kỳ mã nào cũng có thể truy cập shadow tree của `elem` — như phòng có khóa số được dán mã lên cửa.
 - `"closed"` – `elem.shadowRoot` luôn là `null`.
 
-  Chúng ta chỉ có thể truy cập shadow DOM bằng tham chiếu trả về từ `attachShadow` (và có lẽ được giấu bên trong một class). Các shadow tree gốc của trình duyệt, như `<input type="range">`, là closed. Không có cách nào để truy cập chúng.
+  Chúng ta chỉ có thể truy cập shadow DOM bằng tham chiếu trả về từ `attachShadow` (và có lẽ được giấu bên trong một class) — như phòng chỉ có đúng một chìa duy nhất, giữ trong túi ai được trao. Các shadow tree gốc của trình duyệt, như `<input type="range">`, là closed. Không có cách nào để truy cập chúng.
 
 [Shadow root](https://dom.spec.whatwg.org/#shadowroot), được trả về bởi `attachShadow`, giống như một phần tử: chúng ta có thể sử dụng `innerHTML` hoặc các phương thức DOM, như `append`, để điền nội dung.
 
@@ -96,7 +102,11 @@ Phần tử có shadow root được gọi là “shadow tree host”, và có s
 alert(elem.shadowRoot.host === elem); // true
 ```
 
+> **Tóm gọn 1 câu:** `attachShadow({mode})` khai phòng riêng cho phần tử: `open` là khóa dán mã ai cũng mở được qua `elem.shadowRoot`, `closed` là chìa chỉ giữ trong tay component.
+
 ## [Encapsulation](#encapsulation)
+
+Mục này chứng minh bằng ví dụ rằng "phòng riêng" thật sự kín: selector và style từ bên ngoài không xuyên qua được.
 
 Shadow DOM được giới hạn chặt chẽ khỏi document chính:
 
@@ -130,6 +140,8 @@ Ví dụ:
 1. Style từ document không ảnh hưởng đến shadow tree.
 2. …Nhưng style từ bên trong thì hoạt động.
 3. Để lấy các phần tử trong shadow tree, chúng ta phải query từ bên trong tree.
+
+> **Tóm gọn 1 câu:** Shadow DOM là tấm màn chắn hai chiều: selector ngoài không soi vào được, style ngoài không thấm vào được — mỗi bên sống bằng không gian và stylesheet của mình.
 
 ## [Tham chiếu](#references)
 

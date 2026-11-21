@@ -4,7 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Alternation is the term in regular expression that is actually a simple “OR”.
+The term "alternation" in regular expressions is really just a fancy word for "OR".
+
+Think of it like ordering drinks: "tea or coffee" — either one works. This section teaches you how to say "or" in regex.
 
 In a regular expression it is denoted with a vertical line character `|`.
 
@@ -24,7 +26,7 @@ alert( str.match(regexp) ); // 'HTML', 'CSS', 'JavaScript'
 
 We already saw a similar thing – square brackets. They allow to choose between multiple characters, for instance `gr[ae]y` matches `gray` or `grey`.
 
-Square brackets allow only characters or character classes. Alternation allows any expressions. A regexp `A|B|C` means one of expressions `A`, `B` or `C`.
+The difference is like choosing between "pick one of three dishes on the menu" (square brackets) and "pick any restaurant in town" (alternation). Square brackets allow only characters or character classes. Alternation allows any expressions. A regexp `A|B|C` means one of expressions `A`, `B` or `C`.
 
 For instance:
 
@@ -36,7 +38,13 @@ To apply alternation to a chosen part of the pattern, we can enclose it in paren
 - `I love HTML|CSS` matches `I love HTML` or `CSS`.
 - `I love (HTML|CSS)` matches `I love HTML` or `I love CSS`.
 
+Parentheses work like quotation marks in speech: without them, the `|` splits the whole sentence; with them, it only splits what's inside.
+
+> **One-line summary:** `|` means "or" in regex, and parentheses limit how far that "or" reaches.
+
 ## [Example: regexp for time](#example-regexp-for-time)
+
+This part walks through a real problem: writing a regex that accepts valid times like `hh:mm` and rejects nonsense like `25:99`. It shows both the power and the trap of alternation.
 
 In previous articles there was a task to build a regexp for searching time in the form `hh:mm`, for instance `12:00`. But a simple `\d\d:\d\d` is too vague. It accepts `25:99` as the time (as 99 minutes match the pattern, but that time is invalid).
 
@@ -66,6 +74,8 @@ That pattern looks for `[01]\d` or `2[0-3]:[0-5]\d`.
 
 But that’s wrong, the alternation should only be used in the “hours” part of the regular expression, to allow `[01]\d` OR `2[0-3]`. Let’s correct that by enclosing “hours” into parentheses: `([01]\d|2[0-3]):[0-5]\d`.
 
+It's the same mistake as saying "rice, or pho with friends" when you meant "rice with friends, or pho". The meaning changes completely — parentheses pin the meaning down.
+
 The final solution:
 
 ```
@@ -73,6 +83,8 @@ let regexp = /([01]\d|2[0-3]):[0-5]\d/g;
 
 alert("00:00 10:10 23:59 25:99 1:2".match(regexp)); // 00:00,10:10,23:59
 ```
+
+> **One-line summary:** Wrap the hours part in parentheses — `([01]\d|2[0-3]):[0-5]\d` — so `|` only splits the hours, not the whole time.
 
 ---
 
@@ -83,6 +95,8 @@ alert("00:00 10:10 23:59 25:99 1:2".match(regexp)); // 00:00,10:10,23:59
 ## [Tasks](#tasks)
 
 ### [Find programming languages](#find-programming-languages)
+
+This first task shows a classic alternation trap: the order of branches matters.
 
 There are many programming languages, for instance Java, JavaScript, PHP, C, C++.
 
@@ -108,7 +122,7 @@ let str = "Java, JavaScript, PHP, C, C++";
 alert( str.match(regexp) ); // Java,Java,PHP,C,C
 ```
 
-The regular expression engine looks for alternations one-by-one. That is: first it checks if we have `Java`, otherwise – looks for `JavaScript` and so on.
+The regular expression engine checks the branches one by one, like scanning a guest list top to bottom and stopping at the first matching name. That is: first it checks if we have `Java`, otherwise – looks for `JavaScript` and so on.
 
 As a result, `JavaScript` can never be found, just because `Java` is checked first.
 
@@ -129,9 +143,13 @@ let str = "Java, JavaScript, PHP, C, C++";
 alert( str.match(regexp) ); // Java,JavaScript,PHP,C,C++
 ```
 
+> **One-line summary:** Put the longer branch first (`JavaScript|Java`) or merge shared starts (`Java(Script)?`), because regex always takes the first branch that matches.
+
 ### [Find bbtag pairs](#find-bbtag-pairs)
 
 A “bb-tag” looks like `[tag]...[/tag]`, where `tag` is one of: `b`, `url` or `quote`.
+
+Everyday picture: a bb-tag is gift wrapping — `[b]` is the tape at the start, `[/b]` the tape at the end, and the gift is in between. We need to find the whole package: both tapes plus what's inside.
 
 For instance:
 
@@ -187,6 +205,10 @@ Then to find everything till the closing tag – let’s use the pattern `.*?` w
 
 The full pattern: `\[(b|url|quote)\].*?\[/\1]`.
 
+The backreference `\1` works like a ticket with a name printed on it: whatever name the opening tag wrote (`b`, `url` or `quote`), the closing tag must carry the exact same name.
+
+Where is alternation here? Inside `\[(b|url|quote)\]` — it picks one of the three tag names.
+
 In action:
 
 ```
@@ -204,6 +226,8 @@ alert( str.match(regexp) ); // [b]hello![/b],[quote][url]http://google.com[/url]
 
 Please note that besides escaping `[`, we had to escape a slash for the closing tag `[\/\1]`, because normally the slash closes the pattern.
 
+> **One-line summary:** Use `\[(b|url|quote)\].*?\[/\1]` with flag `s` — alternation picks the tag name, and the backreference `\1` makes sure the closing tag matches the opening one.
+
 ### [Find quoted strings](#find-quoted-strings)
 
 Create a regexp to find strings in double quotes `"..."`.
@@ -217,6 +241,8 @@ let str = "Just like \"here\".";
 Please note, in particular, that an escaped quote `\"` does not end a string.
 
 So we should search from one quote to the other ignoring escaped quotes on the way.
+
+Picture it like reading a quotation aloud: a quote mark is the start or finish line, but `\"` is just a quote "waving you through" — it's not a finish line.
 
 That’s the essential part of the task, otherwise it would be trivial.
 
@@ -258,6 +284,8 @@ let str = ' .. "test me" .. "Say \\"Hello\\"!" .. "\\\\ \\"" .. ';
 alert( str.match(regexp) ); // "test me","Say \"Hello\"!","\\ \""
 ```
 
+> **One-line summary:** The pattern `/"(\\.|[^"\\])*"/g` reads: opening quote → repeat (backslash plus any character, or any character that is neither quote nor backslash) → closing quote.
+
 ### [Find the full tag](#find-the-full-tag)
 
 Write a regexp to find the tag `<style...>`. It should match the full tag: it may have no attributes `<style>` or have several of them `<style type="..." id="...">`.
@@ -276,11 +304,13 @@ solution
 
 The pattern start is obvious: `<style`.
 
-…But then we can’t simply write `<style.*?>`, because `<styler>` would match it.
+…But then we can’t simply write `<style.*?>`, because `<styler>` would match it — like searching for "Hanoi" and accidentally also getting "Hanoi 2".
 
 We need either a space after `<style` and then optionally something else or the ending `>`.
 
 In the regexp language: `<style(>|\s.*?>)`.
+
+Here alternation picks between two options: a bare tag (just `>`) or a tag with attributes (a space, then anything up to `>`).
 
 In action:
 
@@ -289,3 +319,5 @@ let regexp = /<style(>|\s.*?>)/g;
 
 alert( '<style> <styler> <style test="...">'.match(regexp) ); // <style>, <style test="...">
 ```
+
+> **One-line summary:** `<style(>|\s.*?>)` uses alternation to choose between "bare tag" and "tag with attributes", which is why it never matches `<styler>`.

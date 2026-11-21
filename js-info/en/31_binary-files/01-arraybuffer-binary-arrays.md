@@ -6,6 +6,8 @@
 
 In web-development we meet binary data mostly while dealing with files (create, upload, download). Another typical use case is image processing.
 
+Picture binary data as a box full of shredded paper. You cannot read it yourself. A machine can.
+
 That’s all possible in JavaScript, and binary operations are high-performant.
 
 Although, there’s a bit of confusion, because there are many classes. To name a few:
@@ -15,6 +17,8 @@ Although, there’s a bit of confusion, because there are many classes. To name 
 Binary data in JavaScript is implemented in a non-standard way, compared to other languages. But when we sort things out, everything becomes fairly simple.
 
 **The basic binary object is `ArrayBuffer` – a reference to a fixed-length contiguous memory area.**
+
+Think of `ArrayBuffer` as a warehouse pre-divided into slots. The slot count is fixed. Each slot holds exactly one byte.
 
 We create it like this:
 
@@ -37,7 +41,7 @@ Let’s eliminate a possible source of confusion. `ArrayBuffer` has nothing in c
 
 **To manipulate an `ArrayBuffer`, we need to use a “view” object.**
 
-A view object does not store anything on its own. It’s the “eyeglasses” that give an interpretation of the bytes stored in the `ArrayBuffer`.
+A view object does not store anything on its own. It’s the “eyeglasses” that give an interpretation of the bytes stored in the `ArrayBuffer`. Wear green lenses and you see green. Wear red ones and you see red. The bytes stay untouched, only the reading changes.
 
 For instance:
 
@@ -53,6 +57,8 @@ So, the binary data in an `ArrayBuffer` of 16 bytes can be interpreted as 16 “
 `ArrayBuffer` is the core object, the root of everything, the raw binary data.
 
 But if we’re going to write into it, or iterate over it, basically for almost any operation – we must use a view, e.g:
+
+> **One-line summary:** An `ArrayBuffer` is just a fixed-size box of raw bytes; to read or write it you must put on a “view” first.
 
 ```
 let buffer = new ArrayBuffer(16); // create a buffer of length 16
@@ -75,6 +81,8 @@ for(let num of view) {
 
 ## [TypedArray](#typedarray)
 
+This section introduces the whole family of number-based views. You need it because every real operation goes through such a view.
+
 The common term for all these views (`Uint8Array`, `Uint32Array`, etc) is [TypedArray](https://tc39.github.io/ecma262/#sec-typedarray-objects). They share the same set of methods and properties.
 
 Please note, there’s no constructor called `TypedArray`, it’s just a common “umbrella” term to represent one of views over `ArrayBuffer`: `Int8Array`, `Uint8Array` and so on, the full list will soon follow.
@@ -83,7 +91,7 @@ When you see something like `new TypedArray`, it means any of `new Int8Array`, `
 
 Typed arrays behave like regular arrays: have indexes and are iterable.
 
-A typed array constructor (be it `Int8Array` or `Float64Array`, doesn’t matter) behaves differently depending on argument types.
+A typed array constructor (be it `Int8Array` or `Float64Array`, doesn’t matter) behaves differently depending on argument types. It works like an all-in-one coffee machine. What you pour in decides what comes out.
 
 There are 5 variants of arguments:
 
@@ -131,6 +139,8 @@ To access the underlying `ArrayBuffer`, there are following properties in `Typed
 - `buffer` – references the `ArrayBuffer`.
 - `byteLength` – the length of the `ArrayBuffer`.
 
+These two are like labels on a package. One tells where the original box lives. The other tells how heavy it is.
+
 So, we can always move from one view to another:
 
 ```
@@ -153,9 +163,15 @@ Please note, despite of the names like `Int8Array`, there’s no single-value ty
 
 That’s logical, as `Int8Array` is not an array of these individual values, but rather a view on `ArrayBuffer`.
 
+> **One-line summary:** `TypedArray` is only an umbrella term, not a constructor; each view type reads the buffer as a different number size.
+
 ### [Out-of-bounds behavior](#out-of-bounds-behavior)
 
+This section answers one question: what happens when a too-big number is written into a view? You need it to avoid silent “ghost” results.
+
 What if we attempt to write an out-of-bounds value into a typed array? There will be no error. But extra bits are cut-off.
+
+It is like a 1-liter bottle. Pour 1.2 liters in, the excess spills out. The bottle keeps only 1 liter.
 
 For instance, let’s try to put 256 into `Uint8Array`. In binary form, 256 is `100000000` (9 bits), but `Uint8Array` only provides 8 bits per value, that makes the available range from 0 to 255.
 
@@ -188,7 +204,11 @@ alert(uint8array[1]); // 1
 
 `Uint8ClampedArray` is special in this aspect, its behavior is different. It saves 255 for any number that is greater than 255, and 0 for any negative number. That behavior is useful for image processing.
 
+> **One-line summary:** Writing an out-of-range number silently cuts extra bits; only `Uint8ClampedArray` “clamps” to 255/0 instead.
+
 ## [TypedArray methods](#typedarray-methods)
+
+This section covers the tools attached to typed arrays: which work, which are gone. You need it to avoid calling “ghost” methods in real code.
 
 `TypedArray` has regular `Array` methods, with notable exceptions.
 
@@ -206,7 +226,11 @@ There are two additional methods:
 
 These methods allow us to copy typed arrays, mix them, create new arrays from existing ones, and so on.
 
+> **One-line summary:** Typed arrays accept almost every `Array` method, lose `splice`/`concat`, and gain `set` and `subarray` instead.
+
 ## [DataView](#dataview)
+
+This section introduces the most flexible kind of view. You need it when one buffer holds several mixed data formats.
 
 [DataView](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView) is a special super-flexible “untyped” view over `ArrayBuffer`. It allows to access the data on any offset in any format.
 
@@ -245,7 +269,13 @@ dataView.setUint32(0, 0); // set 4-byte number to zero, thus setting all bytes t
 
 `DataView` is great when we store mixed-format data in the same buffer. For example, when we store a sequence of pairs (16-bit integer, 32-bit float), `DataView` allows to access them easily.
 
+Quick contrast: a TypedArray is a school uniform — everyone wears one style. `DataView` is a mixed wardrobe — you pick a different style each time.
+
+> **One-line summary:** `DataView` picks the format at call time (`.getUint16(i)`...), which fits buffers holding mixed data types.
+
 ## [Summary](#summary)
+
+This final part packs the whole chapter into one memory map. Keep it as your quick note.
 
 `ArrayBuffer` is the core object, a reference to the fixed-length contiguous memory area.
 
@@ -267,6 +297,8 @@ There are also two additional terms, that are used in descriptions of methods th
 
 We’ll see these terms in the next chapters. `BufferSource` is one of the most common terms, as it means “any kind of binary data” – an `ArrayBuffer` or a view over it.
 
+> **One-line summary:** `ArrayBuffer` is the raw byte warehouse, TypedArray/DataView are the glasses to read it, and `BufferSource` covers both.
+
 Here’s a cheatsheet:
 
 ![](/article/arraybuffer-binary-arrays/arraybuffer-view-buffersource.svg)
@@ -280,6 +312,8 @@ Here’s a cheatsheet:
 ## [Tasks](#tasks)
 
 ### [Concatenate typed arrays](#concatenate-typed-arrays)
+
+This is the hands-on task of merging several typed arrays into one. Finishing it teaches `set` and total-length counting.
 
 Given an array of `Uint8Array`, write a function `concat(arrays)` that returns a concatenation of them into a single array.
 

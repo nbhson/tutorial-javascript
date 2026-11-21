@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <!-- ❌ BAD: script chặn parse -->
+  <script src="heavy.js"></script>
+  
+  <!-- ✅ GOOD: defer — tải song song, chạy sau DOM -->
+  <script defer src="app.js"></script>
+  
+  <!-- ✅ GOOD: async — tải song song, chạy ngay khi xong (cho analytics) -->
+  <script async src="analytics.js"></script>
+</head>
+<body>
+  <h1>Content</h1>
+  <p>More content...</p>
+</body>
+</html>

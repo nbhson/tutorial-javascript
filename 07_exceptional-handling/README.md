@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này là "bản đồ tổng thể" của xử lý lỗi: exception là gì, khi nào nó bị ném, và bộ ba công cụ nào giúp bạn kiểm soát. Đọc để có bức tranh lớn trước khi đi vào từng bài chi tiết.
+
 **Xử lý ngoại lệ** (exception handling) là kỹ thuật **kiểm soát lỗi** để chương trình không "chết" giữa chừng khi có lỗi xảy ra. Trong JavaScript, khi một lỗi phát sinh (gọi hàm sai đối số, truy cập thuộc tính của `null`, parse JSON thất bại...), engine sẽ **ném ra một exception** — nếu không có gì bắt nó, chương trình dừng hẳn và in stack trace ra console (cảnh "màn hình đỏ" mà mọi lập trình viên đều gặp).
+
+Ví von: lỗi chưa được bắt giống như quả bóng ném vào phòng khách không ai bắt — bay loạn xạ rồi đập vỡ đồ (crash app); exception handling là xếp sẵn người đứng ở các góc phòng để hứng bóng đúng chỗ.
 
 JavaScript cung cấp bộ ba công cụ xử lý lỗi:
 
@@ -13,58 +17,33 @@ JavaScript cung cấp bộ ba công cụ xử lý lỗi:
 | `catch` | Khối bắt lỗi | Chạy khi có lỗi được ném trong `try` |
 | `finally` | Khối dọn dẹp | **Luôn chạy** dù có lỗi hay không, có `return` hay `throw` trong `try` |
 
+> **Cách đọc bảng này:** đọc theo vai "vở kịch 4 nhân vật" — `throw` là người ném bóng, `try` là sân chơi có rủi ro, `catch` là người hứng bóng, `finally` là nhân viên dọn sân luôn có mặt sau cùng.
+
 **Base error types** (`Error`, `TypeError`, `ReferenceError`, `SyntaxError`, `RangeError`, `URIError`) đều kế thừa từ `Error` và có 3 thuộc tính quan trọng: `name` (tên lỗi), `message` (mô tả), `stack` (dấu vết ngăn xếp gọi hàm).
 
 Khi lỗi không được bắt, chương trình sẽ dừng và in stack trace — đúng cái cảnh "trang web đã dừng phản hồi" mà ai lập trình lâu ngày cũng từng gặp. Hiểu cơ chế này giúp bạn viết code **resilient** (kiên cường) — tiếp tục hoạt động ngay cả khi có lỗi.
 
+> **Tóm gọn 1 câu:** Xử lý ngoại lệ là đặt người hứng bóng đúng chỗ: `throw` ném, `try` thử, `catch` hứng, `finally` dọn dẹp — bóng nào cũng có người rước thì app không sập.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này điểm qua 4 dạng cú pháp trọng tâm của nhóm — mỗi dạng một file code, chi tiết đầy đủ nằm ở các bài con.
+
 ### `try...catch...finally`
-```js
-try {
-  // Code có thể ném lỗi
-  riskyOperation();
-} catch (error) {
-  // Chạy khi có lỗi trong try
-  console.error(error.message);
-} finally {
-  // Luôn chạy — thành công hay thất bại
-  cleanup();
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-try-catch-finally.js`](examples/01-try-catch-finally.js)
 
 ### `throw` — Ném lỗi chủ động
-```js
-function divide(a, b) {
-  if (b === 0) throw new Error("Cannot divide by zero");
-  return a / b;
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-throw-nem-loi-chu-ong.js`](examples/02-throw-nem-loi-chu-ong.js)
 
 ### Error Objects
-```js
-// Các lỗi chuẩn của JavaScript
-new Error("message")           // Lỗi chung
-new TypeError("not a function") // Gọi hàm trên giá trị sai kiểu
-new ReferenceError("x is not defined") // Truy cập biến chưa khai báo
-new SyntaxError("unexpected token")     // Sai cú pháp
-new RangeError("array length invalid")  // Số ngoài phạm vi hợp lệ
-new URIError("malformed URI")           // URI sai quy tắc
-```
+> 📄 **Code ví dụ:** [`examples/03-error-objects.js`](examples/03-error-objects.js)
 
 ### Catch không cần tham số (ES2019)
-```js
-try {
-  somethingRisky();
-} catch {
-  // ES2019+: bỏ qua tên parameter khi không cần dùng
-  handleError();
-} finally {
-  cleanup();
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-catch-khong-can-tham-so-es2019.js`](examples/04-catch-khong-can-tham-so-es2019.js)
 
 ## ✅ Điểm mạnh
+
+Mục này kể 10 lợi ích khi xử lý lỗi bài bản — từ "app không chết oan" cho tới dễ viết unit test.
 
 1. **Chương trình không chết oan**: lỗi được kiểm soát và thông báo thân thiện thay vì treo app.
 2. **Tách biệt logic và xử lý lỗi**: code chính gọn gàng, phần xử lý lỗi gom vào `catch`.
@@ -79,70 +58,31 @@ try {
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 6 bẫy kinh điển: throw string mất stack, lỗi async lọt lưới, nuốt lỗi im lặng...
+
 1. **Ném string/object thay vì Error object** — mất `stack` trace, khó debug.
-   ```js
-   // ❌ Tránh
-   throw "đây là lỗi";
-   throw { code: 400, message: "Bad request" };
-   // ✅ Nên dùng
-   throw new Error("đây là lỗi");
-   throw new TypeError("tham số phải là string");
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 2. **`try...catch` chỉ bắt lỗi đồng bộ** — lỗi trong callback, promise, `setTimeout` không bị bắt trực tiếp.
-   ```js
-   try {
-     setTimeout(() => { throw new Error("lỗi async"); }, 1000);
-   } catch (e) {
-     // KHÔNG bao giờ chạy — lỗi async nằm ngoài try block
-   }
-   // Phải dùng .catch() hoặc async/await
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 3. **`finally` có thể che lấp lỗi gốc** — nếu `finally` tự ném lỗi, lỗi đó sẽ override lỗi từ `try`.
-   ```js
-   try {
-     throw new Error("nguồn");
-   } finally {
-     throw new Error("finally"); // → lỗi "finally" override "nguồn"
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 4. **Lạm dụng `try...catch` để "nuốt" lỗi** — bỏ `console.error` trong `catch` khiến việc debug sau này cực kỳ khó.
-   ```js
-   try {
-     fetchData();
-   } catch (e) {
-     // Im lặngnuốt lỗi — rất tệ!
-   }
-   // ✅ Luôn log hoặc re-throw
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 5. **Overhead performance** — `try...catch` có chi phí nhỏ khi không có lỗi, nhưng đáng kể trong vòng lặp tight.
-   ```js
-   // ❌ Tránh trong vòng lặp tight
-   for (let i = 0; i < 1000000; i++) {
-     try { parseInt(str); } catch(e) {}
-   }
-   // ✅ Kiểm tra trước thay catch
-   for (let i = 0; i < 1000000; i++) {
-     if (isNaN(parseInt(str))) handleInvalid();
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 6. **Catch tất cả lỗi chung chung** — không phân biệt loại lỗi, khó xử lý đúng cách.
-   ```js
-   // ❌ Quá chung
-   catch (e) { console.log(e); }
-   // ✅ Phân loại
-   catch (e) {
-     if (e instanceof TypeError) handleTypeError(e);
-     else if (e instanceof ReferenceError) handleRefError(e);
-     else throw e; // re-throw lỗi không mong đợi
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Bẫy xử lý lỗi đều xoay quanh hai chữ: "ném sai" (string thay Error) và "bắt sai" (bắt nhầm chỗ, nuốt lỗi im lặng).
 
 ## 💡 Khi nào dùng
+
+Mục này là "8 tình huống nên trải mạng an toàn" — từ validate input, gọi API cho tới retry và transaction.
 
 1. **Thẩm định dữ liệu đầu vào** — chia cho 0, nhập sai định dạng, JSON lỗi cú pháp.
 2. **Gọi API / đọc file** — mạng không ổn định, cần bắt lỗi và thông báo graceful.
@@ -155,171 +95,37 @@ try {
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: `throw` cơ bản (file `app.js` trong `01_throw/`)
-```js
-function div(a, b) {
-  if (b === 0) throw new Error("divide by zero"); // ném lỗi khi mẫu số = 0
-  return a / b;
-}
+Mục này là "phòng tập 10 bài" — gom ví dụ từ cả 3 bài con (throw, try/catch, error objects) cộng thêm pattern thực chiến như retry và JSON fallback.
 
-try {
-  div(1, 0); // gọi hàm có thể ném lỗi
-} catch (e) {
-  console.log(e.message); // "divide by zero" — bắt và xử lý
-}
-```
+### Ví dụ 1: `throw` cơ bản (file `app.js` trong `01_throw/`)
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-throw-co-ban-file-app.js`](examples/11-vi-du-1-throw-co-ban-file-app.js)
 
 ### Ví dụ 2: `try...catch...finally` (file `app.js` trong `02_try-catch-finally/`)
-```js
-function risky() {
-  throw new Error("fail");
-}
-
-try {
-  risky();
-} catch (e) {
-  console.log("catch", e.message); // "catch fail"
-} finally {
-  console.log("finally");          // "finally" — luôn chạy
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-try-catch-finally-file-app.js`](examples/12-vi-du-2-try-catch-finally-file-app.js)
 
 ### Ví dụ 3: Finally lồng trong finally (file `app.js` trong `02_try-catch-finally/`)
-```js
-try {
-  try {
-    throw new Error("inner");
-  } finally {
-    console.log("inner finally");  // chạy trước
-  }
-} catch (e) {
-  console.log("outer catch");      // chạy sau
-}
-// Kết quả: "inner finally" → "outer catch"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-finally-long-trong-finally-file.js`](examples/13-vi-du-3-finally-long-trong-finally-file.js)
 
 ### Ví dụ 4: Error objects — phân biệt TypeError, SyntaxError, RangeError (file `app.js` trong `03_error-objects/`)
-```js
-try {
-  null.f(); // đọc thuộc tính của null → TypeError
-} catch (e) {
-  console.log(e.name, e instanceof TypeError); // "TypeError" true
-}
-
-try {
-  eval("a b"); // cú pháp sai → SyntaxError
-} catch (e) {
-  console.log(e.name); // "SyntaxError"
-}
-
-console.log(new RangeError("range").name); // "RangeError"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-error-objects-phan-biet-typeerror.js`](examples/14-vi-du-4-error-objects-phan-biet-typeerror.js)
 
 ### Ví dụ 5: Custom Error subclass
-```js
-class ValidationError extends Error {
-  constructor(field, message) {
-    super(message);
-    this.name = "ValidationError";
-    this.field = field;
-  }
-}
-
-function validateAge(age) {
-  if (age < 0) throw new ValidationError("age", "Age cannot be negative");
-  if (age > 150) throw new ValidationError("age", "Age too high");
-}
-
-try {
-  validateAge(-5);
-} catch (e) {
-  if (e instanceof ValidationError) {
-    console.log(`Lỗi tại ${e.field}: ${e.message}`);
-  } else {
-    throw e; // re-throw lỗi không mong đợi
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-custom-error-subclass.js`](examples/15-vi-du-5-custom-error-subclass.js)
 
 ### Ví dụ 6: Retry logic với try/catch
-```js
-async function fetchWithRetry(url, retries = 3) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      return await response.json();
-    } catch (e) {
-      if (i === retries - 1) throw e; // lần cuối cùng — re-throw
-      console.log(`Retry ${i + 1}/${retries}...`);
-    }
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-retry-logic-voi-try-catch.js`](examples/16-vi-du-6-retry-logic-voi-try-catch.js)
 
 ### Ví dụ 7: Finally đảm bảo cleanup
-```js
-function loadData() {
-  let connection;
-  try {
-    connection = openConnection();
-    const data = queryDatabase(connection);
-    return data;
-  } catch (e) {
-    console.error("Query failed:", e.message);
-    throw e; // re-throw sau khi log
-  } finally {
-    if (connection) closeConnection(connection); // luôn đóng connection
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-finally-am-bao-cleanup.js`](examples/17-vi-du-7-finally-am-bao-cleanup.js)
 
 ### Ví dụ 8: JSON.parse với fallback
-```js
-function parseConfig(raw) {
-  try {
-    return JSON.parse(raw);
-  } catch (e) {
-    console.warn("Invalid JSON, using default config");
-    return { version: "1.0", debug: false }; // default values
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-8-json-parse-voi-fallback.js`](examples/18-vi-du-8-json-parse-voi-fallback.js)
 
 ### Ví dụ 9: Error handling trong callback (phải dùng try/catch bên trong)
-```js
-function processItems(items, processor) {
-  const results = [];
-  for (const item of items) {
-    try {
-      results.push(processor(item));
-    } catch (e) {
-      console.error(`Failed to process ${item}:`, e.message);
-      // Tiếp tục xử lý các item khác
-    }
-  }
-  return results;
-}
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-9-error-handling-trong-callback-phai.js`](examples/19-vi-du-9-error-handling-trong-callback-phai.js)
 
 ### Ví dụ 10: Không bắt lỗi async trong try đồng bộ
-```js
-// ❌ Sai — lỗi trong setTimeout không bị catch
-try {
-  setTimeout(() => { throw new Error("async error"); }, 100);
-} catch (e) {
-  console.log("caught"); // KHÔNG bao giờ chạy
-}
-
-// ✅ Đúng — dùng Promise.catch hoặc async/await
-async function safeAsync() {
-  try {
-    await someAsyncOperation();
-  } catch (e) {
-    console.log("caught async:", e.message);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-10-khong-bat-loi-async-trong.js`](examples/20-vi-du-10-khong-bat-loi-async-trong.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -332,7 +138,11 @@ async function safeAsync() {
 | Guard clauses | Phòng lỗi từ đầu, không cần catch | Không bắt được mọi lỗi runtime | Input validation, early exit |
 | Result/Either pattern (thư viện) | Functional, explicit về success/failure | Cần thư viện, học curve | Codebase functional, enterprise |
 
+> **Cách đọc bảng này:** mỗi hàng là một "trường phái" phòng hộ — cột **Phù hợp khi** là câu trả lời nhanh nhất. Quy tắc chọn chung: sync → try/catch, async → await + try/catch hoặc `.catch()`, validation đầu vào → guard clause.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt chuyện hiệu năng và tổng hợp "quy tắc 3 không" — danh sách ngắn nhưng đáng nhớ thuộc lòng.
 
 **Performance**: `try...catch` có **overhead nhỏ** ngay cả khi không có lỗi (engine phải setup exception handling frame). Trong vòng lặp tight (>100k iter), nên dùng **guard clause** thay thế.
 
@@ -351,6 +161,8 @@ async function safeAsync() {
 3. Không catch lỗi async trong synchronous try.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" vào ba bài con và các chủ đề liên quan.
 
 - Throw lỗi: `07_exceptional-handling/01_throw/` — cách dùng `throw` đúng chuẩn với Error object (`app.js`).
 - Try/catch/finally: `07_exceptional-handling/02_try-catch-finally/` — thứ tự hoạt động, finally lồng (`app.js`).

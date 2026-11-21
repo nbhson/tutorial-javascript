@@ -6,11 +6,19 @@
 
 JavaScript animations can handle things that CSS can’t.
 
+Think of CSS animation as a ready-made microwave: fast, but limited to preset buttons. JavaScript animation is cooking on a stove — more work, but you control everything.
+
 For instance, moving along a complex path, with a timing function different from Bezier curves, or an animation on a canvas.
+
+> **One-line summary:** JavaScript animation is for the jobs CSS animation can’t do — custom paths, custom speed curves, canvas drawing.
 
 ## [Using setInterval](#using-setinterval)
 
+This section shows the oldest, simplest way to animate: a timer that redraws the element many times per second. It’s the base you need before learning the better tool later.
+
 An animation can be implemented as a sequence of frames – usually small changes to HTML/CSS properties.
+
+Think of a flipbook: each page shows the character slightly moved. Flip fast enough, and it looks like motion. Here, each “page” is a tiny change to a CSS property.
 
 For instance, changing `style.left` from `0px` to `100px` moves the element. And if we increase it in `setInterval`, changing by `2px` with a tiny delay, like 50 times per second, then it looks smooth. That’s the same principle as in the cinema: 24 frames per second is enough to make it look smooth.
 
@@ -22,6 +30,8 @@ let timer = setInterval(function() {
   else increase style.left by 2px
 }, 20); // change by 2px every 20ms, about 50 frames per second
 ```
+
+Here is the same idea as working code: a timer checks the elapsed time, stops after 2 seconds, and redraws the train each tick.
 
 More complete example of the animation:
 
@@ -92,7 +102,11 @@ index.html
 </html>
 ```
 
+> **One-line summary:** With `setInterval`, animation is just “move a tiny bit, wait, repeat” — about 50 small steps per second looks smooth to the eye.
+
 ## [Using requestAnimationFrame](#using-requestanimationframe)
+
+This section introduces the modern tool for animation: `requestAnimationFrame`. It fixes two real problems with `setInterval` — wasted redraws and work done while nobody is watching.
 
 Let’s imagine we have several animations running simultaneously.
 
@@ -120,6 +134,8 @@ setInterval(animate3, 20);
 
 These several independent redraws should be grouped together, to make the redraw easier for the browser and hence load less CPU load and look smoother.
 
+Picture three delivery vans leaving at slightly different times, each making its own trip. If they share one truck and one schedule, fuel drops and the road is less crowded. Grouped redraws work the same way.
+
 There’s one more thing to keep in mind. Sometimes CPU is overloaded, or there are other reasons to redraw less often (like when the browser tab is hidden), so we really shouldn’t run it every `20ms`.
 
 But how do we know about that in JavaScript? There’s a specification [Animation timing](https://www.w3.org/TR/animation-timing/) that provides the function `requestAnimationFrame`. It addresses all these issues and even more.
@@ -131,6 +147,8 @@ let requestId = requestAnimationFrame(callback)
 ```
 
 That schedules the `callback` function to run in the closest time when the browser wants to do animation.
+
+In plain words: instead of you shouting “draw now!” every 20ms, you tell the browser “call me when you’re about to repaint anyway.” The browser knows the best moment — like a bus driver telling you when the bus is about to leave, rather than you guessing.
 
 If we do changes in elements in `callback` then they will be grouped together with other `requestAnimationFrame` callbacks and with CSS animations. So there will be one geometry recalculation and repaint instead of many.
 
@@ -161,7 +179,11 @@ The code below shows the time between first 10 runs for `requestAnimationFrame`.
 </script>
 ```
 
+> **One-line summary:** `requestAnimationFrame` lets the browser schedule your draws at the perfect moment — grouped, efficient, and paused when the tab is hidden.
+
 ## [Structured animation](#structured-animation)
+
+This section builds a reusable animation function on top of `requestAnimationFrame`. Once you have it, starting any animation is just a matter of passing a few settings.
 
 Now we can make a more universal animation function based on `requestAnimationFrame`:
 
@@ -188,7 +210,7 @@ function animate({timing, draw, duration}) {
 }
 ```
 
-Function `animate` accepts 3 parameters that essentially describes the animation:
+Function `animate` accepts 3 parameters that essentially describes the animation. Think of it like a recipe: how long to cook (`duration`), how the heat changes (`timing`), and how to plate the dish (`draw`).
 
 `duration`
 :   Total time of animation. Like, `1000`.
@@ -224,7 +246,7 @@ Function `animate` accepts 3 parameters that essentially describes the animation
 
     …Or do anything else, we can animate anything, in any way.
 
-Let’s animate the element `width` from `0` to `100%` using our function.
+Let’s animate the element `width` from `0` to `100%` using our function. Here, `draw` sets the width and `timing` is plain linear — the simplest possible combo.
 
 Click on the element for the demo:
 
@@ -308,13 +330,19 @@ animate({
 
 Unlike CSS animation, we can make any timing function and any drawing function here. The timing function is not limited by Bezier curves. And `draw` can go beyond properties, create new elements for like fireworks animation or something.
 
+> **One-line summary:** The `animate({duration, timing, draw})` helper turns animation into three easy choices: how long, what speed curve, and what to draw.
+
 ## [Timing functions](#timing-functions)
+
+This section is a small catalog of speed curves. Timing decides the “feel” of motion: steady, accelerating, bouncy, or springy. You’ll pick one of these for most animations.
 
 We saw the simplest, linear timing function above.
 
 Let’s see more of them. We’ll try movement animations with different timing functions to see how they work.
 
 ### [Power of n](#power-of-n)
+
+This is the easiest way to make an animation speed up: raise `progress` to a power. Small change in code, big change in feel.
 
 If we want to speed up the animation, we can use `progress` in the power `n`.
 
@@ -340,7 +368,11 @@ Here’s the graph for `progress` in the power `5`:
 
 In action:
 
+> **One-line summary:** Raising `progress` to a higher power makes the motion start slow and finish fast — like a car flooring the gas pedal.
+
 ### [The arc](#the-arc)
+
+This curve accelerates the motion, but more gently than powers do — think of a ball rolling down a smooth hill rather than falling off a cliff.
 
 Function:
 
@@ -354,7 +386,11 @@ The graph:
 
 ![](/article/js-animation/circ.svg)
 
+> **One-line summary:** The arc function gives a smooth accelerating curve — slower start, faster finish, no harsh jump.
+
 ### [Back: bow shooting](#back-bow-shooting)
+
+This section shows a timing function that goes backward before going forward — the motion pulls back first, like an arrow being drawn on a bow.
 
 This function does the “bow shooting”. First we “pull the bowstring”, and then “shoot”.
 
@@ -374,7 +410,11 @@ function back(x, timeFraction) {
 
 For animation we use it with a specific value of `x`. Example for `x = 1.5`:
 
+> **One-line summary:** The `back` function pulls the element slightly backward before launching it forward — like drawing a bow before release.
+
 ### [Bounce](#bounce)
+
+This timing function mimics a ball hitting the ground: short bounces, each smaller than the last, until it stops. Here the “ball” is just a math formula.
 
 Imagine we are dropping a ball. It falls down, then bounces back a few times and stops.
 
@@ -392,7 +432,11 @@ function bounce(timeFraction) {
 
 In action:
 
+> **One-line summary:** `bounce` simulates a dropped ball’s bounces in math form — great for playful, physical-looking motion.
+
 ### [Elastic animation](#elastic-animation)
+
+This one wobbles like a guitar string that was just plucked: it overshoots, snaps back, and oscillates until it settles. An extra parameter controls how wide the wobble is.
 
 One more “elastic” function that accepts an additional parameter `x` for the “initial range”.
 
@@ -407,13 +451,19 @@ function elastic(x, timeFraction) {
 
 In action for `x=1.5`:
 
+> **One-line summary:** `elastic` makes elements wobble like a plucked string — overshoot, bounce back, and settle.
+
 ## [Reversal: ease\*](#reversal-ease)
+
+This section teaches a trick to run any timing function in reverse. Instead of writing new formulas, we wrap the old ones — less code, more effects.
 
 So we have a collection of timing functions. Their direct application is called “easeIn”.
 
 Sometimes we need to show the animation in the reverse order. That’s done with the “easeOut” transform.
 
 ### [easeOut](#easeout)
+
+This transform flips the curve so the special effect lands at the end of the animation instead of the start. It’s a wrapper — no new math needed.
 
 In the “easeOut” mode the `timing` function is put into a wrapper `timingEaseOut`:
 
@@ -434,11 +484,13 @@ function makeEaseOut(timing) {
 
 For instance, we can take the `bounce` function described above and apply it:
 
+Here the wrapper works like a mirror: whatever the original function did early, the wrapped version does late.
+
 ```
 let bounceEaseOut = makeEaseOut(bounce);
 ```
 
-Then the bounce will be not in the beginning, but at the end of the animation. Looks even better:
+Then the bounce will be not in the beginning, but at the end of the animation. Looks even better: it’s like the brick jumps up first, then settles with a few small hops.
 
 Result
 
@@ -522,7 +574,11 @@ In the graph above the regular bounce has the red color, and the easeOut bounce 
 - Regular bounce – the object bounces at the bottom, then at the end sharply jumps to the top.
 - After `easeOut` – it first jumps to the top, then bounces there.
 
+> **One-line summary:** `easeOut` wraps any timing function to mirror it in time — effects that happened at the start now happen at the end.
+
 ### [easeInOut](#easeinout)
+
+This transform splits the animation in two: the first half runs forward, the second half runs backward. The effect shows at both ends.
 
 We also can show the effect both in the beginning and the end of the animation. The transform is called “easeInOut”.
 
@@ -639,7 +695,11 @@ The effect is clearly seen if we compare the graphs of `easeIn`, `easeOut` and `
 
 As we can see, the graph of the first half of the animation is the scaled down `easeIn`, and the second half is the scaled down `easeOut`. As a result, the animation starts and finishes with the same effect.
 
+> **One-line summary:** `easeInOut` glues easeIn and easeOut together, so the effect appears at both the start and the end of the motion.
+
 ## [More interesting “draw”](#more-interesting-draw)
+
+This section proves that `draw` isn’t limited to moving boxes. Any progress value can drive any output — here, typing text character by character.
 
 Instead of moving the element we can do something else. All we need is to write the proper `draw`.
 
@@ -714,7 +774,13 @@ And stood awhile in thought.
 </html>
 ```
 
+Here `draw` cuts the text to the number of characters the progress says, and `bounce` makes the typing speed uneven — like someone typing excitedly.
+
+> **One-line summary:** `draw` can do anything, not just move things — here it types out text, one character batch at a time.
+
 ## [Summary](#summary)
+
+This final section packs up everything: when to use JavaScript animation, which API to use, and the ready-made `animate` helper.
 
 For animations that CSS can’t handle well, or those that need tight control, JavaScript can help. JavaScript animations should be implemented via `requestAnimationFrame`. That built-in method allows to setup a callback function to run when the browser will be preparing a repaint. Usually that’s very soon, but the exact time depends on the browser.
 
@@ -757,6 +823,8 @@ JavaScript animations can use any timing function. We covered a lot of examples 
 
 The same is true about `draw`: we can animate anything, not just CSS properties.
 
+> **One-line summary:** Use `requestAnimationFrame` plus the `animate({duration, timing, draw})` helper — free timing curves, transforms, and full control over what gets drawn.
+
 ---
 
 ---
@@ -766,6 +834,8 @@ The same is true about `draw`: we can animate anything, not just CSS properties.
 ## [Tasks](#tasks)
 
 ### [Animate the bouncing ball](#animate-the-bouncing-ball)
+
+This task practices combining two things you learned: the `bounce` timing function and the `easeOut` transform. The result is a ball that drops and bounces naturally.
 
 importance: 5
 
@@ -797,7 +867,11 @@ animate({
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/gB6N1nIPQ2kzEf9m?p=preview)
 
+> **One-line summary:** Drop the ball with `top` + `bounce` in easeOut mode, capped at `field.clientHeight - ball.clientHeight`.
+
 ### [Animate the ball bouncing to the right](#animate-the-ball-bouncing-to-the-right)
+
+This task extends the previous one: two animations at once, one per coordinate. It shows how `animate` calls can be combined freely.
 
 importance: 5
 
@@ -843,3 +917,5 @@ animate({
 ```
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/VugcOOgDCJVnGr8p?p=preview)
+
+> **One-line summary:** Run two `animate` calls at once — one bounces `top` vertically, one slides `left` to the right with `makeEaseOut(quad)`.

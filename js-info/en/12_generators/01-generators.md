@@ -6,7 +6,7 @@
 
 Regular functions return only one, single value (or nothing).
 
-Generators can return (“yield”) multiple values, one after another, on-demand. They work great with [iterables](/iterable), allowing to create data streams with ease.
+Generators can return (“yield”) multiple values, one after another, on-demand. Think of a vending machine: you press the button, it drops one can, then waits. Press again, it drops another. Generators work the same way — each request gives you one value, then it pauses. They work great with [iterables](/iterable), allowing to create data streams with ease.
 
 ## [Generator functions](#generator-functions)
 
@@ -22,7 +22,7 @@ function* generateSequence() {
 }
 ```
 
-Generator functions behave differently from regular ones. When such function is called, it doesn’t run its code. Instead it returns a special object, called “generator object”, to manage the execution.
+Generator functions behave differently from regular ones. When such a function is called, it doesn’t run its code right away. Instead, it returns a special object, called a “generator object” — like getting a TV remote: the machine won’t run until you press a button.
 
 Here, take a look:
 
@@ -42,7 +42,9 @@ The function code execution hasn’t started yet:
 
 ![](/article/generators/generateSequence-1.svg)
 
-The main method of a generator is `next()`. When called, it runs the execution until the nearest `yield <value>` statement (`value` can be omitted, then it’s `undefined`). Then the function execution pauses, and the yielded `value` is returned to the outer code.
+The main method of a generator is `next()`. Each call to `next()` runs the code until the nearest `yield <value>` statement (`value` can be omitted, then it’s `undefined`). Then the function pauses, and the yielded `value` goes back to the outer code.
+
+In everyday words: `next()` is like pressing the remote button. Each press runs the code up to the next `yield`, which acts like a “pause here” sign.
 
 The result of `next()` is always an object with two properties:
 
@@ -89,7 +91,7 @@ alert(JSON.stringify(three)); // {value: 3, done: true}
 
 ![](/article/generators/generateSequence-4.svg)
 
-Now the generator is done. We should see it from `done:true` and process `value:3` as the final result.
+Now the generator is done. We see it from `done:true`, and we process `value:3` as the final result.
 
 New calls to `generator.next()` don’t make sense any more. If we do them, they return the same object: `{done: true}`.
 
@@ -97,13 +99,15 @@ New calls to `generator.next()` don’t make sense any more. If we do them, they
 
 Both syntaxes are correct.
 
-But usually the first syntax is preferred, as the star `*` denotes that it’s a generator function, it describes the kind, not the name, so it should stick with the `function` keyword.
+But usually the first syntax is preferred. The star `*` says “this is a generator function” — it describes the kind, not the name, so it should stick with the `function` keyword.
+
+> **One-line summary:** Calling a generator function doesn’t run the code; each `next()` call runs it up to the nearest `yield`, hands out the value, then pauses.
 
 ## [Generators are iterable](#generators-are-iterable)
 
-As you probably already guessed looking at the `next()` method, generators are [iterable](/iterable).
+As you probably guessed from the `next()` method, generators are [iterable](/iterable).
 
-We can loop over their values using `for..of`:
+That means `for..of` can loop over their values:
 
 ```
 function* generateSequence() {
@@ -119,11 +123,11 @@ for(let value of generator) {
 }
 ```
 
-Looks a lot nicer than calling `.next().value`, right?
+Much nicer than calling `.next().value` over and over, right?
 
-…But please note: the example above shows `1`, then `2`, and that’s all. It doesn’t show `3`!
+…But look carefully: the example shows `1`, then `2`, and that’s all. It never shows `3`!
 
-It’s because `for..of` iteration ignores the last `value`, when `done: true`. So, if we want all results to be shown by `for..of`, we must return them with `yield`:
+Why? `for..of` iteration ignores the final `value` when `done: true`. So, if we want all results shown, we must return them with `yield`:
 
 ```
 function* generateSequence() {
@@ -139,7 +143,7 @@ for(let value of generator) {
 }
 ```
 
-As generators are iterable, we can call all related functionality, e.g. the spread syntax `...`:
+Because generators are iterable, we can use everything built for iterables. For example, the spread syntax `...`:
 
 ```
 function* generateSequence() {
@@ -155,11 +159,15 @@ alert(sequence); // 0, 1, 2, 3
 
 In the code above, `...generateSequence()` turns the iterable generator object into an array of items (read more about the spread syntax in the chapter [Rest parameters and spread syntax](/rest-parameters-spread#spread-syntax))
 
+> **One-line summary:** Generators are iterable, so `for..of` and spread `...` work out of the box — but `for..of` skips the final `return` value.
+
 ## [Using generators for iterables](#using-generators-for-iterables)
+
+This section shows how generators turn long, manual iterator code into a few lines.
 
 Some time ago, in the chapter [Iterables](/iterable) we created an iterable `range` object that returns values `from..to`.
 
-Here, let’s remember the code:
+Here’s the old code, to refresh your memory:
 
 ```
 let range = {
@@ -191,7 +199,7 @@ let range = {
 alert([...range]); // 1,2,3,4,5
 ```
 
-We can use a generator function for iteration by providing it as `Symbol.iterator`.
+We can swap all that machinery for a generator function by setting it as `Symbol.iterator`.
 
 Here’s the same `range`, but much more compact:
 
@@ -210,24 +218,28 @@ let range = {
 alert( [...range] ); // 1,2,3,4,5
 ```
 
-That works, because `range[Symbol.iterator]()` now returns a generator, and generator methods are exactly what `for..of` expects:
+That works because `range[Symbol.iterator]()` now returns a generator. Its methods are exactly what `for..of` expects:
 
 - it has a `.next()` method
 - that returns values in the form `{value: ..., done: true/false}`
 
-That’s not a coincidence, of course. Generators were added to JavaScript language with iterators in mind, to implement them easily.
+That’s no coincidence. Generators were added to JavaScript precisely to make iterators easy.
 
-The variant with a generator is much more concise than the original iterable code of `range`, and keeps the same functionality.
+The generator version is much shorter than the original iterable code of `range`. The behavior stays the same.
 
 Generators may generate values forever
 
-In the examples above we generated finite sequences, but we can also make a generator that yields values forever. For instance, an unending sequence of pseudo-random numbers.
+The examples above produce finite sequences. But we can also make a generator that yields values forever — say, an unending stream of pseudo-random numbers.
 
-That surely would require a `break` (or `return`) in `for..of` over such generator. Otherwise, the loop would repeat forever and hang.
+Such a generator needs a `break` (or `return`) inside `for..of`. Otherwise the loop repeats forever and hangs.
+
+> **One-line summary:** Setting a generator as `[Symbol.iterator]` gives you a full iterable with far less code — and a generator can even run forever if you don’t stop it.
 
 ## [Generator composition](#generator-composition)
 
-Generator composition is a special feature of generators that allows to transparently “embed” generators in each other.
+This section shows how to chain generators into one — handy when you need to merge several value streams.
+
+Generator composition is a special feature that lets generators transparently “embed” each other.
 
 For instance, we have a function that generates a sequence of numbers:
 
@@ -245,9 +257,9 @@ Now we’d like to reuse it to generate a more complex sequence:
 
 We can use this sequence e.g. to create passwords by selecting characters from it (could add syntax characters as well), but let’s generate it first.
 
-In a regular function, to combine results from multiple other functions, we call them, store the results, and then join at the end.
+A regular function would call each helper, store the results, and join them at the end.
 
-For generators, there’s a special `yield*` syntax to “embed” (compose) one generator into another.
+Generators have a special `yield*` syntax instead. It “embeds” (composes) one generator into another — like joining two water hoses: values flow straight through, with no bucket in between.
 
 The composed generator:
 
@@ -278,7 +290,7 @@ for(let code of generatePasswordCodes()) {
 alert(str); // 0..9A..Za..z
 ```
 
-The `yield*` directive *delegates* the execution to another generator. This term means that `yield* gen` iterates over the generator `gen` and transparently forwards its yields outside. As if the values were yielded by the outer generator.
+The `yield*` directive *delegates* the execution to another generator. In plain words: `yield* gen` iterates over the generator `gen` and transparently forwards its yields outside. It’s as if the outer generator yielded those values itself.
 
 The result is the same as if we inlined the code from nested generators:
 
@@ -311,13 +323,19 @@ alert(str); // 0..9A..Za..z
 
 A generator composition is a natural way to insert a flow of one generator into another. It doesn’t use extra memory to store intermediate results.
 
+> **One-line summary:** `yield*` lets one generator borrow another and emit its values as its own — no extra memory for intermediate results.
+
 ## [“yield” is a two-way street](#yield-is-a-two-way-street)
+
+This section reveals the real power of generators: they can also receive values, not just produce them.
 
 Until this moment, generators were similar to iterable objects, with a special syntax to generate values. But in fact they are much more powerful and flexible.
 
 That’s because `yield` is a two-way street: it not only returns the result to the outside, but also can pass the value inside the generator.
 
-To do so, we should call `generator.next(arg)`, with an argument. That argument becomes the result of `yield`.
+To do so, we call `generator.next(arg)` with an argument. That argument becomes the result of `yield`.
+
+Think of a ping-pong match: the outer code hits the ball (a value) in, and the generator hits one back.
 
 Let’s see an example:
 
@@ -338,7 +356,7 @@ generator.next(4); // --> pass the result into the generator
 
 ![](/article/generators/genYield2.svg)
 
-1. The first call `generator.next()` should be always made without an argument (the argument is ignored if passed). It starts the execution and returns the result of the first `yield "2+2=?"`. At this point the generator pauses the execution, while staying on the line `(*)`.
+1. The first call `generator.next()` must be made without an argument (any argument is ignored). It starts the execution and returns the result of the first `yield "2+2=?"`. The generator then pauses, staying on the line `(*)`.
 2. Then, as shown at the picture above, the result of `yield` gets into the `question` variable in the calling code.
 3. On `generator.next(4)`, the generator resumes, and `4` gets in as the result: `let result = 4`.
 
@@ -381,13 +399,17 @@ The execution picture:
 
 1. The first `.next()` starts the execution… It reaches the first `yield`.
 2. The result is returned to the outer code.
-3. The second `.next(4)` passes `4` back to the generator as the result of the first `yield`, and resumes the execution.
-4. …It reaches the second `yield`, that becomes the result of the generator call.
-5. The third `next(9)` passes `9` into the generator as the result of the second `yield` and resumes the execution that reaches the end of the function, so `done: true`.
+3. The second `.next(4)` passes `4` back as the result of the first `yield`, and resumes the execution.
+4. …It reaches the second `yield`, which becomes the result of the generator call.
+5. The third `next(9)` passes `9` in as the result of the second `yield`. The execution then reaches the end of the function, so `done: true`.
 
-It’s like a “ping-pong” game. Each `next(value)` (excluding the first one) passes a value into the generator, that becomes the result of the current `yield`, and then gets back the result of the next `yield`.
+It’s like a “ping-pong” game. Each `next(value)` (except the first) passes a value in; it becomes the result of the current `yield`. Then you get back the result of the next `yield`.
+
+> **One-line summary:** `next(arg)` feeds a value into the generator as the result of `yield`, so the two sides can talk back and forth like ping-pong.
 
 ## [generator.throw](#generator-throw)
+
+This section shows how to throw an error into the generator from outside — useful when the calling code must signal that something went wrong.
 
 As we observed in the examples above, the outer code may pass a value into the generator, as the result of `yield`.
 
@@ -415,7 +437,7 @@ let question = generator.next().value;
 generator.throw(new Error("The answer is not found in my database")); // (2)
 ```
 
-The error, thrown into the generator at line `(2)` leads to an exception in line `(1)` with `yield`. In the example above, `try..catch` catches it and shows it.
+The error, thrown into the generator at line `(2)`, leads to an exception in line `(1)` with `yield`. In the example above, `try..catch` catches it and shows it.
 
 If we don’t catch it, then just like any exception, it “falls out” the generator into the calling code.
 
@@ -439,9 +461,13 @@ try {
 
 If we don’t catch the error there, then, as usual, it falls through to the outer calling code (if any) and, if uncaught, kills the script.
 
+> **One-line summary:** `generator.throw(err)` throws the error at the paused `yield` — the generator can catch it with `try..catch`, or it falls out like any exception.
+
 ## [generator.return](#generator-return)
 
-`generator.return(value)` finishes the generator execution and return the given `value`.
+This section shows how to stop a generator from outside, no matter where it is.
+
+`generator.return(value)` finishes the generator execution and return the given `value`. It’s like a “power off” button: the machine stops at once.
 
 ```
 function* gen() {
@@ -459,7 +485,9 @@ g.next();        // { value: undefined, done: true }
 
 If we again use `generator.return()` in a completed generator, it will return that value again ([MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Generator/return)).
 
-Often we don’t use it, as most of time we want to get all returning values, but it can be useful when we want to stop generator in a specific condition.
+Often we don’t use it, as most of time we want to get all returning values. But it can be useful when we want to stop the generator under a specific condition.
+
+> **One-line summary:** `generator.return(value)` shuts the generator down immediately and hands back `value` as the final result.
 
 ## [Summary](#summary)
 
@@ -467,11 +495,13 @@ Often we don’t use it, as most of time we want to get all returning values, bu
 - Inside generators (only) there exists a `yield` operator.
 - The outer code and the generator may exchange results via `next/yield` calls.
 
-In modern JavaScript, generators are rarely used. But sometimes they come in handy, because the ability of a function to exchange data with the calling code during the execution is quite unique. And, surely, they are great for making iterable objects.
+In modern JavaScript, generators are rare. But sometimes they shine: a function that talks with the calling code while running is quite unique. And, surely, they are great for making iterable objects.
 
 Also, in the next chapter we’ll learn async generators, which are used to read streams of asynchronously generated data (e.g paginated fetches over a network) in `for await ... of` loops.
 
 In web-programming we often work with streamed data, so that’s another very important use case.
+
+> **One-line summary:** Generators are created with `function*`, use `yield`, and can exchange data with the caller — great for iterables and async streams.
 
 ---
 
@@ -487,9 +517,9 @@ There are many areas where we need random data.
 
 One of them is testing. We may need random data: text, numbers, etc. to test things out well.
 
-In JavaScript, we could use `Math.random()`. But if something goes wrong, we’d like to be able to repeat the test, using exactly the same data.
+In JavaScript, we could use `Math.random()`. But if something goes wrong, we’d like to repeat the test with exactly the same data.
 
-For that, so called “seeded pseudo-random generators” are used. They take a “seed”, the first value, and then generate the next ones using a formula so that the same seed yields the same sequence, and hence the whole flow is easily reproducible. We only need to remember the seed to repeat it.
+For that, so called “seeded pseudo-random generators” are used. Think of a seed like a planting seed: the same seed always grows the same plant. The generator takes a first value (the seed) and builds the next ones with a formula. The same seed gives the same sequence, so the whole flow is easily reproducible. We only need to remember the seed.
 
 An example of such formula, that generates somewhat uniformly distributed values:
 
@@ -557,6 +587,8 @@ alert(generator()); // 282475249
 alert(generator()); // 1622650073
 ```
 
-That also works. But then we lose ability to iterate with `for..of` and to use generator composition, that may be useful elsewhere.
+That also works. But then we lose `for..of` iteration and generator composition, which may be useful elsewhere.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/kO26Hfb7SKYVx0rq?p=preview)
+
+> **One-line summary:** A closure can replace a generator here, but you lose `for..of` and `yield*` along the way.

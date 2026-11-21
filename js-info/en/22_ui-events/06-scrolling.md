@@ -4,6 +4,8 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This section is about the `scroll` event — the tool that lets a page "know" where you've scrolled to and react right away, like showing a back-to-top button or loading more posts as you near the bottom.
+
 The `scroll` event allows reacting to a page or element scrolling. There are quite a few good things we can do here.
 
 For instance:
@@ -27,17 +29,21 @@ The `scroll` event works both on the `window` and on scrollable elements.
 
 ## [Prevent scrolling](#prevent-scrolling)
 
+This section answers the reverse question: how do we stop an area from scrolling at all — for example, freezing the background while a dialog is open?
+
 How do we make something unscrollable?
 
-We can’t prevent scrolling by using `event.preventDefault()` in `onscroll` listener, because it triggers *after* the scroll has already happened.
+We can’t prevent scrolling by using `event.preventDefault()` in `onscroll` listener, because it triggers *after* the scroll has already happened. It’s like shouting “stop” after the bus has already left.
 
 But we can prevent scrolling by `event.preventDefault()` on an event that causes the scroll, for instance `keydown` event for `pageUp` and `pageDown`.
 
 If we add an event handler to these events and `event.preventDefault()` in it, then the scroll won’t start.
 
-There are many ways to initiate a scroll, so it’s more reliable to use CSS, `overflow` property.
+There are many ways to initiate a scroll (mouse, keyboard, touch…), so it’s more reliable to use CSS, `overflow` property.
 
 Here are few tasks that you can solve or look through to see applications of `onscroll`.
+
+> **One-line summary:** To block scrolling, don’t touch `onscroll` (it fires too late) — use CSS `overflow` or `preventDefault()` on the event that starts the scroll, like `keydown`.
 
 ---
 
@@ -50,6 +56,8 @@ Here are few tasks that you can solve or look through to see applications of `on
 ### [Endless page](#endless-page)
 
 importance: 5
+
+This task practices the “infinite page” technique: the user keeps scrolling and content keeps loading — like a social-media feed that never ends.
 
 Create an endless page. When a visitor scrolls it to the end, it auto-appends current date-time to the text (so that a visitor can scroll more).
 
@@ -114,7 +122,7 @@ Please note that the `bottom` can’t be `0`, because it never reaches the windo
 
 We can obtain the window height as `document.documentElement.clientHeight`.
 
-For our task, we need to know when the document bottom is not no more than `100px` away from it (that is: `600-700px`, if the height is `600`).
+For our task, we need to know when the document bottom is no more than `100px` away from it (that is: `600-700px`, if the height is `600`).
 
 So here’s the function:
 
@@ -135,9 +143,13 @@ function populate() {
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/cclA6BokVrkqb5Ls?p=preview)
 
+> **One-line summary:** An endless page checks `getBoundingClientRect().bottom` in `onscroll` and loads more data whenever the bottom is within 100px of the window bottom.
+
 ### [Up/down button](#up-down-button)
 
 importance: 5
+
+This task practices a fixture of every long page: a “to the top” arrow that hides at first, appears once you scroll deep enough, and jumps you back to the top when clicked.
 
 Create a “to the top” button to help with page scrolling.
 
@@ -155,9 +167,13 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/h5fkZMlKRJOB1dcI?p=preview)
 
+> **One-line summary:** The up button compares scroll position with the window height to show/hide itself, and scrolls to the top on click.
+
 ### [Load visible images](#load-visible-images)
 
 importance: 4
+
+This task practices “lazy loading” — loading images only when they’re about to enter the screen, saving mobile traffic on slow connections. It’s the technique behind every large photo site.
 
 Let’s say we have a slow-speed client and want to save their mobile traffic.
 
@@ -236,3 +252,5 @@ window.onscroll = showVisible;
 P.S. The solution also has a variant of `isVisible` that “preloads” images that are within 1 page above/below the current document scroll.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/ENtjdtkVRwkmKqZ4?p=preview)
+
+> **One-line summary:** Lazy-load images = swap `src` for a placeholder + `data-src`, and assign the real `src` only when the image enters the screen.

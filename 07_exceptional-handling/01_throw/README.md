@@ -2,60 +2,40 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về `throw` — cách bạn chủ động "hét lớn" khi gặp tình huống sai. Đọc để hiểu throw hoạt động thế nào trong engine và vì sao nên luôn throw Error object.
+
 `throw` là từ khóa dùng để **chủ động phát ra một lỗi** (throw an exception) khi gặp tình huống bất thường mà bạn muốn dừng luồng chạy lại. Khi gặp `throw`, chương trình lập tức **thoát khỏi luồng bình thường** và: nếu có `try...catch` bao quanh thì rơi vào `catch`, còn không thì dừng hẳn và in lỗi ra console.
 
-Điểm quan trọng nhất cần nhớ: **bạn có thể `throw` bất cứ giá trị nào** — không chỉ riêng lỗi. Tuy nhiên, thực tiễn tốt nhất là **luôn throw Error object** vì nó mang đầy đủ thông tin debug.
+Ví von: `throw` như nút báo đỏ trong xưởng sản xuất — dây chuyền dừng ngay lập tức, có đội xử lý (catch) thì họ vào việc, không có thì cả nhà máy ngừng hoạt động.
 
-```js
-throw new Error("oops");   // ✅ Tốt nhất — có name, message, stack
-throw "string";            // ⚠️ Vẫn chạy được nhưng mất thông tin
-throw { code: 400 };       // ⚠️ Tránh — mất stack trace, khó debug
-throw 42;                  // ❌ Không nên — không có message gì cả
-```
+Điểm quan trọng nhất cần nhớ: **bạn có thể `throw` bất cứ giá trị nào** — không chỉ riêng lỗi. Tuy nhiên, thực tiễn tốt nhất là **luôn throw Error object** vì nó mang đầy đủ thông tin debug. Giống như gửi phiếu sự cố: gửi tờ giấy trắng (string) thì không ai biết xuất xứ, gửi đúng mẫu phiếu (Error object) thì có đầy đủ thời gian, địa điểm, dấu vết.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 File `app.js` trong thư mục minh họa bằng hàm `div` — hàm này ném lỗi `"divide by zero"` khi mẫu số bằng `0`, sau đó bắt lỗi bằng `try...catch`.
 
-**Cơ chế hoạt động bên trong engine**: khi `throw` được thực thi, JavaScript engine tạo một **exception object** (hoặc dùng giá trị bạn throw), sau đó **unwind call stack** — quay ngược lại qua các frame function cho đến khi tìm thấy `catch` handler phù hợp. Nếu không tìm thấy, chương trình terminate với unhandled exception.
+**Cơ chế hoạt động bên trong engine**: khi `throw` được thực thi, JavaScript engine tạo một **exception object** (hoặc dùng giá trị bạn throw), sau đó **unwind call stack** — quay ngược lại qua các frame function cho đến khi tìm thấy `catch` handler phù hợp. Nếu không tìm thấy, chương trình terminate với unhandled exception. Hãy hình dung: quả bóng bị ném bay ngược lên từng tầng cầu thang (call stack), tầng nào giơ tay bắt (catch) thì dừng, không tầng nào bắt thì bóng bay ra ngoài trời và chương trình tắt ngóm.
+
+> **Tóm gọn 1 câu:** `throw` là nút báo đỏ dừng ngay dây chuyền — và hãy luôn ném kèm "phiếu sự cố" Error object đầy đủ thông tin debug.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi qua ba dạng cú pháp: throw đơn thuần, throw kết hợp try...catch, và tự tạo custom Error — mỗi dạng một file code chạy thử được.
+
 ### Cú pháp throw
-```js
-throw expression;
-// expression có thể là:
-throw new Error("message");          // Error object (recommended)
-throw new TypeError("wrong type");   // Specific error type
-throw "string message";              // String (avoid in production)
-throw { code: 400, message: "Bad" }; // Object (avoid)
-throw 42;                            // Number (avoid)
-```
+> 📄 **Code ví dụ:** [`examples/02-cu-phap-throw.js`](examples/02-cu-phap-throw.js)
 
 ### Kết hợp với try...catch
-```js
-function divide(a, b) {
-  if (b === 0) throw new Error("divide by zero");
-  return a / b;
-}
-
-try {
-  const result = divide(1, 0);
-  console.log(result);
-} catch (e) {
-  console.log("Lỗi:", e.message); // "Lỗi: divide by zero"
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-ket-hop-voi-try-catch.js`](examples/03-ket-hop-voi-try-catch.js)
 
 ### Custom Error với constructor
-```js
-function createError(code, message) {
-  const err = new Error(message);
-  err.code = code;
-  return err;
-}
-throw createError(400, "Invalid input");
-```
+> 📄 **Code ví dụ:** [`examples/04-custom-error-voi-constructor.js`](examples/04-custom-error-voi-constructor.js)
+
+> **Tóm gọn 1 câu:** Cú pháp chỉ có một — `throw <giá trị>` — nhưng sức mạnh thật nằm ở việc throw `new Error(...)` và bắt bằng try...catch.
 
 ## ✅ Điểm mạnh
+
+Mục này kể 10 "sở trường" của throw — từ fail-fast, stack trace tự động cho tới self-documenting API.
 
 1. **Dừng sớm, fail-fast**: phát hiện dữ liệu sai thì báo ngay thay vì để lỗi lan xa khó truy vết — giúp debug nhanh hơn nhiều.
 2. **Có thể truyền thông tin phong phú** qua Error object: `message` để đọc, `stack` để debug, `name` để giám sát, `code` tùy chỉnh.
@@ -70,44 +50,28 @@ throw createError(400, "Invalid input");
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy với throw: throw string mất stack trace, lỗi không ai bắt, code sau throw thành dead code...
 1. **`throw "string"` / `throw {code}` bị mất thông tin**: không có `stack`, khó biết lỗi từ đâu ra — tránh trong code thật.
-   ```js
-   // ❌ Khó debug — không biết lỗi từ đâu
-   throw "divide by zero";
-   // ✅ Dễ debug — có stack trace
-   throw new Error("divide by zero");
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 2. **Ném ngầm một giá trị không phải Error** khiến `catch(e)` khó nhận biết loại lỗi.
-   ```js
-   throw 404;
-   catch (e) {
-     console.log(e.message); // undefined — number không có message!
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 3. **`throw` luôn dừng hàm hiện tại** — code phía sau `throw` trong cùng khối không bao giờ chạy.
-   ```js
-   function example() {
-     throw new Error("stop");
-     console.log("không bao giờ chạy"); // dead code
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 4. **Lỗi `throw` không được bắt** sẽ làm chương trình chết — luôn đi kèm `try...catch` ở tầng phù hợp.
-   ```js
-   // ❌ Chương trình chết nếu div(1,0) được gọi
-   div(1, 0);
-
-   // ✅ An toàn
-   try { div(1, 0); } catch (e) { console.log(e.message); }
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 5. **Throw trong constructor có thể phá hủy object** — object partially constructed sẽ leak memory.
 6. **Throw từ getter/setter** có thể gây khó hiểu cho người dùng API.
 7. **Nhiều throw trong cùng một hàm** — khó theo dõi flow, nên gom logic throw vào đầu hàm (guard clause).
 
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của throw là "ném sai đồ": ném string thì mất dấu vết, ném mà không ai bắt thì chương trình chết — luôn ném Error và luôn có người hứng.
+
 ## 💡 Khi nào dùng
+
+Mục này là "7 tình huống nên vươn tay nhấn nút báo đỏ" — từ validate input cho tới invariant violation.
 
 1. **Kiểm tra dữ liệu đầu vào**: chia cho 0, tham số thiếu, định dạng sai, giá trị ngoài phạm vi.
 2. **Xác thực nghiệp vụ**: tài khoản không đủ tiền, sản phẩm hết hàng, quyền truy cập không đủ.
@@ -119,159 +83,37 @@ throw createError(400, "Invalid input");
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Throw cơ bản — chia cho 0 (file `app.js`)
-```js
-function div(a, b) {
-  if (b === 0) throw new Error("divide by zero"); // ném lỗi khi mẫu số = 0
-  return a / b;
-}
+Mục này là "phòng tập 10 bài" — từ chia cho 0 kinh điển tới rethrow, callback và Error Cause (ES2022).
 
-try {
-  div(1, 0);
-} catch (e) {
-  console.log(e.message); // "divide by zero"
-}
-```
+### Ví dụ 1: Throw cơ bản — chia cho 0 (file `app.js`)
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-throw-co-ban-chia-cho.js`](examples/09-vi-du-1-throw-co-ban-chia-cho.js)
 
 ### Ví dụ 2: Throw không có try/catch — program crashes
-```js
-function div(a, b) {
-  if (b === 0) throw new Error("divide by zero");
-  return a / b;
-}
-
-// Không có try/catch — chương trình dừng
-div(1, 0);
-// Uncaught Error: divide by zero
-//    at div (<anonymous>:3:23)
-//    at <anonymous>:7:1
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-throw-khong-co-try-catch.js`](examples/10-vi-du-2-throw-khong-co-try-catch.js)
 
 ### Ví dụ 3: Throw string vs Error object — so sánh thông tin
-```js
-// Throw string — mất thông tin
-try {
-  throw "string error";
-} catch (e) {
-  console.log(typeof e, e.message, e.stack);
-  // "string" undefined undefined ← không có stack!
-}
-
-// Throw Error — đầy đủ thông tin
-try {
-  throw new Error("object error");
-} catch (e) {
-  console.log(typeof e, e.message, e.stack);
-  // "object" object error [stack trace...] ← có stack!
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-throw-string-vs-error-object.js`](examples/11-vi-du-3-throw-string-vs-error-object.js)
 
 ### Ví dụ 4: Throw trong hàm validate
-```js
-function validateAge(age) {
-  if (typeof age !== "number") throw new TypeError("Age must be a number");
-  if (age < 0) throw new RangeError("Age cannot be negative");
-  if (age > 150) throw new RangeError("Age seems unrealistic");
-  return true;
-}
-
-try {
-  validateAge(-5);
-} catch (e) {
-  console.log(`${e.name}: ${e.message}`); // "RangeError: Age cannot be negative"
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-throw-trong-ham-validate.js`](examples/12-vi-du-4-throw-trong-ham-validate.js)
 
 ### Ví dụ 5: Throw với custom error code
-```js
-function createUser(data) {
-  if (!data.name) throw Object.assign(new Error("Name is required"), { code: "ERR_NAME_MISSING" });
-  if (!data.email) throw Object.assign(new Error("Email is required"), { code: "ERR_EMAIL_MISSING" });
-  return { ...data, id: Date.now() };
-}
-
-try {
-  createUser({ email: "a@b.com" });
-} catch (e) {
-  console.log(e.code); // "ERR_NAME_MISSING"
-  console.log(e.message); // "Name is required"
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-throw-voi-custom-error-code.js`](examples/13-vi-du-5-throw-voi-custom-error-code.js)
 
 ### Ví dụ 6: Guard clause — throw sớm trước khi xử lý
-```js
-function processOrder(order) {
-  // Guard clauses — throw ngay khi phát hiện vấn đề
-  if (!order) throw new Error("Order is required");
-  if (!Array.isArray(order.items)) throw new TypeError("items must be an array");
-  if (order.items.length === 0) throw new Error("Order must have at least one item");
-  if (order.total < 0) throw new RangeError("Total cannot be negative");
-
-  // Chỉ chạy khi tất cả guard pass
-  return { ...order, processedAt: new Date() };
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-guard-clause-throw-som-truoc.js`](examples/14-vi-du-6-guard-clause-throw-som-truoc.js)
 
 ### Ví dụ 7: Throw trong class constructor
-```js
-class BankAccount {
-  constructor(initialBalance) {
-    if (typeof initialBalance !== "number") {
-      throw new TypeError("Initial balance must be a number");
-    }
-    if (initialBalance < 0) {
-      throw new RangeError("Initial balance cannot be negative");
-    }
-    this.balance = initialBalance;
-  }
-}
-
-try {
-  new BankAccount(-100);
-} catch (e) {
-  console.log(e.message); // "Initial balance cannot be negative"
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-throw-trong-class-constructor.js`](examples/15-vi-du-7-throw-trong-class-constructor.js)
 
 ### Ví dụ 8: Rethrow — bắt lỗi rồi ném lại
-```js
-function riskyOperation() {
-  try {
-    // code có thể lỗi
-    return doSomething();
-  } catch (e) {
-    console.error("Caught in wrapper:", e.message);
-    throw e; // re-throw để caller cũng xử lý được
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-rethrow-bat-loi-roi-nem.js`](examples/16-vi-du-8-rethrow-bat-loi-roi-nem.js)
 
 ### Ví dụ 9: Throw trong callback (phải try/catch trong callback)
-```js
-function processCallbacks(callbacks) {
-  for (const cb of callbacks) {
-    try {
-      cb(); // nếu cb throw, chỉ ảnh hưởng callback đó
-    } catch (e) {
-      console.error("Callback error:", e.message);
-    }
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-throw-trong-callback-phai-try.js`](examples/17-vi-du-9-throw-trong-callback-phai-try.js)
 
 ### Ví dụ 10: Throw + Error Cause (ES2022)
-```js
-try {
-  try {
-    JSON.parse("{ invalid json }");
-  } catch (inner) {
-    throw new Error("Failed to parse config", { cause: inner });
-  }
-} catch (outer) {
-  console.log(outer.message); // "Failed to parse config"
-  console.log(outer.cause.message); // "Unexpected token i in JSON..."
-}
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-throw-error-cause-es2022.js`](examples/18-vi-du-10-throw-error-cause-es2022.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -284,7 +126,11 @@ try {
 | Promise `.catch()` | Chainable, async-friendly | Chỉ cho async code | Promise-based workflows |
 | Result type (thư viện) | Type-safe, explicit | Requires library | Enterprise, FP codebase |
 
+> **Cách đọc bảng này:** mỗi hàng là một "trường phái" báo lỗi — cột **Phù hợp khi** là lời khuyên nhanh nhất. Xu hướng hiện đại nghiêng về hàng 3 (return `{ success, data, error }`) cho code thường, còn `throw` dành cho lỗi thật sự bất thường.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt chuyện hiệu năng (throw có overhead, nhưng 99% trường hợp không đáng lo) và danh sách best practices "giáo trình chuẩn".
 
 **Performance**: `throw` có overhead nhỏ khi không có lỗi (engine setup exception frame), nhưng đáng kể nếu throw trong vòng lặp tight. Trong 99% trường hợp, overhead này không đáng lo.
 
@@ -298,6 +144,8 @@ try {
 - Giới hạn **nested try/catch** — tối đa 2 cấp, quá sâu thì refactor.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài còn lại của nhóm xử lý lỗi và chủ đề liên quan.
 
 - Tổng quan Exceptional Handling: `07_exceptional-handling/README.md` — khái niệm cốt lõi, các loại lỗi chuẩn.
 - Try/Catch/Finally: `07_exceptional-handling/02_try-catch-finally/` — thứ tự hoạt động, finally lồng.

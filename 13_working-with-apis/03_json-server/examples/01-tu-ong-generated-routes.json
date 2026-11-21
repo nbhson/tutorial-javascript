@@ -1,0 +1,9 @@
+{
+  "courses": [
+    { "id": 1, "name": "HTML", "price": 0 },
+    { "id": 2, "name": "CSS", "price": 0 }
+  ],
+  "posts": [
+    { "id": 1, "title": "Post 1" }
+  ]
+}

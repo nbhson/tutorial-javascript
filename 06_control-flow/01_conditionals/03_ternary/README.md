@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về toán tử ba ngôi — "phiên bản mini" của `if...else` gói trong một dòng. Đọc để hiểu cú pháp 3 thành phần và vì sao nó luôn trả về một giá trị.
+
 **Toán tử ba ngôi** (ternary operator / conditional operator) là cách **viết gọn của `if...else`** trong một biểu thức duy nhất, có đúng **3 thành phần**:
 
 ```
@@ -10,31 +12,26 @@
 
 Nó là một **expression** — nghĩa là luôn **trả về một giá trị** — nên thường được dùng để gán cho biến, làm đối số hàm, hoặc trả về từ hàm. Khác với `if...else` là statement (khối lệnh), ternary là expression (trả kết quả).
 
+Ví von: `if...else` như con đường rẽ hai ngả có biển chỉ dẫn to; ternary như một ngã rẽ nhỏ ngay trong câu nói — "trời mưa thì mang ô, không thì khỏi" — ngắn, gọn, và phải *kết thúc bằng một món đồ* (một giá trị) chứ không phải một loạt hành động.
+
 Ví dụ trong `app.js`:
-```js
-let a = true ? "Success" : "Error"; // a = "Success"
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Thay vì viết 5-7 dòng `if/else`:
-```js
-let a;
-if (true) {
-  a = "Success";
-} else {
-  a = "Error";
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
 Ternary **rút gọn** thành 1 dòng, cùng ý nghĩa, cùng kết quả. Điều này đặc biệt hữu ích khi bạn cần **chọn một trong hai giá trị** để gán, trả về, hoặc truyền vào hàm.
 
 **Nguyên lý hoạt động**: JavaScript engine đánh giá `điều_kiện` → nếu truthy thì trả về `giá_trị_nếu_đúng`, nếu falsy thì trả về `giá_trị_nếu_sai`. Cả hai nhánh đều được **đánh giá lazy** — chỉ nhánh được chọn mới thực thi.
 
+> **Tóm gọn 1 câu:** Ternary là `if...else` gói trong một câu hỏi một đáp án — đúng thì lấy giá trị này, sai thì lấy giá trị kia.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này mổ xẻ cú pháp chi tiết: dạng cơ bản, bảng viết tắt (lưu ý: bảng này thực chất là quy tắc viết tắt của arrow function), ternary lồng nhau và ternary lồng trong expression khác.
+
 ### Cú pháp cơ bản
-```js
-điều_kiện ? giá_trị_đúng : giá_trị_sai
-```
+> 📄 **Code ví dụ:** [`examples/03-cu-phap-co-ban.js`](examples/03-cu-phap-co-ban.js)
 
 ### Quy tắc viết tắt
 | Trường hợp | Cú pháp | Ghi chú |
@@ -45,25 +42,19 @@ Ternary **rút gọn** thành 1 dòng, cùng ý nghĩa, cùng kết quả. Đi�
 | Một tham số | `x => x * 2` | Có thể bỏ `()` |
 | Không tham số | `() => 42` | Bắt buộc có `()` |
 
+> **Cách đọc bảng này:** mỗi dòng là một dạng viết tắt của arrow function — cột **Cú pháp** là cách viết, cột **Ghi chú** là điều kiện áp dụng. Dòng "Trả về object" đáng chú ý nhất: thiếu cặp `()` bao ngoài là lỗi khó hiểu dành cho người mới.
+
 ### Ternary lồng nhau
-```js
-const grade = score >= 9 ? "Xuất sắc" : score >= 8 ? "Giỏi" : score >= 6.5 ? "Khá" : "Yếu";
-// ⚠️ Chỉ dùng khi <= 3 nhánh — quá nhiều nên chuyển sang if/else
-```
+> 📄 **Code ví dụ:** [`examples/04-ternary-long-nhau.js`](examples/04-ternary-long-nhau.js)
 
 ### Ternary trong expression khác
-```js
-// Làm đối số hàm
-console.log(age >= 18 ? "Người lớn" : "Trẻ em");
+> 📄 **Code ví dụ:** [`examples/05-ternary-trong-expression-khac.js`](examples/05-ternary-trong-expression-khac.js)
 
-// Gán biến
-const status = isConnected ? "online" : "offline";
-
-// Trong template literal
-const msg = `Trạng thái: ${isConnected ? "🟢" : "🔴"}`;
-```
+> **Tóm gọn 1 câu:** Cú pháp ternary luôn 3 vế "hỏi ? rồi : không" — dùng ngắn thì ngọt, lồng sâu thì thành mì tôm chồng chéo khó gỡ.
 
 ## ✅ Điểm mạnh
+
+Mục này kể 8 "sở trường" của ternary — từ tiết kiệm dòng code cho tới cực hợp với JSX/React.
 
 1. **Rất gọn gàng**: chuyển 5-7 dòng `if/else` thành 1 dòng duy nhất — code sạch, dễ đọc khi logic đơn giản.
 2. **Là expression** — linh hoạt: gán biến, trả về từ hàm, điền trực tiếp vào template literal, làm đối số hàm.
@@ -76,52 +67,33 @@ const msg = `Trạng thái: ${isConnected ? "🟢" : "🔴"}`;
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy khi lạm dụng ternary, từ lồng quá sâu cho tới side-effect ẩn trong nhánh.
+
 1. **Không dùng để chạy nhiều câu lệnh** — ternary sinh ra để **trả về giá trị**, không phải để **thực thi hành động phức tạp**.
-   ```js
-   // ❌ Không nên — side-effect trong ternary
-   const result = condition ? { doA(); doB(); } : { doC(); doD(); };
-   // ✅ Nên dùng if/else
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **Ternary lồng ternary rất khó đọc** — 3 nhánh trở lên nên chuyển sang `if...else`.
-   ```js
-   // ❌ Khó đọc
-   const x = a ? b : c ? d : e ? f : g;
-   // ✅ Nên viết
-   if (a) x = b;
-   else if (c) x = d;
-   else if (e) x = f;
-   else x = g;
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **Dễ nhầm do thiếu dấu ngoặc** khi kết hợp nhiều toán tử — đặt `()` rõ ràng nếu cần.
-   ```js
-   // ❌ Nhầm lẫn thứ tự ưu tiên
-   const x = a + b ? c : d; // (a + b) ? c : d hay a + (b ? c : d)?
-   // ✅ Rõ ràng
-   const x = (a + b) ? c : d;
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 4. **Side-effect trong nhánh ternary** — gọi hàm có tác dụng phụ gây khó kiểm tra và bảo trì.
-   ```js
-   const result = isValid ? saveToDB(data) : loadFromCache(); // khó test
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 5. **Nếu cả hai nhánh cùng công việc khá dài** — ternary không còn "gọn" nữa mà chỉ là rối.
-   ```js
-   // ❌ Không gọn
-   const msg = condition ? doComplexThing1() : doComplexThing2();
-   // ✅ Dùng if/else
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 
 6. **Quên dấu `:` phân cách** — SyntaxError.
-   ```js
-   const x = condition ? "yes" "no"; // ❌ Thiếu ":"
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
 
 7. **Ternary trong object property** — cú pháp `{ key: condition ? a : b }` dễ nhầm với `{ condition ? a : b }` (sai cú pháp).
 
+> **Tóm gọn 1 câu:** Ternary là dao gọt trái cây — tỉa đẹp những lựa chọn nhỏ hai nhánh, còn công việc chặt cây (nhiều nhánh, nhiều dòng) thì hãy cầm rìu `if/else`.
+
 ## 💡 Khi nào dùng
+
+Mục này là "8 tình huống vàng" để ternary tỏa sáng — từ gán giá trị mặc định tới conditional rendering trong React.
 
 1. **Gán giá trị mặc định theo điều kiện**: `let status = age >= 18 ? "người lớn" : "trẻ em";` — đơn giản, 1 dòng.
 2. **Chọn văn bản/icon hiển thị theo trạng thái UI**: `const icon = isActive ? "✅" : "❌";` — inline trong render.
@@ -134,117 +106,37 @@ const msg = `Trạng thái: ${isConnected ? "🟢" : "🔴"}`;
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Cơ bản — gán biến (file `app.js`)
-```js
-// app.js — ví dụ gốc trong thư mục
-let a = true ? "Success" : "Error";
-console.log(a); // "Success" — điều kiện true → lấy nhánh đúng
+Mục này là "phòng tập 10 bài" — đi từ gán biến đơn giản tới ternary trong array method và nullish coalescing.
 
-// Đổi điều kiện thành false
-let b = false ? "Success" : "Error";
-console.log(b); // "Error" — điều kiện false → lấy nhánh sai
-```
+### Ví dụ 1: Cơ bản — gán biến (file `app.js`)
+> 📄 **Code ví dụ:** [`examples/12-vi-du-1-co-ban-gan-bien-file.js`](examples/12-vi-du-1-co-ban-gan-bien-file.js)
 
 ### Ví dụ 2: Kiểm tra độ dài tên (file `3_toan-tu-3-ngoi.js`)
-```js
-// "Sơn" có 3 ký tự → length > 3 là false → trả về false
-console.log(("Sơn").length > 3 ? true : false); // false
-
-// "Nguyễn" có 6 ký tự → length > 3 là true → trả về true
-console.log(("Nguyễn").length > 3 ? true : false); // true
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-2-kiem-tra-o-dai-ten.js`](examples/13-vi-du-2-kiem-tra-o-dai-ten.js)
 
 ### Ví dụ 3: Kiểm tra chẵn/lẻ
-```js
-console.log(100 % 2 === 0 ? "Chẵn" : "Lẻ");  // "Chẵn"
-console.log(99 % 2 === 0 ? "Chẵn" : "Lẻ");   // "Lẻ"
-console.log(0 % 2 === 0 ? "Chẵn" : "Lẻ");    // "Chẵn" — 0 là chẵn
-console.log(-4 % 2 === 0 ? "Chẵn" : "Lẻ");   // "Chẵn"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-3-kiem-tra-chan-le.js`](examples/14-vi-du-3-kiem-tra-chan-le.js)
 
 ### Ví dụ 4: Gán giá trị mặc định
-```js
-const username = "";
-const displayName = username ? username : "Ẩn danh";
-console.log(displayName); // "Ẩn danh" — username rỗng là falsy
-
-const username2 = "Sơn";
-const displayName2 = username2 ? username2 : "Ẩn danh";
-console.log(displayName2); // "Sơn"
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-4-gan-gia-tri-mac-inh.js`](examples/15-vi-du-4-gan-gia-tri-mac-inh.js)
 
 ### Ví dụ 5: Trong template literal
-```js
-const hour = 14;
-const greeting = hour < 12 ? "Chào buổi sáng" : "Chào buổi chiều";
-console.log(`${greeting}, bạn!`); // "Chào buổi chiều, bạn!"
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-5-trong-template-literal.js`](examples/16-vi-du-5-trong-template-literal.js)
 
 ### Ví dụ 6: Hàm một biểu thức với ternary
-```js
-// Hàm tính giá trị tuyệt đối
-const abs = (x) => x < 0 ? -x : x;
-console.log(abs(-5)); // 5
-console.log(abs(5));  // 5
-console.log(abs(0));  // 0
-
-// Hàm phân loại điểm
-const grade = (score) =>
-  score >= 9 ? "Xuất sắc" :
-  score >= 8 ? "Giỏi" :
-  score >= 6.5 ? "Khá" :
-  score >= 5 ? "Trung bình" : "Yếu";
-
-console.log(grade(8.5)); // "Giỏi"
-console.log(grade(4));   // "Yếu"
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-6-ham-mot-bieu-thuc-voi.js`](examples/17-vi-du-6-ham-mot-bieu-thuc-voi.js)
 
 ### Ví dụ 7: Ternary với object return (cần `()`)
-```js
-// ✅ Đúng — bọc object trong ()
-const createUser = (name, age) => ({ name, age });
-console.log(createUser("Sơn", 18)); // { name: "Sơn", age: 18 }
-
-// ❌ Sai — không bọc ()
-// const createUser = (name, age) => { name, age }; // SyntaxError
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-7-ternary-voi-object-return-can.js`](examples/18-vi-du-7-ternary-voi-object-return-can.js)
 
 ### Ví dụ 8: Ternary trong array method
-```js
-const scores = [55, 72, 91, 48, 85];
-
-// Lọc và phân loại
-const labels = scores.map((s) => (s >= 60 ? "Đậu" : "Rớt"));
-console.log(labels); // ["Rớt", "Đậu", "Đậu", "Rớt", "Đậu"]
-
-// Tính tổng điểm đậu
-const totalPass = scores.filter((s) => s >= 60).reduce((a, b) => a + b, 0);
-console.log(totalPass); // 248
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-8-ternary-trong-array-method.js`](examples/19-vi-du-8-ternary-trong-array-method.js)
 
 ### Ví dụ 9: Safe navigation với ternary
-```js
-const user = { profile: { name: "Sơn" } };
-const userName = user && user.profile ? user.profile.name : "Không có dữ liệu";
-console.log(userName); // "Sơn"
-
-const emptyUser = {};
-const emptyName = emptyUser && emptyUser.profile ? emptyUser.profile.name : "Không có dữ liệu";
-console.log(emptyName); // "Không có dữ liệu"
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-9-safe-navigation-voi-ternary.js`](examples/20-vi-du-9-safe-navigation-voi-ternary.js)
 
 ### Ví dụ 10: Nullish coalescing (ES2020) — thay thế ternary cho default value
-```js
-// Ternary truyền thống
-const defaultName = name !== null && name !== undefined ? name : "Ẩn danh";
-
-// Nullish coalescing (ngắn gọn hơn)
-const defaultName2 = name ?? "Ẩn danh";
-
-// Nullish chỉ xét null/undefined, không xét falsy khác (0, "", false)
-const value = 0 ?? 100; // 0 — khác với 0 || 100 = 100
-console.log(value); // 0
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-10-nullish-coalescing-es2020-thay-the.js`](examples/21-vi-du-10-nullish-coalescing-es2020-thay-the.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -256,7 +148,11 @@ console.log(value); // 0
 | Logical OR `||` | Ngắn, tự nhiên | Coerce falsy values (0, "", false) | Default value, không phân biệt 0/""/false |
 | Object lookup | O(1), clean khi nhiều case | Không phù hợp điều kiện phức tạp |Mapping giá trị cố định → hành vi |
 
+> **Cách đọc bảng này:** mỗi hàng là một "ứng viên thi tài" cho vai trò rẽ nhánh — cột **Nên dùng khi** là lời khuyên trực tiếp nhất. Ternary chỉ thắng ở những "trận" ngắn hai nhánh; điều kiện phức tạp thì nhường `if...else`.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt hai câu hỏi: ternary có chậm hơn `if/else` không (không), và viết thế nào để ternary không biến thành "mã khó đọc".
 
 **Performance**: Ternary không có overhead so với `if/else` — compiler tối ưu tương đương. Ưu tiên readability hơn micro-optimization.
 
@@ -274,6 +170,8 @@ console.log(value); // 0
 - Khi có side-effect quan trọng (log, network call, DB write) — dùng if/else rõ ràng hơn.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài liên quan — tổng quan conditionals, arrow functions, toán tử logic và callbacks.
 
 - Tổng quan Conditionals: `06_control-flow/README.md` — khái niệm, so sánh if/switch/ternary.
 - Thực hành if/switch/ternary: `06_control-flow/01_conditionals/5_condition/3_toan-tu-3-ngoi.js` — file ternary cơ bản.

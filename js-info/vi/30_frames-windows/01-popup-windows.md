@@ -4,9 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Cửa sổ popup là một trong những phương pháp cổ xưa nhất để hiển thị tài liệu bổ sung cho người dùng.
+Popup giống như bạn bẻ thêm một cánh cửa phụ ra khỏi nhà chính. Bạn mở một cửa sổ trình duyệt nhỏ bên cạnh trang đang xem, mà không cần đóng trang đó.
 
-Về cơ bản, bạn chỉ cần chạy:
+Cách mở đơn giản nhất chỉ một dòng:
 
 ```
 window.open('https://javascript.info/')
@@ -14,9 +14,9 @@ window.open('https://javascript.info/')
 
 …Và nó sẽ mở một cửa sổ mới với URL đã cho. Hầu hết các trình duyệt hiện đại được cấu hình để mở URL trong tab mới thay vì cửa sổ riêng biệt.
 
-Popup tồn tại từ rất lâu rồi. Ý tưởng ban đầu là hiển thị nội dung khác mà không đóng cửa sổ chính. Hiện nay, có những cách khác để làm điều đó: chúng ta có thể tải nội dung động bằng [fetch](/fetch) và hiển thị nó trong `<div>` được tạo động. Vì vậy, popup không phải là thứ chúng ta sử dụng hàng ngày.
+Popup tồn tại từ rất lâu rồi. Ý tưởng ban đầu: muốn xem thêm nội dung mà không rời trang chính. Ngày nay có cách khác gọn hơn. Bạn có thể tải dữ liệu bằng [fetch](/fetch) rồi nhét vào một `<div>` ngay trên trang. Vì vậy, popup không phải là thứ chúng ta sử dụng hàng ngày.
 
-Ngoài ra, popup khá phức tạp trên thiết bị di động, những thiết bị không hiển thị nhiều cửa sổ cùng lúc.
+Popup cũng làm khó trên điện thoại. Màn hình nhỏ, khó có chỗ cho nhiều cửa sổ cùng lúc.
 
 Vẫn còn những tác vụ nơi popup vẫn được sử dụng, ví dụ như xác thực OAuth (đăng nhập bằng Google/Facebook/…), vì:
 
@@ -24,11 +24,17 @@ Vẫn còn những tác vụ nơi popup vẫn được sử dụng, ví dụ nh�
 2. Rất dễ để mở một popup.
 3. Popup có thể điều hướng (thay đổi URL) và gửi tin nhắn đến cửa sổ đã mở.
 
+> **Tóm gọn 1 câu:** Popup là "cánh cửa phụ" của trình duyệt, mở bằng `window.open`, hiếm dùng ngày nay nhưng vẫn cần cho đăng nhập OAuth.
+
 ## [Chặn popup](#popup-blocking)
+
+Mục này giải thích vì sao đôi khi popup của bạn bấm mãi không mở. Biết trước còn đỡ mất công debug.
 
 Trong quá khứ, các trang web độc hại đã lạm dụng popup rất nhiều. Một trang xấu có thể mở vô số cửa sổ popup với quảng cáo. Vì vậy, hiện nay hầu hết các trình duyệt cố gắng chặn popup và bảo vệ người dùng.
 
 **Hầu hết các trình duyệt chặn popup nếu chúng được gọi outside của các trình xử lý sự kiện do người dùng kích hoạt như `onclick`.**
+
+Nói nôm na: trình duyệt chỉ tin popup khi người dùng vừa "chạm tay" vào. Code chạy âm thầm, không qua một cú click nào, thì popup bị chặn.
 
 Ví dụ:
 
@@ -44,7 +50,11 @@ button.onclick = () => {
 
 Cách này người dùng được bảo vệ phần nào khỏi popup không mong muốn, nhưng chức năng không bị tắt hoàn toàn.
 
+> **Tóm gọn 1 câu:** Trình duyệt chỉ cho mở popup khi nó nằm trong một hành động của người dùng như `onclick`.
+
 ## [window.open](#window-open)
+
+Mục này chỉ cho bạn cách "đặt hàng" một popup đúng ý. Bạn chọn link, tên và kích thước.
 
 Cú pháp để mở popup là: `window.open(url, name, params)`:
 
@@ -70,9 +80,15 @@ Các cài đặt cho `params`:
   - `resizable` (yes/no) – cho phép tắt khả năng thay đổi kích thước cho cửa sổ mới. Không khuyến nghị.
   - `scrollbars` (yes/no) – cho phép tắt thanh cuộn cho cửa sổ mới. Không khuyến nghị.
 
+Hãy xem `params` như một tờ đơn đặt hàng. Bạn ghi rõ cửa sổ to cỡ nào, đặt ở đâu, có thanh công cụ gì hay không.
+
 Cũng có một số tính năng cụ thể của trình duyệt ít được hỗ trợ hơn, thường không được sử dụng. Xem [window.open trong MDN](https://developer.mozilla.org/en/DOM/window.open) để biết ví dụ.
 
+> **Tóm gọn 1 câu:** `window.open(url, name, params)` nhận ba món: địa chỉ, tên cửa sổ, và chuỗi cài đặt kích thước/vị trí không có khoảng trắng.
+
 ## [Ví dụ: cửa sổ tối giản](#example-a-minimalistic-window)
+
+Mục này cho thấy trình duyệt "cứng đầu" cỡ nào. Bạn tắt hết tính năng, nó vẫn phản ứng theo cách riêng của nó.
 
 Hãy mở một cửa sổ với tập hợp tính năng tối thiểu, chỉ để xem trình duyệt cho phép tắt những tính năng nào:
 
@@ -103,7 +119,15 @@ Quy tắc cho các cài đặt bị lược bỏ:
 - Nếu không có `left/top` trong params, thì trình duyệt cố gắng mở cửa sổ mới gần cửa sổ đã mở cuối cùng.
 - Nếu không có `width/height`, thì cửa sổ mới sẽ có cùng kích thước với cửa sổ đã mở cuối cùng.
 
+Nói ngắn gọn: bỏ trống hết thì nhận "bản mặc định". Còn nếu đụng đến params thì phải khai đủ thứ mình cần, vì thứ không khai coi như `no`.
+
+> **Tóm gọn 1 câu:** Khi bạn truyền params, mọi tính năng không khai rõ coi như `no`; bỏ hẳn params thì dùng mặc định.
+
 ## [Truy cập popup từ cửa sổ](#accessing-popup-from-window)
+
+Mục này trả lời câu hỏi: mở popup xong, làm sao "chạm" vào nó từ trang chính? Câu trả lời là lệnh `open` trả về một tham chiếu.
+
+Tham chiếu (reference) giống như chìa khóa phòng khách của căn nhà kế bên. Bạn cầm chìa, nên vào được nhà đó để sắp xếp đồ đạc — tức là sửa nội dung, đổi vị trí cửa sổ.
 
 Lệnh `open` trả về một tham chiếu đến cửa sổ mới. Nó có thể được sử dụng để thao tác các thuộc tính của nó, thay đổi vị trí và thậm chí nhiều hơn nữa.
 
@@ -135,9 +159,15 @@ Chính sách Same Origin
 
 Các cửa sổ có thể tự do truy cập nội dung của nhau chỉ nếu chúng đến từ cùng một origin (cùng giao thức://miền: cổng).
 
+Origin đơn giản là "xuất xứ" của trang: cùng giao thức, cùng tên miền, cùng cổng. Hai trang cùng xuất xứ thì tin nhau như người cùng nhà. Khác xuất xứ thì trình duyệt ngăn cách, giống hai hộ gia đình khác nhau.
+
 Nếu không, ví dụ nếu cửa sổ chính đến từ `site.com`, và popup đến từ `gmail.com`, thì điều đó là không thể vì lý do an toàn người dùng. Để biết chi tiết, xem chương [Giao tiếp giữa các cửa sổ](/cross-window-communication).
 
+> **Tóm gọn 1 câu:** `open` trả về tham chiếu để điều khiển popup, nhưng chỉ đọc/sửa nội dung của nhau được khi hai cửa sổ cùng origin.
+
 ## [Truy cập cửa sổ từ popup](#accessing-window-from-popup)
+
+Mục này cho thấy mối quan hệ đi cả hai chiều. Popup cũng với tay được về phía trang đã mở nó.
 
 Popup có thể truy cập cửa sổ "opener" bằng cách sử dụng tham chiếu `window.opener`. Nó là `null` đối với tất cả các cửa sổ ngoại trừ popup.
 
@@ -153,7 +183,11 @@ newWin.document.write(
 
 Vì vậy, kết nối giữa các cửa sổ là hai chiều: cửa sổ chính và popup có tham chiếu đến nhau.
 
+> **Tóm gọn 1 câu:** Popup dùng `window.opener` để chạm ngược vào trang đã mở nó, nên kết nối hai cửa sổ là hai chiều.
+
 ## [Đóng popup](#closing-a-popup)
+
+Mục này nói về cách "khép cánh cửa phụ" lại. Bạn cần hai thứ: lệnh đóng, và cách kiểm tra cửa đã đóng chưa.
 
 Để đóng cửa sổ: `win.close()`.
 
@@ -174,7 +208,11 @@ newWindow.onload = function() {
 };
 ```
 
+> **Tóm gọn 1 câu:** Dùng `win.close()` để đóng và `win.closed` để kiểm tra; chỉ popup mới chịu lệnh `close()`.
+
 ## [Di chuyển và thay đổi kích thước](#moving-and-resizing)
+
+Mục này giới thiệu các "tay chân" của popup. Bạn kéo nó đi chỗ khác hoặc bóp nới kích thước bằng code.
 
 Có các phương thức để di chuyển/thay đổi kích thước cửa sổ:
 
@@ -190,6 +228,8 @@ Có các phương thức để di chuyển/thay đổi kích thước cửa sổ
 `win.resizeTo(width,height)`
 :   Thay đổi kích thước cửa sổ đến kích thước đã cho.
 
+Mẹo nhớ nhanh: đuôi `By` là "di chuyển thêm so với hiện tại", đuôi `To` là "đi tới vị trí tuyệt đối".
+
 Cũng có sự kiện `window.onresize`.
 
 Chỉ dành cho popup
@@ -202,8 +242,12 @@ JavaScript không có cách nào để thu nhỏ hoặc tối đa hóa cửa s�
 
 Các phương thức di chuyển/thay đổi kích thước không hoạt động đối với cửa sổ đã được tối đa hóa/thu nhỏ.
 
+> **Tóm gọn 1 câu:** `moveBy/moveTo` và `resizeBy/resizeTo` chỉ tin cậy được trên popup do bạn mở, và không thu nhỏ/tối đa hóa được cửa sổ.
+
 ## [Cuộn cửa sổ](#scrolling-a-window)
 Chúng ta đã nói về cuộn cửa sổ trong chương [Kích thước cửa sổ và cuộn](/size-and-scroll-window).
+
+Mục này ôn lại các lệnh cuộn của cửa sổ. Cần nó khi bạn muốn cửa sổ nhảy tới một vị trí cụ thể.
 
 `win.scrollBy(x,y)`
 :   Cuộn cửa sổ `x` pixel sang phải và `y` xuống dưới so với cuộn hiện tại. Các giá trị âm được cho phép.
@@ -216,7 +260,11 @@ Chúng ta đã nói về cuộn cửa sổ trong chương [Kích thước cửa 
 
 Cũng có sự kiện `window.onscroll`.
 
+> **Tóm gọn 1 câu:** `scrollBy` cuộn thêm so với hiện tại, `scrollTo` nhảy tới tọa độ tuyệt đối, còn `scrollIntoView` đưa phần tử vào tầm nhìn.
+
 ## [Focus/blur trên cửa sổ](#focus-blur-on-a-window)
+
+Mục này nói về việc trang nào đang "được gõ phím". Focus nghĩa là cửa sổ đang ở trạng thái hoạt động, người dùng đang tương tác với nó.
 
 Về lý thuyết, có các phương thức `window.focus()` và `window.blur()` để focus/unfocus trên một cửa sổ. Và cũng có các sự kiện `focus/blur` cho phép bắt khoảnh khắc khi người truy cập focus vào cửa sổ và chuyển sang nơi khác.
 
@@ -241,7 +289,11 @@ Ví dụ:
 - Khi chúng ta mở một popup, có thể là một ý tưởng tốt để chạy `newWindow.focus()` trên nó. Chỉ phòng khi, đối với một số tổ hợp OS/trình duyệt, nó đảm bảo rằng người dùng hiện đang ở cửa sổ mới.
 - Nếu chúng ta muốn theo dõi khi nào người truy cập thực sự sử dụng ứng dụng web của chúng ta, chúng ta có thể theo dõi `window.onfocus/onblur`. Điều đó cho phép chúng ta tạm dừng/tiếp tục các hoạt động trong trang, hoạt hình v.v. Nhưng xin lưu ý rằng sự kiện `blur` có nghĩa là người truy cập đã chuyển ra khỏi cửa sổ, nhưng họ vẫn có thể quan sát nó. Cửa sổ ở chế độ nền, nhưng vẫn có thể nhìn thấy được.
 
+> **Tóm gọn 1 câu:** `focus/blur` bị trình duyệt siết chặt vì từng bị lạm dụng, nhưng vẫn hữu ích để theo dõi người dùng đang ở đâu.
+
 ## [Tóm tắt](#summary)
+
+Mục này gói lại cả bài. Đọc phần này là đủ nhớ những ý cần dùng.
 
 Cửa sổ popup được sử dụng hiếm khi, vì có các lựa chọn thay thế: tải và hiển thị thông tin trong trang, hoặc trong iframe.
 
@@ -257,3 +309,5 @@ Nếu chúng ta định mở một popup, thực hành tốt là thông báo cho
 
 - Các phương thức `focus()` và `blur()` cho phép focus/unfocus một cửa sổ. Nhưng chúng không hoạt động luôn luôn.
 - Các sự kiện `focus` và `blur` cho phép theo dõi chuyển vào và ra khỏi cửa sổ. Nhưng xin lưu ý rằng một cửa sổ vẫn có thể được nhìn thấy ngay cả ở trạng thái nền, sau khi `blur`.
+
+> **Tóm gọn 1 câu:** Popup mở bằng `open(url, name, params)`, điều khiển được qua tham chiếu trả về, đóng bằng `close()`, và nên thông báo rõ cho người dùng khi mở.

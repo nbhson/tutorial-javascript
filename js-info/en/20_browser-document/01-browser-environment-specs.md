@@ -10,14 +10,18 @@ A platform may be a browser, or a web-server or another *host*, or even a “sma
 
 A host environment provides its own objects and functions in addition to the language core. Web browsers give a means to control web pages. Node.js provides server-side features, and so on.
 
-Here’s a bird’s-eye view of what we have when JavaScript runs in a web browser:
+Think of JavaScript itself as a bare engine, and the host environment as the vehicle it's installed in: the same engine drives a car (browser), a truck (Node.js), or even a coffee machine — each adds its own controls.
+
+Here's a bird's-eye view of what we have when JavaScript runs in a web browser:
 
 ![](/article/browser-environment/windowObjects.svg)
 
-There’s a “root” object called `window`. It has two roles:
+There's a "root" object called `window`. It has two roles:
 
 1. First, it is a global object for JavaScript code, as described in the chapter [Global object](/global-object).
-2. Second, it represents the “browser window” and provides methods to control it.
+2. Second, it represents the "browser window" and provides methods to control it.
+
+Picture `window` as the front desk of the building: it's both the address where all global things live and the person you ask to operate the building itself.
 
 For instance, we can use it as a global object:
 
@@ -36,13 +40,19 @@ And we can use it as a browser window, to show the window height:
 alert(window.innerHeight); // inner window height
 ```
 
-There are more window-specific methods and properties, which we’ll cover later.
+There are more window-specific methods and properties, which we'll cover later.
+
+> **One-line summary:** In the browser, `window` is both the global object and the remote control for the browser window itself.
 
 ## [DOM (Document Object Model)](#dom-document-object-model)
 
+This section covers the DOM — read it to learn how the entire page becomes a tree of objects you can read and modify from JavaScript.
+
 The Document Object Model, or DOM for short, represents all page content as objects that can be modified.
 
-The `document` object is the main “entry point” to the page. We can change or create anything on the page using it.
+Imagine the page as a model-kit version of itself: every tag is a snap-together piece, and you can rearrange, repaint, or add pieces while it's standing.
+
+The `document` object is the main "entry point" to the page. We can change or create anything on the page using it.
 
 For instance:
 
@@ -68,9 +78,15 @@ There’s also a separate specification, [CSS Object Model (CSSOM)](https://www.
 
 The CSSOM is used together with the DOM when we modify style rules for the document. In practice though, the CSSOM is rarely required, because we rarely need to modify CSS rules from JavaScript (usually we just add/remove CSS classes, not modify their CSS rules), but that’s also possible.
 
+> **One-line summary:** The DOM turns the whole page into editable objects, with `document` as the front door — CSSOM plays the same role for styles, but is rarely needed.
+
 ## [BOM (Browser Object Model)](#bom-browser-object-model)
 
+This section covers the BOM — read it to learn about the browser extras that have nothing to do with the page content: `navigator`, `location`, `alert/confirm/prompt`.
+
 The Browser Object Model (BOM) represents additional objects provided by the browser (host environment) for working with everything except the document.
+
+If the DOM is the page itself, the BOM is everything around the page — the browser's dashboard: what browser you're driving, what URL you're at, where you want to go next.
 
 For instance:
 
@@ -94,7 +110,11 @@ The BOM is a part of the general [HTML specification](https://html.spec.whatwg.o
 
 Yes, you heard that right. The HTML spec at <https://html.spec.whatwg.org> is not only about the “HTML language” (tags, attributes), but also covers a bunch of objects, methods, and browser-specific DOM extensions. That’s “HTML in broad terms”. Also, some parts have additional specs listed at <https://spec.whatwg.org>.
 
+> **One-line summary:** The BOM is the browser's dashboard — `navigator` for "what am I running on", `location` for "where am I", plus `alert/confirm/prompt` for talking to the user.
+
 ## [Summary](#summary)
+
+This section packs the three standards into one place — read it to know which specification to search for when a feature behaves mysteriously.
 
 Talking about standards, we have:
 
@@ -114,5 +134,7 @@ Please note these links, as there’s so much to learn that it’s impossible to
 When you’d like to read about a property or a method, the Mozilla manual at <https://developer.mozilla.org/en-US/> is also a nice resource, but the corresponding spec may be better: it’s more complex and longer to read, but will make your fundamental knowledge sound and complete.
 
 To find something, it’s often convenient to use an internet search “WHATWG [term]” or “MDN [term]”, e.g <https://google.com?q=whatwg+localstorage>, <https://google.com?q=mdn+localstorage>.
+
+> **One-line summary:** Remember the map: DOM = the page, CSSOM = the styles, HTML spec = the tags plus the BOM — and "WHATWG/MDN + term" is the fastest way to look any of them up.
 
 Now, we’ll get down to learning the DOM, because the document plays the central role in the UI.

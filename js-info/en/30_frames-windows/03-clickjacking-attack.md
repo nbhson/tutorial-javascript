@@ -6,11 +6,17 @@
 
 The “clickjacking” attack allows an evil page to click on a “victim site” *on behalf of the visitor*.
 
+In plain words: clickjacking means “click theft”. The hacker lays an invisible button over the one you see. You think you click A, but you really click B.
+
 Many sites were hacked this way, including Twitter, Facebook, Paypal and other sites. They have all been fixed, of course.
 
 ## [The idea](#the-idea)
 
+This section explains the core trick. Get the idea, and the rest of the article falls into place.
+
 The idea is very simple.
+
+Picture a sheet of clear glass placed over a poster. You tap the poster, but your finger actually touches the glass — and someone behind the glass profits.
 
 Here’s how clickjacking was done with Facebook:
 
@@ -19,7 +25,11 @@ Here’s how clickjacking was done with Facebook:
 3. Over that link the evil page positions a transparent `<iframe>` with `src` from facebook.com, in such a way that the “Like” button is right above that link. Usually that’s done with `z-index`.
 4. In attempting to click the link, the visitor in fact clicks the button.
 
+> **One-line summary:** The hacker stacks a transparent Facebook iframe over a harmless link, so your click becomes his “Like”.
+
 ## [The demo](#the-demo)
+
+This section shows the attack running for real. The code looks long, but the core is just a few CSS lines that position the iframe.
 
 Here’s how the evil page looks. To make things clear, the `<iframe>` is half-transparent (in real evil pages it’s fully transparent):
 
@@ -163,6 +173,8 @@ index.html
 
 All we need to attack – is to position the `<iframe>` on the evil page in such a way that the button is right over the link. So that when a user clicks the link, they actually click the button. That’s usually doable with CSS.
 
+> **One-line summary:** The whole trick is CSS positioning of a transparent iframe, so victims click the wrong button without noticing.
+
 Clickjacking is for clicks, not for keyboard
 
 The attack only affects mouse actions (or similar, like taps on mobile).
@@ -173,9 +185,15 @@ But then there’s a problem. Everything that the visitor types will be hidden, 
 
 People will usually stop typing when they can’t see their new characters printing on the screen.
 
+> **One-line summary:** A click is easy to steal, typed text is not — people panic when their keystrokes don’t show up.
+
 ## [Old-school defences (weak)](#old-school-defences-weak)
 
+This section covers the first defence in history and why it failed. Knowing how it breaks helps you understand the newer defences.
+
 The oldest defence is a bit of JavaScript which forbids opening the page in a frame (so-called “framebusting”).
+
+The idea: “if I’m trapped in a box, I’ll climb out myself”. The code is tiny.
 
 That looks like this:
 
@@ -191,9 +209,13 @@ This not a reliable defence, because there are many ways to hack around it. Let�
 
 ### [Blocking top-navigation](#blocking-top-navigation)
 
+This section shows the hacker’s first move against framebusting.
+
 We can block the transition caused by changing `top.location` in [beforeunload](/onload-ondomcontentloaded#window.onbeforeunload) event handler.
 
 The top page (enclosing one, belonging to the hacker) sets a preventing handler to it, like this:
+
+`beforeunload` works like a door latch: before anyone leaves, the browser asks one question. The hacker abuses that question to keep the victim in.
 
 ```
 window.onbeforeunload = function() {
@@ -278,7 +300,13 @@ index.html
 </html>
 ```
 
+> **One-line summary:** The hacker hijacks the browser’s own `beforeunload` dialog, so the trapped page can never escape the frame.
+
 ### [Sandbox attribute](#sandbox-attribute)
+
+This section adds a second defence: locking the iframe in a cage.
+
+Think of `sandbox` as letting a guest in but confiscating their keys. The iframe still runs, yet it loses certain powers.
 
 One of the things restricted by the `sandbox` attribute is navigation. A sandboxed iframe may not change `top.location`.
 
@@ -292,9 +320,15 @@ Here’s the code:
 
 There are other ways to work around that simple protection too.
 
+> **One-line summary:** A `sandbox` without `allow-top-navigation` keeps the iframe caged, though other workarounds still exist.
+
 ## [X-Frame-Options](#x-frame-options)
 
+This section introduces the strongest server-side defence. It’s the first thing to try on a real site.
+
 The server-side header `X-Frame-Options` can permit or forbid displaying the page inside a frame.
+
+Treat it as a “no filming” sign on your door: posted by the server itself, it tells the browser whether your page may be framed at all.
 
 It must be sent exactly as HTTP-header: the browser will ignore it if found in HTML `<meta>` tag. So, `<meta http-equiv="X-Frame-Options"...>` won’t do anything.
 
@@ -309,6 +343,8 @@ The header may have 3 values:
 `ALLOW-FROM domain`
 :   Allow inside a frame if the parent document is from the given domain.
 
+> **How to read it:** the three entries above are the header’s values, from strictest (block all) to loosest (block other domains only). Pick one based on whether your own site needs to be framed.
+
 For instance, Twitter uses `X-Frame-Options: SAMEORIGIN`.
 
 Here’s the result:
@@ -319,11 +355,17 @@ Here’s the result:
 
 Depending on your browser, the `iframe` above is either empty or alerting you that the browser won’t permit that page to be navigating in this way.
 
+> **One-line summary:** `X-Frame-Options`, sent only as a real HTTP header, orders the browser to forbid or limit framing of the page.
+
 ## [Showing with disabled functionality](#showing-with-disabled-functionality)
+
+This section fixes the side effect: `X-Frame-Options` blocks friendly sites too. We need something smarter.
 
 The `X-Frame-Options` header has a side effect. Other sites won’t be able to show our page in a frame, even if they have good reasons to do so.
 
 So there are other solutions… For instance, we can “cover” the page with a `<div>` with styles `height: 100%; width: 100%;`, so that it will intercept all clicks. That `<div>` is to be removed if `window == top` or if we figure out that we don’t need the protection.
+
+Picture a canvas covering a shopfront. Legitimate visitors get it lifted. Anyone who drags the shop somewhere else still sees the canvas — nothing can be touched.
 
 Something like this:
 
@@ -421,7 +463,11 @@ index.html
 
 ## [Samesite cookie attribute](#samesite-cookie-attribute)
 
+This section adds a third line of defence, living in cookies instead of the UI.
+
 The `samesite` cookie attribute can also prevent clickjacking attacks.
+
+In everyday terms, `samesite` makes a cookie “personal gear”: it’s only used when you open the site yourself, never handed over through a frame.
 
 A cookie with such attribute is only sent to a website if it’s opened directly, not via a frame, or otherwise. More information in the chapter [Cookies, document.cookie](/cookie#samesite).
 
@@ -437,7 +483,11 @@ The `samesite` cookie attribute will not have an effect when cookies are not use
 
 However, this may also allow clickjacking attacks to work in a few limited cases. An anonymous polling website that prevents duplicate voting by checking IP addresses, for example, would still be vulnerable to clickjacking because it does not authenticate users using cookies.
 
+> **One-line summary:** With `samesite`, cookies are not sent inside frames, so the attack loses its “ammo” — but only on sites that log users in with cookies.
+
 ## [Summary](#summary)
+
+This closing section gathers the whole article: why clickjacking is dangerous and which three defences to remember.
 
 Clickjacking is a way to “trick” users into clicking on a victim site without even knowing what’s happening. That’s dangerous if there are important click-activated actions.
 
@@ -449,3 +499,5 @@ The attack is quite dangerous, because when we engineer the UI we usually don’
 
 - It is recommended to use `X-Frame-Options: SAMEORIGIN` on pages (or whole websites) which are not intended to be viewed inside frames.
 - Use a covering `<div>` if we want to allow our pages to be shown in iframes, but still stay safe.
+
+> **One-line summary:** Stop clickjacking with `X-Frame-Options`, a covering `<div>`, or the `samesite` cookie — depending on whether your pages allow framing.

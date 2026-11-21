@@ -10,7 +10,11 @@ Trong một thời gian dài, JavaScript phát triển mà không có vấn đ�
 
 Đây là trường hợp cho đến năm 2009 khi ECMAScript 5 (ES5) xuất hiện. Nó thêm các tính năng mới vào ngôn ngữ và sửa đổi một số tính năng hiện có. Để giữ cho mã cũ hoạt động, hầu hết các sửa đổi như vậy đều tắt mặc định. Bạn cần phải bật chúng bằng cách sử dụng chỉ thị đặc biệt: `"use strict"`.
 
+Hãy hình dung `"use strict"` như "công tắc chuyển mode lái xe thể thao" của ngôn ngữ: cỗ máy cũ vẫn chạy ngon lành như trước, nhưng chỉ khi bạn gạt công tắc thì các cải tiến mới mới được kích hoạt.
+
 ## ["use strict"](#use-strict)
+
+Mục này nói về cách gạt công tắc đó — đọc để biết vị trí đặt đúng, và vì sao không có nút "gạt ngược lại".
 
 Chỉ thị trông giống như một chuỗi: `"use strict"` hoặc `'use strict'`. Khi nó được đặt ở đầu script, toàn bộ script hoạt động theo cách “hiện đại”.
 
@@ -48,7 +52,11 @@ Không có chỉ thị nào như `"no use strict"` hoàn tác động cơ về h
 
 Một khi chúng ta vào chế độ strict, không có cách quay lại.
 
+> **Tóm gọn 1 câu:** `"use strict"` là "công tắc một chiều" — đặt đầu script để bật mode hiện đại, không có chỉ thị nào gạt về sau được.
+
 ## [Console trình duyệt](#browser-console)
+
+Mục này nói về "mối lo riêng khi thử nghiệm trên console" — đọc để biết cách bật strict mode đúng trong devtools.
 
 Khi bạn sử dụng [developer console](/devtools) để chạy mã, xin lưu ý rằng nó không `use strict` mặc định.
 
@@ -85,6 +93,8 @@ Một người có thể khuyên bắt đầu scripts với `"use strict"`… Nh
 JavaScript hiện đại hỗ trợ “classes” và “modules” – các cấu trúc ngôn ngữ nâng cao (chúng ta chắc chắn sẽ đến với chúng), những cái cho phép `use strict` tự động. Vì vậy, chúng ta không cần thêm chỉ thị `"use strict"`, nếu chúng ta sử dụng chúng.
 
 **Vì vậy, hiện tại, `"use strict";` là một khách mời welcome ở đầu script của bạn. Sau này, khi mã của bạn đều trong classes và modules, bạn có thể bỏ qua nó.**
+
+> **Tóm gọn 1 câu:** Hôm nay hãy mở đầu script bằng `"use strict"`; khi mọi code đã ở trong classes/modules (tự bật strict sẵn), công tắc đó tự động thành thừa.
 
 Cho đến nay, chúng ta đã biết về `use strict` nói chung.
 

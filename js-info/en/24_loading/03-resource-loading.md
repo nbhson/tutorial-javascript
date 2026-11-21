@@ -4,16 +4,18 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The browser allows us to track the loading of external resources – scripts, iframes, pictures and so on.
+The browser lets us track how external resources load – scripts, iframes, pictures and so on.
 
-There are two events for it:
+Think of ordering a package online. Two events tell you how the delivery went:
 
-- `onload` – successful load,
-- `onerror` – an error occurred.
+- `onload` – the package arrived,
+- `onerror` – the delivery failed.
+
+An event is just a signal from the browser: "something happened, here is your chance to react."
 
 ## [Loading a script](#loading-a-script)
 
-Let’s say we need to load a third-party script and call a function that resides there.
+Say we need to load a third-party script and call a function that lives inside it.
 
 We can load it dynamically, like this:
 
@@ -24,15 +26,17 @@ script.src = "my.js";
 document.head.append(script);
 ```
 
-…But how to run the function that is declared inside that script? We need to wait until the script loads, and only then we can call it.
+…But how do we run the function declared inside that script? We must wait until the script loads. Only then can we call it. It's like waiting for a guest to arrive before handing them a gift.
 
 Please note:
 
 For our own scripts we could use [JavaScript modules](/modules) here, but they are not widely adopted by third-party libraries.
 
+> **One-line summary:** Loading a script dynamically is easy — the real question is knowing when it's ready to use.
+
 ### [script.onload](#script-onload)
 
-The main helper is the `load` event. It triggers after the script was loaded and executed.
+The main helper is the `load` event. It fires after the script was loaded and executed.
 
 For instance:
 
@@ -49,15 +53,17 @@ script.onload = function() {
 };
 ```
 
-So in `onload` we can use script variables, run functions etc.
+So in `onload` we can use script variables, run functions etc. The event is our green light: "the script is ready, go ahead."
 
-…And what if the loading failed? For instance, there’s no such script (error 404) or the server is down (unavailable).
+…And what if the loading failed? For instance, there's no such script (error 404) or the server is down (unavailable).
+
+> **One-line summary:** `script.onload` fires after the script loads and runs, so it's the safe spot to use its variables and functions.
 
 ### [script.onerror](#script-onerror)
 
-Errors that occur during the loading of the script can be tracked in an `error` event.
+Errors during the loading of the script can be tracked in an `error` event.
 
-For instance, let’s request a script that doesn’t exist:
+For instance, let's request a script that doesn't exist:
 
 ```
 let script = document.createElement('script');
@@ -69,7 +75,7 @@ script.onerror = function() {
 };
 ```
 
-Please note that we can’t get HTTP error details here. We don’t know if it was an error 404 or 500 or something else. Just that the loading failed.
+Please note that we can't get HTTP error details here. We don't know if it was a 404 or 500 or something else. Just that the loading failed. Like a mail notice that says "delivery failed" without telling you why.
 
 Important:
 
@@ -77,9 +83,11 @@ Events `onload`/`onerror` track only the loading itself.
 
 Errors that may occur during script processing and execution are out of scope for these events. That is: if a script loaded successfully, then `onload` triggers, even if it has programming errors in it. To track script errors, one can use `window.onerror` global handler.
 
+> **One-line summary:** `script.onerror` only tells you that loading failed, never the error details — and `onload`/`onerror` only track loading, not code errors.
+
 ## [Other resources](#other-resources)
 
-The `load` and `error` events also work for other resources, basically for any resource that has an external `src`.
+The `load` and `error` events also work for other resources, basically for any resource that has an external `src`. Same doorbell, other houses.
 
 For example:
 
@@ -101,26 +109,28 @@ There are some notes though:
 - Most resources start loading when they are added to the document. But `<img>` is an exception. It starts loading when it gets a src `(*)`.
 - For `<iframe>`, the `iframe.onload` event triggers when the iframe loading finished, both for successful load and in case of an error.
 
-That’s for historical reasons.
+That's for historical reasons.
+
+> **One-line summary:** Any element with an external `src` fires `load`/`error`, except `<iframe>` which always fires `load`.
 
 ## [Crossorigin policy](#crossorigin-policy)
 
-There’s a rule: scripts from one site can’t access contents of the other site. So, e.g. a script at `https://facebook.com` can’t read the user’s mailbox at `https://gmail.com`.
+There's a rule: scripts from one site can't access contents of the other site. Think of it as hotel room keys: your key opens your room only. So, e.g. a script at `https://facebook.com` can't read the user's mailbox at `https://gmail.com`.
 
-Or, to be more precise, one origin (domain/port/protocol triplet) can’t access the content from another one. So even if we have a subdomain, or just another port, these are different origins with no access to each other.
+Or, to be more precise, one origin (domain/port/protocol triplet) can't access the content from another one. So even if we have a subdomain, or just another port, these are different origins with no access to each other.
 
 This rule also affects resources from other domains.
 
-If we’re using a script from another domain, and there’s an error in it, we can’t get error details.
+If we're using a script from another domain, and there's an error in it, we can't get error details.
 
-For example, let’s take a script `error.js` that consists of a single (bad) function call:
+For example, let's take a script `error.js` that consists of a single (bad) function call:
 
 ```
 // 📁 error.js
 noSuchFunction();
 ```
 
-Now load it from the same site where it’s located:
+Now load it from the same site where it's located:
 
 ```
 <script>
@@ -138,7 +148,7 @@ Uncaught ReferenceError: noSuchFunction is not defined
 https://javascript.info/article/onload-onerror/crossorigin/error.js, 1:1
 ```
 
-Now let’s load the same script from another domain:
+Now let's load the same script from another domain:
 
 ```
 <script>
@@ -156,11 +166,11 @@ Script error.
 , 0:0
 ```
 
-Details may vary depending on the browser, but the idea is the same: any information about the internals of a script, including error stack traces, is hidden. Exactly because it’s from another domain.
+Details may vary depending on the browser, but the idea is the same: any information about the internals of a script, including error stack traces, is hidden. Exactly because it's from another domain. The hotel hides the guest list from strangers.
 
 Why do we need error details?
 
-There are many services (and we can build our own) that listen for global errors using `window.onerror`, save errors and provide an interface to access and analyze them. That’s great, as we can see real errors, triggered by our users. But if a script comes from another origin, then there’s not much information about errors in it, as we’ve just seen.
+There are many services (and we can build our own) that listen for global errors using `window.onerror`, save errors and provide an interface to access and analyze them. That's great, as we can see real errors, triggered by our users. But if a script comes from another origin, then there's not much information about errors in it, as we've just seen.
 
 Similar cross-origin policy (CORS) is enforced for other types of resources as well.
 
@@ -176,13 +186,13 @@ Please note:
 
 You can read more about cross-origin access in the chapter [Fetch: Cross-Origin Requests](/fetch-crossorigin). It describes the `fetch` method for network requests, but the policy is exactly the same.
 
-Such thing as “cookies” is out of our current scope, but you can read about them in the chapter [Cookies, document.cookie](/cookie).
+Such thing as "cookies" is out of our current scope, but you can read about them in the chapter [Cookies, document.cookie](/cookie).
 
-In our case, we didn’t have any crossorigin attribute. So the cross-origin access was prohibited. Let’s add it.
+In our case, we didn't have any crossorigin attribute. So the cross-origin access was prohibited. Let's add it.
 
 We can choose between `"anonymous"` (no cookies sent, one server-side header needed) and `"use-credentials"` (sends cookies too, two server-side headers needed).
 
-If we don’t care about cookies, then `"anonymous"` is the way to go:
+If we don't care about cookies, then `"anonymous"` is the way to go:
 
 ```
 <script>
@@ -193,7 +203,9 @@ window.onerror = function(message, url, line, col, errorObj) {
 <script crossorigin="anonymous" src="https://cors.javascript.info/article/onload-onerror/crossorigin/error.js"></script>
 ```
 
-Now, assuming that the server provides an `Access-Control-Allow-Origin` header, everything’s fine. We have the full error report.
+Now, assuming that the server provides an `Access-Control-Allow-Origin` header, everything's fine. We have the full error report.
+
+> **One-line summary:** Scripts from another origin hide their error details; add `crossorigin` (plus server headers) to lift the curtain.
 
 ## [Summary](#summary)
 
@@ -205,6 +217,8 @@ Images `<img>`, external styles, scripts and other resources provide `load` and 
 The only exception is `<iframe>`: for historical reasons it always triggers `load`, for any load completion, even if the page is not found.
 
 The `readystatechange` event also works for resources, but is rarely used, because `load/error` events are simpler.
+
+> **One-line summary:** Use `load`/`error` to track resource loading; `<iframe>` is the odd one that always fires `load`.
 
 ---
 
@@ -220,14 +234,14 @@ importance: 4
 
 Normally, images are loaded when they are created. So when we add `<img>` to the page, the user does not see the picture immediately. The browser needs to load it first.
 
-To show an image immediately, we can create it “in advance”, like this:
+To show an image immediately, we can create it "in advance", like this:
 
 ```
 let img = document.createElement('img');
 img.src = 'my.jpg';
 ```
 
-The browser starts loading the image and remembers it in the cache. Later, when the same image appears in the document (no matter how), it shows up immediately.
+The browser starts loading the image and remembers it in the cache. Later, when the same image appears in the document (no matter how), it shows up immediately. Like cooking rice ahead of time, so lunch takes seconds.
 
 **Create a function `preloadImages(sources, callback)` that loads all images from the array `sources` and, when ready, runs `callback`.**
 
@@ -241,7 +255,7 @@ function loaded() {
 preloadImages(["1.jpg", "2.jpg", "3.jpg"], loaded);
 ```
 
-In case of an error, the function should still assume the picture “loaded”.
+In case of an error, the function should still assume the picture "loaded".
 
 In other words, the `callback` is executed when all images are either loaded or errored out.
 
@@ -258,6 +272,8 @@ The algorithm:
 1. Make `img` for every source.
 2. Add `onload/onerror` for every image.
 3. Increase the counter when either `onload` or `onerror` triggers.
-4. When the counter value equals to the sources count – we’re done: `callback()`.
+4. When the counter value equals to the sources count – we're done: `callback()`.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/wGSahhItuRACQKBU?p=preview)
+
+> **One-line summary:** `preloadImages` = load each image in advance, count settled ones, call `callback` when all are done.

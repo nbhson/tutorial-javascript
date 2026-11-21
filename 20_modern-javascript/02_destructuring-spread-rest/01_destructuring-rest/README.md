@@ -2,24 +2,21 @@
 
 ## 🔑 Khái niệm
 
-### Destructuring (Giải cấu trúc)
-Rút giá trị từ array/object thành biến riêng:
-```js
-// Array
-const [a, b, ...rest] = [1, 2, 3, 4];
+Mục này giới thiệu hai kỹ thuật "mở gói dữ liệu" của ES6: destructuring và rest. Đọc nó để bớt những dòng gán biến dài dòng lặp đi lặp lại.
 
-// Object
-const { name, age, ...meta } = { name: "A", age: 25, city: "HN" };
-```
+### Destructuring (Giải cấu trúc)
+Rút giá trị từ array/object thành biến riêng — ví von: như **mở thùng hàng và chia đồ vào từng ngăn tủ** theo đúng nhãn, thay vì xé thùng rồi tự bê từng món một.
+> 📄 **Code ví dụ:** [`examples/01-destructuring-giai-cau-truc.js`](examples/01-destructuring-giai-cau-truc.js)
 
 ### Rest (Thu thập phần còn lại)
-`...rest` gom phần còn lại thành array:
-```js
-function sum(...numbers) { return numbers.reduce((a, b) => a + b, 0); }
-sum(1, 2, 3); // 6
-```
+`...rest` gom phần còn lại thành array — ví von: như **cái túi hứng đồ dư** sau khi đã chia phần cho từng người.
+> 📄 **Code ví dụ:** [`examples/02-rest-thu-thap-phan-con-lai.js`](examples/02-rest-thu-thap-phan-con-lai.js)
+
+> **Tóm gọn 1 câu:** Destructuring là "mở thùng chia đồ theo nhãn", rest là "túi hứng phần dư" — cả hai giúp gán biến gọn gàng trong một dòng.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm ưu điểm của destructuring qua từng ví dụ cú pháp ngắn.
 
 | Ưu điểm | Ví dụ |
 |---|---|
@@ -29,29 +26,22 @@ sum(1, 2, 3); // 6
 | Default values | `const { role = "user" } = data;` |
 | Skip elements | `const [first, , third] = arr;` |
 
+> **Cách đọc bảng này:** mỗi dòng là một "tuyệt chiêu" với cú pháp mẫu ngay cột **Ví dụ** — đọc cú pháp là hiểu, muốn chạy thử thì copy sang console.
+
 ## ⚠️ Bẫy thường gặp
 
 ### Bẫy 1: Statement context cần parens
-```js
-const { a } = obj;        // OK
-{ a } = obj;              // SyntaxError!
-({ a } = obj);            // OK — wrap in parens
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-1-statement-context-can-parens.js`](examples/03-bay-1-statement-context-can-parens.js)
 
-### Bấu 2: Rest phải cuối cùng
-```js
-const [first, ...rest, last] = arr;  // SyntaxError! rest phải cuối
-const { a, ...rest, b } = obj;       // SyntaxError! rest phải cuối
-```
+### Bẫy 2: Rest phải cuối cùng
+> 📄 **Code ví dụ:** [`examples/04-bau-2-rest-phai-cuoi-cung.js`](examples/04-bau-2-rest-phai-cuoi-cung.js)
 
 ### Bẫy 3: Undefined vs missing
-```js
-const { x = 10 } = {};     // x = 10 (missing → default)
-const { x = 10 } = { x: undefined }; // x = 10 (undefined → default)
-const { x = 10 } = { x: null };      // x = null (null ≠ undefined, KHÔNG dùng default)
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-undefined-vs-missing.js`](examples/05-bay-3-undefined-vs-missing.js)
 
 ## 💡 Khi nào dùng
+
+Mục này gợi ý các tình huống destructuring hay gặp: React props, API response, function params.
 
 - React props extraction: `const { title, body } = props`
 - API response handling: `const { data, meta } = response`
@@ -61,41 +51,9 @@ const { x = 10 } = { x: null };      // x = null (null ≠ undefined, KHÔNG dù
 
 ## 🎯 Ví dụ
 
-```js
-// Array destructuring
-const point = [10, 20];
-const [x, y] = point;
-console.log(x, y); // 10 20
+Mục này dẫn tới ví dụ tổng hợp chạy được.
 
-// Skip elements
-const [first, , third] = [1, 2, 3];
-console.log(first, third); // 1 3
-
-// Default values
-const [a = 10, b = 20] = [null, null];
-console.log(a, b); // 10 20 (null triggers default)
-
-// Object destructuring
-const user = { id: 1, name: "A", profile: { bio: "Dev" } };
-const { name, profile: { bio } } = user;
-console.log(name, bio); // A Dev
-
-// Rename + default
-const { name: userName, age: userAge = 0 } = user;
-
-// Rest
-const { role = "guest", ...rest } = user;
-// role="guest", rest={id:1, name:"A", profile:{...}}
-
-// Function parameters
-function greet({ name, age = 0 } = {}) {
-  return `Hello ${name}, age ${age}`;
-}
-greet({ name: "A" }); // "Hello A, age 0"
-
-// Swap
-[a, b] = [b, a];
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du.js`](examples/06-vi-du.js)
 
 ## 🔗 Liên kết chéo
 - Xem: `20_modern-javascript/02_destructuring-spread-rest/02_spread`

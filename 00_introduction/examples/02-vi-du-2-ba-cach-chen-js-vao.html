@@ -1,0 +1,21 @@
+<!-- Cách 1: Inline trong <head> — render-blocking -->
+<head>
+  <script>
+    console.log("Script này chạy trước khi DOM sẵn sàng");
+    // document.getElementById('main') → null vì DOM chưa parse!
+  </script>
+</head>
+
+<!-- Cách 2: Inline cuối <body> — vẫn chặn render tại điểm chèn -->
+<body>
+  <p>Nội dung trang web</p>
+  <script>
+    console.log("DOM đã sẵn sàng, nhưng script lớn vẫn gây gián đoạn");
+  </script>
+</body>
+
+<!-- Cách 3: File ngoài + defer — KHÔNG chặn render, chạy sau khi parse xong -->
+<head>
+  <script src="app.js" defer></script>
+</head>
+<!-- Trình duyệt tải app.js song song, chỉ chạy sau khi HTML parse xong -->

@@ -4,17 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Let’s get a more in-depth look at DOM nodes.
+Think of a web page as a family tree. The document is the trunk, tags are branches, and text is the leaves. These "family members" are DOM nodes.
 
-In this chapter we’ll see more into what they are and learn their most used properties.
+This chapter explains what DOM nodes are. Then it covers their most used properties.
+
+> **One-line summary:** This chapter introduces DOM node properties, starting with the class hierarchy every node belongs to.
 
 ## [DOM node classes](#dom-node-classes)
 
-Different DOM nodes may have different properties. For instance, an element node corresponding to tag `<a>` has link-related properties, and the one corresponding to `<input>` has input-related properties and so on. Text nodes are not the same as element nodes. But there are also common properties and methods between all of them, because all classes of DOM nodes form a single hierarchy.
+Different DOM nodes behave differently. For instance, an element node for tag `<a>` works like a door with a lock: it has link-related properties. An `<input>` node works like a form field on paper: it has input-related properties. Text nodes are not the same as element nodes. But all of them share common properties and methods too, because all DOM node classes form a single hierarchy.
 
-Each DOM node belongs to the corresponding built-in class.
+Each DOM node belongs to a built-in class.
 
-The root of the hierarchy is [EventTarget](https://dom.spec.whatwg.org/#eventtarget), that is inherited by [Node](https://dom.spec.whatwg.org/#interface-node), and other DOM nodes inherit from it.
+The root of the hierarchy is [EventTarget](https://dom.spec.whatwg.org/#eventtarget). [Node](https://dom.spec.whatwg.org/#interface-node) inherits from it. Other DOM nodes inherit from `Node`.
 
 Here’s the picture, explanations to follow:
 
@@ -24,17 +26,17 @@ The classes are:
 
 - [EventTarget](https://dom.spec.whatwg.org/#eventtarget) – is the root “abstract” class for everything.
 
-  Objects of that class are never created. It serves as a base, so that all DOM nodes support so-called “events”, we’ll study them later.
+  Nobody ever creates objects of this class. Think of it as an empty foundation slab. Thanks to it, all DOM nodes support so-called “events”, we’ll study them later.
 - [Node](https://dom.spec.whatwg.org/#interface-node) – is also an “abstract” class, serving as a base for DOM nodes.
 
-  It provides the core tree functionality: `parentNode`, `nextSibling`, `childNodes` and so on (they are getters). Objects of `Node` class are never created. But there are other classes that inherit from it (and so inherit the `Node` functionality).
+  It provides the core tree functionality: `parentNode`, `nextSibling`, `childNodes` and so on (they are getters). You never create a `Node` object directly. But other classes inherit from it, and they get the `Node` functionality for free.
 - [Document](https://dom.spec.whatwg.org/#interface-document), for historical reasons often inherited by `HTMLDocument` (though the latest spec doesn’t dictate it) – is a document as a whole.
 
-  The `document` global object belongs exactly to this class. It serves as an entry point to the DOM.
+  The `document` global object belongs exactly to this class. Think of it as the front door to the whole DOM.
 - [CharacterData](https://dom.spec.whatwg.org/#interface-characterdata) – an “abstract” class, inherited by:
 
   - [Text](https://dom.spec.whatwg.org/#interface-text) – the class corresponding to a text inside elements, e.g. `Hello` in `<p>Hello</p>`.
-  - [Comment](https://dom.spec.whatwg.org/#interface-comment) – the class for comments. They are not shown, but each comment becomes a member of DOM.
+  - [Comment](https://dom.spec.whatwg.org/#interface-comment) – the class for comments. Comments are never shown, but each one still becomes a member of the DOM.
 - [Element](https://dom.spec.whatwg.org/#interface-element) – is the base class for DOM elements.
 
   It provides element-level navigation like `nextElementSibling`, `children` and searching methods like `getElementsByTagName`, `querySelector`.
@@ -42,16 +44,16 @@ The classes are:
   A browser supports not only HTML, but also XML and SVG. So the `Element` class serves as a base for more specific classes: `SVGElement`, `XMLElement` (we don’t need them here) and `HTMLElement`.
 - Finally, [HTMLElement](https://html.spec.whatwg.org/multipage/dom.html#htmlelement) is the basic class for all HTML elements. We’ll work with it most of the time.
 
-  It is inherited by concrete HTML elements:
+  Concrete HTML elements inherit from it:
 
   - [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement) – the class for `<input>` elements,
   - [HTMLBodyElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlbodyelement) – the class for `<body>` elements,
   - [HTMLAnchorElement](https://html.spec.whatwg.org/multipage/semantics.html#htmlanchorelement) – the class for `<a>` elements,
   - …and so on.
 
-There are many other tags with their own classes that may have specific properties and methods, while some elements, such as `<span>`, `<section>`, `<article>` do not have any specific properties, so they are instances of `HTMLElement` class.
+There are many other tags with their own classes. Those classes may have specific properties and methods. Some elements, such as `<span>`, `<section>`, `<article>`, have no specific properties, so they are plain instances of `HTMLElement`.
 
-So, the full set of properties and methods of a given node comes as the result of the chain of inheritance.
+So, the full set of properties and methods of a given node comes as the result of the chain of inheritance. It works like a hand-me-down: each class passes its tools down to the next one.
 
 For example, let’s consider the DOM object for an `<input>` element. It belongs to [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement) class.
 
@@ -64,7 +66,7 @@ It gets properties and methods as a superposition of (listed in inheritance orde
 - `EventTarget` – gives the support for events (to be covered),
 - …and finally it inherits from `Object`, so “plain object” methods like `hasOwnProperty` are also available.
 
-To see the DOM node class name, we can recall that an object usually has the `constructor` property. It references the class constructor, and `constructor.name` is its name:
+How do we see a DOM node’s class name? Every object usually has a `constructor` property. It references the class constructor, and `constructor.name` is its name:
 
 ```
 alert( document.body.constructor.name ); // HTMLBodyElement
@@ -86,13 +88,13 @@ alert( document.body instanceof Node ); // true
 alert( document.body instanceof EventTarget ); // true
 ```
 
-As we can see, DOM nodes are regular JavaScript objects. They use prototype-based classes for inheritance.
+As we can see, DOM nodes are regular JavaScript objects. They use prototype-based classes for inheritance. It’s like a chain of family recipes: each class passes its recipes down to the next.
 
 That’s also easy to see by outputting an element with `console.dir(elem)` in a browser. There in the console you can see `HTMLElement.prototype`, `Element.prototype` and so on.
 
 `console.dir(elem)` versus `console.log(elem)`
 
-Most browsers support two commands in their developer tools: `console.log` and `console.dir`. They output their arguments to the console. For JavaScript objects these commands usually do the same.
+Most browsers support two commands in their developer tools: `console.log` and `console.dir`. Both print their arguments to the console. For JavaScript objects they usually do the same.
 
 But for DOM elements they are different:
 
@@ -103,7 +105,7 @@ Try it on `document.body`.
 
 IDL in the spec
 
-In the specification, DOM classes aren’t described by using JavaScript, but a special [Interface description language](https://en.wikipedia.org/wiki/Interface_description_language) (IDL), that is usually easy to understand.
+The specification does not describe DOM classes in JavaScript. It uses a special [Interface description language](https://en.wikipedia.org/wiki/Interface_description_language) (IDL) instead. Think of it as a blueprint format, and it’s usually easy to understand.
 
 In IDL all properties are prepended with their types. For instance, `DOMString`, `boolean` and so on.
 
@@ -130,9 +132,13 @@ interface HTMLInputElement: HTMLElement {
 }
 ```
 
+> **One-line summary:** Every DOM node belongs to a built-in class, and its full set of properties is the sum of the whole inheritance chain.
+
 ## [The “nodeType” property](#the-nodetype-property)
 
-The `nodeType` property provides one more, “old-fashioned” way to get the “type” of a DOM node.
+This section shows an older, number-based way to check what kind of node you have.
+
+The `nodeType` property is that “old-fashioned” way to get the “type” of a DOM node.
 
 It has a numeric value:
 
@@ -162,7 +168,11 @@ For instance:
 
 In modern scripts, we can use `instanceof` and other class-based tests to see the node type, but sometimes `nodeType` may be simpler. We can only read `nodeType`, not change it.
 
+> **One-line summary:** `nodeType` gives a read-only number for the node kind: `1` element, `3` text, `9` document.
+
 ## [Tag: nodeName and tagName](#tag-nodename-and-tagname)
+
+Here we learn how to read a node’s tag name, and the small difference between the two ways to do it.
 
 Given a DOM node, we can read its tag name from `nodeName` or `tagName` properties:
 
@@ -182,7 +192,7 @@ Sure, the difference is reflected in their names, but is indeed a bit subtle.
   - for elements it means the same as `tagName`.
   - for other node types (text, comment, etc.) it has a string with the node type.
 
-In other words, `tagName` is only supported by element nodes (as it originates from `Element` class), while `nodeName` can say something about other node types.
+In other words, `tagName` only works on element nodes (it comes from the `Element` class). `nodeName` can also describe other node types. A simple rule: if you hold an element, use either; if not, use `nodeName`.
 
 For instance, let’s compare `tagName` and `nodeName` for the `document` and a comment node:
 
@@ -211,11 +221,15 @@ In HTML mode `tagName/nodeName` is always uppercased: it’s `BODY` either for `
 
 In XML mode the case is kept “as is”. Nowadays XML mode is rarely used.
 
+> **One-line summary:** `tagName` works only on elements, `nodeName` on any node; both give the uppercase tag name in HTML mode.
+
 ## [innerHTML: the contents](#innerhtml-the-contents)
 
-The [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) property allows to get the HTML inside the element as a string.
+This section covers `innerHTML`, the most direct way to read and replace everything inside an element.
 
-We can also modify it. So it’s one of the most powerful ways to change the page.
+The [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) property gives you the HTML inside the element as a string.
+
+We can also modify it. So it’s one of the most powerful ways to change the page. Think of it as the contents of a lunchbox: open it, see everything inside, or swap the whole lunch.
 
 The example shows the contents of `document.body` and then replaces it completely:
 
@@ -251,6 +265,8 @@ If `innerHTML` inserts a `<script>` tag into the document – it becomes a part 
 
 ### [Beware: “innerHTML+=” does a full overwrite](#beware-innerhtml-does-a-full-overwrite)
 
+This short section warns about a common trap: `innerHTML+=` looks like an addition but isn’t.
+
 We can append HTML to an element by using `elem.innerHTML+="more html"`.
 
 Like this:
@@ -275,7 +291,7 @@ In other words, `innerHTML+=` does this:
 1. The old contents is removed.
 2. The new `innerHTML` is written instead (a concatenation of the old and the new one).
 
-**As the content is “zeroed-out” and rewritten from the scratch, all images and other resources will be reloaded**.
+It’s like renovating a room by demolishing it completely and rebuilding it. **As the content is “zeroed-out” and rewritten from the scratch, all images and other resources will be reloaded**.
 
 In the `chatDiv` example above the line `chatDiv.innerHTML+="How goes?"` re-creates the HTML content and reloads `smile.gif` (hope it’s cached). If `chatDiv` has a lot of other text and images, then the reload becomes clearly visible.
 
@@ -283,9 +299,13 @@ There are other side-effects as well. For instance, if the existing text was sel
 
 Luckily, there are other ways to add HTML besides `innerHTML`, and we’ll study them soon.
 
+> **One-line summary:** `innerHTML+=` rewrites everything from scratch, so images reload and user input may be lost.
+
 ## [outerHTML: full HTML of the element](#outerhtml-full-html-of-the-element)
 
-The `outerHTML` property contains the full HTML of the element. That’s like `innerHTML` plus the element itself.
+This section shows `outerHTML`, which is `innerHTML` plus the element itself — with one surprising twist.
+
+The `outerHTML` property contains the full HTML of the element. That’s like `innerHTML` plus the element itself: the lunchbox and its lid, not just the lunch.
 
 Here’s an example:
 
@@ -323,7 +343,7 @@ In the line `(*)` we replaced `div` with `<p>A new element</p>`. In the outer do
 
 The `outerHTML` assignment does not modify the DOM element (the object referenced by, in this case, the variable ‘div’), but removes it from the DOM and inserts the new HTML in its place.
 
-So what happened in `div.outerHTML=...` is:
+So what happened in `div.outerHTML=...` is this: the old item was taken out of the shelf, a new one was placed there, but your old receipt still points to the old item.
 
 - `div` was removed from the document.
 - Another piece of HTML `<p>A new element</p>` was inserted in its place.
@@ -333,11 +353,15 @@ It’s so easy to make an error here: modify `div.outerHTML` and then continue t
 
 We can write to `elem.outerHTML`, but should keep in mind that it doesn’t change the element we’re writing to (‘elem’). It puts the new HTML in its place instead. We can get references to the new elements by querying the DOM.
 
+> **One-line summary:** Writing to `outerHTML` replaces the element in the DOM, but the old variable keeps the old node.
+
 ## [nodeValue/data: text node content](#nodevalue-data-text-node-content)
+
+This section covers how to read the text of non-element nodes, like text and comments.
 
 The `innerHTML` property is only valid for element nodes.
 
-Other node types, such as text nodes, have their counterpart: `nodeValue` and `data` properties. These two are almost the same for practical use, there are only minor specification differences. So we’ll use `data`, because it’s shorter.
+Other node types, such as text nodes, have their counterpart: `nodeValue` and `data` properties. These two are almost the same for practical use, there are only minor specification differences. So we’ll use `data`, because it’s shorter. Think of `data` as the plain text on a sticky note.
 
 An example of reading the content of a text node and a comment:
 
@@ -367,9 +391,13 @@ Sometimes developers embed information or template instructions into HTML in the
 
 …Then JavaScript can read it from `data` property and process embedded instructions.
 
+> **One-line summary:** For text and comment nodes, read or change their content with `data` (or `nodeValue`).
+
 ## [textContent: pure text](#textcontent-pure-text)
 
-The `textContent` provides access to the *text* inside the element: only text, minus all `<tags>`.
+This section introduces `textContent`, the safest way to put plain text into an element.
+
+The `textContent` provides access to the *text* inside the element: only text, minus all `<tags>`. It’s like straining soup: only the broth (text) remains, all the solid bits (tags) are filtered out.
 
 For instance:
 
@@ -415,9 +443,13 @@ Compare the two:
 
 In most cases, we expect the text from a user, and want to treat it as text. We don’t want unexpected HTML in our site. An assignment to `textContent` does exactly that.
 
+> **One-line summary:** `textContent` reads all text without tags, and writes text safely — user input can never become HTML.
+
 ## [The “hidden” property](#the-hidden-property)
 
-The “hidden” attribute and the DOM property specifies whether the element is visible or not.
+This section shows the quickest way to hide an element: the `hidden` property.
+
+The “hidden” attribute and the DOM property specifies whether the element is visible or not. It works like a light switch: on, the element shows; off, it disappears.
 
 We can use it in HTML or assign it using JavaScript, like this:
 
@@ -445,7 +477,11 @@ Here’s a blinking element:
 </script>
 ```
 
+> **One-line summary:** `hidden = true` hides an element, the same as `style="display:none"`, just shorter.
+
 ## [More properties](#more-properties)
+
+This section lists extra properties that come with specific element types.
 
 DOM elements also have additional properties, in particular those that depend on the class:
 
@@ -471,6 +507,8 @@ Most standard HTML attributes have the corresponding DOM property, and we can ac
 If we want to know the full list of supported properties for a given class, we can find them in the specification. For instance, `HTMLInputElement` is documented at <https://html.spec.whatwg.org/#htmlinputelement>.
 
 Or if we’d like to get them fast or are interested in a concrete browser specification – we can always output the element using `console.dir(elem)` and read the properties. Or explore “DOM properties” in the Elements tab of the browser developer tools.
+
+> **One-line summary:** Each element class adds its own properties like `value`, `href`, `id`; look them up in the spec or `console.dir`.
 
 ## [Summary](#summary)
 
@@ -503,6 +541,8 @@ DOM nodes also have other properties depending on their class. For instance, `<i
 
 However, HTML attributes and DOM properties are not always the same, as we’ll see in the next chapter.
 
+> **One-line summary:** Nodes have classes, `nodeType`, `nodeName/tagName`, `innerHTML`, `outerHTML`, `data`, `textContent`, `hidden`, plus class-specific extras like `value`.
+
 ---
 
 ---
@@ -515,7 +555,7 @@ However, HTML attributes and DOM properties are not always the same, as we’ll 
 
 importance: 5
 
-There’s a tree structured as nested `ul/li`.
+There’s a tree structured as nested `ul/li`. Picture a folder tree: folders inside folders.
 
 Write the code that for each `<li>` shows:
 
@@ -552,11 +592,13 @@ Then we can get the number of descendants as `li.getElementsByTagName('li').leng
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/F1UQNdzRcv7xkTpk?p=preview)
 
+> **One-line summary:** Read the text with `li.firstChild.data`, count descendants with `li.getElementsByTagName('li').length`.
+
 ### [What's in the nodeType?](#what-s-in-the-nodetype)
 
 importance: 5
 
-What does the script show?
+What does the script show? Take a guess before running it.
 
 ```
 <html>
@@ -574,7 +616,7 @@ solution
 
 There’s a catch here.
 
-At the time of `<script>` execution the last DOM node is exactly `<script>`, because the browser did not process the rest of the page yet.
+At the time of `<script>` execution the last DOM node is exactly `<script>`, because the browser did not process the rest of the page yet. The browser reads the page top to bottom, like reading a book page by page.
 
 So the result is `1` (element node).
 
@@ -589,6 +631,8 @@ So the result is `1` (element node).
 
 </html>
 ```
+
+> **One-line summary:** The answer is `1`, because `document.body.lastChild` is still the running `<script>` element itself.
 
 ### [Tag in comment](#tag-in-comment)
 
@@ -626,13 +670,15 @@ What’s going on step by step:
 2. The comment is now the only child node, so we get it in `body.firstChild`.
 3. The `data` property of the comment is its contents (inside `<!--...-->`): `"BODY"`.
 
+> **One-line summary:** The script prints `BODY`: the tag becomes a comment, and `data` reads the comment’s text back.
+
 ### [Where's the "document" in the hierarchy?](#where-s-the-document-in-the-hierarchy)
 
 importance: 4
 
 Which class does the `document` belong to?
 
-What’s its place in the DOM hierarchy?
+What’s its place in the DOM hierarchy? Think of the family tree again: who are `document`’s parents?
 
 Does it inherit from `Node` or `Element`, or maybe `HTMLElement`?
 
@@ -656,7 +702,7 @@ What’s its place in the hierarchy?
 
 Yeah, we could browse the specification, but it would be faster to figure out manually.
 
-Let’s traverse the prototype chain via `__proto__`.
+Let’s traverse the prototype chain via `__proto__`. It’s like climbing the family tree one step at a time: check the parent, then the grandparent, and so on.
 
 As we know, methods of a class are in the `prototype` of the constructor. For instance, `HTMLDocument.prototype` has methods for documents.
 
@@ -677,3 +723,5 @@ alert(HTMLDocument.prototype.__proto__.__proto__.constructor.name); // Node
 That’s the hierarchy.
 
 We also could examine the object using `console.dir(document)` and see these names by opening `__proto__`. The console takes them from `constructor` internally.
+
+> **One-line summary:** `document` is an `HTMLDocument`; its chain is `HTMLDocument → Document → Node`.

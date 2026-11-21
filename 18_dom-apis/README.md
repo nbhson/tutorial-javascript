@@ -2,18 +2,22 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**DOM (Document Object Model)** là biểu diễn cây mà trình duyệt dựng từ tài liệu HTML — mỗi thẻ HTML trở thành một **node**, mỗi node có quan hệ cha/con, và toàn bộ cây treo dưới gốc `document`. **DOM API** là tập Web API mà JavaScript dùng để *truy xuất và chỉnh sửa* cây này: tìm element (`getElementById`, `querySelector`), sửa nội dung (`textContent`, `innerHTML`), thêm/xóa node (`appendChild`, `remove`), gắn sự kiện (`addEventListener`)...
+Mục này giới thiệu DOM, DOM API và các khái niệm nền tảng (Node vs Element, event propagation, Shadow/Virtual DOM). Đọc nó để có bản đồ kiến thức trước khi đi sâu vào từng phần.
 
-DOM không phải là JavaScript — nó là một **interface được trình duyệt cung cấp**. JavaScript chỉ là ngôn ngữ bạn dùng để gọi các method trên DOM API. Điều này có nghĩa: DOM API tồn tại độc lập với JS, và có thể được gọi từ WebAssembly, Python (via Brython), v.v.
+**DOM (Document Object Model)** là biểu diễn cây mà trình duyệt dựng từ tài liệu HTML — mỗi thẻ HTML trở thành một **node**, mỗi node có quan hệ cha/con, và toàn bộ cây treo dưới gốc `document`. Ví von: DOM là **cây gia phả của trang web** — ai là cha, ai là con đều rõ ràng; **DOM API** là bộ công cụ cho phép bạn tra cứu, thêm người mới, hay chuyển ai đó sang nhánh khác. DOM API là tập Web API mà JavaScript dùng để *truy xuất và chỉnh sửa* cây này: tìm element (`getElementById`, `querySelector`), sửa nội dung (`textContent`, `innerHTML`), thêm/xóa node (`appendChild`, `remove`), gắn sự kiện (`addEventListener`)...
+
+DOM không phải là JavaScript — nó là một **interface được trình duyệt cung cấp**. JavaScript chỉ là ngôn ngữ bạn dùng để gọi các method trên DOM API. Ví von: DOM như **ổ điện trên tường** — chuẩn cắm cố định, ai cầm phích nào (JS, WebAssembly, Python qua Brython...) cắm được đều dùng được. Điều này có nghĩa: DOM API tồn tại độc lập với JS, và có thể được gọi từ WebAssembly, Python (via Brython), v.v.
 
 ### Node vs Element — phân biệt quan trọng
+Mục này phân biệt hai từ dễ nhầm nhất của DOM: Node và Element — nhớ sai chỗ này là đếm childNodes cứ thiếu/thừa.
+
 - **Node** là khái niệm cha (root của mọi thứ trong DOM). Có nhiều loại node:
   - `Element` (nodeType 1): thẻ HTML như `<div>`, `<p>`, `<span>`
   - `Text` (nodeType 3): văn bản bên trong element
   - `Comment` (nodeType 8): `<!-- comment -->`
   - `Document` (nodeType 9): gốc của cây DOM
   - `DocumentFragment` (nodeType 11): container tạm thời
-- **Element** là tập con của Node — chỉ riêng thẻ HTML.
+- **Element** là tập con của Node — chỉ riêng thẻ HTML. Ví von: Node là **mọi người trong gia phả** (người, dòng chú thích, gia tài viết ra), còn Element chỉ là **những người mang họ** (thẻ HTML).
 - API như `childNodes` (mọi node) khác `children` (chỉ element) — đây là bẫy phổ biến.
 
 ### Event Bubbling vs Capturing
@@ -36,7 +40,11 @@ Cấu trúc thư mục:
 - `02_dom-advanced/` — nâng cao phục vụ framework: DOM Manipulation, Shadow DOM, Virtual DOM, kết hợp các loại DOM, và **reactivity**.
 - `03_events/` — sự kiện DOM: `addEventListener`, bubbling/capturing, preventDefault/stopPropagation, event delegation.
 
+> **Tóm gọn 1 câu:** DOM là cây gia phả của trang, DOM API là bộ công cụ để tra và sửa cây — nhớ phân biệt Node với Element, và nhớ DOM tồn tại độc lập với JavaScript.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này trình bày cấu trúc cây DOM và hai bảng tra cứu quan trọng: chọn phần tử và sửa nội dung.
 
 ### Cây DOM cơ bản
 ```
@@ -60,6 +68,8 @@ document (Document Node, nodeType 9)
 | `querySelector(sel)` | Element hoặc null | CSS selector | ⭐ |
 | `querySelectorAll(sel)` | NodeList (static) | CSS selector | ⭐ |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách "gọi tên" phần tử; cột **Trả về** cho biết bạn nhận được gì (live hay static!), cột **Performance** xếp hạng tốc độ — cần nhanh nhất thì `getElementById`, cần linh hoạt thì `querySelector`.
+
 > **HTMLCollection** (live) — tự cập nhật khi DOM thay đổi.  
 > **NodeList** (static) — snapshot tại thời điểm gọi, không đổi khi DOM thay đổi.
 
@@ -71,7 +81,11 @@ document (Document Node, nodeType 9)
 | `innerHTML` | HTML string, parse và render | ✅ Có |
 | `outerHTML` | HTML bao gồm cả element | ✅ Có |
 
+> **Cách đọc bảng này:** cột **Parse HTML?** là cột quyết định — mỗi ❌/✅ nói lên method có "đọc hiểu" chuỗi như HTML hay không; ✅ đồng nghĩa với chậm hơn và có rủi ro XSS nếu nội dung đến từ người dùng.
+
 ## ✅ Điểm mạnh
+
+Mục này tóm ưu điểm của DOM API: chuẩn Web, zero dependency, và là nền tảng của mọi UI framework.
 
 1. **Tương tác trực tiếp, linh hoạt** — sửa bất kỳ phần nào của trang mà không cần tải lại.
 2. **Chuẩn Web API** — chạy trên mọi trình duyệt hiện đại, không cần framework.
@@ -86,6 +100,8 @@ document (Document Node, nodeType 9)
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là tập bẫy nổi tiếng của DOM: reflow giật lag, null quên check, XSS qua innerHTML, và listener leak.
+
 1. **Hiệu năng**: sửa DOM quá nhiều (trong vòng lặp) gây **reflow/render lại** → giật. Hãy batch changes hoặc dùng DocumentFragment.
 2. **Cần kiểm tra tồn tại**: `querySelector` trả `null` nếu không tìm thấy — quên check dễ lỗi "Cannot read properties of null".
 3. `nodeList` từ `querySelectorAll` **không phải array** — cần `Array.from` hoặc `[...nodes]` trước khi dùng `map/filter`.
@@ -95,7 +111,11 @@ document (Document Node, nodeType 9)
 7. **classList vs className** — `className += ' new'` dễ duplicate; `classList.add()` an toàn hơn.
 8. **Virtual DOM overhead** — với app nhỏ, sửa DOM trực tiếp nhanh hơn tạo/diff VNode.
 
+> **Tóm gọn 1 câu:** Ba chữ vàng tránh bẫy DOM: **batch** (gộp thao tác), **check null** (tra trước khi dùng), **textContent** (chống XSS cho nội dung người dùng).
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra DOM API dùng được ở đâu: từ prototype nhanh, widget nhỏ, cho tới trang phức tạp có framework.
 
 1. **Ứng dụng nhỏ / prototype** — thao tác DOM trực tiếp nhanh hơn cài framework.
 2. **Thêm tính năng nhỏ** vào trang có sẵn (tự động fill, validate form, đếm lượt click).
@@ -108,113 +128,31 @@ document (Document Node, nodeType 9)
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm tám ví dụ theo thứ tự tăng dần: chọn/sửa phần tử, batch, delegation, cho tới Shadow DOM và Proxy reactivity.
+
 ### Ví dụ 1: Tìm → đổi nội dung → gắn sự kiện
-```js
-// Tìm element
-const btn = document.querySelector('#myButton');
-if (!btn) { console.warn('Button not found'); }
-
-// Đổi nội dung
-btn.textContent = 'Đã click';
-
-// Gắn sự kiện
-btn.addEventListener('click', () => {
-  console.log('clicked!');
-  btn.style.backgroundColor = 'blue';
-});
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-tim-oi-noi-dung-gan.js`](examples/01-vi-du-1-tim-oi-noi-dung-gan.js)
 
 ### Ví dụ 2: Node vs Element — hiểu khác biệt
-```js
-const el = document.querySelector('ul');
-console.log(el.childNodes.length); // kể cả text node (xuống dòng, khoảng trắng)
-console.log(el.children.length);    // chỉ đếm thẻ <li>
-// childNodes: [text, li, text, li, text, li, text]
-// children: [li, li, li]
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-node-vs-element-hieu-khac.js`](examples/02-vi-du-2-node-vs-element-hieu-khac.js)
 
 ### Ví dụ 3: Batch DOM changes — DocumentFragment
-```js
-const fragment = document.createDocumentFragment();
-for (let i = 0; i < 1000; i++) {
-  const li = document.createElement('li');
-  li.textContent = `Item ${i}`;
-  fragment.appendChild(li); // thêm vào fragment, chưa vào DOM
-}
-document.getElementById('list').appendChild(fragment);
-// Chỉ 1 reflow thay vì 1000 reflows
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-batch-dom-changes-documentfragment.js`](examples/03-vi-du-3-batch-dom-changes-documentfragment.js)
 
 ### Ví dụ 4: Event delegation — 1 listener cho N items
-```js
-const list = document.querySelector('#task-list');
-list.addEventListener('click', (e) => {
-  if (e.target.tagName === 'LI') {
-    e.target.remove(); // xóa task khi click vào LI
-  }
-});
-// 1 listener ở cha lo được hàng nghìn con — thêm/xóa con tùy ý
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-event-delegation-1-listener-cho.js`](examples/04-vi-du-4-event-delegation-1-listener-cho.js)
 
 ### Ví dụ 5: CSS style qua JS
-```js
-const box = document.querySelector('.box');
-// Inline style
-box.style.width = '200px';
-box.style.backgroundColor = 'coral';
-box.style.transition = 'all 0.3s ease';
-
-//toggleClass class-based (preferred)
-box.classList.toggle('active');
-box.classList.add('highlight', 'shadow');
-box.classList.remove('inactive');
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-5-css-style-qua-js.js`](examples/05-vi-du-5-css-style-qua-js.js)
 
 ### Ví dụ 6: Safe innerHTML với escape
-```js
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str; // tự động escape
-  return div.innerHTML;
-}
-
-function renderUsers(users) {
-  const ul = document.querySelector('#user-list');
-  ul.innerHTML = users.map(u =>
-    `<li>${escapeHtml(u.name)} — ${escapeHtml(u.email)}</li>`
-  ).join('');
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-6-safe-innerhtml-voi-escape.js`](examples/06-vi-du-6-safe-innerhtml-voi-escape.js)
 
 ### Ví dụ 7: Shadow DOM encapsulation
-```js
-const host = document.getElementById('widget');
-const shadow = host.attachShadow({ mode: 'open' });
-shadow.innerHTML = `
-  <style>
-    :host { display: block; padding: 16px; border: 1px solid #ccc; }
-    .title { color: blue; }
-  </style>
-  <h2 class="title">Shadow Component</h2>
-  <p>CSS global không ảnh hưởng đến nội dung này.</p>
-`;
-// Class 'title' trong shadow DOM không bị ảnh hưởng bởi CSS ngoài trang
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-7-shadow-dom-encapsulation.js`](examples/07-vi-du-7-shadow-dom-encapsulation.js)
 
 ### Ví dụ 8: Proxy reactivity cơ bản
-```js
-const state = { count: 0 };
-const proxy = new Proxy(state, {
-  set(target, key, value) {
-    target[key] = value;
-    document.getElementById('counter').textContent = value;
-    return true;
-  }
-});
-document.getElementById('btn').addEventListener('click', () => {
-  proxy.count++; // UI tự cập nhật
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-8-proxy-reactivity-co-ban.js`](examples/08-vi-du-8-proxy-reactivity-co-ban.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -226,7 +164,11 @@ document.getElementById('btn').addEventListener('click', () => {
 | **Shadow DOM** | Encapsulation, reusable | Communication across boundary | Web Components, widgets |
 | **Template strings** | Fast render | XSS risk, no diff | Static content injection |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách làm UI; đọc cột **Phù hợp khi** trước để chợt ra mình đang ở tình huống nào, rồi mới soi ưu/nhược để hiểu lý do.
+
 ## 📊 Performance & Best Practices
+
+Mục này là cẩm nang DOM performance: gộp mutation, né layout thrashing, delegate event, debounce các event "ồn ào".
 
 - **Batch DOM mutations**: dùng `DocumentFragment` hoặc `innerHTML` batch thay vì append từng node.
 - **Avoid reflow in loop**: đọc `offsetWidth`/`offsetHeight` trong loop gây layout thrashing — batch reads trước, writes sau.
@@ -236,6 +178,8 @@ document.getElementById('btn').addEventListener('click', () => {
 - **Debounce scroll/resize**: event fire nhiều lần → debounce 100-300ms để giảm work.
 - **Lazy load DOM**: chỉ tạo element khi cần (virtual scroll, infinite scroll).
 - **Use requestAnimationFrame**: cho animation DOM changes — sync với browser paint cycle.
+
+> **Tóm gọn 1 câu:** Quy tắc sống còn với DOM: đọc gộp trước, ghi gộp sau, delegate event lên parent, và đừng chạm DOM nhiều hơn mức cần — mỗi lần chạm là một lần trình duyệt phải "dọn bàn".
 
 ## 🔗 Liên kết chéo
 

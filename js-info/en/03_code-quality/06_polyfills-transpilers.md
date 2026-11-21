@@ -21,9 +21,13 @@ There are two tools for that:
 1. Transpilers.
 2. Polyfills.
 
+Picture it like traveling abroad: a transpiler is an interpreter who rephrases your modern slang into words the locals (older engines) understand, while a polyfill is a pocket phrasebook that supplies the missing words directly.
+
 Here, in this chapter, our purpose is to get the gist of how they work, and their place in web development.
 
 ## [Transpilers](#transpilers)
+
+This section covers the first tool — read it to learn how modern *syntax* gets rewritten for older browsers.
 
 A [transpiler](https://en.wikipedia.org/wiki/Source-to-source_compiler) is a special piece of software that translates source code to another source code. It can parse (“read and understand”) modern code and rewrite it using older syntax constructs, so that it’ll also work in outdated engines.
 
@@ -47,7 +51,11 @@ Speaking of names, [Babel](https://babeljs.io) is one of the most prominent tran
 
 Modern project build systems, such as [webpack](https://webpack.js.org/), provide a means to run a transpiler automatically on every code change, so it’s very easy to integrate into the development process.
 
+> **One-line summary:** A transpiler rewrites modern *syntax* into older syntax — you write `??`, visitors on old browsers still get working code.
+
 ## [Polyfills](#polyfills)
+
+This section covers the second tool — read it to learn how to supply *missing functions* that no rewriting can replace.
 
 New language features may include not only syntax constructs and operators, but also built-in functions.
 
@@ -76,7 +84,11 @@ JavaScript is a highly dynamic language. Scripts may add/modify any function, ev
 
 One interesting polyfill library is [core-js](https://github.com/zloirock/core-js), which supports a wide range of features and allows you to include only the ones you need.
 
+> **One-line summary:** A polyfill “fills the hole” by declaring a missing function in JS itself — no translation needed, just add what the old engine never had.
+
 ## [Summary](#summary)
+
+This section brings the two tools together and points to support-lookup resources.
 
 In this chapter we’d like to motivate you to study modern and even “bleeding-edge” language features, even if they aren’t yet well-supported by JavaScript engines.
 
@@ -90,3 +102,5 @@ Good resources that show the current state of support for various features:
 - <https://caniuse.com/> – for browser-related functions.
 
 P.S. Google Chrome is usually the most up-to-date with language features, try it if a tutorial demo fails. Most tutorial demos work with any modern browser though.
+
+> **One-line summary:** Write modern JavaScript freely — just send a transpiler along for syntax and a polyfill along for missing functions.

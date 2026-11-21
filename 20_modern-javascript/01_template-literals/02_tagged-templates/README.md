@@ -2,18 +2,21 @@
 
 ## Khái niệm
 
-Tagged template là function gọi tự động khi template literal có prefix:
+Mục này giải thích tagged template — template literal có "người giám sát" đứng trước. Đọc nó để hiểu nền tảng của styled-components và các SQL builder an toàn.
 
-```js
-tag`hello ${name}`
-// Tương đương: tag(["hello ", ""], name)
-```
+Tagged template là function gọi tự động khi template literal có prefix. Ví von: template string thường là **tự điền đơn vào mẫu in**, còn tagged template là **gửi đơn qua nhân viên kiểm duyệt** — nhân viên (function tag) nhận được từng mẩu văn bản và từng giá trị bạn điền, rồi mới quyết định in ra sao.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem.js`](examples/01-khai-niem.js)
 
 Signature: `function tag(strings, ...values)`
 - `strings`: mảng text parts
 - `...values`: các expression đã evaluate
 
+> **Tóm gọn 1 câu:** Tagged template = function đứng "gác" trước template literal: nhận văn bản gốc + giá trị đã điền, rồi tự quyết định kết quả cuối cùng.
+
 ## Điểm mạnh
+
+Mục này tóm lý do tagged template hữu ích: tạo DSL, tự động escape, tự tùy chỉnh format.
 
 - Tạo **DSL**: SQL, i18n, CSS-in-JS
 - Escape tự động (tránh injection)
@@ -21,11 +24,15 @@ Signature: `function tag(strings, ...values)`
 
 ## Bẫy thường gặp
 
+Mục này nhắc ba chỗ dễ sảy chân: thứ tự định nghĩa, cách chia mảng `strings`, và ý nghĩa của `strings.raw`.
+
 - Phải định nghĩa function tag trước
 - Index 0 là text trước `${}` đầu, index cuối là text sau `${}` cuối
 - `strings.raw` giữ escape sequences nguyên bản
 
 ## Khi nào dùng
+
+Mục này gợi ý các ứng dụng thực chiến: SQL builder, CSS-in-JS, i18n.
 
 - SQL query builder an toàn
 - CSS-in-JS (styled-components)
@@ -33,30 +40,13 @@ Signature: `function tag(strings, ...values)`
 
 ## Ví dụ
 
-### SQL builder
-```js
-function sql(strings, ...values) {
-  const escaped = values.map(v =>
-    typeof v === "string" ? `'${v.replace(/'/g, "''")}'` : v
-  );
-  return strings[0] + escaped.reduce((acc, v, i) => acc + v + strings[i+1], "");
-}
+Mục này gồm hai ví dụ thực chiến: SQL builder an toàn và i18n.
 
-const query = sql`SELECT * FROM users WHERE name = ${name} AND age > ${25}`;
-```
+### SQL builder
+> 📄 **Code ví dụ:** [`examples/02-sql-builder.js`](examples/02-sql-builder.js)
 
 ### i18n
-```js
-const messages = {
-  greeting: ["Xin chào, ", "! Bạn có ", " tin nhắn."]
-};
-function i18n(key, ...vals) {
-  const parts = messages[key];
-  return parts[0] + vals.reduce((acc, v, i) => acc + v + parts[i+1], "");
-}
-console.log(i18n("greeting", "Nguyễn", 3));
-// "Xin chào, Nguyễn! Bạn có 3 tin nhắn."
-```
+> 📄 **Code ví dụ:** [`examples/03-i18n.js`](examples/03-i18n.js)
 
 ## Liên kết chéo
 

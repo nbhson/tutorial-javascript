@@ -4,6 +4,10 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This section answers: how do we attach a method to the *whole class* rather than to each object? That's exactly what `static` is for.
+
+Picture a class as a bakery, and objects as individual loaves of bread. Regular methods work on each loaf. Static is the "bakery's house rules" — it belongs to the whole bakery, no loaf required.
+
 We can also assign a method to the class as a whole. Such methods are called *static*.
 
 In a class declaration, they are prepended by `static` keyword, like this:
@@ -31,6 +35,8 @@ User.staticMethod(); // true
 ```
 
 The value of `this` in `User.staticMethod()` call is the class constructor `User` itself (the “object before dot” rule).
+
+The "object before dot" rule is easy to remember: whoever stands before the dot becomes `this`. Here it's `User`, so `this === User`.
 
 Usually, static methods are used to implement functions that belong to the class as a whole, but not to any particular object of it.
 
@@ -62,9 +68,9 @@ articles.sort(Article.compare);
 alert( articles[0].title ); // CSS
 ```
 
-Here `Article.compare` method stands “above” articles, as a means to compare them. It’s not a method of an article, but rather of the whole class.
+Here `Article.compare` method stands “above” articles, as a means to compare them. It’s not a method of an article, but rather of the whole class. Think of a referee in a football match: the referee belongs to no team, but to the game itself.
 
-Another example would be a so-called “factory” method.
+Another example would be a so-called “factory” method. A "factory" is exactly what it sounds like — a method whose job is to manufacture new objects for you.
 
 Let’s say, we need multiple ways to create an article:
 
@@ -106,6 +112,8 @@ Article.remove({id: 12345});
 
 Static methods aren’t available for individual objects
 
+This is the most common trap. Remember: statics "live" on the class, not on the object.
+
 Static methods are callable on classes, not on individual objects.
 
 E.g. such code won’t work:
@@ -115,7 +123,11 @@ E.g. such code won’t work:
 article.createTodays(); /// Error: article.createTodays is not a function
 ```
 
+> **One-line summary:** Static methods are "house rules of the whole bakery" — call them on the class, and calling them on an object throws an error.
+
 ## [Static properties](#static-properties)
+
+This section covers the other half of the story: attaching *data* to the class, not just methods.
 
 A recent addition
 
@@ -138,7 +150,11 @@ That is the same as a direct assignment to `Article`:
 Article.publisher = "Ilya Kantor";
 ```
 
+> **One-line summary:** Static properties are "class-level data" — declare them with `static` inside the class, or assign directly on the class.
+
 ## [Inheritance of static properties and methods](#statics-and-inheritance)
+
+This section answers: do child classes inherit statics from the parent? Yes, they do.
 
 Static properties and methods are inherited.
 
@@ -187,6 +203,8 @@ Now when we call `Rabbit.compare`, the inherited `Animal.compare` will be called
 
 How does it work? Again, using prototypes. As you might have already guessed, `extends` gives `Rabbit` the `[[Prototype]]` reference to `Animal`.
 
+`[[Prototype]]` is JavaScript's "inheritance rope": when something isn't found here, the engine climbs the rope to the parent and looks there.
+
 ![](/article/static-properties-methods/animal-rabbit-static.svg)
 
 So, `Rabbit extends Animal` creates two `[[Prototype]]` references:
@@ -208,6 +226,8 @@ alert(Rabbit.__proto__ === Animal); // true
 // for regular methods
 alert(Rabbit.prototype.__proto__ === Animal.prototype); // true
 ```
+
+> **One-line summary:** `extends` pulls two ropes: the child class inherits the parent's statics, and the child's prototype inherits the parent's prototype.
 
 ## [Summary](#summary)
 
@@ -241,6 +261,8 @@ MyClass.method = ...
 Static properties and methods are inherited.
 
 For `class B extends A` the prototype of the class `B` itself points to `A`: `B.[[Prototype]] = A`. So if a field is not found in `B`, the search continues in `A`.
+
+> **One-line summary:** Statics (methods and properties) belong to the class as a whole, are declared with `static`, and are inherited through the `[[Prototype]]` rope.
 
 ---
 
@@ -294,6 +316,8 @@ solution
 First, let’s see why the latter code doesn’t work.
 
 The reason becomes obvious if we try to run it. An inheriting class constructor must call `super()`. Otherwise `"this"` won’t be “defined”.
+
+In plain words: when a child class borrows the parent's constructor setup, it must greet `super()` first, and only then use `this`. No greeting — no `this` yet.
 
 So here’s the fix:
 
@@ -366,3 +390,5 @@ So, to put it short, there are two differences:
 | --- | --- |
 | – | needs to call `super()` in constructor |
 | `Rabbit.__proto__ === Function.prototype` | `Rabbit.__proto__ === Object` |
+
+> **How to read it:** the left column shows a plain class, the right one with `extends Object` — compare row by row to see the two differences: the `super()` call and where `__proto__` points.

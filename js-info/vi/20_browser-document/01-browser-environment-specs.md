@@ -6,15 +6,15 @@
 
 Ngôn ngữ JavaScript ban đầu được tạo ra cho trình duyệt web. Kể từ đó, nó đã phát triển thành một ngôn ngữ với nhiều công dụng và nền tảng.
 
-Một nền tảng có thể là trình duyệt, máy chủ web hoặc một *host* khác, hoặc thậm chí là một máy pha cà phê "thông minh" nếu nó có thể chạy JavaScript. Mỗi nền tảng cung cấp các tính năng đặc thù của riêng nó. Đặc tả JavaScript gọi đó là *môi trường host*.
+Một nền tảng có thể là trình duyệt, máy chủ web hoặc một *host* khác, hoặc thậm chí là một máy pha cà phê "thông minh" nếu nó có thể chạy JavaScript. Mỗi nền tảng cung cấp các tính năng đặc thù của riêng nó. Đặc tả JavaScript gọi đó là *môi trường host* — hãy hình dung như cùng một nhân viên (JavaScript) nhưng đến nơi làm việc nào thì được cấp quyền và dụng cụ riêng của nơi đó.
 
 Môi trường host cung cấp các đối tượng và hàm riêng của nó bên cạnh lõi ngôn ngữ. Trình duyệt web cho phép điều khiển các trang web. Node.js cung cấp các tính năng phía máy chủ, v.v.
 
-Dưới đây là tổng quan về những gì chúng ta có khi JavaScript chạy trong trình duyệt web:
+Mục này là "bản đồ môi trường" khi JavaScript chạy trong trình duyệt — đọc để biết JavaScript được cấp những gì và gọi tên chúng thế nào. Dưới đây là tổng quan:
 
 ![](/article/browser-environment/windowObjects.svg)
 
-Có một đối tượng "gốc" được gọi là `window`. Nó có hai vai trò:
+Có một đối tượng "gốc" được gọi là `window` — như người quản lý tòa nhà: vừa nắm mọi khóa chung, vừa đại diện cho cả tòa nhà. Nó có hai vai trò:
 
 1. Đầu tiên, nó là đối tượng toàn cục cho mã JavaScript, như đã mô tả trong chương [Đối tượng toàn cục](/global-object).
 2. Thứ hai, nó đại diện cho "cửa sổ trình duyệt" và cung cấp các phương thức để điều khiển nó.
@@ -38,11 +38,15 @@ alert(window.innerHeight); // chiều cao cửa sổ trong
 
 Có nhiều phương thức và thuộc tính cụ thể của window hơn, chúng ta sẽ tìm hiểu sau.
 
+> **Tóm gọn 1 câu:** `window` là "người quản lý" kiêm nhiệm: vừa là đối tượng toàn cục của mọi biến/hàm, vừa đại diện cho cửa sổ trình duyệt.
+
 ## [DOM (Mô hình Đối tượng Tài liệu)](#dom-document-object-model)
 
-Mô hình Đối tượng Tài liệu, gọi tắt là DOM, biểu diễn tất cả nội dung trang web dưới dạng các đối tượng có thể được sửa đổi.
+Mục này nói về DOM — cách trình duyệt biến toàn bộ nội dung trang thành các đối tượng mà JavaScript sửa được. Đọc để biết "cánh cửa" nào để chạm vào trang.
 
-Đối tượng `document` là điểm "vào" chính vào trang. Chúng ta có thể thay đổi hoặc tạo ra bất kỳ thứ gì trên trang bằng cách sử dụng nó.
+Mô hình Đối tượng Tài liệu, gọi tắt là DOM, biểu diễn tất cả nội dung trang web dưới dạng các đối tượng có thể được sửa đổi. Hãy hình dung cả trang web như một tòa nhà LEGO: từng mảnh là một đối tượng, và bạn có thể cậy ra, thay vào, sơn lại bất kỳ mảnh nào.
+
+Đối tượng `document` là điểm "vào" chính vào trang — như chìa khóa cửa chính. Chúng ta có thể thay đổi hoặc tạo ra bất kỳ thứ gì trên trang bằng cách sử dụng nó.
 
 Ví dụ:
 
@@ -68,9 +72,13 @@ Cũng có một đặc tả riêng, [CSS Object Model (CSSOM)](https://www.w3.or
 
 CSSOM được sử dụng cùng với DOM khi chúng ta sửa đổi các quy tắc style cho tài liệu. Tuy nhiên, trong thực tế, CSSOM hiếm khi được yêu cầu, vì chúng ta hiếm khi cần sửa đổi các quy tắc CSS từ JavaScript (thường thì chúng ta chỉ thêm/xóa các lớp CSS, không sửa đổi quy tắc CSS của chúng), nhưng cũng có thể làm được.
 
+> **Tóm gọn 1 câu:** DOM là bản thiết kế theo kiểu LEGO của trang: `document` là chìa khóa vào, mọi mảnh nội dung đều cầm lên và sửa được.
+
 ## [BOM (Mô hình Đối tượng Trình duyệt)](#bom-browser-object-model)
 
-Mô hình Đối tượng Trình duyệt (BOM) đại diện cho các đối tượng bổ sung do trình duyệt (môi trường host) cung cấp để làm việc với mọi thứ ngoại trừ tài liệu.
+Mục này nói về phần "ngoài tài liệu": những đối tượng do trình duyệt cung cấp để làm việc với trình duyệt nói chung — URL, thông tin hệ điều hành, hộp thoại — chứ không phải nội dung trang.
+
+Mô hình Đối tượng Trình duyệt (BOM) đại diện cho các đối tượng bổ sung do trình duyệt (môi trường host) cung cấp để làm việc với mọi thứ *ngoài* tài liệu. Nếu DOM là "cái nhà", thì BOM là "cảnh xung quanh nhà": đường phố (URL), láng giềng (máy của người dùng), chuông cửa (hộp thoại).
 
 Ví dụ:
 
@@ -114,5 +122,7 @@ Xin lưu ý các liên kết này, vì có rất nhiều điều để học nê
 Khi bạn muốn đọc về một thuộc tính hoặc phương thức, cuốn hướng dẫn của Mozilla tại <https://developer.mozilla.org/en-US/> cũng là một nguồn tài liệu tốt, nhưng đặc tả tương ứng có thể tốt hơn: nó phức tạp hơn và dài hơn để đọc, nhưng sẽ giúp kiến thức nền tảng của bạn vững chắc và đầy đủ.
 
 Để tìm kiếm thứ gì đó, thường tiện lợi khi sử dụng công cụ tìm kiếm internet "WHATWG [thuật ngữ]" hoặc "MDN [thuật ngữ]", ví dụ <https://google.com?q=whatwg+localstorage>, <https://google.com?q=mdn+localstorage>.
+
+> **Tóm gọn 1 câu:** Khi JS chạy trong trình duyệt, bạn có 3 "cánh cửa" — DOM (nội dung trang), BOM (trình duyệt xung quanh) và CSSOM (quy tắc style) — mỗi cánh cửa có một đặc tả riêng để tra cứu.
 
 Bây giờ, chúng ta sẽ bắt đầu học về DOM, vì tài liệu đóng vai trò trung tâm trong UI.

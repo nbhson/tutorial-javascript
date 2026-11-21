@@ -6,7 +6,11 @@
 
 A `Proxy` object wraps another object and intercepts operations, like reading/writing properties and others, optionally handling them on its own, or transparently allowing the object to handle them.
 
+Think of a proxy as a receptionist in front of an office. Visitors talk to the receptionist, not to the staff directly. The receptionist can answer some requests alone, or pass them straight to the staff.
+
 Proxies are used in many libraries and some browser frameworks. We’ll see many practical applications in this article.
+
+> **One-line summary:** A `Proxy` is a middleman object that stands in front of another object and can intercept its operations.
 
 ## [Proxy](#proxy)
 
@@ -18,6 +22,8 @@ let proxy = new Proxy(target, handler)
 
 - `target` – is an object to wrap, can be anything, including functions.
 - `handler` – proxy configuration: an object with “traps”, methods that intercept operations. – e.g. `get` trap for reading a property of `target`, `set` trap for writing a property into `target`, and so on.
+
+What is a trap? It's just a hook function. Like a doorbell on a shop door: someone comes in, the bell rings, and you decide what to do.
 
 For operations on `proxy`, if there’s a corresponding trap in `handler`, then it runs, and the proxy has a chance to handle it, otherwise the operation is performed on `target`.
 
@@ -53,6 +59,8 @@ What can we intercept with them?
 
 For most operations on objects, there’s a so-called “internal method” in the JavaScript specification that describes how it works at the lowest level. For instance `[[Get]]`, the internal method to read a property, `[[Set]]`, the internal method to write a property, and so on. These methods are only used in the specification, we can’t call them directly by name.
 
+So what's an "internal method"? Think of it as the factory wiring inside an appliance. You press a button, and hidden circuits do the work. You can't touch the wiring directly, but a proxy lets you place a sensor on each wire.
+
 Proxy traps intercept invocations of these methods. They are listed in the [Proxy specification](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) and in the table below.
 
 For every internal method, there’s a trap in this table: the name of the method that we can add to the `handler` parameter of `new Proxy` to intercept the operation:
@@ -73,9 +81,13 @@ For every internal method, there’s a trap in this table: the name of the metho
 | `[[GetOwnProperty]]` | `getOwnPropertyDescriptor` | [Object.getOwnPropertyDescriptor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor), `for..in`, `Object.keys/values/entries` |
 | `[[OwnPropertyKeys]]` | `ownKeys` | [Object.getOwnPropertyNames](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames), [Object.getOwnPropertySymbols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols), `for..in`, `Object.keys/values/entries` |
 
+> **How to read it:** Each row pairs one hidden "internal method" of JavaScript with the trap name you write in `handler`. The last column tells you which everyday action (read, write, `in`, `new`, …) fires that trap.
+
 Invariants
 
 JavaScript enforces some invariants – conditions that must be fulfilled by internal methods and traps.
+
+What are invariants? They're house rules. Like "the elevator must not skip floors". Traps may run their own logic, but they can't break these rules.
 
 Most of them are for return values:
 
@@ -93,7 +105,11 @@ Invariants ensure correct and consistent behavior of language features. The full
 
 Let’s see how that works in practical examples.
 
+> **One-line summary:** A `Proxy` wraps a target object; every operation goes through a trap if one exists, otherwise straight to the target — but traps must respect fixed "invariant" rules.
+
 ## [Default value with “get” trap](#default-value-with-get-trap)
+
+This section shows the most popular use of proxies: giving a "default answer" when something is missing. That saves you from checking for `undefined` everywhere.
 
 The most common traps are for reading/writing properties.
 
@@ -108,6 +124,8 @@ It triggers when a property is read, with following arguments:
 Let’s use `get` to implement default values for an object.
 
 We’ll make a numeric array that returns `0` for nonexistent values.
+
+Here's a real-life picture: you ask for the 123rd shelf in a warehouse. The shelf doesn't exist, but instead of saying "nothing there" (`undefined`), the clerk answers "0". That's what we'll build.
 
 Usually when one tries to get a non-existing array item, they get `undefined`, but we’ll wrap a regular array into the proxy that traps reading and returns `0` if there’s no such property:
 
@@ -181,7 +199,13 @@ dictionary = new Proxy(dictionary, ...);
 
 The proxy should totally replace the target object everywhere. No one should ever reference the target object after it got proxied. Otherwise it’s easy to mess up.
 
+Why so strict? Imagine two doors to the same room: one with a guard (the proxy), one without (the raw target). Anyone sneaking through the unguarded door skips all your checks. So keep only the guarded door.
+
+> **One-line summary:** The `get` trap lets you return friendly default values instead of `undefined`, and you should replace the original object with its proxy everywhere.
+
 ## [Validation with “set” trap](#validation-with-set-trap)
+
+Here we make writes safer: the object itself rejects bad values. Think of a security guard at the door who checks every bag.
 
 Let’s say we want an array exclusively for numbers. If a value of another type is added, there should be an error.
 
@@ -223,6 +247,8 @@ alert("This line is never reached (error in the line above)");
 
 Please note: the built-in functionality of arrays is still working! Values are added by `push`. The `length` property auto-increases when values are added. Our proxy doesn’t break anything.
 
+Why? Because `push` doesn't bypass our guard. Internally it uses the `[[Set]]` operation, and that's exactly what our trap catches.
+
 We don’t have to override value-adding array methods like `push` and `unshift`, and so on, to add checks in there, because internally they use the `[[Set]]` operation that’s intercepted by the proxy.
 
 So the code is clean and concise.
@@ -235,7 +261,11 @@ For `set`, it must return `true` for a successful write.
 
 If we forget to do it or return any falsy value, the operation triggers `TypeError`.
 
+> **One-line summary:** The `set` trap checks every write and returns `true` on success — forget that `true` and you'll get a `TypeError` even for valid writes.
+
 ## [Iteration with “ownKeys” and “getOwnPropertyDescriptor”](#iteration-with-ownkeys-and-getownpropertydescriptor)
+
+This section is about listing properties. We'll hide some keys (like `_password`) from loops, so they don't leak out.
 
 `Object.keys`, `for..in` loop and most other methods that iterate over object properties use `[[OwnPropertyKeys]]` internal method (intercepted by `ownKeys` trap) to get a list of properties.
 
@@ -289,6 +319,8 @@ alert( Object.keys(user) ); // <empty>
 
 Why? The reason is simple: `Object.keys` returns only properties with the `enumerable` flag. To check for it, it calls the internal method `[[GetOwnProperty]]` for every property to get [its descriptor](/property-descriptors). And here, as there’s no property, its descriptor is empty, no `enumerable` flag, so it’s skipped.
 
+Think of it like a hotel safe system. You list "room 101" in your master list, but if the safe in room 101 doesn't have the "for-guests" sticker (`enumerable`), it won't show up in the official inventory.
+
 For `Object.keys` to return a property, we need it to either exist in the object, with the `enumerable` flag, or we can intercept calls to `[[GetOwnProperty]]` (the trap `getOwnPropertyDescriptor` does it), and return a descriptor with `enumerable: true`.
 
 Here’s an example of that:
@@ -316,7 +348,11 @@ alert( Object.keys(user) ); // a, b, c
 
 Let’s note once again: we only need to intercept `[[GetOwnProperty]]` if the property is absent in the object.
 
+> **One-line summary:** The `ownKeys` trap filters which keys appear in loops, and `getOwnPropertyDescriptor` is needed only to "vouch" for keys that don't really exist.
+
 ## [Protected properties with “deleteProperty” and other traps](#protected-properties-with-deleteproperty-and-other-traps)
+
+This section locks down "private" properties. In many teams, a leading underscore (`_password`) means "internal, hands off". A proxy can actually enforce that rule.
 
 There’s a widespread convention that properties and methods prefixed by an underscore `_` are internal. They shouldn’t be accessed from outside the object.
 
@@ -436,7 +472,11 @@ Modern JavaScript engines natively support private properties in classes, prefix
 
 Such properties have their own issues though. In particular, they are not inherited.
 
+> **One-line summary:** A combination of `get`, `set`, `deleteProperty` and `ownKeys` traps can truly block access to `_`-prefixed properties, but binding methods to the target is a workaround with trade-offs.
+
 ## [“In range” with “has” trap](#in-range-with-has-trap)
+
+Next, a fun trick: making the `in` operator check a numeric range. Normally `in` only asks "does this key exist?", but we can change the question it answers.
 
 Let’s see more examples.
 
@@ -478,7 +518,11 @@ alert(50 in range); // false
 
 Nice syntactic sugar, isn’t it? And very simple to implement.
 
+> **One-line summary:** The `has` trap reprograms the `in` operator, so `5 in range` can mean "5 lies between start and end".
+
 ## [Wrapping functions: "apply"](#proxy-apply)
+
+So far we wrapped plain objects. Here we wrap a function, so every call to it goes through our trap first. It's like a secretary who delays all your outgoing calls by exactly three seconds.
 
 We can wrap a proxy around a function as well.
 
@@ -564,9 +608,13 @@ We’ve got a “richer” wrapper.
 
 Other traps exist: the full list is in the beginning of this article. Their usage pattern is similar to the above.
 
+> **One-line summary:** The `apply` trap intercepts function calls, and a proxy wrapper keeps properties like `name` and `length` intact — unlike a hand-written wrapper function.
+
 ## [Reflect](#reflect)
 
 `Reflect` is a built-in object that simplifies creation of `Proxy`.
+
+Think of `Reflect` as the "official hotline" to JavaScript's internal machinery. The internal methods are hidden, but `Reflect` gives you a clean, allowed way to trigger them.
 
 It was said previously that internal methods, such as `[[Get]]`, `[[Set]]` and others are specification-only, they can’t be called directly.
 
@@ -581,6 +629,8 @@ Here are examples of operations and `Reflect` calls that do the same:
 | `delete obj[prop]` | `Reflect.deleteProperty(obj, prop)` | `[[Delete]]` |
 | `new F(value)` | `Reflect.construct(F, value)` | `[[Construct]]` |
 | … | … | … |
+
+> **How to read it:** Each row shows one normal operation, the `Reflect` call that does the same thing, and the hidden internal method behind both.
 
 For example:
 
@@ -630,6 +680,8 @@ That is, everything’s simple: if a trap wants to forward the call to the objec
 In most cases we can do the same without `Reflect`, for instance, reading a property `Reflect.get(target, prop, receiver)` can be replaced by `target[prop]`. There are important nuances though.
 
 ### [Proxying a getter](#proxying-a-getter)
+
+This subsection shows where `target[prop]` silently breaks: with getters and inheritance. That's why `Reflect.get` and the `receiver` argument exist.
 
 Let’s see an example that demonstrates why `Reflect.get` is better. And we’ll also see why `get/set` have the third argument `receiver`, that we didn’t use before.
 
@@ -699,6 +751,8 @@ The problem is actually in the proxy, in the line `(*)`.
 
 To fix such situations, we need `receiver`, the third argument of `get` trap. It keeps the correct `this` to be passed to a getter. In our case that’s `admin`.
 
+A everyday analogy: the getter is a letter addressed "to whoever is asking". `target[prop]` delivers it to the wrong house (`user`). `receiver` is the correct home address (`admin`), and `Reflect.get` is the postman who uses it.
+
 How to pass the context for a getter? For a regular function we could use `call/apply`, but that’s a getter, it’s not “called”, just accessed.
 
 `Reflect.get` can do that. Everything will work right if we use it.
@@ -741,13 +795,19 @@ get(target, prop, receiver) {
 
 So, `return Reflect...` provides a safe no-brainer to forward the operation and make sure we don’t forget anything related to that.
 
+> **One-line summary:** `Reflect` mirrors every trap one-to-one, so `return Reflect.get(...arguments)` is the safest way to forward an operation with the right `this`.
+
 ## [Proxy limitations](#proxy-limitations)
 
 Proxies provide a unique way to alter or tweak the behavior of the existing objects at the lowest level. Still, it’s not perfect. There are limitations.
 
+This section lists where the magic stops working. Read it before using proxies on built-in objects or classes.
+
 ### [Built-in objects: Internal slots](#built-in-objects-internal-slots)
 
 Many built-in objects, for example `Map`, `Set`, `Date`, `Promise` and others make use of so-called “internal slots”.
+
+What's an internal slot? Imagine a locked drawer inside a briefcase. The briefcase's own key (its built-in methods) can open the drawer. A photocopy of the briefcase (the proxy) looks the same, but the drawer isn't there.
 
 These are like properties, but reserved for internal, specification-only purposes. For instance, `Map` stores items in the internal slot `[[MapData]]`. Built-in methods access them directly, not via `[[Get]]/[[Set]]` internal methods. So `Proxy` can’t intercept that.
 
@@ -793,7 +853,11 @@ A notable exception: built-in `Array` doesn’t use internal slots. That’s for
 
 So there’s no such problem when proxying an array.
 
+> **One-line summary:** Built-in objects like `Map` keep data in hidden internal slots, so a proxy breaks their methods — unless you bind the methods back to the original object.
+
 ### [Private fields](#private-fields)
+
+Private class fields (`#name`) hit the same wall: they live in internal slots too. Let's see the problem and the same binding fix.
 
 A similar thing happens with private class fields.
 
@@ -844,7 +908,11 @@ alert(user.getName()); // Guest
 
 That said, the solution has drawbacks, as explained previously: it exposes the original object to the method, potentially allowing it to be passed further and breaking other proxied functionality.
 
+> **One-line summary:** Private `#fields` use internal slots, so proxied method calls fail unless methods are bound to the original object — with the same trade-offs as before.
+
 ### [Proxy != target](#proxy-target)
+
+Last limitation: a proxy is a separate object, never equal to its target. Like a photo of a key: it looks the same, but it won't open the lock.
 
 The proxy and the original object are different objects. That’s natural, right?
 
@@ -879,9 +947,15 @@ But there’s no way to intercept a strict equality test for objects. An object 
 
 So all operations and built-in classes that compare objects for equality will differentiate between the object and the proxy. No transparent replacement here.
 
+> **One-line summary:** A proxy is a distinct object: `===`, `Set`/`Map` keys and similar checks will always tell it apart from the target.
+
 ## [Revocable proxies](#revocable-proxies)
 
+This section adds an "off switch". A revocable proxy works normally until you call `revoke()` — then it stops forever. Handy for granting temporary access.
+
 A *revocable* proxy is a proxy that can be disabled.
+
+What does "revocable" mean in plain words? Like a visitor badge at an office: it opens the doors, until reception cancels it.
 
 Let’s say we have a resource, and would like to close access to it any moment.
 
@@ -942,12 +1016,18 @@ alert(proxy.data); // Error (revoked)
 
 We use `WeakMap` instead of `Map` here because it won’t block garbage collection. If a proxy object becomes “unreachable” (e.g. no variable references it any more), `WeakMap` allows it to be wiped from memory together with its `revoke` that we won’t need any more.
 
+In plain words: `WeakMap` holds its keys "loosely", like a sticky note, not a chain lock. When nobody else remembers the proxy, JavaScript throws both away.
+
+> **One-line summary:** `Proxy.revocable` returns a proxy plus a `revoke` function; once `revoke()` runs, the proxy is dead permanently.
+
 ## [References](#references)
 
 - Specification: [Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots).
 - MDN: [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy).
 
 ## [Summary](#summary)
+
+Let's pack the whole article into a few sentences.
 
 `Proxy` is a wrapper around an object, that forwards operations on it to the object, optionally trapping some of them.
 
@@ -983,6 +1063,8 @@ Proxies have some limitations:
 - Object equality tests `===` can’t be intercepted.
 - Performance: benchmarks depend on an engine, but generally accessing a property using a simplest proxy takes a few times longer. In practice that only matters for some “bottleneck” objects though.
 
+> **One-line summary:** Use `Proxy` to intercept object operations and `Reflect` to forward them safely — just remember internal slots, `#` fields, `===` and performance are the limits.
+
 ---
 
 ---
@@ -992,6 +1074,8 @@ Proxies have some limitations:
 ## [Tasks](#tasks)
 
 ### [Error on reading non-existent property](#error-on-reading-non-existent-property)
+
+This task trains the `get` trap: instead of a silent `undefined`, reading a missing property should scream loudly. Loud errors catch typos early.
 
 Usually, an attempt to read a non-existent property returns `undefined`.
 
@@ -1045,7 +1129,11 @@ alert(user.name); // John
 alert(user.age); // ReferenceError: Property doesn't exist: "age"
 ```
 
+> **One-line summary:** In the `get` trap, check `prop in target` and throw a `ReferenceError` when the property is missing.
+
 ### [Accessing array[-1]](#accessing-array-1)
+
+Here we practice `get` again, but with a twist: negative indexes count from the end, like Python lists.
 
 In some programming languages, we can access array elements using negative indexes, counted from the end.
 
@@ -1098,7 +1186,11 @@ alert(array[-1]); // 3
 alert(array[-2]); // 2
 ```
 
+> **One-line summary:** In `get`, if `prop < 0`, shift it by `target.length` (remember it's a string, so use `+prop`), then forward with `Reflect.get`.
+
 ### [Observable](#observable)
+
+The final task builds a small "alarm system": every write to the object rings a bell (calls the handlers). It combines the `set` trap with `Reflect.set`.
 
 Create a function `makeObservable(target)` that “makes the object observable” by returning a proxy.
 
@@ -1167,3 +1259,5 @@ user.observe((key, value) => {
 
 user.name = "John";
 ```
+
+> **One-line summary:** Store handlers on the object under a symbol key, then a `set` trap forwards with `Reflect.set` and notifies every handler on success.

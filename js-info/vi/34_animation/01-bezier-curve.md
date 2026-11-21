@@ -16,7 +16,9 @@ Hãy dành thời gian đọc và hiểu khái niệm, nó sẽ giúp bạn rấ
 
 ## [Control points](#control-points)
 
-Một [đường cong Bezier](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) được định nghĩa bởi các control points.
+Mục này nói về "linh hồn" của đường cong Bézier: các control points. Đọc để hiểu vì sao chỉ cần vài điểm, ta có thể nặn ra gần như mọi đường cong — và các tính chất giúp máy tính vẽ nhanh.
+
+Một [đường cong Bezier](https://en.wikipedia.org/wiki/B%C3%A9zier_curve) được định nghĩa bởi các control points. Hãy hình dung chúng như những cái ghim cắm trên bảng: đường cong là sợi dây cao su được kéo bám theo các ghim đó.
 
 Có thể có 2, 3, 4 hoặc nhiều hơn.
 
@@ -55,10 +57,14 @@ Dưới đây là một vài ví dụ:
 
 ![](/article/bezier-curve/bezier-car.svg) ![](/article/bezier-curve/bezier-letter.svg) ![](/article/bezier-curve/bezier-vase.svg)
 
+> **Tóm gọn 1 câu:** Control points là những "cái ghim" điều khiển dây cao su — số điểm quyết định bậc cong, và mọi đường cong luôn nằm gọn trong "vỏ lồi" của các ghim.
+
 ## [Thuật toán De Casteljau](#de-casteljau-s-algorithm)
 
+Mục này nói về cách đường cong thực sự được "vẽ ra" từng bước — thuật toán De Casteljau, cách dễ hiểu nhất mà không cần công thức. Đọc để hiểu cơ chế chia đoạn lặp đi lặp lại cho ra toàn bộ đường cong.
+
 Có một công thức toán học cho đường cong Bezier, nhưng hãy để lại nó một chút sau, vì
-[thuật toán De Casteljau](https://en.wikipedia.org/wiki/De_Casteljau%27s_algorithm) giống hệt định nghĩa toán học và cho thấy trực quan cách nó được xây dựng.
+[thuật toán De Casteljau](https://en.wikipedia.org/wiki/De_Casteljau%27s_algorithm) giống hệt định nghĩa toán học và cho thấy trực quan cách nó được xây dựng. Hãy hình dung như cắt giảm dần một sơ đồ tổ chức: cứ mỗi vòng, bạn thay mỗi "đoạn" bằng một điểm giữa, và lặp lại đến khi chỉ còn một điểm — dấu vết của điểm đó chính là đường cong.
 
 Trước tiên hãy xem ví dụ 3 điểm.
 
@@ -109,6 +115,8 @@ Với N control points:
 
 Những điểm này tạo thành đường cong.
 
+> **Tóm gọn 1 câu:** De Casteljau = "lấy điểm giữa lặp đi lặp lại": mỗi vòng rút gọn một bậc đoạn, và khi chỉ còn một điểm duy nhất, dấu vết của nó qua mọi `t` chính là đường cong Bézier.
+
 **Chạy và tạm dừng các ví dụ để nhìn rõ các đoạn và cách đường cong được xây dựng.**
 
 Một đường cong trông giống `y=1/t`:
@@ -133,6 +141,8 @@ Làm thế nào để vẽ một đường cong *đi qua* các điểm cho trư�
 Có các công thức toán học cho những đường cong như vậy, ví dụ [đa thức Lagrange](https://en.wikipedia.org/wiki/Lagrange_polynomial). Trong đồ họa máy tính [spline interpolation](https://en.wikipedia.org/wiki/Spline_interpolation) thường được dùng để xây dựng các đường cong trơn nối nhiều điểm.
 
 ## [Toán học](#maths)
+
+Mục này dành cho ai thích số liệu: công thức toán của đường cong Bézier. Đọc để thấy thuật toán trực quan ở trên chính xác là công thức nào — nhưng hoàn toàn có thể bỏ qua nếu bạn chỉ vẽ bằng chuột.
 
 Một đường cong Bezier có thể được mô tả bằng công thức toán học.
 
@@ -165,6 +175,8 @@ Ví dụ, nếu các control points là `(0,0)`, `(0.5, 1)` và `(1, 0)`, các p
 - `y = (1−t)2 * 0 + 2(1−t)t * 1 + t2 * 0 = 2(1-t)t = –2t2 + 2t`
 
 Giờ khi `t` chạy từ `0` đến `1`, tập hợp các giá trị `(x,y)` cho mỗi `t` tạo thành đường cong với các control points đó.
+
+> **Tóm gọn 1 câu:** Công thức Bézier chỉ là "đi chợ có trọng số": mỗi điểm trên đường cong là một phép trộn có trọng số `(1−t)` và `t` của các control points.
 
 ## [Tóm tắt](#summary)
 

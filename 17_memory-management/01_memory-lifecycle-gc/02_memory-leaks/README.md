@@ -2,72 +2,44 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Memory leak** xảy ra khi chương trình **giữ tham chiếu tới dữ liệu không còn dùng nữa**, khiến GC không thể thu hồi, bộ nhớ tăng dần theo thời gian và cuối cùng dẫn tới chậm, treo, hoặc **OOM (Out of Memory)**.
+Mục này giới thiệu memory leak là gì và 4 pattern kinh điển — đọc để nhận diện kẻ "ăn RAM lặng lẽ" trước khi nó làm app của bạn chậm.
+
+**Memory leak** xảy ra khi chương trình **giữ tham chiếu tới dữ liệu không còn dùng nữa**, khiến GC không thể thu hồi, bộ nhớ tăng dần theo thời gian và cuối cùng dẫn tới chậm, treo, hoặc **OOM (Out of Memory)**. Ví von dễ hình dung: như bạn vứt rác vào thùng nhưng vẫn nắm chặt túi rác — đội vệ sinh (GC) nhìn thấy túi đang "bị giữ" nên không dám lấy.
 
 Vì GC chỉ dọn object "unreachable từ root", nên cách phòng chống leak đơn giản nhất là: **đừng tạo đường tham chiếu thừa**. Có bốn pattern rò rỉ kinh điển trong JavaScript:
 
 ### 1. Biến toàn cục (Global Variable Leak)
-Quên `var`/`let`/`const` khi khai báo → biến tự động trở thành property của `globalThis` (browser: `window`, Node: `global`). Biến toàn cục sống suốt lifecycle app → không bao giờ bị GC.
+Quên `var`/`let`/`const` khi khai báo → biến tự động trở thành property của `globalThis` (browser: `window`, Node: `global`). Biến toàn cục sống suốt lifecycle app → không bao giờ bị GC. Giống như dán tem "đồ công sở dùng vĩnh viễn" lên một món đồ cá nhân — chẳng ai dám dọn nó.
 
-```js
-function init() {
-  leaked = new Array(1e6).fill(0); // ❌ thiếu let → global leak
-}
-init();
-// leaked tồn tại mãi trên window, GC không bao giờ dọn
-```
+> 📄 **Code ví dụ:** [`examples/01-1-bien-toan-cuc-global-variable-leak.js`](examples/01-1-bien-toan-cuc-global-variable-leak.js)
 
 ### 2. Event Listener Leak
 Gắn callback vào element nhưng không `removeEventListener` khi không cần. Callback là closure — giữ mọi biến trong scope mà nó capture. Element bị hold → toàn bộ closure scope bị giữ → leak.
 
-```js
-const btn = document.getElementById('btn');
-const handler = () => console.log('click');
-btn.addEventListener('click', handler);
-// Khi component unmount:
-btn.removeEventListener('click', handler); // ✅ phải gọi
-// Nếu quên: handler + closure scope sống mãi
-```
+> 📄 **Code ví dụ:** [`examples/02-2-event-listener-leak.js`](examples/02-2-event-listener-leak.js)
 
 ### 3. Closure Leak
 Hàm inner giữ biến của scope cha. Nếu hàm còn "sống" lâu hơn dự định (trong array callbacks, global registry), dữ liệu lớn trong scope bị giữ cùng.
 
-```js
-function create() {
-  const bigData = new Array(1e6).fill('x'); // 8MB+
-  return function() {
-    console.log('sum', bigData.length); // closure giữ bigData
-  };
-}
-const cb = create(); // bigData được giữ mãi theo cb
-// Fix: nếu cb không cần bigData sau khi init, null nó
-```
+> 📄 **Code ví dụ:** [`examples/03-3-closure-leak.js`](examples/03-3-closure-leak.js)
 
 ### 4. Timer/Interval Leak
 `setInterval`/`setTimeout` nhắc callback định kỳ. Quên `clearInterval`/`clearTimeout` → callback chạy mãi → callback closure giữ mọi thứ nó capture.
 
-```js
-const id = setInterval(() => {
-  console.log('tick');
-}, 1000);
-// Quên clearInterval(id) → tick mãi, mọi closure trong handler sống mãi
-clearInterval(id); // ✅ phải gọi khi không cần
-```
+> 📄 **Code ví dụ:** [`examples/04-4-timer-interval-leak.js`](examples/04-4-timer-interval-leak.js)
 
 ### Bonus: Detached DOM Node
-Node bị gỡ khỏi DOM (`.remove()`) nhưng JavaScript vẫn giữ tham chiếu qua biến. Node không hiển thị trên trang nhưng vẫn chiếm bộ nhớ.
+Node bị gỡ khỏi DOM (`.remove()`) nhưng JavaScript vẫn giữ tham chiếu qua biến. Node không hiển thị trên trang nhưng vẫn chiếm bộ nhớ — như đã trả phòng khách sạn nhưng vẫn giữ chìa khóa phòng trong túi.
 
-```js
-const div = document.createElement('div');
-document.body.appendChild(div);
-div.remove(); // gỡ khỏi DOM
-// div variable still holds reference → detached DOM leak
-div = null; // ✅ fix
-```
+> 📄 **Code ví dụ:** [`examples/05-bonus-detached-dom-node.js`](examples/05-bonus-detached-dom-node.js)
 
 Các yếu tố làm leak trở nên nghiêm trọng: biến bị "nhô" lên global, closure bao quanh dữ liệu lớn, listener/callback không được dọn khi **unmount** (SPA chuyển trang).
 
+> **Tóm gọn 1 câu:** Leak là "rác bị ai đó nắm giữ" — bốn pattern kinh điển đều quy về một tội: còn đường tham chiếu sống từ root tới dữ liệu đã chết.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này hướng dẫn cách phát hiện và sửa leak bằng DevTools cùng các pattern cleanup — đọc để có quy trình "bắt tay" rò rỉ.
 
 ### Phát hiện leak qua DevTools
 
@@ -77,62 +49,11 @@ Các yếu tố làm leak trở nên nghiêm trọng: biến bị "nhô" lên gl
 
 ### Kiểm tra leak qua code
 
-```js
-// Pattern 1: Global leak detection
-function testGlobalLeak() {
-  const before = Object.keys(window).length;
-  leakyFunction();
-  const after = Object.keys(window).length;
-  console.log('New globals:', after - before);
-}
-
-// Pattern 2: Timer leak detection
-let timerId = null;
-function startLeakyTimer() {
-  timerId = setInterval(() => console.log('tick'), 1000);
-}
-function stopLeakyTimer() {
-  clearInterval(timerId);
-  timerId = null;
-}
-
-// Pattern 3: Listener leak detection
-function attachLeakyListener() {
-  const handler = () => {};
-  window.addEventListener('resize', handler);
-  // Quên: window.removeEventListener('resize', handler)
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-kiem-tra-leak-qua-code.js`](examples/06-kiem-tra-leak-qua-code.js)
 
 ### Sửa leak — patterns phổ biến
 
-```js
-//fix 1: Always use let/const
-function fixGlobal() {
-  let safeVar = new Array(1e6).fill(0); // ✅ scoped
-}
-
-//fix 2: Remove listener in cleanup
-function fixListener(component) {
-  const handler = (e) => console.log(e);
-  component.addEventListener('click', handler);
-  return () => component.removeEventListener('click', handler); // cleanup function
-}
-
-//fix 3: Clear timer in cleanup
-function fixTimer() {
-  const id = setInterval(tick, 1000);
-  return () => clearInterval(id);
-}
-
-//fix 4: Null detached references
-function fixDetached() {
-  const div = document.createElement('div');
-  document.body.appendChild(div);
-  div.remove();
-  return () => { div.textContent = ''; }; // null references in cleanup
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-sua-leak-patterns-pho-bien.js`](examples/07-sua-leak-patterns-pho-bien.js)
 
 ## ✅ Điểm mạnh (của việc hiểu và tránh leak)
 
@@ -150,12 +71,7 @@ function fixDetached() {
 1. **Leak khó thấy**: không có lỗi gì ngay, chỉ RAM tăng chậm — cần **heap snapshot trước/sau** để đo.
 2. **`clearInterval` không tự nhớ**: bạn phải "nhớ" handle mình đã tạo — tốt nhất lưu vào biến component-level.
 3. **`removeEventListener` chỉ hiệu quả với đúng hàm reference** — dùng anonymous function thì không gỡ được:
-   ```js
-   btn.addEventListener('click', () => console.log('x')); // ❌ không remove được
-   const handler = () => console.log('x');
-   btn.addEventListener('click', handler);
-   btn.removeEventListener('click', handler); // ✅
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 4. **Closure vô hại ở mức nhỏ**, nguy hiểm khi bao quanh **dữ liệu lớn / DOM**. Đừng tin giá trị "chắc GC dọn" khi scope vẫn sống.
 5. **Gán `= null` giúp cắt tham chiếu** để GC dọn sớm, nhưng nếu object vẫn còn root tham chiếu thì vô dụng.
 6. **SPA route change** — component unmount nhưng listener/timer không được cleanup → leak tích lũy qua nhiều lần navigate.
@@ -174,150 +90,28 @@ function fixDetached() {
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Global variable leak
-```js
-// ❌ LEAK — thiếu let/const
-function leak() {
-  leakedArray = new Array(1e6).fill(0); // automatic global
-}
-leak();
-console.log(window.leakedArray); // tồn tại mãi
-
-// ✅ FIX
-function safe() {
-  let safeArray = new Array(1e6).fill(0); // scoped, GC sẽ dọn
-}
-safe();
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-global-variable-leak.js`](examples/09-vi-du-1-global-variable-leak.js)
 
 ### Ví dụ 2: Event listener leak
-```js
-// ❌ LEAK — không remove
-const btn = document.getElementById('btn');
-btn.addEventListener('click', () => console.log('click'));
-// Component unmount → listener vẫn sống
-
-// ✅ FIX — lưu reference để remove
-const btn = document.getElementById('btn');
-const handler = (e) => console.log('click');
-btn.addEventListener('click', handler);
-// Khi unmount:
-btn.removeEventListener('click', handler);
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-event-listener-leak.js`](examples/10-vi-du-2-event-listener-leak.js)
 
 ### Ví dụ 3: Closure giữ data lớn
-```js
-// ❌ LEAK
-function create() {
-  const big = new Array(1e6).fill('x');
-  return function() { console.log('sum', big.length); };
-}
-const cb = create(); // big được giữ mãi theo cb
-
-// ✅ FIX — tách data không cần ra khỏi closure
-function createFixed() {
-  const big = new Array(1e6).fill('x');
-  const len = big.length; // chỉ giữ number (nhỏ)
-  big = null; // cắt reference đến big
-  return function() { console.log('len', len); };
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-closure-giu-data-lon.js`](examples/11-vi-du-3-closure-giu-data-lon.js)
 
 ### Ví dụ 4: Timer leak
-```js
-// ❌ LEAK — quên clear
-const id = setInterval(() => tick(), 1000);
-// Component unmount → interval chạy mãi
-
-// ✅ FIX — lưu id và clear khi unmount
-const id = setInterval(() => tick(), 1000);
-function cleanup() {
-  clearInterval(id);
-}
-// Gọi cleanup() khi component unmount
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-timer-leak.js`](examples/12-vi-du-4-timer-leak.js)
 
 ### Ví dụ 5: Detached DOM node leak
-```js
-// ❌ LEAK
-function createLeak() {
-  const div = document.createElement('div');
-  document.body.appendChild(div);
-  div.remove(); // DOM removed
-  return div; // JS still holds reference
-}
-const leaked = createLeak(); // detached node, GC cannot collect
-
-// ✅ FIX
-function createSafe() {
-  const div = document.createElement('div');
-  document.body.appendChild(div);
-  div.remove();
-  return null; // no reference held
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-detached-dom-node-leak.js`](examples/13-vi-du-5-detached-dom-node-leak.js)
 
 ### Ví dụ 6: SPA route change leak pattern
-```js
-class Router {
-  constructor() {
-    this.currentCleanup = null;
-  }
-  navigate(path) {
-    // Cleanup trang cũ
-    if (this.currentCleanup) this.currentCleanup();
-    
-    // Setup trang mới
-    this.currentCleanup = this.setupPage(path);
-  }
-  setupPage(path) {
-    const btn = document.getElementById('action-btn');
-    const handler = () => console.log('action');
-    btn.addEventListener('click', handler);
-    
-    const timer = setInterval(() => console.log('tick'), 1000);
-    
-    // Return cleanup function
-    return () => {
-      btn.removeEventListener('click', handler);
-      clearInterval(timer);
-    };
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-spa-route-change-leak-pattern.js`](examples/14-vi-du-6-spa-route-change-leak-pattern.js)
 
 ### Ví dụ 7: IntersectionObserver leak
-```js
-// ❌ LEAK — observer không disconnect
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) entry.target.classList.add('visible');
-  });
-});
-observer.observe(document.querySelector('.item'));
-// Component unmount → observer vẫn live, giữ reference đến .item
-
-// ✅ FIX
-const observer = new IntersectionObserver(...);
-// Khi unmount:
-observer.disconnect(); // ✅ clear all observations
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-intersectionobserver-leak.js`](examples/15-vi-du-7-intersectionobserver-leak.js)
 
 ### Ví dụ 8: WeakMap cache (không leak)
-```js
-// ✅ AN TOÀN — WeakMap tự GC
-const elementMeta = new WeakMap();
-
-function addMeta(element, meta) {
-  elementMeta.set(element, meta);
-}
-
-function getMeta(element) {
-  return elementMeta.get(element);
-}
-
-// Khi element bị remove khỏi DOM và không còn ref khác
-// → entry trong WeakMap tự GC — không leak
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-weakmap-cache-khong-leak.js`](examples/16-vi-du-8-weakmap-cache-khong-leak.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -330,7 +124,11 @@ function getMeta(element) {
 | **Detached DOM** | Trung bình | DevTools "Detached DOM" filter | Null JS reference |
 | **Observer không disconnect** | Cao | Heap snapshot (observer retainers) | observer.disconnect() |
 
+> **Cách đọc bảng này:** mỗi dòng là một pattern leak; đọc cột "Dễ phát hiện" trước để biết dùng công cụ nào truy, rồi đến cột "Cách sửa" — đó là "thuốc" tương ứng cho từng "bệnh".
+
 ## 📊 Performance & Best Practices
+
+Mục này tổng hợp thói quen chuyên nghiệp để phòng leak từ gốc — đọc trước khi viết code SPA.
 
 - **Cleanup trong lifecycle**: mọi component nên có `mount()` và `unmount()` — cleanup tất cả listener, timer, observer trong unmount.
 - **Single responsibility cleanup**: mỗi effect (listener, timer, observer) có một cleanup function tương ứng.
@@ -339,6 +137,8 @@ function getMeta(element) {
 - **Framework hooks**: React `useEffect` cleanup, Vue `onUnmounted` — tận dụng lifecycle built-in.
 - **Memory budget**: đặt giới hạn heap usage (ví dụ < 100MB) và alert khi vượt.
 - **CI/CD memory test**: chạy load test trong CI, so sánh heap growth — fail build nếu leak.
+
+> **Tóm gọn 1 câu:** Mọi listener, timer, observer mà bạn tạo ra đều cần một "lối thoát" trong unmount — ai tạo phải dọn.
 
 ## 📚 Tham khảo / Bài tập
 

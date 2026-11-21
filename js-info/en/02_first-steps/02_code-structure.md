@@ -6,7 +6,11 @@
 
 The first thing we’ll study is the building blocks of code.
 
+Think of this page as a "grammar lesson" for JavaScript: what a statement is, when semicolons matter, and how to leave notes (comments) in your code.
+
 ## [Statements](#statements)
+
+This section covers statements — the sentences of your code. Read it to learn how commands are written and separated.
 
 Statements are syntax constructs and commands that perform actions.
 
@@ -27,7 +31,13 @@ alert('Hello');
 alert('World');
 ```
 
+> **One-line summary:** A statement is one command; write each on its own line (like one sentence per line) for readability.
+
 ## [Semicolons](#semicolon)
+
+This section covers when semicolons are required. Read it to avoid the sneaky bugs caused by "almost always works" assumptions.
+
+A semicolon may be omitted in most cases when a line break exists.
 
 A semicolon may be omitted in most cases when a line break exists.
 
@@ -94,7 +104,13 @@ This can happen in other situations also.
 
 We recommend putting semicolons between statements even if they are separated by newlines. This rule is widely adopted by the community. Let’s note once again – *it is possible* to leave out semicolons most of the time. But it’s safer – especially for a beginner – to use them.
 
+Analogy: automatic semicolon insertion is like a friend who "usually" locks the door when you leave — most days fine, until the one day they don't. Better to lock it yourself: type the semicolon.
+
+> **One-line summary:** Line breaks usually act as semicolons, but not always — and the exceptions produce bugs that are hard to spot, so just type your semicolons.
+
 ## [Comments](#code-comments)
+
+This section covers comments — notes for humans that the engine skips. Read it to learn both comment styles and the habit of using them well.
 
 As time goes on, programs become more and more complex. It becomes necessary to add *comments* which describe what the code does and why.
 
@@ -158,3 +174,5 @@ Please, don’t hesitate to comment your code.
 Comments increase the overall code footprint, but that’s not a problem at all. There are many tools which minify code before publishing to a production server. They remove comments, so they don’t appear in the working scripts. Therefore, comments do not have negative effects on production at all.
 
 Later in the tutorial there will be a chapter [Code quality](/code-quality) that also explains how to write better comments.
+
+> **One-line summary:** Comments are free: `//` for one line, `/* ... */` for many — they're stripped before production, so comment generously (but never nest `/* */` inside itself).

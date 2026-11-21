@@ -4,19 +4,23 @@
 
 <!-- fetched: 2026-09-14 -->
 
-*Iterable* objects là một generalization của arrays. Đó là một concept mà allows chúng ta để make bất kỳ object useable trong một `for..of` loop.
+*Iterable* objects là một generalization của arrays. Hiểu đời thường: iterable là "đồ vật có thể lật từng trang" — như quyển sổ mà bạn vừa xong trang này thì mở được trang kế. Nói chính xác hơn, đó là một concept cho phép mọi object dùng được trong một `for..of` loop.
 
-Tất nhiên, Arrays là iterable. Nhưng có nhiều built-in objects khác, mà là iterable cũng. Ví例, strings cũng là iterable.
+Tất nhiên, Arrays là iterable. Nhưng có nhiều built-in objects khác cũng iterable. Ví dụ, strings cũng là iterable.
 
-Nếu một object không technically là một array, nhưng represents một collection (list, set) của cái gì đó, sau đó `for..of` là một great syntax để loop qua nó, vì vậy hãy xem làm thế nào để make nó work.
+Nếu một object không phải là một array, nhưng chứa một tập hợp (list, set) của cái gì đó, thì `for..of` là cú pháp rất hợp để lặp qua nó. Giờ xem cách làm cho nó chạy được.
+
+> **Tóm gọn 1 câu:** Iterable là object "lật được từng trang" bằng `for..of` — array, string là ví dụ quen thuộc, và bạn có thể tự làm object của mình lật được.
 
 ## [Symbol.iterator](#symbol-iterator)
 
-Chúng ta có thể dễ dàng grasp concept của iterables bằng cách making một của riêng chúng ta.
+Mục này dạy bạn "cấp quyền lật trang" cho object của riêng mình — qua một object `range` đơn giản.
 
-Ví例, chúng ta có một object mà không phải là một array, nhưng看起来 suitable cho `for..of`.
+Chúng ta có thể nắm vững khái niệm iterables bằng cách tự tay làm một cái.
 
-Như một `range` object mà đại diện cho một interval của numbers:
+Ví dụ, chúng ta có một object không phải là một array, nhưng nhìn rất hợp để dùng `for..of`.
+
+Như một `range` object đại diện cho một khoảng số:
 
 ```
 let range = {
@@ -28,14 +32,14 @@ let range = {
 // for(let num of range) ... num=1,2,3,4,5
 ```
 
-Để make `range` object iterable (và thus let `for..of` work) chúng ta cần để add một method đến object tên là `Symbol.iterator` (một special built-in symbol just cho điều đó).
+Để `range` trở nên iterable (và nhờ đó `for..of` chạy được), chúng ta cần thêm một method tên là `Symbol.iterator` (một built-in symbol đặc biệt sinh ra đúng cho việc đó). Nghĩ như dán lên cửa quán tấm biển "đón khách": `for..of` nhìn thấy biển mới vào lặp được.
 
-1. Khi `for..of` starts, nó calls method đó một lần (hoặc errors nếu không found). Method phải trả về một *iterator* – một object với method `next`.
-2. Onward, `for..of` works *only với returned object đó*.
-3. Khi `for..of` wants next value, nó calls `next()` trên object đó.
-4. Result của `next()` phải có hình thức `{done: Boolean, value: any}`, nơi `done=true` means loop finished, ngược lại `value` là next value.
+1. Khi `for..of` bắt đầu, nó gọi method đó một lần (hoặc báo lỗi nếu không tìm thấy). Method phải trả về một *iterator* – một object có method `next`.
+2. Từ đó về sau, `for..of` chỉ làm việc *với object trả về đó*.
+3. Khi `for..of` muốn giá trị kế, nó gọi `next()` trên object đó.
+4. Kết quả của `next()` phải có dạng `{done: Boolean, value: any}`: `done=true` nghĩa là vòng lặp đã hết, ngược lại `value` là giá trị kế tiếp. Cơ chế này giống người bốc vé số: mỗi lần bạn hỏi thì rút một vé đưa cho bạn, kèm tờ giấy "còn vé nữa không?" (`done`).
 
-Đây là full implementation cho `range` với remarks:
+Đây là implementation đầy đủ cho `range` kèm chú thích:
 
 ```
 let range = {
@@ -70,14 +74,14 @@ for (let num of range) {
 }
 ```
 
-Please note core feature của iterables: separation of concerns.
+Hãy lưu ý đặc tính cốt lõi của iterables: tách bạch từng vai trò (separation of concerns). Nôm na: người bán vé và người soát vé là hai người khác nhau — object gốc chỉ giữ dữ liệu, còn "người soát vé" (iterator) lo việc phát từng giá trị.
 
-- `range`本身 không có `next()` method.
-- Thay vào đó, một object khác, một so-called "iterator" được created bởi call đến `range[Symbol.iterator]()`, và `next()` của nó generates values cho iteration.
+- `range` itself không có `next()` method.
+- Thay vào đó, một object khác, một "iterator", được tạo ra từ lời gọi `range[Symbol.iterator]()`, và `next()` của nó sinh ra các giá trị cho vòng lặp.
 
-Vì vậy, iterator object là separate khỏi object nó iterates qua.
+Vì vậy, iterator object tách rời khỏi object mà nó lặp qua.
 
-Về mặt kỹ thuật, chúng ta có thể merge chúng và sử dụng `range`本身 như iterator để make code đơn giản hơn.
+Về mặt kỹ thuật, chúng ta có thể gộp chung và dùng `range` itself làm iterator để code gọn hơn.
 
 Như thế này:
 
@@ -105,23 +109,29 @@ for (let num of range) {
 }
 ```
 
-Giờ `range[Symbol.iterator]()` trả về `range` object本身: nó có necessary `next()` method và remembers current iteration progress trong `this.current`. Shorter? Có. Và đôi khi điều đó cũng fine.
+Giờ `range[Symbol.iterator]()` trả về chính object `range`: nó có sẵn `next()` và nhớ được vị trí lặp hiện tại trong `this.current`. Gọn hơn? Có. Và đôi khi cũng ổn thôi.
 
-Downside là giờ nó impossible để có hai `for..of` loops chạy qua object đồng thời: họ sẽ share iteration state, vì có only một iterator – object本身. Nhưng hai parallel for-ofs là một rare thing, ngay cả trong async scenarios.
+Điểm trừ là giờ không thể có hai vòng `for..of` chạy trên object này cùng lúc: chúng sẽ dùng chung trạng thái lặp, vì chỉ có một iterator – chính object đó. Nhưng hai vòng for-of song song là chuyện hiếm gặp, kể cả trong các kịch bản async.
+
+> **Tóm gọn 1 câu:** Đối tượng cần `Symbol.iterator` trả về một iterator có `next()` — tách riêng cho sạch, gộp chung cho gọn nhưng mất khả năng lặp song song.
 
 Infinite iterators
 
-Infinite iterators cũng có thể. Ví例, `range` becomes infinite cho `range.to = Infinity`. Hoặc chúng ta có thể make một iterable object mà generates một endless sequence của pseudorandom numbers. Cũng có thể hữu ích.
+Infinite iterators cũng làm được. Ví dụ, `range` thành vô hạn khi `range.to = Infinity`. Hoặc chúng ta có thể làm một iterable phát dãy số pseudorandom không bao giờ cạn. Cũng hữu ích thiệt.
 
-Không có limitations trên `next`, nó có thể trả về more và more values, điều đó là normal.
+Không có giới hạn nào cho `next` — nó có thể trả về giá trị mãi mãi, và đó là chuyện bình thường.
 
-Tất nhiên, `for..of` loop qua such iterable sẽ endless. Nhưng chúng ta luôn luôn có thể stop nó sử dụng `break`.
+Tất nhiên, `for..of` lặp qua iterable như vậy sẽ chạy vô tận. Nhưng chúng ta luôn có thể dừng nó bằng `break`. Giống như đường tiệc buffet tự chọn: ăn mãi không hết, muốn đi thì tự đặt đũa xuống (`break`) thôi.
+
+> **Tóm gọn 1 câu:** Iterator được phép phát giá trị vô hạn — `for..of` sẽ chạy mãi, trừ khi bạn chủ động `break`.
 
 ## [String là iterable](#string-is-iterable)
 
-Arrays và strings là most widely used built-in iterables.
+Mục này cho thấy 2 "khách quen" nhất của `for..of`: arrays và strings — và một chi tiết tinh tế về emoji.
 
-Cho một string, `for..of` loops qua các characters của nó:
+Arrays và strings là hai built-in iterables được dùng rộng rãi nhất.
+
+Với một string, `for..of` lặp qua từng character của nó:
 
 ```
 for (let char of "test") {
@@ -130,7 +140,7 @@ for (let char of "test") {
 }
 ```
 
-Và nó work correctly với surrogate pairs!
+Và nó chạy đúng với surrogate pairs! Surrogate pair là cách UTF-16 ghép hai "mảnh" 16-bit thành một ký tự hiếm (emoji, chữ tượng hình) — như hai chiếc rương nhỏ ghép lại thành một cái tủ lớn. Lặp bằng `for..of` thì nhận trọn cái tủ, không bị rớt ra hai mảnh rương.
 
 ```
 let str = '𝒳😂';
@@ -139,11 +149,15 @@ for (let char of str) {
 }
 ```
 
+> **Tóm gọn 1 câu:** `for..of` trên string lặp từng ký tự và xử lý đúng cả surrogate pairs (emoji, ký tự đặc biệt).
+
 ## [Calling một iterator explicitly](#calling-an-iterator-explicitly)
 
-Cho deeper understanding, hãy xem làm thế nào để use một iterator explicitly.
+Mục này "mở nắp máy" xem `for..of` chạy bên trong thế nào — gọi iterator bằng tay.
 
-Chúng ta sẽ iterate qua một string trong exactly same way như `for..of`, nhưng với direct calls. Code này creates một string iterator và gets values từ nó "manually":
+Để hiểu sâu hơn, hãy xem cách dùng iterator một cách tường minh.
+
+Chúng ta sẽ lặp qua một string đúng theo cách `for..of` làm, nhưng bằng các lời gọi trực tiếp. Code này tạo một string iterator và lấy giá trị "thủ công":
 
 ```
 let str = "Hello";
@@ -160,22 +174,26 @@ while (true) {
 }
 ```
 
-Điều đó rarely được需要的, nhưng gives chúng ta more control over process hơn `for..of`. Ví例, chúng ta có thể split iteration process: iterate một bit, sau đó stop, làm cái gì đó khác, và sau đó resume sau đó.
+Điều này hiếm khi cần thiết, nhưng cho chúng ta quyền điều khiển nhiều hơn `for..of`. Ví dụ, chúng ta có thể chia việc lặp: lặp một chút, dừng lại, làm việc khác, rồi quay lại lặp tiếp — như gácBookmark khi đọc sách.
+
+> **Tóm gọn 1 câu:** Gọi iterator bằng tay cho bạn quyền "tạm dừng – làm việc khác – lặp tiếp", thứ mà `for..of` thuần không làm được.
 
 ## [Iterables và array-likes](#array-like)
 
-Hai official terms看起来相似, nhưng rất不同. Please make sure bạn understand chúng well để avoid confusion.
+Mục này phân biệt hai khái niệm nhìn giống nhau nhưng khác bản chất — nhầm lẫn hai cái này là lỗi kinh điển của người mới.
 
-- *Iterables* là objects mà implement `Symbol.iterator` method, như được described ở trên.
-- *Array-likes* là objects mà có indexes và `length`, vì vậy chúng看起来 như arrays.
+Hai thuật ngữ chính thức nhìn rất giống nhau, nhưng hoàn toàn khác. Hãy chắc chắn bạn phân biệt được để khỏi lúng túng. *Iterable* là "lật được bằng for..of", còn *array-like* là "mô phỏng dáng dấp array" — khác nhau như người biết bơi và người chỉ mặc đồ bơi.
 
-Khi chúng ta sử dụng JavaScript cho practical tasks trong một browser hoặc bất kỳ other environment, chúng ta có thể meet objects mà là iterables hoặc array-likes, hoặc cả hai.
+- *Iterables* là objects có method `Symbol.iterator`, như đã mô tả ở trên.
+- *Array-likes* là objects có indexes và `length`, nên nhìn giống arrays.
 
-Ví例, strings là both iterable (`for..of` work trên chúng) và array-like ( chúng có numeric indexes và `length`).
+Khi dùng JavaScript cho các việc thực tế trong browser hoặc môi trường khác, chúng ta sẽ gặp objects là iterable, hoặc array-like, hoặc cả hai.
 
-Nhưng một iterable có thể không phải là array-like. Và ngược lại một array-like có thể không phải iterable.
+Ví dụ, strings là cả hai: iterable (`for..of` chạy được) và array-like (có numeric indexes và `length`).
 
-Ví例, `range` trong ví例 ở trên là iterable, nhưng không phải array-like, vì nó không có indexed properties và `length`.
+Nhưng một iterable có thể không phải array-like. Và ngược lại, một array-like có thể không iterable.
+
+Ví dụ, `range` ở trên là iterable nhưng không phải array-like, vì nó không có indexed properties và `length`.
 
 Và đây là object mà là array-like, nhưng không iterable:
 
@@ -190,13 +208,17 @@ let arrayLike = { // có indexes và length => array-like
 for (let item of arrayLike) {}
 ```
 
-Cả iterables và array-likes thường *không phải arrays*, chúng không có `push`, `pop` v.v. Điều đó rather inconvenient nếu chúng ta có such một object và muốn work với nó như với một array. Ví例, chúng ta would like để work với `range` sử dụng array methods. Làm thế nào để achieve điều đó?
+Cả iterables và array-likes thường *không phải arrays* — chúng không có `push`, `pop` v.v. Điều đó bất tiện nếu bạn muốn làm việc với object như với một array. Ví dụ, bạn muốn dùng array methods trên `range`. Làm sao để đạt được điều đó?
+
+> **Tóm gọn 1 câu:** Iterable là "lật được", array-like là "giống dáng array" — hai bộ phận này có thể giao nhau (string) nhưng không bắt buộc, và thường không có array methods sẵn.
 
 ## [Array.from](#array-from)
 
-Có một universal method [Array.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from) mà takes một iterable hoặc array-like value và makes một "real" `Array` từ nó. Sau đó chúng ta có thể gọi array methods trên nó.
+Mục này giới thiệu "cây đũa thần" `Array.from` — biến mọi iterable/array-like thành array thiệt để dùng đủ array methods.
 
-Ví例:
+Có một method phổ quát [Array.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from) nhận một iterable hoặc array-like và tạo ra một `Array` "thật" từ nó. Sau đó chúng ta có thể gọi array methods trên nó.
+
+Ví dụ:
 
 ```
 let arrayLike = {
@@ -209,25 +231,25 @@ let arr = Array.from(arrayLike); // (*)
 alert(arr.pop()); // World (method work)
 ```
 
-`Array.from` tại dòng `(*)` takes object, examines nó cho being một iterable hoặc array-like, sau đó makes một new array và copies tất cả items vào nó.
+`Array.from` tại dòng `(*)` nhận object, xem nó là iterable hay array-like, rồi tạo một array mới và copy toàn bộ items vào.
 
-Same happens cho một iterable:
+Cũng diễn ra tương tự với một iterable:
 
 ```
-// assuming range được lấy từ ví例 ở trên
+// assuming range được lấy từ ví dụ ở trên
 let arr = Array.from(range);
 alert(arr); // 1,2,3,4,5 (array toString conversion work)
 ```
 
-Full syntax cho `Array.from` cũng allows chúng ta để provide một optional "mapping" function:
+Cú pháp đầy đủ của `Array.from` còn cho phép truyền một "mapping" function tùy chọn:
 
 ```
 Array.from(obj[, mapFn, thisArg])
 ```
 
-Optional second argument `mapFn` có thể là một function sẽ được áp dụng cho mỗi element trước khi add nó vào array, và `thisArg` allows chúng ta để set `this` cho nó.
+Optional second argument `mapFn` là một function sẽ áp dụng cho mỗi element trước khi đưa vào array, và `thisArg` cho phép đặt `this` cho function đó. Hiểu nôm na: `mapFn` là "tầng xử lý thêm một phát" ngay trên băng chuyền — mỗi món đi qua được biến đổi trước khi xếp vào thùng.
 
-Ví例:
+Ví dụ:
 
 ```
 // assuming range được lấy từ ví例 ở trên
@@ -238,7 +260,7 @@ let arr = Array.from(range, num => num * num);
 alert(arr); // 1,4,9,16,25
 ```
 
-Ở đây chúng ta sử dụng `Array.from` để turn một string vào một array của characters:
+Ở đây chúng ta dùng `Array.from` để biến một string thành một array các characters:
 
 ```
 let str = '𝒳😂';
@@ -251,14 +273,14 @@ alert(chars[1]); // 😂
 alert(chars.length); // 2
 ```
 
-Khác với `str.split`, nó dựa trên iterable nature của string và vì vậy, giống như `for..of`, correctly work với surrogate pairs.
+Khác với `str.split`, nó dựa trên bản chất iterable của string và vì vậy, giống `for..of`, chạy đúng với surrogate pairs.
 
-Về mặt kỹ thuật ở đây nó làm same như:
+Về mặt kỹ thuật ở đây nó làm y hệt điều này:
 
 ```
 let str = '𝒳😂';
 
-let chars = []; // Array.from nội bộ làm same loop
+let chars = []; // Array.from nội bộ làm cùng một vòng lặp
 for (let char of str) {
   chars.push(char);
 }
@@ -268,7 +290,7 @@ alert(chars);
 
 …Nhưng nó ngắn hơn.
 
-Chúng ta thậm chí có thể build surrogate-aware `slice` trên nó:
+Chúng ta thậm chí có thể build một `slice` biết xử lý surrogate pairs dựa trên nó:
 
 ```
 function slice(str, start, end) {
@@ -283,19 +305,25 @@ alert( slice(str, 1, 3) ); // 😂𩷶
 alert( str.slice(1, 3) ); // garbage (two pieces từ different surrogate pairs)
 ```
 
+> **Tóm gọn 1 câu:** `Array.from` biến mọi iterable/array-like thành array thật, có thể kèm `mapFn` biến đổi từng phần tử — và xử lý đúng surrogate pairs.
+
 ## [Tổng kết](#summary)
 
-Objects mà có thể được used trong `for..of` được gọi là *iterable*.
+Mục này gói toàn bài vào một bản ghi nhớ — quên thì quay lại đây.
+
+Objects mà có thể dùng trong `for..of` được gọi là *iterable*.
 
 - Technically, iterables phải implement method tên là `Symbol.iterator`.
-  - Result của `obj[Symbol.iterator]()` được gọi là *iterator*. Nó handles further iteration process.
-  - Iterator phải có method tên là `next()` mà trả về một object `{done: Boolean, value: any}`, ở đây `done:true` denotes end của iteration process, ngược lại `value` là next value.
-- `Symbol.iterator` method được gọi tự động bởi `for..of`, nhưng chúng ta cũng có thể làm nó trực tiếp.
-- Built-in iterables như strings hoặc arrays, cũng implement `Symbol.iterator`.
+  - Result của `obj[Symbol.iterator]()` được gọi là *iterator*. Nó lo tiếp toàn bộ quá trình lặp.
+  - Iterator phải có method tên là `next()` trả về một object `{done: Boolean, value: any}`, trong đó `done:true` báo hết vòng lặp, ngược lại `value` là giá trị kế.
+- `Symbol.iterator` method được gọi tự động bởi `for..of`, nhưng chúng ta cũng có thể gọi trực tiếp.
+- Built-in iterables như strings hoặc arrays cũng implement `Symbol.iterator`.
 - String iterator biết về surrogate pairs.
 
-Objects mà có indexed properties và `length` được gọi là *array-like*. Such objects có thể có其他 properties và methods, nhưng lack built-in methods của arrays.
+Objects có indexed properties và `length` được gọi là *array-like*. Những object như vậy có thể có các properties và methods khác, nhưng thiếu các built-in methods của arrays.
 
-Nếu chúng ta look bên trong specification – chúng ta sẽ see rằng most built-in methods assume rằng chúng làm việc với iterables hoặc array-likes thay vì "real" arrays, vì điều đó là more abstract.
+Nếu soi vào specification, chúng ta sẽ thấy phần lớn built-in methods được thiết kế cho iterables hoặc array-likes thay vì "real" arrays, vì như vậy là trừu tượng và bao quát hơn.
 
-`Array.from(obj[, mapFn, thisArg])` makes một real `Array` từ một iterable hoặc array-like `obj`, và chúng ta có thể sau đó sử dụng array methods trên nó. Các optional arguments `mapFn` và `thisArg` allows chúng ta để áp dụng một function cho mỗi item.
+`Array.from(obj[, mapFn, thisArg])` tạo một `Array` thật từ một iterable hoặc array-like `obj`, và chúng ta có thể dùng array methods trên nó. Hai arguments tùy chọn `mapFn` và `thisArg` cho phép áp dụng một function cho mỗi item.
+
+> **Tóm gọn 1 câu:** Ghi nhớ 3 chữ: *iterable* (có `Symbol.iterator`), *array-like* (có index + length), và `Array.from` (cầu nối biến cả hai thành array thật).

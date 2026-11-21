@@ -8,6 +8,8 @@ The caret `^` and dollar `$` characters have special meaning in a regexp. They a
 
 The caret `^` matches at the beginning of the text, and the dollar `$` – at the end.
 
+Picture them as border checkpoints: `^` stands at the entry gate of the text, `$` at the exit. Neither of them occupies any territory — they just verify that you are exactly at the border.
+
 For instance, let’s test if the text starts with `Mary`:
 
 ```
@@ -25,6 +27,8 @@ alert( /snow$/.test(str1) ); // true
 ```
 
 In these particular cases we could use string methods `startsWith/endsWith` instead. Regular expressions should be used for more complex tests.
+
+This section covers the most common way anchors are used together: `^...$` to test the *whole* string. Read it to learn how to validate formats like a time `12:34`, rejecting anything with an extra character.
 
 ## [Testing for a full match](#testing-for-a-full-match)
 
@@ -54,6 +58,8 @@ Anchors have “zero width”
 Anchors `^` and `$` are tests. They have zero width.
 
 In other words, they do not match a character, but rather force the regexp engine to check the condition (text start/end).
+
+> **One-line summary:** Anchors are zero-width border checks — `^` guards the start, `$` the end, and together `^...$` demand that the entire string fits the pattern.
 
 ---
 

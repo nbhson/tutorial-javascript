@@ -2,21 +2,21 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Number** là kiểu primitive biểu diễn **mọi loại số** trong JavaScript: nguyên, thực, dương, âm, dương vô cực (`Infinity`), không xác định số (`NaN`), và các giá trị đặc biệt như `Number.EPSILON`. JavaScript dùng chuẩn **IEEE-754 double-precision floating-point** (64-bit) — nên có giới hạn: số nguyên an toàn lớn nhất là `Number.MAX_SAFE_INTEGER` = `9007199254740991` (2⁵³ − 1).
+Mục này giới thiệu kiểu number — trong JS chỉ có MỘT kiểu số duy nhất cho cả nguyên lẫn thực — và những "giới hạn vật lý" của nó. Đọc để hiểu vì sao số trong JS đôi khi "lệch" bất ngờ.
+
+**Number** là kiểu primitive biểu diễn **mọi loại số** trong JavaScript: nguyên, thực, dương, âm, dương vô cực (`Infinity`), không xác định số (`NaN`), và các giá trị đặc biệt như `Number.EPSILON`. JavaScript dùng chuẩn **IEEE-754 double-precision floating-point** (64-bit) — nên có giới hạn: số nguyên an toàn lớn nhất là `Number.MAX_SAFE_INTEGER` = `9007199254740991` (2⁵³ − 1). Ví von: number JS giống cây thước dài nhưng chia vạch theo kiểu nhị phân — phần lớn số vẽ được chính xác, nhưng một số ít (như 0.1, 0.2) rơi vào "khe hở vạch" nên bị sai lệch li tí.
 
 ### Tạo giá trị number
 
-```js
-var PI = 3.14;                       // literal — số thập phân
-var bigIntLiteral = 9007199254740991n; // BigInt literal (ES2020)
-const a = new Number(23);            // object wrapper — KHÔNG NÊN DÙNG
-typeof PI;                           // "number"
-typeof a;                            // "object" ❌
-```
+Mục con này cho biết các cách tạo số — từ literal đến hàm chuyển đổi.
+
+> 📄 **Code ví dụ:** [`examples/01-tao-gia-tri-number.js`](examples/01-tao-gia-tri-number.js)
 
 > **Lưu ý:** `typeof NaN` trả `"number"` — "Not-a-Number" là giá trị đặc biệt thuộc kiểu number, không phải kiểu khác.
 
 ### Các giá trị đặc biệt của Number
+
+Mục con này giới thiệu 5 "nhân vật phụ" của kiểu number — gặp chúng trong code cũ hoặc kết quả phép tính là chuyện thường.
 
 | Giá trị | Ý nghĩa | Cách kiểm tra |
 |---------|---------|---------------|
@@ -26,38 +26,19 @@ typeof a;                            // "object" ❌
 | `-0` | Âm không (khác `+0` về mặt bit) | `Object.is(0, -0)` → false |
 | `Number.EPSILON` | Độ chính xác nhỏ nhất (~2.2e-16) | So sánh số thực: `Math.abs(a-b) < Number.EPSILON` |
 
-```js
-console.log(1 / 0);            // Infinity
-console.log(-1 / 0);           // -Infinity
-console.log(0 / 0);            // NaN
-console.log(Number.NaN);       // NaN
-console.log(typeof NaN);       // "number" (đặc biệt!)
-console.log(NaN === NaN);      // false ← NaN không bằng chính nó!
-console.log(Number.isNaN(NaN)); // true — dùng cái này thay vì isNaN()
-```
+> 📄 **Code ví dụ:** [`examples/02-cac-gia-tri-ac-biet-cua-number.js`](examples/02-cac-gia-tri-ac-biet-cua-number.js)
+
+> **Cách đọc bảng này:** cột "Giá trị" là tên nhân vật, "Ý nghĩa" cho biết nó là gì, "Cách kiểm tra" là công cụ nhận diện — quan trọng nhất là dòng `NaN`, vì cách kiểm tra nó có "bẫy lồng bẫy".
 
 ### Kiểm tra giá trị đặc biệt
 
-```js
-// isNaN() global — ép kiểu trước kiểm tra (dễ gây nhầm)
-console.log(isNaN(20 / 'AC'));  // true (chia cho chuỗi → NaN)
-console.log(isNaN('hello'));    // true (ép 'hello' → NaN)
+Mục con này luyện tập nhận diện các giá trị dị ở trên bằng code.
 
-// Number.isNaN() — chính xác hơn, không ép kiểu
-console.log(Number.isNaN('hello')); // false — 'hello' không phải NaN
-console.log(Number.isNaN(NaN));     // true
-
-// isFinite() — kiểm tra có phải finite number không
-console.log(isFinite(Infinity));    // false
-console.log(isFinite(NaN));         // false
-console.log(isFinite(42));          // true
-
-// Number.isFinite() — strict version, không ép kiểu
-console.log(Number.isFinite('42')); // false — string '42' không phải number
-console.log(Number.isFinite(42));   // true
-```
+> 📄 **Code ví dụ:** [`examples/03-kiem-tra-gia-tri-ac-biet.js`](examples/03-kiem-tra-gia-tri-ac-biet.js)
 
 ### Các hàm số học quan trọng trên `Math`
+
+Mục con này là "hộp dụng cụ toán học" có sẵn của JS — không cần cài gì, mở là dùng.
 
 | Thuộc tính/Hàm | Ý nghĩa | Ví dụ |
 |----------------|---------|-------|
@@ -75,53 +56,27 @@ console.log(Number.isFinite(42));   // true
 | `Math.trunc(x)` | bỏ phần thập phân | `Math.trunc(3.9)` → 3 |
 | `Math.sign(x)` | dấu: 1, -1, 0, -0, NaN | `Math.sign(-5)` → -1 |
 
-```js
-console.log(Math.PI);            // 3.141592653589793
-console.log(Math.round(3.4));    // 3
-console.log(Math.ceil(3.1));     // 4
-console.log(Math.floor(3.9));    // 3
-console.log(Math.abs(-15.41));   // 15.41
-console.log(Math.min(5, 9, 4, 8.7, 1));  // 1
-console.log(Math.max(5, 9, 4, 8.7, 1));  // 9
-console.log(Math.random());      // >= 0, < 1
-console.log(2 ** 10);            // 1024
-console.log(Math.sqrt(144));     // 12
-```
+> 📄 **Code ví dụ:** [`examples/04-cac-ham-so-hoc-quan-trong-tren-math.js`](examples/04-cac-ham-so-hoc-quan-trong-tren-math.js)
+
+> **Cách đọc bảng này:** mỗi dòng là một dụng cụ toán học; nhóm `round/ceil/floor/trunc` là bốn kiểu làm tròn khác nhau — cột "Ví dụ" cho thấy khác biệt cụ thể, so từng dòng là nhớ ngay.
 
 ### Chuyển số thành chuỗi
 
-```js
-console.log((22).toString());    // "22" — cần parentheses vì 22.toString() parse lỗi
-console.log((22).toFixed(2));    // "22.00" — dừng lại 2 chữ số thập phân (trả về string)
-console.log((3.14159).toFixed(1)); // "3.1"
-console.log((42).toExponential()); // "4.2e+1"
-console.log((1234).toPrecision(3)); // "1.23e+3"
+Mục con này dạy cách "biến số thành chữ" để hiển thị — quan trọng vì mọi thứ hiện lên màn hình đều là string.
 
-// String() và toString() khác nhau ở null/undefined
-console.log(String(null));       // "null"
-// null.toString();             // ❌ TypeError: Cannot read properties of null
-```
+> 📄 **Code ví dụ:** [`examples/05-chuyen-so-thanh-chuoi.js`](examples/05-chuyen-so-thanh-chuoi.js)
 
 ### NaN — giá trị "dị" cần hiểu rõ
 
-```js
-// NaN không bằng chính nó — property duy nhất trong IEEE-754
-console.log(NaN === NaN);           // false
-console.log(NaN == NaN);            // false
-console.log(Object.is(NaN, NaN));   // true — cách kiểm tra chính xác
+Mục con này dành riêng cho NaN — "kẻ đặc biệt nhất" của kiểu number: nó thuộc kiểu number nhưng không bằng bất kỳ số nào, kể cả chính nó.
 
-// NaN truyền propagation — mọi phép toán với NaN đều NaN
-console.log(NaN + 1);              // NaN
-console.log(NaN * 0);              // NaN
-console.log(Math.sqrt(-1));        // NaN
+> 📄 **Code ví dụ:** [`examples/06-nan-gia-tri-di-can-hieu-ro.js`](examples/06-nan-gia-tri-di-can-hieu-ro.js)
 
-// Kiểm tra NaN đúng cách
-console.log(Number.isNaN(NaN));    // true
-console.log(Number.isNaN('abc'));  // false — 'abc' không phải NaN (khác với global isNaN)
-console.log(isNaN('abc'));         // true — global isNaN ép 'abc' → NaN trước khi check
-```
+> **Tóm gọn 1 câu:** JS chỉ có một kiểu số (IEEE-754 64-bit) — tiện vì đơn giản, nhưng phải nhớ giới hạn: 0.1 + 0.2 ≠ 0.3 và NaN không bằng chính nó.
 
 ## ✅ Điểm mạnh — Tại sao nên dùng number
+
+Mục này nêu lợi thế của kiểu number — đọc để thấy nó "chiếm trọn" mọi phép tính trong app.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -131,7 +86,11 @@ console.log(isNaN('abc'));         // true — global isNaN ép 'abc' → NaN tr
 | 4 | **`toString()` + `toFixed()` linh hoạt** | Hiển thị số theo dạng văn bản, format tiền tệ |
 | 5 | **Number literal ngắn gọn** | Dễ đọc, dễ viết — `42`, `3.14`, `1e10` |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế; dòng 1 nhấn mạnh number là "ngôn ngữ chung" của mọi API — cột "Lý do" giải thích vì sao.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của number — bẫy 1 (sai số floating point) là "cú lừa" nổi tiếng nhất của JavaScript, xuất hiện trong gần như mọi buổi phỏng vấn.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -143,7 +102,13 @@ console.log(isNaN('abc'));         // true — global isNaN ép 'abc' → NaN tr
 | 6 | **`(3).toString()` cần parentheses** | `3..toString()` parse lỗi | `(3).toString()` hoặc `String(3)` |
 | 7 | **Không an toàn cho tiền tệ** | Floating point precision loss | Dùng integer cents hoặc library như `decimal.js` |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 1 và 3 là hai lỗi "thi cử kinh điển", bẫy 7 là bài học thực tế cho app bán hàng.
+
+> **Tóm gọn 1 câu:** Đừng so sánh float bằng `===`, đừng tin tiền tệ với float, và kiểm NaN bằng `Number.isNaN` — ba quy tắc này tránh được phần lớn "vụ nổ" về số.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các việc đời thực với number — đọc để biết hàm nào "đúng việc" cho từng tình huống.
 
 1. **Tính toán hiển thị** — `toFixed(2)` cho giá tiền, phần trăm.
 2. **Làm tròn, giá trị tuyệt đối, min/max** — `Math.round`, `Math.ceil`, `Math.floor`, `Math.min`, `Math.max`.
@@ -155,112 +120,31 @@ console.log(isNaN('abc'));         // true — global isNaN ép 'abc' → NaN tr
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ Math cơ bản đến bẫy floating point — làm tuần tự để "nhìn thấy" các lỗi số bằng mắt.
+
 ### Ví dụ 1: Các hàm Math cơ bản
 
-```js
-var PI = 3.14;
-console.log(typeof PI, Math.PI);          // number  3.141592653589793
-console.log((22).toString());             // "22"
-console.log(Math.round(3.4));             // 3 — làm tròn
-console.log(Math.ceil(3.1));              // 4 — làm tròn lên
-console.log(Math.floor(3.9));             // 3 — làm tròn xuống
-console.log(Math.abs(-15.41));            // 15.41 — giá trị tuyệt đối
-console.log(Math.min(5, 9, 4, 8.7, 1));   // 1 — nhỏ nhất
-console.log(Math.max(5, 9, 4, 8.7, 1));   // 9 — lớn nhất
-console.log(Math.random());               // >= 0, < 1 (random)
-console.log(2 ** 10);                     // 1024 — lũy thừa
-console.log(Math.sqrt(144));              // 12 — căn bậc hai
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-cac-ham-math-co-ban.js`](examples/07-vi-du-1-cac-ham-math-co-ban.js)
 
 ### Ví dụ 2: Random number trong khoảng [min, max]
 
-```js
-// Hàm sinh số nguyên ngẫu nhiên trong [min, max]
-function randomInt(min, max) {
-  // Math.random() → [0, 1)
-  // * (max - min + 1) → [0, max-min+1)
-  // Math.floor() → [0, max-min]
-  // + min → [min, max]
-  return Math.floor(Math.random() * (max - min + 1)) + min;
-}
-
-console.log(randomInt(1, 100));  // số ngẫu nhiên từ 1 đến 100
-console.log(randomInt(-10, 10)); // số ngẫu nhiên từ -10 đến 10
-
-// Xác thực: chạy 1000 lần, tất cả phải trong range
-let allInRange = true;
-for (let i = 0; i < 1000; i++) {
-  const r = randomInt(1, 10);
-  if (r < 1 || r > 10) allInRange = false;
-}
-console.log('All in range:', allInRange); // true
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-random-number-trong-khoang-min.js`](examples/08-vi-du-2-random-number-trong-khoang-min.js)
 
 ### Ví dụ 3: Kiểm tra NaN và giá trị đặc biệt
 
-```js
-console.log(typeof NaN);         // "number"
-console.log(NaN === NaN);        // false
-console.log(Number.isNaN(NaN));  // true — đúng cách kiểm tra
-
-console.log(isNaN('hello'));     // true — global isNaN ép kiểu (dễ gây nhầm)
-console.log(Number.isNaN('hello')); // false — strict, không ép kiểu
-
-console.log(isFinite(Infinity));      // false
-console.log(Number.isFinite(42));     // true
-console.log(Number.isFinite('42'));   // false — string không phải number
-
-console.log(Object.is(0, -0));       // false — 0 và -0 khác nhau bitwise
-console.log(0 === -0);               // true — === không phân biệt 0/-0
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-kiem-tra-nan-va-gia.js`](examples/09-vi-du-3-kiem-tra-nan-va-gia.js)
 
 ### Ví dụ 4: Floating point precision — bẫy kinh điển
 
-```js
-// Sai số IEEE-754
-console.log(0.1 + 0.2);            // 0.30000000000000004 !== 0.3
-console.log(0.1 + 0.2 === 0.3);    // false — so sánh trực tiếp sai!
-
-// Cách so sánh an toàn: dùng epsilon
-function nearEqual(a, b, epsilon = Number.EPSILON) {
-  return Math.abs(a - b) < epsilon;
-}
-console.log(nearEqual(0.1 + 0.2, 0.3)); // true — so sánh với epsilon
-
-// Với tiền tệ: dùng integer cents thay decimal dollars
-const price1 = 1.99;
-const price2 = 2.99;
-console.log((price1 + price2).toFixed(2)); // "4.98" — hiển thị OK
-console.log(price1 + price2 === 4.98);     // false — so sánh float sai
-// Giải pháp: làm việc với cents
-const cents1 = 199;
-const cents2 = 299;
-console.log((cents1 + cents2) / 100);      // 4.98 — chính xác
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-floating-point-precision-bay-kinh.js`](examples/10-vi-du-4-floating-point-precision-bay-kinh.js)
 
 ### Ví dụ 5: Chuyển số thành chuỗi có định dạng
 
-```js
-const num = 42.6789;
-
-console.log(num.toString());           // "42.6789"
-console.log(num.toFixed(2));           // "42.68" — làm tròn 2 chữ số
-console.log(num.toExponential());      // "4.26789e+1"
-console.log(num.toPrecision(4));       // "42.68" — 4 significant digits
-
-// String() an toàn cho mọi giá trị
-console.log(String(42));               // "42"
-console.log(String(null));             // "null"
-console.log(String(undefined));        // "undefined"
-
-// parseInt/parseFloat — trích số từ chuỗi
-console.log(parseInt("42px", 10));     // 42 — base 10 rõ ràng
-console.log(parseFloat("3.14rem"));    // 3.14
-console.log(parseInt("abc123"));       // NaN — không bắt đầu bằng số
-console.log(parseInt("12abc"));        // 12 — dừng tại ký tự không phải số
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-chuyen-so-thanh-chuoi-co.js`](examples/11-vi-du-5-chuyen-so-thanh-chuoi-co.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt Number cạnh các phương án xử lý số khác — đọc để biết khi nào number "không đủ dùng".
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -270,7 +154,11 @@ console.log(parseInt("12abc"));        // 12 — dừng tại ký tự không ph
 | **Integer cents** | Exact for currency, simple | Must convert back/forth | Small-scale money handling |
 | **Math.js** | Full math library (matrix, unit, complex) | Heavy dependency | Scientific computing |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" bên phải là "lời khuyên tóm tắt" — đọc nó trước; quy tắc nhớ nhanh: tính toán thường → Number, tiền tệ → integer cents hoặc decimal library, số siêu lớn → BigInt.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen tốt khi làm việc với số — đọc để tránh các lỗi precision và so sánh sai.
 
 - **Dùng `Number.isNaN()`** thay `isNaN()` — không ép kiểu, chính xác hơn.
 - **Dùng `Math.abs(a-b) < epsilon`** thay `a === b` cho float comparison.
@@ -280,7 +168,11 @@ console.log(parseInt("12abc"));        // 12 — dừng tại ký tự không ph
 - **Tiền tệ dùng integer** — làm việc với cents (integer) thay dollars (float) để tránh precision loss.
 - **`Math.random()` không an toàn cho mật mã** — dùng `crypto.getRandomValues()` thay thế khi cần cryptographic security.
 
+> **Tóm gọn 1 câu:** `Number.isNaN` để check NaN, epsilon để so float, integer cents cho tiền tệ — bộ ba quy tắc giúp bạn không "mất tiền oan" vì sai số số học.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi number "không đủ dùng" hoặc cần đào sâu phép tính.
 
 - Xem thêm: `02_data-types/01_primitive-types/` — overview primitive types
 - Xem thêm: `02_data-types/01_primitive-types/04_bigint/` — bigint khi number không đủ lớn

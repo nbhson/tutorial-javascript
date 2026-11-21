@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Phần nâng cao chuẩn bị cho bạn những khái niệm mà mọi framework frontend hiện đại đều xoay quanh. Đây là cầu nối từ vanilla DOM sang understanding React, Vue, Angular.
+Mục này giới thiệu tổng quan phần DOM nâng cao — năm nhóm kiến thức mà mọi framework frontend đều xoay quanh. Đọc nó để biết lộ trình và phân biệt các khái niệm "đồng âm khác nghĩa" trước khi vào từng bài.
+
+Phần nâng cao chuẩn bị cho bạn những khái niệm mà mọi framework frontend hiện đại đều xoay quanh — hãy xem phần này như **học xem quán ăn chạy sao phía sau cửa bếp**, trước khi bạn từng bước tự đứng bếp. Đây là cầu nối từ vanilla DOM sang understanding React, Vue, Angular.
 
 ### 5 Nhóm kiến thức
 
@@ -28,65 +30,29 @@ Phần nâng cao chuẩn bị cho bạn những khái niệm mà mọi framework
 | **Proxy Reactivity** | Trap set/get on object | ✅ Có — fine-grained update | ⭐⭐ Medium | Vue 2, Polymer |
 | **Signals** | Dependency tracking | ✅ Có — most granular | ⭐⭐⭐ Fast | Solid, Svelte, Vue 3 |
 
+> **Cách đọc bảng này:** bảng xếp các mức reactivity từ "tay chân" (trên cùng) xuống "tự động mịn nhất" (dưới cùng); so từng dòng theo cột **Tự động update UI?** để thấy điểm khác nhau cốt lõi, cột **Framework example** giúp bạn nhận ra kiến thức này dùng cho framework nào.
+
+> **Tóm gọn 1 câu:** Phần nâng cao này dạy bạn "bên trong cửa bếp" của framework: manipulation là tay nghề, Shadow DOM là khoanh vùng kín, Virtual DOM là bản nháp, reactivity là cầu tự động.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### DOM Manipulation pattern
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const btn = document.getElementById('btnClickMe');
-  btn.addEventListener('click', function () {
-    btn.innerText = "What's up";
-    btn.setAttribute('style', 'color:red; padding:4px');
-  });
-});
+Mục này dẫn tới các file ví dụ đại diện cho từng pattern: manipulation, shadow, virtual, proxy.
 
-// To-do list pattern
-const item = document.createElement('li');
-item.textContent = taskText;
-item.addEventListener('click', () => item.remove());
-taskList.appendChild(item);
-```
+### DOM Manipulation pattern
+> 📄 **Code ví dụ:** [`examples/01-dom-manipulation-pattern.js`](examples/01-dom-manipulation-pattern.js)
 
 ### Shadow DOM pattern
-```js
-// Basic shadow DOM
-const host = document.getElementById('appContainer');
-const shadowRoot = host.attachShadow({ mode: 'open' });
-shadowRoot.innerHTML = '<style>p{color:blue}</style><p>inside shadow</p>';
-
-// Custom element with shadow DOM
-class CustomWidget extends HTMLElement {
-  constructor() {
-    super();
-    const root = this.attachShadow({ mode: 'open' });
-    root.innerHTML = `
-      <style>:host { display:block; border:2px solid green; padding:10px; }</style>
-      <div>I'm a custom widget!</div>`;
-  }
-}
-customElements.define('custom-widget', CustomWidget);
-```
+> 📄 **Code ví dụ:** [`examples/02-shadow-dom-pattern.js`](examples/02-shadow-dom-pattern.js)
 
 ### Virtual DOM pattern
-```js
-// Create VNode
-const vNode = { tag: 'p', props: {}, children: [`Counter: ${state.counter}`] };
-// Diff old vs new VNode
-// Patch only changed parts to real DOM
-```
+> 📄 **Code ví dụ:** [`examples/03-virtual-dom-pattern.js`](examples/03-virtual-dom-pattern.js)
 
 ### Proxy Reactivity pattern
-```js
-const state = new Proxy({ count: 0 }, {
-  set(target, key, value) {
-    target[key] = value;
-    updateUI(value); // auto-update
-    return true;
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/04-proxy-reactivity-pattern.js`](examples/04-proxy-reactivity-pattern.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lý do phần nâng cao đáng học: đúng thứ framework cần, ví dụ chạy được, và bắc cầu từ vanilla sang thư viện lớn.
 
 1. **Đúng thứ kiến thức framework cần** — nắm Virtual DOM / reactivity là hiểu vì sao React/Vue làm việc như họ làm.
 2. **Encapsulation thật** — Shadow DOM chống CSS leak giữa component và trang.
@@ -99,6 +65,8 @@ const state = new Proxy({ count: 0 }, {
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này nhắc bạn đừng "tôn thờ" công cụ nào: mỗi kỹ thuật có overhead riêng và không hoán đổi cho nhau được.
+
 1. **Virtual DOM có overhead** (tạo/diff cây ảo) — với ứng dụng nhỏ, sửa DOM trực tiếp nhanh hơn.
 2. **Shadow DOM làm truyền dữ liệu/events giữa ngoài-trong phức tạp hơn** — cần cẩn thận với composed events.
 3. **Reactivity (Proxy) đọc/ghi qua proxy chậm hơn một chút** và khó gỡ lỗi hơn direct access.
@@ -107,7 +75,11 @@ const state = new Proxy({ count: 0 }, {
 6. **Shadow DOM closed mode** — không thể truy cập shadowRoot từ bên ngoài, khó debug.
 7. **Proxy không work với primitive values** — chỉ wrap object/array, không wrap number/string trực tiếp.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Bẫy lớn nhất phần này là "một công cụ cho mọi việc": Virtual DOM có phí diff, Shadow DOM có phí giao tiếp, Proxy có phí truy cập — chọn sai bài toán là trả thừa tiền.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này ghép từng kỹ thuật với từng tình huống: SPA, widget dùng chung, trang đơn giản, hay nghiên cứu kiến trúc.
 
 1. **SPA phức tạp, state thay đổi liên tục** → cần Virtual DOM / reactivity (chọn framework).
 2. **Build thư viện UI / widget dùng chung nhiều trang** → Shadow DOM để bọc kín style.
@@ -119,149 +91,31 @@ const state = new Proxy({ count: 0 }, {
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Virtual DOM spirit — state to DOM
-```js
-let state = { counter: 0 };
+Mục này gồm tám ví dụ phủ đủ các pattern — từ state-to-DOM đến reactive state nhiều property.
 
-function render() {
-  const container = document.getElementById('app');
-  // In real framework, this would diff old vs new VNode
-  // Here we just re-render for illustration
-  container.innerHTML = `
-    <p>Counter: ${state.counter}</p>
-    <button id="inc">Increment</button>
-  `;
-  document.getElementById('inc').addEventListener('click', () => {
-    state.counter++;
-    render(); // re-render on state change
-  });
-}
-render();
-```
+### Ví dụ 1: Virtual DOM spirit — state to DOM
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-virtual-dom-spirit-state-to.js`](examples/05-vi-du-1-virtual-dom-spirit-state-to.js)
 
 ### Ví dụ 2: Shadow DOM encapsulation
-```js
-const host = document.getElementById('appContainer');
-const shadowRoot = host.attachShadow({ mode: 'open' });
-shadowRoot.innerHTML = `
-  <style>
-    :host { display: block; padding: 16px; }
-    p { color: blue; }
-  </style>
-  <p>Trong bong tối — CSS global không ảnh hưởng.</p>
-`;
-// Class 'p' trong shadow DOM luôn blue, không bị CSS ngoài Override
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-shadow-dom-encapsulation.js`](examples/06-vi-du-2-shadow-dom-encapsulation.js)
 
 ### Ví dụ 3: Proxy reactivity cơ bản
-```js
-const state = new Proxy({ count: 0 }, {
-  set(target, key, value) {
-    target[key] = value;
-    document.getElementById('counter').innerText = `Số lần click: ${value}`;
-    return true;
-  }
-});
-
-document.getElementById('clickButton').addEventListener('click', () => {
-  state.count += 1; // UI tự đổi qua proxy set trap
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-proxy-reactivity-co-ban.js`](examples/07-vi-du-3-proxy-reactivity-co-ban.js)
 
 ### Ví dụ 4: DOM Manipulation — to-do list
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const taskInput = document.getElementById('taskInput');
-  const addTaskBtn = document.getElementById('addTaskBtn');
-  const taskList = document.getElementById('taskList');
-
-  addTaskBtn.addEventListener('click', function () {
-    const text = taskInput.value.trim();
-    if (text !== '') {
-      const li = document.createElement('li');
-      li.textContent = text;
-      li.addEventListener('click', () => li.remove());
-      taskList.appendChild(li);
-      taskInput.value = '';
-    }
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-dom-manipulation-to-do-list.js`](examples/08-vi-du-4-dom-manipulation-to-do-list.js)
 
 ### Ví dụ 5: Event delegation trong manipulation
-```js
-const taskList = document.getElementById('taskList');
-taskList.addEventListener('click', (e) => {
-  if (e.target.tagName === 'LI') {
-    e.target.remove();
-  }
-});
-// 1 listener ở parent lo được mọi LI — thêm/xóa LI mới vẫn hoạt động
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-event-delegation-trong-manipulation.js`](examples/09-vi-du-5-event-delegation-trong-manipulation.js)
 
 ### Ví dụ 6: Shadow DOM + Slot content projection
-```js
-class MyCard extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: 'open' }).innerHTML = `
-      <style>
-        :host { display: block; border: 1px solid #ccc; border-radius: 8px; }
-        .card { padding: 16px; }
-        ::slotted(img) { width: 100%; border-radius: 8px 8px 0 0; }
-      </style>
-      <div class="card">
-        <slot name="media"></slot>
-        <slot></slot>
-      </div>
-    `;
-  }
-}
-customElements.define('my-card', MyCard);
-
-// Usage:
-// <my-card>
-//   <img slot="media" src="photo.jpg" alt="Photo">
-//   <h3>Card Title</h3>
-//   <p>Card body content.</p>
-// </my-card>
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-6-shadow-dom-slot-content-projection.js`](examples/10-vi-du-6-shadow-dom-slot-content-projection.js)
 
 ### Ví dụ 7: Combination — Virtual DOM + Shadow DOM
-```js
-// Virtual DOM part — manages state and diffing
-let count = 0;
-function renderVirtualDOM() {
-  const container = document.getElementById('app-container');
-  const oldVNode = container._vNode;
-  const newVNode = { tag: 'div', children: [
-    { tag: 'p', text: `Clicks: ${count}` },
-    { tag: 'button', text: 'Increment' }
-  ]};
-  // diff and patch...
-  container._vNode = newVNode;
-}
-
-// Shadow DOM part — encapsulated component
-const shadowHost = document.createElement('div');
-const root = shadowHost.attachShadow({ mode: 'open' });
-root.innerHTML = '<style>p{color:blue}</style><p>inside Shadow DOM</p>';
-document.body.appendChild(shadowHost);
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-7-combination-virtual-dom-shadow-dom.js`](examples/11-vi-du-7-combination-virtual-dom-shadow-dom.js)
 
 ### Ví dụ 8: Reactive state with multiple properties
-```js
-const state = new Proxy({ count: 0, name: 'App' }, {
-  set(target, key, value) {
-    target[key] = value;
-    // Update all dependent UI elements
-    const countEl = document.getElementById('counter');
-    const nameEl = document.getElementById('name-display');
-    if (countEl) countEl.textContent = `Count: ${target.count}`;
-    if (nameEl) nameEl.textContent = `Name: ${target.name}`;
-    return true;
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-8-reactive-state-with-multiple-properties.js`](examples/12-vi-du-8-reactive-state-with-multiple-properties.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -273,7 +127,11 @@ const state = new Proxy({ count: 0, name: 'App' }, {
 | **Proxy Reactivity** | Auto (fine-grained) | ⭐⭐ Medium | Cao | Data-driven UI |
 | **Signals** | Auto (granular) | ⭐⭐⭐ Fast | Cao | Modern frameworks |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận; cặp cột **Automation + Learning Curve** cho thấy quy luật chung — càng tự động càng khó học. Chọn theo cột **Best for** ứng với quy mô app của bạn.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom best practice theo từng kỹ thuật — mỗi gạch đầu dòng là một "quy tắc nhà bếp" cho một tầng DOM.
 
 - **DOM Manipulation**: batch changes, avoid reflow in loops, use DocumentFragment.
 - **Shadow DOM**: prefer `mode: 'open'` for debuggability; use `::slotted()` for styled projected content.
@@ -283,6 +141,8 @@ const state = new Proxy({ count: 0, name: 'App' }, {
 - **Test in target browsers**: Shadow DOM support varies (all modern browsers except IE).
 - **Accessibility**: Shadow DOM accessible content still needs ARIA attributes inside shadow.
 - **Bundle size**: Shadow DOM + Custom Elements ~5KB minified; Virtual DOM frameworks ~30-100KB.
+
+> **Tóm gọn 1 câu:** Mỗi tầng DOM một quy tắc riêng: manipulation thì gộp, shadow thì mở mode, virtual thì key ổn định, proxy thì shallow — nhớ quy tắc đúng tầng là code sạch và nhanh.
 
 ## 🔗 Liên kết chéo
 

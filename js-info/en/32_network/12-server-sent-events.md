@@ -6,7 +6,7 @@
 
 The [Server-Sent Events](https://html.spec.whatwg.org/multipage/comms.html#the-eventsource-interface) specification describes a built-in class `EventSource`, that keeps connection with the server and allows to receive events from it.
 
-Similar to `WebSocket`, the connection is persistent.
+Similar to `WebSocket`, the connection is persistent. Think of it like a radio station: tune in once, and news keeps coming to you.
 
 But there are several important differences:
 
@@ -16,17 +16,21 @@ But there are several important differences:
 | Binary and text data | Only text |
 | WebSocket protocol | Regular HTTP |
 
+> **How to read it:** Each row compares one feature. Left column: what `WebSocket` offers. Right column: the narrower `EventSource` version.
+
 `EventSource` is a less-powerful way of communicating with the server than `WebSocket`.
 
 Why should one ever use it?
 
-The main reason: it’s simpler. In many applications, the power of `WebSocket` is a little bit too much.
+The main reason: it's simpler. In many applications, the power of `WebSocket` is a little bit too much. A bicycle beats a truck when you only carry a small bag.
 
-We need to receive a stream of data from server: maybe chat messages or market prices, or whatever. That’s what `EventSource` is good at. Also it supports auto-reconnect, something we need to implement manually with `WebSocket`. Besides, it’s a plain old HTTP, not a new protocol.
+We need to receive a stream of data from server: maybe chat messages or market prices, or whatever. That's what `EventSource` is good at. Also it supports auto-reconnect, something we need to implement manually with `WebSocket`. Besides, it's a plain old HTTP, not a new protocol.
+
+> **One-line summary:** `EventSource` is a simpler, one-way stream from server to browser over plain HTTP, with auto-reconnect built in.
 
 ## [Getting messages](#getting-messages)
 
-To start receiving messages, we just need to create `new EventSource(url)`.
+To start receiving messages, we just need to create `new EventSource(url)`. That's the whole setup, like tuning to a radio frequency.
 
 The browser will connect to `url` and keep the connection open, waiting for events.
 
@@ -68,6 +72,8 @@ eventSource.onmessage = function(event) {
 // or eventSource.addEventListener('message', ...)
 ```
 
+> **One-line summary:** Create `new EventSource(url)` and each `data:` message the server writes fires a `message` event.
+
 ### [Cross-origin requests](#cross-origin-requests)
 
 `EventSource` supports cross-origin requests, like `fetch` and any other networking methods. We can use any URL:
@@ -88,13 +94,15 @@ let source = new EventSource("https://another-site.com/events", {
 
 Please see the chapter [Fetch: Cross-Origin Requests](/fetch-crossorigin) for more details about cross-origin headers.
 
+> **One-line summary:** Cross-origin works like `fetch`: the server must answer with `Access-Control-Allow-Origin`, plus `withCredentials` if needed.
+
 ## [Reconnection](#reconnection)
 
 Upon creation, `new EventSource` connects to the server, and if the connection is broken – reconnects.
 
-That’s very convenient, as we don’t have to care about it.
+That's very convenient, as we don't have to care about it. The browser dials again by itself, like a phone that auto-redials a busy line.
 
-There’s a small delay between reconnections, a few seconds by default.
+There's a small delay between reconnections, a few seconds by default.
 
 The server can set the recommended delay using `retry:` in response (in milliseconds):
 
@@ -120,11 +128,13 @@ Also, there will be no reconnection if the response has an incorrect `Content-Ty
 
 Please note:
 
-When a connection is finally closed, there’s no way to “reopen” it. If we’d like to connect again, just create a new `EventSource`.
+When a connection is finally closed, there's no way to "reopen" it. If we'd like to connect again, just create a new `EventSource`.
+
+> **One-line summary:** `EventSource` reconnects by itself; the server can tune the delay with `retry:` or stop it with HTTP 204.
 
 ## [Message id](#message-id)
 
-When a connection breaks due to network problems, either side can’t be sure which messages were received, and which weren’t.
+When a connection breaks due to network problems, either side can't be sure which messages were received, and which weren't. Like a text thread after a dropped call: who saw what?
 
 To correctly resume the connection, each message should have an `id` field, like this:
 
@@ -149,6 +159,8 @@ Put `id:` after `data:`
 
 Please note: the `id` is appended below message `data` by the server, to ensure that `lastEventId` is updated after the message is received.
 
+> **One-line summary:** Message ids let the browser tell the server "I got up to here" on reconnect, so nothing is lost.
+
 ## [Connection status: readyState](#connection-status-readystate)
 
 The `EventSource` object has `readyState` property, that has one of three values:
@@ -162,6 +174,8 @@ EventSource.CLOSED = 2;     // connection closed
 When an object is created, or the connection is down, it’s always `EventSource.CONNECTING` (equals `0`).
 
 We can query this property to know the state of `EventSource`.
+
+> **One-line summary:** Check `readyState` (0 connecting, 1 open, 2 closed) whenever you need the connection state.
 
 ## [Event types](#event-types)
 
@@ -185,7 +199,7 @@ event: leave
 data: Bob
 ```
 
-To handle custom events, we must use `addEventListener`, not `onmessage`:
+To handle custom events, we must use `addEventListener`, not `onmessage`. The `event:` line is like writing a recipient name on the envelope; only the listener with that name picks it up.
 
 ```
 eventSource.addEventListener('join', event => {
@@ -201,9 +215,11 @@ eventSource.addEventListener('leave', event => {
 });
 ```
 
+> **One-line summary:** Named `event:` lines create custom event types; catch them with `addEventListener`.
+
 ## [Full example](#full-example)
 
-Here’s the server that sends messages with `1`, `2`, `3`, then `bye` and breaks the connection.
+Here's the server that sends messages with `1`, `2`, `3`, then `bye` and breaks the connection.
 
 Then the browser automatically reconnects.
 
@@ -350,10 +366,14 @@ Overall cross-origin security is same as for `fetch` and other network methods.
 `lastEventId`
 :   The last received `id`. Upon reconnection the browser sends it in the header `Last-Event-ID`.
 
+> **One-line summary:** Two properties to remember: `readyState` (connection state) and `lastEventId` (where you left off).
+
 ### [Methods](#methods)
 
 `close()`
 :   Closes the connection.
+
+> **One-line summary:** `close()` hangs up the connection for good.
 
 ### [Events](#events)
 
@@ -368,6 +388,8 @@ Overall cross-origin security is same as for `fetch` and other network methods.
 
 The server may set a custom event name in `event:`. Such events should be handled using `addEventListener`, not `on<event>`.
 
+> **One-line summary:** Three built-in events (`message`, `open`, `error`), plus any custom ones the server names.
+
 ### [Server response format](#server-response-format)
 
 The server sends messages, delimited by `\n\n`.
@@ -380,3 +402,5 @@ A message may have following fields:
 - `event:` – event name, must precede `data:`.
 
 A message may include one or more fields in any order, but `id:` usually goes the last.
+
+> **One-line summary:** A message is plain-text lines — `data:`, optional `id:`, `retry:`, `event:` — separated by a blank line.

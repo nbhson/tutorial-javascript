@@ -4,6 +4,10 @@
 
 <!-- fetched: 2026-09-14 -->
 
+Mục này trả lời câu hỏi: làm sao gắn method vào *cả class* thay vì từng object? Đó chính là `static`.
+
+Hãy hình dung class như một xưởng bánh, còn object là từng ổ bánh. Method thường làm việc với từng ổ bánh. Còn static là "quy chế của xưởng" — áp dụng cho cả xưởng, không cần ổ bánh nào cả.
+
 Chúng ta cũng có thể gán một method cho class như một tổng thể. Các phương thức như vậy được gọi là *static*.
 
 Trong một khai báo class, chúng được thêm vào phía trước bằng từ khóa `static`, như thế này:
@@ -31,6 +35,8 @@ User.staticMethod(); // true
 ```
 
 Giá trị của `this` trong cuộc gọi `User.staticMethod()` là constructor class `User` chính nó (quy tắc "object trước dấu chấm").
+
+Quy tắc "object trước dấu chấm" dễ nhớ như sau: ai đứng trước dấu chấm thì `this` là người đó. Ở đây `User` đứng trước, nên `this === User`.
 
 Thông thường, các phương thức static được sử dụng để triển khai các functions thuộc về class như một tổng thể, nhưng không thuộc về bất kỳ object cụ thể nào của nó.
 
@@ -62,9 +68,9 @@ articles.sort(Article.compare);
 alert( articles[0].title ); // CSS
 ```
 
-Ở đây phương thức `Article.compare` đứng "ở trên" các articles, như một phương tiện để so sánh chúng. Nó không phải là phương thức của một article, mà là của cả class.
+Ở đây phương thức `Article.compare` đứng "ở trên" các articles, như một phương tiện để so sánh chúng. Nó không phải là phương thức của một article, mà là của cả class. Giống như trọng tài ở sân bóng: trọng tài không thuộc đội nào, nhưng thuộc cả trận đấu.
 
-Một ví dụ khác sẽ là phương thức "factory" được gọi.
+Một ví dụ khác sẽ là phương thức "factory" được gọi. "Factory" nghĩa là "nhà máy" — một method chuyên sản xuất object mới thay bạn.
 
 Giả sử, chúng ta cần nhiều cách để tạo một article:
 
@@ -106,6 +112,8 @@ Article.remove({id: 12345});
 
 Các phương thức static không khả dụng cho các đối tượng riêng lẻ
 
+Đây là cái bẫy hay gặp nhất. Hãy nhớ: static "sống" trên class, không "sống" trên object.
+
 Các phương thức static có thể được gọi trên các class, không phải trên các đối tượng riêng lẻ.
 
 Ví dụ, mã sau sẽ không hoạt động:
@@ -115,7 +123,11 @@ Ví dụ, mã sau sẽ không hoạt động:
 article.createTodays(); /// Error: article.createTodays is not a function
 ```
 
+> **Tóm gọn 1 câu:** Static là "quy chế của cả xưởng" — gọi trên class được, gọi trên từng object thì báo lỗi.
+
 ## [Thuộc tính tĩnh](#thuoc-tinh-tinh)
+
+Mục này nói tiếp nửa còn lại của câu chuyện: gắn *dữ liệu* vào class chứ không chỉ method.
 
 Một bổ sung gần đây
 
@@ -138,7 +150,11 @@ alert( Article.publisher ); // Ilya Kantor
 Article.publisher = "Ilya Kantor";
 ```
 
+> **Tóm gọn 1 câu:** Thuộc tính tĩnh là "dữ liệu của cả class" — khai báo với `static` ngay trong class, hoặc gán thẳng vào class.
+
 ## [Kế thừa các thuộc tính và phương thức tĩnh](#ke-thua-cac-thuoc-tinh-va-phuong-thuc-tinh)
+
+Mục này trả lời: class con có "hưởng tài sản" static của class cha không? Câu trả lời là có.
 
 Các thuộc tính và phương thức tĩnh được kế thừa.
 
@@ -187,6 +203,8 @@ Bây giờ khi chúng ta gọi `Rabbit.compare`, `Animal.compare` được kế 
 
 Nó hoạt động như thế nào? Một lần nữa, sử dụng prototypes. Như bạn có thể đã đoán, `extends` cấp cho `Rabbit` reference `[[Prototype]]` đến `Animal`.
 
+`[[Prototype]]` là "sợi dây thừng kế thừa" của JavaScript: khi không tìm thấy thứ cần tìm ở đây, nó trèo theo dây thừng sang chỗ cha để tìm tiếp.
+
 ![](/article/static-properties-methods/animal-rabbit-static.svg)
 
 Vì vậy, `Rabbit extends Animal` tạo hai reference `[[Prototype]]`:
@@ -208,6 +226,8 @@ alert(Rabbit.__proto__ === Animal); // true
 // for regular methods
 alert(Rabbit.prototype.__proto__ === Animal.prototype); // true
 ```
+
+> **Tóm gọn 1 câu:** `extends` kéo hai sợi dây thừng: class con kế thừa static của class cha, và prototype của class con kế thừa prototype của class cha.
 
 ## [Tóm tắt](#summary)
 
@@ -241,6 +261,8 @@ MyClass.method = ...
 Các thuộc tính và phương thức static được kế thừa.
 
 Đối với `class B extends A` prototype của class `B` chính nó trỏ đến `A`: `B.[[Prototype]] = A`. Vì vậy, nếu một field không được tìm thấy trong `B`, việc tìm kiếm tiếp tục trong `A`.
+
+> **Tóm gọn 1 câu:** Static là thứ của cả class (method lẫn property), khai báo bằng `static`, và được class con kế thừa qua dây `[[Prototype]]`.
 
 ---
 
@@ -294,6 +316,8 @@ alert( rabbit.hasOwnProperty('name') ); // Error
 Trước tiên, hãy xem tại sao mã sau không hoạt động.
 
 Lý do trở nên rõ ràng nếu chúng ta cố gắng chạy nó. Constructor của class kế thừa phải gọi `super()`. Nếu không, `"this"` sẽ không được "defined".
+
+Hiểu đơn giản: khi class con "mượn" phần khởi tạo của cha, nó phải chào `super()` trước rồi mới được dùng `this`. Không chào thì `this` chưa tồn tại.
 
 Vì vậy đây là fix:
 
@@ -366,3 +390,5 @@ Vì vậy, nói ngắn gọn, có hai sự khác biệt:
 | --- | --- |
 | – | needs to call `super()` in constructor |
 | `Rabbit.__proto__ === Function.prototype` | `Rabbit.__proto__ === Object` |
+
+> **Cách đọc bảng này:** cột trái là hành vi của class thường, cột phải là khi thêm `extends Object` — so từng hàng để thấy hai khác biệt: gọi `super()` và `__proto__` trỏ đi đâu.

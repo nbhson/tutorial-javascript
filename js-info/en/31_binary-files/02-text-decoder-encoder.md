@@ -6,6 +6,8 @@
 
 What if the binary data is actually a string? For instance, we received a file with textual data.
 
+Think of `TextDecoder`/`TextEncoder` as two interpreters at a border checkpoint: one translates bytes into a readable string, the other translates a string back into bytes.
+
 The built-in [TextDecoder](https://encoding.spec.whatwg.org/#interface-textdecoder) object allows one to read the value into an actual JavaScript string, given the buffer and the encoding.
 
 We first need to create it:
@@ -55,9 +57,15 @@ let binaryString = uint8Array.subarray(1, -1);
 alert( new TextDecoder().decode(binaryString) ); // Hello
 ```
 
+> **One-line summary:** `TextDecoder` turns bytes into a string — create it once with an encoding, then `decode()` any buffer (or part of one).
+
 ## [TextEncoder](#textencoder)
 
+This section covers the reverse direction — read it to learn how a string becomes bytes, and the single encoding it supports.
+
 [TextEncoder](https://encoding.spec.whatwg.org/#interface-textencoder) does the reverse thing – converts a string into bytes.
+
+If `TextDecoder` is the interpreter translating incoming bytes, `TextEncoder` is the one translating outgoing words back into byte-language.
 
 The syntax is:
 
@@ -78,3 +86,5 @@ let encoder = new TextEncoder();
 let uint8Array = encoder.encode("Hello");
 alert(uint8Array); // 72,101,108,108,111
 ```
+
+> **One-line summary:** `TextEncoder` packs a string into UTF-8 bytes — `encode()` for a new `Uint8Array`, `encodeInto()` to write into an existing one.

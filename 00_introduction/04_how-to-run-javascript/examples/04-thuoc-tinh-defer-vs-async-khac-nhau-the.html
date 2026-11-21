@@ -1,0 +1,7 @@
+<!-- defer: chạy sau khi DOM ready, đúng thứ tự -->
+<script src="utils.js" defer></script>
+<script src="app.js" defer></script>       <!-- app.js chạy sau utils.js -->
+
+<!-- async: chạy ngay khi tải xong, thứ tự không đảm bảo -->
+<script src="analytics.js" async></script>
+<script src="ads.js" async></script>        <!-- ads.js có thể chạy trước analytics.js -->

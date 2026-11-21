@@ -2,18 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Arrow function** là cú pháp viết hàm **ngắn gọn** với ký hiệu `=>`, ra đời từ **ES6 (ECMAScript 2015)**. Có ba cách viết function cho cùng một việc (file `app.js`):
+**Arrow function** là cú pháp viết hàm **ngắn gọn** với ký hiệu `=>`, ra đời từ **ES6 (ECMAScript 2015)**. Ví von: nếu function thường là thủ tục giấy tờ đầy đủ, thì arrow là bản viết tắt — bỏ bớt chữ, giữ nguyên việc, nhưng cũng bỏ luôn vài "quyền" (như `this` riêng). Có ba cách viết function cho cùng một việc (file `app.js`):
 
-```js
-// 1. Function declaration
-function myFunc1(param) { console.log(param); }
-
-// 2. Function expression
-const myFunc2 = function (param) { console.log(param); };
-
-// 3. Arrow function
-const myFunc3 = (param) => { console.log(param); };
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 **Ba quy tắc viết ngắn của arrow** (file `app.js` demo đầy đủ):
 
@@ -25,6 +16,8 @@ const myFunc3 = (param) => { console.log(param); };
 | Một tham số | `log => console.log(log)` | có thể bỏ ngoặc `()` |
 | Không tham số | `() => 42` | bắt buộc có `()` |
 
+> **Cách đọc bảng này:** mỗi dòng là một trường hợp viết ngắn của arrow; cột **Cú pháp** cho thấy cách viết, cột **Ghi chú** trả lời "quy tắc gì áp dụng". Dòng trả về object đáng nhớ nhất — phải bọc `()`.
+
 **Khu vực nguy hiểm** (được demo ở cuối `app.js`):
 
 1. **Arrow không có `this` riêng** — `this` trong arrow chính là `this` ở nơi hàm được *định nghĩa* (lexical this). Nên với object method dùng arrow, `this` sẽ không phải object đó.
@@ -33,76 +26,29 @@ const myFunc3 = (param) => { console.log(param); };
 
 **Cơ chế `this` lexical**: arrow function không tự tạo `this` mới — nó **giữ nguyên `this` từ môi trường bao quanh** (where it's defined, not where it's called). Điều này khác biệt căn bản so với regular function có `this` dynamic (dựa vào cách gọi).
 
+> **Tóm gọn 1 câu:** Arrow function là "bản viết tắt của function": ngắn gọn, tự return — nhưng không có `this`, `arguments` riêng và không làm constructor được.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này demo cú pháp arrow từ cơ bản đến các tình huống nhạy cảm với `this` và `arguments` — đọc để nắm "bản viết tắt" và giới hạn của nó.
+
 ### Cú pháp cơ bản
-```js
-// Không tham số
-const noop = () => {};
-
-// Một tham số — () optional
-const square = x => x * x;
-
-// Nhiều tham số — bắt buộc ()
-const add = (a, b) => a + b;
-
-// Body nhiều dòng — cần {} và return
-const greet = (name) => {
-  const msg = `Xin chào, ${name}!`;
-  return msg;
-};
-
-// Return object — cần () bọc
-const createUser = (name) => ({ name, id: Date.now() });
-```
+> 📄 **Code ví dụ:** [`examples/02-cu-phap-co-ban.js`](examples/02-cu-phap-co-ban.js)
 
 ### Arrow trong array methods
-```js
-const numbers = [1, 2, 3];
-const doubled = numbers.map(n => n * 2);       // [2, 4, 6]
-const evens = numbers.filter(n => n % 2 === 0); // [2]
-const sum = numbers.reduce((a, b) => a + b, 0); // 6
-```
+> 📄 **Code ví dụ:** [`examples/03-arrow-trong-array-methods.js`](examples/03-arrow-trong-array-methods.js)
 
 ### Arrow giữ this từ outer scope
-```js
-const obj = {
-  name: "Sơn",
-  // ✅ Function method — this dynamic
-  getName() {
-    return this.name;
-  },
-  // ✅ Arrow trong method — this lexical (giữ this của getName)
-  get_name_arrow() {
-    const inner = () => this.name;
-    return inner();
-  },
-  // ❌ Arrow property — this là outer scope (window/Module)
-  badName: () => this.name
-};
-```
+> 📄 **Code ví dụ:** [`examples/04-arrow-giu-this-tu-outer-scope.js`](examples/04-arrow-giu-this-tu-outer-scope.js)
 
 ### Arrow không có arguments
-```js
-// Regular function — có arguments object
-function regular() {
-  console.log(arguments); // Arguments(2) [1, 2]
-}
-regular(1, 2);
+> 📄 **Code ví dụ:** [`examples/05-arrow-khong-co-arguments.js`](examples/05-arrow-khong-co-arguments.js)
 
-// Arrow function — không có arguments riêng
-const arrow = (...args) => console.log(args); // [1, 2]
-arrow(1, 2);
-
-// Arrow kế thừa arguments từ outer regular function
-function outer() {
-  const inner = () => console.log(arguments);
-  inner();
-}
-outer(1, 2); // Arguments(2) [1, 2]
-```
+> **Tóm gọn 1 câu:** Arrow là "hàm không ký hợp đồng riêng": mượn `this` của nơi sinh ra, không có `arguments`, và không nhận `new`.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao arrow trở thành chuẩn viết hiện đại — gọn, tự return, và "ổn định" về `this`.
 
 1. **Ngắn gọn** — đặc biệt với callback `value => value * 2` — code sạch, ít characters hơn nhiều so với `function(value) { return value * 2; }`.
 2. **Implicit return** — viết tỉnh bất kỳ biểu thức nào là hàm trả về luôn — không cần `return` keyword.
@@ -115,76 +61,40 @@ outer(1, 2); // Arguments(2) [1, 2]
 9. **Default parameters work** với arrow — `const add = (a = 0, b = 0) => a + b;`.
 10. **Rest parameters work** — `const sum = (...nums) => nums.reduce((a, b) => a + b, 0);`.
 
+> **Tóm gọn 1 câu:** Arrow "đốt cháy giai đoạn" ở callback ngắn: một mũi tên là đủ — gọn chữ, tự return, `this` không đổi.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của arrow — đọc để biết arrow không thay thế được function thường ở những vai trò nào.
+
 1. **Không có `this`, `arguments`, `new.target` riêng** — không phù hợp làm method của object, constructor, hoặc cần dynamic `this`.
-   ```js
-   const obj = {
-     name: "Sơn",
-     // ❌ Arrow mất this của obj
-     getName: () => console.log(this.name), // undefined (trong module context)
-     // ✅ Function method giữ this
-     getName() { console.log(this.name); } // "Sơn"
-   };
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **Implicit return đôi khi gây nhầm**: muốn trả object mà quên `()` → lỗi `SyntaxError`.
-   ```js
-   // ❌ SyntaxError — { } bị hiểu là function body
-   const getUser = (name) => { name: name };
-   // ✅ Đúng — bọc object trong ()
-   const getUser = (name) => ({ name });
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **Không hoisted** như function declaration — phải khai báo trước khi dùng.
-   ```js
-   // ❌ ReferenceError
-   hello();
-   const hello = () => console.log("hi");
-   // ✅ Đúng
-   const hello = () => console.log("hi");
-   hello();
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 4. **Không dùng được với `new`** — arrow không phải constructor.
-   ```js
-   const Person = (name) => { this.name = name; };
-   new Person("Sơn"); // TypeError: Person is not a constructor
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 5. **Không dùng được làm method trong object literal** nếu cần `this` trỏ object.
-   ```js
-   const calculator = {
-     value: 0,
-     // ❌ Arrow method — this không trỏ calculator
-     add: (n) => { this.value += n; },
-     // ✅ Function method
-     subtract(n) { this.value -= n; }
-   };
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 
 6. **Arrow trong object property** — `this` trỏ outer scope, thường là `undefined` (strict mode) hoặc `window` (non-strict).
-   ```js
-   const course = {
-     name: "JS Basic",
-     // ❌ Arrow property — this === window/undefined
-     getName: () => this.name,
-     // ✅ Method shorthand — this === course
-     getName() { return this.name; }
-   };
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
 
 7. **Khó debug stack trace** — arrow function không có tên trong stack (trừ khi gán cho variable có tên).
-   ```js
-   const fn = () => {};
-   throw new Error(); // stack: Error at fn (...)
-   // vs
-   function namedFn() {} // stack: Error at namedFn (...)
-   ```
+   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
 
 8. **Không thể dùng `yield`** — arrow không thể là generator function.
 
+> **Tóm gọn 1 câu:** Arrow "được một thứ, mất nhiều thứ": mất `this` riêng, `arguments`, `new`, hoisting và generator — dùng nhầm vai trò là lỗi ngay.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — arrow tỏa sáng ở callback, và "chết tại trận" ở method cần `this`.
 
 1. **Callback ngắn**: `arr.map(x => x * 2)`, `arr.filter(c => c.price > 100)` — gọn, rõ ràng.
 2. **Truyền hàm cho `setTimeout`**, event listener, promise chain — giữ `this` từ outer scope.
@@ -195,200 +105,47 @@ outer(1, 2); // Arguments(2) [1, 2]
 7. **IIFE arrow** — ``(a, b) => a + b ``(1, 2)`` — immediate invoke ngắn gọn.
 8. **Default/REST parameters** — arrow support đầy đủ như regular function.
 
+> **Tóm gọn 1 câu:** Callback ngắn, giữ `this` outer scope, one-liner functional — ba tình huống này arrow là "vua"; method object và constructor thì nhường lại cho function thường.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ cú pháp đến curry và IIFE.
+
 ### Ví dụ 1: Ba cách viết hàm (file `app.js`)
-```js
-// 1. Function declaration
-function myFunc1(param) { console.log(param); }
-
-// 2. Function expression
-const myFunc2 = function (param) { console.log(param); };
-
-// 3. Arrow function
-const myFunc3 = (param) => { console.log(param); };
-
-myFunc1("hello"); // hello
-myFunc2("hello"); // hello
-myFunc3("hello"); // hello
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-1-ba-cach-viet-ham-file.js`](examples/13-vi-du-1-ba-cach-viet-ham-file.js)
 
 ### Ví dụ 2: Implicit return (file `app.js`)
-```js
-// Có thân {} — cần return
-const func1 = (a, b) => { return a + b; };
-
-// Thân 1 biểu thức — implicit return
-const func2 = (a, b) => a + b;        // tự return
-const func3 = (a, b) => ({ a, b });   // return object cần ()
-
-console.log(func2(2, 3));    // 5
-console.log(func3(2, 3));    // { a: 2, b: 3 }
-
-// Single param — () optional
-const log = msg => console.log(msg);
-log("arrow with one param");
-
-// No param — () required
-const now = () => new Date();
-console.log(now()); // Date {...}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-2-implicit-return-file-app-js.js`](examples/14-vi-du-2-implicit-return-file-app-js.js)
 
 ### Ví dụ 3: Arrow trong array methods
-```js
-const numbers = [1, 2, 3, 4, 5];
-
-// map
-const doubled = numbers.map(n => n * 2);
-console.log(doubled); // [2, 4, 6, 8, 10]
-
-// filter
-const evens = numbers.filter(n => n % 2 === 0);
-console.log(evens); // [2, 4]
-
-// reduce
-const sum = numbers.reduce((acc, n) => acc + n, 0);
-console.log(sum); // 15
-
-// sort
-const sorted = [3, 1, 4, 1, 5].sort((a, b) => a - b);
-console.log(sorted); // [1, 1, 3, 4, 5]
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-3-arrow-trong-array-methods.js`](examples/15-vi-du-3-arrow-trong-array-methods.js)
 
 ### Ví dụ 4: this trong arrow — lexical binding (file `app.js`)
-```js
-// Arrow giữ this của nơi định nghĩa
-const course = {
-  name: "JS Basic",
-  getName() {
-    // setTimeout với arrow — this giữ của getName (=== course)
-    setTimeout(() => console.log(this.name), 0); // "JS Basic"
-  },
-  // ❌ Arrow property — this === outer scope (window/Module)
-  // badName: () => console.log(this.name) // undefined
-};
-course.getName();
-
-// So sánh với regular function mất this
-const course2 = {
-  name: "JS Basic",
-  getNameRegular() {
-    setTimeout(function() {
-      console.log(this.name); // undefined — this === window
-    }, 0);
-  }
-};
-course2.getNameRegular();
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-4-this-trong-arrow-lexical-binding.js`](examples/16-vi-du-4-this-trong-arrow-lexical-binding.js)
 
 ### Ví dụ 5: Arrow không dùng được làm constructor
-```js
-// ❌ Arrow không phải constructor
-const Person = (name, age) => {
-  this.name = name;
-  this.age = age;
-};
-new Person("Sơn", 18); // TypeError: Person is not a constructor
-
-// ✅ Dùng function declaration làm constructor
-function Person(name, age) {
-  this.name = name;
-  this.age = age;
-}
-const son = new Person("Sơn", 18);
-console.log(son.name); // "Sơn"
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-5-arrow-khong-dung-uoc-lam.js`](examples/17-vi-du-5-arrow-khong-dung-uoc-lam.js)
 
 ### Ví dụ 6: Object return với () — trick quan trọng
-```js
-// ❌ SyntaxError — { } bị hiểu là function body
-const badUser = name => { name: name, id: 1 };
-
-// ✅ Đúng — () bọc object
-const goodUser = name => ({ name, id: 1 });
-console.log(goodUser("Sơn")); // { name: "Sơn", id: 1 }
-
-// Ứng dụng: factory function
-const createStudent = (name, grade) => ({
-  name,
-  grade,
-  toString() { return `${name} - lớp ${grade}`; }
-});
-console.log(createStudent("Sơn", 12).toString()); // "Sơn - lớp 12"
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-6-object-return-voi-trick-quan.js`](examples/18-vi-du-6-object-return-voi-trick-quan.js)
 
 ### Ví dụ 7: this trong object method — so sánh
-```js
-const user = {
-  firstName: "Nguyễn",
-  lastName: "Sơn",
-  // ✅ Method shorthand — this === user
-  getFullName() {
-    return `${this.firstName} ${this.lastName}`;
-  },
-  // ❌ Arrow property — this !== user
-  // getFullNameArrow: () => `${this.firstName} ${this.lastName}`,
-  // ✅ Arrow trong method — this === user (lexical từ getFullName)
-  getFullNameWithArrow() {
-    const getFirst = () => this.firstName;
-    const getLast = () => this.lastName;
-    return `${getFirst()} ${getLast()}`;
-  }
-};
-console.log(user.getFullName());           // "Nguyễn Sơn"
-console.log(user.getFullNameWithArrow());  // "Nguyễn Sơn"
-// console.log(user.getFullNameArrow());   // "undefined undefined"
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-7-this-trong-object-method-so.js`](examples/19-vi-du-7-this-trong-object-method-so.js)
 
 ### Ví dụ 8: Arrow với default + rest parameters
-```js
-// Default parameters
-const greet = (name = "Guest", greeting = "Xin chào") =>
-  `${greeting}, ${name}!`;
-console.log(greet());              // "Xin chào, Guest!"
-console.log(greet("Sơn"));         // "Xin chào, Sơn!"
-console.log(greet("Sơn", "Hello")); // "Hello, Sơn!"
-
-// Rest parameters
-const sum = (...nums) => nums.reduce((a, b) => a + b, 0);
-console.log(sum(1, 2, 3, 4)); // 10
-
-// Kết hợp default + rest
-const partition = (prefix, ...items) =>
-  items.map(item => `${prefix}_${item}`);
-console.log(partition("user", "admin", "guest")); // ["user_admin", "user_guest"]
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-8-arrow-voi-default-rest-parameters.js`](examples/20-vi-du-8-arrow-voi-default-rest-parameters.js)
 
 ### Ví dụ 9: Curry với arrow function
-```js
-// Curry — transform multi-arg function into sequence of unary functions
-const add = a => b => a + b;
-const add5 = add(5);
-console.log(add5(3)); // 8
-console.log(add(2)(3)); // 5
-
-// Ứng dụng thực tế: API builder
-const createFetcher = baseUrl => endpoint => `/api/${baseUrl}/${endpoint}`;
-const usersApi = createFetcher("users");
-console.log(usersApi("list"));    // "/api/users/list"
-console.log(usersApi("details")); // "/api/users/details"
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-9-curry-voi-arrow-function.js`](examples/21-vi-du-9-curry-voi-arrow-function.js)
 
 ### Ví dụ 10: IIFE với arrow
-```js
-// Regular IIFE
-(const function() { return 42; })();
+> 📄 **Code ví dụ:** [`examples/22-vi-du-10-iife-voi-arrow.js`](examples/22-vi-du-10-iife-voi-arrow.js)
 
-// Arrow IIFE
-((a, b) => a + b)(1, 2); // 3
-(() => "hello")();        // "hello"
-
-// Arrow IIFE với params
-const result = ((x) => x * x)(5); // 25
-console.log(result);
-```
+> **Tóm gọn 1 câu:** Từ ba cách viết hàm đến IIFE arrow — mỗi ví dụ là một nấc thang trên đường "định hình" arrow function.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt arrow cạnh regular function theo từng tính năng — đọc để biết chính xác "arrow có gì và không có gì".
 
 | Tính năng | Arrow Function | Regular Function |
 |---|---|---|
@@ -401,7 +158,11 @@ console.log(result);
 | Generator support | ❌ Không | ✅ Có |
 | Use in object method | ⚠️ Limitations | ✅ Full support |
 
+> **Cách đọc bảng này:** mỗi dòng là một tính năng so sánh hai kiểu hàm; dấu ✅ là có, ❌ là không, ⚠️ là "có nhưng với điều kiện". Dòng `this` binding là khác biệt gốc tạo ra mọi dòng khác.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về tốc độ và thói quen viết tốt — đọc để chọn đúng kiểu hàm cho từng vai trò.
 
 **Performance**:
 - Arrow function có overhead nhỏ do lexical `this` binding — thường <5% so với regular function.
@@ -427,6 +188,8 @@ console.log(result);
 - ❌ Không nên dùng arrow làm object method nếu cần `this`.
 - ❌ Không nên dùng arrow làm constructor (`new`).
 - ❌ Không nên dùng arrow khi cần `arguments` object.
+
+> **Tóm gọn 1 câu:** Arrow cho callback, regular function cho method/constructor — chọn sai kiểu hàm là lỗi `this` đầu tiên bạn gặp.
 
 ## 🔗 Liên kết chéo
 

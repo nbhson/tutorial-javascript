@@ -4,17 +4,21 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy nhìn sâu hơn vào DOM nodes.
+Bây giờ hãy "mổ xẻ" DOM nodes sâu hơn một chút.
 
-Trong chương này chúng ta sẽ xem kỹ hơn về những gì chúng là và học các thuộc tính được sử dụng nhiều nhất.
+Nếu bạn hình dung DOM như một gia đình (ông, cha, con, cháu), thì node là từng thành viên trong gia đình đó. Chương này trả lời câu hỏi: mỗi thành viên có những thuộc tính gì, và dùng chúng để làm được việc gì.
 
 ## [Các lớp DOM node]( #dom-node-classes)
 
-Các DOM nodes khác nhau có thể có các thuộc tính khác nhau. Ví dụ, element node tương ứng với thẻ `<a>` có các thuộc tính liên quan đến link, và element tương ứng với `<input>` có các thuộc tính liên quan đến input, vân vân. Text nodes không giống như element nodes. Nhưng cũng có các thuộc tính và phương thức chung giữa tất cả chúng, vì tất cả các lớp của DOM nodes tạo thành một hierarchy duy nhất.
+Hãy tưởng tượng DOM classes như một sơ đồ tổ chức công ty: có ông chủ chung, rồi đến các trưởng phòng, rồi nhân viên cụ thể. Mỗi "nhân viên" (node) thừa hưởng quyền hạn của cấp trên mình.
+
+Các DOM nodes khác nhau có thể có các thuộc tính khác nhau. Ví dụ: element node tương ứng với thẻ `<a>` có các thuộc tính liên quan đến link. Element tương ứng với `<input>` có các thuộc tính liên quan đến input, vân vân. Text nodes không giống như element nodes. Nhưng cũng có các thuộc tính và phương thức chung giữa tất cả chúng, vì tất cả các lớp của DOM nodes tạo thành một hierarchy duy nhất.
 
 Mỗi DOM node thuộc về built-in class tương ứng.
 
 Root của hierarchy là [EventTarget](https://dom.spec.whatwg.org/#eventtarget), được kế thừa bởi [Node](https://dom.spec.whatwg.org/#interface-node), và các DOM nodes khác inherit từ nó.
+
+Hãy hình dung như một dây chuyền thừa kế: ông sơ `EventTarget` sinh ra cha `Node`, cha sinh ra các con cháu như `Element`, `HTMLElement`... Con cháu thừa hưởng tất cả tài sản của tổ tiên.
 
 Đây là hình ảnh, giải thích theo sau:
 
@@ -24,13 +28,13 @@ Các lớp là:
 
 - [EventTarget](https://dom.spec.whatwg.org/#eventtarget) – là class "abstract" gốc cho mọi thứ.
 
-  Objects của class đó không bao giờ được tạo. Nó đóng vai trò base, để tất cả DOM nodes hỗ trợ so-called "events", chúng ta sẽ học sau.
+  "Abstract" nghĩa là khuôn mẫu trừu tượng: chỉ là bản vẽ, không đúc ra object thật. Nó đóng vai trò base, để tất cả DOM nodes hỗ trợ so-called "events", chúng ta sẽ học sau.
 - [Node](https://dom.spec.whatwg.org/#interface-node) – cũng là "abstract" class, đóng vai trò base cho DOM nodes.
 
   Nó cung cấp core tree functionality: `parentNode`, `nextSibling`, `childNodes` vân vân (chúng là getters). Objects của class `Node` không bao giờ được tạo. Nhưng có các classes khác kế thừa từ nó (và do đó kế thừa `Node` functionality).
 - [Document](https://dom.spec.whatwg.org/#interface-document), vì lý do lịch sử thường được kế thừa bởi `HTMLDocument` (dù spec mới không quy định) – là document như một tổng thể.
 
-  Global object `document` thuộc chính xác class này. Nó đóng vai trò entry point vào DOM.
+  Hãy coi `document` như "cổng chính" vào tòa nhà DOM. Muốn vào bất kỳ phòng nào, bạn phải đi qua cửa này. Global object `document` thuộc chính xác class này. Nó đóng vai trò entry point vào DOM.
 - [CharacterData](https://dom.spec.whatwg.org/#interface-characterdata) – "abstract" class, được kế thừa bởi:
 
   - [Text](https://dom.spec.whatwg.org/#interface-text) – class tương ứng với text bên trong elements, ví dụ `Hello` trong `<p>Hello</p>`.
@@ -53,6 +57,8 @@ Có nhiều tags khác với classes của riêng chúng có thể có specific 
 
 Vì vậy, full set của properties và methods của một node cho trước đến từ chain of inheritance.
 
+Hãy nghĩ về chain of inheritance như cây phả hệ: bạn có mắt của ông nội, nụ cười của mẹ, giọng nói của cha. Node cũng vậy — gom tài sản từ cả một chuỗi tổ tiên.
+
 Ví dụ, hãy xem DOM object cho `<input>` element. Nó thuộc class [HTMLInputElement](https://html.spec.whatwg.org/multipage/forms.html#htmlinputelement).
 
 Nó nhận properties và methods như một sự kết hợp của (liệt kê theo thứ tự inheritance):
@@ -64,19 +70,21 @@ Nó nhận properties và methods như một sự kết hợp của (liệt kê 
 - `EventTarget` – cung cấp support cho events (sẽ được cover),
 - …và cuối cùng nó kế thừa từ `Object`, vì vậy "plain object" methods như `hasOwnProperty` cũng có sẵn.
 
-Để xem DOM node class name, chúng ta có thể nhớ rằng một object thường có property `constructor`. Nó reference đến class constructor, và `constructor.name` là tên của nó:
+Nói đơn giản: `<input>` giống một người mang bảng tính của cha, sổ địa chỉ của mẹ, và chìa khóa nhà của ông. Tất cả gộp lại thành "túi đồ" đầy đủ của nó.
+
+Muốn biết một node thuộc class nào? Mẹo đơn giản: hỏi chính nó. Mỗi object có property `constructor` — giống như thẻ nhân viên đeo trên ngực, ghi rõ bạn thuộc phòng ban nào. `constructor.name` là tên của nó:
 
 ```
 alert( document.body.constructor.name ); // HTMLBodyElement
 ```
 
-…Hoặc chúng ta có thể chỉ `toString` nó:
+…Hoặc chúng ta có thể chỉ `toString` nó — cách này còn nhanh hơn nhìn thẻ nhân viên:
 
 ```
 alert( document.body ); // [object HTMLBodyElement]
 ```
 
-Chúng ta cũng có thể dùng `instanceof` để kiểm tra inheritance:
+`instanceof` giống như câu hỏi "bạn có phải hậu duệ của họ này không?". Nó kiểm tra xem object có thuộc class nào đó trong chuỗi thừa kế hay không:
 
 ```
 alert( document.body instanceof HTMLBodyElement ); // true
@@ -86,13 +94,15 @@ alert( document.body instanceof Node ); // true
 alert( document.body instanceof EventTarget ); // true
 ```
 
+Cả năm câu đều `true`. Nghĩa là: `document.body` thừa kế tài sản từ cả một dòng họ, từ `HTMLBodyElement` cho tới `EventTarget`.
+
 Như chúng ta có thể thấy, DOM nodes là regular JavaScript objects. Chúng sử dụng prototype-based classes cho inheritance.
 
 Đó cũng dễ thấy bằng cách output element với `console.dir(elem)` trong browser. Ở đó trong console bạn có thể thấy `HTMLElement.prototype`, `Element.prototype` vân vân.
 
 `console.dir(elem)` versus `console.log(elem)`
 
-Hầu hết browsers hỗ trợ hai commands trong developer tools của họ: `console.log` và `console.dir`. Chúng output arguments của chúng ra console. Cho JavaScript objects các commands này thường làm giống nhau.
+`console.log` và `console.dir` giống hai cách chụp ảnh cùng một người: một tấm toàn thân trong bối cảnh, một tấm chân dung cận cảnh. Hầu hết browsers hỗ trợ hai commands trong developer tools của họ: `console.log` và `console.dir`. Chúng output arguments của chúng ra console. Cho JavaScript objects các commands này thường làm giống nhau.
 
 Nhưng cho DOM elements chúng khác nhau:
 
@@ -103,7 +113,7 @@ Thử nó trên `document.body`.
 
 IDL in the spec
 
-Trong specification, DOM classes không được mô tả bằng JavaScript, mà bằng một [Interface description language](https://en.wikipedia.org/wiki/Interface_description_language) (IDL) đặc biệt, thường dễ hiểu.
+Tài liệu spec chính thức viết bằng "ngôn ngữ kỹ sư", không phải tiếng JavaScript. Ngôn ngữ đó là [Interface description language](https://en.wikipedia.org/wiki/Interface_description_language) (IDL) — đọc khô hơn, nhưng structure thì rõ.
 
 Trong IDL tất cả properties được prepend với types của chúng. Ví dụ, `DOMString`, `boolean` vân vân.
 
@@ -130,9 +140,11 @@ Trong IDL tất cả properties được prepend với types của chúng. Ví d
 130: 130: }
 ```
 
+> **Tóm gọn 1 câu:** Mỗi DOM node là một object thuộc một class trong chuỗi thừa kế dài (từ `EventTarget` xuống từng class thẻ cụ thể), nên nó mang theo mọi properties/methods của các cấp tổ tiên.
+
 ## [Thuộc tính "nodeType"]( #property-nodetype)
 
-Thuộc tính `nodeType` cung cấp thêm một cách, "old-fashioned" để lấy "type" của DOM node.
+Mỗi node có một mã số loại riêng, như CCCD: 1 là element, 3 là text, 9 là document. Thuộc tính `nodeType` cung cấp thêm một cách, "old-fashioned" để lấy "type" của DOM node.
 
 Nó có giá trị numeric:
 
@@ -160,11 +172,13 @@ Ví dụ:
 </body>
 ```
 
-Trong scripts hiện đại, chúng ta có thể dùng `instanceof` và các class-based tests khác để xem node type, nhưng đôi khi `nodeType` có thể đơn giản hơn. Chúng ta chỉ có thể đọc `nodeType`, không thể thay đổi nó.
+Trong scripts hiện đại, chúng ta có thể dùng `instanceof` và các class-based tests khác để xem node type, nhưng đôi khi `nodeType` có thể đơn giản hơn — chỉ so một con số. Chúng ta chỉ có thể đọc `nodeType`, không thể thay đổi nó.
+
+> **Tóm gọn 1 câu:** `nodeType` cho biết node là loại gì qua một con số bất biến (1 = element, 3 = text, 9 = document).
 
 ## [Tag: nodeName and tagName]( #tag-nodename-and-tagname)
 
-Cho một DOM node, chúng ta có thể đọc tag name của nó từ properties `nodeName` hoặc `tagName`:
+Muốn biết một node "đang đóng vai" thẻ nào? Hãy đọc tên thẻ của nó — đôi khi rất cần khi kiểm tra hoặc lọc element. Cho một DOM node, chúng ta có thể đọc tag name của nó từ properties `nodeName` hoặc `tagName`:
 
 Ví dụ:
 
@@ -175,7 +189,7 @@ alert( document.body.tagName ); // BODY
 
 Có sự khác biệt nào giữa `tagName` và `nodeName`?
 
-Chắc chắn, sự khác biệt được phản ánh trong tên của chúng, nhưng thực sự hơi tinh tế.
+Chắc chắn, sự khác biệt được phản ánh trong tên của chúng, nhưng thực sự hơi tinh tế. Hãy hình dung: `tagName` là "chứng minh nhân dân của element", còn `nodeName` là "giấy tờ tùy thân dùng cho mọi loại node".
 
 - Property `tagName` chỉ tồn tại cho `Element` nodes.
 - `nodeName` được định nghĩa cho bất kỳ `Node` nào:
@@ -207,13 +221,17 @@ Tag name luôn uppercase trừ XML mode
 
 Browser có hai modes xử lý documents: HTML và XML. Thông thường HTML-mode được dùng cho webpages. XML-mode được enable khi browser nhận XML-document với header: `Content-Type: application/xml+xhtml`.
 
-Trong HTML mode `tagName/nodeName` luôn uppercased: nó là `BODY` cho cả `<body>` hoặc `<BoDy>`.
+Trong HTML mode `tagName/nodeName` luôn uppercased — browser tự "viết hoa" dù bạn gõ thế nào: nó là `BODY` cho cả `<body>` hoặc `<BoDy>`.
 
 Trong XML mode case được giữ "as is". Ngày nay XML mode hiếm khi được dùng.
 
+> **Tóm gọn 1 câu:** `tagName` chỉ có ở element còn `nodeName` có ở mọi node, và trong HTML mode cả hai luôn trả về chữ in hoa.
+
 ## [innerHTML: nội dung]( #innerhtml-the-contents)
 
-Property [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) cho phép lấy HTML bên trong element dưới dạng string.
+Đây là một trong những "công cụ đập xây" mạnh nhất của DOM: đọc và thay toàn bộ nội dung bên trong một element. Property [innerHTML](https://w3c.github.io/DOM-Parsing/#the-innerhtml-mixin) cho phép lấy HTML bên trong element dưới dạng string.
+
+Hãy nghĩ `innerHTML` như ruột của một hộp quà: bạn mở hộp ra, thấy hết mọi thứ bên trong, và có thể đổ toàn bộ đồ cũ đi rồi nhét đồ mới vào.
 
 Chúng ta cũng có thể modify nó. Vì vậy đó là một trong những cách mạnh mẽ nhất để thay đổi page.
 
@@ -232,7 +250,7 @@ Ví dụ dưới đây hiển thị contents của `document.body` và sau đó 
 </body>
 ```
 
-Chúng ta có thể thử chèn invalid HTML, browser sẽ fix errors của chúng ta:
+Chúng ta có thể thử chèn invalid HTML, browser sẽ fix errors của chúng ta — giống như thợ sửa ống nước tự nối lại đoạn ống bạn lắp sai:
 
 ```
 <body>
@@ -247,9 +265,13 @@ Chúng ta có thể thử chèn invalid HTML, browser sẽ fix errors của chú
 
 Scripts don't execute
 
+Lưu ý một "cạm bẫy" thú vị: script chèn vào bằng `innerHTML` sẽ nằm trong HTML nhưng không chạy. Giống như dán tờ ghi chú lên tường — chữ thì có, nhưng không ai đọc to lên.
+
 Nếu `innerHTML` chèn `<script>` tag vào document – nó trở thành một phần của HTML, nhưng không execute.
 
 ### [Cẩn thận: "innerHTML+=" làm full overwrite]( #can-than-innerhtml-lam-full-overwrite)
+
+Mục này cảnh báo một lỗi rất dễ gặp khi cộng dồn HTML. Đọc kỹ để tránh "xóa nhầm" dữ liệu người dùng.
 
 Chúng ta có thể append HTML vào element bằng cách dùng `elem.innerHTML+="more html"`.
 
@@ -260,7 +282,7 @@ chatDiv.innerHTML += "<div>Hello<img src='smile.gif'/> !</div>";
 chatDiv.innerHTML += "How goes?";
 ```
 
-Nhưng chúng ta nên rất cẩn trọng khi làm như vậy, vì những gì đang xảy ra *không phải* là addition, mà là full overwrite.
+Nhưng chúng ta nên rất cẩn trọng khi làm như vậy, vì những gì đang xảy ra *không phải* là addition, mà là full overwrite. Nghĩa là: bạn không "chêm thêm đồ vào hộp", mà vứt cả hộp cũ rồi đóng một hộp mới.
 
 Về mặt kỹ thuật, hai dòng này làm điều giống nhau:
 
@@ -283,9 +305,11 @@ Có những side-effects khác nữa. Ví dụ, nếu existing text đã đượ
 
 May mắn thay, có các cách khác để thêm HTML bên cạnh `innerHTML`, và chúng ta sẽ học chúng sớm.
 
+> **Tóm gọn 1 câu:** `innerHTML+=` không chêm thêm mà xóa sạch rồi viết lại toàn bộ, nên có thể làm mất ảnh, selection và text người dùng đang nhập.
+
 ## [outerHTML: full HTML của element]( #outerhtml-full-html-of-the-element)
 
-Property `outerHTML` chứa full HTML của element. Đó giống như `innerHTML` cộng với chính element đó.
+Nếu `innerHTML` là ruột bên trong hộp, thì `outerHTML` là cả hộp kể cả vỏ hộp. Property `outerHTML` chứa full HTML của element. Đó giống như `innerHTML` cộng với chính element đó.
 
 Đây là ví dụ:
 
@@ -317,11 +341,13 @@ Xét ví dụ:
 </script>
 ```
 
-Trông thật kỳ lạ, đúng không?
+Trông thật kỳ lạ, đúng không? Đây chính là điểm "bẫy" nhất của `outerHTML`.
 
 Ở dòng `(*)` chúng ta replace `div` với `<p>A new element</p>`. Trong outer document (DOM) chúng ta có thể thấy new content thay vì `<div>`. Nhưng, như chúng ta thấy ở dòng `(**)`, giá trị của `div` variable cũ không thay đổi!
 
 Gán `outerHTML` không modify DOM element (object được reference bởi, trong trường hợp này, variable 'div'), mà remove nó khỏi DOM và chèn new HTML vào vị trí của nó.
+
+Một ví dụ đời thường: bạn thay "người đứng gác" bằng người khác. Người cũ ra về (biến `div` vẫn trỏ tới họ), người mới đứng vào vị trí. Bạn vẫn nắm tay người cũ, nhưng họ không còn đứng ở gác nữa.
 
 Vì vậy những gì xảy ra trong `div.outerHTML=...` là:
 
@@ -333,11 +359,15 @@ Rất dễ mắc lỗi ở đây: modify `div.outerHTML` và sau đó tiếp t�
 
 Chúng ta có thể viết vào `elem.outerHTML`, nhưng nên nhớ rằng nó không thay đổi element chúng ta đang viết ('elem'). Nó đặt new HTML vào vị trí của nó thay thế. Chúng ta có thể get references đến new elements bằng cách query DOM.
 
+> **Tóm gọn 1 câu:** Ghi vào `outerHTML` không sửa element hiện có mà thay nó bằng HTML mới trong DOM, nên biến cũ trỏ tới node đã bị "sa thải".
+
 ## [nodeValue/data: text node content]( #nodevalue-data-text-node-content)
+
+`innerHTML` chỉ "mở ruột" được element. Vậy muốn đọc/đổi chữ trong text node thì sao? Đây là lúc `nodeValue` và `data` ra vào.
 
 Property `innerHTML` chỉ valid cho element nodes.
 
-Các node types khác, như text nodes, có counterparts của chúng: properties `nodeValue` và `data`. Hai properties này gần như giống nhau cho practical use, chỉ có một vài khác biệt nhỏ về specification. Vì vậy chúng ta sẽ dùng `data`, vì nó ngắn hơn.
+Các node types khác, như text nodes, có counterparts của chúng: properties `nodeValue` và `data`. Hai properties này gần như giống nhau — nghĩ như hai tên gọi chung một món đồ. Vì vậy chúng ta sẽ dùng `data`, vì nó ngắn hơn.
 
 Một ví dụ về đọc content của text node và comment:
 
@@ -367,9 +397,13 @@ Cho text nodes chúng ta có thể tưởng tượng lý do để đọc hoặc 
 
 …Sau đó JavaScript có thể đọc nó từ property `data` và xử lý embedded instructions.
 
+> **Tóm gọn 1 câu:** Với text node và comment, dùng `data` (hoặc `nodeValue`) để đọc và sửa nội dung — đó là "ruột" của chúng, vì `innerHTML` không áp dụng được.
+
 ## [textContent: pure text]( #textcontent-pure-text)
 
-Property `textContent` cung cấp quyền truy cập vào *text* bên trong element: chỉ text, trừ đi tất cả `<tags>`.
+Mục này giải quyết nhu cầu rất thực tế: lấy hoặc đặt **chỉ chữ** trong element, bỏ qua mọi thẻ. Property `textContent` cung cấp quyền truy cập vào *text* bên trong element: chỉ text, trừ đi tất cả `<tags>`.
+
+Hãy tưởng tượng bạn "bóc vỏ" cây viết: vứt hết lớp nhựa và linh kiện, chỉ giữ lại lõi mực — đó là `textContent`.
 
 Ví dụ:
 
@@ -415,9 +449,13 @@ So sánh hai cái:
 
 Trong hầu hết các cases, chúng ta expect text từ user, và muốn treat nó như text. Chúng ta không muốn unexpected HTML trong site của mình. Gán vào `textContent` làm chính xác điều đó.
 
+> **Tóm gọn 1 câu:** `textContent` đọc/ghi chữ thuần (đã bóc hết thẻ), và khi ghi thì mọi ký tự của user được hiển thị nguyên văn — an toàn hơn `innerHTML`.
+
 ## [Thuộc tính "hidden"]( #property-hidden)
 
-Attribute "hidden" và DOM property chỉ định element có visible hay không.
+Mục này dạy một cách gọn lẹ để ẩn/hiện element mà không cần đụng tới CSS. Attribute "hidden" và DOM property chỉ định element có visible hay không.
+
+Hãy coi `hidden` như công tắc đèn: bật (`true`) là tắt đèn — element biến mất; tắt (`false`) là đèn sáng lại.
 
 Chúng ta có thể dùng nó trong HTML hoặc gán nó bằng JavaScript, như thế này:
 
@@ -433,7 +471,7 @@ Chúng ta có thể dùng nó trong HTML hoặc gán nó bằng JavaScript, như
 </script>
 ```
 
-Về mặt kỹ thuật, `hidden` hoạt động giống như `style="display:none"`. Nhưng nó ngắn hơn để viết.
+Về mặt kỹ thuật, `hidden` hoạt động giống như `style="display:none"`. Nhưng nó ngắn hơn để viết — giống gọi món "cà phê sữa" thay vì đọc cả công thức pha chế.
 
 Đây là một element nhấp nháy:
 
@@ -445,9 +483,11 @@ Về mặt kỹ thuật, `hidden` hoạt động giống như `style="display:no
 </script>
 ```
 
+> **Tóm gọn 1 câu:** `hidden = true` ẩn element đi như `display:none`, chỉ gọn hơn và bật/tắt dễ dàng bằng JavaScript.
+
 ## [More properties]( #more-properties)
 
-DOM elements cũng có thêm properties, đặc biệt là những thứ phụ thuộc vào class:
+Mỗi loại thẻ có "đồ riêng" của nó: `<input>` có `value`, `<a>` có `href` — như mỗi nghề có dụng cụ riêng. DOM elements cũng có thêm properties, đặc biệt là những thứ phụ thuộc vào class:
 
 - `value` – value cho `<input>`, `<select>` và `<textarea>` (`HTMLInputElement`, `HTMLSelectElement`…).
 - `href` – "href" cho `<a href="...">` (`HTMLAnchorElement`).
@@ -466,11 +506,13 @@ Ví dụ:
 </script>
 ```
 
-Hầu hết standard HTML attributes có corresponding DOM property, và chúng ta có thể truy cập nó như vậy.
+Hầu hết standard HTML attributes có corresponding DOM property, và chúng ta có thể truy cập nó như vậy. Quy tắc nhớ nhanh: attribute viết trong HTML thường xuất hiện lại thành property trên object.
 
 Nếu chúng ta muốn biết full list của supported properties cho một class cho trước, chúng ta có thể tìm chúng trong specification. Ví dụ, `HTMLInputElement` được documented tại <https://html.spec.whatwg.org/#htmlinputelement>.
 
 Hoặc nếu chúng ta muốn lấy chúng nhanh hoặc quan tâm đến browser specification cụ thể – chúng ta luôn có thể output element bằng `console.dir(elem)` và đọc properties. Hoặc explore "DOM properties" trong Elements tab của browser developer tools.
+
+> **Tóm gọn 1 câu:** Element nào cũng có thêm properties theo class của nó (`value`, `href`, `id`...), xem nhanh bằng `console.dir` hoặc tra spec.
 
 ## [Summary]( #summary)
 
@@ -503,6 +545,8 @@ DOM nodes cũng có các properties khác tùy vào class của chúng. Ví dụ
 
 Tuy nhiên, HTML attributes và DOM properties không phải lúc nào cũng giống nhau, như chúng ta sẽ thấy ở chương tiếp theo.
 
+> **Tóm gọn 1 câu:** Mỗi node mang đầy đủ properties nhờ chuỗi thừa kế class, với bộ "cốt lõi" gồm `nodeType`, `nodeName/tagName`, `innerHTML`, `outerHTML`, `nodeValue/data`, `textContent` và `hidden`.
+
 ---
 
 ---
@@ -515,7 +559,7 @@ Tuy nhiên, HTML attributes và DOM properties không phải lúc nào cũng gi�
 
 importance: 5
 
-Có một tree structured dưới dạng nested `ul/li`.
+Bài này tập cho bạn "đếm người trong gia đình" của mỗi node — kỹ năng duyệt cây rất hay dùng. Có một tree structured dưới dạng nested `ul/li`.
 
 Viết code mà cho mỗi `<li>` hiển thị:
 
@@ -538,7 +582,7 @@ for (let li of document.querySelectorAll('li')) {
 
 Trong loop chúng ta cần lấy text bên trong mỗi `li`.
 
-Chúng ta có thể đọc text từ first child node của `li`, đó là text node:
+Chúng ta có thể đọc text từ first child node của `li`, đó là text node. Dùng `data` như đã học ở trên:
 
 ```
 for (let li of document.querySelectorAll('li')) {
@@ -548,15 +592,17 @@ for (let li of document.querySelectorAll('li')) {
 }
 ```
 
-Sau đó chúng ta có thể lấy số descendants như `li.getElementsByTagName('li').length`.
+Sau đó chúng ta có thể lấy số descendants như `li.getElementsByTagName('li').length` — thẻ `<li>` tìm được bên trong nó chính là con cháu.
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/F1UQNdzRcv7xkTpk?p=preview)
+
+> **Tóm gọn 1 câu:** Duyệt từng `li`, lấy text qua `firstChild.data` và đếm con cháu bằng `getElementsByTagName('li').length`.
 
 ### [What's in the nodeType?]( #what-s-in-the-nodetype)
 
 importance: 5
 
-Script dưới đây hiển thị gì?
+Đố nhỏ về thứ tự xử lý của browser — trả lời được là bạn đã hiểu cách script chạy trong trang. Script dưới đây hiển thị gì?
 
 ```
 <html>
@@ -574,6 +620,8 @@ solution
 
 Đây có một catch.
 
+Hãy tưởng tượng browser là người đọc sách: khi gặp `<script>`, nó dừng lại đọc hết script trước khi lật sang trang sau. Nên tại thời điểm đó, "last child" của body chính là thẻ `<script>`.
+
 Khi `<script>` executes last DOM node chính xác là `<script>`, vì browser chưa process phần còn lại của page.
 
 Vì vậy result là `1` (element node).
@@ -590,11 +638,13 @@ Vì vậy result là `1` (element node).
 </html>
 ```
 
+> **Tóm gọn 1 câu:** Kết quả là `1`, vì khi script chạy thì thẻ `<script>` chính là node cuối cùng của body.
+
 ### [Tag in comment]( #tag-in-comment)
 
 importance: 3
 
-Mã này hiển thị gì?
+Đố vui kết hợp `innerHTML` và comment — xem bạn nhớ được bài học "innerHTML không chạy script" và `tagName` in hoa không. Mã này hiển thị gì?
 
 ```
 <script>
@@ -626,11 +676,15 @@ Those gì đang xảy ra step by step:
 2. Comment bây giờ là only child node, vì vậy chúng ta lấy nó trong `body.firstChild`.
 3. Property `data` của comment là contents của nó (bên trong `<!--...-->`): `"BODY"`.
 
+Nói cách khác: chúng ta nhét chữ "BODY" vào một "hộp comment", rồi mở hộp đọc lại.
+
+> **Tóm gọn 1 câu:** Kết quả là `BODY` — body được thay bằng comment `<!--BODY-->`, và `data` của comment chính là chữ bên trong nó.
+
 ### [Where's the "document" in the hierarchy?]( #where-s-the-document-in-the-hierarchy)
 
 importance: 4
 
-Class nào mà `document` thuộc về?
+Bài tập cuối cùng: lần dấu vết "gia phả" của `document`. Class nào mà `document` thuộc về?
 
 Địa vị của nó trong DOM hierarchy là gì?
 
@@ -656,7 +710,7 @@ Vì vậy, `document` là instance của class `HTMLDocument`.
 
 Đúng, chúng ta có thể browse specification, nhưng sẽ nhanh hơn để tự tìm ra.
 
-Hãy traverse prototype chain qua `__proto__`.
+Hãy traverse prototype chain qua `__proto__` — cứ tưởng tượng như lần theo "họ" ghi ở mỗi tầng: con ghi tên cha, cha ghi tên ông...
 
 Như chúng ta biết, methods của một class nằm trong `prototype` của constructor. Ví dụ, `HTMLDocument.prototype` có methods cho documents.
 
@@ -677,3 +731,5 @@ alert(HTMLDocument.prototype.__proto__.__proto__.constructor.name); // Node
 Đó là hierarchy.
 
 Chúng ta cũng có thể examine object bằng `console.dir(document)` và thấy các names này bằng cách mở `__proto__`. Console lấy chúng từ `constructor` internally.
+
+> **Tóm gọn 1 câu:** `document` là instance của `HTMLDocument`, nằm trên chuỗi thừa kế `HTMLDocument → Document → Node` — có thể tự lần ra bằng `__proto__` và `constructor.name`.

@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Pointer events are a modern way to handle input from a variety of pointing devices, such as a mouse, a pen/stylus, a touchscreen, and so on.
+Pointer events are a modern way to handle input from a variety of pointing devices, such as a mouse, a pen/stylus, a touchscreen, and so on. Think of it as a universal key: before, each "tool" (mouse, pen, finger) needed its own set of event keys; pointer events are one key that opens them all.
 
 ## [The brief history](#the-brief-history)
+
+This section tells the short story of where pointer events came from. Knowing the background makes it clear why they exist to replace mouse and touch events.
 
 Let’s make a small overview, so that you understand the general picture and the place of Pointer Events among other event types.
 
@@ -14,11 +16,11 @@ Let’s make a small overview, so that you understand the general picture and th
 
   Then touch devices became widespread, phones and tablets in particular. For the existing scripts to work, they generated (and still generate) mouse events. For instance, tapping a touchscreen generates `mousedown`. So touch devices worked well with web pages.
 
-  But touch devices have more capabilities than a mouse. For example, it’s possible to touch multiple points at once (“multi-touch”). Although, mouse events don’t have necessary properties to handle such multi-touches.
+  But touch devices have more capabilities than a mouse. For example, it’s possible to touch multiple points at once (“multi-touch”) — like pinching two fingers to zoom a photo. Although, mouse events don’t have necessary properties to handle such multi-touches.
 - So touch events were introduced, such as `touchstart`, `touchend`, `touchmove`, that have touch-specific properties (we don’t cover them in detail here, because pointer events are even better).
 
   Still, it wasn’t enough, as there are many other devices, such as pens, that have their own features. Also, writing code that listens for both touch and mouse events was cumbersome.
-- To solve these issues, the new standard Pointer Events was introduced. It provides a single set of events for all kinds of pointing devices.
+- To solve these issues, the new standard Pointer Events was introduced. It provides a single set of events for all kinds of pointing devices — one key that opens every lock.
 
 As of now, [Pointer Events Level 2](https://www.w3.org/TR/pointerevents2/) specification is supported in all major browsers, while the newer [Pointer Events Level 3](https://w3c.github.io/pointerevents/) is in the works and is mostly compatible with Pointer Events level 2.
 
@@ -28,7 +30,11 @@ Then your code will work well with both touch and mouse devices.
 
 That said, there are some important peculiarities that one should know in order to use Pointer Events correctly and avoid surprises. We’ll make note of them in this article.
 
+> **One-line summary:** Pointer events replace both mouse and touch events with one set for every pointing device — and all major browsers support them today.
+
 ## [Pointer event types](#pointer-event-types)
+
+This section maps pointer event names to their mouse counterparts. Learn the renaming rule and converting old code is nearly free.
 
 Pointer events are named similarly to mouse events:
 
@@ -45,19 +51,25 @@ Pointer events are named similarly to mouse events:
 | `gotpointercapture` | - |
 | `lostpointercapture` | - |
 
+> **How to read it:** each row is an equivalent pair — left is the new pointer name, right is the old mouse name; the last three rows show `-` because they have no mouse counterpart.
+
 As we can see, for every `mouse<event>`, there’s a `pointer<event>` that plays a similar role. Also there are 3 additional pointer events that don’t have a corresponding `mouse...` counterpart, we’ll explain them soon.
 
 Replacing `mouse<event>` with `pointer<event>` in our code
 
-We can replace `mouse<event>` events with `pointer<event>` in our code and expect things to continue working fine with mouse.
+We can replace `mouse<event>` events with `pointer<event>` in our code and expect things to continue working fine with mouse. Think of it as renaming "car" to "vehicle" — everything runs the same, just covers more.
 
 The support for touch devices will also “magically” improve. Although, we may need to add `touch-action: none` in some places in CSS. We’ll cover it below in the section about `pointercancel`.
 
+> **One-line summary:** Swap `mouse` for `pointer` in event names and the code works for both mouse and touch — just remember to add `touch-action: none` where needed.
+
 ## [Pointer event properties](#pointer-event-properties)
+
+This section introduces the "signature" properties only pointer events have. You need them to tell fingers apart and to know which device is in play.
 
 Pointer events have the same properties as mouse events, such as `clientX/Y`, `target`, etc., plus some others:
 
-- `pointerId` – the unique identifier of the pointer causing the event.
+- `pointerId` – the unique identifier of the pointer causing the event. Think of it as a name tag pinned to each finger.
 
   Browser-generated. Allows us to handle multiple pointers, such as a touchscreen with stylus and multi-touch (examples will follow).
 - `pointerType` – the pointing device type. Must be a string, one of: “mouse”, “pen” or “touch”.
@@ -75,11 +87,15 @@ Some pointer devices measure contact area and pressure, e.g. for a finger on the
 
 These properties aren’t supported by most devices, so they are rarely used. You can find the details about them in the [specification](https://w3c.github.io/pointerevents/#pointerevent-interface) if needed.
 
+> **One-line summary:** Three properties to remember: `pointerId` (the pointer's name tag), `pointerType` (mouse/pen/touch), and `isPrimary` (the lead finger) — the rest are device-specific extras.
+
 ## [Multi-touch](#multi-touch)
+
+This section covers handling several fingers touching at once — something mouse events can't do at all. You need it for pinch-zoom, dragging multiple objects, and similar gestures.
 
 One of the things that mouse events totally don’t support is multi-touch: a user can touch in several places at once on their phone or tablet, or perform special gestures.
 
-Pointer Events allow handling multi-touch with the help of the `pointerId` and `isPrimary` properties.
+Pointer Events allow handling multi-touch with the help of the `pointerId` and `isPrimary` properties. Picture an airport boarding check: every passenger (finger) carries their own ticket code (`pointerId`), and the first one in line gets the "team lead" flag (`isPrimary`).
 
 Here’s what happens when a user touches a touchscreen in one place, then puts another finger somewhere else on it:
 
@@ -98,7 +114,11 @@ Here’s the demo that logs `pointerdown` and `pointerup` events:
 
 Please note: you must be using a touchscreen device, such as a phone or a tablet, to actually see the difference in `pointerId/isPrimary`. For single-touch devices, such as a mouse, there’ll be always same `pointerId` with `isPrimary=true`, for all pointer events.
 
+> **One-line summary:** Multi-touch works thanks to a unique `pointerId` per finger plus `isPrimary` marking the first one — track the ticket code and you know which finger is doing what.
+
 ## [Event: pointercancel](#event-pointercancel)
+
+This section is about `pointercancel` — the event that says "the browser just took over mid-gesture". Knowing it saves you from a drag that silently dies on phones.
 
 The `pointercancel` event fires when there’s an ongoing pointer interaction, and then something happens that causes it to be aborted, so that no more pointer events are generated.
 
@@ -122,7 +142,7 @@ Here is the flow of user actions and the corresponding events:
    - The browser now handles drag’n’drop of the image on its own. The user may even drag the ball image out of the browser, into their Mail program or a File Manager.
    - No more `pointermove` events for us.
 
-So the issue is that the browser “hijacks” the interaction: `pointercancel` fires in the beginning of the “drag-and-drop” process, and no more `pointermove` events are generated.
+So the issue is that the browser “hijacks” the interaction: `pointercancel` fires in the beginning of the “drag-and-drop” process, and no more `pointermove` events are generated. It's like a teacher being asked to leave the classroom because the school booked the room for something else.
 
 Here’s the drag’n’drop demo with logging of pointer events (only `up/down`, `move` and `cancel`) in the `textarea`:
 
@@ -147,11 +167,15 @@ As you can see, there’s no `pointercancel` any more.
 
 Now we can add the code to actually move the ball, and our drag’n’drop will work for mouse devices and touch devices.
 
+> **One-line summary:** To stop the browser hijacking your drag: disable native drag’n’drop (`ondragstart = () => false`) and set `touch-action: none` in CSS.
+
 ## [Pointer capturing](#pointer-capturing)
+
+This section explains `setPointerCapture`, the tool that makes drag'n'drop much cleaner. You need it because by default events "wander" to whatever element the pointer slides over.
 
 Pointer capturing is a special feature of pointer events.
 
-The idea is very simple, but may seem quite odd at first, as nothing like that exists for any other event type.
+The idea is very simple, but may seem quite odd at first, as nothing like that exists for any other event type. Think of it as signing an exclusive contract with one staff member — from signing to release, all your jobs automatically land on that person, no matter where you go.
 
 The main method is:
 
@@ -238,7 +262,11 @@ At the end, pointer capturing gives us two benefits:
 1. The code becomes cleaner as we don’t need to add/remove handlers on the whole `document` any more. The binding is released automatically.
 2. If there are other pointer event handlers in the document, they won’t be accidentally triggered by the pointer while the user is dragging the slider.
 
+> **One-line summary:** `setPointerCapture` routes all pointer events (until `pointerup`) to one element — cleaner code and no accidental triggers elsewhere while dragging.
+
 ### [Pointer capturing events](#pointer-capturing-events)
+
+This section adds two helper events that report capture state. Good to know for logging and debugging.
 
 There’s one more thing to mention here, for the sake of completeness.
 
@@ -247,7 +275,11 @@ There are two events associated with pointer capturing:
 - `gotpointercapture` fires when an element uses `setPointerCapture` to enable capturing.
 - `lostpointercapture` fires when the capture is released: either explicitly with `releasePointerCapture` call, or automatically on `pointerup`/`pointercancel`.
 
+> **One-line summary:** Two side events: `gotpointercapture` when capturing starts, `lostpointercapture` when it's released — handy for logs.
+
 ## [Summary](#summary)
+
+This section wraps the whole article into a few lines. If you remember only one thing, remember: rename `mouse` to `pointer` and you're most of the way there.
 
 Pointer events allow handling mouse, touch and pen events simultaneously, with a single piece of code.
 
@@ -262,3 +294,5 @@ Additional abilities of pointer events are:
 - Pointer capturing: we can retarget all pointer events to a specific element until `pointerup`/`pointercancel`.
 
 As of now, pointer events are supported in all major browsers, so we can safely switch to them, especially if IE10- and Safari 12- are not needed. And even with those browsers, there are polyfills that enable the support of pointer events.
+
+> **One-line summary:** Pointer events are one set for every pointing device — rename `mouse` to `pointer`, remember `touch-action: none`, and use capture for clean drag'n'drop.

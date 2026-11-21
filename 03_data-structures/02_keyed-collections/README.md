@@ -4,6 +4,8 @@
 
 ## Khái niệm cốt lõi
 
+Mục này là "bản đồ giới thiệu cả gia đình": bảng dưới so 4 cấu trúc theo 5 tiêu chí — nhìn một bảng là biết cả bộ tứ.
+
 | Collection | Key Type | Duplicate | Weak refs | Iterate | Size |
 |---|---|---|---|---|---|
 | **Map** | Any | Unique keys | No | keys/values/entries | .size |
@@ -11,9 +13,15 @@
 | **Set** | Any | Unique values | No | values/entries | .size |
 | **WeakSet** | Object only | Unique values | Yes (GC-friendly) | No | No .size |
 
+> **Cách đọc bảng này:** đọc theo cặp hàng: Map/WeakMap là cặp "key → value", Set/WeakSet là cặp "giá trị duy nhất"; trong mỗi cặp, hàng có "Weak" = hy sinh iterate/size để đổi lấy GC tự dọn.
+
 Bộ tứ này chia làm 2 cặp: **Map/WeakMap** (key → value) và **Set/WeakSet** (giá trị duy nhất). Tiền tố "Weak" nghĩa là *không giữ chặt* key/value — khi không còn ai tham chiếu nữa, garbage collector (GC) tự dọn entry. Đổi lại, Weak không iterate được và không có `.size`.
 
+> **Tóm gọn 1 câu:** Chọn trong bộ tứ bằng 2 câu hỏi: cần "key → value" hay "tập duy nhất", và có muốn GC tự dọn (weak) hay cần duyệt/đếm (strong).
+
 ### Map vs Object — Sự khác biệt quan trọng
+
+Mục này là "trận đấu riêng" giữa Map và Object — trận đấu hay gặp nhất trong thực chiến.
 
 | | Object | Map |
 |---|---|---|
@@ -25,29 +33,33 @@ Bộ tứ này chia làm 2 cặp: **Map/WeakMap** (key → value) và **Set/Weak
 | Enumerable | Yes (affects for..in) | No (invisible to for..in) |
 | Default keys | inherits from Object.prototype | None |
 
+> **Cách đọc bảng này:** 2 hàng quyết định là "Key type" và "Enumerable" — Map nhận key bất kỳ và "vô hình" với `for..in`; các hàng còn lại cho thấy Object vẫn hợp lệ khi cấu trúc tĩnh.
+
 Chi tiết về thứ tự key đáng nhớ: với **Object**, các key dạng số nguyên (integer-like) được sắp xếp tăng dần trước, sau đó mới đến key string theo thứ tự chèn. Với **Map**, mọi key (kể cả số) đều giữ đúng thứ tự chèn. Nếu code của bạn phụ thuộc thứ tự lặp, Map an toàn hơn.
 
-```js
-const obj = { 10: "a", 2: "b", 1: "c" };
-Object.keys(obj);          // ["1", "2", "10"] — integer-like keys được sort!
-
-const map = new Map([[10, "a"], [2, "b"], [1, "c"]]);
-[...map.keys()];           // [10, 2, 1] — giữ đúng thứ tự chèn
-```
+> 📄 **Code ví dụ:** [`examples/01-map-vs-object-su-khac-biet-quan-trong.js`](examples/01-map-vs-object-su-khac-biet-quan-trong.js)
 
 ### So sánh thuật toán so sánh key
+
+Mục này đi sâu "luật nhận mặt" của key — vì sao Map/Set nhận diện key khác object thường.
 
 - **Object**: key bị ép thành string, so sánh string.
 - **Map/Set**: dùng **SameValueZero** — gần giống `===` nhưng `NaN` bằng `NaN` và `-0` trùng `+0`. Chi tiết thuật toán xem `04_equality-comparisons/03_samevaluezero`.
 
 ## Điểm mạnh
 
+Mục này là "bảng thành tích" của cả bộ tứ — mỗi cấu trúc một dòng sức mạnh riêng.
+
 - Map: any key type, fast get/set, size tracking
 - Set: O(1) membership test, auto-dedup
 - WeakMap/WeakSet: no memory leaks, attach metadata safely
 - All preserve insertion order
 
+> **Tóm gọn 1 câu:** Bộ tứ keyed collection giải quyết trọn vẹn bài toán "key/giá trị đặc biệt" — mạnh ở tra cứu O(1) và thứ tự chèn, yếu ở serialize JSON.
+
 ## Bẫy thường gặp
+
+Mục này là 5 bẫy chung của cả bộ tứ — bẫy cuối (lạm dụng Map khi Object đủ) là bẫy "tư duy" chứ không phải bẫy cú pháp.
 
 - Map key object reference, không structural equality
 - Set.add returns the Set (chainable)
@@ -57,27 +69,15 @@ const map = new Map([[10, "a"], [2, "b"], [1, "c"]]);
 
 ## Memory leak kinh điển — lý do WeakMap tồn tại
 
-```js
-// ❌ LEAK: Map giữ strong reference tới DOM node
-const cache = new Map();
-function attach(el) {
-  cache.set(el, { lastClick: Date.now() });
-}
-document.querySelectorAll(".btn").forEach(attach);
-// User điều hướng SPA: các node bị remove khỏi DOM,
-// NHƯNG Map vẫn giữ reference → GC không thể thu hồi → memory tăng mãi.
+Mục này là "vở kịch một màn" giải thích vì sao WeakMap ra đời: xem demo, rồi kiểm chứng bằng DevTools.
 
-// ✅ WeakMap: node bị remove + không còn biến nào tham chiếu → entry tự biến mất
-const cache2 = new WeakMap();
-function attach2(el) {
-  cache2.set(el, { lastClick: Date.now() });
-}
-// Không cần hàm cleanup — GC tự lo.
-```
+> 📄 **Code ví dụ:** [`examples/02-memory-leak-kinh-ien-ly-do-weakmap-ton.js`](examples/02-memory-leak-kinh-ien-ly-do-weakmap-ton.js)
 
 Cách kiểm chứng: mở DevTools → tab Memory → chụp heap snapshot trước/sau khi remove node. Với Map bạn sẽ thấy array của node còn trong heap; với WeakMap thì không.
 
 ## Khi nào dùng
+
+Mục này là "phân vai nhanh" của cả bộ tứ — mỗi dòng một vai, không đụng hàng.
 
 - Map: cache, counter, config with object keys
 - Set: dedup array, membership testing
@@ -86,65 +86,23 @@ Cách kiểm chứng: mở DevTools → tab Memory → chụp heap snapshot trư
 
 ## Ví dụ
 
-```js
-// Map
-const m = new Map([[1, 'one'], [2, 'two']]);
-m.set({id: 1}, 'object-key'); // object key works!
-m.get(1); // 'one'
-
-// Set
-const s = new Set([1, 2, 2, 3]); // Set {1, 2, 3}
-s.has(2); // true
-s.add(4); // returns Set, chainable
-
-// WeakMap
-const wm = new WeakMap();
-const obj = {};
-wm.set(obj, 'data');
-// obj bị GC -> wm entry tự động remove
-
-// Set operations
-const a = new Set([1, 2, 3]);
-const b = new Set([2, 3, 4]);
-const union = new Set([...a, ...b]);           // {1,2,3,4}
-const intersect = new Set([...a].filter(x => b.has(x))); // {2,3}
-const diff = new Set([...a].filter(x => !b.has(x)));     // {1}
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du.js`](examples/03-vi-du.js)
 
 ### ES2024 — Set có sẵn các phép toán tập hợp
 
+Mục này công bố "nâng cấp lớn" của Set năm 2024: các phép toán tập hợp giờ là method built-in — khỏi viết tay.
+
 Từ 2024, Set có method built-in (Chrome 122+, Firefox 127+, Safari 17+), không cần spread/filter nữa:
 
-```js
-const a = new Set([1, 2, 3]);
-const b = new Set([2, 3, 4]);
-
-a.union(b);                 // Set {1,2,3,4}
-a.intersection(b);          // Set {2,3}
-a.difference(b);            // Set {1}
-a.symmetricDifference(b);   // Set {1,4}
-a.isSubsetOf(b);            // false
-a.isDisjointFrom(b);        // false
-```
+> 📄 **Code ví dụ:** [`examples/04-es2024-set-co-san-cac-phep-toan-tap.js`](examples/04-es2024-set-co-san-cac-phep-toan-tap.js)
 
 ## WeakRef & FinalizationRegistry — phần mở rộng của "weak" family
 
+Mục này giới thiệu 2 API "họ hàng xa" của weak reference — đọc để biết tồn tại và cảnh giác, không vội dùng.
+
 WeakMap/WeakSet không phải thứ duy nhất làm việc với weak reference. ES2021 bổ sung thêm 2 API cùng "họ" (xem chi tiết: `js-info/vi/14_misc/weakref-finalizationregistry/` trong mirror javascript.info):
 
-```js
-// WeakRef — giữ tham chiếu YẾU tới object, không chặn GC
-let target = { heavy: new Array(1_000_000).fill("data") };
-const ref = new WeakRef(target);
-ref.deref();          // object (còn sống)
-// ... target = null; GC chạy ...
-ref.deref();          // undefined — object đã bị thu hồi
-
-// FinalizationRegistry — nhận callback khi object bị GC
-const registry = new FinalizationRegistry((heldValue) => {
-  console.log(`Object ${heldValue} đã bị GC thu hồi`);
-});
-registry.register(target, "my-resource");
-```
+> 📄 **Code ví dụ:** [`examples/05-weakref-finalizationregistry-phan-mo-rong-cua-weak-family.js`](examples/05-weakref-finalizationregistry-phan-mo-rong-cua-weak-family.js)
 
 ⚠️ **Cảnh báo quan trọng** khi dùng:
 
@@ -155,6 +113,8 @@ registry.register(target, "my-resource");
 Với 99% nhu cầu gắn dữ liệu vào object/DOM node, **WeakMap là lựa chọn đúng** — đừng vội dùng WeakRef.
 
 ## Chọn cấu trúc nào? Cây quyết định
+
+Mục này là "sơ đồ chỉ đường" — đi từ câu hỏi trên cùng xuống, mỗi nhánh là một đáp án.
 
 ```
 Cần ánh xạ key → value?
@@ -179,6 +139,8 @@ Rất nhiều người đặt `new Map()` cho mọi thứ — đây là sự th�
 Dùng Map khi thật sự cần: key là object, size động, duyệt theo thứ tự chèn.
 
 ## Bài trong nhóm
+
+Mục này là "mục lục" của 4 bài con — mỗi bài đi sâu một cấu trúc.
 
 - `01_map/` — Map chi tiết (so sánh với Object, iteration, cache pattern)
 - `02_weakmap/` — WeakMap chi tiết (private data, metadata, memory leak)

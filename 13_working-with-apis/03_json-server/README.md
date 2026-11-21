@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu "cây gậy phép thuật" của dân frontend: một file JSON biến thành REST API — đọc để biết vì sao bạn không cần chờ backend mới học được fetch/CRUD.
+
+Hãy hình dung JSON Server như một **nhà hàng bản sao**: chưa cần đầu bếp thật (backend), nhưng quầy order, thực đơn và cách phục vụ (REST endpoint) y hệt nhà hàng thật — đủ để bạn tập làm khách (fetch) từ bây giờ.
+
 **JSON Server** là một công cụ chạy bằng Node.js, biến một **file JSON** thành một **REST API giả lập** (fake REST server) — phục vụ mục đích **prototyping / phát triển frontend** mà không cần backend thật.
 
 JSON Server tự động tạo ra các endpoint CRUD dựa trên cấu trúc JSON của bạn. Chỉ cần một file `server.json` và một lệnh — bạn có server RESTfull chạy ngay lập tức.
@@ -9,17 +13,7 @@ JSON Server tự động tạo ra các endpoint CRUD dựa trên cấu trúc JSO
 ### Tự động generated routes
 
 Với file JSON:
-```json
-{
-  "courses": [
-    { "id": 1, "name": "HTML", "price": 0 },
-    { "id": 2, "name": "CSS", "price": 0 }
-  ],
-  "posts": [
-    { "id": 1, "title": "Post 1" }
-  ]
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-tu-ong-generated-routes.json`](examples/01-tu-ong-generated-routes.json)
 
 JSON Server tự động tạo:
 - `GET /courses` → toàn bộ mảng
@@ -29,7 +23,11 @@ JSON Server tự động tạo:
 - `PATCH /courses/1` → cập nhật một phần
 - `DELETE /courses/1` → xóa
 
+> **Tóm gọn 1 câu:** JSON Server "đọc" cấu trúc file JSON của bạn rồi tự bày sẵn cả 5 thao tác CRUD — bạn chỉ cần viết đúng tên resource.
+
 ### Advanced query parameters
+
+Mục dưới đây là các "chiêu" query mạnh như server thật: lọc giá, sort, phân trang, tìm mờ.
 
 ```
 GET /courses?price_gte=100     // price >= 100
@@ -41,18 +39,11 @@ GET /courses/name_like=HTML   // fuzzy search
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này gồm ba phần: cách cài đặt chạy, cấu trúc thư mục tối thiểu, và bảng CLI options — đọc một lượt là dựng được server giả lập đầu tiên.
+
 ### Cài đặt và chạy
 
-```bash
-# Cài global (hoặc dùng npx không cần install)
-npm i -g json-server
-
-# Chạy server
-json-server --watch server.json --port 3000
-
-# Hoặc one-liner không cần install
-npx json-server --watch server.json --port 3000
-```
+> 📄 **Code ví dụ:** [`examples/02-cai-at-va-chay.sh`](examples/02-cai-at-va-chay.sh)
 
 ### File structure
 
@@ -65,18 +56,7 @@ project/
 
 ### server.json example
 
-```json
-{
-  "courses": [
-    { "id": 1, "name": "HTML", "description": "Free", "level": "beginner" },
-    { "id": 2, "name": "CSS", "description": "Free", "level": "beginner" },
-    { "id": 3, "name": "JavaScript", "description": "Free", "level": "intermediate" }
-  ],
-  "students": [
-    { "id": 1, "name": "Minh", "enrolledCourseIds": [1, 2] }
-  ]
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-server-json-example.json`](examples/03-server-json-example.json)
 
 ### CLI options
 
@@ -90,7 +70,11 @@ project/
 | `--middlewares` | — | Express middlewares |
 | `--id` | `"id"` | Field name cho auto-ID |
 
+> **Cách đọc bảng này:** 90% trường hợp bạn chỉ cần hai option: `--watch` (tự reload khi sửa file) và `--port` (đổi cổng khi 3000 bị chiếm) — các option còn lại dùng khi cần cấu hình nâng cao.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tổng hợp lý do JSON Server là "bàn tập viết" chuẩn của mọi người học frontend.
 
 1. **Tạo full-CRUD API** chỉ trong vài giây, không viết backend.
 2. **Dữ liệu trong `server.json`** thay đổi trực quan — thêm/sửa/xóa là update file.
@@ -101,66 +85,42 @@ project/
 7. **RESTful conventions** — đúng chuẩn HTTP methods và status codes.
 8. **Micro-serialization** — tự động format JSON response.
 
+> **Tóm gọn 1 câu:** Một file JSON + một lệnh = server REST đầy đủ CRUD — "bàn tập" không tốn phí cho giai đoạn học và prototype.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nhắc bạn nhớ bản chất: đây là **giả lập** — đọc để tránh tưởng nhầm nó thay được backend thật, và để né các bẫy đặt tên/dữ liệu kinh điển.
 
 ### Bẫy 1: Chỉ là giả lập — không dùng được cho production
 
-```bash
-# JSON Server lưu data vào file, không có database thật
-# Không có authentication, rate limiting, validation phức tạp
-json-server --watch server.json
-# ✅ Good cho: prototype, demo, learning
-# ❌ Bad cho: production, real auth, complex business logic
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-1-chi-la-gia-lap-khong-dung.sh`](examples/04-bay-1-chi-la-gia-lap-khong-dung.sh)
 
 ### Bẫy 2: Resource name phải khớp — `coures` ≠ `courses`
 
-```json
-{
-  "coures": [...]  // key trong JSON = route name
-}
-```
-```js
-fetch("http://localhost:3000/coures"); // phải đúng key name
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-2-resource-name-phai-khop-coures-courses.json`](examples/05-bay-2-resource-name-phai-khop-coures-courses.json)
+> 📄 **Code ví dụ:** [`examples/06-bay-2-resource-name-phai-khop-coures-courses.js`](examples/06-bay-2-resource-name-phai-khop-coures-courses.js)
 
 ### Bẫy 3: Tự generate id nếu không cung cấp
 
-```js
-// POST không cần truyền id — server tự tạo
-fetch("http://localhost:3000/courses", {
-  method: "POST",
-  body: JSON.stringify({ name: "React", description: "Advanced" })
-  // id sẽ tự sinh: 4, 5, 6...
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-3-tu-generate-id-neu-khong-cung.js`](examples/07-bay-3-tu-generate-id-neu-khong-cung.js)
 
 ### Bẫy 4: Không có relationship/foreign key support
 
-```json
-{
-  "courses": [{ "id": 1, "teacherId": 5 }], // teacherId không tự join
-  "teachers": [{ "id": 5, "name": "Anh" }]
-}
-// Phải tự filter bằng JS phía client
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-4-khong-co-relationship-foreign-key-support.json`](examples/08-bay-4-khong-co-relationship-foreign-key-support.json)
 
 ### Bẫy 5: CORS — mặc định enabled nhưng cần để ý
 
-```bash
-# JSON Server mặc định enable CORS
-# Nhưng nếu dùng custom middleware thì có thể bị block
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-5-cors-mac-inh-enabled-nhung-can.sh`](examples/09-bay-5-cors-mac-inh-enabled-nhung-can.sh)
 
 ### Bẫy 6: Database persistence — data mất khi kill server nếu không --watch
 
-```bash
-# --watch giúp reload, nhưng data vẫn nằm trong file
-# Kill server ≠ mất data (vì file còn đó)
-# Tuy nhiên nếu sửa file thủ công cần restart hoặc --watch
-```
+> 📄 **Code ví dụ:** [`examples/10-bay-6-database-persistence-data-mat-khi-kill.sh`](examples/10-bay-6-database-persistence-data-mat-khi-kill.sh)
+
+> **Tóm gọn 1 câu:** JSON Server là sân tập, không phải sân đấu — đúng tên resource, dùng `--watch`, và đừng bao giờ mang lên production.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ rõ "sân" nào thì JSON Server là anh hùng — đều là các giai đoạn backend thật chưa có mặt.
 
 1. **Học CRUD**: GET/POST/PUT/PATCH/DELETE bằng fetch.
 2. **Dựng prototype UI** trước khi backend chính thức có.
@@ -168,154 +128,51 @@ fetch("http://localhost:3000/courses", {
 4. **Testing frontend code** — cần mock API endpoint.
 5. **Team collaboration** — backend và frontend cùng working với same mock data.
 
+> **Tóm gọn 1 câu:** Khi nào chưa có backend mà vẫn cần gọi API — học, demo, test, prototype — đó là lúc JSON Server ra trận.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 9 ví dụ theo đúng thứ tự học CRUD: cài đặt → GET → POST → PUT → PATCH → DELETE → query → app hoàn chỉnh.
 
 ### Ví dụ 1: Cài đặt và chạy
 
-```bash
-# Terminal 1: chạy server
-cd 03_json-server
-npx json-server --watch server.json --port 3000
-
-# Terminal 2: test bằng curl
-curl http://localhost:3000/courses
-# [{"id":1,"name":"HTML",...}, ...]
-
-curl http://localhost:3000/courses/1
-# {"id":1,"name":"HTML",...}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-cai-at-va-chay.sh`](examples/11-vi-du-1-cai-at-va-chay.sh)
 
 ### Ví dụ 2: GET tất cả courses
 
-```js
-var courseAPI = "http://localhost:3000/courses";
-
-fetch(courseAPI)
-  .then((res) => {
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return res.json();
-  })
-  .then((courses) => console.log(courses))
-  .catch((err) => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-get-tat-ca-courses.js`](examples/12-vi-du-2-get-tat-ca-courses.js)
 
 ### Ví dụ 3: GET theo id
 
-```js
-fetch("http://localhost:3000/courses/1")
-  .then(res => res.json())
-  .then(course => console.log(course.name)); // "HTML"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-get-theo-id.js`](examples/13-vi-du-3-get-theo-id.js)
 
 ### Ví dụ 4: POST tạo mới
 
-```js
-fetch("http://localhost:3000/courses", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    name: "React",
-    description: "Frontend library",
-    level: "intermediate"
-  })
-})
-  .then(res => res.json())
-  .then(newCourse => console.log("Created:", newCourse));
-// Created: { id: 4, name: "React", ... }
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-post-tao-moi.js`](examples/14-vi-du-4-post-tao-moi.js)
 
 ### Ví dụ 5: PUT update toàn bộ
 
-```js
-fetch("http://localhost:3000/courses/1", {
-  method: "PUT",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    id: 1,
-    name: "HTML nâng cao",
-    description: "Advanced HTML",
-    level: "advanced"
-  })
-})
-  .then(res => res.json())
-  .then(updated => console.log(updated));
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-put-update-toan-bo.js`](examples/15-vi-du-5-put-update-toan-bo.js)
 
 ### Ví dụ 6: PATCH update một phần
 
-```js
-fetch("http://localhost:3000/courses/1", {
-  method: "PATCH",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({ description: "đã sửa" })
-})
-  .then(res => res.json())
-  .then(updated => console.log(updated));
-// chỉ cập nhật description, các field khác giữ nguyên
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-patch-update-mot-phan.js`](examples/16-vi-du-6-patch-update-mot-phan.js)
 
 ### Ví dụ 7: DELETE
 
-```js
-fetch("http://localhost:3000/courses/1", {
-  method: "DELETE"
-})
-  .then(res => {
-    console.log("Deleted:", res.status === 200);
-  });
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-delete.js`](examples/17-vi-du-7-delete.js)
 
 ### Ví dụ 8: Query parameters — filter, sort, paginate
 
-```js
-// Filter
-fetch("http://localhost:3000/courses?level=beginner")
-  .then(res => res.json())
-  .then(courses => console.log(courses));
-
-// Sort
-fetch("http://localhost:3000/courses?_sort=name&_order=asc")
-  .then(res => res.json())
-  .then(courses => console.log(courses));
-
-// Paginate
-fetch("http://localhost:3000/courses?_page=1&_limit=2")
-  .then(res => res.json())
-  .then(courses => console.log(courses));
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-8-query-parameters-filter-sort-paginate.js`](examples/18-vi-du-8-query-parameters-filter-sort-paginate.js)
 
 ### Ví dụ 9: đầy đủ CRUD app
 
-```js
-const API = "http://localhost:3000/courses";
-
-async function getCourses() {
-  const res = await fetch(API);
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  return res.json();
-}
-
-async function addCourse(course) {
-  const res = await fetch(API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(course)
-  });
-  return res.json();
-}
-
-async function deleteCourse(id) {
-  const res = await fetch(`${API}/${id}`, { method: "DELETE" });
-  return res.ok;
-}
-
-// Usage
-getCourses().then(console.log);
-addCourse({ name: "Vue", description: "Progressive framework" });
-deleteCourse(1);
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-9-ay-u-crud-app.js`](examples/19-vi-du-9-ay-u-crud-app.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này xếp JSON Server cạnh các công cụ mock khác — đọc khi bạn cần nhiều hơn "một file JSON" (visual tool, in-browser mock, hay backend thật).
 
 | Tool | Setup | Features | Best for |
 |------|-------|----------|----------|
@@ -325,7 +182,11 @@ deleteCourse(1);
 | MSW (Mock Service Worker) | npm package | Service worker based | Realistic network |
 | True backend | Requires DB + code | Full featured | Production |
 
+> **Cách đọc bảng này:** bảng xếp từ "nhẹ nhất" (JSON Server) xuống "nặng nhất" (backend thật) — chọn theo giai đoạn dự án: học thì JSON Server, team demo thì Mockoon, production thì backend thật.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" vận hành JSON Server êm ái trong suốt giai đoạn phát triển.
 
 - **Dùng `npx`** thay install global — không cần `npm i -g`, luôn latest version.
 - **`:8080` thay `:3000`** nếu port 3000 bị conflict.
@@ -333,6 +194,8 @@ deleteCourse(1);
 - **Backup `server.json`** — dữ liệu mock quan trọng, tránh mất khi reset.
 - **Transition to real API** — đổi URL từ `localhost:3000` sang real backend khi ready.
 - **Use environment variables** — `const API = process.env.API_URL || "http://localhost:3000/courses"`.
+
+> **Tóm gọn 1 câu:** Dùng `npx` + `--watch`, để sẵn biến môi trường chứa URL — ngày backend thật về, bạn chỉ đổi một dòng là cả app "chuyển nhà" xong.
 
 ## 🔗 Liên kết chéo
 

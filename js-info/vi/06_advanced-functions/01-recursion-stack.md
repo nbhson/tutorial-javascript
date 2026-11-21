@@ -4,19 +4,21 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy quay lại với functions và nghiên cứu chúng sâu hơn.
+Chúng ta quay lại với functions. Lần này đào sâu hơn.
 
-Chủ đề đầu tiên của chúng ta sẽ là *đệ quy (recursion)*.
+Chủ đề đầu tiên: *đệ quy (recursion)*.
 
-Nếu bạn không phải là người mới bắt đầu lập trình, thì có lẽ nó đã quen thuộc và bạn có thể bỏ qua chương này.
+Bạn lập trình lâu năm rồi? Vậy khái niệm này quen thuộc. Có thể bỏ qua chương này.
 
-Đệ quy là một mẫu thiết kế lập trình hữu ích trong các tình huống khi một tác vụ có thể được phân tách tự nhiên thành nhiều tác vụ cùng loại nhưng đơn giản hơn. Hoặc khi một tác vụ có thể được đơn giản hóa thành một hành động dễ cộng với một biến thể đơn giản hơn của cùng tác vụ đó. Hoặc, như chúng ta sẽ thấy sớm, để xử lý một số cấu trúc dữ liệu nhất định.
+Đệ quy là gì? Hãy tưởng tượng bạn mở một hộp quà. Bên trong lại là một hộp quà nữa. Lại mở, lại ra hộp nữa. Bạn chỉ làm đúng một thao tác — "mở hộp" — nhưng áp dụng lên hộp nhỏ dần. Lập trình cũng vậy: một function gọi lại chính nó với dữ liệu nhỏ hơn, cho tới khi việc trở nên quá dễ.
 
-Khi một function giải quyết một tác vụ, trong quá trình đó nó có thể gọi nhiều function khác. Một trường hợp đặc biệt là khi một function gọi *chính nó*. Điều đó được gọi là *đệ quy*.
+Khi nào nên dùng đệ quy? Khi một việc lớn tách được thành nhiều việc nhỏ cùng loại. Hoặc khi việc lớn = một bước dễ + phiên bản đơn giản hơn của chính nó. Hoặc khi xử lý một số cấu trúc dữ liệu đặc biệt.
+
+Khi một function giải một việc, nó có thể gọi function khác. Trường hợp đặc biệt: nó gọi *chính nó*. Đó chính là *đệ quy*.
 
 ## [Hai cách suy nghĩ](#two-ways-of-thinking)
 
-Bắt đầu với một điều đơn giản – hãy viết một function `pow(x, n)` nâng `x` lên lũy thừa tự nhiên `n`. Nói cách khác, nhân `x` với chính nó `n` lần.
+Mục này cho thấy cùng bài toán có thể giải theo hai lối nghĩ khác nhau. Ta viết function `pow(x, n)` nâng `x` lên lũy thừa `n`. Nghĩa là nhân `x` với chính nó `n` lần.
 
 ```
 pow(2, 2) = 4
@@ -24,9 +26,9 @@ pow(2, 3) = 8
 pow(2, 4) = 16
 ```
 
-Có hai cách để triển khai nó.
+Có hai cách triển khai.
 
-1. Suy nghĩ lặp (iterative): vòng lặp `for`:
+1. Nghĩ kiểu lặp (iterative): dùng vòng lặp `for`:
 
    ```
    function pow(x, n) {
@@ -42,7 +44,7 @@ Có hai cách để triển khai nó.
 
    alert( pow(2, 3) ); // 8
    ```
-2. Suy nghĩ đệ quy: đơn giản hóa tác vụ và gọi chính nó:
+2. Nghĩ kiểu đệ quy: làm cho việc nhỏ lại, rồi gọi chính nó:
 
    ```
    function pow(x, n) {
@@ -56,9 +58,9 @@ Có hai cách để triển khai nó.
    alert( pow(2, 3) ); // 8
    ```
 
-Xin lưu ý cách biến thể đệ quy khác biệt về bản chất.
+Hãy để ý: cách đệ quy khác hẳn về bản chất.
 
-Khi `pow(x, n)` được gọi, quá trình thực thi chia thành hai nhánh:
+Khi `pow(x, n)` được gọi, quá trình thực thi tách làm hai nhánh:
 
 ```
               if n==1  = x
@@ -68,27 +70,29 @@ pow(x, n) =
               else     = x * pow(x, n - 1)
 ```
 
-1. Nếu `n == 1`, thì mọi thứ đều tầm thường. Nó được gọi là *cơ sở (base)* của đệ quy, bởi vì nó ngay lập tức tạo ra kết quả hiển nhiên: `pow(x, 1)` bằng `x`.
-2. Ngược lại, chúng ta có thể biểu diễn `pow(x, n)` thành `x * pow(x, n - 1)`. Trong toán học, người ta sẽ viết `xn = x * xn-1`. Đây được gọi là *bước đệ quy*: chúng ta biến đổi tác vụ thành một hành động đơn giản hơn (nhân với `x`) và một lời gọi đơn giản hơn của cùng tác vụ (`pow` với `n` nhỏ hơn). Các bước tiếp theo đơn giản hóa nó hơn nữa cho đến khi `n` đạt đến `1`.
+1. Nếu `n == 1`, mọi thứ quá đơn giản. Đây là *cơ sở (base)* của đệ quy. Nó trả kết quả ngay: `pow(x, 1)` bằng `x`. Hãy ví nó như điểm dừng của trò chơi: tới đây thì thôi không mở hộp nữa.
+2. Còn lại, ta viết `pow(x, n)` thành `x * pow(x, n - 1)`. Trong toán học: `xn = x * xn-1`. Đây là *bước đệ quy*: ta tách việc thành hai phần — một hành động dễ (nhân với `x`) và một lời gọi nhỏ hơn của cùng việc (`pow` với `n` nhỏ hơn). Các bước sau lại đơn giản hóa tiếp. Cứ thế cho tới khi `n` đạt `1`.
 
-Chúng ta cũng có thể nói rằng `pow` *gọi đệ quy chính nó* cho đến khi `n == 1`.
+Nói ngắn gọn: `pow` *gọi đệ quy chính nó* cho tới khi `n == 1`.
 
 ![](/article/recursion/recursion-pow.svg)
 
-Ví dụ, để tính `pow(2, 4)` biến thể đệ quy thực hiện các bước sau:
+Ví dụ, để tính `pow(2, 4)`, biến thể đệ quy đi qua các bước:
 
 1. `pow(2, 4) = 2 * pow(2, 3)`
 2. `pow(2, 3) = 2 * pow(2, 2)`
 3. `pow(2, 2) = 2 * pow(2, 1)`
 4. `pow(2, 1) = 2`
 
-Vì vậy, đệ quy giảm một lời gọi function thành một lời gọi đơn giản hơn, rồi – thành đơn giản hơn nữa, cứ tiếp tục cho đến khi kết quả trở nên hiển nhiên.
+Như vậy, đệ quy biến một lời gọi thành lời gọi đơn giản hơn. Rồi lại đơn giản hơn nữa. Cứ thế, cho tới khi kết quả trở nên hiển nhiên.
+
+> **Tóm gọn 1 câu:** Đệ quy = gọi lại chính mình với việc nhỏ dần, đến một điểm dừng hiển nhiên thì trả kết quả.
 
 Đệ quy thường ngắn hơn
 
 Giải pháp đệ quy thường ngắn hơn giải pháp lặp.
 
-Ở đây chúng ta có thể viết lại cùng code sử dụng toán tử điều kiện `?` thay vì `if` để làm cho `pow(x, n)` ngắn gọn hơn và vẫn rất dễ đọc:
+Ở đây ta có thể viết lại cùng code bằng toán tử điều kiện `?` thay cho `if`. Code `pow(x, n)` gọn hơn mà vẫn dễ đọc:
 
 ```
 function pow(x, n) {
@@ -96,41 +100,45 @@ function pow(x, n) {
 }
 ```
 
-Số lượng lời gọi lồng nhau tối đa (bao gồm lời gọi đầu tiên) được gọi là *độ sâu đệ quy*. Trong trường hợp của chúng ta, nó sẽ chính xác bằng `n`.
+Số lời gọi lồng nhau tối đa (tính cả lời gọi đầu tiên) gọi là *độ sâu đệ quy*. Ở ví dụ trên, nó đúng bằng `n`.
 
-Độ sâu đệ quy tối đa bị giới hạn bởi engine JavaScript. Chúng ta có thể dựa vào nó là 10000, một số engine cho phép nhiều hơn, nhưng 100000 có lẽ vượt quá giới hạn của hầu hết chúng. Có những tối ưu tự động giúp giảm thiểu điều này ("tối ưu tail calls"), nhưng chúng chưa được hỗ trợ ở mọi nơi và chỉ hoạt động trong các trường hợp đơn giản.
+Hãy tưởng tượng đệ quy như bạn gửi một việc xuống cấp dưới, và ghi chú lại mình đang dở việc gì. Ghi chú càng nhiều, càng tốn giấy. Engine JavaScript cũng có "giấy" giới hạn: độ sâu đệ quy tối đa phụ thuộc engine. Ta có thể yên tâm với khoảng 10000. Một số engine cho phép nhiều hơn. Nhưng 100000 thì có lẽ vượt quá giới hạn của hầu hết. Có các tối ưu tự động giúp giảm giới hạn này ("tối ưu tail calls"), nhưng chưa được hỗ trợ ở mọi nơi và chỉ hoạt động với các trường hợp đơn giản.
 
-Điều này giới hạn việc ứng dụng đệ quy, nhưng nó vẫn rất rộng. Có nhiều tác vụ mà cách suy nghĩ đệ quy tạo ra code đơn giản hơn, dễ bảo trì hơn.
+Giới hạn này thu hẹp phạm vi dùng đệ quy. Nhưng đệ quy vẫn rất hữu ích. Nhiều tác vụ giải theo lối nghĩ đệ quy cho ra code đơn giản hơn, dễ bảo trì hơn.
+
+> **Tóm gọn 1 câu:** Đệ quy thường cho code ngắn gọn, nhưng có độ sâu tối đa (khoảng 10000) do engine giới hạn.
 
 ## [Ngữ cảnh thực thi và stack](#the-execution-context-and-stack)
 
-Bây giờ hãy xem cách các lời gọi đệ quy hoạt động. Để làm điều đó chúng ta sẽ nhìn vào bên trong của functions.
+Bây giờ ta xem lời gọi đệ quy chạy bên trong như thế nào. Hiểu được điều này, bạn sẽ biết vì sao đệ quy tốn bộ nhớ và dễ bị tràn stack.
 
-Thông tin về quá trình thực thi của một function đang chạy được lưu trữ trong *ngữ cảnh thực thi (execution context)* của nó.
+Thông tin về quá trình chạy của một function được lưu trong *ngữ cảnh thực thi (execution context)*.
 
-[Ngữ cảnh thực thi](https://tc39.github.io/ecma262/#sec-execution-contexts) là một cấu trúc dữ liệu nội bộ chứa các chi tiết về việc thực thi một function: luồng điều khiển hiện ở đâu, các biến hiện tại, giá trị của `this` (chúng ta không sử dụng nó ở đây) và một vài chi tiết nội bộ khác.
+[Ngữ cảnh thực thi](https://tc39.github.io/ecma262/#sec-execution-contexts) là gì? Hãy ví nó như một tờ giấy ghi chú của người làm. Trên giấy ghi rõ: đang làm đến bước nào, có những biến nào, giá trị `this` là gì (ở đây ta không dùng nó), và vài chi tiết nội bộ khác.
 
-Một lời gọi function có chính xác một ngữ cảnh thực thi liên kết với nó.
+Mỗi lời gọi function có đúng một ngữ cảnh thực thi đi kèm.
 
-Khi một function thực hiện lời gọi lồng nhau, những điều sau xảy ra:
+Khi một function gọi function khác (lời gọi lồng nhau), chuyện gì xảy ra?
 
-- Function hiện tại bị tạm dừng.
-- Ngữ cảnh thực thi liên kết với nó được ghi nhớ trong một cấu trúc dữ liệu đặc biệt gọi là *stack ngữ cảnh thực thi*.
-- Lời gọi lồng nhau được thực thi.
-- Sau khi nó kết thúc, ngữ cảnh thực thi cũ được lấy lại từ stack, và function bên ngoài được tiếp tục từ nơi nó dừng lại.
+- Function hiện tại bị tạm dừng. Giống như bạn dở một việc, có người nhờ việc gấp: bạn gấp tờ ghi chú lại để dành.
+- Ngữ cảnh thực thi của nó được cất vào một cấu trúc dữ liệu đặc biệt: *stack ngữ cảnh thực thi*.
+- Lời gọi lồng nhau được chạy.
+- Khi nó xong, ngữ cảnh cũ được lấy lại từ stack. Function bên ngoài làm tiếp từ chỗ đã dừng.
 
-Hãy xem điều gì xảy ra trong quá trình gọi `pow(2, 3)`.
+Xem điều gì xảy ra khi ta gọi `pow(2, 3)`.
 
 ### [pow(2, 3)](#pow-2-3)
 
-Khi bắt đầu gọi `pow(2, 3)`, ngữ cảnh thực thi sẽ lưu trữ các biến: `x = 2, n = 3`, luồng thực thi ở dòng `1` của function.
+Mục này đi qua từng bước gọi `pow(2, 3)` để bạn thấy stack hoạt động ra sao.
 
-Chúng ta có thể vẽ nó như sau:
+Khi bắt đầu gọi `pow(2, 3)`, ngữ cảnh thực thi lưu các biến: `x = 2, n = 3`, luồng thực thi ở dòng `1` của function.
+
+Ta có thể vẽ thế này:
 
 - Context: { x: 2, n: 3, at line 1 }
   pow(2, 3)
 
-Đó là khi function bắt đầu thực thi. Điều kiện `n == 1` là falsy, vì vậy luồng tiếp tục vào nhánh thứ hai của `if`:
+Function bắt đầu chạy. Điều kiện `n == 1` là falsy, vậy luồng đi vào nhánh thứ hai của `if`:
 
 ```
 function pow(x, n) {
@@ -144,24 +152,28 @@ function pow(x, n) {
 alert( pow(2, 3) );
 ```
 
-Các biến vẫn giống nhau, nhưng dòng thay đổi, vì vậy ngữ cảnh bây giờ là:
+Biến vẫn vậy, nhưng dòng đã đổi. Ngữ cảnh bây giờ là:
 
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-Để tính `x * pow(x, n - 1)`, chúng ta cần thực hiện một lời gọi subcall của `pow` với các đối số mới `pow(2, 2)`.
+Để tính `x * pow(x, n - 1)`, ta cần gọi `pow` với đối số mới: `pow(2, 2)`.
+
+> **Tóm gọn 1 câu:** Khi chạy `pow(2, 3)`, ngữ cảnh đầu tiên chưa kết thúc — nó tạm dừng để nhường chỗ cho lời gọi con.
 
 ### [pow(2, 2)](#pow-2-2)
 
 Để thực hiện lời gọi lồng nhau, JavaScript ghi nhớ ngữ cảnh thực thi hiện tại trong *stack ngữ cảnh thực thi*.
 
-Ở đây chúng ta gọi cùng function `pow`, nhưng điều đó hoàn toàn không quan trọng. Quá trình là giống nhau cho tất cả các functions:
+Mục này xem điều đó diễn ra thế nào.
 
-1. Ngữ cảnh hiện tại được "ghi nhớ" trên đỉnh stack.
-2. Ngữ cảnh mới được tạo cho subcall.
-3. Khi subcall hoàn thành – ngữ cảnh trước được pop khỏi stack, và việc thực thi của nó tiếp tục.
+Ở đây ta gọi lại chính function `pow`, nhưng điều đó hoàn toàn không quan trọng. Quá trình giống nhau cho mọi function:
 
-Đây là stack ngữ cảnh khi chúng ta vào subcall `pow(2, 2)`:
+1. Ngữ cảnh hiện tại được "cất" lên đỉnh stack.
+2. Tạo ngữ cảnh mới cho lời gọi con.
+3. Lời gọi con xong — ngữ cảnh trước được lấy ra khỏi stack, và nó chạy tiếp.
+
+Đây là stack ngữ cảnh khi ta vừa vào lời gọi `pow(2, 2)`:
 
 - Context: { x: 2, n: 2, at line 1 }
   pow(2, 2)
@@ -170,19 +182,27 @@ Các biến vẫn giống nhau, nhưng dòng thay đổi, vì vậy ngữ cảnh
 
 Ngữ cảnh thực thi hiện tại mới ở trên cùng (và in đậm), và các ngữ cảnh trước được ghi nhớ ở bên dưới.
 
-Khi chúng ta hoàn thành subcall – việc tiếp tục ngữ cảnh trước rất dễ dàng, vì nó giữ cả hai biến và vị trí chính xác của code nơi nó dừng lại.
+Ngữ cảnh mới nằm trên cùng (và in đậm). Các ngữ cảnh cũ nằm bên dưới, được ghi nhớ để dành.
 
-Xin lưu ý:
+Hãy ví stack như một chồng giấy tờ trên bàn: việc mới đặt lên trên, việc cũ chờ bên dưới. Xong việc trên cùng thì nhấc ra, làm tiếp việc ngay dưới.
 
-Ở đây trong hình chúng ta sử dụng từ "dòng", vì trong ví dụ của chúng ta chỉ có một subcall trong mỗi dòng, nhưng nhìn chung một dòng code có thể chứa nhiều subcall, như `pow(…) + pow(…) + somethingElse(…)`.
+Lời gọi con xong — việc tiếp tục ngữ cảnh trước rất dễ. Vì nó giữ cả biến lẫn vị trí code chính xác nơi nó dừng.
 
-Vì vậy, sẽ chính xác hơn khi nói rằng việc thực thi tiếp tục "ngay sau subcall".
+Lưu ý:
+
+Trong hình trên ta dùng chữ "dòng", vì ví dụ chỉ có một lời gọi con mỗi dòng. Nhưng nhìn chung một dòng code có thể chứa nhiều lời gọi con, ví dụ `pow(…) + pow(…) + somethingElse(…)`.
+
+Nên nói chính xác hơn: việc thực thi tiếp tục "ngay sau lời gọi con".
+
+> **Tóm gọn 1 câu:** Mỗi lời gọi lồng nhau dừng ngữ cảnh cũ vào stack; khi chạy xong, ngữ cảnh cũ được lấy ra để làm tiếp.
 
 ### [pow(2, 1)](#pow-2-1)
 
-Quá trình lặp lại: một subcall mới được thực hiện ở dòng `5`, bây giờ với các đối số `x=2`, `n=1`.
+Mục này cho thấy stack khi ta gọi sâu thêm một tầng nữa.
 
-Một ngữ cảnh thực thi mới được tạo, ngữ cảnh trước được đẩy lên đỉnh stack:
+Quá trình lặp lại: một lời gọi con mới tại dòng `5`, bây giờ với đối số `x=2`, `n=1`.
+
+Một ngữ cảnh thực thi mới được tạo. Ngữ cảnh trước được đẩy lên stack:
 
 - Context: { x: 2, n: 1, at line 1 }
   pow(2, 1)
@@ -191,11 +211,15 @@ Một ngữ cảnh thực thi mới được tạo, ngữ cảnh trước đư�
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-Có 2 ngữ cảnh cũ và 1 đang chạy cho `pow(2, 1)`.
+Có 2 ngữ cảnh cũ đang chờ, và 1 ngữ cảnh đang chạy cho `pow(2, 1)`.
+
+> **Tóm gọn 1 câu:** Càng gọi sâu, stack càng chất nhiều ngữ cảnh — đây chính là "độ sâu đệ quy".
 
 ### [Thoát](#the-exit)
 
-Trong quá trình thực thi `pow(2, 1)`, không giống như trước, điều kiện `n == 1` là truthy, vì vậy nhánh đầu tiên của `if` hoạt động:
+Mục này cho thấy function trả kết quả và stack "xả" ngữ cảnh ra sao.
+
+Trong lúc chạy `pow(2, 1)`, khác với trước, điều kiện `n == 1` là truthy. Vậy nhánh đầu tiên của `if` hoạt động:
 
 ```
 function pow(x, n) {
@@ -207,31 +231,31 @@ function pow(x, n) {
 }
 ```
 
-Không còn lời gọi lồng nhau nào nữa, vì vậy function hoàn thành, trả về `2`.
+Không còn lời gọi lồng nào nữa. Function hoàn thành, trả về `2`.
 
-Khi function hoàn thành, ngữ cảnh thực thi của nó không còn cần thiết nữa, vì vậy nó được gỡ khỏi bộ nhớ. Ngữ cảnh trước được khôi phục từ đỉnh stack:
+Khi function xong việc, ngữ cảnh thực thi của nó không còn cần thiết. Nó bị gỡ khỏi bộ nhớ — như tờ ghi chú đã làm xong thì vứt đi. Ngữ cảnh trước được khôi phục từ đỉnh stack:
 
 - Context: { x: 2, n: 2, at line 5 }
   pow(2, 2)
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-Việc thực thi `pow(2, 2)` tiếp tục. Nó có kết quả của subcall `pow(2, 1)`, vì vậy nó cũng có thể hoàn thành đánh giá `x * pow(x, n - 1)`, trả về `4`.
+Việc thực thi `pow(2, 2)` chạy tiếp. Nó đã có kết quả của `pow(2, 1)`, nên nó hoàn tất phép tính `x * pow(x, n - 1)`, trả về `4`.
 
-Sau đó ngữ cảnh trước được khôi phục:
+Sau đó ngữ cảnh trước lại được khôi phục:
 
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-Khi nó hoàn thành, chúng ta có kết quả `pow(2, 3) = 8`.
+Khi nó hoàn thành, ta được kết quả `pow(2, 3) = 8`.
 
 Độ sâu đệ quy trong trường hợp này là: **3**.
 
-Như chúng ta có thể thấy từ các hình minh họa ở trên, độ sâu đệ quy bằng số lượng ngữ cảnh tối đa trong stack.
+Từ các hình minh họa ở trên, bạn thấy ngay: độ sâu đệ quy bằng số ngữ cảnh tối đa từng nằm trong stack.
 
-Lưu ý yêu cầu bộ nhớ. Các ngữ cảnh chiếm bộ nhớ. Trong trường hợp của chúng ta, nâng lên lũy thừa `n` thực sự cần bộ nhớ cho `n` ngữ cảnh, cho tất cả các giá trị nhỏ hơn của `n`.
+Chú ý chuyện bộ nhớ. Mỗi ngữ cảnh chiếm bộ nhớ. Nâng lên lũy thừa `n` cần bộ nhớ cho `n` ngữ cảnh.
 
-Thuật toán dựa trên vòng lặp tiết kiệm bộ nhớ hơn:
+Thuật toán dùng vòng lặp thì tiết kiệm hơn:
 
 ```
 function pow(x, n) {
@@ -245,19 +269,21 @@ function pow(x, n) {
 }
 ```
 
-`pow` lặp sử dụng một ngữ cảnh duy nhất thay đổi `i` và `result` trong quá trình. Yêu cầu bộ nhớ của nó nhỏ, cố định và không phụ thuộc vào `n`.
+`pow` lặp chỉ dùng một ngữ cảnh duy nhất. Biến `i` và `result` thay đổi trong quá trình chạy. Bộ nhớ cần dùng nhỏ, cố định, không phụ thuộc `n`.
 
 **Bất kỳ đệ quy nào cũng có thể được viết lại thành vòng lặp. Biến thể vòng lặp thường có thể hiệu quả hơn.**
 
-…Nhưng đôi khi việc viết lại không tầm thường, đặc biệt khi một function sử dụng các subcall đệ quy khác nhau tùy thuộc vào điều kiện và kết hợp kết quả của chúng hoặc khi phân nhánh phức tạp hơn. Và việc tối ưu có thể không cần thiết và hoàn toàn không xứng đáng với công sức.
+…Nhưng việc viết lại không phải lúc nào cũng đơn giản. Đặc biệt khi function gọi nhiều lời gọi đệ quy khác nhau tùy điều kiện, hoặc khi phân nhánh phức tạp. Và tối ưu hóa có thể không cần thiết, không xứng đáng với công sức.
 
-Đệ quy có thể tạo ra code ngắn hơn, dễ hiểu và dễ hỗ trợ hơn. Tối ưu hóa không bắt buộc ở mọi nơi, chủ yếu chúng ta cần code tốt, đó là lý do tại sao nó được sử dụng.
+Đệ quy cho ra code ngắn hơn, dễ hiểu và dễ bảo trì hơn. Tối ưu hóa không bắt buộc ở mọi nơi. Phần lớn ta chỉ cần code tốt — đó là lý do đệ quy được dùng.
+
+> **Tóm gọn 1 câu:** Mỗi lời gọi dừng một ngữ cảnh vào stack nên đệ quy tốn bộ nhớ; vòng lặp tương đương chỉ dùng một ngữ cảnh, nên nhẹ hơn.
 
 ## [Duyệt đệ quy](#recursive-traversals)
 
-Một ứng dụng tuyệt vời khác của đệ quy là duyệt đệ quy.
+Mục này đưa ra một ứng dụng rất hay của đệ quy: duyệt dữ liệu lồng nhau.
 
-Hãy tưởng tượng, chúng ta có một công ty. Cấu trúc nhân sự có thể được biểu diễn như một object:
+Hãy tưởng tượng ta có một công ty. Cấu trúc nhân sự được biểu diễn bằng một object:
 
 ```
 let company = {
@@ -286,30 +312,30 @@ let company = {
 };
 ```
 
-Nói cách khác, một công ty có các phòng ban.
+Nói cách khác, công ty có các phòng ban.
 
-- Một phòng ban có thể có một mảng nhân viên. Ví dụ, phòng ban `sales` có 2 nhân viên: John và Alice.
-- Hoặc một phòng ban có thể chia thành các phòng ban con, như `development` có hai nhánh: `sites` và `internals`. Mỗi nhánh có nhân viên riêng.
-- Cũng có thể khi một phòng ban con phát triển, nó chia thành các phòng ban con-con (hoặc nhóm).
+- Một phòng ban có thể chỉ là một mảng nhân viên. Ví dụ phòng `sales` có 2 người: John và Alice.
+- Hoặc phòng ban có thể chia thành các phòng con, như `development` có hai nhánh: `sites` và `internals`. Mỗi nhánh có nhân viên riêng.
+- Còn một phòng con phát triển lớn thì lại chia thành phòng con-con (hoặc nhóm).
 
-  Ví dụ, phòng ban `sites` trong tương lai có thể được chia thành các nhóm cho `siteA` và `siteB`. Và chúng, có khả năng, có thể chia nhỏ hơn nữa. Điều đó không có trong hình, chỉ là điều cần ghi nhớ.
+  Ví dụ, phòng `sites` sau này có thể chia thành nhóm `siteA` và `siteB`. Và chúng lại có thể chia nhỏ hơn nữa. Trong ví dụ không có, nhưng bạn cần ghi nhớ điều đó.
 
-Bây giờ hãy nói chúng ta muốn một function để tính tổng tất cả lương. Chúng ta có thể làm điều đó như thế nào?
+Giờ ta muốn một function tính tổng tất cả lương. Làm sao?
 
-Cách tiếp cận lặp không dễ, vì cấu trúc không đơn giản. Ý tưởng đầu tiên có thể là tạo một vòng lặp `for` trên `company` với vòng lặp con lồng nhau qua các phòng ban cấp 1. Nhưng sau đó chúng ta cần nhiều vòng lặp con lồng nhau hơn để duyệt qua nhân viên trong các phòng ban cấp 2 như `sites`… Và sau đó một vòng lặp con khác bên trong chúng cho các phòng ban cấp 3 có thể xuất hiện trong tương lai? Nếu chúng ta đặt 3-4 vòng lặp con lồng nhau trong code để duyệt một object, nó trở nên khá xấu.
+Cách lặp không dễ, vì cấu trúc không phẳng. Ý tưởng đầu tiên: một vòng lặp `for` trên `company`, kèm vòng con qua các phòng cấp 1. Nhưng rồi cần thêm vòng con nữa cho phòng cấp 2 như `sites`… Rồi thêm vòng con nữa cho phòng cấp 3 có thể xuất hiện trong tương lai? Đặt 3-4 vòng lặp lồng nhau trong code, code sẽ rất xấu.
 
 Hãy thử đệ quy.
 
-Như chúng ta có thể thấy, khi function của chúng ta nhận một phòng ban để tính tổng, có hai trường hợp có thể:
+Như bạn thấy, khi function nhận một phòng ban để tính tổng, chỉ có hai khả năng:
 
-1. Hoặc đó là một phòng ban "đơn giản" với một *mảng* người – thì chúng ta có thể tính tổng lương trong một vòng lặp đơn giản.
-2. Hoặc đó là một *object* với `N` phòng ban con – thì chúng ta có thể thực hiện `N` lời gọi đệ quy để tính tổng cho mỗi phòng ban con và kết hợp các kết quả.
+1. Hoặc đó là phòng "đơn giản" với một *mảng* người — ta cộng lương bằng một vòng lặp đơn giản.
+2. Hoặc đó là một *object* với `N` phòng con — ta gọi đệ quy `N` lần, một lần cho mỗi phòng con, rồi cộng các kết quả lại.
 
-Trường hợp 1 là cơ sở của đệ quy, trường hợp tầm thường, khi chúng ta nhận một mảng.
+Trường hợp 1 là *cơ sở* của đệ quy — trường hợp quá dễ. Giống như khi mở hộp quà: gặp phần thưởng thật thì dừng, không còn hộp nào bên trong nữa.
 
-Trường hợp 2 khi chúng ta nhận một object là bước đệ quy. Một tác vụ phức tạp được chia thành các tác vụ con cho các phòng ban nhỏ hơn. Chúng có thể lần lượt chia nhỏ again, nhưng sớm hay muộn việc chia nhỏ sẽ kết thúc ở (1).
+Trường hợp 2 (nhận một object) là *bước đệ quy*. Việc lớn được chia thành các việc con của các phòng nhỏ hơn. Chúng có thể lại chia nhỏ tiếp, nhưng sớm muộn cũng dừng ở (1).
 
-Thuật toán có lẽ thậm chí dễ đọc hơn từ code:
+Thuật toán có lẽ còn dễ đọc hơn qua code:
 
 ```
 let company = { // the same object, compressed for brevity
@@ -336,62 +362,72 @@ function sumSalaries(department) {
 alert(sumSalaries(company)); // 7700
 ```
 
-Code ngắn và dễ hiểu (hy vọng vậy?). Đó là sức mạnh của đệ quy. Nó cũng hoạt động cho bất kỳ mức độ lồng phòng ban con nào.
+Code ngắn và dễ hiểu (mong là vậy?). Đó là sức mạnh của đệ quy. Và nó hoạt động với bất kỳ mức lồng bao nhiêu tầng của phòng con.
 
 Đây là biểu đồ các lời gọi:
 
 ![](/article/recursion/recursive-salaries.svg)
 
-Chúng ta có thể dễ dàng thấy nguyên tắc: đối với một object `{...}` các subcall được thực hiện, trong khi các mảng `[...]` là các "lá" của cây đệ quy, chúng cho kết quả trực tiếp.
+Từ đó ta thấy rõ nguyên tắc: gặp object `{...}` thì gọi đệ quy xuống các phòng con. Gặp mảng `[...]` thì đó là "lá" của cây đệ quy — trả kết quả trực tiếp.
 
-Lưu ý rằng code sử dụng các tính năng thông minh mà chúng ta đã tìm hiểu trước đó:
+Lưu ý, code dùng vài tính năng ta đã học trước đó:
 
-- Phương thức `arr.reduce` được giải thích trong chương [Array methods](/array-methods) để tính tổng mảng.
-- Vòng lặp `for(val of Object.values(obj))` để duyệt qua các giá trị object: `Object.values` trả về một mảng các giá trị đó.
+- Phương thức `arr.reduce` được giải thích trong chương [Array methods](/array-methods), dùng để cộng tổng mảng.
+- Vòng lặp `for(val of Object.values(obj))` duyệt qua các giá trị object: `Object.values` trả về một mảng các giá trị đó.
+
+> **Tóm gọn 1 câu:** Duyệt dữ liệu lồng nhau nhiều tầng thì đệ quy gọn hơn nhiều so với các vòng lặp lồng nhau.
 
 ## [Cấu trúc đệ quy](#recursive-structures)
 
-Một cấu trúc dữ liệu đệ quy (được định nghĩa đệ quy) là một cấu trúc tự sao chép một phần của chính nó.
+Mục này giới thiệu một khái niệm mới: cấu trúc dữ liệu tự lặp lại chính nó.
 
-Chúng ta vừa thấy nó trong ví dụ về cấu trúc công ty ở trên.
+Một cấu trúc dữ liệu đệ quy (được định nghĩa đệ quy) là cấu trúc chứa một phần bản sao của chính nó. Giống như hình ảnh bạn đứng giữa hai gương đối diện: bạn thấy chính mình, trong chính mình.
+
+Ta vừa thấy nó trong ví dụ công ty ở trên.
 
 Một *phòng ban* công ty là:
 
 - Hoặc một mảng người.
-- Hoặc một object với các *phòng ban*.
+- Hoặc một object với các *phòng ban* bên trong.
 
-Đối với các nhà phát triển web, có những ví dụ được biết đến nhiều hơn: tài liệu HTML và XML.
+Với dân làm web, có hai ví dụ còn quen thuộc hơn: tài liệu HTML và XML.
 
 Trong tài liệu HTML, một *thẻ HTML* có thể chứa một danh sách:
 
 - Các đoạn văn bản.
 - Các comment HTML.
-- Các *thẻ HTML* khác (mà đến lượt chúng có thể chứa các đoạn văn bản/comment hoặc các thẻ khác v.v.).
+- Các *thẻ HTML* khác (mà đến lượt chúng chứa văn bản/comment hoặc các thẻ khác, cứ thế).
 
-Đó lại là một định nghĩa đệ quy.
+Lại là một định nghĩa đệ quy.
 
-Để hiểu rõ hơn, chúng ta sẽ tìm hiểu thêm một cấu trúc đệ quy có tên "Danh sách liên kết (Linked list)" có thể là một giải pháp thay thế tốt hơn cho mảng trong một số trường hợp.
+Để hiểu rõ hơn, ta tìm hiểu thêm một cấu trúc đệ quy tên là "Danh sách liên kết (Linked list)". Trong một số trường hợp, nó là lựa chọn tốt hơn mảng.
 
 ### [Danh sách liên kết](#linked-list)
 
-Hãy tưởng tượng, chúng ta muốn lưu trữ một danh sách đối tượng có thứ tự.
+Mục này so sánh mảng với danh sách liên kết, và cho thấy vì sao danh sách liên kết là cấu trúc đệ quy.
 
-Lựa chọn tự nhiên sẽ là một mảng:
+Hãy tưởng tượng ta muốn lưu một danh sách đối tượng có thứ tự.
+
+Lựa chọn tự nhiên là mảng:
 
 ```
 let arr = [obj1, obj2, obj3];
 ```
 
-…Nhưng có một vấn đề với mảng. Các thao tác "xóa phần tử" và "chèn phần tử" tốn kém. Ví dụ, thao tác `arr.unshift(obj)` phải đánh số lại tất cả các phần tử để tạo chỗ cho `obj` mới, và nếu mảng lớn, nó mất thời gian. Tương tự với `arr.shift()`.
+…Nhưng mảng có một vấn đề: thao tác "xóa phần tử" và "chèn phần tử" tốn kém. Ví dụ, `arr.unshift(obj)` phải đánh số lại tất cả phần tử để nhường chỗ cho `obj` mới. Mảng lớn thì rất chậm. `arr.shift()` cũng vậy.
 
-Chỉ có những sửa đổi cấu trúc không yêu cầu đánh số lại hàng loạt là những thao tác ở cuối mảng: `arr.push/pop`. Vì vậy mảng có thể khá chậm với hàng đợi lớn, khi chúng ta phải làm việc với phần đầu.
+Hãy tưởng tượng một dãy ghế đánh số. Muốn chèn một người vào đầu dãy, bạn phải đuổi cả dãy người dịch ra sau một ghế. Vất vả đó.
 
-Thay vào đó, nếu chúng ta thực sự cần chèn/xóa nhanh, chúng ta có thể chọn một cấu trúc dữ liệu khác gọi là [danh sách liên kết](https://en.wikipedia.org/wiki/Linked_list).
+Chỉ những thao tác ở cuối mảng mới không cần đánh số lại: `arr.push/pop`. Nên mảng khá chậm với hàng đợi lớn, khi ta phải làm việc ở phần đầu.
 
-*Phần tử danh sách liên kết* được định nghĩa đệ quy là một object với:
+Nếu thật sự cần chèn/xóa nhanh, ta chọn cấu trúc khác: [danh sách liên kết](https://en.wikipedia.org/wiki/Linked_list).
+
+*Phần tử danh sách liên kết* được định nghĩa đệ quy là một object gồm:
 
 - `value`.
-- Thuộc tính `next` tham chiếu đến *phần tử danh sách liên kết* tiếp theo hoặc `null` nếu đó là phần tử cuối.
+- Thuộc tính `next` tham chiếu đến *phần tử tiếp theo* của danh sách, hoặc `null` nếu đó là phần tử cuối.
+
+Hãy hình dung nó như một chuỗi people giữ tay nhau. Mỗi người chỉ cần biết hai điều: mình là ai (`value`), và mình nắm tay ai (`next`). Người cuối cùng thì nắm không khí (`null`).
 
 Ví dụ:
 
@@ -425,9 +461,9 @@ list.next.next.next = { value: 4 };
 list.next.next.next.next = null;
 ```
 
-Ở đây chúng ta thậm chí có thể thấy rõ hơn rằng có nhiều object, mỗi object có `value` và `next` trỏ đến phần tử lân cận. Biến `list` là object đầu tiên trong chuỗi, vì vậy đi theo các con trỏ `next` từ nó chúng ta có thể đến bất kỳ phần tử nào.
+Ở đây bạn thấy rõ hơn: nhiều object, mỗi object có `value` và `next` trỏ đến phần tử bên cạnh. Biến `list` là object đầu tiên trong chuỗi. Đi theo các con trỏ `next` từ nó, ta tới được bất kỳ phần tử nào.
 
-Danh sách có thể dễ dàng chia thành nhiều phần và sau đó ghép lại:
+Danh sách dễ dàng tách thành nhiều phần, rồi ghép lại:
 
 ```
 let secondList = list.next.next;
@@ -442,9 +478,9 @@ list.next.next = null;
 list.next.next = secondList;
 ```
 
-Và chắc chắn chúng ta có thể chèn hoặc xóa các mục ở bất kỳ vị trí nào.
+Và đương nhiên, ta có thể chèn hoặc xóa phần tử ở bất kỳ vị trí nào.
 
-Ví dụ, để thêm một giá trị mới vào đầu, chúng ta cần cập nhật head của danh sách:
+Ví dụ, thêm một giá trị mới vào đầu: chỉ cần cập nhật head của danh sách.
 
 ```
 let list = { value: 1 };
@@ -458,7 +494,7 @@ list = { value: "new item", next: list };
 
 ![](/article/recursion/linked-list-0.svg)
 
-Để xóa một giá trị từ giữa, thay đổi `next` của phần tử trước:
+Để xóa một giá trị ở giữa, chỉ cần đổi `next` của phần tử đứng trước:
 
 ```
 list.next = list.next.next;
@@ -466,42 +502,48 @@ list.next = list.next.next;
 
 ![](/article/recursion/linked-list-remove-1.svg)
 
-Chúng ta đã làm cho `list.next` nhảy qua `1` đến giá trị `2`. Giá trị `1` bây giờ bị loại khỏi chuỗi. Nếu nó không được lưu trữ ở bất kỳ đâu khác, nó sẽ tự động được gỡ khỏi bộ nhớ.
+Ta vừa cho `list.next` "nhảy cóc" qua giá trị `1` tới giá trị `2`. Giá trị `1` giờ rơi khỏi chuỗi. Nếu không nơi nào khác giữ nó, nó sẽ tự động bị gỡ khỏi bộ nhớ.
 
-Không giống như mảng, không có đánh số lại hàng loạt, chúng ta có thể dễ dàng sắp xếp lại các phần tử.
+Khác với mảng: không phải đánh số lại hàng loạt. Ta dễ dàng sắp xếp lại các phần tử.
 
-Tự nhiên, danh sách không phải lúc nào cũng tốt hơn mảng. Nếu không mọi người sẽ chỉ sử dụng danh sách.
+Đương nhiên, danh sách không phải lúc nào cũng tốt hơn mảng. Nếu vậy ai cũng chỉ dùng danh sách rồi.
 
-Nhược điểm chính là chúng ta không thể dễ dàng truy cập một phần tử theo số thứ tự. Trong mảng thì dễ: `arr[n]` là tham chiếu trực tiếp. Nhưng trong danh sách chúng ta cần bắt đầu từ phần tử đầu tiên và đi `next` `N` lần để lấy phần tử thứ N.
+Nhược điểm chính: ta không thể lấy nhanh phần tử theo số thứ tự. Với mảng thì dễ: `arr[n]` trỏ thẳng tới phần tử. Còn danh sách, ta phải bắt đầu từ đầu chuỗi rồi đi qua `next` đúng `N` lần để tới phần tử thứ N.
 
-…Nhưng chúng ta không luôn cần các thao tác như vậy. Ví dụ, khi chúng ta cần một hàng đợi hoặc thậm chí một [deque](https://en.wikipedia.org/wiki/Double-ended_queue) – cấu trúc có thứ tự phải cho phép thêm/xóa phần tử rất nhanh từ cả hai đầu, nhưng truy cập vào giữa không cần thiết.
+…Nhưng ta không phải lúc nào cũng cần thao tác đó. Ví dụ khi cần một hàng đợi, hoặc một [deque](https://en.wikipedia.org/wiki/Double-ended_queue) — cấu trúc có thứ tự cho phép thêm/xóa rất nhanh ở cả hai đầu, còn truy cập giữa thì không cần.
 
-Danh sách có thể được nâng cao:
+Danh sách còn có thể nâng cấp thêm:
 
-- Chúng ta có thể thêm thuộc tính `prev` ngoài `next` để tham chiếu phần tử trước, để di chuyển ngược dễ dàng.
-- Chúng ta cũng có thể thêm một biến tên `tail` tham chiếu phần tử cuối cùng của danh sách (và cập nhật nó khi thêm/xóa phần tử từ cuối).
-- …Cấu trúc dữ liệu có thể thay đổi theo nhu cầu của chúng ta.
+- Thêm thuộc tính `prev` ngoài `next` để tham chiếu phần tử trước — di chuyển ngược dễ dàng.
+- Thêm biến `tail` tham chiếu phần tử cuối (và cập nhật nó khi thêm/xóa ở cuối).
+- …Cấu trúc dữ liệu thay đổi theo nhu cầu của ta.
+
+> **Tóm gọn 1 câu:** Danh sách liên kết chèn/xóa nhanh nhưng truy cập theo vị trí chậm — ngược với mảng.
 
 ## [Tổng kết](#summary)
 
+Mục này chốt lại các thuật ngữ chính của chương.
+
 Các thuật ngữ:
 
-- *Đệ quy* là một thuật ngữ lập trình có nghĩa là gọi một function từ chính nó. Các function đệ quy có thể được sử dụng để giải quyết các tác vụ theo cách thanh lịch.
+- *Đệ quy* là một thuật ngữ lập trình: gọi một function từ chính nó. Function đệ quy giúp giải quyết tác vụ một cách thanh lịch.
 
-  Khi một function gọi chính nó, đó được gọi là *bước đệ quy*. *Cơ sở* của đệ quy là các đối số function làm cho tác vụ đơn giản đến mức function không thực hiện thêm lời gọi nào.
-- Một [cấu trúc dữ liệu đệ quy](https://en.wikipedia.org/wiki/Recursive_data_type) là một cấu trúc dữ liệu có thể được định nghĩa bằng cách sử dụng chính nó.
+  Khi function gọi chính nó, đó là *bước đệ quy*. *Cơ sở* của đệ quy là các đối số khiến việc trở nên đơn giản đến mức function không gọi thêm gì nữa. Hãy nhớ trò mở hộp quà: bước đệ quy là "mở hộp", cơ sở là gặp phần thưởng thật.
+- Một [cấu trúc dữ liệu đệ quy](https://en.wikipedia.org/wiki/Recursive_data_type) là cấu trúc dữ liệu được định nghĩa bằng chính nó.
 
-  Ví dụ, danh sách liên kết có thể được định nghĩa là một cấu trúc dữ liệu bao gồm một object tham chiếu đến một danh sách (hoặc null).
+  Ví dụ, danh sách liên kết: một object tham chiếu tới một danh sách (hoặc `null`).
 
   ```
   list = { value, next -> list }
   ```
 
-  Các cây như cây phần tử HTML hoặc cây phòng ban từ chương này cũng tự nhiên đệ quy: chúng có các nhánh và mỗi nhánh có thể có các nhánh khác.
+  Các cây như cây thẻ HTML hay cây phòng ban trong chương này cũng tự nhiên đệ quy: chúng có nhánh, và mỗi nhánh lại có thể có nhánh khác.
 
-  Các function đệ quy có thể được sử dụng để duyệt chúng như chúng ta đã thấy trong ví dụ `sumSalary`.
+  Function đệ quy dùng để duyệt chúng, như ta thấy trong ví dụ `sumSalaries`.
 
-Bất kỳ function đệ quy nào cũng có thể được viết lại thành function lặp. Và điều đó đôi khi cần thiết để tối ưu hóa. Nhưng đối với nhiều tác vụ, giải pháp đệ quy đủ nhanh và dễ viết, dễ hỗ trợ hơn.
+Bất kỳ function đệ quy nào cũng có thể viết lại thành function lặp. Đôi khi điều đó cần thiết để tối ưu hóa. Nhưng với nhiều tác vụ, giải pháp đệ quy đủ nhanh, dễ viết và dễ bảo trì hơn.
+
+> **Tóm gọn 1 câu:** Ghi nhớ ba từ khóa: bước đệ quy (gọi lại chính mình), cơ sở (điểm dừng), và cấu trúc đệ quy (cấu trúc chứa chính nó).
 
 ---
 
@@ -513,7 +555,7 @@ Bất kỳ function đệ quy nào cũng có thể được viết lại thành 
 
 importance: 5
 
-Viết một function `sumTo(n)` tính tổng các số `1 + 2 + ... + n`.
+Viết một function `sumTo(n)` tính tổng `1 + 2 + ... + n`.
 
 Ví dụ:
 
@@ -540,13 +582,13 @@ function sumTo(n) { /*... your code ... */ }
 alert( sumTo(100) ); // 5050
 ```
 
-P.S. Biến thể giải pháp nào nhanh nhất? Chậm nhất? Tại sao?
+P.S. Biến thể nào nhanh nhất? Chậm nhất? Vì sao?
 
-P.P.S. Chúng ta có thể sử dụng đệ quy để tính `sumTo(100000)`?
+P.P.S. Ta có thể dùng đệ quy để tính `sumTo(100000)` không?
 
 solution
 
-Giải pháp sử dụng vòng lặp:
+Giải pháp dùng vòng lặp:
 
 ```
 function sumTo(n) {
@@ -560,7 +602,7 @@ function sumTo(n) {
 alert( sumTo(100) );
 ```
 
-Giải pháp sử dụng đệ quy:
+Giải pháp dùng đệ quy:
 
 ```
 function sumTo(n) {
@@ -581,17 +623,19 @@ function sumTo(n) {
 alert( sumTo(100) );
 ```
 
-P.S. Tự nhiên, công thức là giải pháp nhanh nhất. Nó chỉ sử dụng 3 phép toán cho bất kỳ số `n` nào. Toán học giúp ích!
+P.S. Đương nhiên, công thức là giải pháp nhanh nhất. Nó chỉ dùng 3 phép toán cho mọi số `n`. Toán học giúp ích!
 
-Biến thể vòng lặp đứng thứ hai về tốc độ. Trong cả biến thể đệ quy và vòng lặp chúng ta cộng cùng các số. Nhưng đệ quy liên quan đến các lời gọi lồng nhau và quản lý stack thực thi. Điều đó cũng tốn tài nguyên, vì vậy nó chậm hơn.
+Biến thể vòng lặp đứng thứ hai về tốc độ. Cả đệ quy lẫn vòng lặp đều cộng cùng những số đó. Nhưng đệ quy phải đi kèm lời gọi lồng nhau và quản lý stack thực thi. Việc đó tốn tài nguyên, nên nó chậm hơn.
 
-P.P.S. Một số engine hỗ trợ tối ưu hóa "tail call": nếu một lời gọi đệ quy là lời gọi cuối cùng trong function, không có tính toán nào khác được thực hiện, thì function bên ngoài sẽ không cần tiếp tục thực thi, vì vậy engine không cần ghi nhớ ngữ cảnh thực thi của nó. Điều đó loại bỏ gánh nặng bộ nhớ. Nhưng nếu engine JavaScript không hỗ trợ tối ưu hóa tail call (hầu hết không hỗ trợ), sẽ có lỗi: maximum stack size exceeded, vì thường có giới hạn về tổng kích thước stack.
+P.P.S. Một số engine hỗ trợ tối ưu hóa "tail call". Nếu lời gọi đệ quy là lời gọi cuối cùng trong function, và không còn tính toán nào khác, thì function bên ngoài không cần làm gì thêm. Nên engine không cần ghi nhớ ngữ cảnh thực thi của nó. Gánh nặng bộ nhớ biến mất. Nhưng nếu engine không hỗ trợ tail call (hầu hết không hỗ trợ), sẽ có lỗi: maximum stack size exceeded — vì tổng kích thước stack có giới hạn.
+
+> **Tóm gọn 1 câu:** Cùng một bài toán có 3 cách giải (vòng lặp, đệ quy, công thức) — công thức nhanh nhất, đệ quy chậm nhất vì tốn stack.
 
 ### [Tính giai thừa](#calculate-factorial)
 
 importance: 4
 
-[Giai thừa](https://en.wikipedia.org/wiki/Factorial) của một số tự nhiên là số đó nhân với `"số trừ một"`, sau đó với `"số trừ hai"`, cứ tiếp tục cho đến `1`. Giai thừa của `n` được ký hiệu là `n!`
+[Giai thừa](https://en.wikipedia.org/wiki/Factorial) của một số tự nhiên là số đó nhân với `"số trừ một"`, rồi `"số trừ hai"`, cứ thế cho tới `1`. Giai thừa của `n` được ký hiệu là `n!`
 
 Chúng ta có thể viết định nghĩa giai thừa như sau:
 
@@ -609,7 +653,7 @@ Giá trị giai thừa cho các `n` khác nhau:
 5! = 5 * 4 * 3 * 2 * 1 = 120
 ```
 
-Tác vụ là viết một function `factorial(n)` tính `n!` sử dụng các lời gọi đệ quy.
+Việc cần làm: viết một function `factorial(n)` tính `n!` bằng các lời gọi đệ quy.
 
 ```
 alert( factorial(5) ); // 120
@@ -619,9 +663,9 @@ P.S. Gợi ý: `n!` có thể được viết là `n * (n-1)!` Ví dụ: `3! = 3
 
 solution
 
-Theo định nghĩa, giai thừa `n!` có thể được viết là `n * (n-1)!`.
+Theo định nghĩa, giai thừa `n!` có thể viết là `n * (n-1)!`.
 
-Nói cách khác, kết quả của `factorial(n)` có thể được tính bằng `n` nhân với kết quả của `factorial(n-1)`. Và lời gọi cho `n-1` có thể đệ quy xuống thấp hơn, thấp hơn, cho đến `1`.
+Nói cách khác: kết quả của `factorial(n)` bằng `n` nhân với kết quả của `factorial(n-1)`. Lời gọi cho `n-1` lại đệ quy xuống thấp hơn, thấp hơn nữa, cho tới `1`. Như người nối nhau truyền tin xuống cuối hàng, đến người cuối cùng thì hô đáp lại.
 
 ```
 function factorial(n) {
@@ -631,7 +675,7 @@ function factorial(n) {
 alert( factorial(5) ); // 120
 ```
 
-Cơ sở của đệ quy là giá trị `1`. Chúng ta cũng có thể làm `0` thành cơ sở ở đây, không quan trọng lắm, nhưng cho thêm một bước đệ quy:
+Cơ sở của đệ quy là giá trị `1`. Ta cũng có thể lấy `0` làm cơ sở, không quan trọng lắm — chỉ là thêm một bước đệ quy:
 
 ```
 function factorial(n) {
@@ -641,15 +685,17 @@ function factorial(n) {
 alert( factorial(5) ); // 120
 ```
 
+> **Tóm gọn 1 câu:** Giai thừa là ví dụ đệ quy kinh điển: `n! = n * (n-1)!`, với cơ sở là `1! = 1`.
+
 ### [Số Fibonacci](#fibonacci-numbers)
 
 importance: 5
 
-Dãy [số Fibonacci](https://en.wikipedia.org/wiki/Fibonacci_number) có công thức `Fn = Fn-1 + Fn-2`. Nói cách khác, số tiếp theo là tổng của hai số trước đó.
+Dãy [số Fibonacci](https://en.wikipedia.org/wiki/Fibonacci_number) có công thức `Fn = Fn-1 + Fn-2`. Nói đơn giản: số tiếp theo bằng tổng hai số trước nó.
 
-Hai số đầu tiên là `1`, sau đó `2(1+1)`, rồi `3(1+2)`, `5(2+3)` cứ tiếp tục: `1, 1, 2, 3, 5, 8, 13, 21...`.
+Hai số đầu là `1`, rồi `2(1+1)`, rồi `3(1+2)`, `5(2+3)` cứ thế: `1, 1, 2, 3, 5, 8, 13, 21...`.
 
-Số Fibonacci liên quan đến [tỷ lệ vàng](https://en.wikipedia.org/wiki/Golden_ratio) và nhiều hiện tượng tự nhiên xung quanh chúng ta.
+Số Fibonacci gắn liền với [tỷ lệ vàng](https://en.wikipedia.org/wiki/Golden_ratio) và nhiều hiện tượng tự nhiên quanh ta.
 
 Viết một function `fib(n)` trả về số Fibonacci thứ `n`.
 
@@ -667,9 +713,9 @@ P.S. Function phải nhanh. Lời gọi `fib(77)` nên không quá một phần 
 
 solution
 
-Giải pháp đầu tiên chúng ta có thể thử ở đây là đệ quy.
+Giải pháp đầu tiên ta có thể thử: đệ quy.
 
-Số Fibonacci là đệ quy theo định nghĩa:
+Số Fibonacci đệ quy theo định nghĩa:
 
 ```
 function fib(n) {
@@ -681,11 +727,11 @@ alert( fib(7) ); // 13
 // fib(77); // will be extremely slow!
 ```
 
-…Nhưng với các giá trị lớn của `n` nó rất chậm. Ví dụ, `fib(77)` có thể làm treo engine trong một thời gian, ăn hết tài nguyên CPU.
+…Nhưng với `n` lớn nó cực chậm. Ví dụ, `fib(77)` có thể làm treo engine một lúc, ăn hết tài nguyên CPU.
 
-Đó là vì function thực hiện quá nhiều subcall. Các giá trị giống nhau được đánh giá lại nhiều lần.
+Vì sao? Vì function gọi quá nhiều lời gọi con. Các giá trị giống nhau bị tính đi tính lại nhiều lần.
 
-Ví dụ, hãy xem một phần tính toán cho `fib(5)`:
+Ví dụ, xem một phần phép tính cho `fib(5)`:
 
 ```
 ...
@@ -694,21 +740,21 @@ fib(4) = fib(3) + fib(2)
 ...
 ```
 
-Ở đây chúng ta có thể thấy rằng giá trị của `fib(3)` được cần cho cả `fib(5)` và `fib(4)`. Vì vậy `fib(3)` sẽ được gọi và đánh giá hai lần hoàn toàn độc lập.
+Ở đây bạn thấy: `fib(3)` cần cho cả `fib(5)` và `fib(4)`. Vậy `fib(3)` được gọi và tính hai lần hoàn toàn độc lập. Giống như hai người cùng đi mua riêng hai phần bánh giống hệt nhau, trong khi có thể mua chung một phần.
 
 Đây là toàn bộ cây đệ quy:
 
 ![](/task/fibonacci-numbers/fibonacci-recursion-tree.svg)
 
-Chúng ta có thể thấy rõ ràng rằng `fib(3)` được đánh giá hai lần và `fib(2)` được đánh giá ba lần. Tổng lượng tính toán tăng nhanh hơn nhiều so với `n`, trở nên khổng lồ thậm chí cho `n=77`.
+Nhìn cây ta thấy rõ: `fib(3)` được tính hai lần, `fib(2)` được tính ba lần. Tổng lượng tính toán tăng nhanh hơn nhiều so với `n`, trở nên khổng lồ ngay từ `n=77`.
 
-Chúng ta có thể tối ưu điều đó bằng cách ghi nhớ các giá trị đã được đánh giá: nếu giá trị của `fib(3)` được tính một lần, thì chúng ta có thể tái sử dụng nó trong các tính toán tương lai.
+Ta có thể tối ưu bằng cách ghi nhớ các giá trị đã tính: nếu `fib(3)` đã tính một lần, thì tái sử dụng cho các lần sau.
 
-Một biến thể khác là từ bỏ đệ quy và sử dụng một thuật toán vòng lặp hoàn toàn khác.
+Một cách khác: bỏ đệ quy, dùng một thuật toán vòng lặp hoàn toàn khác.
 
-Thay vì đi từ `n` xuống các giá trị thấp hơn, chúng ta có thể tạo một vòng lặp bắt đầu từ `1` và `2`, sau đó lấy `fib(3)` làm tổng của chúng, rồi `fib(4)` làm tổng của hai giá trị trước đó, rồi `fib(5)` và đi lên, cho đến khi nó đạt đến giá trị cần. Ở mỗi bước chúng ta chỉ cần ghi nhớ hai giá trị trước đó.
+Thay vì đi từ `n` xuống giá trị thấp, ta tạo vòng lặp bắt đầu từ `1` và `2`. Rồi lấy `fib(3)` làm tổng của chúng, rồi `fib(4)` làm tổng hai giá trị trước, rồi `fib(5)`… đi lên cho tới giá trị cần. Ở mỗi bước, chỉ cần ghi nhớ hai giá trị trước đó.
 
-Đây là các bước của thuật toán mới chi tiết.
+Đây là các bước của thuật toán mới, chi tiết.
 
 Bắt đầu:
 
@@ -725,9 +771,9 @@ a  b  c
 */
 ```
 
-Bây giờ chúng ta muốn lấy `fib(4) = fib(2) + fib(3)`.
+Giờ ta muốn lấy `fib(4) = fib(2) + fib(3)`.
 
-Hãy dịch chuyển các biến: `a,b` sẽ là `fib(2),fib(3)`, và `c` sẽ là tổng của chúng:
+Hãy dịch chuyển các biến: `a,b` sẽ là `fib(2),fib(3)`, và `c` là tổng của chúng:
 
 ```
 a = b; // now a = fib(2)
@@ -753,7 +799,7 @@ c = a + b; // c = fib(5)
 */
 ```
 
-…Cứ tiếp tục cho đến khi chúng ta lấy được giá trị cần. Điều đó nhanh hơn nhiều so với đệ quy và không liên quan đến tính toán trùng lặp.
+…Cứ thế tiếp tục cho tới khi lấy được giá trị cần. Cách này nhanh hơn nhiều so với đệ quy, và không tính trùng lặp gì cả.
 
 Code đầy đủ:
 
@@ -774,15 +820,17 @@ alert( fib(7) ); // 13
 alert( fib(77) ); // 5527939700884757
 ```
 
-Vòng lặp bắt đầu với `i=3`, vì giá trị thứ nhất và thứ hai của dãy được hard-code vào các biến `a=1`, `b=1`.
+Vòng lặp bắt đầu từ `i=3`, vì giá trị thứ nhất và thứ hai của dãy đã được hard-code vào `a=1`, `b=1`.
 
-Cách tiếp cận này được gọi là [dynamic programming bottom-up](https://en.wikipedia.org/wiki/Dynamic_programming).
+Cách tiếp cận này gọi là [dynamic programming bottom-up](https://en.wikipedia.org/wiki/Dynamic_programming). Nói đời thường: thay vì trả lời câu hỏi lớn rồi chia nhỏ xuống, ta trả lời từ câu nhỏ nhất trở lên, mỗi lần chỉ cần kết quả hai câu trước.
+
+> **Tóm gọn 1 câu:** Đệ quy dùng cho fib(n) tính lại cùng giá trị rất nhiều lần; vòng lặp bottom-up mỗi giá trị chỉ tính đúng một lần nên nhanh hơn hẳn.
 
 ### [Xuất danh sách liên kết đơn](#output-a-single-linked-list)
 
 importance: 5
 
-Hãy nói chúng ta có một danh sách liên kết đơn (như được mô tả trong chương [Đệ quy và stack](/recursion)):
+Giả sử ta có một danh sách liên kết đơn (như mô tả trong chương [Đệ quy và stack](/recursion)):
 
 ```
 let list = {
@@ -800,9 +848,9 @@ let list = {
 };
 ```
 
-Viết một function `printList(list)` xuất các mục danh sách từng cái một.
+Viết một function `printList(list)` xuất các mục của danh sách từng cái một.
 
-Tạo hai biến thể giải pháp: sử dụng vòng lặp và sử dụng đệ quy.
+Tạo hai biến thể giải pháp: dùng vòng lặp, và dùng đệ quy.
 
 Cái nào tốt hơn: có đệ quy hay không có?
 
@@ -842,7 +890,7 @@ function printList(list) {
 printList(list);
 ```
 
-Xin lưu ý rằng chúng ta sử dụng một biến tạm thời `tmp` để duyệt qua danh sách. Về mặt kỹ thuật, chúng ta có thể sử dụng tham số function `list` thay vào đó:
+Để ý: ta dùng một biến tạm `tmp` để đi qua danh sách. Về kỹ thuật, có thể dùng luôn tham số `list` thay cho nó:
 
 ```
 function printList(list) {
@@ -855,17 +903,17 @@ function printList(list) {
 }
 ```
 
-…Nhưng điều đó sẽ không khôn ngoan. Trong tương lai chúng ta có thể cần mở rộng một function, làm điều gì đó khác với danh sách. Nếu chúng ta thay đổi `list`, chúng ta mất khả năng đó.
+…Nhưng vậy là không khôn ngoan. Sau này ta có thể cần mở rộng function, làm gì đó khác với danh sách. Nếu ta đã ghi đè `list`, khả năng đó mất sạch. Giống như bạn xóa địa chỉ gốc trong sổ tay để làm giấy nháp — sau này cần lại thì chịu.
 
-Nói về tên biến tốt, `list` ở đây là bản thân danh sách. Phần tử đầu tiên của nó. Và nó nên giữ nguyên như vậy. Điều đó rõ ràng và đáng tin cậy.
+Nói về tên biến tốt: `list` ở đây là bản thân danh sách, tức phần tử đầu tiên của nó. Nó nên giữ nguyên như vậy. Rõ ràng và đáng tin cậy.
 
-Mặt khác, vai trò của `tmp` là duyệt danh sách, giống như `i` trong vòng lặp `for`.
+Còn vai trò của `tmp` là đi bộ qua danh sách, giống như `i` trong vòng lặp `for`.
 
 Giải pháp đệ quy
 
 #### Giải pháp đệ quy
 
-Biến thể đệ quy của `printList(list)` theo logic đơn giản: để xuất một danh sách chúng ta nên xuất phần tử hiện tại `list`, sau đó làm tương tự cho `list.next`:
+Biến thể đệ quy của `printList(list)` theo logic rất đơn giản: để xuất một danh sách, xuất phần tử hiện tại `list`, rồi làm tương tự với `list.next`:
 
 ```
 let list = {
@@ -895,19 +943,21 @@ function printList(list) {
 printList(list);
 ```
 
-Bây giờ cái nào tốt hơn?
+Giờ cái nào tốt hơn?
 
-Về mặt kỹ thuật, vòng lặp hiệu quả hơn. Hai biến thể làm điều tương tự, nhưng vòng lặp không tốn tài nguyên cho các lời gọi function lồng nhau.
+Về kỹ thuật, vòng lặp hiệu quả hơn. Hai biến thể làm cùng một việc, nhưng vòng lặp không tốn tài nguyên cho các lời gọi function lồng nhau.
 
-Mặt khác, biến thể đệ quy ngắn hơn và đôi khi dễ hiểu hơn.
+Ngược lại, biến thể đệ quy ngắn hơn và đôi khi dễ hiểu hơn.
+
+> **Tóm gọn 1 câu:** Vòng lặp nhanh hơn, đệ quy dễ đọc hơn — chọn tùy ưu tiên của bài toán.
 
 ### [Xuất danh sách liên kết đơn theo thứ tự ngược](#output-a-single-linked-list-in-the-reverse-order)
 
 importance: 5
 
-Xuất danh sách liên kết đơn từ tác vụ trước [Xuất danh sách liên kết đơn](/task/output-single-linked-list) theo thứ tự ngược.
+Xuất danh sách liên kết đơn từ tác vụ trước [Xuất danh sách liên kết đơn](/task/output-single-linked-list), nhưng theo thứ tự ngược.
 
-Tạo hai giải pháp: sử dụng vòng lặp và sử dụng đệ quy.
+Tạo hai giải pháp: dùng vòng lặp, và dùng đệ quy.
 
 solution
 
@@ -915,9 +965,9 @@ Sử dụng đệ quy
 
 #### Sử dụng đệ quy
 
-Logic đệ quy hơi phức tạp ở đây.
+Logic đệ quy ở đây hơi xoắn một chút.
 
-Chúng ta cần xuất phần còn lại của danh sách trước *sau đó* xuất phần hiện tại:
+Ta cần xuất phần còn lại của danh sách *trước*, rồi mới xuất phần hiện tại:
 
 ```
 let list = {
@@ -950,11 +1000,11 @@ Sử dụng vòng lặp
 
 #### Sử dụng vòng lặp
 
-Biến thể vòng lặp cũng hơi phức tạp hơn xuất trực tiếp.
+Biến thể vòng lặp cũng hơi xoắn hơn xuất trực tiếp.
 
-Không có cách nào để lấy giá trị cuối cùng trong `list` của chúng ta. Chúng ta cũng không thể "đi ngược lại".
+Ta không có cách nào lấy giá trị cuối trong `list`. Cũng không thể "đi ngược lại" — danh sách chỉ có tay nắm hướng tới, không có hướng lui.
 
-Vì vậy, điều chúng ta có thể làm là đi qua các mục theo thứ tự trực tiếp và ghi nhớ chúng trong một mảng, sau đó xuất những gì chúng ta đã ghi nhớ theo thứ tự ngược:
+Vậy cách làm: đi qua các mục theo thứ tự xuôi, ghi nhớ vào một mảng, rồi xuất mảng đó theo thứ tự ngược:
 
 ```
 let list = {
@@ -988,4 +1038,6 @@ function printReverseList(list) {
 printReverseList(list);
 ```
 
-Xin lưu ý rằng giải pháp đệ quy thực sự làm chính xác điều tương tự: nó duyệt danh sách, ghi nhớ các mục trong chuỗi các lời gọi lồng nhau (trong stack ngữ cảnh thực thi), và sau đó xuất chúng.
+Xin lưu ý: giải pháp đệ quy thực ra làm đúng điều tương tự. Nó duyệt danh sách, ghi nhớ các mục trong chuỗi lời gọi lồng nhau (trong stack ngữ cảnh thực thi), rồi xuất chúng.
+
+> **Tóm gọn 1 câu:** In ngược danh sách bằng vòng lặp cần một mảng tạm; đệ quy "ẩn" mảng tạm đó trong stack lời gọi.

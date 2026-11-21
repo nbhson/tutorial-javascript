@@ -7,6 +7,8 @@
 > - Khi học theo roadmap của khóa, hãy dùng các thư mục có đánh số làm lộ trình chính; js-info chỉ để **tra cứu sâu hơn** khi cần.
 > - Các bài trong khóa có liên kết chéo trỏ vào `js-info/vi/...` — đó là cách dự kiến để ghép hai nguồn tài liệu.
 
+> **Tóm gọn 1 câu:** js-info là "cuốn từ điển bỏ túi" của khóa học — không phải lộ trình chính, nhưng tra cứu sâu thì nhanh và đáng tin.
+
 ## Cấu trúc
 
 - `vi/` — mirror tiếng Việt (175 bài) — **mặc định đọc nguồn này**

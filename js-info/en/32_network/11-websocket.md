@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The `WebSocket` protocol, described in the specification [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455), provides a way to exchange data between browser and server via a persistent connection. The data can be passed in both directions as “packets”, without breaking the connection and the need of additional HTTP-requests.
+The `WebSocket` protocol, described in the specification [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455), provides a way to exchange data between browser and server via a persistent connection. Imagine a phone call instead of a series of letters: you dial once and talk back and forth. The data can be passed in both directions as "packets", without breaking the connection and the need of additional HTTP-requests.
 
 WebSocket is especially great for services that require continuous data exchange, e.g. online games, real-time trading systems and so on.
+
+> **One-line summary:** WebSocket is a phone call between browser and server: one connection, both sides talk freely.
 
 ## [A simple example](#a-simple-example)
 
@@ -16,15 +18,15 @@ To open a websocket connection, we need to create `new WebSocket` using the spec
 let socket = new WebSocket("ws://javascript.info");
 ```
 
-There’s also encrypted `wss://` protocol. It’s like HTTPS for websockets.
+There's also encrypted `wss://` protocol. It's like HTTPS for websockets.
 
 Always prefer `wss://`
 
 The `wss://` protocol is not only encrypted, but also more reliable.
 
-That’s because `ws://` data is not encrypted, visible for any intermediary. Old proxy servers do not know about WebSocket, they may see “strange” headers and abort the connection.
+That's because `ws://` data is not encrypted, visible for any intermediary. Old proxy servers do not know about WebSocket, they may see "strange" headers and abort the connection. Like a nosy mailman tossing out a letter he can't read.
 
-On the other hand, `wss://` is WebSocket over TLS, (same as HTTPS is HTTP over TLS), the transport security layer encrypts the data at the sender and decrypts it at the receiver. So data packets are passed encrypted through proxies. They can’t see what’s inside and let them through.
+On the other hand, `wss://` is WebSocket over TLS, (same as HTTPS is HTTP over TLS), the transport security layer encrypts the data at the sender and decrypts it at the receiver. So data packets are passed encrypted through proxies. They can't see what's inside and let them through. It's a sealed envelope instead of a postcard.
 
 Once the socket is created, we should listen to events on it. There are totally 4 events:
 
@@ -67,17 +69,19 @@ socket.onerror = function(error) {
 
 For demo purposes, there’s a small server [server.js](/article/websocket/demo/server.js) written in Node.js, for the example above, running. It responds with “Hello from server, John”, then waits 5 seconds and closes the connection.
 
-So you’ll see events `open` → `message` → `close`.
+So you'll see events `open` → `message` → `close`.
 
-That’s actually it, we can talk WebSocket already. Quite simple, isn’t it?
+That's actually it, we can talk WebSocket already. Quite simple, isn't it?
 
-Now let’s talk more in-depth.
+Now let's talk more in-depth.
+
+> **One-line summary:** Create `new WebSocket(url)`, listen to 4 events, and `socket.send(data)` to talk.
 
 ## [Opening a websocket](#opening-a-websocket)
 
 When `new WebSocket(url)` is created, it starts connecting immediately.
 
-During the connection, the browser (using headers) asks the server: “Do you support Websocket?” And if the server replies “yes”, then the talk continues in WebSocket protocol, which is not HTTP at all.
+During the connection, the browser (using headers) asks the server: "Do you support Websocket?" It's a quick "do you speak my language?" check. And if the server replies "yes", then the talk continues in WebSocket protocol, which is not HTTP at all.
 
 ![](/article/websocket/websocket-handshake.svg)
 
@@ -114,7 +118,9 @@ Sec-WebSocket-Accept: hsBlbuDTkk24srzEOTBUlZAlC2g=
 
 Here `Sec-WebSocket-Accept` is `Sec-WebSocket-Key`, recoded using a special algorithm. Upon seeing it, the browser understands that the server really does support the WebSocket protocol.
 
-Afterwards, the data is transferred using the WebSocket protocol, we’ll see its structure (“frames”) soon. And that’s not HTTP at all.
+Afterwards, the data is transferred using the WebSocket protocol, we'll see its structure ("frames") soon. And that's not HTTP at all.
+
+> **One-line summary:** The browser and server do a short handshake over HTTP, then switch to the WebSocket protocol for good.
 
 ### [Extensions and subprotocols](#extensions-and-subprotocols)
 
@@ -158,11 +164,13 @@ Sec-WebSocket-Extensions: deflate-frame
 Sec-WebSocket-Protocol: soap
 ```
 
-Here the server responds that it supports the extension “deflate-frame”, and only SOAP of the requested subprotocols.
+Here the server responds that it supports the extension "deflate-frame", and only SOAP of the requested subprotocols.
+
+> **One-line summary:** Extensions are extra transport features, subprotocols are data formats; both are negotiated during the handshake.
 
 ## [Data transfer](#data-transfer)
 
-WebSocket communication consists of “frames” – data fragments, that can be sent from either side, and can be of several kinds:
+WebSocket communication consists of "frames" – data fragments, that can be sent from either side, and can be of several kinds:
 
 - “text frames” – contain text data that parties send to each other.
 - “binary data frames” – contain binary data that parties send to each other.
@@ -177,9 +185,9 @@ A call `socket.send(body)` allows `body` in string or a binary format, including
 
 **When we receive the data, text always comes as string. And for binary data, we can choose between `Blob` and `ArrayBuffer` formats.**
 
-That’s set by `socket.binaryType` property, it’s `"blob"` by default, so binary data comes as `Blob` objects.
+That's set by `socket.binaryType` property, it's `"blob"` by default, so binary data comes as `Blob` objects.
 
-[Blob](/blob) is a high-level binary object, it directly integrates with `<a>`, `<img>` and other tags, so that’s a sane default. But for binary processing, to access individual data bytes, we can change it to `"arraybuffer"`:
+[Blob](/blob) is a high-level binary object, it directly integrates with `<a>`, `<img>` and other tags, so that's a sane default. Think of a `Blob` as a ready-to-serve file. But for binary processing, to access individual data bytes, we can change it to `"arraybuffer"`:
 
 ```
 socket.binaryType = "arraybuffer";
@@ -188,11 +196,13 @@ socket.onmessage = (event) => {
 };
 ```
 
+> **One-line summary:** Sending is easy with `send()`, receiving gives text or binary, and `binaryType` picks the binary format.
+
 ## [Rate limiting](#rate-limiting)
 
 Imagine, our app is generating a lot of data to send. But the user has a slow network connection, maybe on a mobile internet, outside of a city.
 
-We can call `socket.send(data)` again and again. But the data will be buffered (stored) in memory and sent out only as fast as network speed allows.
+We can call `socket.send(data)` again and again. But the data will be buffered (stored) in memory and sent out only as fast as network speed allows. It's like a queue at a post office: letters pile up faster than the truck can carry them.
 
 The `socket.bufferedAmount` property stores how many bytes remain buffered at this moment, waiting to be sent over the network.
 
@@ -208,9 +218,11 @@ setInterval(() => {
 }, 100);
 ```
 
+> **One-line summary:** Check `socket.bufferedAmount` before sending more, so you don't pile up data on a slow connection.
+
 ## [Connection close](#connection-close)
 
-Normally, when a party wants to close the connection (both browser and server have equal rights), they send a “connection close frame” with a numeric code and a textual reason.
+Normally, when a party wants to close the connection (both browser and server have equal rights), they send a "connection close frame" with a numeric code and a textual reason. It's like hanging up politely and saying why.
 
 The method for that is:
 
@@ -249,7 +261,7 @@ There are other codes like:
 
 The full list can be found in [RFC6455, §7.4.1](https://tools.ietf.org/html/rfc6455#section-7.4.1).
 
-WebSocket codes are somewhat like HTTP codes, but different. In particular, codes lower than `1000` are reserved, there’ll be an error if we try to set such a code.
+WebSocket codes are somewhat like HTTP codes, but different. In particular, codes lower than `1000` are reserved, there'll be an error if we try to set such a code.
 
 ```
 // in case connection is broken
@@ -260,18 +272,22 @@ socket.onclose = event => {
 };
 ```
 
+> **One-line summary:** Close with `socket.close(code, reason)`; the other side reads the code and reason in the `close` event.
+
 ## [Connection state](#connection-state)
 
-To get connection state, additionally there’s `socket.readyState` property with values:
+To get connection state, additionally there's `socket.readyState` property with values:
 
 - **`0`** – “CONNECTING”: the connection has not yet been established,
 - **`1`** – “OPEN”: communicating,
-- **`2`** – “CLOSING”: the connection is closing,
-- **`3`** – “CLOSED”: the connection is closed.
+- **`2`** – "CLOSING": the connection is closing,
+- **`3`** – "CLOSED": the connection is closed.
+
+> **One-line summary:** `socket.readyState` tells you at a glance: 0 connecting, 1 open, 2 closing, 3 closed.
 
 ## [Chat example](#chat-example)
 
-Let’s review a chat example using browser WebSocket API and Node.js WebSocket module <https://github.com/websockets/ws>. We’ll pay the main attention to the client side, but the server is also simple.
+Let's review a chat example using browser WebSocket API and Node.js WebSocket module <https://github.com/websockets/ws>. We'll pay the main attention to the client side, but the server is also simple.
 
 HTML: we need a `<form>` to send messages and a `<div>` for incoming messages:
 
@@ -323,6 +339,8 @@ The server-side algorithm will be:
 2. For each accepted websocket, add it to the set `clients.add(socket)` and set `message` event listener to get its messages.
 3. When a message is received: iterate over clients and send it to everyone.
 4. When a connection is closed: `clients.delete(socket)`.
+
+> **One-line summary:** The server keeps a set of sockets and echoes each incoming message to everyone in it.
 
 ```
 const ws = new require('ws');
@@ -384,3 +402,5 @@ WebSocket by itself does not include reconnection, authentication and many other
 Sometimes, to integrate WebSocket into existing projects, people run a WebSocket server in parallel with the main HTTP-server, and they share a single database. Requests to WebSocket use `wss://ws.site.com`, a subdomain that leads to the WebSocket server, while `https://site.com` goes to the main HTTP-server.
 
 Surely, other ways of integration are also possible.
+
+> **One-line summary:** WebSocket gives a simple persistent two-way connection; add reconnection and auth yourself or via libraries.

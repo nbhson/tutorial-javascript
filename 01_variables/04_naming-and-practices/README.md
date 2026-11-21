@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Tên biến là **"giấy tờ tùy thân"** của dữ liệu trong code. JavaScript có **quy tắc hợp lệ** (cú pháp — vi phạm là lỗi) và **quy ước hay** (thói quen — vi phạm thì chạy được nhưng code khó đọc). Nhóm bài này tập trung vào cả hai khía cạnh.
+Mục này phân biệt "luật bắt buộc" và "nền văn hóa đặt tên đẹp" — đọc để biết cái nào vi phạm là lỗi, cái nào vi phạm chỉ khiến người khác khóc khi đọc code của bạn.
+
+Tên biến là **"giấy tờ tùy thân"** của dữ liệu trong code. JavaScript có **quy tắc hợp lệ** (cú pháp — vi phạm là lỗi) và **quy ước hay** (thói quen — vi phạm thì chạy được nhưng code khó đọc). Ví von: quy tắc hợp lệ như luật giao thông (vi phạm là bị phạt ngay), còn quy ước đặt tên như văn hóa nhường chỗ trên xe buýt — không nhường vẫn đi được, nhưng cả xe sẽ khó chịu. Nhóm bài này tập trung vào cả hai khía cạnh.
 
 ### Quy tắc hợp lệ (Rules — bắt buộc, vi phạm = SyntaxError)
+
+Mục con này liệt kê 5 "luật cứng" của đặt tên — vi phạm luật nào engine cũng dừng code lại ngay.
 
 | Quy tắc | Mô tả | Ví dụ đúng | Ví dụ sai |
 |---------|-------|-----------|-----------|
@@ -14,13 +18,11 @@ Tên biến là **"giấy tờ tùy thân"** của dữ liệu trong code. JavaS
 | **Không trùng reserved keyword** | `var`, `let`, `const`, `class`, `function`, `return`, `if`, `else`, `for`, `while`, `new`, `this`, `true`, `false`, `null`, `undefined`, `typeof`, `instanceof`, `throw`, `try`, `catch`, `finally`, `switch`, `case`, `break`, `continue`, `default`, `do`, `in`, `of`, `yield`, `import`, `export`, `extends`, `super`, `implements`, `interface`, `package`, `private`, `protected`, `public`, `static`, `await`, `async` | `let data = 1;` | `let class = 1;` ❌ SyntaxError |
 | **Phân biệt hoa/thường** | `myAge` ≠ `myage` ≠ `MYAGE` | `userCount`, `UserCount` | — |
 
-```js
-let $ = 1;    // hợp lệ (hiếm dùng — xung đột jQuery)
-let _ = 2;    // hợp lệ (thường cho biến "bỏ qua" trong destructuring)
-let _tmp = 3; // hợp lệ
-```
+> 📄 **Code ví dụ:** [`examples/01-quy-tac-hop-le-rules-bat-buoc-vi.js`](examples/01-quy-tac-hop-le-rules-bat-buoc-vi.js)
 
 ### Quy ước đặt tên (Conventions — khuyến nghị, vi phạm = chạy được nhưng khó đọc)
+
+Mục con này là "sổ tay phong cách" mà cộng đồng JS thống nhất — đọc để code của bạn "nói cùng tiếng" với cả hệ sinh thái.
 
 | Pattern | Mục đích | Ví dụ |
 |---------|----------|-------|
@@ -32,7 +34,11 @@ let _tmp = 3; // hợp lệ
 | **prefix `get/set`** | Method truy cập property | `getName()`, `setName()` |
 | **prefix `_`** | Private convention (thường bằng ES2022 `#private`) | `_internalCache`, `_tempResult` |
 
+> **Cách đọc bảng này:** mỗi dòng là một "kiểu viết tên" kèm mục đích dùng — quy tắc nhớ nhanh: camelCase cho thứ thường dùng, PascalCase cho "khuôn" (class), UPPER_SNAKE cho thứ không đổi.
+
 ### Best practices chính
+
+Mục con này gom 5 nguyên tắc vàng — đọc kỹ vì đây là phần "thấm" vào mọi dòng code sau này.
 
 1. **Ưu tiên `const` trước, dùng `let` khi cần gán lại, tránh `var`.**
 2. **Đặt tên theo ý nghĩa dữ liệu, không theo cách triển khai** — `cart` thay vì `arr2`, `userList` thay vì `data`.
@@ -40,7 +46,11 @@ let _tmp = 3; // hợp lệ
 4. **Khai báo rõ ràng, có từ khóa** — không phụ thuộc implicit global (`num = 5` trong non-strict mode).
 5. **Tên đủ dài để rõ nghĩa, không quá dài đến mức rườm rà** — `userAge` tốt hơn `x`, nhưng `numberOfUsersInTheSystem` có thể viết tắt thành `userCount`.
 
+> **Tóm gọn 1 câu:** Đặt tên như viết địa chỉ giao hàng — sai luật thì đơn không đi (SyntaxError), viết mơ hồ thì người nhận (đồng nghiệp, chính bạn sau 3 tháng) không tìm ra.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 01_variables/04_naming-and-practices/
@@ -48,6 +58,8 @@ let _tmp = 3; // hợp lệ
 ```
 
 ## ✅ Điểm mạnh — Tại sao đặt tên quan trọng
+
+Mục này chứng minh đặt tên tốt là khoản đầu tư sinh lời lâu — đọc để có động lực chăm chút từng cái tên.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -59,7 +71,11 @@ let _tmp = 3; // hợp lệ
 | 6 | **Hỗ trợ autocomplete trong IDE** | Tên rõ nghĩa → IDE gợi ý đúng → coding faster |
 | 7 | **Code review nhanh hơn** | Reviewer hiểu ý định từ tên, không phải đọc logic |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích; dòng 1 và 7 cảm nhận được ngay khi làm việc nhóm — tên tốt giúp người khác hiểu bạn mà không cần hỏi.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của đặt tên — phần lớn bẫy không gây lỗi ngay mà "ôn thùng nổ chậm" khi ai đó (hoặc chính bạn) đọc lại code.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -71,7 +87,13 @@ let _tmp = 3; // hợp lệ
 | 6 | **Dùng keyword làm tên** | `let class = "JS";` | ESLint `no-reserved-keys` hoặc kiểm tra manual |
 | 7 | **Mixed case style** | `userName`, `user_Name`, `UserName` — lộn xộn | Chọn camelCase hoặc PascalCase và tuân thủ |
 
+> **Cách đọc bảng này:** mỗi dòng là một bẫy kèm "mẫu xấu" và "liều thuốc" — bẫy 2 (tên chung chung như `data`, `temp`) là phổ biến nhất trong code mới học.
+
+> **Tóm gọn 1 câu:** Tên xấu là nợ kỹ thuật âm thầm — không gây lỗi hôm nay, nhưng tính lãi mỗi lần ai đó phải đọc lại code để hiểu `temp` nghĩa là gì.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "cẩm nang phong cách" theo từng loại biến — đọc để biết dùng pattern nào cho loại dữ liệu nào.
 
 1. **Khai báo biến mới bất kỳ** — ưu tiên `const` + tên mô tả rõ hành vi/dữ liệu.
 2. **Hằng số cấu hình app** — `UPPER_SNAKE_CASE`: `API_BASE_URL`, `MAX_RETRY_COUNT`.
@@ -83,98 +105,31 @@ let _tmp = 3; // hợp lệ
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ "tên tốt vs tên kém" đến ESLint config — làm tuần tự để rèn mắt nhìn tên đẹp.
+
 ### Ví dụ 1: Tên tốt vs tên kém
 
-```js
-// ❌ Kém — không rõ nghĩa
-let x = 5;
-let data = "abc";
-let arr2 = [1, 2];
-let temp = someFunction();
-
-// ✅ Tốt — tên mô tả rõ dữ liệu/hành vi
-let score = 5;
-let userName = "abc";
-let secondaryArray = [1, 2];
-let result = someFunction();
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-ten-tot-vs-ten-kem.js`](examples/02-vi-du-1-ten-tot-vs-ten-kem.js)
 
 ### Ví dụ 2: camelCase vs PascalCase vs UPPER_SNAKE
 
-```js
-// camelCase — biến và hàm
-let userCount = 5;
-let totalScore = 0;
-function calculateTotal(items) { return items.reduce((s, i) => s + i.price, 0); }
-
-// PascalCase — class/constructor
-class User { constructor(name) { this.name = name; } }
-const product = new Product();
-
-// UPPER_SNAKE_CASE — hằng số
-const MAX_RETRY_COUNT = 3;
-const API_BASE_URL = "https://api.example.com";
-const DEFAULT_TIMEOUT_MS = 5000;
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-2-camelcase-vs-pascalcase-vs-upper.js`](examples/03-vi-du-2-camelcase-vs-pascalcase-vs-upper.js)
 
 ### Ví dụ 3: Prefix conventions
 
-```js
-// Boolean — prefix is/has/can
-let isVisible = true;
-let hasPermission = false;
-let canEdit = true;
-
-// DOM elements — suffix Ref hoặc prefix el
-const submitBtn = document.getElementById("submit");
-const formEl = document.querySelector("form");
-const containerRef = useRef(null);  // React
-
-// Private convention (pre-ES2022) — prefix _
-let _internalCache = {};
-function _helper() { /* private logic */ }
-
-// ES2022+ private fields — # prefix (true private)
-class Counter {
-  #count = 0;                    // private field
-  increment() { this.#count++; }
-  get count() { return this.#count; }
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-3-prefix-conventions.js`](examples/04-vi-du-3-prefix-conventions.js)
 
 ### Ví dụ 4: Quy tắc hợp lệ — thử các trường hợp
 
-```js
-// ✅ Hợp lệ
-let validName1 = "okay";
-let valid_name2 = "okay";
-let valid$name3 = "okay";
-let _private = "okay";
-let $jQueryLike = "okay";
-
-// ❌ Không hợp lệ — SyntaxError
-// let 1invalid = "no";           // không bắt đầu bằng số
-// let my-name = "no";            // dấu - là phép trừ
-// let class = "no";              // reserved keyword
-// let my name = "no";            // khoảng trắng
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-4-quy-tac-hop-le-thu.js`](examples/05-vi-du-4-quy-tac-hop-le-thu.js)
 
 ### Ví dụ 5: ESLint config enforcement
 
-```json
-// .eslintrc.json
-{
-  "rules": {
-    "camelcase": ["error", { "properties": "always" }],
-    "prefer-const": "error",
-    "no-var": "error",
-    "no-undef": "error",
-    "no-shadow": "warn"
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-5-eslint-config-enforcement.json`](examples/06-vi-du-5-eslint-config-enforcement.json)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các phong cách đặt tên — đọc để hiểu vì sao cộng đồng JS chọn những convention hiện tại.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -184,7 +139,11 @@ let $jQueryLike = "okay";
 | **TypeScript naming** | Type annotation thêm thông tin | Learning curve cao hơn |
 | **Linter enforcement (ESLint)** | Tự động enforce rules | Cần config, có thể gây tranh cãi trong team |
 
+> **Cách đọc bảng này:** mỗi dòng là một phong cách; cột "Ưu điểm" cho biết nó giải quyết vấn đề gì — lưu ý UPPER_SNAKE chỉ là "lời hứa" chứ engine không cưỡng chế.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các quy tắc vận hành ở cấp team — đọc khi bạn cần thống nhất phong cách cho cả dự án.
 
 - **Dùng ESLint `camelcase`, `prefer-const`, `no-var`** — enforce naming + declaration rules tự động.
 - **Prettier kết hợp ESLint** — format code nhất quán (indent, quotes, semicolons) + naming rules.
@@ -195,7 +154,11 @@ let $jQueryLike = "okay";
 - **Boolean prefix `is/has/can`** — giúp reader hiểu ngay biến là flag, không phải dữ liệu thông thường.
 - **Test file naming** — `component.test.js`, `utils.spec.js` — convention chung trong ecosystem.
 
+> **Tóm gọn 1 câu:** Chọn một convention duy nhất cho team, ghi vào style guide, và để ESLint + Prettier gác luật — đặt tên nhất quán là rẻ nhất trong mọi khoản đầu tư chất lượng code.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu khai báo, scope, hay operator.
 
 - Xem thêm: `01_variables/01_declarations/` — var vs let vs const quy tắc khai báo
 - Xem thêm: `01_variables/01_declarations/01_let-and-const/` — const + tên descriptive best practice

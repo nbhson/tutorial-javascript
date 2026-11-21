@@ -6,9 +6,11 @@
 
 Giả sử chúng ta có một string như `+7(903)-123-45-67` và muốn tìm tất cả các số trong đó. Nhưng khác với trước đây, chúng ta quan tâm không phải từng chữ số đơn lẻ, mà là số hoàn chỉnh: `7, 903, 123, 45, 67`.
 
-Một số là chuỗi gồm 1 hoặc nhiều chữ số `\d`. Để chỉ định cần bao nhiêu, chúng ta có thể thêm một *quantifier*.
+Một số là chuỗi gồm 1 hoặc nhiều chữ số `\d`. Để chỉ định cần bao nhiêu, chúng ta có thể thêm một *quantifier*. Ví von: nếu character class là danh mục mặt hàng, quantifier là số lượng ghi trên đơn — "lấy 5", "từ 3 đến 5", hay "bao nhiêu cũng được".
 
 ## [Số lượng {n}](#quantity-n)
+
+Mục này nói về quantifier dạng `{n}` — cách ghi số lượng chính xác hoặc khoảng số lượng. Đọc để biết các biến thể của cú pháp này trước khi đến cách viết tắt.
 
 Quantifier đơn giản nhất là một số trong dấu ngoặc nhọn: `{n}`.
 
@@ -56,7 +58,9 @@ alert(numbers); // 7,903,123,45,67
 
 ## [Cách viết tắt](#shorthands)
 
-Có các cách viết tắt cho các quantifier được dùng nhiều nhất:
+Mục này nói về ba ký hiệu viết tắt `+`, `?`, `*` thay cho `{n}`. Đọc để nhận diện chúng trong regexp của người khác — đây là ba quantifier bạn sẽ gặp thường xuyên nhất.
+
+Có các cách viết tắt cho các quantifier được dùng nhiều nhất — như viết tắt "KL" thay cho "kilogram" trên bản vẽ: ngắn hơn, ai trong nghề cũng hiểu:
 
 `+`
 :   Có nghĩa “một hoặc nhiều”, giống `{1,}`.
@@ -99,6 +103,8 @@ Có các cách viết tắt cho các quantifier được dùng nhiều nhất:
     ```
 
 ## [Thêm ví dụ](#more-examples)
+
+Mục này ghép các mảnh đã học thành những regexp "thật đời" — phân số, thẻ HTML. Đọc để xem cách tư duy dựng pattern từ từng mảnh nhỏ.
 
 Quantifier được dùng rất thường xuyên. Chúng đóng vai trò là “đòn bẩy” chính của các regular expression phức tạp, vậy nên hãy xem thêm các ví dụ.
 
@@ -144,6 +150,8 @@ Ví dụ, với thẻ HTML chúng ta có thể dùng regexp đơn giản hơn: `
 Chúng ta có thể dùng `<\w+>` hay cần `<[a-z][a-z0-9]*>`?
 
 Trong thực tế cả hai cách đều chấp nhận được. Tùy thuộc vào việc chúng ta có thể bao dung đến mức nào với các match “thừa” và việc loại chúng khỏi kết quả bằng cách khác có khó hay không.
+
+> **Tóm gọn 1 câu:** Quantifier là "số lượng ghi trên đơn" — `{n}` ghi chính xác/khoảng, `+` là "một trở lên", `?` là "có hay không", `*` là "bao nhiêu cũng được"; regexp càng chính xác thì càng dài.
 
 ---
 

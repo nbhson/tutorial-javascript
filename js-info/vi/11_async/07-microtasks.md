@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Promise handlers `.then`/`.catch`/`.finally` luôn là asynchronous.
+Promise handlers `.then`/`.catch`/`.finally` luôn là asynchronous. Mục này giải thích "câu đố thứ tự": vì sao code đứng sau `.then` lại chạy trước `.then`, và cơ chế nào quyết định điều đó.
 
 Ngay cả khi một Promise được resolved ngay lập tức, mã ở các dòng *bên dưới* `.then`/`.catch`/`.finally` sẽ vẫn chạy trước các handlers này.
 
@@ -26,7 +26,9 @@ Tại sao `.then` lại kích hoạt sau đó? Có gì đang xảy ra?
 
 ## [Microtasks queue](#microtasks-queue)
 
-Các task không đồng bộ cần quản lý đúng cách. Để làm điều đó, tiêu chuẩn ECMA quy định một hàng đợi nội bộ `PromiseJobs`, thường được gọi là "microtask queue" (thuật ngữ V8).
+Mục này cho biết cơ chế đứng sau hiện tượng trên: hàng đợi microtask — nơi các promise handler xếp hàng chờ đến lượt.
+
+Các task không đồng bộ cần quản lý đúng cách. Để làm điều đó, tiêu chuẩn ECMA quy định một hàng đợi nội bộ `PromiseJobs`, thường được gọi là "microtask queue" (thuật ngữ V8). Hãy hình dung nó như quầy chờ ngân hàng: lấy số xếp hàng (FIFO), và chỉ được phục vụ khi nhân viên (engine) rảnh tay.
 
 Như đã nêu trong [specification](https://tc39.github.io/ecma262/#sec-jobs-and-job-queues):
 
@@ -55,7 +57,11 @@ Promise.resolve()
 
 Bây giờ thứ tự là như dự định.
 
+> **Tóm gọn 1 câu:** Handler promise không chạy ngay mà "lấy số xếp hàng" vào microtask queue — muốn ép thứ tự thì xếp hàng cùng bằng `.then`.
+
 ## [Unhandled rejection](#unhandled-rejection)
+
+Mục này ghép lại với bài trước: giờ bạn đã biết queue, có thể hiểu chính xác *khi nào* engine báo "unhandled rejection".
 
 Nhớ sự kiện `unhandledrejection` từ bài viết [Xử lý lỗi với promises](/promise-error-handling)?
 
@@ -109,3 +115,5 @@ Vì vậy các handler `.then/catch/finally` luôn được gọi sau khi mã hi
 Nếu chúng ta cần đảm bảo rằng một đoạn mã được thực thi sau `.then/catch/finally`, chúng ta có thể thêm nó vào một cuộc gọi `.then` chained.
 
 Trong hầu hết các engine Javascript, bao gồm cả trình duyệt và Node.js, khái niệm microtasks gắn liền chặt chẽ với "event loop" và "macrotasks". Vì chúng không có mối quan hệ trực tiếp với promises, chúng được đề cập trong một phần khác của hướng dẫn, trong bài viết [Event loop: microtasks và macrotasks](/event-loop).
+
+> **Tóm gọn 1 câu:** Mọi handler promise đều đi qua microtask queue — chỉ chạy khi code hiện tại xong xuôi, nên thứ tự chạy là "đường thẳng xếp hàng", không phải "đường tắt".

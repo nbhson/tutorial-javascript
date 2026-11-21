@@ -6,9 +6,13 @@
 
 How do we find the width and height of the browser window? How do we get the full width and height of the document, including the scrolled out part? How do we scroll the page using JavaScript?
 
+Think of the page as a long scroll of paper: this section is about measuring the "window" you look through, reading how far the paper has been rolled, and rolling it yourself with code.
+
 For this type of information, we can use the root document element `document.documentElement`, that corresponds to the `<html>` tag. But there are additional methods and peculiarities to consider.
 
 ## [Width/height of the window](#width-height-of-the-window)
+
+This section covers how to measure the visible part of the window. Read it to learn why `clientWidth/clientHeight` is usually the right choice, and when `innerWidth/innerHeight` differs.
 
 To get window width and height, we can use the `clientWidth/clientHeight` of `document.documentElement`:
 
@@ -35,6 +39,8 @@ alert( document.documentElement.clientWidth ); // window width minus the scrollb
 
 In most cases, we need the *available* window width in order to draw or position something within scrollbars (if there are any), so we should use `documentElement.clientHeight/clientWidth`.
 
+> **One-line summary:** `clientWidth/clientHeight` measures the room you can actually use (minus the scrollbar), while `innerWidth/innerHeight` includes the scrollbar — usually you want the former.
+
 `DOCTYPE` is important
 
 Please note: top-level geometry properties may work a little bit differently when there's no `<!DOCTYPE HTML>` in HTML. Odd things are possible.
@@ -43,7 +49,9 @@ In modern HTML we should always write `DOCTYPE`.
 
 ## [Width/height of the document](#width-height-of-the-document)
 
-Theoretically, as the root document element is `document.documentElement`, and it encloses all the content, we could measure the document's full size as `document.documentElement.scrollWidth/scrollHeight`.
+This section covers measuring the *full* document, including the part scrolled out of view. Read it to learn the odd browser quirks and the reliable way to get the total height.
+
+Theoretically, as the root document element is `document.documentElement`, and it encloses all the content, we could measure the document's full size as `document.documentElement.scrollWidth/scrollHeight`. Like measuring the whole roll of paper, not just what's visible through the window.
 
 But on that element, for the whole page, these properties do not work as intended. In Chrome/Safari/Opera, if there's no scroll, then `documentElement.scrollHeight` may be even less than `documentElement.clientHeight`! Weird, right?
 
@@ -61,9 +69,13 @@ alert('Full document height, with scrolled out part: ' + scrollHeight);
 
 Why so? Better don't ask. These inconsistencies come from ancient times, not a "smart" logic.
 
+> **One-line summary:** For the full document size, take the `Math.max` of the six height/width properties — the old inconsistencies make any single property unreliable.
+
 ## [Get the current scroll](#page-scroll)
 
-DOM elements have their current scroll state in their `scrollLeft/scrollTop` properties.
+This section covers reading the current scroll position. Read it to learn the cross-browser-safe properties to use.
+
+DOM elements have their current scroll state in their `scrollLeft/scrollTop` properties — like a bookmark telling you which line of the page you've reached.
 
 For document scroll, `document.documentElement.scrollLeft/scrollTop` works in most browsers, except older WebKit-based ones, like Safari (bug [5991](https://bugs.webkit.org/show_bug.cgi?id=5991)), where we should use `document.body` instead of `document.documentElement`.
 
@@ -83,7 +95,11 @@ For historical reasons, both properties exist, but they are the same:
 - `window.pageXOffset` is an alias of `window.scrollX`.
 - `window.pageYOffset` is an alias of `window.scrollY`.
 
+> **One-line summary:** To read the page scroll, use `window.pageXOffset/pageYOffset` — read-only aliases that work across browsers.
+
 ## [Scrolling: scrollTo, scrollBy, scrollIntoView](#window-scroll)
+
+This section covers changing the scroll position from JavaScript. Read it to learn the two "movers" — relative (`scrollBy`) and absolute (`scrollTo`).
 
 Important:
 
@@ -109,6 +125,8 @@ Alternatively, there's a simpler, universal solution: special methods [window.sc
   window.scrollTo(0,0)
 
 These methods work for all browsers the same way.
+
+> **One-line summary:** `scrollBy(x,y)` nudges the page relative to where it is now (a "move 10 steps forward"), `scrollTo(pageX,pageY)` jumps to exact coordinates (a "go to page 42").
 
 ## [scrollIntoView](#scrollintoview)
 
@@ -146,6 +164,8 @@ We can use the same technique to freeze the scroll for other elements, not just 
 The drawback of the method is that the scrollbar disappears. If it occupied some space, then that space is now free and the content "jumps" to fill it.
 
 That looks a bit odd, but can be worked around if we compare `clientWidth` before and after the freeze. If it increased (the scrollbar disappeared), then add `padding` to `document.body` in place of the scrollbar to keep the content width the same.
+
+> **One-line summary:** To freeze the page, set `document.body.style.overflow = "hidden"` — and compensate with padding if the vanishing scrollbar makes the content jump.
 
 ## [Summary](#summary)
 

@@ -10,6 +10,8 @@ Let’s say, a click event happens inside a shadow DOM of `<user-card>` componen
 
 So, to keep the details encapsulated, the browser *retargets* the event.
 
+Think of retargeting as a receptionist: a visitor (the event) arrives for someone backstage, but the outside world only ever sees the receptionist (the shadow host) sign for it.
+
 **Events that happen in shadow DOM have the host element as the target, when caught outside of the component.**
 
 Here’s a simple example:
@@ -41,6 +43,8 @@ If you click on the button, the messages are:
 
 Event retargeting is a great thing to have, because the outer document doesn’t have to know about component internals. From its point of view, the event happened on `<user-card>`.
 
+> **One-line summary:** Outside the component, every shadow-internal click is retargeted to the host — the document sees `<user-card>`, never the machinery inside.
+
 **Retargeting does not occur if the event occurs on a slotted element, that physically lives in the light DOM.**
 
 For example, if a user clicks on `<span slot="username">` in the example below, the event target is exactly this `span` element, for both shadow and light handlers:
@@ -71,7 +75,11 @@ If a click happens on `"John Smith"`, for both inner and outer handlers the targ
 
 On the other hand, if the click occurs on an element originating from shadow DOM, e.g. on `<b>Name</b>`, then, as it bubbles out of the shadow DOM, its `event.target` is reset to `<user-card>`.
 
+> **One-line summary:** Slotted elements stay "themselves" when clicked (they live in the light DOM); only shadow-born elements get retargeted to the host as they bubble out.
+
 ## [Bubbling, event.composedPath()](#bubbling-event-composedpath)
+
+This section covers the full route an event travels — read it to learn how to peek at the entire path, and when the browser hides it.
 
 For purposes of event bubbling, flattened DOM is used.
 
@@ -101,7 +109,11 @@ If the shadow tree was created with `{mode: 'closed'}`, then the composed path s
 
 That’s the similar principle as for other methods that work with shadow DOM. Internals of closed trees are completely hidden.
 
+> **One-line summary:** `event.composedPath()` returns the whole parent chain in the flattened DOM — unless the tree is `{mode:'closed'}`, in which case the shadow part is classified information.
+
 ## [event.composed](#event-composed)
+
+This section covers which events are allowed to cross the shadow boundary at all — read it to learn the `composed` flag and the short list of exceptions.
 
 Most events successfully bubble through a shadow DOM boundary. There are few events that do not.
 
@@ -126,7 +138,11 @@ There are some events that have `composed: false` though:
 
 These events can be caught only on elements within the same DOM, where the event target resides.
 
+Think of `composed: false` events as internal memos: they circulate within their own department (the DOM tree where they happened) and never leave the building.
+
 ## [Custom events](#custom-events)
+
+This section covers dispatching your own events across the boundary — read it to learn the two flags a custom event needs to escape the component.
 
 When we dispatch custom events, we need to set both `bubbles` and `composed` properties to `true` for it to bubble up and out of the component.
 
@@ -186,3 +202,5 @@ These events can be caught only on elements within the same DOM.
 If we dispatch a `CustomEvent`, then we should explicitly set `composed: true`.
 
 Please note that in case of nested components, one shadow DOM may be nested into another. In that case composed events bubble through all shadow DOM boundaries. So, if an event is intended only for the immediate enclosing component, we can also dispatch it on the shadow host and set `composed: false`. Then it’s out of the component shadow DOM, but won’t bubble up to higher-level DOM.
+
+> **One-line summary:** An event escapes its component only when `composed: true` — built-ins mostly have it, so set both `bubbles` and `composed` on any custom event you want to leave the building.

@@ -6,13 +6,21 @@
 
 We can not only assign handlers, but also generate events from JavaScript.
 
+In plain words: besides "listening" for events, we can also build our own bell and ring it ourselves. This part explains why that ability is useful.
+
 Custom events can be used to create “graphical components”. For instance, a root element of our own JS-based menu may trigger events telling what happens with the menu: `open` (menu open), `select` (an item is selected) and so on. Another code may listen for the events and observe what’s happening with the menu.
+
+It’s like a shop bell above the door: whoever cares listens, the rest ignore it. Your menu rings `open`, interested code picks it up.
 
 We can generate not only completely new events, that we invent for our own purposes, but also built-in ones, such as `click`, `mousedown` etc. That may be helpful for automated testing.
 
 ## [Event constructor](#event-constructor)
 
+This section shows how to create an event object in code, before "ringing" it on an element.
+
 Built-in event classes form a hierarchy, similar to DOM element classes. The root is the built-in [Event](https://dom.spec.whatwg.org/#events) class.
+
+The hierarchy works like a family tree: `MouseEvent`, `KeyboardEvent`... are all descendants of the ancestor `Event`.
 
 We can create `Event` objects like this:
 
@@ -30,9 +38,17 @@ Arguments:
 
   By default both are false: `{bubbles: false, cancelable: false}`.
 
+Think of the two flags as switches: `bubbles` decides whether the ring carries upward, `cancelable` decides whether a listener may "hang up" and stop the action.
+
+> **One-line summary:** `new Event(type, options)` builds an event object with two key flags: `bubbles` (does it travel up?) and `cancelable` (can a listener cancel it?).
+
 ## [dispatchEvent](#dispatchevent)
 
+This section shows how to "ring" the event you just created on a real element.
+
 After an event object is created, we should “run” it on an element using the call `elem.dispatchEvent(event)`.
+
+Imagine pressing your own doorbell: `dispatchEvent` is the finger that presses it.
 
 Then handlers react on it as if it were a regular browser event. If the event was created with the `bubbles` flag, then it bubbles.
 
@@ -53,7 +69,13 @@ There is a way to tell a “real” user event from a script-generated one.
 
 The property `event.isTrusted` is `true` for events that come from real user actions and `false` for script-generated events.
 
+It’s like a delivery signature: a real hand signature (the user) differs from a machine-printed one (script). Note that `isTrusted` is read-only — it cannot be faked.
+
+> **One-line summary:** `dispatchEvent` runs the event as if the browser produced it, and `event.isTrusted` reveals whether it was real or script-made.
+
 ## [Bubbling example](#bubbling-example)
+
+This section builds a custom event that bubbles — audible from parent elements too.
 
 We can create a bubbling event with the name `"hello"` and catch it on `document`.
 
@@ -84,7 +106,11 @@ Notes:
 
 The bubbling mechanics is the same for built-in (`click`) and custom (`hello`) events. There are also capturing and bubbling stages.
 
+> **One-line summary:** With `bubbles: true`, a custom event bubbles just like a native one, but you must listen with `addEventListener`.
+
 ## [MouseEvent, KeyboardEvent and others](#mouseevent-keyboardevent-and-others)
+
+This section is about specialized "bells": for mouse actions use the mouse bell, not the generic one.
 
 Here’s a short list of classes for UI Events from the [UI Event specification](https://www.w3.org/TR/uievents):
 
@@ -131,7 +157,11 @@ Technically, we can work around that by assigning directly `event.clientX=100` a
 
 The full list of properties for different UI events is in the specification, for instance, [MouseEvent](https://www.w3.org/TR/uievents/#mouseevent).
 
+> **One-line summary:** Use the matching constructor (like `MouseEvent`) to set type-specific properties; the generic `Event` silently ignores them.
+
 ## [Custom events](#custom-events)
+
+This section introduces `CustomEvent`: a made-to-measure event for your components, with its own data pocket.
 
 For our own, completely new events types like `"hello"` we should use `new CustomEvent`. Technically [CustomEvent](https://dom.spec.whatwg.org/#customevent) is the same as `Event`, with one exception.
 
@@ -158,7 +188,13 @@ The `detail` property can have any data. Technically we could live without, beca
 
 Besides, the event class describes “what kind of event” it is, and if the event is custom, then we should use `CustomEvent` just to be clear about what it is.
 
+Think of `detail` as a pocket attached to the envelope: the receiver opens `event.detail` and finds everything you sent.
+
+> **One-line summary:** `CustomEvent` works like `Event` plus a `detail` field for carrying your own data with the event.
+
 ## [event.preventDefault()](#event-preventdefault)
+
+This section answers: how can a listener "cancel the action" before it happens?
 
 Many browser events have a “default action”, such as navigating to a link, starting a selection, and so on.
 
@@ -206,7 +242,13 @@ Any handler can listen for that event with `rabbit.addEventListener('hide',...)`
 
 Please note: the event must have the flag `cancelable: true`, otherwise the call `event.preventDefault()` is ignored.
 
+The flow is like submitting a leave request: `dispatchEvent` files it, `preventDefault` is the boss stamping "denied", and the sender sees the stamp and stops.
+
+> **One-line summary:** For a `cancelable` event, a handler calls `preventDefault()`, and `dispatchEvent` returns `false` to tell the sender to stop.
+
 ## [Events-in-events are synchronous](#events-in-events-are-synchronous)
+
+This section explains the ordering when one event is fired while another is still being handled.
 
 Usually events are processed in a queue. That is: if the browser is processing `onclick` and a new event occurs, e.g. mouse moved, then its handling is queued up, corresponding `mousemove` handlers will be called after `onclick` processing is finished.
 
@@ -265,7 +307,11 @@ Then we can either put the `dispatchEvent` (or another event-triggering call) at
 
 Now `dispatchEvent` runs asynchronously after the current code execution is finished, including `menu.onclick`, so event handlers are totally separate.
 
+It’s like saying "call me back after this is done": `setTimeout` reschedules the call until the current work settles.
+
 The output order becomes: 1 → 2 → nested.
+
+> **One-line summary:** An event dispatched inside another event runs immediately (synchronously); wrap it in `setTimeout` if you want them separate.
 
 ## [Summary](#summary)
 
@@ -284,9 +330,13 @@ Despite the technical possibility of generating browser events like `click` or `
 
 We shouldn’t generate browser events as it’s a hacky way to run handlers. That’s bad architecture most of the time.
 
+It’s pressing someone else’s doorbell to force them to open the door — possible, but not something anyone should do.
+
 Native events might be generated:
 
 - As a dirty hack to make 3rd-party libraries work the needed way, if they don’t provide other means of interaction.
 - For automated testing, to “click the button” in the script and see if the interface reacts correctly.
 
 Custom events with our own names are often generated for architectural purposes, to signal what happens inside our menus, sliders, carousels etc.
+
+> **One-line summary:** Use `Event`/`CustomEvent` for your own architectural signals inside components, and avoid faking browser events except for tests or library workarounds.

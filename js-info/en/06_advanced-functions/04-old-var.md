@@ -8,7 +8,7 @@ This article is for understanding old scripts
 
 The information in this article is useful for understanding old scripts.
 
-That’s not how we write new code.
+That's not how we write new code.
 
 In the very first chapter about [variables](/variables), we mentioned three ways of variable declaration:
 
@@ -23,13 +23,19 @@ var message = "Hi";
 alert(message); // Hi
 ```
 
-But internally `var` is a very different beast, that originates from very old times. It’s generally not used in modern scripts, but still lurks in the old ones.
+But internally `var` is a very different beast, that originates from very old times. Think of `let` as a modern apartment with locks on each room, and `var` as an old studio where every door is always open.
 
-If you don’t plan on meeting such scripts you may even skip this chapter or postpone it.
+It's generally not used in modern scripts, but still lurks in the old ones.
 
-On the other hand, it’s important to understand differences when migrating old scripts from `var` to `let`, to avoid odd errors.
+If you don't plan on meeting such scripts you may even skip this chapter or postpone it.
+
+On the other hand, it's important to understand differences when migrating old scripts from `var` to `let`, to avoid odd errors.
+
+> **One-line summary:** `var` is legacy syntax that still hides in old code, and this chapter exists so you can read and migrate it safely.
 
 ## [“var” has no block scope](#var-has-no-block-scope)
+
+This section explains the biggest difference: `var` simply ignores code blocks. Knowing this saves you from mysterious variable leaks.
 
 Variables, declared with `var`, are either function-scoped or global-scoped. They are visible through blocks.
 
@@ -43,7 +49,7 @@ if (true) {
 alert(test); // true, the variable lives after if
 ```
 
-As `var` ignores code blocks, we’ve got a global variable `test`.
+As `var` ignores code blocks, we've got a global variable `test`.
 
 If we used `let test` instead of `var test`, then the variable would only be visible inside `if`:
 
@@ -82,18 +88,22 @@ sayHi();
 alert(phrase); // ReferenceError: phrase is not defined
 ```
 
-As we can see, `var` pierces through `if`, `for` or other code blocks. That’s because a long time ago in JavaScript, blocks had no Lexical Environments, and `var` is a remnant of that.
+As we can see, `var` pierces through `if`, `for` or other code blocks. That's because a long time ago in JavaScript, blocks had no Lexical Environments, and `var` is a remnant of that.
+
+> **One-line summary:** `var` sees through all blocks — it lives at function level or global level, never block level.
 
 ## [“var” tolerates redeclarations](#var-tolerates-redeclarations)
 
-If we declare the same variable with `let` twice in the same scope, that’s an error:
+This section covers the second quirk: `var` happily lets you declare the same variable twice. With `let`, that's a crime.
+
+If we declare the same variable with `let` twice in the same scope, that's an error:
 
 ```
 let user;
 let user; // SyntaxError: 'user' has already been declared
 ```
 
-With `var`, we can redeclare a variable any number of times. If we use `var` with an already-declared variable, it’s just ignored:
+With `var`, we can redeclare a variable any number of times. If we use `var` with an already-declared variable, it's just ignored — like knocking on a door you've already opened:
 
 ```
 var user = "Pete";
@@ -104,7 +114,11 @@ var user = "John"; // this "var" does nothing (already declared)
 alert(user); // John
 ```
 
+> **One-line summary:** Redeclaring with `var` is silently allowed; doing it with `let` throws an error.
+
 ## [“var” variables can be declared below their use](#var-variables-can-be-declared-below-their-use)
+
+This section explains "hoisting" — why `var` variables seem to exist before their line runs. It explains plenty of odd-looking old code.
 
 `var` declarations are processed when the function starts (or script starts for globals).
 
@@ -151,13 +165,13 @@ function sayHi() {
 sayHi();
 ```
 
-People also call such behavior “hoisting” (raising), because all `var` are “hoisted” (raised) to the top of the function.
+People also call such behavior "hoisting" (raising), because all `var` are "hoisted" (raised) to the top of the function — like luggage loaded into the plane's hold before takeoff, even if you checked it in at the last counter.
 
-So in the example above, `if (false)` branch never executes, but that doesn’t matter. The `var` inside it is processed in the beginning of the function, so at the moment of `(*)` the variable exists.
+So in the example above, `if (false)` branch never executes, but that doesn't matter. The `var` inside it is processed in the beginning of the function, so at the moment of `(*)` the variable exists.
 
 **Declarations are hoisted, but assignments are not.**
 
-That’s best demonstrated with an example:
+That's best demonstrated with an example:
 
 ```
 function sayHi() {
@@ -174,7 +188,7 @@ The line `var phrase = "Hello"` has two actions in it:
 1. Variable declaration `var`
 2. Variable assignment `=`.
 
-The declaration is processed at the start of function execution (“hoisted”), but the assignment always works at the place where it appears. So the code works essentially like this:
+The declaration is processed at the start of function execution ("hoisted"), but the assignment always works at the place where it appears. So the code works essentially like this:
 
 ```
 function sayHi() {
@@ -192,11 +206,15 @@ Because all `var` declarations are processed at the function start, we can refer
 
 In both examples above, `alert` runs without an error, because the variable `phrase` exists. But its value is not yet assigned, so it shows `undefined`.
 
+> **One-line summary:** `var` declarations are lifted to the top of the function, but their assignments stay exactly where written.
+
 ## [IIFE](#iife)
 
-In the past, as there was only `var`, and it has no block-level visibility, programmers invented a way to emulate it. What they did was called “immediately-invoked function expressions” (abbreviated as IIFE).
+This section shows how old code faked block scope before `let` existed. You'll meet this pattern when reading legacy scripts.
 
-That’s not something we should use nowadays, but you can find them in old scripts.
+In the past, as there was only `var`, and it has no block-level visibility, programmers invented a way to emulate it. What they did was called "immediately-invoked function expressions" (abbreviated as IIFE).
+
+That's not something we should use nowadays, but you can find them in old scripts.
 
 An IIFE looks like this:
 
@@ -225,7 +243,7 @@ function() { // <-- SyntaxError: Function statements require a function name
 }();
 ```
 
-Even if we say: “okay, let’s add a name”, that won’t work, as JavaScript does not allow Function Declarations to be called immediately:
+Even if we say: "okay, let's add a name", that won't work, as JavaScript does not allow Function Declarations to be called immediately:
 
 ```
 // syntax error because of parentheses below
@@ -234,7 +252,7 @@ function go() {
 }(); // <-- can't call Function Declaration immediately
 ```
 
-So, the parentheses around the function is a trick to show JavaScript that the function is created in the context of another expression, and hence it’s a Function Expression: it needs no name and can be called immediately.
+So, the parentheses around the function is a trick to show JavaScript that the function is created in the context of another expression, and hence it's a Function Expression: it needs no name and can be called immediately.
 
 There exist other ways besides parentheses to tell JavaScript that we mean a Function Expression:
 
@@ -258,7 +276,9 @@ There exist other ways besides parentheses to tell JavaScript that we mean a Fun
 }();
 ```
 
-In all the above cases we declare a Function Expression and run it immediately. Let’s note again: nowadays there’s no reason to write such code.
+In all the above cases we declare a Function Expression and run it immediately. Let's note again: nowadays there's no reason to write such code.
+
+> **One-line summary:** An IIFE wraps code in a function and runs it instantly — the old-school way to get private scope before `let` existed.
 
 ## [Summary](#summary)
 
@@ -267,6 +287,8 @@ There are two main differences of `var` compared to `let/const`:
 1. `var` variables have no block scope, their visibility is scoped to current function, or global, if declared outside function.
 2. `var` declarations are processed at function start (script start for globals).
 
-There’s one more very minor difference related to the global object, that we’ll cover in the next chapter.
+There's one more very minor difference related to the global object, that we'll cover in the next chapter.
 
-These differences make `var` worse than `let` most of the time. Block-level variables is such a great thing. That’s why `let` was introduced in the standard long ago, and is now a major way (along with `const`) to declare a variable.
+These differences make `var` worse than `let` most of the time. Block-level variables is such a great thing. That's why `let` was introduced in the standard long ago, and is now a major way (along with `const`) to declare a variable.
+
+> **One-line summary:** `var` has no block scope and hoists its declarations, which is exactly why modern code prefers `let` and `const`.

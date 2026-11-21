@@ -14,7 +14,7 @@ Một trang tốt để xem trạng thái hiện tại của support cho các t�
 
 Là các lập trình viên, chúng ta muốn sử dụng các tính năng mới nhất. Càng nhiều thứ tốt – càng tốt!
 
-Mặt khác, làm thế nào để làm cho code hiện đại của chúng ta hoạt động trên các engine cũ không hiểu các tính năng gần đây?
+Mặt khác, làm thế nào để làm cho code hiện đại của chúng ta hoạt động trên các engine cũ không hiểu các tính năng gần đây? Hãy hình dung: bạn viết thư bằng tiếng hiện đại, nhưng người nhận chỉ biết tiếng xưa — cần một người phiên dịch hoặc một bộ từ điển thay thế.
 
 Có hai công cụ cho việc đó:
 
@@ -25,7 +25,9 @@ Có hai công cụ cho việc đó:
 
 ## [Transpilers](#transpilers)
 
-Một [transpiler](https://en.wikipedia.org/wiki/Source-to-source_compiler) là một piece software đặc biệt dịch source code sang source code khác. Nó có thể parse ("đọc và hiểu") code hiện đại và viết lại nó bằng các construct cú pháp cũ hơn, để nó cũng hoạt động trên các engine lỗi thời.
+Mục này nói về "người phiên dịch": một công cụ đọc code cú pháp mới và viết lại bằng cú pháp cũ mà engine lỗi thời hiểu được.
+
+Một [transpiler](https://en.wikipedia.org/wiki/Source-to-source_compiler) là một piece software đặc biệt dịch source code sang source code khác. Nó có thể parse ("đọc và hiểu") code hiện đại và viết lại nó bằng các construct cú pháp cũ hơn, để nó cũng hoạt động trên các engine lỗi thời. Giống như phiên dịch viên: không diễn giải thêm, chỉ chuyển ngữ từng câu.
 
 Ví dụ, JavaScript trước năm 2020 không có "nullish coalescing operator" `??`. Vì vậy, nếu một visitor sử dụng trình duyệt lỗi thời, nó có thể không hiểu code như `height = height ?? 100`.
 
@@ -47,7 +49,11 @@ Nói về tên, [Babel](https://babeljs.io) là một trong những transpilers 
 
 Các hệ thống build project hiện đại, như [webpack](https://webpack.js.org/), cung cấp một cách để chạy transpiler tự động trên mỗi thay đổi code, vì vậy rất dễ tích hợp vào quy trình phát triển.
 
+> **Tóm gọn 1 câu:** Transpiler "dịch cú pháp mới sang cú pháp cũ" trước khi code chạy — như phiên dịch viên giúp người nói tiếng hiện đại trò chuyện được với trình duyệt già.
+
 ## [Polyfills](#polyfills)
+
+Mục này nói về cách thứ hai: không dịch cú pháp, mà "điền vào chỗ trống" — tự viết thêm các hàm built-in còn thiếu.
 
 Các tính năng ngôn ngữ mới có thể bao gồm không chỉ các construct cú pháp và operators, mà còn các hàm built-in.
 
@@ -76,7 +82,11 @@ JavaScript là một ngôn ngữ highly dynamic. Các script có thể thêm/s�
 
 Một thư viện polyfill thú vị là [core-js](https://github.com/zloirock/core-js), hỗ trợ một phạm vi rộng các tính năng và cho phép bạn chỉ include những thứ bạn cần.
 
+> **Tóm gọn 1 câu:** Polyfill là "bánh mì thay lúa mì": thiếu hàm nào thì tự nướng (viết) hàm đó, để code chạy được cả trên engine già.
+
 ## [Tổng kết](#summary)
+
+Mục này chốt lại đôi đôi transpiler – polyfill: cú pháp mới thì dịch, hàm thiếu thì điền.
 
 Trong chương này chúng ta muốn khuyến khích bạn nghiên cứu các tính năng ngôn ngữ hiện đại và thậm chí "bleeding-edge", ngay cả khi chúng chưa được support tốt bởi các engine JavaScript.
 
@@ -88,5 +98,7 @@ Các nguồn tài liệu tốt hiển thị trạng thái hiện tại của sup
 
 - <https://compat-table.github.io/compat-table/es6/> – cho JavaScript thuần túy.
 - <https://caniuse.com/> – cho các hàm liên quan đến trình duyệt.
+
+> **Tóm gọn 1 câu:** Xài tính năng mới thoải mái — nhớ kèm transpiler (cho cú pháp) và polyfill (cho hàm thiếu) là code chạy trên mọi engine.
 
 P.S. Google Chrome thường cập nhật nhất về các tính năng ngôn ngữ, hãy thử nó nếu demo trong tutorial fail. Hầu hết các demo trong tutorial hoạt động với bất kỳ trình duyệt hiện đại nào.

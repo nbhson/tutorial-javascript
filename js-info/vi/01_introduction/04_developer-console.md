@@ -12,9 +12,14 @@ Nhưng trong trình duyệt, người dùng không thấy lỗi theo mặc đị
 
 Hầu hết các nhà phát triển chọn Chrome hoặc Firefox để phát triển vì những trình duyệt này có công cụ dành cho nhà phát triển tốt nhất. Các trình duyệt khác cũng cung cấp công cụ dành cho nhà phát triển, đôi khi với các tính năng đặc biệt, nhưng thường đang "đuổi theo" Chrome hoặc Firefox. Vì vậy, hầu hết các nhà phát triển có một trình duyệt "yêu thích" và chuyển sang trình duyệt khác nếu vấn đề mang tính đặc thù của trình duyệt.
 
+Hãy hình dung công cụ dành cho nhà phát triển như "camera hành trình + hộp đen" của trình duyệt: vừa ghi lại lỗi khi kịch bản gặp sự cố, vừa cho bạn gõ lệnh thử ngay tại chỗ.
+
 Công cụ dành cho nhà phát triển rất mạnh; chúng có nhiều tính năng. Để bắt đầu, chúng ta sẽ học cách mở chúng, xem lỗi, và chạy các lệnh JavaScript.
 
 ## [Google Chrome](#google-chrome)
+
+Mục này hướng dẫn từng bước mở công cụ dành cho nhà phát triển trên Chrome — đọc để biết phím tắt, cách đọc thông báo lỗi và cách gõ lệnh JavaScript trực tiếp.
+
 Mở trang [bug.html](/article/devtools/bug.html).
 
 Có một lỗi trong mã JavaScript trên đó. Nó được ẩn khỏi mắt của một khách truy cập thông thường, vì vậy hãy mở công cụ dành cho nhà phát triển để xem nó.
@@ -61,5 +66,7 @@ Giờ `Cmd+Opt+C` có thể chuyển đổi bảng điều khiển. Ngoài ra, l
 
 - Công cụ dành cho nhà phát triển cho phép chúng ta xem lỗi, chạy lệnh, kiểm tra các biến, và nhiều hơn nữa.
 - Chúng có thể được mở bằng `F12` cho hầu hết các trình duyệt trên Windows. Chrome cho Mac cần `Cmd+Opt+J`, Safari: `Cmd+Opt+C` (cần bật trước).
+
+> **Tóm gọn 1 câu:** Devtools là "hộp đen + dòng lệnh" của trình duyệt — lỗi ẩn không qua mắt bạn được nữa, và bạn có thể gõ JavaScript thử ngay trong tab Console.
 
 Bây giờ chúng ta đã sẵn sàng môi trường. Trong phần tiếp theo, chúng ta sẽ đi vào JavaScript.

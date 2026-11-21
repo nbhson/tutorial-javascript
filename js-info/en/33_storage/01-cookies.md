@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Cookies are small strings of data that are stored directly in the browser. They are a part of the HTTP protocol, defined by the [RFC 6265](https://tools.ietf.org/html/rfc6265) specification.
+Cookies are small strings of data stored right in the browser. Think of them as gift cards in your pocket: wherever you go, you carry them along.
 
-Cookies are usually set by a web server using the response `Set-Cookie` HTTP header. Then, the browser automatically adds them to (almost) every request to the same domain using the `Cookie` HTTP header.
+They are a part of the HTTP protocol, defined by the [RFC 6265](https://tools.ietf.org/html/rfc6265) specification.
+
+Cookies are usually set by a web server using the response `Set-Cookie` HTTP header. Then, the browser automatically adds them to (almost) every request to the same domain using the `Cookie` HTTP header. In other words, you don’t have to hand over the gift card — it shows up by itself at the familiar shop.
 
 One of the most widespread use cases is authentication:
 
@@ -20,6 +22,8 @@ There are many tricky things about cookies and their attributes. In this chapter
 
 ## [Reading from document.cookie](#reading-from-document-cookie)
 
+This section shows how to peek at existing cookies. It’s the first step with `document.cookie`.
+
 Does your browser store any cookies from this site? Let’s see:
 
 ```
@@ -28,15 +32,19 @@ Does your browser store any cookies from this site? Let’s see:
 alert( document.cookie ); // cookie1=value1; cookie2=value2;...
 ```
 
-The value of `document.cookie` consists of `name=value` pairs, delimited by `;`. Each one is a separate cookie.
+The value of `document.cookie` consists of `name=value` pairs, delimited by `;`. Each one is a separate cookie. It’s like a key rack: “name” hangs on its own hook, joined by `=`.
 
 To find a particular cookie, we can split `document.cookie` by `;`, and then find the right name. We can use either a regular expression or array functions to do that.
 
 We leave it as an exercise for the reader. Also, at the end of the chapter, you’ll find helper functions to manipulate cookies.
 
+> **One-line summary:** `document.cookie` is one long string of `name=value` pairs joined by `;` — split it and search to find your cookie.
+
 ## [Writing to document.cookie](#writing-to-document-cookie)
 
-We can write to `document.cookie`. But it’s not a data property, it’s an [accessor (getter/setter)](/property-accessors). An assignment to it is treated specially.
+This section covers setting cookies. The key point: writing never wipes the other cookies.
+
+We can write to `document.cookie`. But it’s not a data property, it’s an [accessor (getter/setter)](/property-accessors). An assignment to it is treated specially. Picture it as ringing a doorbell instead of opening the mailbox yourself — someone special handles it.
 
 **A write operation to `document.cookie` updates only the cookie mentioned in it and doesn’t touch other cookies.**
 
@@ -49,7 +57,7 @@ alert(document.cookie); // show all cookies
 
 If you run it, you will likely see multiple cookies. That’s because the `document.cookie=` operation does not overwrite all cookies. It only sets the mentioned cookie `user`.
 
-Technically, name and value can have any characters. To keep the valid formatting, they should be escaped using a built-in `encodeURIComponent` function:
+Technically, name and value can have any characters. To keep the valid formatting, they should be escaped using a built-in `encodeURIComponent` function. It’s like wrapping a fragile item before shipping, so special characters don’t break the package.
 
 ```
 // special characters (spaces) need encoding
@@ -70,6 +78,8 @@ There are a few limitations:
 - The `name=value` pair, after `encodeURIComponent`, should not exceed 4KB. So we can’t store anything huge in a cookie.
 - The total number of cookies per domain is limited to around 20+, the exact limit depends on the browser.
 
+> **One-line summary:** Cookies are small: one per write, 4KB per pair, about 20+ per domain.
+
 Cookies have several attributes, many of which are important and should be set.
 
 The attributes are listed after `key=value`, delimited by `;`, like this:
@@ -78,11 +88,15 @@ The attributes are listed after `key=value`, delimited by `;`, like this:
 document.cookie = "user=John; path=/; expires=Tue, 19 Jan 2038 03:14:07 GMT"
 ```
 
+> **One-line summary:** Attributes are the “settings” appended after the value, each separated by `;`.
+
 ## [domain](#domain)
+
+This section limits where a cookie can be accessed from. The first and most important attribute: the cookie’s “home address”.
 
 - **`domain=site.com`**
 
-A domain defines where the cookie is accessible. In practice though, there are limitations. We can’t set any domain.
+A domain defines where the cookie is accessible. In practice though, there are limitations. We can’t set any domain — you can’t decide your gift card works at a rival store.
 
 **There’s no way to let a cookie be accessible from another 2nd-level domain, so `other.com` will never receive a cookie set at `site.com`.**
 
@@ -123,17 +137,25 @@ Historically, `domain=.site.com` (with a dot before `site.com`) used to work the
 
 To summarize, the `domain` attribute allows to make a cookie accessible at subdomains.
 
+> **One-line summary:** By default a cookie is visible only at its own domain — set `domain=site.com` explicitly to share it with subdomains.
+
 ## [path](#path)
+
+This section narrows things further: access by “folder” on the site. If `domain` is the house, `path` is the room.
 
 - **`path=/mypath`**
 
 The URL path prefix must be absolute. It makes the cookie accessible for pages under that path. By default, it’s the current path.
 
-If a cookie is set with `path=/admin`, it’s visible on pages `/admin` and `/admin/something`, but not at `/home`, `/home/admin` or `/`.
+If a cookie is set with `path=/admin`, it’s visible on pages `/admin` and `/admin/something`, but not at `/home`, `/home/admin` or `/`. Like a key that opens only the meeting room, not the living room.
 
 Usually, we should set `path` to the root: `path=/` to make the cookie accessible from all website pages. If this attribute is not set the default is calculated using [this method](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#path_default_value).
 
+> **One-line summary:** `path` limits a cookie to a URL “folder” — use `path=/` to make it visible site-wide.
+
 ## [expires, max-age](#expires-max-age)
+
+This section decides how long a cookie lives. With nothing set, it dies when the browser closes — like a movie ticket after the show.
 
 By default, if a cookie doesn’t have one of these attributes, it disappears when the browser/tab is closed. Such cookies are called “session cookies”
 
@@ -152,7 +174,7 @@ date = date.toUTCString();
 document.cookie = "user=John; expires=" + date;
 ```
 
-If we set `expires` to a date in the past, the cookie is deleted.
+If we set `expires` to a date in the past, the cookie is deleted. That’s the trick for deleting cookies: stamp them “expired” in the past.
 
 - **`max-age=3600`**
 
@@ -168,7 +190,11 @@ document.cookie = "user=John; max-age=3600";
 document.cookie = "user=John; max-age=0";
 ```
 
+> **One-line summary:** Set `expires` or `max-age` to let a cookie survive browser restarts; otherwise it’s a “session cookie” that dies with the tab.
+
 ## [secure](#secure)
+
+This section adds the first security lock: HTTPS only. For sensitive cookies, this flag is a must.
 
 - **`secure`**
 
@@ -186,7 +212,11 @@ With this attribute, if a cookie is set by `https://site.com`, then it doesn’t
 document.cookie = "user=John; secure";
 ```
 
+> **One-line summary:** The `secure` flag forces the cookie onto the HTTPS “covered road” only — never on bare HTTP.
+
 ## [samesite](#samesite)
+
+This section covers the most important security attribute of modern cookies. It blocks a well-known trick called XSRF.
 
 This is another security attribute `samesite`. It’s designed to protect from so-called XSRF (cross-site request forgery) attacks.
 
@@ -194,11 +224,13 @@ To understand how it works and when it’s useful, let’s take a look at XSRF a
 
 ### [XSRF attack](#xsrf-attack)
 
-Imagine, you are logged into the site `bank.com`. That is: you have an authentication cookie from that site. Your browser sends it to `bank.com` with every request so that it recognizes you and performs all sensitive financial operations.
+This part tells a typical con. Once you see the trick, `samesite` makes sense.
+
+Imagine, you are logged into the site `bank.com`. That is: you have an authentication cookie from that site. Your browser sends it to `bank.com` with every request so that it recognizes you and performs all sensitive financial operations. The cookie works like an employee badge: show it and you’re trusted.
 
 Now, while browsing the web in another window, you accidentally come to another site `evil.com`. That site has JavaScript code that submits a form `<form action="https://bank.com/pay">` to `bank.com` with fields that initiate a transaction to the hacker’s account.
 
-The browser sends cookies every time you visit the site `bank.com`, even if the form was submitted from `evil.com`. So the bank recognizes you and performs the payment.
+The browser sends cookies every time you visit the site `bank.com`, even if the form was submitted from `evil.com`. So the bank recognizes you and performs the payment. The con’s essence: the attacker borrows your hand to swipe your own card.
 
 ![](/article/cookie/cookie-xsrf.svg)
 
@@ -208,7 +240,11 @@ Real banks are protected from it of course. All forms generated by `bank.com` ha
 
 Such a protection takes time to implement though. We need to ensure that every form has the required token field, and we must also check all requests.
 
+> **One-line summary:** XSRF is “borrowing the user’s hand” to send a malicious request — the attacker never needs to steal the cookie.
+
 ### [Use cookie samesite attribute](#use-cookie-samesite-attribute)
+
+This part introduces the guard `samesite` and its two modes. Each mode balances safety and convenience differently.
 
 The cookie `samesite` attribute provides another way to protect from such attacks, that (in theory) should not require “xsrf protection tokens”.
 
@@ -216,7 +252,7 @@ It has two possible values:
 
 - **`samesite=strict`**
 
-A cookie with `samesite=strict` is never sent if the user comes from outside the same site.
+A cookie with `samesite=strict` is never sent if the user comes from outside the same site. Strict like a building guard: coming from outside? No exceptions, badge not swiped.
 
 In other words, whether a user follows a link from their email, submits a form from `evil.com`, or does any operation that originates from another domain, the cookie is not sent.
 
@@ -232,7 +268,7 @@ We could work around that by using two cookies: one for “general recognition�
 
 - **`samesite=lax` (same as `samesite` without value)**
 
-A more relaxed approach that also protects from XSRF and doesn’t break the user experience.
+A more relaxed approach that also protects from XSRF and doesn’t break the user experience. Lax is the “friendlier” guard: walk-in visitors are still welcomed, but anything complicated gets checked.
 
 Lax mode, just like `strict`, forbids the browser to send cookies when coming from outside the site, but adds an exception.
 
@@ -253,6 +289,8 @@ If that’s fine for you, then adding `samesite=lax` will probably not break the
 
 Overall, `samesite` is a great attribute.
 
+> **One-line summary:** `samesite` blocks cookies on requests from outside the site — `strict` is rigid, `lax` is flexible but still blocks XSRF.
+
 There’s a drawback:
 
 - `samesite` is ignored (not supported) by very old browsers, the year 2017 or so.
@@ -263,11 +301,13 @@ But we can use `samesite` together with other protection measures, like xsrf tok
 
 ## [httpOnly](#httponly)
 
+This section covers an attribute JavaScript cannot see. Paradoxical, but that invisibility is exactly what keeps it safe.
+
 This attribute has nothing to do with JavaScript, but we have to mention it for completeness.
 
 The web server uses the `Set-Cookie` header to set a cookie. Also, it may set the `httpOnly` attribute.
 
-This attribute forbids any JavaScript access to the cookie. We can’t see such a cookie or manipulate it using `document.cookie`.
+This attribute forbids any JavaScript access to the cookie. We can’t see such a cookie or manipulate it using `document.cookie`. Picture a safe inside your own house: you’re home, but you have no key to the safe.
 
 This is used as a precautionary measure, to protect from certain attacks when a hacker injects his own JavaScript code into a page and waits for a user to visit that page. That shouldn’t be possible at all, hackers should not be able to inject their code into our site, but there may be bugs that let them do it.
 
@@ -275,13 +315,19 @@ Normally, if such a thing happens, and a user visits a web-page with a hacker’
 
 But if a cookie is `httpOnly`, then `document.cookie` doesn’t see it, so it is protected.
 
+> **One-line summary:** `httpOnly` hides a cookie from JavaScript entirely — even an injected script can’t reach it.
+
 ## [Appendix: Cookie functions](#appendix-cookie-functions)
+
+This part hands you a handy trio of functions. Use them instead of hand-writing every `document.cookie` assignment.
 
 Here’s a small set of functions to work with cookies, more convenient than a manual modification of `document.cookie`.
 
 There exist many cookie libraries for that, so these are for demo purposes. Fully working though.
 
 ### [getCookie(name)](#getcookie-name)
+
+First function: read a cookie by name. It leans on a regular expression — a “net” that catches the exact item.
 
 The shortest way to access a cookie is to use a [regular expression](/regular-expressions).
 
@@ -300,9 +346,11 @@ function getCookie(name) {
 
 Here `new RegExp` is generated dynamically, to match `; name=<value>`.
 
-Please note that a cookie value is encoded, so `getCookie` uses a built-in `decodeURIComponent` function to decode it.
+Please note that a cookie value is encoded, so `getCookie` uses a built-in `decodeURIComponent` function to decode it. Remember: encode on write, decode on read — like wrapping and unwrapping a gift.
 
 ### [setCookie(name, value, attributes)](#setcookie-name-value-attributes)
+
+Second function: write a cookie with attributes. It handles encoding and attribute joining for you.
 
 Sets the cookie’s `name` to the given `value` with `path=/` by default (can be modified to add other defaults):
 
@@ -338,6 +386,8 @@ setCookie('user', 'John', {secure: true, 'max-age': 3600});
 
 ### [deleteCookie(name)](#deletecookie-name)
 
+Last function: delete a cookie. The trick is stamping it “expired” in the past.
+
 To delete a cookie, we can call it with a negative expiration date:
 
 ```
@@ -350,13 +400,17 @@ function deleteCookie(name) {
 
 Updating or deleting must use same path and domain
 
-Please note: when we update or delete a cookie, we should use exactly the same path and domain attributes as when we set it.
+Please note: when we update or delete a cookie, we should use exactly the same path and domain attributes as when we set it. Knock on the wrong “address” and the old cookie stays put.
+
+> **One-line summary:** get/set/delete cover everything — encode on write, and keep the same path/domain when updating or deleting.
 
 Together: [cookie.js](/article/cookie/cookie.js).
 
 ## [Appendix: Third-party cookies](#appendix-third-party-cookies)
 
-A cookie is called “third-party” if it’s placed by a domain other than the page the user is visiting.
+This part explains “a stranger’s cookie”. It’s about privacy and being tracked.
+
+A cookie is called “third-party” if it’s placed by a domain other than the page the user is visiting. For example: you dine at restaurant A, but a gift-shop clerk from store B follows you around and writes your name in their notebook.
 
 For instance:
 
@@ -384,9 +438,13 @@ Please note:
 
 If we load a script from a third-party domain, like `<script src="https://google-analytics.com/analytics.js">`, and that script uses `document.cookie` to set a cookie, then such cookie is not third-party.
 
-If a script sets a cookie, then no matter where the script came from – the cookie belongs to the domain of the current webpage.
+If a script sets a cookie, then no matter where the script came from – the cookie belongs to the domain of the current webpage. Simple rule: look at who invited it, not who wrapped the gift.
+
+> **One-line summary:** Third-party cookies come from a domain other than the viewed page and are usually for tracking — browsers are blocking them more and more.
 
 ## [Appendix: GDPR](#appendix-gdpr)
+
+This part is about law, not code. It decides when you’re even allowed to set a tracking cookie.
 
 This topic is not related to JavaScript at all, it is just something to keep in mind when setting cookies.
 
@@ -409,7 +467,11 @@ Websites generally have two variants of complying with GDPR. You are likely to h
 
 GDPR is not only about cookies, it is about other privacy-related issues too, but that is beyond our scope.
 
+> **One-line summary:** Under GDPR: cookies that just store info are fine, but tracking/auth cookies require the user’s permission first.
+
 ## [Summary](#summary)
+
+This chapter was long, so here’s the cheat sheet for quick lookup.
 
 `document.cookie` provides access to cookies.
 
@@ -429,3 +491,5 @@ Additionally:
 
 - The browser may forbid third-party cookies, e.g. Safari does that by default. There is also work in progress to implement this in Chrome.
 - When setting a tracking cookie for EU citizens, GDPR requires to ask for permission.
+
+> **One-line summary:** `document.cookie` is simple but rule-heavy: encode values, respect the 4KB/20-cookie limits, and set path/domain/expires/secure/samesite for the job at hand.

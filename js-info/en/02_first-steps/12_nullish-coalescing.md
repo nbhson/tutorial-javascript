@@ -20,6 +20,8 @@ The result of `a ?? b` is:
 
 In other words, `??` returns the first argument if it’s not `null/undefined`. Otherwise, the second one.
 
+Think of `??` as a vending machine with a backup slot: you press for item `a`, and if that slot turns out to be empty (`null/undefined`), the machine automatically drops `b` instead — you never walk away empty-handed.
+
 The nullish coalescing operator isn’t anything completely new. It’s just a nice syntax to get the first “defined” value of the two.
 
 We can rewrite `result = a ?? b` using the operators that we already know, like this:
@@ -30,7 +32,7 @@ result = (a !== null && a !== undefined) ? a : b;
 
 Now it should be absolutely clear what `??` does. Let’s see where it helps.
 
-The common use case for `??` is to provide a default value.
+The common use case for `??` is to provide a default value — like a spare tire: it only comes out when the real one is missing, and it never replaces a tire that’s just a bit worn (a `0` or `""` is still a real value!).
 
 For example, here we show `user` if its value isn’t `null/undefined`, otherwise `Anonymous`:
 
@@ -65,7 +67,11 @@ let nickName = "Supercoder";
 alert(firstName ?? lastName ?? nickName ?? "Anonymous"); // Supercoder
 ```
 
+> **One-line summary:** `??` picks the first value that actually exists (`null`/`undefined` don’t count) — perfect for handing out defaults.
+
 ## [Comparison with ||](#comparison-with)
+
+This section covers how `??` differs from the older `||` operator — read it to learn when swapping one for the other silently changes your results.
 
 The OR `||` operator can be used in the same way as `??`, as it was described in the [previous chapter](/logical-operators#or-finds-the-first-truthy-value).
 
@@ -109,7 +115,11 @@ alert(height ?? 100); // 0
 
 In practice, the zero height is often a valid value, that shouldn’t be replaced with the default. So `??` does just the right thing.
 
+> **One-line summary:** `||` treats every falsy value as “missing”, while `??` only treats `null`/`undefined` that way — so `0` and `""` survive a `??` default untouched.
+
 ## [Precedence](#precedence)
+
+This section covers where `??` stands in the operator precedence table — read it to learn why parentheses are often mandatory around it.
 
 The precedence of the `??` operator is the same as `||`. They both equal `3` in the [MDN table](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence#Table).
 
@@ -157,7 +167,11 @@ let x = (1 && 2) ?? 3; // Works
 alert(x); // 2
 ```
 
+> **One-line summary:** `??` sits low in the precedence order and refuses to mix with `&&`/`||` — when in doubt, wrap it in parentheses.
+
 ## [Summary](#summary)
+
+This section wraps the whole article into two takeaways and a safety rule.
 
 - The nullish coalescing operator `??` provides a short way to choose the first “defined” value from a list.
 
@@ -169,3 +183,5 @@ alert(x); // 2
   ```
 - The operator `??` has a very low precedence, only a bit higher than `?` and `=`, so consider adding parentheses when using it in an expression.
 - It’s forbidden to use it with `||` or `&&` without explicit parentheses.
+
+> **One-line summary:** `??` is the “only if truly empty” default: it skips just `null`/`undefined`, needs parentheses around it, and never mixes with `&&`/`||` unparenthesized.

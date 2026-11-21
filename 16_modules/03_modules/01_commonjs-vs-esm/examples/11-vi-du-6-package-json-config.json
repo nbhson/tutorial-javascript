@@ -1,0 +1,9 @@
+{
+  "name": "my-project",
+  "type": "module",
+  "main": "dist/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./logger": "./src/logger/index.js"
+  }
+}

@@ -8,9 +8,13 @@ Before writing more complex code, let’s talk about debugging.
 
 [Debugging](https://en.wikipedia.org/wiki/Debugging) is the process of finding and fixing errors within a script. All modern browsers and most other environments support debugging tools – a special UI in developer tools that makes debugging much easier. It also allows to trace the code step by step to see what exactly is going on.
 
+Think of debugging as detective work: instead of guessing who the culprit is, you put on the detective hat, freeze the scene at the crucial moment, and inspect every clue — variable values, call history, the whole picture.
+
 We’ll be using Chrome here, because it has enough features, most other browsers have a similar process.
 
 ## [The “Sources” panel](#the-sources-panel)
+
+This section gives you a guided tour of the `Sources` panel — read it to get comfortable with the workspace where all the debugging happens.
 
 Your Chrome version may look a little bit different, but it still should be obvious what’s there.
 
@@ -36,7 +40,11 @@ The Sources panel has 3 parts:
 
 Now you could click the same toggler  again to hide the resources list and give the code some space.
 
+> **One-line summary:** The Sources panel is your debugging workshop: File Navigator to find files, Code Editor to view them, JavaScript Debugging pane to control execution.
+
 ## [Console](#console)
+
+This section shows the quickest way to “talk” to your page — read it to learn how to run commands against live code.
 
 If we press `Esc`, then a console opens below. We can type commands there and press `Enter` to execute.
 
@@ -46,7 +54,11 @@ For example, here `1+2` results in `3`, while the function call `hello("debugger
 
 ![](/article/debugging-chrome/chrome-sources-console.svg)
 
+> **One-line summary:** Press `Esc` to open a command console right inside Sources — type an expression, hit `Enter`, and see the result immediately.
+
 ## [Breakpoints](#breakpoints)
+
+This section covers the debugger’s main tool — read it to learn how to freeze the code at an exact line and inspect everything at that moment.
 
 Let’s examine what’s going on within the code of the [example page](/article/debugging-chrome/debugging/index.html). In `hello.js`, click at line number `4`. Yes, right on the `4` digit, not on the code.
 
@@ -56,7 +68,7 @@ It should look like this (blue is where you should click):
 
 ![](/article/debugging-chrome/chrome-sources-breakpoint.svg)
 
-A *breakpoint* is a point of code where the debugger will automatically pause the JavaScript execution.
+A *breakpoint* is a point of code where the debugger will automatically pause the JavaScript execution. Think of it as a stop sign planted on a line of code: execution drives along happily until it hits the sign, then halts so you can look around.
 
 While the code is paused, we can examine current variables, execute commands in the console etc. In other words, we can debug it.
 
@@ -73,7 +85,11 @@ Conditional breakpoints
 
 That’s handy when we need to stop only for a certain variable value or for certain function parameters.
 
+> **One-line summary:** A breakpoint pauses the code on a chosen line — like a stop sign for execution — and conditional breakpoints only stop when your expression says so.
+
 ## [The command “debugger”](#the-command-debugger)
+
+This section shows a second way to pause: writing the pause request directly into the code.
 
 We can also pause the code by using the `debugger` command in it, like this:
 
@@ -89,7 +105,11 @@ function hello(name) {
 
 Such command works only when the development tools are open, otherwise the browser ignores it.
 
+> **One-line summary:** `debugger;` is a stop sign written in code instead of clicked on a line — it works only while dev tools are open.
+
 ## [Pause and look around](#pause-and-look-around)
+
+This section covers what to do once the code is frozen — read it to learn where the debugger keeps the “clues”: variables, call stack, and scope.
 
 In our example, `hello()` is called during the page load, so the easiest way to activate the debugger (after we’ve set the breakpoints) is to reload the page. So let’s press `F5` (Windows, Linux) or `Cmd+R` (Mac).
 
@@ -115,7 +135,11 @@ Please open the informational dropdowns to the right (labeled with arrows). They
 
    There’s also `this` keyword there that we didn’t study yet, but we’ll do that soon.
 
+> **One-line summary:** When paused, the right panel is your evidence board: `Watch` tracks expressions, `Call Stack` shows who called whom, `Scope` lists the variables in play.
+
 ## [Tracing the execution](#tracing-the-execution)
+
+This section covers the step buttons — read it to learn how to walk through the code line by line instead of fast-forwarding. It’s like visiting a museum with a guide: “Step” enters every room, “Step over” walks past the doors you don’t care about, and “Step out” heads straight for the exit of the current hall.
 
 Now it’s time to *trace* the script.
 
@@ -164,7 +188,11 @@ Right click on a line of code opens the context menu with a great option called 
 
 That’s handy when we want to move multiple steps forward to the line, but we’re too lazy to set a breakpoint.
 
+> **One-line summary:** Resume/Step/Step over/Step into/Step out are the five walking speeds of the debugger — from “run free” to “one statement at a time”.
+
 ## [Logging](#logging)
+
+This section covers the lightweight alternative to the debugger — read it to learn how to leave notes for yourself in the console.
 
 To output something to console from our code, there’s `console.log` function.
 
@@ -181,7 +209,11 @@ Regular users don’t see that output, it is in the console. To see it, either o
 
 If we have enough logging in our code, then we can see what’s going on from the records, without the debugger.
 
+> **One-line summary:** `console.log` is the breadcrumb trail of debugging — sprinkle it in the code and the console tells the story without pausing anything.
+
 ## [Summary](#summary)
+
+This section recaps the three ways to freeze a script and points to the full DevTools manual.
 
 As we can see, there are three main ways to pause a script:
 
@@ -196,3 +228,5 @@ There are many more options in developer tools than covered here. The full manua
 The information from this chapter is enough to begin debugging, but later, especially if you do a lot of browser stuff, please go there and look through more advanced capabilities of developer tools.
 
 Oh, and also you can click at various places of dev tools and just see what’s showing up. That’s probably the fastest route to learn dev tools. Don’t forget about the right click and context menus!
+
+> **One-line summary:** Breakpoints, `debugger;`, or an error can all pause the script — and once paused, variables and call stack are yours to inspect.

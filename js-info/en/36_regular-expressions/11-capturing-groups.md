@@ -6,14 +6,22 @@
 
 A part of a pattern can be enclosed in parentheses `(...)`. This is called a “capturing group”.
 
+Think of parentheses as a small box: whatever you put inside counts as one single block.
+
 That has two effects:
 
 1. It allows to get a part of the match as a separate item in the result array.
 2. If we put a quantifier after the parentheses, it applies to the parentheses as a whole.
 
+> **One-line summary:** Parentheses `(...)` pack part of a pattern into one “box”, so you can pull that part out of the result or repeat the whole box with a quantifier.
+
 ## [Examples](#examples)
 
+This section walks through real uses of parentheses, from easy to harder.
+
 Let’s see how parentheses work in examples.
+
+> **One-line summary:** Three examples ahead: repeating a chunk of characters, matching domains, and matching emails.
 
 ### [Example: gogogo](#example-gogogo)
 
@@ -21,13 +29,17 @@ Without parentheses, the pattern `go+` means `g` character, followed by `o` repe
 
 Parentheses group characters together, so `(go)+` means `go`, `gogo`, `gogogo` and so on.
 
+It’s like taping two letters onto one sticky note: the quantifier now applies to the whole note, not just the last letter.
+
+> **One-line summary:** Parentheses turn `go` into one block, so `+` repeats the whole “go” pair instead of only the `o`.
+
 ```
 alert( 'Gogogo now!'.match(/(go)+/ig) ); // "Gogogo"
 ```
 
 ### [Example: domain](#example-domain)
 
-Let’s make something more complex – a regular expression to search for a website domain.
+The goal here: write a regexp that finds website domains.
 
 For example:
 
@@ -38,6 +50,8 @@ smith.users.mail.com
 ```
 
 As we can see, a domain consists of repeated words, a dot after each one except the last one.
+
+Think “word dot word dot word”: each word is `\w+` followed by a dot `\.`.
 
 In regular expressions that’s `(\w+\.)+\w+`:
 
@@ -51,9 +65,11 @@ The search works, but the pattern can’t match a domain with a hyphen, e.g. `my
 
 We can fix it by replacing `\w` with `[\w-]` in every word except the last one: `([\w-]+\.)+\w+`.
 
+> **One-line summary:** A domain is “word + dot” chunks repeated inside parentheses, plus a final word.
+
 ### [Example: email](#example-email)
 
-The previous example can be extended. We can create a regular expression for emails based on it.
+This example reuses the domain pattern above to spot emails of the form `name@domain`.
 
 The email format is: `name@domain`. Any word can be the name, hyphens and dots are allowed. In regular expressions that’s `[-.\w]+`.
 
@@ -67,9 +83,15 @@ alert("my@mail.com @ his@site.com.uk".match(regexp)); // my@mail.com, his@site.c
 
 That regexp is not perfect, but mostly works and helps to fix accidental mistypes. The only truly reliable check for an email can only be done by sending a letter.
 
+> **One-line summary:** Email = `[-.\w]+` + `@` + the domain pattern from above — good enough in practice, no need for perfection.
+
 ## [Parentheses contents in the match](#parentheses-contents-in-the-match)
 
+This section shows how to pull out exactly what was inside the parentheses — what you need almost every time you use a capturing group.
+
 Parentheses are numbered from left to right. The search engine memorizes the content matched by each of them and allows to get it in the result.
+
+Picture each pair of parentheses as a numbered drawer in a cabinet: drawer 1 holds the result of the first pair, drawer 2 the second, and so on.
 
 The method `str.match(regexp)`, if `regexp` has no flag `g`, looks for the first match and returns it as an array:
 
@@ -93,7 +115,11 @@ alert( tag[0] ); // <h1>
 alert( tag[1] ); // h1
 ```
 
+> **One-line summary:** Wrap the part you want in `(...)`, then read it from `match[1]`, `match[2]`… while `match[0]` is always the full match.
+
 ### [Nested groups](#nested-groups)
+
+This section answers: if parentheses sit inside parentheses, how are they numbered?
 
 Parentheses can be nested. In this case the numbering also goes from left to right.
 
@@ -129,11 +155,17 @@ Then groups, numbered from left to right by an opening paren. The first group is
 
 Then in `result[2]` goes the group from the second opening paren `([a-z]+)` – tag name, then in `result[3]` the tag: `([^>]*)`.
 
+In other words: count by opening parentheses, the one that opens first gets the smaller number — like people lining up for tickets.
+
 The contents of every group in the string:
 
 ![](/article/regexp-groups/regexp-nested-groups-matches.svg)
 
+> **One-line summary:** Nested parentheses are still numbered by their opening paren, left to right, no matter how deep they sit.
+
 ### [Optional groups](#optional-groups)
+
+This section covers groups that “may or may not appear” — for instance `(...)?`.
 
 Even if a group is optional and doesn’t exist in the match (e.g. has the quantifier `(...)?`), the corresponding `result` array item is present and equals `undefined`.
 
@@ -165,6 +197,10 @@ alert( match[2] ); // c
 
 The array length is permanent: `3`. But there’s nothing for the group `(z)?`, so the result is `["ac", undefined, "c"]`.
 
+Think of seats on a bus: even if nobody sits there, the seat still has a number — it’s just empty (`undefined`).
+
+> **One-line summary:** An optional group that doesn’t match still keeps its slot in the array, filled with `undefined`.
+
 ## [Searching for all matches with groups: matchAll](#searching-for-all-matches-with-groups-matchall)
 
 `matchAll` is a new method, polyfill may be needed
@@ -173,7 +209,7 @@ The method `matchAll` is not supported in old browsers.
 
 A polyfill may be required, such as <https://github.com/ljharb/String.prototype.matchAll>.
 
-When we search for all matches (flag `g`), the `match` method does not return contents for groups.
+When we search for all matches (flag `g`), the `match` method does not return contents for groups. This section fixes that gap with `matchAll`.
 
 For example, let’s find all tags in a string:
 
@@ -254,13 +290,19 @@ The call to `matchAll` does not perform the search. Instead, it returns an itera
 
 So, there will be found as many results as needed, not more.
 
+It’s like ordering food by plate: the kitchen cooks only what a customer orders, not all 100 dishes in advance.
+
 E.g. there are potentially 100 matches in the text, but in a `for..of` loop we found 5 of them, then decided it’s enough and made a `break`. Then the engine won’t spend time finding other 95 matches.
+
+> **One-line summary:** When you need group contents together with all matches, use `matchAll` instead of `match` with flag `g`.
 
 ## [Named groups](#named-groups)
 
+This section solves a common pain: remembering groups by number gets messy with complex patterns. The fix is giving parentheses names.
+
 Remembering groups by their numbers is hard. For simple patterns it’s doable, but for more complex ones counting parentheses is inconvenient. We have a much better option: give names to parentheses.
 
-That’s done by putting `?<name>` immediately after the opening paren.
+That’s done by putting `?<name>` immediately after the opening paren. It’s like labeling each drawer: instead of “drawer 3”, you just read the label.
 
 For example, let’s look for a date in the format “year-month-day”:
 
@@ -297,7 +339,11 @@ for(let result of results) {
 }
 ```
 
+> **One-line summary:** Add `?<name>` after the opening paren to name a group, then read results via `match.groups.name` — no counting needed.
+
 ## [Capturing groups in replacement](#capturing-groups-in-replacement)
+
+This section shows how to reuse group contents when replacing strings — something you’ll do often with `replace`.
 
 Method `str.replace(regexp, replacement)` that replaces all matches with `regexp` in `str` allows to use parentheses contents in the `replacement` string. That’s done using `$n`, where `n` is the group number.
 
@@ -323,7 +369,13 @@ alert( str.replace(regexp, '$<day>.$<month>.$<year>') );
 // 30.10.2019, 01.01.2020
 ```
 
+Think of a fill-in form: `$1`, `$2` are blank slots, and `replace` fills each slot with the matching group’s content.
+
+> **One-line summary:** In the `replace` string, use `$n` (or `$<name>` for named groups) to insert group contents into the result.
+
 ## [Non-capturing groups with ?:](#non-capturing-groups-with)
+
+This section answers: what if you need parentheses for grouping, but don’t want them taking a slot in the result?
 
 Sometimes we need parentheses to correctly apply a quantifier, but we don’t want their contents in results.
 
@@ -346,7 +398,13 @@ alert( result[1] ); // John
 alert( result.length ); // 2 (no more items in the array)
 ```
 
+Think of reserving a table but asking to stay off the guest list: `(?:...)` still does the grouping for the quantifier, but never shows up in the result array.
+
+> **One-line summary:** Adding `?:` right after the opening paren makes a group that counts for the quantifier but never appears in the result.
+
 ## [Summary](#summary)
+
+This section wraps up the whole article: what parentheses do, how groups are numbered or named, and how to read group contents back.
 
 Parentheses group together a part of the regular expression, so that the quantifier applies to it as a whole.
 
@@ -363,6 +421,8 @@ We can also use parentheses contents in the replacement string in `str.replace`:
 
 A group may be excluded from numbering by adding `?:` in its start. That’s used when we need to apply a quantifier to the whole group, but don’t want it as a separate item in the results array. We also can’t reference such parentheses in the replacement string.
 
+> **One-line summary:** Capturing groups are “boxes” that let you split and repeat parts of a pattern — read results by number, by name, or via `$n`/`$<name>` in `replace`.
+
 ---
 
 ---
@@ -373,7 +433,7 @@ A group may be excluded from numbering by adding `?:` in its start. That’s use
 
 ### [Check MAC-address](#check-mac-address)
 
-[MAC-address](https://en.wikipedia.org/wiki/MAC_address) of a network interface consists of 6 two-digit hex numbers separated by a colon.
+[MAC-address](https://en.wikipedia.org/wiki/MAC_address) of a network interface consists of 6 two-digit hex numbers separated by a colon. You can picture it as the “ID card” of a network card — every device has its own.
 
 For instance: `'01:32:54:67:89:AB'`.
 
@@ -416,6 +476,8 @@ alert( regexp.test('01:32:54:67:89') ); // false (5 numbers, need 6)
 
 alert( regexp.test('01:32:54:67:89:ZZ') ) // false (ZZ in the end)
 ```
+
+> **One-line summary:** A MAC-address matches `[0-9a-f]{2}(:[0-9a-f]{2}){5}` wrapped in `^...$`, so the whole string must fit the pattern.
 
 ### [Find color in the format #abc or #abcdef](#find-color-in-the-format-abc-or-abcdef)
 
@@ -463,6 +525,8 @@ let str = "color: #3f3; background-color: #AA00ef; and: #abcd";
 alert( str.match(regexp) ); // #3f3 #AA00ef
 ```
 
+> **One-line summary:** `/#([a-f0-9]{3}){1,2}\b/gi` matches 3 or 6 hex digits — parentheses group the 3-digit chunk, `{1,2}` repeats it, and `\b` blocks 4-digit colors.
+
 ### [Find all numbers](#find-all-numbers)
 
 Write a regexp that looks for all decimal numbers including integer ones, with the floating point and negative ones.
@@ -490,6 +554,8 @@ let str = "-1.5 0 2 -123.4.";
 
 alert( str.match(regexp) );   // -1.5, 0, 2, -123.4
 ```
+
+> **One-line summary:** The pattern `/-?\d+(\.\d+)?/g` catches integers, decimals, and negatives — the `-` and the decimal part are both optional.
 
 ### [Parse an expression](#parse-an-expression)
 
@@ -593,3 +659,5 @@ function parse(expr) {
 
 alert( parse("-1.23 * 3.45") );  // -1.23, *, 3.45;
 ```
+
+> **One-line summary:** Wrap each part of the pattern in parentheses so `match` returns number, operator, number in order — and use `?:` or named groups to drop the leftovers.

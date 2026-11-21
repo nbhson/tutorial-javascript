@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về toán tử bitwise — cách "nói chuyện trực tiếp với từng bit" của số. Đọc để hiểu 7 toán tử trong nhóm và vì sao JS ép mọi số về 32-bit trước khi xử lý.
+
 **Toán tử bitwise** thao tác trực tiếp lên **từng bit** của số nhị phân (biểu diễn 32-bit có dấu). Máy tính lưu mọi số dưới dạng bit, nên các toán tử này cho phép bạn "nói chuyện" với phần cứng theo đúng cách máy hiểu.
 
-JavaScript **ép mọi số thành 32-bit signed integer** trước khi thực hiện bitwise operation. Điều này có nghĩa là số thực bị cắt phần thập phân, và số vượt quá 32-bit cho kết quả bất ngờ.
+JavaScript **ép mọi số thành 32-bit signed integer** trước khi thực hiện bitwise operation. Điều này có nghĩa là số thực bị cắt phần thập phân, và số vượt quá 32-bit cho kết quả bất ngờ. Hãy hình dung: bitwise chỉ làm việc với "dãy 32 ô công tắc" — số của bạn phải xếp gọn vào đúng 32 ô, số to hơn hay lẻ (thập phân) sẽ bị "cắt tỉa" trước khi vào việc.
 
 Các toán tử trong nhóm:
 
@@ -18,6 +20,8 @@ Các toán tử trong nhóm:
 | `>>` | Dịch phải có dấu | `5 >> 1` → `2` | Chia đôi (÷2), giữ sign bit |
 | `>>>` | Dịch phải không dấu | `-5 >>> 1` → `2147483645` | Chia đôi, fill 0 |
 
+> **Cách đọc bảng này:** mỗi hàng là một "phép tính trên công tắc bit" — cột **Ví dụ** cho kết quả cụ thể, cột **Giải thích** là quy tắc chơi. Hai hàng cuối đáng chú ý: dịch trái = nhân đôi, dịch phải = chia đôi — như gập/mở dãy ghế.
+
 **Giải thích nhị phân** (file `app.js`):
 - `5` = `101` (nhị phân), `1` = `001`.
 - `101 & 001` = `001` = `1`; `101 | 001` = `101` = `5`; `101 ^ 001` = `100` = `4`.
@@ -25,51 +29,25 @@ Các toán tử trong nhóm:
 - `5 << 1` dời bit trái 1 vị trí → `1010` = `10` (tương đương ×2); `5 >> 1` → `10` = `2` (tương đương ÷2 làm tròn xuống).
 - `>>>` không giữ bit dấu nên `-5 >>> 1` ra một số dương rất lớn.
 
-**Ứng dụng hay nhất: bit flags** — dùng bit để bật/tắt và kiểm tra quyền (READ=1, WRITE=2, EXEC=4).
+**Ứng dụng hay nhất: bit flags** — dùng bit để bật/tắt và kiểm tra quyền (READ=1, WRITE=2, EXEC=4). Ví von: mỗi bit là một ô tick trên tấm thẻ quyền của nhân viên — gộp hết vào một con số duy nhất thay vì ba cột "đọc/ghi/chạy" riêng lẻ.
+
+> **Tóm gọn 1 câu:** Bitwise là phép tính trên từng ô công tắc của số 32-bit — AND lọc, OR gộp, XOR đảo trạng thái, dịch bit là nhân/chia nhanh lũy thừa 2.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi qua hai phần chính: 7 toán tử bitwise với ví dụ từng cái, và pattern bit flags — ứng dụng thực dụng nhất của cả nhóm.
+
 ### 7 Bitwise Operators
-```js
-// AND — chỉ giữ bit khi cả hai đều 1
-5 & 1  // 101 & 001 = 001 = 1
-
-// OR — giữ bit khi ít nhất một là 1
-5 | 1  // 101 | 001 = 101 = 5
-
-// XOR — giữ bit khi chỉ một là 1
-5 ^ 1  // 101 ^ 001 = 100 = 4
-
-// NOT — đảo tất cả bit
-~5     // ~000...0101 = 111...1010 = -6 (two's complement)
-
-// Shift trái — nhân 2^n
-5 << 1 // 1010 = 10 (5 × 2)
-5 << 2 // 10100 = 20 (5 × 4)
-
-// Shift phải có dấu — chia 2^n, giữ sign
-5 >> 1 // 10 = 2 (5 ÷ 2, làm tròn xuống)
--5 >> 1 // -3 (-5 ÷ 2, làm tròn xuống)
-
-// Shift phải không dấu — chia 2^n, fill 0
--5 >>> 1 // 2147483645 (bit dấu bị mất, coi như số dương)
-```
+> 📄 **Code ví dụ:** [`examples/01-7-bitwise-operators.js`](examples/01-7-bitwise-operators.js)
 
 ### Bit Flags Pattern
-```js
-const READ    = 1;  // 0001
-const WRITE   = 2;  // 0010
-const EXEC    = 4;  // 0100
-const DELETE  = 8;  // 1000
+> 📄 **Code ví dụ:** [`examples/02-bit-flags-pattern.js`](examples/02-bit-flags-pattern.js)
 
-let perm = READ | WRITE;      // 0011 = 3 — có READ và WRITE
-perm |= EXEC;                  // 0111 = 7 — thêm EXEC
-perm &= ~EXEC;                 // 0011 = 3 — tắt EXEC
-const hasRead = (perm & READ) !== 0; // true
-const hasExec = (perm & EXEC) !== 0; // false
-```
+> **Tóm gọn 1 câu:** Học bitwise qua hai bài: cú pháp 7 toán tử, rồi pattern bit flags — gói nhiều quyền/flags vào một con số duy nhất.
 
 ## ✅ Điểm mạnh
+
+Mục này kể 10 "sở trường" của bitwise — từ tiết kiệm bộ nhớ, tốc độ, cho tới giá trị khi đọc code thư viện và crypto.
 
 1. **Cực nhanh và tiết kiệm bộ nhớ**: gói nhiều cờ boolean vào một số nguyên duy nhất — 32 flag chỉ tốn 4 bytes.
 2. **Kiểm tra quyền, cờ trạng thái rất gọn**: `perm & READ` cho biết có quyền đọc hay không — một phép toán.
@@ -84,39 +62,30 @@ const hasExec = (perm & EXEC) !== 0; // false
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 8 bẫy và hạn chế: giới hạn 32-bit, `~` không phải phủ định logic, code khó đọc...
+
 1. **Chỉ an toàn với số nguyên 32-bit**; số thực bị cắt phần thập phân, số vượt quá 32-bit cho kết quả bất ngờ.
-   ```js
-   console.log(5.5 & 1); // 1 — .5 bị cắt!
-   console.log(TooBigNumber << 1); // kết quả không như mong đợi
-   ```
+   > 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
 
 2. **`~` là phép đảo bit, không phải phép phủ định "logic"** — `~5` không phải "không có 5".
-   ```js
-   console.log(~5);   // -6  ← NOT 5 = -6 (two's complement)
-   console.log(!5);   // false ← logical NOT
-   ```
+   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
 
 3. **`~` hay dùng để phát hiện index không tìm thấy**: `~arr.indexOf(x)` là `true` khi không có (vì `-1` đảo thành `0`).
-   ```js
-   const arr = [1, 2, 3];
-   console.log(~arr.indexOf(4)); // 0 → falsy ← không tìm thấy
-   console.log(~arr.indexOf(2)); // -2 → truthy ← tìm thấy
-   // ❌ Cách cũ — khó đọc
-   // ✅ Hiện đại: arr.includes(4)
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 4. **`>>>` với số âm cho số rất lớn**, dễ nhầm nếu không hiểu số không dấu.
-   ```js
-   console.log(-1 >>> 0); // 4294967295 — -1 thành unsigned 32-bit max
-   console.log(-1 >> 0);  // -1 — giữ sign bit
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 5. **Ít dùng trong code nghiệp vụ thường ngày** nên dễ bị lãng quên — cần ôn lại khi gặp.
 6. **Kết quả luôn là số 32-bit có dấu** — overflow âm silently xảy ra.
 7. **Không dùng được cho BigInt** — BigInt không hỗ trợ bitwise operators.
 8. **Code bitwise khó đọc** với người mới — cần comment giải thích intent.
 
+> **Tóm gọn 1 câu:** Bitwise mạnh nhưng "dễ trúng số phận 32-bit": float bị cắt, số âm bất ngờ, code khó đọc — nhớ ba điều này trước khi dùng.
+
 ## 💡 Khi nào dùng
+
+Mục này là "8 tình huống bitwise tỏa sáng" — từ permission systems, xử lý ảnh, cho tới crypto và WebGL.
 
 1. **Kiểm tra quyền/cờ**: `perm & READ`, gộp cờ bằng `READ | WRITE`, toggle bằng `perm ^ DELETE`.
 2. **Xử lý ảnh, màu sắc** (rgba), điều kiện trong game (bitmask cho trạng thái entity).
@@ -129,181 +98,37 @@ const hasExec = (perm & EXEC) !== 0; // false
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là "phòng tập 10 bài" — đi từ 7 toán tử cơ bản tới bit flags, XOR toggle, color encoding và swap không biến trung gian.
+
 ### Ví dụ 1: Cơ bản — 7 toán tử (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-console.log(5 & 1, 5 | 1, 5 ^ 1, ~5, 5 << 1, 5 >> 1, -5 >>> 1);
-// => 1 5 4 -6 10 2 2147483645
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-co-ban-7-toan-tu.js`](examples/07-vi-du-1-co-ban-7-toan-tu.js)
 
 ### Ví dụ 2: Bit flags — quyền đọc ghi (file `app.js`)
-```js
-// Bit flags — quyền đọc ghi chạy
-const READ = 1, WRITE = 2, EXEC = 4;
-let perm = READ | WRITE;                    // 3 = 0011
-console.log(perm & READ);                   // 1  → có quyền đọc (truthy)
-console.log(perm & EXEC);                   // 0  → không có quyền chạy (falsy)
-
-// Thêm quyền EXEC
-perm |= EXEC;                               // 7 = 0111
-console.log(perm & EXEC);                   // 4  → giờ có quyền chạy
-
-// Tắt quyền WRITE
-perm &= ~WRITE;                             // 5 = 0101
-console.log(perm & WRITE);                  // 0  → đã tắt quyền viết
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-bit-flags-quyen-oc-ghi.js`](examples/08-vi-du-2-bit-flags-quyen-oc-ghi.js)
 
 ### Ví dụ 3: Dịch bit — nhân/chia lũy thừa 2
-```js
-// Dịch trái = nhân 2
-console.log(5 << 1); // 10  (5 × 2)
-console.log(5 << 2); // 20  (5 × 4)
-console.log(5 << 3); // 40  (5 × 8)
-
-// Dịch phải = chia 2, làm tròn xuống
-console.log(10 >> 1); // 5   (10 ÷ 2)
-console.log(10 >> 2); // 2   (10 ÷ 4)
-console.log(10 >> 3); // 1   (10 ÷ 8)
-
-// Dịch phải có dấu giữ sign
-console.log(-10 >> 1); // -5
-console.log(-10 >> 2); // -3
-
-// Dịch phải không dấu — luôn dương
-console.log(-1 >>> 0); // 4294967295
-console.log(-10 >>> 1); // 2147483643
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-dich-bit-nhan-chia-luy.js`](examples/09-vi-du-3-dich-bit-nhan-chia-luy.js)
 
 ### Ví dụ 4: XOR toggle pattern
-```js
-const ON  = 1;
-const OFF = 0;
-
-// XOR với 1 để toggle
-console.log(ON  ^ 1); // 0 (toggle từ ON → OFF)
-console.log(OFF ^ 1); // 1 (toggle từ OFF → ON)
-
-// Toggle flag mà không cần if
-let flag = 0;
-flag ^= 1; // flag = 1
-flag ^= 1; // flag = 0
-flag ^= 1; // flag = 1
-console.log(flag); // 1
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-xor-toggle-pattern.js`](examples/10-vi-du-4-xor-toggle-pattern.js)
 
 ### Ví dụ 5: AND mask — kiểm tra nhiều bit cùng lúc
-```js
-const READ   = 1;  // 0001
-const WRITE  = 2;  // 0010
-const EXEC   = 4;  // 0100
-const DELETE = 8;  // 1000
-
-let permissions = READ | WRITE | DELETE; // 0111 = 7
-
-// Kiểm tra có READ không
-console.log((permissions & READ) !== 0);   // true
-
-// Kiểm tra có WRITE không
-console.log((permissions & WRITE) !== 0);  // true
-
-// Kiểm tra có EXEC không
-console.log((permissions & EXEC) !== 0);   // false
-
-// Mask multiple: có READ HOẶC WRITE
-const hasReadWrite = (permissions & (READ | WRITE)) === (READ | WRITE);
-console.log(hasReadWrite); // true
-
-// Mask: có READ HOẶC WRITE (ít nhất một)
-const hasAny = (permissions & (READ | WRITE)) !== 0;
-console.log(hasAny); // true
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-and-mask-kiem-tra-nhieu.js`](examples/11-vi-du-5-and-mask-kiem-tra-nhieu.js)
 
 ### Ví dụ 6: Color encoding — RGB thành số nguyên
-```js
-// Encode RGB thành 1 số 32-bit
-function rgbToNumber(r, g, b) {
-  return (r << 16) | (g << 8) | b;
-}
-
-// Decode
-function numberToRgb(n) {
-  return {
-    r: (n >> 16) & 0xFF,
-    g: (n >> 8) & 0xFF,
-    b: n & 0xFF,
-  };
-}
-
-const color = rgbToNumber(255, 128, 0);
-console.log(color);          // 16744576
-console.log(numberToRgb(color)); // { r: 255, g: 128, b: 0 }
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-color-encoding-rgb-thanh-so.js`](examples/12-vi-du-6-color-encoding-rgb-thanh-so.js)
 
 ### Ví dụ 7: Dùng `!` thay `~` để check existence (hiện đại hơn)
-```js
-const arr = [10, 20, 30];
-
-// ❌ Cách cũ — dùng ~indexOf
-if (~arr.indexOf(20)) {
-  console.log("Tìm thấy 20");
-}
-
-// ✅ Cách mới — dùng includes (rõ ràng hơn nhiều)
-if (arr.includes(20)) {
-  console.log("Tìm thấy 20");
-}
-
-// ❌ Cách cũ — dùng ~lastIndexOf
-if (~arr.lastIndexOf(99)) { ... }
-
-// ✅ Cách mới
-if (!arr.includes(99)) { ... }
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-dung-thay-e-check-existence.js`](examples/13-vi-du-7-dung-thay-e-check-existence.js)
 
 ### Ví dụ 8: Bitwise với số âm — two's complement
-```js
-// ~x = -(x + 1) — công thức two's complement
-console.log(~5);   // -6  (-(5+1))
-console.log(~(-6)); // 5   (-(−6+1) = 5)
-console.log(~0);   // -1  (-(0+1))
-console.log(~-1);  // 0   (-(−1+1) = 0)
-
-// Ứng dụng: ~indexOf để check existence (cách cũ)
-const list = ["a", "b", "c"];
-console.log(~list.indexOf("b")); // -2 (truthy = tồn tại)
-console.log(~list.indexOf("z")); //  0 (falsy = không tồn tại)
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-8-bitwise-voi-so-am-two.js`](examples/14-vi-du-8-bitwise-voi-so-am-two.js)
 
 ### Ví dụ 9: Sử dụng trong algorithm — đếm số bit 1
-```js
-// Đếm số bit 1 trong số nguyên (Brian Kernighan's algorithm)
-function countSetBits(n) {
-  let count = 0;
-  while (n > 0) {
-    n &= n - 1; // xóa bit 1 thấp nhất
-    count++;
-  }
-  return count;
-}
-console.log(countSetBits(7));   // 3  (7 = 111)
-console.log(countSetBits(8));   // 1  (8 = 1000)
-console.log(countSetBits(255)); // 8  (255 = 11111111)
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-9-su-dung-trong-algorithm-em.js`](examples/15-vi-du-9-su-dung-trong-algorithm-em.js)
 
 ### Ví dụ 10: Swap hai số không cần biến trung gian
-```js
-let a = 5, b = 3;
-
-// Swap bằng XOR — cổ điển nhưng hiếm dùng trong practice
-a ^= b;
-b ^= a;
-a ^= b;
-console.log(a, b); // 3 5
-
-// Cách hiện đại và đọc easier
-[a, b] = [b, a];
-console.log(a, b); // 3 5
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-10-swap-hai-so-khong-can.js`](examples/16-vi-du-10-swap-hai-so-khong-can.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -315,7 +140,11 @@ console.log(a, b); // 3 5
 | Check existence | `~arr.indexOf(x)` | `arr.includes(x)` | `includes` rõ ràng hơn, bitwise là cách cũ |
 | Encode color | `(r<<16)|(g<<8)|b` | `[r,g,b]` array | Bitwise compact (4 bytes vs 24 bytes) |
 
+> **Cách đọc bảng này:** mỗi hàng là một "cuộc so tài" bitwise vs cách viết thường — cột **Khi nào chọn** là phán quyết. Quy luật chung: bitwise thắng về tốc độ và độ gọn, alternative thắng về độ dễ đọc — chọn theo ưu tiên của dự án.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt chuyện tốc độ (bitwise nhanh nhất trong các phép số học) và quy tắc "3 nên — 3 không" để đối chiếu nhanh.
 
 **Performance**: Bitwise operations là **nhANH NHẤT** trong tất cả arithmetic operations — được thực hiện trực tiếp ở cấp CPU. `x << n` thường nhanh hơn `x * Math.pow(2, n)` ~2-3x.
 
@@ -337,6 +166,8 @@ console.log(a, b); // 3 5
 - ❌ Không dùng bitwise với số thực (float).
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các nhóm toán tử khác và chủ đề liên quan.
 
 - Tổng quan Operators: `08_expressions-and-operators/README.md` — all operator groups.
 - Số học cơ bản: `08_expressions-and-operators/01_operators/1_toan-tu-so-hoc.js` — arithmetic operators.

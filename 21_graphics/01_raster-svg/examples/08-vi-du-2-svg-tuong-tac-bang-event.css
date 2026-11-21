@@ -1,0 +1,5 @@
+/* Cách thứ 3: style SVG bằng CSS — gọn hơn JS cho hiệu ứng đơn giản */
+circle {
+  transition: r 0.2s ease, fill 0.2s ease;
+  cursor: pointer;
+}

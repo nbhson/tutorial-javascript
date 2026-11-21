@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này là "menu sự kiện" chia 4 nhóm — đọc để chọn đúng event cho đúng tình huống. Ví von: chọn event giống chọn loại chuông — chuông gõ cửa (click), chuông nhấn giữ (keydown), chuông báo từ form (input/change)... mỗi loại kêu ở thời điểm khác nhau, chọn sai là nghe chuông không đúng lúc mình muốn.
+
 Các event DOM chia làm 4 nhóm chính. Hiểu rõ từng nhóm giúp bạn chọn đúng event cho đúng tình huống — đặc biệt phân biệt `input` vs `change`, `mouseenter` vs `mouseover`, `DOMContentLoaded` vs `load`.
 
 ### Mouse Events
@@ -15,6 +17,8 @@ Các event DOM chia làm 4 nhóm chính. Hiểu rõ từng nhóm giúp bạn ch�
 | `mouseenter` / `mouseleave` | Chuột vào/ra element | ❌ **Không** bubble |
 | `mouseover` / `mouseout` | Chuột vào/ra element | ✅ Có (bubble đến con) |
 | `contextmenu` | Right-click | ✅ Có |
+
+> **Cách đọc bảng này:** mỗi dòng là một mouse event; cột "Bubbling?" là then chốt khi muốn event delegation — dòng ❌ không bubble nên không nghe được từ parent.
 
 ### Keyboard Events
 
@@ -34,6 +38,8 @@ Các event DOM chia làm 4 nhóm chính. Hiểu rõ từng nhóm giúp bạn ch�
 | `focus` / `blur` | Nhận/bỏ focus | ❌ **Không** bubble |
 | `focusin` / `focusout` | Nhận/bỏ focus | ✅ Có (bubble) |
 
+> **Cách đọc bảng này:** so sánh theo cặp — `input` kêu **trong lúc gõ**, `change` chỉ kêu **khi rời ô nhập**; tương tự `focus`/`blur` không bubble còn `focusin`/`focusout` bubble — cần delegation thì chọn hàng có ✅.
+
 ### Window/Document Events
 
 | Event | Kích hoạt | Thời điểm |
@@ -46,76 +52,28 @@ Các event DOM chia làm 4 nhóm chính. Hiểu rõ từng nhóm giúp bạn ch�
 | `beforeunload` | Chuẩn bị rời trang | Trước khi unload |
 | `hashchange` | Phần `#...` của URL đổi | SPA routing |
 
+> **Cách đọc bảng này:** mỗi dòng là một event của cửa sổ/trang; cột "Thời điểm" cho biết nó kêu lúc nào — xếp từ sớm nhất (DOMContentLoaded) tới liên tục (scroll/resize), chọn theo thời điểm bạn cần phản ứng.
+
+> **Tóm gọn 1 câu:** Mỗi event là một loại chuông kêu ở thời điểm riêng — nhớ bốn cặp phân biệt (`input`/`change`, `focus`/`focusin`, `DOMContentLoaded`/`load`, `mouseenter`/`mouseover`) là chọn đúng 90% tình huống.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### Search real-time với debounce
-```js
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
+Mục này đi kèm code ví dụ cho các cặp event hay nhầm — đọc để thấy `input` vs `change`, `DOMContentLoaded` vs `load` khác nhau thế nào khi chạy.
 
-searchInput.addEventListener("input", debounce((e) => {
-  const query = e.target.value;
-  if (query.length < 2) return;
-  fetch(`/api/search?q=${encodeURIComponent(query)}`)
-    .then(r => r.json())
-    .then(renderResults);
-}, 300));
-```
+### Search real-time với debounce
+> 📄 **Code ví dụ:** [`examples/01-search-real-time-voi-debounce.js`](examples/01-search-real-time-voi-debounce.js)
 
 ### Tab visibility — pause video/audio
-```js
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    video.pause();
-  } else {
-    video.play();
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-tab-visibility-pause-video-audio.js`](examples/02-tab-visibility-pause-video-audio.js)
 
 ### DOMContentLoaded vs load
-```js
-// Nhanh — DOM đã sẵn sàng, ảnh chưa load
-document.addEventListener("DOMContentLoaded", () => {
-  initApp(); // DOM manipulation an toàn
-});
-
-// Chậm — mọi thứ load xong
-window.addEventListener("load", () => {
-  lazyLoadImages(); // đo kích thước ảnh an toàn
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-domcontentloaded-vs-load.js`](examples/03-domcontentloaded-vs-load.js)
 
 ### Input vs Change — khác biệt quan trọng
-```js
-input.addEventListener('input', (e) => {
-  // Fire mỗi lần keystroke — real-time
-  console.log('input:', e.target.value);
-});
-
-input.addEventListener('change', (e) => {
-  // Fire khi input blur HOẶC enter — sau khi thay đổi xong
-  console.log('change:', e.target.value);
-});
-```
+> 📄 **Code ví dụ:** [`examples/04-input-vs-change-khac-biet-quan-trong.js`](examples/04-input-vs-change-khac-biet-quan-trong.js)
 
 ### Focusin/Focusout vs Focus/Blur (bubbling version)
-```js
-// focus/blur KHÔNG bubble
-container.addEventListener('focus', () => console.log('container focus'), true);
-input.addEventListener('focus', () => console.log('input focus'));
-// Click input → chỉ in "input focus" (container listener không chạy vì không bubble)
-
-// focusin/focusout CÓ bubble
-container.addEventListener('focusin', () => console.log('container focusin'));
-input.addEventListener('focusin', () => console.log('input focusin'));
-// Click input → in "input focusin" rồi "container focusin" (bubble up)
-```
+> 📄 **Code ví dụ:** [`examples/05-focusin-focusout-vs-focus-blur-bubbling-version.js`](examples/05-focusin-focusout-vs-focus-blur-bubbling-version.js)
 
 ## ✅ Điểm mạnh
 
@@ -151,146 +109,28 @@ input.addEventListener('focusin', () => console.log('input focusin'));
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Debounce search input
-```js
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
-const searchInput = document.querySelector('#search');
-searchInput.addEventListener("input", debounce((e) => {
-  const query = e.target.value.trim();
-  if (query.length < 2) {
-    clearResults();
-    return;
-  }
-  fetch(`/api/search?q=${encodeURIComponent(query)}`)
-    .then(r => r.json())
-    .then(renderResults);
-}, 300));
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-debounce-search-input.js`](examples/06-vi-du-1-debounce-search-input.js)
 
 ### Ví dụ 2: Tab visibility — pause video
-```js
-const video = document.querySelector('video');
-
-document.addEventListener("visibilitychange", () => {
-  if (document.hidden) {
-    video.pause();
-    console.log('Video paused (tab hidden)');
-  } else {
-    video.play();
-    console.log('Video resumed (tab visible)');
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-tab-visibility-pause-video.js`](examples/07-vi-du-2-tab-visibility-pause-video.js)
 
 ### Ví dụ 3: DOMContentLoaded vs load
-```js
-// DOM ready — safe to manipulate DOM
-document.addEventListener("DOMContentLoaded", () => {
-  const btn = document.querySelector('#action-btn');
-  btn.addEventListener('click', handleAction);
-  console.log('DOM ready — can access all elements');
-});
-
-// All resources loaded — safe to measure images
-window.addEventListener("load", () => {
-  document.querySelectorAll('img').forEach(img => {
-    console.log(`${img.src}: ${img.naturalWidth}x${img.naturalHeight}`);
-  });
-  initLazyLoading();
-  console.log('All resources loaded');
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-domcontentloaded-vs-load.js`](examples/08-vi-du-3-domcontentloaded-vs-load.js)
 
 ### Ví dụ 4: Input vs Change comparison
-```js
-const input = document.querySelector('#search-input');
-
-input.addEventListener('input', (e) => {
-  console.log('[input]', e.target.value); // mỗi keystroke
-});
-
-input.addEventListener('change', (e) => {
-  console.log('[change]', e.target.value); // chỉ khi blur hoặc enter
-});
-// Type "hello":
-// [input] h
-// [input] he
-// [input] hel
-// [input] hell
-// [input] hello
-// (blur or enter)
-// [change] hello
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-input-vs-change-comparison.js`](examples/09-vi-du-4-input-vs-change-comparison.js)
 
 ### Ví dụ 5: Infinite scroll
-```js
-let isLoading = false;
-
-window.addEventListener('scroll', () => {
-  if (isLoading) return;
-  
-  const scrollHeight = document.documentElement.scrollHeight;
-  const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
-  const clientHeight = window.innerHeight;
-  
-  if (scrollTop + clientHeight >= scrollHeight - 100) {
-    isLoading = true;
-    loadMoreItems().then(() => { isLoading = false; });
-  }
-}, { passive: true });
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-infinite-scroll.js`](examples/10-vi-du-5-infinite-scroll.js)
 
 ### Ví dụ 6: Beforeunload — warn unsaved changes
-```js
-let hasUnsavedChanges = false;
-
-document.querySelector('#editor').addEventListener('input', () => {
-  hasUnsavedChanges = true;
-});
-
-window.addEventListener('beforeunload', (e) => {
-  if (hasUnsavedChanges) {
-    e.preventDefault();
-    e.returnValue = ''; // required for modern browsers
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-beforeunload-warn-unsaved-changes.js`](examples/11-vi-du-6-beforeunload-warn-unsaved-changes.js)
 
 ### Ví dụ 7: Hash-based routing
-```js
-function route() {
-  const hash = window.location.hash || '#home';
-  const page = hash.slice(1) || 'home';
-  console.log(`Navigating to: ${page}`);
-  // render page based on hash
-}
-
-window.addEventListener('hashchange', route);
-window.addEventListener('DOMContentLoaded', route); // initial load
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-7-hash-based-routing.js`](examples/12-vi-du-7-hash-based-routing.js)
 
 ### Ví dụ 8: Resize debounce
-```js
-function debounce(fn, ms) {
-  let timer;
-  return (...args) => {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn(...args), ms);
-  };
-}
-
-window.addEventListener('resize', debounce(() => {
-  const width = window.innerWidth;
-  console.log('Viewport width:', width);
-  // re-layout based on width
-}, 150));
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-8-resize-debounce.js`](examples/13-vi-du-8-resize-debounce.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -309,7 +149,11 @@ window.addEventListener('resize', debounce(() => {
 | **`visibilitychange`** | Tab ẩn/hiện | Video/audio pause-resume |
 | **`hashchange`** | URL hash đổi | SPA hash routing |
 
+> **Cách đọc bảng này:** đây là "bảng tra nhanh" khi phân vân giữa hai event — đọc cột "Fire khi" để biết thời điểm, cột "Best for" là gợi ý tình huống chuẩn của từng event.
+
 ## 📊 Performance & Best Practices
+
+Mục này là mẹo nghe sự kiện mà không làm trang chậm — đọc trước khi gắn scroll/resize/input.
 
 - **Debounce scroll/resize** — 100-300ms delay để giảm frequency.
 - **Throttle input** — nếu search API call, debounce 200-300ms.
@@ -319,6 +163,8 @@ window.addEventListener('resize', debounce(() => {
 - **`focusin` > `focus` cho delegation** — bubble lên parent container.
 - **`mouseenter` > `mouseover` cho hover** — không bubble, ít false triggers.
 - **Remove listener khi unmount** — component cleanup để tránh leak.
+
+> **Tóm gọn 1 câu:** Sự kiện kêu liên tục (scroll, resize, input) thì phải debounce/throttle — còn kêu một lần (load, DOMContentLoaded) thì chọn thời điểm sớm nhất đủ dùng.
 
 ## 🔗 Liên kết chéo
 

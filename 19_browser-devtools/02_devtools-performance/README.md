@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Tab **Performance** ghi lại hoạt động của **main thread** trong một khoảng thời gian để bạn thấy *"thời gian đi đâu"*. Các thông số nền tảng:
+Mục này giới thiệu tab Performance — công cụ "đo mạch" main thread — cùng các thông số nền tảng: FPS, long task, layout thrashing. Đọc nó để biết vì sao trang giật và chỗ nào giật.
+
+Tab **Performance** ghi lại hoạt động của **main thread** trong một khoảng thời gian để bạn thấy *"thời gian đi đâu"*. Ví von: như **máy ECG ghi nhịp tim** trong 5 giây — từng nhịp, từng khoảng nghỉ đều hiện trên giấy, chỗ nào tim "trê trễ" (long task) là chỗ cần chữa. Các thông số nền tảng:
 
 ### FPS (Frames Per Second)
 - Tiêu chuẩn mượt là **60fps** (≈16.7ms mỗi khung hình).
@@ -25,7 +27,7 @@ Mỗi frame, main thread hoàn thành các pha:
 Bạn nhìn được chỗ nào đỏ to (đắt) trên flame chart.
 
 ### Layout Thrashing
-Vòng lặp xen kẽ *đọc → ghi → đọc → ghi* `offsetWidth/style` buộc trình duyệt **tính layout lại liên tục** — hiện rõ dưới dạng nhiều lần Recalculate Style/Layout cạnh nhau trên timeline.
+Vòng lặp xen kẽ *đọc → ghi → đọc → ghi* `offsetWidth/style` buộc trình duyệt **tính layout lại liên tục** — hiện rõ dưới dạng nhiều lần Recalculate Style/Layout cạnh nhau trên timeline. Ví von: như **phong vẽ phòng mà cứ vẽ một nét lại ra xem cả căn phòng** — nên gom hết số đo cần đọc trước, rồi vẽ hết một lượt sau.
 
 ### Quy trình thực hành
 
@@ -33,7 +35,11 @@ Vòng lặp xen kẽ *đọc → ghi → đọc → ghi* `offsetWidth/style` bu�
 2. Đợi script chạy (`setTimeout(heavy, 100)`), giữ record ~5 giây, bấm **Stop**.
 3. Đọc kết quả: tại thời điểm `heavy()` chạy xuất hiện **long task > 50ms**, FPS tụt; bạn có thể **drill vào task** để xem stack gọi tới `heavy`.
 
+> **Tóm gọn 1 câu:** Performance tab là máy ECG của main thread: record một kịch bản ngắn, tìm vệt đỏ (long task >50ms) và chỗ FPS tụt — đó là nơi thời gian "chảy máu".
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này trình bày các metric chính của Performance tab, cách đọc flame chart, và CPU throttling để giả lập máy yếu.
 
 ### Performance Tab — các metric chính
 
@@ -45,6 +51,8 @@ Vòng lặp xen kẽ *đọc → ghi → đọc → ghi* `offsetWidth/style` bu�
 | **Paint** | Thời gian vẽ pixel | < 10ms/frame |
 | **Script** | Thời gian chạy JS | < 50ms/task |
 | **GC** | Garbage collection pauses | Cố gắng giảm thiểu |
+
+> **Cách đọc bảng này:** mỗi dòng là một "phòng khám chuyên khoa" của main thread; cột **Target** cho biết ngưỡng an toàn — vượt ngưỡng chỗ nào, tối ưu chỗ đó, đừng tối ưu tràn lan.
 
 ### Flame Chart — cách đọc
 ```
@@ -77,6 +85,8 @@ Performance tab → CPU throttling dropdown:
 
 ## ✅ Điểm mạnh
 
+Mục này tóm ưu điểm của Performance tab: mọi con số đều định lượng, mọi task đều truy được về đúng hàm gây ra.
+
 1. **Định lượng chính xác**: "task >50ms" có số liệu cụ thể — không đoán mò.
 2. **Xem được call stack của task**: biết đúng hàm nào tốn thời gian (ở demo là `heavy`).
 3. **Phân biệt pha đắt tiền**: phân bổ giữa Scripting/Layout/Paint để chọn cách tối ưu phù hợp.
@@ -87,6 +97,8 @@ Performance tab → CPU throttling dropdown:
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này cảnh báo kết quả đo phụ thuộc máy, tab, và chính việc record — đọc để tránh tối ưu dựa trên số liệu "ô nhiễm".
+
 1. **Kết quả nhạy với máy hiện tại**: CPU bận/tab khác chạy cũng ảnh hưởng — thử lại vài lần.
 2. **Record lâu/heo làm dữ liệu rối** — nên record **kịch bản ngắn** (vài giây) đúng thao tác bạn muốn đo.
 3. **Long task đầu tiên thường do tải trang** (parse/bundle) — tách biệt với tác vụ runtime.
@@ -95,7 +107,11 @@ Performance tab → CPU throttling dropdown:
 6. **Main thread bottleneck không phải lúc nào cũng JS** — có thể là Layout hoặc Paint.
 7. **Mobile simulation qua throttling không chính xác 100%** — test trên device thật vẫn cần thiết.
 
+> **Tóm gọn 1 câu:** Kết quả đo Performance là "sức khỏe ngày hôm đó của máy" — nhạy với môi trường, có overhead riêng, nên phải lặp lại và so tương đối.
+
 ## 💡 Khi nào dùng
+
+Mục này ghép triệu chứng với việc record: UI giật, nghi layout thrashing, cần chứng minh bản tối ưu có hiệu lực.
 
 1. **UI giật khi cuộn / click / nhập liệu** — tìm long task và những pha Layout/Paint đắt.
 2. **Phê chuẩn tối ưu**: trước/sau khi tách worker, debounce, giảm reflow.
@@ -107,16 +123,10 @@ Performance tab → CPU throttling dropdown:
 
 ## 🎯 Ví dụ minh họa
 
+Mục này gồm bảy ví dụ từ demo hàm nặng, layout thrashing, FPS, cho tới Web Worker và so sánh before/after.
+
 ### Ví dụ 1: Heavy function demo (file `app.js`)
-```js
-function heavy() {
-  let s = 0;
-  for (let i = 0; i < 1e7; i++) s += i;   // ~đủ để vượt 50ms
-  return s;
-}
-console.log('click to record performance');
-setTimeout(heavy, 100);
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-heavy-function-demo-file-app.js`](examples/01-vi-du-1-heavy-function-demo-file-app.js)
 
 **Cách áp dụng trong DevTools:**
 1. Mở `index.html`, bấm **● Record** trong **Performance**.
@@ -124,74 +134,17 @@ setTimeout(heavy, 100);
 3. Trên timeline: tìm **Task** màu vàng đỏ > 50ms; click để xem **self time / underlying call** = `heavy`.
 
 ### Ví dụ 2: Layout thrashing demonstration
-```js
-const boxes = document.querySelectorAll('.box');
-
-// ❌ BAD — read then write in same loop → layout thrashing
-boxes.forEach(box => {
-  const height = box.offsetHeight; // read → trigger layout recalc
-  box.style.height = (height * 2) + 'px'; // write → trigger another layout
-});
-
-// ✅ GOOD — batch reads then batch writes
-const heights = [...boxes].map(box => box.offsetHeight); // all reads first
-boxes.forEach((box, i) => {
-  box.style.height = (heights[i] * 2) + 'px'; // then all writes
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-layout-thrashing-demonstration.js`](examples/02-vi-du-2-layout-thrashing-demonstration.js)
 Performance tab sẽ hiện nhiều "Recalculate Style" + "Layout" bars liên tiếp cho case ❌.
 
 ### Ví dụ 3: Measuring FPS
-```js
-let frameCount = 0;
-let lastTime = performance.now();
-
-function animate() {
-  frameCount++;
-  const now = performance.now();
-  if (now - lastTime >= 1000) {
-    console.log(`FPS: ${frameCount}`);
-    frameCount = 0;
-    lastTime = now;
-  }
-  requestAnimationFrame(animate);
-}
-animate();
-// Mục tiêu: ≥ 60 FPS
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-measuring-fps.js`](examples/03-vi-du-3-measuring-fps.js)
 
 ### Ví dụ 4: Long task detection
-```js
-// Performance API — detect long tasks automatically
-if ('PerformanceObserver' in window) {
-  const observer = new PerformanceObserver((list) => {
-    for (const entry of list.getEntries()) {
-      if (entry.duration > 50) {
-        console.warn(`Long task detected: ${entry.duration.toFixed(2)}ms`, entry.name);
-      }
-    }
-  });
-  observer.observe({ type: 'longtask', buffered: true });
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-long-task-detection.js`](examples/04-vi-du-4-long-task-detection.js)
 
 ### Ví dụ 5: Web Worker để tránh blocking main thread
-```js
-// app.js — main thread
-const worker = new Worker('heavy-worker.js');
-worker.postMessage({ n: 1e8 });
-worker.onmessage = (e) => {
-  console.log('Result:', e.data);
-  // Main thread vẫn responsive trong khi worker tính toán
-};
-
-// heavy-worker.js
-self.onmessage = (e) => {
-  let s = 0;
-  for (let i = 0; i < e.data.n; i++) s += i;
-  self.postMessage(s);
-};
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-5-web-worker-e-tranh-blocking.js`](examples/05-vi-du-5-web-worker-e-tranh-blocking.js)
 
 ### Ví dụ 6: Before/After optimization comparison
 ```
@@ -207,15 +160,7 @@ FPS: stable 60
 ```
 
 ### Ví dụ 7: Measure specific operation duration
-```js
-performance.mark('start-operation');
-// ... code to measure ...
-performance.mark('end-operation');
-performance.measure('operation-duration', 'start-operation', 'end-operation');
-
-const measures = performance.getEntriesByName('operation-duration');
-console.log(`Operation took: ${measures[0].duration.toFixed(2)}ms`);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-7-measure-specific-operation-duration.js`](examples/06-vi-du-7-measure-specific-operation-duration.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -227,7 +172,11 @@ console.log(`Operation took: ${measures[0].duration.toFixed(2)}ms`);
 | **Web Vitals JS** | CLS, FID, LCP | ⭐⭐⭐ High | All browsers | Production monitoring |
 | **console.time()** | Operation duration | ⭐⭐ Medium | All browsers | Quick measurement |
 
+> **Cách đọc bảng này:** so từng công cụ theo cột **Metric + Best for** — Chrome Performance để "soi từng khung hình", Lighthouse để "chấm điểm tổng", còn `console.time()` để "bấm đồng hồ nhanh". Không có cái thay thế được cái nào hoàn toàn.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom quy tắc "record cho sạch": kịch bản ngắn, đóng tab khác, throttle CPU, và luôn có baseline trước/sau.
 
 - **Record short bursts** — 3-5 giây là đủ, record quá dài gây data overload.
 - **Close other tabs** — giảm noise từ tab khác khi record.
@@ -237,6 +186,8 @@ console.log(`Operation took: ${measures[0].duration.toFixed(2)}ms`);
 - **Compare before/after** — luôn có baseline trước khi optimize.
 - **Use Performance.memory** — `performance.memory.usedJSHeapSize` để track heap over time.
 - **Set performance budget** — ví dụ: "không có task nào >50ms", "FPS phải ≥55".
+
+> **Tóm gọn 1 câu:** Tối ưu hiệu năng có kỷ luật như làm thí nghiệm: record ngắn, máy sạch, throttle để giả lập người dùng thật — và đặt "ngân sách hiệu năng" thay vì tối ưu theo cảm tính.
 
 ## 🔗 Liên kết chéo
 

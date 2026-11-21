@@ -6,13 +6,21 @@
 
 Chúng ta không chỉ có thể gán trình xử lý, mà còn có thể tạo sự kiện từ JavaScript.
 
+Nói đơn giản: ngoài "nghe" sự kiện, ta còn có thể "tự chế chuông rồi tự reo". Phần này cho biết vì sao khả năng đó hữu ích.
+
 Sự kiện tùy chỉnh có thể được dùng để tạo "thành phần đồ họa". Ví dụ, phần tử gốc của menu JS dựa trên của chúng ta có thể kích hoạt sự kiện báo cho biết những gì xảy ra với menu: `open` (menu mở), `select` (một mục được chọn) và cứ thế. Code khác có thể lắng nghe sự kiện và quan sát những gì xảy ra với menu.
+
+Giống như cửa hàng gắn chuông "khách vào" — ai quan tâm thì nghe, không quan tâm thì bỏ qua. Menu của bạn reo chuông `open`, ai cần biết thì nghe.
 
 Chúng ta có thể tạo không chỉ các sự kiện hoàn toàn mới mà chúng ta phát minh cho mục đích riêng, mà còn cả các sự kiện tích hợp, như `click`, `mousedown` v.v. Điều đó có thể hữu ích cho kiểm thử tự động.
 
 ## [Hàm tạo sự kiện](#event-constructor)
 
+Mục này giới thiệu cách tạo một đối tượng sự kiện bằng code, trước khi "reo" nó lên phần tử.
+
 Các lớp sự kiện tích hợp tạo thành một hệ thống phân cấp, tương tự các lớp phần tử DOM. Gốc là lớp [Event](https://dom.spec.whatwg.org/#events) tích hợp.
+
+Hệ phân cấp này giống cây gia đình: `MouseEvent`, `KeyboardEvent`... đều là con cháu của ông tổ `Event`.
 
 Chúng ta có thể tạo đối tượng `Event` như sau:
 
@@ -30,9 +38,17 @@ let event = new Event(type[, options]);
 
   Mặc định cả hai là false: `{bubbles: false, cancelable: false}`.
 
+Hai cờ này giống 2 công tắc: `bubbles` quyết định tiếng reo có vọng lên tầng trên không, `cancelable` quyết định người nghe có được "cúp máy" chặn việc hay không.
+
+> **Tóm gọn 1 câu:** `new Event(type, options)` tạo đối tượng sự kiện với 2 cờ chính là `bubbles` (có tràn lên không) và `cancelable` (có chặn được không).
+
 ## [dispatchEvent](#dispatchevent)
 
+Mục này cho biết cách "reo" sự kiện vừa tạo lên một phần tử thật.
+
 Sau khi đối tượng sự kiện được tạo, chúng ta cần "chạy" nó trên một phần tử bằng cách gọi `elem.dispatchEvent(event)`.
+
+Hãy tưởng tượng bạn tự nhấn chuông cửa nhà mình: `dispatchEvent` chính là cái tay nhấn chuông.
 
 Sau đó trình xử lý phản ứng với nó giống như nếu đó là sự kiện trình duyệt thường. Nếu sự kiện được tạo với cờ `bubbles`, thì nó tràn.
 
@@ -53,7 +69,13 @@ Có cách để phân biệt sự kiện "thực" của người dùng với s�
 
 Thuộc tính `event.isTrusted` là `true` cho các sự kiện đến từ hành động thực của người dùng và `false` cho sự kiện tạo bởi script.
 
+Giống như chữ ký của bưu cục: chữ ký tay của khách (người dùng thật) khác với chữ ký in sẵn từ máy (script). Nhưng lưu ý `isTrusted` chỉ đọc được, không thể làm giả.
+
+> **Tóm gọn 1 câu:** `dispatchEvent` chạy sự kiện như thể trình duyệt tự phát sinh, và `event.isTrusted` cho biết đó là sự kiện thật hay do script tạo.
+
 ## [Ví dụ tràn](#bubbling-example)
+
+Mục này làm thử một sự kiện tùy chỉnh có tràn (bubble) — nghe được ở cả phần tử cha.
 
 Chúng ta có thể tạo sự kiện tràn với tên `"hello"` và bắt nó trên `document`.
 
@@ -84,7 +106,11 @@ Lưu ý:
 
 Cơ chế tràn giống nhau cho sự kiện tích hợp (`click`) và tùy chỉnh (`hello`). Cũng có các giai đoạn bắt giữ và tràn.
 
+> **Tóm gọn 1 câu:** Đặt `bubbles: true` là sự kiện tùy chỉnh tràn lên như sự kiện thường, nhưng phải dùng `addEventListener` để nghe.
+
 ## [MouseEvent, KeyboardEvent và các loại khác](#mouseevent-keyboardevent-and-others)
+
+Mục này nói về các "hạng mục chuông chuyên dụng": muốn reo chuột thì dùng chuông chuột, chứ không dùng chuông chung.
 
 Dưới đây là danh sách ngắn các lớp cho UI Events từ [UI Event specification](https://www.w3.org/TR/uievents):
 
@@ -132,7 +158,11 @@ Về mặt kỹ thuật, chúng ta có thể khắc phục bằng cách gán tr�
 
 Danh sách đầy đủ các thuộc tính cho các sự kiện UI khác nhau có trong đặc tả, ví dụ, [MouseEvent](https://www.w3.org/TR/uievents/#mouseevent).
 
+> **Tóm gọn 1 câu:** Dùng hàm tạo đúng loại (như `MouseEvent`) thì mới đặt được thuộc tính riêng của loại đó; `Event` tổng quát sẽ bỏ qua.
+
 ## [Sự kiện tùy chỉnh](#custom-events)
+
+Mục này giới thiệu `CustomEvent`: loại sự kiện "may đo" cho component của bạn, kèm túi đựng dữ liệu riêng.
 
 Đối với các loại sự kiện hoàn toàn mới của riêng chúng ta như `"hello"`, chúng ta nên dùng `new CustomEvent`. Về mặt kỹ thuật [CustomEvent](https://dom.spec.whatwg.org/#customevent) giống hệt `Event`, với một ngoại lệ.
 
@@ -159,7 +189,13 @@ Thuộc tính `detail` có thể có bất kỳ dữ liệu nào. Về mặt k�
 
 Bên cạnh đó, lớp sự kiện mô tả "loại sự kiện gì" nó là, và nếu sự kiện là tùy chỉnh, thì chúng ta nên dùng `CustomEvent` để rõ ràng về những gì nó là.
 
+Hãy nghĩ `detail` như túi đựng kèm theo phong bì: người nhận mở `event.detail` là thấy hết nội dung bạn gửi.
+
+> **Tóm gọn 1 câu:** `CustomEvent` giống `Event` nhưng có thêm trường `detail` để đựng dữ liệu riêng của sự kiện.
+
 ## [event.preventDefault()](#event-preventdefault)
+
+Mục này trả lời: làm sao cho người nghe sự kiện có quyền "hủy việc" trước khi nó xảy ra?
 
 Nhiều sự kiện trình duyệt có "hành động mặc định", như điều hướng đến liên kết, bắt đầu chọn, và cứ thế.
 
@@ -207,7 +243,13 @@ Bất kỳ trình xử lý nào cũng có thể lắng nghe sự kiện đó b�
 
 Lưu ý: sự kiện phải có cờ `cancelable: true`, nếu không lời gọi `event.preventDefault()` bị bỏ qua.
 
+Cơ chế này giống gửi đơn xin nghỉ việc: `dispatchEvent` là nộp đơn, `preventDefault` là sếp gắn dấu "từ chối", và code gửi đơn thấy dấu đó thì dừng lại.
+
+> **Tóm gọn 1 câu:** Với sự kiện `cancelable`, handler gọi `preventDefault()` để hủy, và `dispatchEvent` trả về `false` báo người gửi dừng lại.
+
 ## [Sự kiện trong sự kiện là đồng bộ](#events-in-events-are-synchronous)
+
+Mục này giải thích thứ tự xử lý khi một sự kiện được tạo ngay trong lúc đang xử lý sự kiện khác.
 
 Thường sự kiện được xử lý trong hàng đợi. Nghĩa là: nếu trình duyệt đang xử lý `onclick` và một sự kiện mới xảy ra, ví dụ chuột di chuyển, thì việc xử lý nó được xếp hàng, trình xử lý `mousemove` tương ứng sẽ được gọi sau khi xử lý `onclick` hoàn tất.
 
@@ -266,7 +308,11 @@ Sau đó chúng ta có thể đặt `dispatchEvent` (hoặc lời gọi kích ho
 
 Bây giờ `dispatchEvent` chạy không đồng bộ sau khi thực thi code hiện tại hoàn tất, bao gồm `menu.onclick`, vì vậy trình xử lý sự kiện hoàn toàn tách biệt.
 
+Giống như dặn "xong việc này rồi hãy gọi": `setTimeout` xếp cuộc gọi lại sau khi việc hiện tại dứt điểm.
+
 Thứ tự đầu ra trở thành: 1 → 2 → nested.
+
+> **Tóm gọn 1 câu:** Sự kiện dispatch bên trong sự kiện khác chạy ngay lập tức (đồng bộ); muốn tách riêng thì bọc trong `setTimeout`.
 
 ## [Tóm tắt](#summary)
 
@@ -285,9 +331,13 @@ Mặc dù có khả năng kỹ thuật tạo sự kiện trình duyệt như `cl
 
 Chúng ta không nên tạo sự kiện trình duyệt vì đó là cách hack để chạy trình xử lý. Đó là kiến trúc kém phần lớn thời gian.
 
+Tự reo chuông của người khác để buộc họ ra mở cửa — làm được nhưng chẳng ai nên.
+
 Sự kiện native có thể được tạo:
 
 - Như một hack bẩn để làm cho thư viện bên thứ ba hoạt động theo cách cần thiết, nếu chúng không cung cấp phương tiện tương tác khác.
 - Cho kiểm thử tự động, để "nhấp vào nút" trong script và xem giao diện phản ứng đúng không.
 
 Sự kiện tùy chỉnh với tên của riêng chúng ta thường được tạo cho mục đích kiến trúc, để báo hiệu những gì xảy ra trong menu, slider, carousel của chúng ta v.v.
+
+> **Tóm gọn 1 câu:** Dùng `Event`/`CustomEvent` để tạo sự kiện của riêng mình cho kiến trúc component; hạn chế tối đa việc giả lập sự kiện trình duyệt.

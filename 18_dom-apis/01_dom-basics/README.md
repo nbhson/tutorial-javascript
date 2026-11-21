@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Phần này xây nền móng cho toàn bộ DOM. Gồm hai nhóm chính:
+Mục này giới thiệu tổng quan phần DOM cơ bản gồm những gì và học theo thứ tự nào. Đọc nó để định lộ trình trước khi lặn vào từng bài.
+
+Phần này xây nền móng cho toàn bộ DOM — hãy hình dung DOM như **sơ đồ tổ chức của công ty**: mỗi phần tử là một nhân viên, có cấp trên (cha) và cấp dưới (con), và DOM API là bộ phận hành chính cho phép bạn hỏi thăm hoặc điều chuyển bất kỳ ai. Gồm hai nhóm chính:
 
 ### 01_f8-basic-dom — Chuỗi 12 bài thực hành (theo lộ trình F8)
 Đi từ khái niệm đến nâng cao về DOM, mỗi thư mục con là một bài với code mở sẵn:
@@ -22,6 +24,8 @@ Phần này xây nền móng cho toàn bộ DOM. Gồm hai nhóm chính:
 | 11 | `11_PreventDefault-StopPropagation` | Chặn hành vi mặc định & chặn nổi bọt | `app.js` + `index.html` |
 | 12 | `12_EventListener` | `addEventListener`/`removeEventListener` | `app.js` + `index.html` |
 
+> **Cách đọc bảng này:** đọc theo cột **#** từ 1 đến 12 — đó chính là thứ tự nên học; cột **Chủ đề** nói nhanh bài đó dạy gì, cột **File chính** là chỗ mở code ra chạy thử.
+
 ### 02_how-browser-reads-html — Rendering Pipeline
 Trình duyệt nhận HTTP → parse HTML → dựng **DOM Tree + CSSOM** → kết hợp thành **Render Tree** → layout → paint → JS execution → `load`. Kèm nhiều ảnh minh họa (`DOM.png`, `HTML-Parsing.png`, `Painting-Phase*.png`, `node-structure-in-dom.png`).
 
@@ -32,72 +36,30 @@ Mấu chốt cần nắm ở phần cơ bản:
 - Cách **sửa nội dung**: `textContent` (an toàn), `innerHTML` (linh hoạt nhưng XSS risk).
 - **Node property**: `childNodes` (kể text node), `children` (chỉ element).
 
+> **Tóm gọn 1 câu:** Phần cơ bản này dạy bạn "vào vườn DOM": biết cây là gì, chọn đúng cây, và sửa cây mà không phá vườn.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn tới các file ví dụ chạy được cho từng nhóm thao tác: chọn, sửa nội dung, node property, style/class và sự kiện.
+
 ### Chọn phần tử
-```js
-// Bằng ID (nhanh nhất — O(1))
-const el = document.getElementById('myId');
-
-// Bằng CSS selector (linh hoạt nhất)
-const el = document.querySelector('.class');           // phần tử đầu tiên
-const els = document.querySelectorAll('div.active');   // tất cả → NodeList
-
-// Bằng tag/class (HTMLCollection — live)
-const divs = document.getElementsByTagName('div');
-const items = document.getElementsByClassName('item');
-```
+> 📄 **Code ví dụ:** [`examples/01-chon-phan-tu.js`](examples/01-chon-phan-tu.js)
 
 ### Sửa nội dung
-```js
-// Text (an toàn, không parse HTML)
-el.textContent = 'Hello <b>World</b>'; // hiển thị literal "<b>World</b>"
-
-// HTML (parse và render tag)
-el.innerHTML = '<b>Hello</b> World';   // in đậm "Hello"
-
-// Read text
-console.log(el.textContent);
-console.log(el.innerText);  // theo CSS visibility (chậm hơn textContent)
-```
+> 📄 **Code ví dụ:** [`examples/02-sua-noi-dung.js`](examples/02-sua-noi-dung.js)
 
 ### Node properties
-```js
-const box = document.querySelector('.box');
-box.childNodes.length;    // kể cả text node (whitespace giữa tags)
-box.children.length;      // chỉ element children
-box.firstChild;           // node đầu tiên (có thể là text node)
-box.firstElementChild;    // element đầu tiên (bỏ text node)
-box.parentNode;           // cha
-box.nextElementSibling;   // anh/em element cùng cấp
-```
+> 📄 **Code ví dụ:** [`examples/03-node-properties.js`](examples/03-node-properties.js)
 
 ### Style và Class
-```js
-// Inline style (camelCase)
-el.style.color = 'red';
-el.style.fontSize = '16px';
-Object.assign(el.style, { color: 'blue', fontSize: '20px' });
-
-// Class list (an toàn, không duplicate)
-el.classList.add('active', 'highlight');
-el.classList.remove('inactive');
-el.classList.toggle('open');
-el.classList.contains('active'); // boolean
-el.classList.replace('old', 'new');
-```
+> 📄 **Code ví dụ:** [`examples/04-style-va-class.js`](examples/04-style-va-class.js)
 
 ### Sự kiện
-```js
-// Property assignment (chỉ 1 handler)
-el.onclick = function(e) { console.log(e); };
-
-// addEventListener (nhiều handler, có thể gỡ)
-el.addEventListener('click', handler, { capture: false, once: false, passive: false });
-el.removeEventListener('click', handler);
-```
+> 📄 **Code ví dụ:** [`examples/05-su-kien.js`](examples/05-su-kien.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lý do bộ 12 bài đáng học theo thứ tự — từ cách tổ chức kiến thức tới tính "sẵn sàng phỏng vấn".
 
 1. **Học theo cấp độ** — 12 bước từ lý thuyết tới sự kiện, đúng chuỗi phụ thuộc kiến thức.
 2. **Thực hành ngay** — mỗi bài có `app.js`/`index.html` sẵn, chạy trong browser để xem kết quả.
@@ -110,6 +72,8 @@ el.removeEventListener('click', handler);
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "tập bẫy" của người đi trước: chỗ nào dễ sai, chỗ nào tốn thời gian debug nhất khi mới học DOM.
+
 1. **`innerHTML` với dữ liệu người dùng gốc = lỗ hổng XSS** — nên dùng `textContent` khi chỉ cần text.
 2. **`querySelectorAll` trả NodeList tĩnh, không phải array** — muốn dùng `map` cần `Array.from` hoặc `[...nodes]`.
 3. **`innerText` (theo những gì hiển thị) khác `textContent` (theo nguồn HTML)** — dễ nhầm. `innerText` trigger layout recalculation → chậm hơn.
@@ -119,7 +83,11 @@ el.removeEventListener('click', handler);
 7. **Quên `event.stopPropagation()`** trong bài 11 khiến sự kiện vẫn lan lên phần tử cha.
 8. **`onclick` chỉ giữ được 1 handler** — nhiều handler cần `addEventListener`.
 
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của DOM cơ bản nằm ở chỗ "có vẻ giống nhau": `innerText` khác `textContent`, NodeList khác array, sống (live) khác tĩnh — nhớ 1 câu là tránh được nửa đường.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra lúc nào bạn sẽ nhờ tới DOM API trong công việc thật, từ tự động hóa trang tới debug layout.
 
 1. **Bạn mới học DOM** hoặc cần ôn lại nền tảng trước khi làm UI phức tạp.
 2. **Cần chọn/sửa phần tử tự động trong trang** — thêm class, đổi text, thay attribute.
@@ -133,94 +101,32 @@ el.removeEventListener('click', handler);
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Chọn + đổi text (bài 5)
-```js
-const heading = document.querySelector('h1');
-console.log(heading.innerText);      // text hiển thị (theo CSS)
-heading.innerText = '<i>Mới</i>';    // nhập literal text, không render tag
-// So sánh: heading.innerHTML = '<i>Mới</i>' → in đậm "Mới"
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-chon-oi-text-bai-5.js`](examples/06-vi-du-1-chon-oi-text-bai-5.js)
 
 ### Ví dụ 2: Node vs Element (bài 7)
-```js
-const box = document.querySelector('.box');
-box.childNodes.length;   // kể cả text node (xuống dòng, khoảng trắng)
-box.children.length;     // chỉ element
-for (const child of box.children) {
-  console.log(child.tagName); // chỉ in tag name của element children
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-node-vs-element-bai-7.js`](examples/07-vi-du-2-node-vs-element-bai-7.js)
 
 ### Ví dụ 3: Sự kiện qua property (bài 10)
-```js
-const h = document.querySelector('h1').nextElementSibling;
-h.onclick = function (e) {
-  console.log(e);                  // MouseEvent đầy đủ thông tin
-  h.style.color = 'red';
-};
-// ⚠️ Chỉ đặt được 1 onclick — gán lần sau ghi đè lần trước
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-su-kien-qua-property-bai.js`](examples/08-vi-du-3-su-kien-qua-property-bai.js)
 
 ### Ví dụ 4: PreventDefault (bài 11)
-```js
-for (const a of document.links) {
-  a.onclick = (e) => {
-    if (e.target.href !== "http://facebook.com/") {
-      e.preventDefault(); // chặn navigate mặc định
-    }
-  };
-}
-// Link đến facebook.com vẫn hoạt động, các link khác bị chặn
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-preventdefault-bai-11.js`](examples/09-vi-du-4-preventdefault-bai-11.js)
 
 ### Ví dụ 5: Multiple listeners + gỡ listener (bài 12)
-```js
-function viec1() { console.log("Việc 1"); }
-const btn = document.querySelector('button');
-btn.addEventListener("click", viec1);
-btn.addEventListener("click", () => console.log("Việc 2"));
-// Bây giờ click vào btn → in "Việc 1" rồi "Việc 2"
-setTimeout(() => btn.removeEventListener("click", viec1), 5000);
-// Sau 5 giây → chỉ còn "Việc 2"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-multiple-listeners-go-listener-bai.js`](examples/10-vi-du-5-multiple-listeners-go-listener-bai.js)
 
 ### Ví dụ 6: Batch DOM change với DocumentFragment
-```js
-const ul = document.querySelector('#list');
-const fragment = document.createDocumentFragment();
-for (let i = 0; i < 100; i++) {
-  const li = document.createElement('li');
-  li.textContent = `Item ${i}`;
-  fragment.appendChild(li);
-}
-ul.appendChild(fragment); // 1 reflow thay vì 100
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-batch-dom-change-voi-documentfragment.js`](examples/11-vi-du-6-batch-dom-change-voi-documentfragment.js)
 
 ### Ví dụ 7: Event delegation pattern
-```js
-const table = document.querySelector('table');
-table.addEventListener('click', (e) => {
-  const cell = e.target.closest('td');
-  if (cell) {
-    cell.style.backgroundColor = 'lightblue';
-  }
-});
-// 1 listener ở table lo được mọi td — thêm/xóa td mới vẫn hoạt động
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-7-event-delegation-pattern.js`](examples/12-vi-du-7-event-delegation-pattern.js)
 
 ### Ví dụ 8: Render pipeline awareness
-```js
-// DOMContentLoaded: DOM parse xong, ảnh chưa load
-document.addEventListener('DOMContentLoaded', () => {
-  initApp(); // an toàn gọi DOM manipulation
-});
-
-// load: mọi tài nguyên (ảnh, CSS) đã xong
-window.addEventListener('load', () => {
-  lazyLoadImages(); // đo kích thước ảnh an toàn
-});
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-8-render-pipeline-awareness.js`](examples/13-vi-du-8-render-pipeline-awareness.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt vanilla DOM cạnh jQuery, React/Vue để bạn biết lúc nào nên dùng cái gì — đọc trước khi quyết định "có cần framework không".
 
 | Cách tiếp cận | Ưu điểm | Nhược điểm | Phù hợp khi |
 |---|---|---|---|
@@ -229,7 +135,11 @@ window.addEventListener('load', () => {
 | **Vanilla + frameworks** |-best of both | Learning curve | App trung bình |
 | **React/Vue** | Declarative, diff optimized | Overhead, dependency | App phức tạp |
 
+> **Cách đọc bảng này:** so sánh theo cột **Phù hợp khi** trước — đó là cột ra quyết định; hai cột ưu/nhược chỉ là lý do đằng sau. App của bạn càng lớn, càng nghiêng về các dòng dưới.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các thói quen giúp code DOM chạy nhanh: chọn đúng API, cache tham chiếu, gộp thao tác ghi.
 
 - **`getElementById` nhanh nhất** — O(1) lookup, dùng khi có id.
 - **`querySelector` đủ cho 90% case** — CSS selector mạnh, readable.
@@ -238,6 +148,8 @@ window.addEventListener('load', () => {
 - **Avoid synchronous layout read** — đọc `offsetWidth` rồi ghi `style.width` trong cùng loop gây layout thrashing.
 - **Passive listener cho scroll** — `addEventListener('scroll', fn, { passive: true })` giúp browser optimize scroll.
 - **DOMContentLoaded vs load** — DOMContentLoaded sớm hơn, dùng cho init app; load muộn hơn, dùng cho image-dependent code.
+
+> **Tóm gọn 1 câu:** DOM nhanh hay chậm do thói quen: chọn đúng API, cache trước, ghi gộp sau — đừng chạm DOM nhiều hơn mức cần.
 
 ## 🔗 Liên kết chéo
 

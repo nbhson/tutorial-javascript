@@ -6,7 +6,7 @@
 
 This chapter is about sending HTML forms: with or without files, with additional fields and so on.
 
-[FormData](https://xhr.spec.whatwg.org/#interface-formdata) objects can help with that. As you might have guessed, it’s the object to represent HTML form data.
+[FormData](https://xhr.spec.whatwg.org/#interface-formdata) objects can help with that. As you might have guessed, it’s the object to represent HTML form data. Think of it as the envelope and packaging for a form: whatever fields you put inside, it wraps them exactly the way a real form submission is wrapped.
 
 The constructor is:
 
@@ -20,7 +20,11 @@ The special thing about `FormData` is that network methods, such as `fetch`, can
 
 From the server point of view, that looks like a usual form submission.
 
+> **One-line summary:** `FormData` packages form fields (including files) into a `multipart/form-data` body that `fetch` and friends can send as-is.
+
 ## [Sending a simple form](#sending-a-simple-form)
+
+This section covers the simplest case: taking an existing `<form>` and sending it with almost no extra code. Read it to see how little `FormData` asks of you.
 
 Let’s send a simple form first.
 
@@ -51,7 +55,11 @@ As you can see, that’s almost one-liner:
 
 In this example, the server code is not presented, as it’s beyond our scope. The server accepts the POST request and replies “User saved”.
 
+> **One-line summary:** `new FormData(formElem)` scoops up all fields of the form automatically — one line and it's ready for `fetch`.
+
 ## [FormData Methods](#formdata-methods)
+
+This section covers the toolkit for building or editing a `FormData` by hand. Read it to learn how to add, replace, delete and inspect fields.
 
 We can modify fields in `FormData` with methods:
 
@@ -63,7 +71,7 @@ We can modify fields in `FormData` with methods:
 
 A form is technically allowed to have many fields with the same `name`, so multiple calls to `append` add more same-named fields.
 
-There’s also method `set`, with the same syntax as `append`. The difference is that `.set` removes all fields with the given `name`, and then appends a new field. So it makes sure there’s only one field with such `name`, the rest is just like `append`:
+There’s also method `set`, with the same syntax as `append`. The difference is that `.set` removes all fields with the given `name`, and then appends a new field. So it makes sure there’s only one field with such `name`, the rest is just like `append`: as if `append` adds another page to a stack, while `set` replaces the whole stack with a single fresh page:
 
 - `formData.set(name, value)`,
 - `formData.set(name, blob, fileName)`.
@@ -81,7 +89,11 @@ for(let [name, value] of formData) {
 }
 ```
 
+> **One-line summary:** `append` adds (stacks), `set` replaces, and `delete/get/has` round out a small Map-like toolbox you can iterate with `for..of`.
+
 ## [Sending a form with a file](#sending-a-form-with-a-file)
+
+This section covers sending files through a form. Read it to see that `<input type="file">` needs no special treatment — `FormData` carries it the same way.
 
 The form is always sent as `Content-Type: multipart/form-data`, this encoding allows to send files. So, `<input type="file">` fields are sent also, similar to a usual form submission.
 
@@ -152,7 +164,7 @@ This example submits an image from `<canvas>`, along with some other fields, as 
 </body>
 ```
 
-Please note how the image `Blob` is added:
+Please note how the image `Blob` is added — like slipping a photo into an already sealed envelope, with a name written on the back:
 
 ```
 formData.append("image", imageBlob, "image.png");
@@ -162,7 +174,11 @@ That’s same as if there were `<input type="file" name="image">` in the form, a
 
 The server reads form data and the file, as if it were a regular form submission.
 
+> **One-line summary:** A `Blob` can ride inside `FormData` via `append(name, blob, fileName)` — the server sees it exactly like an uploaded file.
+
 ## [Summary](#summary)
+
+This section wraps up the chapter: what `FormData` is for, how to build one, and the two peculiarities worth remembering.
 
 [FormData](https://xhr.spec.whatwg.org/#interface-formdata) objects are used to capture HTML form and submit it using `fetch` or another network method.
 

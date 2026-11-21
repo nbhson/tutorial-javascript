@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-There are 6 static methods in the `Promise` class. We’ll quickly cover their use cases here.
+The `Promise` class has 6 static methods. Think of them as 6 pre-made tools. Each tool solves a different "waiting" problem. We'll cover when to use each one.
 
 ## [Promise.all](#promise-all)
 
-Let’s say we want many promises to execute in parallel and wait until all of them are ready.
+This section covers `Promise.all`. You need it when you want to run many tasks at once and wait for every task to finish.
 
-For instance, download several URLs in parallel and process the content once they are all done.
+Imagine you send 3 friends to buy 3 things. You wait at home until all 3 come back. That is `Promise.all`.
 
-That’s what `Promise.all` is for.
+Say you want to download several URLs in parallel. You process the content only after all downloads finish.
+
+That's what `Promise.all` is for.
 
 The syntax is:
 
@@ -20,11 +22,11 @@ The syntax is:
 let promise = Promise.all(iterable);
 ```
 
-`Promise.all` takes an iterable (usually, an array of promises) and returns a new promise.
+`Promise.all` takes an iterable (usually an array of promises) and returns a new promise.
 
-The new promise resolves when all listed promises are resolved, and the array of their results becomes its result.
+The new promise resolves when *all* listed promises resolve. The result is an array of all their results, in order.
 
-For instance, the `Promise.all` below settles after 3 seconds, and then its result is an array `[1, 2, 3]`:
+For instance, the `Promise.all` below settles after 3 seconds. Its result is the array `[1, 2, 3]`:
 
 ```
 Promise.all([
@@ -34,9 +36,9 @@ Promise.all([
 ]).then(alert); // 1,2,3 when promises are ready: each promise contributes an array member
 ```
 
-Please note that the order of the resulting array members is the same as in its source promises. Even though the first promise takes the longest time to resolve, it’s still first in the array of results.
+Note one thing: the result array keeps the original order. Even if promise 1 is the slowest, its result still comes first. It's like queue numbers: you keep your place no matter when you arrive.
 
-A common trick is to map an array of job data into an array of promises, and then wrap that into `Promise.all`.
+A common trick: map an array of job data into an array of promises. Then wrap that array in `Promise.all`.
 
 For instance, if we have an array of URLs, we can fetch them all like this:
 
@@ -57,7 +59,7 @@ Promise.all(requests)
   ));
 ```
 
-A bigger example with fetching user information for an array of GitHub users by their names (we could fetch an array of goods by their ids, the logic is identical):
+Here is a bigger example. It fetches user info for an array of GitHub users by name. (We could fetch goods by ids the same way. The logic is identical:)
 
 ```
 let names = ['iliakan', 'remy', 'jeresig'];
@@ -79,7 +81,9 @@ Promise.all(requests)
   .then(users => users.forEach(user => alert(user.name)));
 ```
 
-**If any of the promises is rejected, the promise returned by `Promise.all` immediately rejects with that error.**
+**If any promise rejects, the promise returned by `Promise.all` immediately rejects with that error.**
+
+Think "all or nothing". One bad apple spoils the whole batch.
 
 For instance:
 
@@ -91,19 +95,19 @@ Promise.all([
 ]).catch(alert); // Error: Whoops!
 ```
 
-Here the second promise rejects in two seconds. That leads to an immediate rejection of `Promise.all`, so `.catch` executes: the rejection error becomes the outcome of the entire `Promise.all`.
+Here the second promise rejects after two seconds. That immediately rejects `Promise.all`. So `.catch` runs. The rejection error becomes the outcome of the whole `Promise.all`.
 
 In case of an error, other promises are ignored
 
-If one promise rejects, `Promise.all` immediately rejects, completely forgetting about the other ones in the list. Their results are ignored.
+If one promise rejects, `Promise.all` rejects at once. It "forgets" the other promises in the list. Their results get ignored.
 
-For example, if there are multiple `fetch` calls, like in the example above, and one fails, the others will still continue to execute, but `Promise.all` won’t watch them anymore. They will probably settle, but their results will be ignored.
+Say you make several `fetch` calls, like in the example above. If one fails, the others still keep running. But `Promise.all` stops watching them. They will probably settle. Their results just get ignored.
 
-`Promise.all` does nothing to cancel them, as there’s no concept of “cancellation” in promises. In [another chapter](/fetch-abort) we’ll cover `AbortController` that can help with that, but it’s not a part of the Promise API.
+`Promise.all` does not cancel them. Promises have no concept of "cancellation". [Another chapter](/fetch-abort) covers `AbortController`, which can help. But it's not part of the Promise API.
 
-`Promise.all(iterable)` allows non-promise “regular” values in `iterable`
+`Promise.all(iterable)` allows non-promise "regular" values in `iterable`
 
-Normally, `Promise.all(...)` accepts an iterable (in most cases an array) of promises. But if any of those objects is not a promise, it’s passed to the resulting array “as is”.
+Normally, `Promise.all(...)` takes an iterable (in most cases an array) of promises. But if an item is not a promise, it passes through to the result array "as is".
 
 For instance, here the results are `[1, 2, 3]`:
 
@@ -117,16 +121,20 @@ Promise.all([
 ]).then(alert); // 1, 2, 3
 ```
 
-So we are able to pass ready values to `Promise.all` where convenient.
+So we can pass ready-made values to `Promise.all` where convenient.
+
+> **One-line summary:** `Promise.all` runs many promises in parallel and returns an array of all results, but fails fast if any single one rejects.
 
 ## [Promise.allSettled](#promise-allsettled)
+
+This section covers `Promise.allSettled`. Use it when you want *every* result, even the failed ones.
 
 A recent addition
 
 This is a recent addition to the language.
 Old browsers may need [polyfills](https://javascript.info/polyfills).
 
-`Promise.all` rejects as a whole if any promise rejects. That’s good for “all or nothing” cases, when we need *all* results successful to proceed:
+`Promise.all` rejects as a whole if any promise rejects. That's good for "all or nothing" cases. You need *all* results to succeed before you can proceed:
 
 ```
 Promise.all([
@@ -136,14 +144,16 @@ Promise.all([
 ]).then(render); // render method needs results of all fetches
 ```
 
-`Promise.allSettled` just waits for all promises to settle, regardless of the result. The resulting array has:
+`Promise.allSettled` just waits for all promises to settle. It does not care about the outcome. The resulting array holds:
 
 - `{status:"fulfilled", value:result}` for successful responses,
 - `{status:"rejected", reason:error}` for errors.
 
-For example, we’d like to fetch the information about multiple users. Even if one request fails, we’re still interested in the others.
+It's like collecting exam papers from every student, pass or fail. You get each paper back with a grade attached.
 
-Let’s use `Promise.allSettled`:
+For example, we'd like to fetch info about multiple users. Even if one request fails, we still care about the others.
+
+Let's use `Promise.allSettled`:
 
 ```
 let urls = [
@@ -175,11 +185,15 @@ The `results` in the line `(*)` above will be:
 ]
 ```
 
-So for each promise we get its status and `value/error`.
+So for each promise we get its status plus the `value` or `error`.
+
+> **One-line summary:** `Promise.allSettled` waits for every promise and reports each one's outcome, success or failure, without failing as a whole.
 
 ### [Polyfill](#polyfill)
 
-If the browser doesn’t support `Promise.allSettled`, it’s easy to polyfill:
+This section shows how to add `Promise.allSettled` to old browsers that lack it.
+
+If the browser doesn't support `Promise.allSettled`, it's easy to polyfill:
 
 ```
 if (!Promise.allSettled) {
@@ -198,11 +212,21 @@ In this code, `promises.map` takes input values, turns them into promises (just 
 
 That handler turns a successful result `value` into `{status:'fulfilled', value}`, and an error `reason` into `{status:'rejected', reason}`. That’s exactly the format of `Promise.allSettled`.
 
-Now we can use `Promise.allSettled` to get the results of *all* given promises, even if some of them reject.
+In this code, `promises.map` takes each input value. It turns it into a promise first (in case a non-promise was passed) with `p => Promise.resolve(p)`. Then it attaches a `.then` handler to each one.
+
+That handler wraps a success `value` as `{status:'fulfilled', value}`. It wraps an error `reason` as `{status:'rejected', reason}`. That's exactly the `Promise.allSettled` format.
+
+Now we can use `Promise.allSettled` to get the results of *all* given promises, even if some reject.
+
+> **One-line summary:** The polyfill reuses `Promise.all`, but converts every outcome into a status object so nothing gets dropped on failure.
 
 ## [Promise.race](#promise-race)
 
-Similar to `Promise.all`, but waits only for the first settled promise and gets its result (or error).
+This section covers `Promise.race`. Use it when only the *first* result matters.
+
+It's like a footrace: only who crosses the line first counts. Everyone else is ignored.
+
+It works similar to `Promise.all`, but waits only for the first settled promise. It takes that promise's result (or error).
 
 The syntax is:
 
@@ -220,11 +244,15 @@ Promise.race([
 ]).then(alert); // 1
 ```
 
-The first promise here was fastest, so it became the result. After the first settled promise “wins the race”, all further results/errors are ignored.
+The first promise here was fastest, so it became the result. After the first settled promise "wins the race", all further results and errors are ignored.
+
+> **One-line summary:** `Promise.race` returns the result or error of the first promise that settles, and ignores the rest.
 
 ## [Promise.any](#promise-any)
 
-Similar to `Promise.race`, but waits only for the first fulfilled promise and gets its result. If all of the given promises are rejected, then the returned promise is rejected with [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) – a special error object that stores all promise errors in its `errors` property.
+This section covers `Promise.any`. Use it when you want the first *success*, not just the first finisher.
+
+`Promise.race` takes the first promise to settle, even if it failed. `Promise.any` is pickier: it waits for the first *fulfilled* promise. If all given promises reject, the returned promise rejects with [`AggregateError`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError). That's a special error object. It stores all the promise errors in its `errors` property.
 
 The syntax is:
 
@@ -242,9 +270,9 @@ Promise.any([
 ]).then(alert); // 1
 ```
 
-The first promise here was fastest, but it was rejected, so the second promise became the result. After the first fulfilled promise “wins the race”, all further results are ignored.
+The first promise here was fastest, but it was rejected. So the second promise became the result. After the first fulfilled promise "wins the race", all further results are ignored.
 
-Here’s an example when all promises fail:
+Here's an example when all promises fail:
 
 ```
 Promise.any([
@@ -257,17 +285,23 @@ Promise.any([
 });
 ```
 
-As you can see, error objects for failed promises are available in the `errors` property of the `AggregateError` object.
+As you can see, the error objects of failed promises live in the `errors` property of the `AggregateError` object.
+
+> **One-line summary:** `Promise.any` returns the first successful result, or an `AggregateError` listing every failure if all promises reject.
 
 ## [Promise.resolve/reject](#promise-resolve-reject)
 
-Methods `Promise.resolve` and `Promise.reject` are rarely needed in modern code, because `async/await` syntax (we’ll cover it [a bit later](/async-await)) makes them somewhat obsolete.
+This section covers two older helpers: `Promise.resolve` and `Promise.reject`. They matter less today, but you'll still meet them in older code.
 
-We cover them here for completeness and for those who can’t use `async/await` for some reason.
+Methods `Promise.resolve` and `Promise.reject` are rarely needed in modern code. The `async/await` syntax (covered [a bit later](/async-await)) makes them somewhat obsolete.
+
+We cover them here for completeness, and for those who can't use `async/await` for some reason.
 
 ### [Promise.resolve](#promise-resolve)
 
-`Promise.resolve(value)` creates a resolved promise with the result `value`.
+`Promise.resolve(value)` creates an already-resolved promise with the result `value`.
+
+Think of it as gift-wrapping a plain item so it fits a "promise" gift box. The gift is ready; the box just makes the shape match.
 
 Same as:
 
@@ -277,7 +311,7 @@ let promise = new Promise(resolve => resolve(value));
 
 The method is used for compatibility, when a function is expected to return a promise.
 
-For example, the `loadCached` function below fetches a URL and remembers (caches) its content. For future calls with the same URL it immediately gets the previous content from cache, but uses `Promise.resolve` to make a promise of it, so the returned value is always a promise:
+For example, the `loadCached` function below fetches a URL and remembers (caches) its content. Later calls with the same URL get the previous content from cache right away. It uses `Promise.resolve` to wrap that cached value, so the returned value is *always* a promise:
 
 ```
 let cache = new Map();
@@ -296,11 +330,13 @@ function loadCached(url) {
 }
 ```
 
-We can write `loadCached(url).then(…)`, because the function is guaranteed to return a promise. We can always use `.then` after `loadCached`. That’s the purpose of `Promise.resolve` in the line `(*)`.
+We can write `loadCached(url).then(…)`, because the function is guaranteed to return a promise. We can always use `.then` after `loadCached`. That's the purpose of `Promise.resolve` in line `(*)`.
+
+> **One-line summary:** `Promise.resolve` wraps a plain value in an already-resolved promise, so callers can always use `.then`.
 
 ### [Promise.reject](#promise-reject)
 
-`Promise.reject(error)` creates a rejected promise with `error`.
+`Promise.reject(error)` creates an already-rejected promise with `error`.
 
 Same as:
 
@@ -310,7 +346,11 @@ let promise = new Promise((resolve, reject) => reject(error));
 
 In practice, this method is almost never used.
 
+> **One-line summary:** `Promise.reject` wraps an error in an already-rejected promise, but real code rarely needs it.
+
 ## [Summary](#summary)
+
+This section recaps the 6 static methods so you can pick the right one fast.
 
 There are 6 static methods of `Promise` class:
 
@@ -324,3 +364,5 @@ There are 6 static methods of `Promise` class:
 6. `Promise.reject(error)` – makes a rejected promise with the given error.
 
 Of all these, `Promise.all` is probably the most common in practice.
+
+> **One-line summary:** Pick `Promise.all` for "all must succeed", `allSettled` for every outcome, `race` for the first finisher, `any` for the first success, and `resolve`/`reject` for wrapping ready-made values.

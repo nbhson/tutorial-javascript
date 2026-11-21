@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Toán tử `instanceof` cho phép kiểm tra xem một đối tượng thuộc về một class nhất định. Nó cũng tính đến inheritance.
+Toán tử `instanceof` cho phép kiểm tra xem một đối tượng thuộc về một class nhất định. Nó cũng tính đến inheritance. Ví dụ đời thường: hỏi "người này có phải là con cháu dòng họ Trần không?" — dù là cháu, chắt hay chít đời nào, miễn đúng dòng họ là đúng.
 
-Kiểm tra như vậy có thể cần thiết trong nhiều trường hợp. Ví dụ, nó có thể được sử dụng để xây dựng một hàm *polymorphic*, hàm xử lý các arguments khác nhau tùy thuộc vào type của chúng.
+Kiểm tra như vậy có thể cần thiết trong nhiều trường hợp. Ví dụ, nó có thể được sử dụng để xây dựng một hàm *polymorphic*, hàm xử lý các arguments khác nhau tùy thuộc vào type của chúng — giống một lễ tân biết tự động chuyển điện thoại cho đúng bộ phận tùy người gọi.
 
 ## [Toán tử instanceof](#ref-instanceof)
+
+Mục này giải thích `instanceof` hoạt động thế nào — như xem quy trình xác minh họ hàng từ trên xuống.
 
 Cú pháp là:
 
@@ -45,13 +47,13 @@ alert( arr instanceof Array ); // true
 alert( arr instanceof Object ); // true
 ```
 
-Xin lưu ý rằng `arr` cũng thuộc về class `Object`. Đó là vì `Array` prototypically kế thừa từ `Object`.
+Xin lưu ý rằng `arr` cũng thuộc về class `Object`. Đó là vì `Array` prototypically kế thừa từ `Object` — như bạn vừa là "con của nhà Trần" vừa là "cháu của họ Trần bên trên".
 
 Thông thường, `instanceof` kiểm tra prototype chain để kiểm tra. Chúng ta cũng có thể đặt logic tùy chỉnh trong static method `Symbol.hasInstance`.
 
-Thuật toán của `obj instanceof Class` hoạt động đại khái như sau:
+Thuật toán của `obj instanceof Class` hoạt động đại khái như sau — tưởng tượng như tra danh sách họ hàng từ đời gần nhất trở lên:
 
-1. Nếu có static method `Symbol.hasInstance`, thì gọi nó: `Class[Symbol.hasInstance](obj)`. Nó nên trả về `true` hoặc `false`, và chúng ta xong. Đó là cách chúng ta có thể tùy chỉnh behavior của `instanceof`.
+1. Nếu có static method `Symbol.hasInstance`, thì gọi nó: `Class[Symbol.hasInstance](obj)`. Nó nên trả về `true` hoặc `false`, và chúng ta xong. Đó là cách chúng ta có thể tùy chỉnh behavior của `instanceof` — như tự viết luật xác minh riêng thay vì tra danh sách gốc.
 
    Ví dụ:
 
@@ -68,7 +70,7 @@ Thuật toán của `obj instanceof Class` hoạt động đại khái như sau:
 
    alert(obj instanceof Animal); // true: Animal[Symbol.hasInstance](obj) is called
    ```
-2. Hầu hết các classes không có `Symbol.hasInstance`. Trong trường hợp đó, standard logic được sử dụng: `obj instanceof Class` kiểm tra xem `Class.prototype` có equal đến một trong các prototypes trong prototype chain của `obj` không.
+2. Hầu hết các classes không có `Symbol.hasInstance`. Trong trường hợp đó, standard logic được sử dụng: `obj instanceof Class` kiểm tra xem `Class.prototype` có equal đến một trong các prototypes trong prototype chain của `obj` không. Prototype chain giống chuỗi đời: bạn → cha → ông nội.
 
    Nói cách khác, so sánh từng cái một:
 
@@ -102,9 +104,9 @@ Thuật toán của `obj instanceof Class` hoạt động đại khái như sau:
 
 Nhân tiện, cũng có method [objA.isPrototypeOf(objB)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/object/isPrototypeOf), trả về `true` nếu `objA` ở đâu đó trong chain prototypes cho `objB`. Vì vậy test của `obj instanceof Class` có thể được diễn đạt lại là `Class.prototype.isPrototypeOf(obj)`.
 
-Thật vui là constructor `Class` chính nó không tham gia vào check! Chỉ có chain của prototypes và `Class.prototype` là matters.
+Thật vui là constructor `Class` chính nó không tham gia vào check! Chỉ có chain của prototypes và `Class.prototype` là matters — tức là người ta xác minh họ hàng qua "cuốn gia phả", không phải qua "tên người sinh ra".
 
-Điều đó có thể dẫn đến các consequences thú vị khi một `prototype` property được thay đổi sau khi object được tạo.
+Điều đó có thể dẫn đến các consequences thú vị khi một `prototype` property được thay đổi sau khi object được tạo — như gia phả bị viết lại sau khi bạn sinh ra, thì bạn không còn "đúng dòng họ" nữa.
 
 Như ở đây:
 
@@ -119,7 +121,11 @@ Rabbit.prototype = {};
 alert( rabbit instanceof Rabbit ); // false
 ```
 
+> **Tóm gọn 1 câu:** `instanceof` tra prototype chain (kể cả kế thừa) chứ không quan tâm constructor — đổi `Class.prototype` sau khi tạo object là kết quả đổi theo.
+
 ## [Bonus: Object.prototype.toString để kiểm tra type](#bonus-object-prototype-tostring-for-the-type)
+
+Mục này là "bonus": một mẹo ít người biết dùng `toString` để soi type của mọi thứ, kể cả những thứ `typeof` và `instanceof` bó tay.
 
 Chúng ta đã biết rằng các plain object được convert thành string như `[object Object]`:
 
@@ -130,11 +136,11 @@ alert(obj); // [object Object]
 alert(obj.toString()); // the same
 ```
 
-Đó là implementation của `toString`. Nhưng có một hidden feature làm cho `toString` thực sự mạnh mẽ hơn nhiều. Chúng ta có thể sử dụng nó như một `typeof` mở rộng và một phương án thay thế cho `instanceof`.
+Đó là implementation của `toString`. Nhưng có một hidden feature làm cho `toString` thực sự mạnh mẽ hơn nhiều. Chúng ta có thể sử dụng nó như một `typeof` mở rộng và một phương án thay thế cho `instanceof` — như chiếc kính soi đa năng, soi được nhiều loại đồ vật hơn chiếc kính thường.
 
 Nghe có vẻ kỳ lạ? Đúng vậy. Hãy demystify.
 
-Theo [specification](https://tc39.github.io/ecma262/#sec-object.prototype.tostring), `toString` built-in có thể được extract từ object và thực thi trong context của bất kỳ value nào khác. Và kết quả của nó phụ thuộc vào value đó.
+Theo [specification](https://tc39.github.io/ecma262/#sec-object.prototype.tostring), `toString` built-in có thể được extract từ object và thực thi trong context của bất kỳ value nào khác. Và kết quả của nó phụ thuộc vào value đó — giống một cái tên gọi đổi theo người đang đứng trước gương.
 
 - Đối với một number, nó sẽ là `[object Number]`
 - Đối với một boolean, nó sẽ là `[object Boolean]`
@@ -155,7 +161,7 @@ let arr = [];
 alert( objectToString.call(arr) ); // [object Array]
 ```
 
-Ở đây chúng ta đã sử dụng [call](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function/call) như mô tả trong chương [Decorators and forwarding, call/apply](/call-apply-decorators) để thực thi function `objectToString` trong context `this=arr`.
+Ở đây chúng ta đã sử dụng [call](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/function/call) như mô tả trong chương [Decorators and forwarding, call/apply](/call-apply-decorators) để thực thi function `objectToString` trong context `this=arr`. Nói đơn giản: "mượn hàm của người khác, bảo nó chạy với dữ liệu của mình".
 
 Về mặt nội bộ, thuật toán `toString` xem xét `this` và trả về kết quả tương ứng. Các ví dụ khác:
 
@@ -168,6 +174,8 @@ alert( s.call(alert) ); // [object Function]
 ```
 
 ### [Symbol.toStringTag](#symbol-tostringtag)
+
+Mục này nói về `Symbol.toStringTag` — cách tự đặt "tên kiểu" riêng để `toString` in ra đúng ý bạn.
 
 Behavior của Object `toString` có thể được tùy chỉnh bằng cách sử dụng một object property đặc biệt `Symbol.toStringTag`.
 
@@ -198,6 +206,8 @@ Cuối cùng chúng ta có "typeof on steroids" không chỉ hoạt động cho 
 
 Chúng ta có thể sử dụng `{}.toString.call` thay vì `instanceof` cho các built-in objects khi chúng ta muốn lấy type dưới dạng string chứ không chỉ để kiểm tra.
 
+> **Tóm gọn 1 câu:** `{}.toString.call` là "typeof bản nâng cấp" — in được tên type của mọi thứ, và còn tự chỉnh được qua `Symbol.toStringTag`.
+
 ## [Tóm tắt](#summary)
 
 Hãy tóm tắt các methods kiểm tra type mà chúng ta biết:
@@ -208,9 +218,13 @@ Hãy tóm tắt các methods kiểm tra type mà chúng ta biết:
 | `{}.toString` | primitives, built-in objects, objects with `Symbol.toStringTag` | string |
 | `instanceof` | objects | true/false |
 
+> **Cách đọc bảng này:** Mỗi dòng là một cách kiểm tra type, cột "works for" nói nó dùng được với loại dữ liệu nào, cột "returns" là kết quả trả về — chọn dòng phù hợp theo nhu cầu.
+
 Như chúng ta có thể thấy, `{}.toString` về mặt kỹ thuật là một `typeof` "advanced hơn".
 
 Và toán tử `instanceof` thực sự tỏa sáng khi chúng ta đang làm việc với một thứ bậc class và muốn kiểm tra cho class tính đến inheritance.
+
+> **Tóm gọn 1 câu:** `typeof` cho primitives, `{}.toString` cho mọi thứ kèm tên type, `instanceof` cho class có kế thừa — dùng đúng dụng cụ cho từng việc.
 
 ---
 
@@ -241,8 +255,10 @@ alert( a instanceof B ); // true
 
 Đúng là trông kỳ lạ.
 
-Nhưng `instanceof` không quan tâm đến function, mà là `prototype` của nó, mà nó match với prototype chain.
+Nhưng `instanceof` không quan tâm đến function, mà là `prototype` của nó, mà nó match với prototype chain. Tưởng như: người ta kiểm tra qua "cuốn gia phả chung", ai dùng chung gia phả thì bị coi là một họ.
 
 Và ở đây `a.__proto__ == B.prototype`, vì vậy `instanceof` trả về `true`.
 
 Vì vậy, theo logic của `instanceof`, `prototype` thực sự định nghĩa type, không phải constructor function.
+
+> **Tóm gọn 1 câu:** Vì cả A và B dùng chung một prototype nên `a` qua mắt được kiểm tra của B — prototype mới là thứ quyết định type.

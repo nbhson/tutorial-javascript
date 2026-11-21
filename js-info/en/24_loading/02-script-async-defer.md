@@ -38,7 +38,13 @@ Such things are invisible for people using very fast connections, but many peopl
 
 Luckily, there are two `<script>` attributes that solve the problem for us: `defer` and `async`.
 
+Think of them as two delivery options: `defer` is the scheduled courier (arrives after the house is built, in order), `async` is the independent freelancer (shows up whenever, in whatever order).
+
+> **One-line summary:** A plain `<script>` blocks the page; `defer` and `async` are the two attributes that let the page render while scripts load in the background.
+
 ## [defer](#defer)
+
+This section covers the `defer` attribute — read it to learn how scripts can load in the background, run after the DOM is built, and keep their order.
 
 The `defer` attribute tells the browser not to wait for the script. Instead, the browser will continue to process the HTML, build DOM. The script loads “in the background”, and then runs when the DOM is fully built.
 
@@ -94,7 +100,11 @@ The `defer` attribute is only for external scripts
 
 The `defer` attribute is ignored if the `<script>` tag has no `src`.
 
+> **One-line summary:** `defer` = "download in the background, run after the DOM is ready, in document order" — perfect when order and a complete DOM matter.
+
 ## [async](#async)
+
+This section covers the `async` attribute — read it to learn the truly independent script mode that ignores both order and `DOMContentLoaded`.
 
 The `async` attribute is somewhat like `defer`. It also makes the script non-blocking. But it has important differences in the behavior.
 
@@ -140,7 +150,11 @@ The `async` attribute is only for external scripts
 
 Just like `defer`, the `async` attribute is ignored if the `<script>` tag has no `src`.
 
+> **One-line summary:** `async` = "load and run whenever ready, order be damned" — the right choice for self-sufficient scripts like counters or ads.
+
 ## [Dynamic scripts](#dynamic-scripts)
+
+This section covers scripts created from JavaScript — read it to learn how they behave by default (async) and how to switch them to "defer-like" order.
 
 There’s one more important way of adding a script to the page.
 
@@ -184,7 +198,11 @@ Without `script.async=false`, scripts would execute in default, load-first order
 
 Again, as with the `defer`, the order matters if we’d like to load a library and then another script that depends on it.
 
+> **One-line summary:** Dynamically inserted scripts act like `async` by default; set `script.async = false` to restore the orderly `defer`-style queue.
+
 ## [Summary](#summary)
+
+This section lines the two attributes up side by side — read it to pick the right one for each script you add.
 
 Both `async` and `defer` have one common thing: downloading of such scripts doesn’t block page rendering. So the user can read page content and get acquainted with the page immediately.
 
@@ -194,6 +212,8 @@ But there are also essential differences between them:
 | --- | --- | --- |
 | `async` | *Load-first order*. Their document order doesn’t matter – which loads first runs first | Irrelevant. May load and execute while the document has not yet been fully downloaded. That happens if scripts are small or cached, and the document is long enough. |
 | `defer` | *Document order* (as they go in the document). | Execute after the document is loaded and parsed (they wait if needed), right before `DOMContentLoaded`. |
+
+> **How to read this table:** one row per attribute; the Order column tells you who runs first, the `DOMContentLoaded` column tells you where they stand relative to that event — compare the two rows to decide which attribute fits your script.
 
 In practice, `defer` is used for scripts that need the whole DOM and/or their relative execution order is important.
 
@@ -206,3 +226,5 @@ Please note: if you’re using `defer` or `async`, then user will see the page *
 In such case, some graphical components are probably not initialized yet.
 
 Don’t forget to put “loading” indication and disable buttons that aren’t functional yet. Let the user clearly see what he can do on the page, and what’s still getting ready.
+
+> **One-line summary:** `defer` keeps the lineup (document order, runs before `DOMContentLoaded`), `async` is the free spirit (load-first order) — and always design the page to be usable before scripts arrive.

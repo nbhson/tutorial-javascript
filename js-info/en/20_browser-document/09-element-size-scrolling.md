@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-There are many JavaScript properties that allow us to read information about element width, height and other geometry features.
+JavaScript gives us many properties for reading an element’s width, height and geometry. Picture an element as a parcel: an outer shell, inner padding, and the space for contents.
 
 We often need them when moving or positioning elements in JavaScript.
 
 ## [Sample element](#sample-element)
+
+This section introduces the sample element we’ll measure throughout the chapter. Knowing it well makes the numbers later easy to follow.
 
 As a sample element to demonstrate properties we’ll use the one given below:
 
@@ -37,29 +39,37 @@ You can [open the document in the sandbox](https://plnkr.co/edit/xPOfAnuT7lGQc7d
 
 Mind the scrollbar
 
-The picture above demonstrates the most complex case when the element has a scrollbar. Some browsers (not all) reserve the space for it by taking it from the content (labeled as “content width” above).
+The picture above shows the trickiest case: the element has a scrollbar. Some browsers (not all) reserve space for it by taking it from the content (labeled as “content width” above).
 
-So, without scrollbar the content width would be `300px`, but if the scrollbar is `16px` wide (the width may vary between devices and browsers) then only `300 - 16 = 284px` remains, and we should take it into account. That’s why examples from this chapter assume that there’s a scrollbar. Without it, some calculations are simpler.
+So, without scrollbar the content width would be `300px`. But if the scrollbar is `16px` wide (it varies by device and browser), only `300 - 16 = 284px` remains. Examples in this chapter assume a scrollbar, so the numbers stay consistent. Without it, calculations are simpler.
 
 The `padding-bottom` area may be filled with text
 
-Usually paddings are shown empty on our illustrations, but if there’s a lot of text in the element and it overflows, then browsers show the “overflowing” text at `padding-bottom`, that’s normal.
+Our illustrations usually show paddings empty. But if text overflows the element, browsers draw it over `padding-bottom`. That’s normal.
+
+> **One-line summary:** The sample element has border, padding and a scrollbar — a “full kit” for practicing every measurement in this chapter.
 
 ## [Geometry](#geometry)
+
+This section shows the whole geometry map first. Seeing the big picture keeps you from getting lost later.
 
 Here’s the overall picture with geometry properties:
 
 ![](/article/size-and-scroll/metric-all.svg)
 
-Values of these properties are technically numbers, but these numbers are “of pixels”, so these are pixel measurements.
+Values of these properties are technically numbers, but these numbers are “of pixels”. In plain words: they are pixel measurements.
 
-Let’s start exploring the properties starting from the outside of the element.
+Let’s start exploring the properties starting from the outside of the element — like peeling an onion, outside in.
+
+> **One-line summary:** Geometry properties return pixel numbers; we’ll walk them from the outermost layer inward.
 
 ## [offsetParent, offsetLeft/Top](#offsetparent-offsetleft-top)
 
+This section answers “measured from what?”. When you position an element, you need to know the reference point.
+
 These properties are rarely needed, but still they are the “most outer” geometry properties, so we’ll start with them.
 
-The `offsetParent` is the nearest ancestor that the browser uses for calculating coordinates during rendering.
+The `offsetParent` is the nearest ancestor that the browser uses for calculating coordinates during rendering. Think of it as the “survey marker” for measuring.
 
 That’s the nearest ancestor that is one of the following:
 
@@ -67,7 +77,7 @@ That’s the nearest ancestor that is one of the following:
 2. `<td>`, `<th>`, or `<table>`, or
 3. `<body>`.
 
-Properties `offsetLeft/offsetTop` provide x/y coordinates relative to `offsetParent` upper-left corner.
+Properties `offsetLeft/offsetTop` provide x/y coordinates relative to `offsetParent` upper-left corner. Like measuring your spot from the corner of the yard, not from the far end of the street.
 
 In the example below the inner `<div>` has `<main>` as `offsetParent` and `offsetLeft/offsetTop` shifts from its upper-left corner (`180`):
 
@@ -92,11 +102,15 @@ There are several occasions when `offsetParent` is `null`:
 2. For `<body>` and `<html>`.
 3. For elements with `position:fixed`.
 
+> **One-line summary:** `offsetParent` is the reference point for coordinates, and `offsetLeft/offsetTop` are distances from that point.
+
 ## [offsetWidth/Height](#offsetwidth-height)
+
+This section measures the element as a whole, borders included. It’s the simplest and most used measurement.
 
 Now let’s move on to the element itself.
 
-These two properties are the simplest ones. They provide the “outer” width/height of the element. Or, in other words, its full size including borders.
+These two properties are the simplest ones. They provide the “outer” width/height of the element. Or, in other words, its full size including borders. Think of measuring a parcel from its very outer edge, tape included.
 
 ![](/article/size-and-scroll/metric-offset-width-height.svg)
 
@@ -123,7 +137,11 @@ function isHidden(elem) {
 
 Please note that such `isHidden` returns `true` for elements that are on-screen, but have zero sizes.
 
+> **One-line summary:** `offsetWidth/offsetHeight` give the full outer size including borders, and are always 0 for hidden elements.
+
 ## [clientTop/Left](#clienttop-left)
+
+This section measures the borders. Sounds trivial, but there’s a small trap below.
 
 Inside the element we have the borders.
 
@@ -140,7 +158,7 @@ In our example:
 
 What’s the difference?
 
-It becomes visible when the document is right-to-left (the operating system is in Arabic or Hebrew languages). The scrollbar is then not on the right, but on the left, and then `clientLeft` also includes the scrollbar width.
+It shows when the document runs right-to-left (an Arabic or Hebrew operating system). The scrollbar then sits on the left, not the right. And `clientLeft` also includes the scrollbar width.
 
 In that case, `clientLeft` would be not `25`, but with the scrollbar width `25 + 16 = 41`.
 
@@ -148,11 +166,15 @@ Here’s the example in hebrew:
 
 ![](/article/size-and-scroll/metric-client-left-top-rtl.svg)
 
+> **One-line summary:** `clientTop/clientLeft` measure from the outer to the inner corner — usually the border thickness, unless the scrollbar sits on the left.
+
 ## [clientWidth/Height](#clientwidth-height)
+
+This section measures the “inside” of the element. You need it to know the space really available for content.
 
 These properties provide the size of the area inside the element borders.
 
-They include the content width together with paddings, but without the scrollbar:
+They include the content width together with paddings, but without the scrollbar. Picture measuring the tabletop inside the frame, the cloth included, but the blocking chair excluded:
 
 ![](/article/size-and-scroll/metric-client-width-height.svg)
 
@@ -168,9 +190,13 @@ Now `clientWidth` – here the content width is not `300px`, but `284px`, becaus
 
 So when there’s no padding we can use `clientWidth/clientHeight` to get the content area size.
 
+> **One-line summary:** `clientWidth/clientHeight` measure the area inside the borders (paddings in, scrollbar out) — the space really available for content.
+
 ## [scrollWidth/Height](#scrollwidth-height)
 
-These properties are like `clientWidth/clientHeight`, but they also include the scrolled out (hidden) parts:
+This section counts the hidden, scrolled-away content too. You need it to know the total content size, not just the visible slice.
+
+These properties are like `clientWidth/clientHeight`, but they also include the scrolled out (hidden) parts. Imagine a paper scroll: `clientHeight` is the part on the desk, `scrollHeight` is the whole paper.
 
 ![](/article/size-and-scroll/metric-scroll-width-height.svg)
 
@@ -196,7 +222,9 @@ element.style.height = `${element.scrollHeight}px`
 
 ## [scrollLeft/scrollTop](#scrollleft-scrolltop)
 
-Properties `scrollLeft/scrollTop` are the width/height of the hidden, scrolled out part of the element.
+This section tracks “how far have we scrolled”. You need it to read or control the scroll position.
+
+Properties `scrollLeft/scrollTop` are the width/height of the hidden, scrolled out part of the element. Like a bookmark in a book: it tells which page you’re on.
 
 On the picture below we can see `scrollHeight` and `scrollTop` for a block with a vertical scroll.
 
@@ -224,7 +252,11 @@ Me
 
 Setting `scrollTop` to `0` or a big value, such as `1e9` will make the element scroll to the very top/bottom respectively.
 
+> **One-line summary:** `scrollTop/scrollLeft` tell how far you’ve scrolled — and they’re the rare writable ones that actually scroll the element.
+
 ## [Don’t take width/height from CSS](#don-t-take-width-height-from-css)
+
+This section warns about a popular trap: reading sizes from CSS. It deserves its own section.
 
 We’ve just covered geometry properties of DOM elements, that can be used to get widths, heights and calculate distances.
 
@@ -265,7 +297,11 @@ On a Desktop Windows OS, Firefox, Chrome, Edge all reserve the space for the scr
 
 Please note that the described difference is only about reading `getComputedStyle(...).width` from JavaScript, visually everything is correct.
 
+> **One-line summary:** Skip `getComputedStyle` for sizes — use geometry properties for exact, browser-stable pixel numbers.
+
 ## [Summary](#summary)
+
+Let’s put all the measurements on one card for quick lookup.
 
 Elements have the following geometry properties:
 
@@ -279,6 +315,8 @@ Elements have the following geometry properties:
 
 All properties are read-only except `scrollLeft/scrollTop` that make the browser scroll the element if changed.
 
+> **One-line summary:** Remember four groups: offset (position + outer size), client (inside the borders), scroll (including hidden parts), and the writable `scrollTop/scrollLeft`.
+
 ---
 
 ---
@@ -290,6 +328,8 @@ All properties are read-only except `scrollLeft/scrollTop` that make the browser
 ### [What's the scroll from the bottom?](#what-s-the-scroll-from-the-bottom)
 
 importance: 5
+
+This task practices computing “how much is left to scroll”. You’ll combine three properties you just learned.
 
 The `elem.scrollTop` property is the size of the scrolled out part from the top. How to get the size of the bottom scroll (let’s call it `scrollBottom`)?
 
@@ -310,6 +350,8 @@ In other words: (full height) minus (scrolled out top part) minus (visible part)
 ### [What is the scrollbar width?](#what-is-the-scrollbar-width)
 
 importance: 3
+
+This task measures the scrollbar by subtraction. One more “minus one number” trick.
 
 Write the code that returns the width of a standard scrollbar.
 
@@ -343,6 +385,8 @@ alert(scrollWidth);
 ### [Place the ball in the field center](#place-the-ball-in-the-field-center)
 
 importance: 5
+
+This classic task centers a ball in the field. You’ll combine coordinates and sizes from this chapter.
 
 Here’s how the source document looks:
 
@@ -419,6 +463,8 @@ We should fix that by adding `width/height` to `<img>`:
 ### [The difference: CSS width versus clientWidth](#the-difference-css-width-versus-clientwidth)
 
 importance: 5
+
+This final task checks your understanding. List the differences between the two ways of measuring.
 
 What’s the difference between `getComputedStyle(elem).width` and `elem.clientWidth`?
 

@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Built-in functions** là **các hàm do JavaScript (hoặc môi trường chạy) cung cấp sẵn**, ta không phải tự viết mà chỉ cần gọi ra dùng. Trong file `app.js`, tác giả liệt kê một số hàm quen thuộc trong môi trường **trình duyệt**:
+**Built-in functions** là **các hàm do JavaScript (hoặc môi trường chạy) cung cấp sẵn** — giống như căn hộ cho thuê đã đầy đủ nội thất: bạn chỉ việc dọn vào ở, không phải tự mua sắm đồ. Ta không phải tự viết mà chỉ cần gọi ra dùng. Trong file `app.js`, tác giả liệt kê một số hàm quen thuộc trong môi trường **trình duyệt**:
 
 | Hàm | Công dụng | Browser | Node.js |
 |---|---|---|---|
@@ -15,63 +15,40 @@
 | `setInterval(fn, ms)` | Chạy hàm lặp lại đều đặn | ✅ | ✅ |
 | `clearInterval(id)` | Hủy interval đã đăng ký | ✅ | ✅ |
 
+> **Cách đọc bảng này:** mỗi dòng là một hàm có sẵn; cột **Công dụng** cho biết nó làm gì, hai cột cuối trả lời "hàm này chạy được ở đâu" — dấu ❌ nghĩa là gọi trong môi trường đó sẽ lỗi.
+
 **Phân biệt với Built-in Objects**: nhóm này khác với **Built-in Object** (như `Math`, `JSON`, `Date`) — đó là "đối tượng có sẵn", còn đây là "hàm có sẵn" (functions mà bạn gọi trực tiếp, không cần `.method()`).
 
 Trong `app.js`, tác giả chỉ demo các hàm tương tác trình duyệt ở trên; còn nhóm hàm chuyển kiểu/chuyển mã hay gặp khác như `parseInt`, `parseFloat`, `isNaN`, `isFinite`, `encodeURI`, `eval` cũng là built-in (riêng `eval` hiện khuyến cáo tránh vì chạy mã nguy hiểm).
 
 **Cơ chế bên trong**: built-in functions được implement bởi JavaScript engine (V8, SpiderMonkey...) ở cấp độ native code — chạy nhanh hơn nhiều so với JavaScript code thuần. Chúng là cầu nối giữa JS runtime và môi trường (browser DOM, Node.js OS API).
 
+> **Tóm gọn 1 câu:** Built-in functions là "đồ có sẵn trong nhà": gọi ra dùng ngay, chạy nhanh vì được viết ở cấp engine — chỉ cần biết hàm nào chạy được ở môi trường nào.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này chia built-in functions thành 5 nhóm theo công dụng (dialog, console, timer, chuyển kiểu, eval) — đọc để biết mỗi nhóm giải quyết việc gì.
+
 ### Dialog functions (chỉ trong browser)
-```js
-alert("Thông báo");                    // popup với nút OK
-const result = confirm("Xác nhận?");   // popup Có/Không → true/false
-const input = prompt("Nhập tên:");     // popup nhập liệu → string/null
-```
+> 📄 **Code ví dụ:** [`examples/01-dialog-functions-chi-trong-browser.js`](examples/01-dialog-functions-chi-trong-browser.js)
 
 ### Console functions
-```js
-console.log("value");           // in ra console
-console.warn("warning message"); // in cảnh báo (màu vàng)
-console.error("error message");  // in lỗi (màu đỏ)
-console.table([{a:1}, {a:2}]);   // in bảng
-console.time("label");          // bắt timer
-console.timeEnd("label");       // kết thúc timer, in elapsed ms
-```
+> 📄 **Code ví dụ:** [`examples/02-console-functions.js`](examples/02-console-functions.js)
 
 ### Timer functions
-```js
-// setTimeout — chạy 1 lần sau ms milliseconds
-const timerId = setTimeout(() => console.log("hi"), 1000);
-clearTimeout(timerId); // hủy trước khi chạy
-
-// setInterval — chạy lặp lại mỗi ms milliseconds
-const intervalId = setInterval(() => console.log("tick"), 1000);
-clearInterval(intervalId); // hủy
-```
+> 📄 **Code ví dụ:** [`examples/03-timer-functions.js`](examples/03-timer-functions.js)
 
 ### Type conversion functions
-```js
-parseInt("42px");     // 42 — cắt đến ký tự không phải số
-parseFloat("3.14a");  // 3.14
-isNaN("abc");         // true — ép kiểu ngầm!
-Number.isNaN("abc");  // false — không ép kiểu, chính xác hơn
-isFinite(Infinity);   // false
-encodeURI("a b");     // "a%20b" — encode space
-decodeURI("a%20b");   // "a b"
-```
+> 📄 **Code ví dụ:** [`examples/04-type-conversion-functions.js`](examples/04-type-conversion-functions.js)
 
 ### Eval (TRÁNH DÙNG)
-```js
-// ❌ Nguy hiểm — chạy arbitrary code, slow, security risk
-eval("return 2 + 2");
+> 📄 **Code ví dụ:** [`examples/05-eval-tranh-dung.js`](examples/05-eval-tranh-dung.js)
 
-// ✅ Thay thế
-new Function("return 2 + 2")(); // tương đương nhưng vẫn không nên dùng
-```
+> **Tóm gọn 1 câu:** Nhóm dialog hỏi người dùng, nhóm console in ra, nhóm timer hẹn giờ, nhóm parser chuyển kiểu — còn `eval` thì chỉ nên biết mặt, không nên dùng.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao nên tận dụng built-in functions — tiết kiệm thời gian và là nền tảng để hiểu async ở các bài sau.
 
 1. **Tiết kiệm thời gian**: không phải tự dựng các chức năng hệ thống — dùng thẳng.
 2. **`setTimeout`/`setInterval` giúp làm quen với bất đồng bộ** — nền tảng của JS event loop.
@@ -84,72 +61,41 @@ new Function("return 2 + 2")(); // tương đương nhưng vẫn không nên dù
 9. **Native implementation** — chạy nhanh hơn JavaScript equivalent vì được implement ở C++ level.
 10. **Cross-environment** (trừ dialog functions) — `console.log`, `setTimeout` hoạt động cả browser và Node.js.
 
+> **Tóm gọn 1 câu:** Dùng built-in là "mượn bàn bếp của engine": nhanh, chuẩn, có sẵn — chỉ cần nhớ hàm nào thuộc môi trường nào.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của built-in functions — đọc để biết hàm nào chỉ chạy trong browser, hàm nào chặn luồng, và `eval` nguy hiểm ra sao.
+
 1. **`alert`, `confirm`, `prompt` chỉ chạy trong trình duyệt** — dùng trong Node.js sẽ lỗi (`ReferenceError: alert is not defined`).
-   ```js
-   // Node.js
-   alert("hi"); // ReferenceError: alert is not defined
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **`alert`/`confirm` chặn luồng chạy** (blocking) — không nên lạm dụng trong sản phẩm thật.
-   ```js
-   alert("hello"); // ⬇️ UI đóng băng cho đến khi user click OK
-   console.log("world"); // KHÔNG chạy cho đến khi đóng alert
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **`setTimeout(fn, ms)` thời gian thực thi không chính xác tuyệt đối** — bị độ trễ, phụ thuộc event loop và load của browser.
-   ```js
-   setTimeout(() => console.log("hi"), 0);
-   // Có thể chạy sau 10ms, 50ms, hoặc حتی 100ms tùy browser load
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 4. **`eval` chạy mã động cực kỳ nguy hiểm** (code injection) và chậm — hạn chế tối đa.
-   ```js
-   // ❌ Nguy hiểm
-   eval(userInput); // user có thể inject arbitrary code!
-   // ✅ Thay thế
-   const safeResult = JSON.parse(userInput); // chỉ parse JSON
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 5. **`isNaN("abc")` cũng trả `true`** do ép kiểu ngầm — nếu muốn kiểm tra chặt, dùng `Number.isNaN`.
-   ```js
-   isNaN("abc");       // true  — "abc" → NaN
-   Number.isNaN("abc"); // false — không ép kiểu, "abc" là string
-   isNaN(NaN);         // true
-   Number.isNaN(NaN);  // true
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 
 6. **`parseInt` với radix** — không truyền radix có thể parse nhầm số octal trong older browsers.
-   ```js
-   parseInt("010");     // 8 (octal) trong IE, 10 trong modern browsers
-   parseInt("010", 10); // 10 — luôn đúng, truyền radix rõ ràng
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
 
 7. **`clearTimeout`/`clearInterval` cần lưu ID** — không clear được nếu không giữ reference.
-   ```js
-   setTimeout(() => {}, 1000);
-   // Không clear được — quên lưu ID!
-   const id = setTimeout(() => {}, 1000);
-   clearTimeout(id); // ✅
-   ```
+   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
 
 8. **Callback trong setTimeout bị mất `this`** — dùng arrow function hoặc `.bind()`.
-   ```js
-   const obj = {
-     name: "Sơn",
-     sayName() {
-       setTimeout(function() { console.log(this.name); }, 100);
-       // ❌ this === window, in undefined
-     }
-   };
-   // ✅ Sửa
-   sayName() {
-     setTimeout(() => console.log(this.name), 100);
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Bẫy phổ biến nhất là "hàm nào chạy ở đâu" và "thời gian hẹn không chính xác tuyệt đối" — kiểm tra môi trường và đừng tin setTimeout(fn, 0) chạy ngay.
 
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — từ thông báo người dùng, hẹn giờ đến parse input và debug console.
 
 1. **Gửi thông báo/tương tác đơn giản** với người dùng — bản demo, prototype, admin panel.
 2. **Hẹn giờ chạy tác vụ một lần** (`setTimeout`) — delay action, animation timing, debounce.
@@ -160,200 +106,47 @@ new Function("return 2 + 2")(); // tương đương nhưng vẫn không nên dù
 7. **Debug với console** — `console.log`, `console.table`, `console.time` cho performance profiling.
 8. **Inline JS trong HTML** — `href="javascript:void(0)"` dùng `void` để tránh navigate.
 
+> **Tóm gọn 1 câu:** Hầu như mọi thao tác "hệ thống" cơ bản — báo cho người dùng, hẹn giờ, parse số, encode URL — đều đã có hàm có sẵn chờ bạn gọi.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Dialog functions (file `app.js`)
-```js
-// Chỉ chạy trong browser
-alert("Xin chào đến với website!");
-const approved = confirm("Xác nhận đã đủ 18 tuổi?");
-console.log("User confirmed:", approved); // true / false
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ dialog đến debounce và Promise wrapper.
 
-const name = prompt("Nhập tên của bạn:");
-console.log("Hello,", name); // trả về chuỗi nhập vào, hoặc null nếu cancel
-```
+### Ví dụ 1: Dialog functions (file `app.js`)
+> 📄 **Code ví dụ:** [`examples/14-vi-du-1-dialog-functions-file-app-js.js`](examples/14-vi-du-1-dialog-functions-file-app-js.js)
 
 ### Ví dụ 2: setTimeout và clearTimeout
-```js
-// Chạy sau 1 giây
-const timerId = setTimeout(() => {
-  console.log("setTimeout fired!");
-}, 1000);
-
-// Hủy trước khi chạy
-// clearTimeout(timerId);
-
-// setTimeout không chính xác — có thể chậm hơn ms quy định
-setTimeout(() => console.log("delayed"), 0); // có thể chạy sau 10-50ms
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-2-settimeout-va-cleartimeout.js`](examples/15-vi-du-2-settimeout-va-cleartimeout.js)
 
 ### Ví dụ 3: setInterval và clearInterval
-```js
-let count = 0;
-const intervalId = setInterval(() => {
-  count++;
-  console.log(`Tick ${count}`);
-  if (count >= 5) {
-    clearInterval(intervalId); // dừng sau 5 lần
-    console.log("Stopped!");
-  }
-}, 1000);
-// Tick 1 (after 1s)
-// Tick 2 (after 2s)
-// ...
-// Tick 5 (after 5s)
-// "Stopped!"
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-3-setinterval-va-clearinterval.js`](examples/16-vi-du-3-setinterval-va-clearinterval.js)
 
 ### Ví dụ 4: Parse functions — xử lý input form
-```js
-// parseInt — cắt đến ký tự đầu không phải số
-console.log(parseInt("42px"));     // 42
-console.log(parseInt("42.5px"));   // 42 — cắt phần thập phân
-console.log(parseInt("abc42"));    // NaN — không bắt đầu bằng số
-console.log(parseInt("  42  "));   // 42 — ignore whitespace
-
-// Truyền radix rõ ràng
-console.log(parseInt("1010", 2));  // 10 — binary
-console.log(parseInt("ff", 16));   // 255 — hexadecimal
-console.log(parseInt("010", 10));  // 10 — explicit decimal (avoid octal)
-
-// parseFloat — giữ phần thập phân
-console.log(parseFloat("3.14em")); // 3.14
-console.log(parseFloat("2.5px"));  // 2.5
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-4-parse-functions-xu-ly-input.js`](examples/17-vi-du-4-parse-functions-xu-ly-input.js)
 
 ### Ví dụ 5: NaN and Finite checks
-```js
-// isNaN (deprecated) — ép kiểu ngầm
-console.log(isNaN("abc"));    // true  — "abc" → NaN
-console.log(isNaN(null));     // false — null → 0
-console.log(isNaN(undefined)); // true  — undefined → NaN
-
-// Number.isNaN — không ép kiểu, chính xác hơn
-console.log(Number.isNaN("abc"));  // false
-console.log(Number.isNaN(NaN));    // true
-console.log(Number.isNaN(undefined)); // false
-
-// isFinite — kiểm tra số hữu hạn
-console.log(isFinite(42));      // true
-console.log(isFinite(Infinity)); // false
-console.log(isFinite("abc"));   // false — ép kiểu: "abc" → NaN → false
-console.log(isFinite(null));    // true — null → 0
-
-// Number.isFinite — không ép kiểu
-console.log(Number.isFinite("abc")); // false
-console.log(Number.isFinite(42));    // true
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-5-nan-and-finite-checks.js`](examples/18-vi-du-5-nan-and-finite-checks.js)
 
 ### Ví dụ 6: URI encoding
-```js
-// encodeURI — encode toàn bộ URL (không encode special chars như : / ? & =)
-const url = "https://example.com/search?q=hello world&lang=vi";
-console.log(encodeURI(url));
-// "https://example.com/search?q=hello%20world&lang=vi"
-
-// encodeURIComponent — encode ALL special chars (dùng cho query value)
-console.log(encodeURIComponent("hello world")); // "hello%20world"
-console.log(encodeURIComponent("a=b&c=d"));     // "a%3Db%26c%3Dd"
-
-// Decode
-console.log(decodeURI("https://example.com/search?q=hello%20world"));
-// "https://example.com/search?q=hello world"
-console.log(decodeURIComponent("hello%20world")); // "hello world"
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-6-uri-encoding.js`](examples/19-vi-du-6-uri-encoding.js)
 
 ### Ví dụ 7: Console methods — debug tools
-```js
-// Basic logging
-console.log("Normal log");
-console.warn("Warning message"); // màu vàng trong DevTools
-console.error("Error message");  // màu đỏ trong DevTools
-
-// Table display
-console.table([{ name: "Sơn", age: 18 }, { name: "An", age: 20 }]);
-// ┌─────────┬────────┬──────┐
-// │ (index) │ name   │ age  │
-// ├─────────┼────────┼──────┤
-// │    0    │ "Sơn"  │  18  │
-// │    1    │ "An"   │  20  │
-// └─────────┴────────┴──────┘
-
-// Timer for performance
-console.time("operation");
-for (let i = 0; i < 1000000; i++) {}
-console.timeEnd("operation"); // "operation: 5.234ms"
-
-// Assert — throw nếu condition false
-console.assert(1 + 1 === 2, "Math is broken!"); // không in gì
-console.assert(1 + 1 === 3, "Math is broken!"); // throw AssertionError
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-7-console-methods-debug-tools.js`](examples/20-vi-du-7-console-methods-debug-tools.js)
 
 ### Ví dụ 8: setTimeout với arrow function giữ this
-```js
-const counter = {
-  count: 0,
-  increment() {
-    setTimeout(() => {
-      this.count++; // arrow giữ this của increment()
-      console.log(this.count);
-    }, 100);
-  }
-};
-counter.increment(); // 1 (after 100ms)
-
-// ❌ Nếu dùng regular function — this === window
-const badCounter = {
-  count: 0,
-  increment() {
-    setTimeout(function() {
-      this.count++; // this === window, không phải badCounter
-      console.log(this.count); // NaN hoặc undefined
-    }, 100);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-8-settimeout-voi-arrow-function-giu.js`](examples/21-vi-du-8-settimeout-voi-arrow-function-giu.js)
 
 ### Ví dụ 9: Debounce pattern với setTimeout
-```js
-function debounce(fn, delay) {
-  let timerId;
-  return function(...args) {
-    clearTimeout(timerId); // hủy timeout cũ
-    timerId = setTimeout(() => {
-      fn.apply(this, args); // gọi sau delay ms
-    }, delay);
-  };
-}
-
-// Ứng dụng: search input — chỉ gọi API sau khi ngưng gõ 300ms
-const searchInput = document.querySelector("#search");
-const debouncedSearch = debounce((query) => {
-  console.log("Searching for:", query);
-  // fetch(`/api/search?q=${query}`)
-}, 300);
-searchInput.addEventListener("input", (e) => debouncedSearch(e.target.value));
-```
+> 📄 **Code ví dụ:** [`examples/22-vi-du-9-debounce-pattern-voi-settimeout.js`](examples/22-vi-du-9-debounce-pattern-voi-settimeout.js)
 
 ### Ví dụ 10: Promise-based wrapper cho setTimeout
-```js
-// Wrap setTimeout thành Promise — dễ chain hơn
-function delay(ms) {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
+> 📄 **Code ví dụ:** [`examples/23-vi-du-10-promise-based-wrapper-cho-settimeout.js`](examples/23-vi-du-10-promise-based-wrapper-cho-settimeout.js)
 
-// Usage
-async function main() {
-  console.log("Start");
-  await delay(1000);
-  console.log("After 1 second");
-  await delay(500);
-  console.log("After 1.5 seconds total");
-}
-main();
-```
+> **Tóm gọn 1 câu:** Từ `alert` đầu tiên đến Promise wrapper cuối — mỗi ví dụ là một nấc thang đưa bạn từ "gọi hàm có sẵn" đến "bọc hàm có sẵn theo cách hiện đại".
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt các hàm hẹn giờ cạnh phương án thay thế — đọc để chọn đúng công cụ timing cho từng loại tác vụ.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |---|---|---|---|
@@ -364,7 +157,11 @@ main();
 | `async/await` + Promise | Clean syntax | Requires Promise wrapper | Modern async code |
 | `setImmediate` (Node) | Chạy ngay sau event loop | Node.js only | Node-specific timing |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách hẹn giờ/chạy trễ; cột **Ưu điểm / Nhược điểm** cân nhắc giúp bạn, cột **Phù hợp khi** trả lời trực tiếp "dùng dòng này lúc nào". Dòng `requestAnimationFrame` đáng chú ý nếu bạn làm animation.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về độ chính xác của timer và thói quen viết tốt — đọc để tránh tự bẫy với `setTimeout`, `setInterval` và `eval`.
 
 **Performance**:
 - `setTimeout(fn, 0)` KHÔNG chạy ngay — mindestens chờ đến lần event loop tiếp theo (~4ms+).
@@ -391,6 +188,8 @@ main();
 - ❌ Không nên dùng `alert`/`confirm`/`prompt` trong production.
 - ❌ Không nên dùng `eval()` — security risk.
 - ❌ Không nên dùng `setInterval` cho animation — dùng `requestAnimationFrame`.
+
+> **Tóm gọn 1 câu:** Nhớ ba điều là an toàn: luôn clear timer khi không dùng, dùng arrow function để giữ `this`, và tuyệt đối tránh `eval` cùng `alert` trong production.
 
 ## 🔗 Liên kết chéo
 

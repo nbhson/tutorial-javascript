@@ -6,11 +6,17 @@
 
 Tấn công "clickjacking" cho phép một trang độc hại nhấp vào một "trang nạn nhân" *thay cho người truy cập*.
 
+Hiểu đơn giản: clickjacking là "đánh cắp cú nhấp chuột". Hacker đặt một nút trong suốt đè lên nút bạn thấy. Bạn tưởng mình bấm nút A, thực ra đang bấm nút B của hacker.
+
 Nhiều trang web đã bị hack theo cách này, bao gồm Twitter, Facebook, Paypal và các trang web khác. Tất cả đều đã được sửa chữa, tất nhiên.
 
 ## [Ý tưởng](#the-idea)
 
+Mục này giải thích mưu kế gốc của cuộc tấn công. Nắm được ý tưởng, bạn sẽ hiểu mọi phần còn lại.
+
 Ý tưởng rất đơn giản.
+
+Hãy tưởng tượng một tấm kính trong suốt đặt đè lên tấm poster. Bạn vỗ tay vào poster, nhưng thật ra tay bạn chạm vào kính — và kẻ đứng sau kính hưởng lợi.
 
 Đây là cách clickjacking đã được thực hiện với Facebook:
 
@@ -19,7 +25,11 @@ Nhiều trang web đã bị hack theo cách này, bao gồm Twitter, Facebook, P
 3. Lên trên liên kết đó, trang độc hại định vị một `<iframe>` trong suốt với `src` từ facebook.com, theo cách mà nút "Like" nằm ngay phía trên liên kết đó. Thường thì điều đó được thực hiện với `z-index`.
 4. Cố gắng nhấp vào liên kết, người truy cập thực sự đang nhấp vào nút.
 
+> **Tóm gọn 1 câu:** Hacker chồng một iframe Facebook trong suốt lên một link vô hại, nên cú nhấp của bạn thành nút "Like" hộ hacker.
+
 ## [Demo](#the-demo)
+
+Mục này cho xem cuộc tấn công chạy thật. Code dài nhưng phần cốt lõi chỉ là vài dòng CSS định vị iframe.
 
 Đây là cách trang độc hại trông như thế nào. Để dễ hiểu, `<iframe>` bán trong suốt (trong các trang độc hại thực tế nó hoàn toàn trong suốt):
 
@@ -163,19 +173,27 @@ index.html
 
 Tất cả những gì chúng ta cần để tấn công – là định vị `<iframe>` trên trang độc hại theo cách mà nút nằm ngay trên liên kết. Vậy là khi người dùng nhấp vào liên kết, họ thực sự đang nhấp vào nút. Điều đó thường có thể thực hiện được với CSS.
 
+> **Tóm gọn 1 câu:** Toàn bộ chiêu trò chỉ là đặt iframe trong suốt đúng vị trí bằng CSS, nên nạn nhân bấm nhầm mà không hay biết.
+
 Clickjacking dành cho cú nhấp chuột, không phải bàn phím
 
 Tấn công chỉ ảnh hưởng đến các hành động chuột (hoặc tương tự, như chạm trên di động).
 
-Nhập liệu bàn phím khó chuyển hướng hơn nhiều. Về mặt kỹ thuật, nếu chúng ta có một trường văn bản để hack, thì chúng ta có thể định vị một iframe theo cách mà các trường văn bản chồng lên nhau. Vì vậy, khi người truy cập cố gắng focus vào ôinput họ thấy trên trang, họ thực sự đang focus vào ôinput bên trong iframe.
+Nhập liệu bàn phím khó chuyển hướng hơn nhiều. Về mặt kỹ thuật, nếu chúng ta có một trường văn bản để hack, thì chúng ta có thể định vị một iframe theo cách mà các trường văn bản chồng lên nhau. Vì vậy, khi người truy cập cố gắng focus vào ô input họ thấy trên trang, họ thực sự đang focus vào ô input bên trong iframe.
 
 Nhưng sau đó có một vấn đề. Mọi thứ người truy cập gõ sẽ bị ẩn, vì iframe không hiển thị.
 
 Mọi người thường sẽ dừng gõ khi họ không thể thấy các ký tự mới của mình in trên màn hình.
 
+> **Tóm gọn 1 câu:** Clickjack được cú nhấp chuột, nhưng khó lừa gõ phím — vì người ta sợ khi không thấy chữ mình gõ hiện ra.
+
 ## [Phòng thủ thời xưa (yếu)](#old-school-defences-weak)
 
+Mục này kể về lớp bảo vệ đầu tiên trong lịch sử, và vì sao nó thất bại. Biết cách nó bị phá giúp bạn hiểu vì sao cần các phòng thủ sau này.
+
 Phòng thủ cổ xưa nhất là một chút JavaScript ngăn cản việc mở trang trong frame (được gọi là "framebusting").
+
+Ý tưởng như "nếu tôi bị nhốt trong hộp, tôi sẽ tự bước ra". Code chỉ vài dòng.
 
 Nó trông như thế này:
 
@@ -187,13 +205,19 @@ if (top != window) {
 
 Đó là: nếu cửa sổ phát hiện ra rằng nó không ở trên cùng, thì nó tự động khiến chính nó trở thành cửa sổ trên cùng.
 
+Đây là cách "tự thoát hộp" hoạt động: nếu trang phát hiện mình nằm trong frame của người khác, nó sẽ nhảy lên chiếm toàn bộ cửa sổ.
+
 Điều này không phải là phòng thủ đáng tin cậy, vì có nhiều cách để vượt qua nó. Hãy điểm qua một vài cách.
 
 ### [Chặn top-navigation](#blocking-top-navigation)
 
+Phần này cho thấy bước đầu tiên hacker dùng để vô hiệu framebusting.
+
 Chúng ta có thể chặn chuyển đổi gây ra bởi thay đổi `top.location` trong trình xử lý sự kiện [beforeunload](/onload-ondomcontentloaded#window.onbeforeunload).
 
-Trang顶层 (trang bao bọc, thuộc về kẻ hack) đặt một trình xử lý ngăn cản, như thế này:
+Trang bao bọc (thuộc về kẻ hack) đặt một trình xử lý ngăn cản, như thế này:
+
+`beforeunload` giống như chốt cửa: trước khi ai rời trang, trình duyệt hỏi một lần. Hacker lợi dụng chính câu hỏi đó để giữ nạn nhân lại.
 
 ```
 window.onbeforeunload = function() {
@@ -203,7 +227,7 @@ window.onbeforeunload = function() {
 
 Khi `iframe` cố gắng thay đổi `top.location`, người truy cập nhận được một thông báo hỏi họ có muốn rời đi hay không.
 
-Trong hầu hết các trường hợp, người truy cập sẽ trả lời phủ định vì họ không biết về iframe – tất cả những gì họ thấy là trang顶层, không có lý do gì để rời đi. Vì vậy `top.location` sẽ không thay đổi!
+Trong hầu hết các trường hợp, người truy cập sẽ trả lời phủ định vì họ không biết về iframe – tất cả những gì họ thấy là trang bao bọc, không có lý do gì để rời đi. Vì vậy `top.location` sẽ không thay đổi!
 
 Trong thực tế:
 
@@ -278,7 +302,13 @@ index.html
 </html>
 ```
 
+> **Tóm gọn 1 câu:** Hacker dùng chính hộp thoại `beforeunload` của trình duyệt để giữ nạn nhân lại, khiến framebusting không thể thoát ra.
+
 ### [Thuộc tính Sandbox](#sandbox-attribute)
+
+Phần này đưa ra cách phòng thủ thứ hai: nhốt iframe trong "chuồng".
+
+Hãy hình dung `sandbox` như việc cho khách vào nhà nhưng tịch thu chìa khóa: iframe vẫn chạy được, nhưng mất một số quyền.
 
 Một trong những thứ bị hạn chế bởi thuộc tính `sandbox` là điều hướng. Một iframe sandboxed không thể thay đổi `top.location`.
 
@@ -292,9 +322,15 @@ Vì vậy, chúng ta có thể thêm iframe với `sandbox="allow-scripts allow-
 
 Cũng có những cách khác để vượt qua bảo vệ đơn giản đó.
 
+> **Tóm gọn 1 câu:** `sandbox` không có `allow-top-navigation` thì iframe không thể nhảy ra khỏi frame — chặn được framebusting-buster, nhưng vẫn có lỗ hổng khác.
+
 ## [X-Frame-Options](#x-frame-options)
 
+Phần này giới thiệu lớp phòng thủ mạnh nhất từ phía máy chủ. Đây là nơi bạn nên bắt đầu khi bảo vệ trang thật.
+
 Header phía máy chủ `X-Frame-Options` có thể cho phép hoặc cấm hiển thị trang bên trong khung.
+
+Hãy coi nó như tấm biển "cấm quay phim" dán trước cửa: đặt trước cửa nhà (máy chủ), ai muốn đưa trang bạn vào frame đều bị chặn theo quy định này.
 
 Nó phải được gửi chính xác như HTTP-header: trình duyệt sẽ bỏ qua nó nếu tìm thấy trong thẻ HTML `<meta>`. Vì vậy, `<meta http-equiv="X-Frame-Options"...>` sẽ không có tác dụng.
 
@@ -309,6 +345,8 @@ Header có thể có 3 giá trị:
 `ALLOW-FROM domain`
 :   Cho phép bên trong khung nếu tài liệu cha đến từ miền đã cho.
 
+> **Cách đọc bảng này:** ba dòng trên là ba giá trị của header, từ khắt khe nhất (chặn hết) đến khoan dung nhất (chỉ chặn miền lạ). Chọn giá trị theo nhu cầu hiển thị trang trong frame của chính bạn.
+
 Ví dụ, Twitter sử dụng `X-Frame-Options: SAMEORIGIN`.
 
 Đây là kết quả:
@@ -317,13 +355,19 @@ Ví dụ, Twitter sử dụng `X-Frame-Options: SAMEORIGIN`.
 <iframe src="https://twitter.com"></iframe>
 ```
 
-Tùy thuộc vào trình duyệt của bạn, `iframe` ở trên要么 trống либо cảnh báo bạn rằng trình duyệt sẽ không cho phép trang đó điều hướng theo cách này.
+Tùy thuộc vào trình duyệt của bạn, `iframe` ở trên hoặc trống hoặc cảnh báo bạn rằng trình duyệt sẽ không cho phép trang đó điều hướng theo cách này.
+
+> **Tóm gọn 1 câu:** `X-Frame-Options` do máy chủ gửi (không dùng được qua thẻ `<meta>`) ra lệnh cho trình duyệt cấm hoặc giới hạn việc nhúng trang vào frame.
 
 ## [Hiển thị với chức năng bị tắt](#showing-with-disabled-functionality)
 
-Header `X-Frame-Options` có một tác dụng phụ. Các trang web khác sẽ không thể hiển thị trang của chúng ta trong khung, ngay cả khi chúng có lý do chính đáng để làm như vậy.
+Phần này giải quyết vấn đề nảy sinh: `X-Frame-Options` cấm cả những người dùng lành mạnh. Cần một cách linh hoạt hơn.
+
+Header `X-Frame-Options` có một tác dụng phụ. Các trang web khác sẽ không thể hiển thị trang của chúng ta trong khung, ngay cả khi họ có lý do chính đáng để làm như vậy.
 
 Vì vậy, có các giải pháp khác… Ví dụ, chúng ta có thể "phủ" trang bằng một `<div>` với styles `height: 100%; width: 100%;`, vì vậy nó sẽ chặn mọi cú nhấp chuột. `<div>` đó sẽ bị xóa nếu `window == top` hoặc nếu chúng ta quyết định rằng chúng ta không cần bảo vệ.
+
+Hãy tưởng tượng một tấm bạt phủ kín cửa hàng. Ai đi đúng cửa thì bảo vệ gỡ bạt ra. Ai kéo cửa hàng đi "treo" ở nơi khác thì bạt vẫn che, không ai đụng vào được.
 
 Thứ gì đó như thế này:
 
@@ -421,7 +465,11 @@ index.html
 
 ## [Thuộc tính cookie samesite](#samesite-cookie-attribute)
 
+Phần này giới thiệu lớp phòng thủ thứ ba, nằm ở cookie thay vì ở giao diện.
+
 Thuộc tính cookie `samesite` cũng có thể ngăn chặn các cuộc tấn công clickjacking.
+
+So sánh dễ hiểu: `samesite` làm cookie thành "đồ cá nhân" — chỉ dùng khi bạn tự mở trang, không đưa cho ai mượn qua frame.
 
 Một cookie với thuộc tính như vậy chỉ được gửi đến trang web nếu nó được mở trực tiếp, không phải qua khung, hoặc các cách khác. Thông tin chi tiết hơn trong chương [Cookies, document.cookie](/cookie#samesite).
 
@@ -437,7 +485,11 @@ Thuộc tính cookie `samesite` sẽ không có hiệu quả khi cookie không �
 
 Tuy nhiên, điều này cũng có thể cho phép các cuộc tấn công clickjacking hoạt động trong một vài trường hợp hạn chế. Một trang web bình luận ẩn danh ngăn chặn bầu cử trùng lặp bằng cách kiểm tra địa chỉ IP, ví dụ, vẫn sẽ dễ bị clickjacking vì nó không xác thực người dùng bằng cookie.
 
+> **Tóm gọn 1 câu:** `samesite` chặn cookie khi trang bị nhúng vào frame, nên cuộc tấn công mất "đạn" — nhưng chỉ áp dụng cho trang dùng cookie đăng nhập.
+
 ## [Tóm tắt](#summary)
+
+Phần cuối này gom lại toàn bộ bài: clickjacking nguy hiểm ra sao và 3 lớp phòng thủ nên nhớ.
 
 Clickjacking là một cách để "lừa" người dùng nhấp vào một trang nạn nhân mà thậm chí không biết những gì đang xảy ra. Điều đó nguy hiểm nếu có các hành động kích hoạt bằng cú nhấp chuột quan trọng.
 
@@ -449,3 +501,5 @@ Cuộc tấn công khá nguy hiểm, vì khi chúng ta thiết kế UI, chúng t
 
 - Người ta khuyên nên sử dụng `X-Frame-Options: SAMEORIGIN` trên các trang (hoặc toàn bộ trang web) không được thiết kế để hiển thị bên trong khung.
 - Sử dụng `<div>` phủ nếu chúng ta muốn cho phép các trang của chúng ta được hiển thị trong iframe, nhưng vẫn an toàn.
+
+> **Tóm gọn 1 câu:** Clickjacking chặn được bằng `X-Frame-Options`, div phủ toàn trang, hoặc cookie `samesite` — tùy trang bạn cho phép nhúng hay không.

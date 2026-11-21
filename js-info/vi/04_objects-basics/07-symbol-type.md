@@ -4,37 +4,41 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Theo specification, chỉ có hai primitive types có thể serve như là object property keys:
+Mục này trả lời câu hỏi: ngoài chuỗi (string), JavaScript còn cho dùng gì làm "tên khóa" của thuộc tính object?
 
-- string type, hoặc
-- symbol type.
+Theo specification (bộ luật chính thức của JavaScript), chỉ có hai kiểu nguyên thủy (primitive) được dùng làm khóa thuộc tính của object:
 
-Nếu không, nếu một người sử dụng một type khác, như số, nó được autoconvert thành string. Vì vậy `obj[1]` giống hệt `obj["1"]`, và `obj[true]` giống hệt `obj["true"]`.
+- string (chuỗi), hoặc
+- symbol.
 
-Cho đến giờ chúng ta đã chỉ sử dụng strings.
+Nếu bạn dùng kiểu khác, ví dụ số, JavaScript tự chuyển nó thành chuỗi. Vì vậy `obj[1]` giống hệt `obj["1"]`, và `obj[true]` giống hệt `obj["true"]`.
 
-Giờ hãy explore symbols, xem chúng có thể làm gì cho chúng ta.
+Cho đến giờ chúng ta chỉ dùng chuỗi.
+
+Giờ hãy khám phá symbol và xem nó giúp được gì.
 
 ## [Symbols](#symbols)
 
-Một "symbol" đại diện cho một unique identifier.
+Mục này giải thích symbol là gì và cách tạo ra nó.
 
-Một giá trị của type này có thể được tạo bằng cách sử dụng `Symbol()`:
+Một "symbol" đại diện cho một định danh duy nhất. Hãy hình dung: mỗi lần bạn gọi `Symbol()` là bạn cắt một chiếc chìa khóa mới. Hai chiếc chìa khóa trông giống hệt nhau vẫn là hai chìa khác nhau — chỉ chiếc của bạn mới mở được ổ của bạn.
+
+Giá trị symbol được tạo bằng `Symbol()`:
 
 ```
 let id = Symbol();
 ```
 
-Upon creation, chúng ta có thể gán symbols một description (cũng được gọi là một symbol name), mostly useful cho debugging purposes:
+Khi tạo, ta có thể gán cho symbol một description (còn gọi là symbol name), chủ yếu hữu ích khi debug — giống dán nhãn tên lên chìa khóa cho dễ nhớ:
 
 ```
 // id là một symbol với description "id"
 let id = Symbol("id");
 ```
 
-Symbols được guaranteed để là unique. Ngay cả khi chúng ta tạo nhiều symbols với exactly cùng description, chúng là các different values. Description chỉ là một label không affect anything.
+Symbols được đảm bảo là duy nhất. Dù bạn tạo bao nhiêu symbol với description y hệt nhau, chúng vẫn là các giá trị khác nhau. Description chỉ là cái nhãn, không ảnh hưởng gì cả.
 
-Ví dụ, ở đây là hai symbols với cùng description – chúng không equal:
+Ví dụ, đây là hai symbol cùng description – chúng không bằng nhau:
 
 ```
 let id1 = Symbol("id");
@@ -43,44 +47,50 @@ let id2 = Symbol("id");
 alert(id1 == id2); // false
 ```
 
-Nếu bạn familiar với Ruby hoặc một language khác cũng có một loại "symbols" – xin đừng bị misguided. JavaScript symbols là khác.
+Nếu bạn quen với Ruby hoặc một ngôn ngữ khác cũng có loại "symbols" – xin đừng nhầm. Symbol trong JavaScript là chuyện khác.
 
-Vì vậy, để summarize, một symbol là một "primitive unique value" với một optional description. Hãy xem chúng ta có thể sử dụng chúng ở đâu.
+Tóm lại: symbol là một "giá trị nguyên thủy duy nhất" kèm description không bắt buộc. Xem tiếp ta dùng nó ở đâu.
 
-Symbols không auto-convert sang string
+**Symbols không tự chuyển sang string**
 
-Hầu hết các giá trị trong JavaScript hỗ trợ implicit conversion sang string. Ví dụ, chúng ta có thể `alert` hầu hết bất kỳ giá trị nào, và nó sẽ hoạt động. Symbols là special. Chúng không auto-convert.
+Phần này nói về một đặc tính gây bất ngờ của symbol: nó không chịu "biến hình" thành chuỗi như mọi giá trị khác.
 
-Ví dụ, `alert` này sẽ show một error:
+Hầu hết các giá trị trong JavaScript đều tự ngầm chuyển sang chuỗi khi cần. Ví dụ, bạn có thể `alert` gần như giá trị nào cũng được. Symbol thì đặc biệt: nó không tự chuyển.
+
+Ví dụ, `alert` này sẽ báo lỗi:
 
 ```
 let id = Symbol("id");
 alert(id); // TypeError: Cannot convert a Symbol value to a string
 ```
 
-Đó là một "language guard" against messing up, vì strings và symbols là fundamentally different và không nên accidentally convert one into another.
+Đây là "hàng rào an toàn" của ngôn ngữ, vì chuỗi và symbol là hai thứ khác nhau căn bản và không nên vô tình biến cái này thành cái kia — như không nên gộp chìa khóa nhà với tờ giấy nhớ cùng túi.
 
-Nếu chúng ta thực sự muốn show một symbol, chúng ta cần explicitly gọi `.toString()` trên nó, như ở đây:
+Nếu thật sự muốn hiện một symbol, bạn phải gọi tường minh `.toString()`:
 
 ```
 let id = Symbol("id");
 alert(id.toString()); // Symbol(id), giờ nó hoạt động
 ```
 
-Hoặc get `symbol.description` property để show description only:
+Hoặc lấy thuộc tính `symbol.description` để chỉ hiện description:
 
 ```
 let id = Symbol("id");
 alert(id.description); // id
 ```
 
+> **Tóm gọn 1 câu:** Symbol là "chìa khóa duy nhất" của JavaScript — tạo bằng `Symbol()`, không bao giờ trùng nhau, và không tự chuyển thành chuỗi.
+
 ## ["Hidden" properties](#hidden-properties)
 
-Symbols cho phép chúng ta tạo "hidden" properties của một object, mà không có other part của code có thể accidentally access hoặc overwrite.
+Mục này cho thấy công dụng nổi bật nhất của symbol: giấu thuộc tính trong object mà code khác không đụng nhầm vào.
 
-Ví dụ, nếu chúng ta đang làm việc với các objects `user`, thuộc về một third-party code. Chúng ta muốn thêm identifiers vào chúng.
+Symbols cho phép ta tạo thuộc tính "ẩn" trong một object, mà phần code khác không thể vô tình truy cập hay ghi đè.
 
-Hãy sử dụng một symbol key cho nó:
+Ví dụ, bạn đang làm việc với các object `user` thuộc về một thư viện của người khác. Bạn muốn gắn thêm định danh (identifier) cho chúng.
+
+Hãy dùng symbol làm khóa:
 
 ```
 let user = { // belongs to another code
@@ -91,16 +101,16 @@ let id = Symbol("id");
 
 user[id] = 1;
 
-alert( user[id] ); // chúng ta có thể access data bằng cách sử dụng symbol như là key
+alert( user[id] ); // chúng ta có thể truy cập dữ liệu bằng symbol làm khóa
 ```
 
-Benefit của việc sử dụng `Symbol("id")` thay vì string `"id"` là gì?
+Vì sao dùng `Symbol("id")` tốt hơn chuỗi `"id"`?
 
-Vì `user` objects thuộc về một codebase khác, nó không safe để thêm các fields vào chúng, vì chúng ta có thể ảnh hưởng đến pre-defined behavior trong codebase khác đó. Tuy nhiên, symbols không thể được accessed accidentally. Third-party code sẽ không aware của newly defined symbols, vì vậy nó là safe để thêm symbols vào các `user` objects.
+Vì object `user` thuộc về một codebase khác, việc thêm field vào nó không an toàn — có thể phá hành vi có sẵn của code đó. Nhưng symbol thì không thể bị truy cập nhầm. Code của người khác không hề biết symbol mới của bạn, nên gắn symbol vào `user` là an toàn. Giống như bạn để một hòm riêng trong nhà thuê: chủ nhà vẫn sống bình thường, không biết và không đụng vào hòm của bạn.
 
-Cũng, hãy tưởng tượng rằng một script khác muốn có một identifier của riêng nó bên trong `user`, cho purposes của nó.
+Giả sử một script khác cũng muốn có định danh riêng của nó trong `user`, cho mục đích của nó.
 
-Sau đó script đó có thể tạo một `Symbol("id")` của riêng nó, như thế này:
+Script đó có thể tự tạo `Symbol("id")` của riêng nó, như thế này:
 
 ```
 // ...
@@ -109,25 +119,29 @@ let id = Symbol("id");
 user[id] = "Their id value";
 ```
 
-Sẽ không có conflict giữa identifiers của chúng ta và của họ, vì symbols luôn luôn different, ngay cả khi chúng có cùng name.
+Sẽ không có xung đột giữa định danh của ta và của họ, vì các symbol luôn khác nhau, dù cùng tên.
 
-…Nhưng nếu chúng ta sử dụng một string `"id"` thay vì một symbol cho cùng purpose, thì *sẽ* có conflict:
+…Nhưng nếu dùng chuỗi `"id"` thay vì symbol cho cùng mục đích, thì *sẽ* có xung đột:
 
 ```
 let user = { name: "John" };
 
-// Script của chúng ta sử dụng property "id"
+// Script của ta dùng thuộc tính "id"
 user.id = "Our id value";
 
-// ...Script khác cũng muốn "id" cho purposes của nó...
+// ...Script khác cũng muốn "id" cho việc của nó...
 
 user.id = "Their id value"
-// Boom! overwritten bởi script khác!
+// Bùng! Bị script khác ghi đè mất rồi!
 ```
+
+> **Tóm gọn 1 câu:** Symbol là khóa "hòm riêng" trong object người khác: không ai biết, không ai đụng vào, nên không bao giờ bị ghi đè nhầm.
 
 ### [Symbols trong một object literal](#symbols-in-an-object-literal)
 
-Nếu chúng ta muốn sử dụng một symbol trong một object literal `{...}`, chúng ta cần square brackets xung quanh nó.
+Phần này chỉ ra cú pháp nhỏ nhưng dễ quên khi viết symbol ngay trong object literal.
+
+Nếu muốn dùng symbol trong một object literal `{...}`, bạn cần bọc nó trong ngoặc vuông.
 
 Như thế này:
 
@@ -140,11 +154,15 @@ let user = {
 };
 ```
 
-Điều đó là vì chúng ta cần giá trị từ variable `id` như là key, không phải string "id".
+Vì ta cần giá trị của biến `id` làm khóa, chứ không phải chuỗi "id".
+
+> **Tóm gọn 1 câu:** Dùng symbol làm khóa trong object literal thì phải bọc trong ngoặc vuông `[id]` — thiếu ngoặc là thành chuỗi "id".
 
 ### [Symbols được bỏ qua bởi for…in](#symbols-are-skipped-by-for-in)
 
-Symbolic properties không participate trong `for..in` loop.
+Phần này giải thích vì sao thuộc tính symbol là "ẩn" với các vòng lặp và hàm liệt kê thông thường.
+
+Các thuộc tính symbol không xuất hiện trong vòng lặp `for..in`.
 
 Ví dụ:
 
@@ -158,13 +176,13 @@ let user = {
 
 for (let key in user) alert(key); // name, age (không có symbols)
 
-// direct access bởi symbol hoạt động
+// truy cập trực tiếp bằng symbol vẫn hoạt động
 alert( "Direct: " + user[id] ); // Direct: 123
 ```
 
-[Object.keys(user)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) cũng ignores them. Đó là một phần của general "hiding symbolic properties" principle. Nếu một script khác hoặc một library loop qua object của chúng ta, nó sẽ không unexpectedly access một symbolic property.
+[Object.keys(user)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/keys) cũng bỏ qua chúng. Đó là một phần của nguyên tắc chung "giấu các thuộc tính symbol". Nếu một script khác hoặc thư viện nào đó lặp qua object của ta, nó sẽ không vô tình đụng vào thuộc tính symbol.
 
-Ngược lại, [Object.assign](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign) copies cả string và symbol properties:
+Ngược lại, [Object.assign](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/assign) chép cả thuộc tính chuỗi lẫn symbol:
 
 ```
 let id = Symbol("id");
@@ -177,58 +195,70 @@ let clone = Object.assign({}, user);
 alert( clone[id] ); // 123
 ```
 
-Không có paradox ở đây. Đó là by design. Idea là khi chúng ta clone một object hoặc merge objects, chúng ta thường muốn *tất cả* properties được copy (bao gồm cả symbols như `id`).
+Không có gì nghịch lý ở đây. Đó là chủ ý của thiết kế: khi clone hoặc gộp object, ta thường muốn *tất cả* thuộc tính được chép theo (bao gồm cả symbol như `id`).
+
+> **Tóm gọn 1 câu:** `for..in` và `Object.keys` không thấy thuộc tính symbol, nhưng `Object.assign` vẫn chép đủ — một chỗ để ẩn, một chỗ để chép trọn.
 
 ## [Global symbols](#global-symbols)
 
-Như chúng ta đã thấy, thông thường tất cả các symbols là different, ngay cả khi chúng có cùng name. Nhưng đôi khi chúng ta muốn same-named symbols là same entities. Ví dụ, các parts khác nhau của application của chúng ta muốn access symbol `"id"` có nghĩa là exactly cùng property.
+Mục này trả lời: nếu ta *muốn* hai symbol cùng tên là một, phải làm sao?
 
-Để đạt được điều đó, có một *global symbol registry*. Chúng ta có thể tạo symbols trong nó và access chúng sau, và nó guarantees rằng repeated accesses bởi cùng name return exactly cùng symbol.
+Như đã thấy, thường thì mọi symbol đều khác nhau, dù cùng tên. Nhưng đôi khi ta muốn các symbol cùng tên là cùng một thực thể. Ví dụ, các phần khác nhau của ứng dụng đều muốn truy cập symbol `"id"` và hiểu rằng đó là đúng một thuộc tính duy nhất.
 
-Để read (create nếu absent) một symbol từ registry, sử dụng `Symbol.for(key)`.
+Để làm điều đó, có một *global symbol registry* — hãy tưởng tượng nó như sổ đăng ký chung của thành phố: ai đăng ký tên nào thì dùng chung một bản.
 
-Call đó checks global registry, và nếu có một symbol được described như `key`, sau đó return nó, ngược lại tạo một new symbol `Symbol(key)` và store nó trong registry bởi `key` được cho.
+Ta có thể tạo symbol trong registry và truy cập về sau; nó đảm bảo các lần truy cập cùng tên luôn trả về đúng một symbol.
+
+Để đọc (và tạo nếu chưa có) một symbol từ registry, dùng `Symbol.for(key)`.
+
+Lời gọi này kiểm tra registry toàn cục: nếu đã có symbol với tên `key` thì trả về nó, ngược lại tạo symbol mới `Symbol(key)` và lưu vào registry dưới `key` đó.
 
 Ví dụ:
 
 ```
-// read từ global registry
-let id = Symbol.for("id"); // nếu symbol không tồn tại, nó được tạo
+// đọc từ global registry
+let id = Symbol.for("id"); // nếu symbol chưa tồn tại, nó được tạo
 
-// read lại (maybe từ một part khác của code)
+// đọc lại (có thể từ một phần khác của code)
 let idAgain = Symbol.for("id");
 
-// cùng symbol
+// cùng một symbol
 alert( id === idAgain ); // true
 ```
 
-Symbols bên trong registry được gọi là *global symbols*. Nếu chúng ta muốn một application-wide symbol, accessible ở mọi nơi trong code – đó là những gì chúng dành cho.
+Các symbol trong registry gọi là *global symbols*. Nếu bạn muốn một symbol dùng chung cho cả ứng dụng, truy cập được ở mọi nơi trong code – thì đây chính là thứ đó.
 
-Điều đó sounding như Ruby
+**Nghe giống Ruby**
 
-Trong một số programming languages, như Ruby, có một single symbol per name.
+Phần này dừng lại để tránh nhầm lẫn với ngôn ngữ khác.
 
-Trong JavaScript, như chúng ta có thể thấy, điều đó đúng cho global symbols.
+Trong một số ngôn ngữ, như Ruby, mỗi tên chỉ có đúng một symbol.
+
+Trong JavaScript, như ta thấy, điều đó chỉ đúng với global symbols.
+
+> **Tóm gọn 1 câu:** Muốn symbol cùng tên là một, dùng `Symbol.for(key)` — nó tra và tạo trong sổ đăng ký chung, ai gọi cũng nhận về đúng một symbol.
 
 ### [Symbol.keyFor](#symbol-keyfor)
 
-Chúng ta đã thấy rằng đối với global symbols, `Symbol.for(key)` return một symbol bởi name. Để làm ngược lại – return một name bởi global symbol – chúng ta có thể sử dụng: `Symbol.keyFor(sym)`:
+Phần này giới thiệu hàm làm việc ngược lại với `Symbol.for`.
+
+Với global symbols, `Symbol.for(key)` trả về symbol theo tên. Muốn ngược lại – trả về tên theo symbol – dùng `Symbol.keyFor(sym)`:
 
 Ví dụ:
 
 ```
-// get symbol bởi name
+// lấy symbol theo tên
 let sym = Symbol.for("name");
 let sym2 = Symbol.for("id");
 
-// get name bởi symbol
+// lấy tên theo symbol
 alert( Symbol.keyFor(sym) ); // name
 alert( Symbol.keyFor(sym2) ); // id
 ```
 
-`Symbol.keyFor` internally sử dụng global symbol registry để lookup key cho symbol. Vì vậy nó không hoạt động cho non-global symbols. Nếu symbol không phải global, nó sẽ không thể find nó và return `undefined`.
+`Symbol.keyFor` tra trong global registry để tìm tên của symbol. Vì vậy nó không hoạt động với symbol thường (không global). Nếu symbol không phải global, nó sẽ không tìm thấy và trả về `undefined`.
 
-Tuy nhiên, tất cả các symbols có `description` property.
+Tuy nhiên, mọi symbol đều có thuộc tính `description`.
 
 Ví dụ:
 
@@ -242,37 +272,47 @@ alert( Symbol.keyFor(localSymbol) ); // undefined, not global
 alert( localSymbol.description ); // name
 ```
 
+> **Tóm gọn 1 câu:** `Symbol.for(key)` và `Symbol.keyFor(sym)` là cặp đôi hoàn hảo trong registry toàn cục — một bên lấy symbol theo tên, một bên lấy tên theo symbol.
+
 ## [System symbols](#system-symbols)
 
-Có nhiều "system" symbols mà JavaScript sử dụng nội bộ, và chúng ta có thể sử dụng chúng để fine-tune various aspects của objects của chúng ta.
+Mục này hé mở một "xưởng máy" bên trong JavaScript mà bạn có thể tinh chỉnh.
 
-Chúng được listed trong specification trong [Well-known symbols](https://tc39.github.io/ecma262/#sec-well-known-symbols) table:
+JavaScript dùng nội bộ nhiều "system" symbols, và ta có thể dùng chúng để tinh chỉnh nhiều mặt hành vi của object.
+
+Chúng được liệt kê trong specification tại bảng [Well-known symbols](https://tc39.github.io/ecma262/#sec-well-known-symbols):
 
 - `Symbol.hasInstance`
 - `Symbol.isConcatSpreadable`
 - `Symbol.iterator`
 - `Symbol.toPrimitive`
-- …và vân vân.
+- …vân vân.
 
-Ví dụ, `Symbol.toPrimitive` cho phép chúng ta mô tả object to primitive conversion. Chúng ta sẽ see cách sử dụng very soon.
+Ví dụ, `Symbol.toPrimitive` cho phép ta mô tả cách object chuyển thành giá trị nguyên thủy. Ta sẽ gặp ngay phần sau.
 
-Các symbols khác cũng sẽ become familiar khi chúng ta study các language features tương ứng.
+Các symbol khác cũng sẽ trở nên thân quen dần khi ta học tới từng tính năng tương ứng của ngôn ngữ.
+
+> **Tóm gọn 1 câu:** JavaScript có sẵn nhiều "ổ điều chỉnh" dạng `Symbol.*` — mỗi cái chỉnh một hành vi built-in, học tới đâu dùng tới đó.
 
 ## [Tổng kết](#summary)
 
-`Symbol` là một primitive type cho unique identifiers.
+Mục này gói lại toàn bộ những gì cần nhớ về Symbol.
 
-Symbols được tạo với `Symbol()` call với một optional description (name).
+`Symbol` là một kiểu nguyên thủy dùng cho các định danh duy nhất.
 
-Symbols luôn luôn là các different values, ngay cả khi chúng có cùng name. Nếu chúng ta muốn same-named symbols là equal, sau đó chúng ta nên sử dụng global registry: `Symbol.for(key)` return (create nếu cần) một global symbol với `key` như là name. Multiple calls của `Symbol.for` với cùng `key` return exactly cùng symbol.
+Symbols được tạo bằng lời gọi `Symbol()` kèm description (tên) không bắt buộc.
 
-Symbols có hai main use cases:
+Symbols luôn là các giá trị khác nhau, dù cùng tên. Nếu muốn các symbol cùng tên bằng nhau, hãy dùng global registry: `Symbol.for(key)` trả về (và tạo nếu cần) một global symbol với `key` làm tên. Nhiều lần gọi `Symbol.for` với cùng `key` trả về đúng một symbol.
 
-1. "Hidden" object properties.
+Symbols có hai mục đích dùng chính:
 
-   Nếu chúng ta muốn thêm một property vào một object mà "thuộc về" một script khác hoặc một library, chúng ta có thể tạo một symbol và sử dụng nó như là property key. Một symbolic property không xuất hiện trong `for..in`, vì vậy nó sẽ không được accidentally processed cùng với các properties khác. Cũng nó sẽ không được accessed trực tiếp, vì một script khác không có symbol của chúng ta. Vì vậy property sẽ được protect khỏi accidental use hoặc overwrite.
+1. Thuộc tính object "ẩn".
 
-   Vì vậy chúng ta có thể "covertly" hide cái gì đó vào objects mà chúng ta cần, nhưng những người khác không nên nhìn thấy, bằng cách sử dụng symbolic properties.
-2. Có nhiều system symbols được sử dụng bởi JavaScript mà accessible như `Symbol.*`. Chúng ta có thể sử dụng chúng để alter một số built-in behaviors. Ví dụ, sau đó trong tutorial chúng ta sẽ sử dụng `Symbol.iterator` cho [iterables](/iterable), `Symbol.toPrimitive` để setup [object-to-primitive conversion](/object-toprimitive) và vân vân.
+   Khi muốn thêm một thuộc tính vào object "thuộc về" script khác hoặc thư viện, ta tạo một symbol và dùng nó làm khóa. Thuộc tính symbol không xuất hiện trong `for..in`, nên sẽ không bị xử lý nhầm cùng các thuộc tính khác. Nó cũng không bị truy cập trực tiếp, vì script khác không có symbol của ta. Nhờ vậy, thuộc tính được bảo vệ khỏi việc dùng nhầm hoặc ghi đè.
 
-Về mặt kỹ thuật, symbols không phải là 100% hidden. Có một built-in method [Object.getOwnPropertySymbols(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) cho phép chúng ta get tất cả các symbols. Cũng có một method tên là [Reflect.ownKeys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) return *tất cả* keys của một object bao gồm symbolic ones. Nhưng hầu hết các libraries, built-in functions và syntax constructs không sử dụng những methods này.
+   Nói cách khác, ta có thể "lén" giấu thứ mình cần vào object mà người khác không nên nhìn thấy, bằng thuộc tính symbol.
+2. Có nhiều system symbols do JavaScript sử dụng, truy cập được qua `Symbol.*`. Ta có thể dùng chúng để thay đổi một số hành vi built-in. Ví dụ, về sau ta sẽ dùng `Symbol.iterator` cho [iterables](/iterable), `Symbol.toPrimitive` để cài đặt [chuyển object thành giá trị nguyên thủy](/object-toprimitive), vân vân.
+
+Về mặt kỹ thuật, symbol không phải ẩn 100%. Có một hàm built-in [Object.getOwnPropertySymbols(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols) cho phép lấy tất cả các symbol. Còn [Reflect.ownKeys(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect/ownKeys) trả về *tất cả* khóa của object, kể cả symbol. Nhưng hầu hết các thư viện, hàm built-in và cú pháp ngôn ngữ đều không dùng những hàm này.
+
+> **Tóm gọn 1 câu:** Symbol là khóa duy nhất của object — dùng để giấu thuộc tính an toàn hoặc chỉnh hành vi built-in qua các `Symbol.*` có sẵn.

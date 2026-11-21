@@ -1,0 +1,12 @@
+<script>
+  // Inline script — chạy ngay tại đây (blocking)
+  console.log('1. Inline script');
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    console.log('2. DOMContentLoaded — DOM parse xong');
+  });
+  
+  window.addEventListener('load', () => {
+    console.log('3. Load — mọi tài nguyên xong');
+  });
+</script>

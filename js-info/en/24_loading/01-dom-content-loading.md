@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The lifecycle of an HTML page has three important events:
+The lifecycle of an HTML page has three important events. Think of a web page as a dinner party: `DOMContentLoaded` is when all the guests (the HTML structure) are inside the house, `load` is when the food and furniture (images, styles) are all in place too, and `beforeunload/unload` is when guests ask to leave.
 
 - `DOMContentLoaded` – the browser fully loaded HTML, and the DOM tree is built, but external resources like pictures `<img>` and stylesheets may not yet have loaded.
 - `load` – not only HTML is loaded, but also all the external resources: images, styles etc.
@@ -19,7 +19,11 @@ Each event may be useful:
 
 Let’s explore the details of these events.
 
+> **One-line summary:** A page lives through three moments: DOM done (`DOMContentLoaded`), everything done (`load`), and leaving time (`beforeunload/unload`).
+
 ## [DOMContentLoaded](#domcontentloaded)
+
+This section covers the "guests are all inside" moment: the DOM is built, so we can start arranging things.
 
 The `DOMContentLoaded` event happens on the `document` object.
 
@@ -49,13 +53,17 @@ For instance:
 
 In the example, the `DOMContentLoaded` handler runs when the document is loaded, so it can see all the elements, including `<img>` below.
 
-But it doesn’t wait for the image to load. So `alert` shows zero sizes.
+But it doesn’t wait for the image to load. So `alert` shows zero sizes. Like measuring a table that the moving truck hasn’t delivered yet — you can name the spot, but there’s nothing to measure.
 
 At first sight, the `DOMContentLoaded` event is very simple. The DOM tree is ready – here’s the event. There are few peculiarities though.
 
+> **One-line summary:** `DOMContentLoaded` fires on `document` when the DOM tree is built — you can touch every element, but images/styles may still be on the way.
+
 ### [DOMContentLoaded and scripts](#domcontentloaded-and-scripts)
 
-When the browser processes an HTML-document and comes across a `<script>` tag, it needs to execute before continuing building the DOM. That’s a precaution, as scripts may want to modify DOM, and even `document.write` into it, so `DOMContentLoaded` has to wait.
+This section explains why `DOMContentLoaded` must queue behind scripts — like a bus stopping at every station.
+
+When the browser processes an HTML-document and comes across a `<script>` tag, it needs to execute before continuing building the DOM. That’s a precaution, as scripts may want to modify DOM, and even `document.write` into it, so `DOMContentLoaded` has to wait. Picture builders constructing a wall: someone suddenly needs to drill into it and redraw the map — the builders must pause, or wall and map would disagree.
 
 So DOMContentLoaded definitely happens after such scripts:
 
@@ -82,7 +90,11 @@ There are two exceptions from this rule:
 1. Scripts with the `async` attribute, that we’ll cover [a bit later](/script-async-defer), don’t block `DOMContentLoaded`.
 2. Scripts that are generated dynamically with `document.createElement('script')` and then added to the webpage also don’t block this event.
 
+> **One-line summary:** Regular scripts block `DOMContentLoaded` (the browser waits for them), except `async` scripts and dynamically created ones.
+
 ### [DOMContentLoaded and styles](#domcontentloaded-and-styles)
+
+This section untangles the chicken-and-egg relation between stylesheets and scripts: styles don’t block directly, but they block indirectly through scripts.
 
 External style sheets don’t affect DOM, so `DOMContentLoaded` does not wait for them.
 
@@ -100,15 +112,23 @@ The reason for this is that the script may want to get coordinates and other sty
 
 As `DOMContentLoaded` waits for scripts, it now waits for styles before them as well.
 
+> **One-line summary:** Styles never block `DOMContentLoaded` directly, but a script after a style waits for that style — and drags the event along.
+
 ### [Built-in browser autofill](#built-in-browser-autofill)
+
+This section explains a familiar quirk: login/password fields sometimes sit empty for a beat before the browser fills them.
 
 Firefox, Chrome and Opera autofill forms on `DOMContentLoaded`.
 
 For instance, if the page has a form with login and password, and the browser remembered the values, then on `DOMContentLoaded` it may try to autofill them (if approved by the user).
 
-So if `DOMContentLoaded` is postponed by long-loading scripts, then autofill also awaits. You probably saw that on some sites (if you use browser autofill) – the login/password fields don’t get autofilled immediately, but there’s a delay till the page fully loads. That’s actually the delay until the `DOMContentLoaded` event.
+So if `DOMContentLoaded` is postponed by long-loading scripts, then autofill also awaits. You probably saw that on some sites (if you use browser autofill) – the login/password fields don’t get autofilled immediately, but there’s a delay till the page fully loads. That’s actually the delay until the `DOMContentLoaded` event. Think of a cleaner who only starts tidying after the owners finish rearranging furniture — whoever finishes late, the cleaner waits too.
+
+> **One-line summary:** Browsers autofill forms right at `DOMContentLoaded` — slow scripts delay the event and delay autofill with it.
 
 ## [window.onload](#window-onload)
+
+This section covers the "everything is here" moment: not just the guests but the food and furniture too.
 
 The `load` event on the `window` object triggers when the whole page is loaded including styles, images and other resources. This event is available via the `onload` property.
 
@@ -127,7 +147,11 @@ The example below correctly shows image sizes, because `window.onload` waits for
 <img id="img" src="https://en.js.cx/clipart/train.gif?speed=1&cache=0">
 ```
 
+> **One-line summary:** `window.onload` fires only when everything (images included) has loaded — measure image sizes here and you’re always safe.
+
 ## [window.onunload](#window-onunload)
+
+This section covers the moment "the guest is stepping out the door": there’s just enough time for a few quick actions, but no time to ask anything.
 
 When a visitor leaves the page, the `unload` event triggers on `window`. We can do something there that doesn’t involve a delay, like closing related popup windows.
 
@@ -139,7 +163,7 @@ Naturally, `unload` event is when the user leaves us, and we’d like to save th
 
 There exists a special `navigator.sendBeacon(url, data)` method for such needs, described in the specification <https://w3c.github.io/beacon/>.
 
-It sends the data in background. The transition to another page is not delayed: the browser leaves the page, but still performs `sendBeacon`.
+It sends the data in background. The transition to another page is not delayed: the browser leaves the page, but still performs `sendBeacon`. Like dropping a letter into a mailbox: you post it and walk away, the mailman handles the rest — nobody waits for a signature.
 
 Here’s how to use it:
 
@@ -161,7 +185,11 @@ There’s also a `keepalive` flag for doing such “after-page-left” requests 
 
 If we want to cancel the transition to another page, we can’t do it here. But we can use another event – `onbeforeunload`.
 
+> **One-line summary:** `unload` only has time for a fire-and-forget `sendBeacon` — to actually hold the user back, use `beforeunload`.
+
 ## [window.onbeforeunload](#window.onbeforeunload)
+
+This section is the "door with a bell": when a guest is about to leave, the bell rings and asks one final question.
 
 If a visitor initiated navigation away from the page or tries to close the window, the `beforeunload` handler asks for additional confirmation.
 
@@ -185,7 +213,9 @@ window.onbeforeunload = function() {
 };
 ```
 
-The behavior was changed, because some webmasters abused this event handler by showing misleading and annoying messages. So right now old browsers still may show it as a message, but aside of that – there’s no way to customize the message shown to the user.
+The behavior was changed, because some webmasters abused this event handler by showing misleading and annoying messages. So right now old browsers still may show it as a message, but aside of that – there’s no way to customize the message shown to the user. Like a building guard who got burned by ad spammers and now sticks to a rigid script: one plain "are you sure?", no custom wording allowed.
+
+> **One-line summary:** In `beforeunload`, return a value (or set `event.returnValue`) to make the browser confirm — but you can’t customize the question text.
 
 The `event.preventDefault()` doesn’t work from a `beforeunload` handler
 
@@ -209,7 +239,11 @@ window.addEventListener("beforeunload", (event) => {
 });
 ```
 
+> **One-line summary:** To stop a user in `beforeunload`, set `event.returnValue = "..."` — don’t trust `preventDefault()` here.
+
 ## [readyState](#readystate)
+
+This section answers the worry "what if I subscribe after the event already fired?" — and introduces `readyState` as a progress gauge.
 
 What happens if we set the `DOMContentLoaded` handler after the document is loaded?
 
@@ -292,7 +326,11 @@ The numbers in square brackets denote the approximate time of when it happens. E
 - `document.readyState` becomes `interactive` right before `DOMContentLoaded`. These two things actually mean the same.
 - `document.readyState` becomes `complete` when all resources (`iframe` and `img`) are loaded. Here we can see that it happens in about the same time as `img.onload` (`img` is the last resource) and `window.onload`. Switching to `complete` state means the same as `window.onload`. The difference is that `window.onload` always works after all other `load` handlers.
 
+> **One-line summary:** `readyState` tells you which leg of the trip the page is on (`loading`/`interactive`/`complete`) — use it so your code runs at the right time no matter when it registers.
+
 ## [Summary](#summary)
+
+This section packs the whole article into a pocket cheat sheet — come back here whenever you forget.
 
 Page load events:
 
@@ -306,3 +344,5 @@ Page load events:
   - `loading` – the document is loading.
   - `interactive` – the document is parsed, happens at about the same time as `DOMContentLoaded`, but before it.
   - `complete` – the document and resources are loaded, happens at about the same time as `window.onload`, but before it.
+
+> **One-line summary:** Four milestones to remember: `DOMContentLoaded` (DOM done), `load` (all done), `beforeunload` (ask before leaving), `unload` (gone, just `sendBeacon`).

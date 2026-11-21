@@ -6,9 +6,13 @@
 
 This section describes a set of modern standards for “web components”.
 
+Think of this chapter as a tour of the blueprint before construction begins: the goal is to build page pieces the way engineers build space stations — from self-contained, well-defined parts.
+
 As of now, these standards are under development. Some features are well-supported and integrated into the modern HTML/DOM standard, while others are yet in draft stage. You can try examples in any browser, Google Chrome is probably the most up to date with these features. Guess, that’s because Google fellows are behind many of the related specifications.
 
 ## [What’s common between…](#what-s-common-between)
+
+This section covers the big-picture motivation — read it to see why the ISS is the perfect model for how complex software should be built.
 
 The whole component idea is nothing new. It’s used in many frameworks and elsewhere.
 
@@ -36,6 +40,8 @@ How are such complex devices created?
 Which principles could we borrow to make our development same-level reliable and scalable? Or, at least, close to it?
 
 ## [Component architecture](#component-architecture)
+
+This section covers the core principle — read it to learn the "split the complex into simple parts" rule and the four ingredients every component has.
 
 The well known rule for developing complex software is: don’t make complex software.
 
@@ -80,3 +86,5 @@ There exist many frameworks and development methodologies to build them, each wi
 - [Event retargeting](https://dom.spec.whatwg.org/#retarget) and other minor stuff to make custom components better fit the development.
 
 In the next chapter we’ll go into details of “Custom Elements” – the fundamental and well-supported feature of web components, good on its own.
+
+> **One-line summary:** Complex UIs are built like the ISS: many small, self-contained components — each with its own class, DOM, styles, and API — and web components give the browser native tools to do exactly that.

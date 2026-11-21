@@ -10,7 +10,11 @@ The first kind is *data properties*. We already know how to work with them. All 
 
 The second type of property is something new. It’s an *accessor property*. They are essentially functions that execute on getting and setting a value, but look like regular properties to an external code.
 
+Think of accessors as a receptionist standing in front of a vault: outside callers just “read the property” or “write the property”, but behind the desk a function decides what actually happens — compute a value, validate it, or refuse it.
+
 ## [Getters and setters](#getters-and-setters)
+
+This section covers the `get`/`set` syntax itself — read it to learn how to make a “virtual” property that reads and writes like a real one.
 
 Accessor properties are represented by “getter” and “setter” methods. In an object literal they are denoted by `get` and `set`:
 
@@ -91,7 +95,11 @@ alert(user.surname); // Cooper
 
 As the result, we have a “virtual” property `fullName`. It is readable and writable.
 
+> **One-line summary:** `get`/`set` let a property run code behind the scenes — read triggers the getter, assignment triggers the setter, and callers never see a function call.
+
 ## [Accessor descriptors](#accessor-descriptors)
+
+This section covers the same idea via `defineProperty` — read it to learn which descriptor fields accessors use instead of `value`/`writable`.
 
 Descriptors for accessor properties are different from those for data properties.
 
@@ -144,6 +152,8 @@ Object.defineProperty({}, 'prop', {
 
 ## [Smarter getters/setters](#smarter-getters-setters)
 
+This section shows accessors doing real work — read it to learn how to guard a value before it’s ever stored.
+
 Getters/setters can be used as wrappers over “real” property values to gain more control over operations with them.
 
 For instance, if we want to forbid too short names for `user`, we can have a setter `name` and keep the value in a separate property `_name`:
@@ -173,7 +183,11 @@ So, the name is stored in `_name` property, and the access is done via getter an
 
 Technically, external code is able to access the name directly by using `user._name`. But there is a widely known convention that properties starting with an underscore `"_"` are internal and should not be touched from outside the object.
 
+> **One-line summary:** A setter is the doorman of your data: keep the real value in `_name` and check every visitor at the door before it gets in.
+
 ## [Using for compatibility](#using-for-compatibility)
+
+This section covers the most elegant use of accessors — read it to learn how to swap an underlying data model without breaking old code.
 
 One of the great uses of accessors is that they allow to take control over a “regular” data property at any moment by replacing it with a getter and a setter and tweak its behavior.
 
@@ -230,3 +244,5 @@ alert( john.age );      // ...as well as the age
 ```
 
 Now the old code works too and we’ve got a nice additional property.
+
+> **One-line summary:** Accessors let you replace the storage underneath (`birthday`) while keeping the old façade (`age`) — old callers never notice the renovation.

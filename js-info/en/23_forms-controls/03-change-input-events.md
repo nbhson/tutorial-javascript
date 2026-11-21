@@ -6,9 +6,15 @@
 
 Let’s cover various events that accompany data updates.
 
+Think of this chapter as the security cameras around a form: `change` and `input` watch the value being edited, while `cut/copy/paste` watch the clipboard traffic in and out.
+
 ## [Event: change](#event-change)
 
+This section covers the `change` event — read it to learn when exactly it fires (the answer differs between text inputs and other controls).
+
 The `change` event triggers when the element has finished changing.
+
+Think of it as the "I'm done here" signal: it waits until you finish — leave the field, pick an option — before speaking up.
 
 For text inputs that means that the event occurs when it loses focus.
 
@@ -30,9 +36,15 @@ For other elements: `select`, `input type=checkbox/radio` it triggers right afte
 </select>
 ```
 
+> **One-line summary:** `change` fires when an edit is "committed" — on blur for text inputs, immediately for `select` and checkbox/radio.
+
 ## [Event: input](#event-input)
 
+This section covers the `input` event — read it to learn the event that fires on *every* keystroke or modification, and its one limitation.
+
 The `input` event triggers every time after a value is modified by the user.
+
+If `change` is the "I'm done" signal, `input` is the live commentator: it reports every single modification the moment it happens.
 
 Unlike keyboard events, it triggers on any value change, even those that does not involve keyboard actions: pasting with a mouse or using speech recognition to dictate the text.
 
@@ -57,7 +69,11 @@ The `input` event occurs after the value is modified.
 
 So we can’t use `event.preventDefault()` there – it’s just too late, there would be no effect.
 
+> **One-line summary:** `input` is the live commentator on every value change — but it always speaks *after* the fact, so you can't cancel it there.
+
 ## [Events: cut, copy, paste](#events-cut-copy-paste)
+
+This section covers the clipboard events — read it to learn how to intercept or inspect cut/copy/paste actions, and the browser's safety rules around them.
 
 These events occur on cutting/copying/pasting a value.
 
@@ -96,6 +112,8 @@ Also, there’s an additional asynchronous API of accessing the clipboard: `navi
 
 The clipboard is a “global” OS-level thing. A user may switch between various applications, copy/paste different things, and a browser page shouldn’t see all that.
 
+Think of the clipboard as a shared office printer tray: the page may only reach into it while the user is actively standing there (copying/pasting), not sneak a peek whenever it likes.
+
 So most browsers allow seamless read/write access to the clipboard only in the scope of certain user actions, such as copying/pasting etc.
 
 It’s forbidden to generate “custom” clipboard events with `dispatchEvent` in all browsers except Firefox. And even if we manage to dispatch such event, the specification clearly states that such “synthetic” events must not provide access to the clipboard.
@@ -115,6 +133,8 @@ Data change events:
 | `change` | A value was changed. | For text inputs triggers on focus loss. |
 | `input` | For text inputs on every change. | Triggers immediately unlike `change`. |
 | `cut/copy/paste` | Cut/copy/paste actions. | The action can be prevented. The `event.clipboardData` property gives access to the clipboard. All browsers except Firefox also support `navigator.clipboard`. |
+
+> **How to read this table:** each row is one event family; the Specials column holds the gotchas that trip people up most — read it bottom-up if you only have time for the traps.
 
 ---
 
@@ -148,3 +168,5 @@ let result = Math.round(initial * (1 + interest) ** years);
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/y6KtVv6LsK2xfVsB?p=preview)
+
+> **One-line summary:** `change` waits for "done", `input` reports live, and the clipboard trio lets you inspect or veto cut/copy/paste — with `input` being the go-to for tracking every modification.

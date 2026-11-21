@@ -4,27 +4,31 @@
 
 <!-- fetched: 2026-09-14 -->
 
+What is `MutationObserver`? Think of it as a security camera mounted at your front door — the camera being a DOM element. The camera does nothing but watch. Yet whenever someone walks by (the element changes), it instantly calls you (runs a callback).
+
 `MutationObserver` is a built-in object that observes a DOM element and fires a callback when it detects a change.
 
 We’ll first take a look at the syntax, and then explore a real-world use case, to see where such thing may be useful.
 
 ## [Syntax](#syntax)
 
+This section shows you how to "install the camera": create an observer, attach it to a node, and pick which kinds of changes you want to hear about.
+
 `MutationObserver` is easy to use.
 
-First, we create an observer with a callback-function:
+Step 1 — create an observer with a callback-function. The callback is the "person answering the phone" from the camera:
 
 ```
 let observer = new MutationObserver(callback);
 ```
 
-And then attach it to a DOM node:
+Step 2 — attach it to a DOM node:
 
 ```
 observer.observe(node, config);
 ```
 
-`config` is an object with boolean options “what kind of changes to react on”:
+`config` is an object with boolean options — picture each option as a switch that picks "what kind of changes to react on":
 
 - `childList` – changes in the direct children of `node`,
 - `subtree` – in all descendants of `node`,
@@ -37,9 +41,9 @@ Few other options:
 - `attributeOldValue` – if `true`, pass both the old and the new value of attribute to callback (see below), otherwise only the new one (needs `attributes` option),
 - `characterDataOldValue` – if `true`, pass both the old and the new value of `node.data` to callback (see below), otherwise only the new one (needs `characterData` option).
 
-Then after any changes, the `callback` is executed: changes are passed in the first argument as a list of [MutationRecord](https://dom.spec.whatwg.org/#mutationrecord) objects, and the observer itself as the second argument.
+Then after any changes, the `callback` is executed. The changes arrive in the first argument, as a list of [MutationRecord](https://dom.spec.whatwg.org/#mutationrecord) objects, and the observer itself as the second argument.
 
-[MutationRecord](https://dom.spec.whatwg.org/#mutationrecord) objects have properties:
+Read a [MutationRecord](https://dom.spec.whatwg.org/#mutationrecord) like an incident report: each record describes exactly one change. These objects have properties:
 
 - `type` – mutation type, one of
   - `"attributes"`: attribute modified
@@ -51,7 +55,7 @@ Then after any changes, the `callback` is executed: changes are passed in the fi
 - `attributeName/attributeNamespace` – the name/namespace (for XML) of the changed attribute,
 - `oldValue` – the previous value, only for attribute or text changes, if the corresponding option is set `attributeOldValue`/`characterDataOldValue`.
 
-For example, here’s a `<div>` with a `contentEditable` attribute. That attribute allows us to focus on it and edit.
+For example, here’s a `<div>` with a `contentEditable` attribute. That attribute lets us focus on it and edit — like switching a page into "type directly on it" mode.
 
 ```
 <div contentEditable id="elem">Click and <b>edit</b>, please</div>
@@ -81,7 +85,7 @@ mutationRecords = [{
 }];
 ```
 
-If we make more complex editing operations, e.g. remove the `<b>edit</b>`, the mutation event may contain multiple mutation records:
+If we do a more complex editing operation, e.g. remove the whole `<b>edit</b>`, the mutation event may carry multiple mutation records at once:
 
 ```
 mutationRecords = [{
@@ -102,23 +106,27 @@ mutationRecords = [{
 
 So, `MutationObserver` allows to react on any changes within DOM subtree.
 
+> **One-line summary:** `MutationObserver` is a "camera" for the DOM — create it with a callback, attach it with `observe(node, config)`, and every change arrives as a MutationRecord incident report.
+
 ## [Usage for integration](#usage-for-integration)
 
-When such thing may be useful?
+This section answers the practical question: what is an observer actually good for?
 
-Imagine the situation when you need to add a third-party script that contains useful functionality, but also does something unwanted, e.g. shows ads `<div class="ads">Unwanted ads</div>`.
+Imagine the situation when you need to add a third-party script. It contains useful functionality, but also does something unwanted, e.g. shows ads `<div class="ads">Unwanted ads</div>`.
 
-Naturally, the third-party script provides no mechanisms to remove it.
+Naturally, the third-party script provides no mechanism to remove it. Like a coffee machine that comes with a wall calendar glued on — you have to peel it off yourself.
 
 Using `MutationObserver`, we can detect when the unwanted element appears in our DOM and remove it.
 
-There are other situations when a third-party script adds something into our document, and we’d like to detect, when it happens, to adapt our page, dynamically resize something etc.
+There are other situations when a third-party script adds something into our document, and we’d like to detect when it happens, to adapt our page, dynamically resize something etc.
 
 `MutationObserver` allows to implement this.
 
+> **One-line summary:** When an outside script inserts something you don’t control, the observer catches it red-handed so you can react right away.
+
 ## [Usage for architecture](#usage-for-architecture)
 
-There are also situations when `MutationObserver` is good from architectural standpoint.
+This section shows a cleaner architectural use: gather one repetitive job into a single place.
 
 Let’s say we’re making a website about programming. Naturally, articles and other materials may contain source code snippets.
 
@@ -133,9 +141,9 @@ Such snippet in an HTML markup looks like this:
 ...
 ```
 
-For better readability and at the same time, to beautify it, we’ll be using a JavaScript syntax highlighting library on our site, like [Prism.js](https://prismjs.com/). To get syntax highlighting for above snippet in Prism, `Prism.highlightElement(pre)` is called, which examines the contents of such `pre` elements and adds special tags and styles for colored syntax highlighting into those elements, similar to what you see in examples here, on this page.
+For better readability and, at the same time, to beautify it, we’ll use a JavaScript syntax highlighting library on our site, like [Prism.js](https://prismjs.com/). Syntax highlighting is like highlighting a book with colored markers — code turns red, green, blue, and your eyes stop drowning in gray text. To get syntax highlighting for the above snippet in Prism, `Prism.highlightElement(pre)` is called, which examines the contents of such `pre` elements and adds special tags and styles for colored syntax highlighting into those elements, similar to what you see in examples here, on this page.
 
-When exactly should we run that highlighting method? Well, we can do it on `DOMContentLoaded` event, or put the script at the bottom of the page. The moment our DOM is ready, we can search for elements `pre[class*="language"]` and call `Prism.highlightElement` on them:
+Now the tricky part: when and where should we run that highlighting method? Well, we can do it on `DOMContentLoaded` event, or put the script at the bottom of the page. The moment our DOM is ready, we can search for elements `pre[class*="language"]` and call `Prism.highlightElement` on them:
 
 ```
 // highlight all code snippets on the page
@@ -155,7 +163,7 @@ The new `article` HTML may contain code snippets. We need to call `Prism.highlig
 
 **Where and when to call `Prism.highlightElement` for a dynamically loaded article?**
 
-We could append that call to the code that loads an article, like this:
+The blunt way: append that call to the code that loads an article, like this:
 
 ```
 let article = /* fetch new content from server */
@@ -165,7 +173,7 @@ let snippets = articleElem.querySelectorAll('pre[class*="language-"]');
 snippets.forEach(elem => Prism.highlightElement(elem));
 ```
 
-…But, imagine if we have many places in the code where we load our content – articles, quizzes, forum posts, etc. Do we need to put the highlighting call everywhere, to highlight the code in content after loading? That’s not very convenient.
+…But, imagine if we have many places in the code where we load our content – articles, quizzes, forum posts, etc. Do we need to put the highlighting call everywhere? That’s like reminding every family member to switch off the lights when leaving a room — tiring and easy to forget.
 
 And what if the content is loaded by a third-party module? For example, we have a forum written by someone else, that loads content dynamically, and we’d like to add syntax highlighting to it. No one likes patching third-party scripts.
 
@@ -173,11 +181,11 @@ Luckily, there’s another option.
 
 We can use `MutationObserver` to automatically detect when code snippets are inserted into the page and highlight them.
 
-So we’ll handle the highlighting functionality in one place, relieving us from the need to integrate it.
+So we’ll handle the highlighting functionality in one place, relieving us from the need to integrate it everywhere.
 
 ### [Dynamic highlight demo](#dynamic-highlight-demo)
 
-Here’s the working example.
+This section is a working example, so you can watch the observer "catch" new code and color it.
 
 If you run this code, it starts observing the element below and highlighting any code snippets that appear there:
 
@@ -233,13 +241,17 @@ demoElem.innerHTML = `A code snippet is below:
 
 Now we have `MutationObserver` that can track all highlighting in observed elements or the whole `document`. We can add/remove code snippets in HTML without thinking about it.
 
+> **One-line summary:** Instead of calling the highlighter everywhere content gets loaded, let the observer catch freshly inserted code and color it — one place handles it all.
+
 ## [Additional methods](#additional-methods)
+
+This section adds two control methods: one to stop watching, one to fetch leftover reports.
 
 There’s a method to stop observing the node:
 
 - `observer.disconnect()` – stops the observation.
 
-When we stop the observing, it might be possible that some changes were not yet processed by the observer. In such cases, we use
+When we stop the observing, it might be possible that some changes were not yet processed by the observer. In such cases, we use:
 
 - `observer.takeRecords()` – gets a list of unprocessed mutation records – those that happened, but the callback has not handled them.
 
@@ -256,15 +268,17 @@ observer.disconnect();
 ...
 ```
 
-Records returned by `observer.takeRecords()` are removed from the processing queue
+Note: records returned by `observer.takeRecords()` are removed from the processing queue.
 
-The callback won’t be called for records, returned by `observer.takeRecords()`.
+The callback won’t be called for records returned by `observer.takeRecords()`. In plain words: once you’ve taken the report, the camera won’t mention it again.
 
 Garbage collection interaction
 
-Observers use weak references to nodes internally. That is, if a node is removed from the DOM, and becomes unreachable, then it can be garbage collected.
+Observers use weak references to nodes internally. A weak reference is like writing someone’s phone number on a sticky note — that person can still "disappear" (get cleaned from memory) and you have no way to keep them around. That is, if a node is removed from the DOM, and becomes unreachable, then it can be garbage collected.
 
 The mere fact that a DOM node is observed doesn’t prevent the garbage collection.
+
+> **One-line summary:** `disconnect()` stops watching, `takeRecords()` grabs still-unprocessed changes, and observing a node does not save it from garbage collection.
 
 ## [Summary](#summary)
 
@@ -273,3 +287,5 @@ The mere fact that a DOM node is observed doesn’t prevent the garbage collecti
 We can use it to track changes introduced by other parts of our code, as well as to integrate with third-party scripts.
 
 `MutationObserver` can track any changes. The config “what to observe” options are used for optimizations, not to spend resources on unneeded callback invocations.
+
+> **One-line summary:** `MutationObserver` = a camera for the DOM: it reports every change, fits anywhere code touches the DOM, and the right config keeps it cheap.

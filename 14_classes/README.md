@@ -2,31 +2,16 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này là "bản đồ" của toàn chương class: nó là gì, bên trong là gì, và gồm những thành phần nào — đọc trước khi vào từng bài con.
+
+Vậy class là gì? Hãy hình dung một **khuôn làm bánh**: bạn không ăn được cái khuôn, nhưng từ nó đúc ra bao nhiêu chiếc bánh (instance) đều giống hệt nhau. Cái thú vị của JS: khuôn này được **chế từ chính nguyên liệu cũ** (prototype) — cùng một cỗ máy, chỉ được đóng hộp đẹp hơn.
+
 **Class** là cú pháp (ES6, 2015) để tạo **khuôn mẫu (blueprint)** sinh ra các object giống nhau. Quan trọng: class trong JS chỉ là **syntactic sugar** trên nền **prototype** — bản chất vẫn là function constructor + prototype chain, chỉ được viết gọn và rõ ràng hơn.
 
-```js
-class Course {
-  constructor(name, price) {
-    this.name = name;
-    this.price = price;
-  }
-  getName() {
-    return this.name;
-  }
-}
-const c = new Course("JS", 100);
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Dưới bề mặt, class trên tương đương với:
-```js
-function Course(name, price) {
-  this.name = name;
-  this.price = price;
-}
-Course.prototype.getName = function() {
-  return this.name;
-};
-```
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
 
 Các thành phần của class:
 - **`constructor()`** — hàm khởi tạo, tự chạy khi `new`.
@@ -35,59 +20,19 @@ Các thành phần của class:
 - **`static`** — thuộc tính/phương thức gắn với class, không phải instance.
 - **`#field`** — thuộc tính **private** (ES2022), chỉ truy cập bên trong class.
 
+> **Tóm gọn 1 câu:** Class = khuôn đúc object, được "đóng gói đẹp" từ prototype — biết vậy thì mọi hành vi lạ của class đều giải thích được bằng prototype.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này cho xem hai cách khai báo class (declaration và expression) kèm bảng "ai truy cập được ai" giữa các thành viên.
 
 ### Class declaration
 
-```js
-class ClassName {
-  // Constructor
-  constructor(param1, param2) {
-    this.param1 = param1;
-    this.param2 = param2;
-  }
-  
-  // Instance method
-  method1() {
-    return this.param1;
-  }
-  
-  // Getter
-  get computed() {
-    return this.param1 + this.param2;
-  }
-  
-  // Setter
-  set computed(value) {
-    this.param1 = value;
-  }
-  
-  // Static method
-  static staticMethod() {
-    return "called on class";
-  }
-  
-  // Private field (ES2022)
-  #privateField = 42;
-  
-  #privateMethod() {
-    return this.#privateField;
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-class-declaration.js`](examples/03-class-declaration.js)
 
 ### Class expression
 
-```js
-const ClassName = class {
-  constructor() { ... }
-};
-
-// Named class expression (name available inside class)
-const Foo = class Foo {
-  static isFoo() { return this === Foo; }
-};
-```
+> 📄 **Code ví dụ:** [`examples/04-class-expression.js`](examples/04-class-expression.js)
 
 ### Bảng thành viên class
 
@@ -100,7 +45,11 @@ const Foo = class Foo {
 | Getter `get x()` | `instance.x` | `user.name` |
 | Setter `set x(v)` | `instance.x = v` | `user.name = "New"` |
 
+> **Cách đọc bảng này:** đọc cột "Truy cập từ" để nhớ mỗi thành viên có một "cửa ra vào" riêng — nhớ constructor qua `new`, static qua tên class, còn private chỉ trong class.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tổng hợp lý do dùng class — đọc để thấy nó gom bao nhiêu tiện lợi vào một cú pháp.
 
 1. **Cú pháp sạch, dễ đọc** so với function constructor + prototype thủ công.
 2. **Kế thừa bằng `extends` + `super()`** rõ ràng như các ngôn ngữ OOP khác.
@@ -111,69 +60,37 @@ const Foo = class Foo {
 7. **Code organization** — gom data + behavior vào một khuôn mẫu.
 8. **Memory efficient** — methods trên prototype, không tạo lại mỗi instance.
 
+> **Tóm gọn 1 câu:** Class cho bạn cú pháp sạch, kế thừa rõ ràng, đóng gói thật — mà vẫn tiết kiệm bộ nhớ nhờ prototype.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" — năm bẫy đều bắt nguồn từ tính chất syntactic sugar của class.
 
 ### Bẫy 1: Class không được hoisting — phải khai báo trước khi dùng
 
-```js
-const obj = new MyClass(); // ❌ ReferenceError
-class MyClass {} // ✅ khai báo sau
-
-// So với function declaration:
-const obj2 = new MyFunc(); // ✅ works (hoisting)
-function MyFunc() {}
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-1-class-khong-uoc-hoisting-phai-khai.js`](examples/05-bay-1-class-khong-uoc-hoisting-phai-khai.js)
 
 ### Bẫy 2: Thân class luôn chạy strict mode
 
-```js
-class Foo {
-  method() {
-    console.log(this); // undefined nếu gọi không đúng cách
-  }
-}
-// Không thể tắt strict mode trong class
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-2-than-class-luon-chay-strict-mode.js`](examples/06-bay-2-than-class-luon-chay-strict-mode.js)
 
 ### Bẫy 3: Method không tự bind `this`
 
-```js
-class Button {
-  constructor(label) { this.label = label; }
-  click() { console.log(this.label); }
-}
-const btn = new Button("Submit");
-const fn = btn.click;
-fn(); // ❌ undefined — this mất context
-// Fix: btn.click.bind(btn) hoặc arrow field
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-3-method-khong-tu-bind-this.js`](examples/07-bay-3-method-khong-tu-bind-this.js)
 
 ### Bẫy 4: `super()` bắt buộc trước `this` trong subclass constructor
 
-```js
-class Animal {}
-class Dog extends Animal {
-  constructor() {
-    this.legs = 4; // ❌ ReferenceError
-    super();       // ✅ phải trước this
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-4-super-bat-buoc-truoc-this-trong.js`](examples/08-bay-4-super-bat-buoc-truoc-this-trong.js)
 
 ### Bẫy 5: Class methods không tự động bind trong React
 
-```jsx
-class MyComponent extends React.Component {
-  handleClick() { console.log(this.state); }
-  render() {
-    return <button onClick={this.handleClick}>Click</button>;
-    // ❌ this.handleClick là undefined khi gọi
-    // Fix: constructor bind hoặc arrow method
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-5-class-methods-khong-tu-ong-bind.jsx`](examples/09-bay-5-class-methods-khong-tu-ong-bind.jsx)
+
+> **Tóm gọn 1 câu:** Không hoisting, strict mode ngầm, `this` không tự gắn — ba tính chất "lặng lẽ" này là nguồn gốc của mọi bẫy class.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ chỗ nào class tỏa sáng — quy tắc ngón tay: cần "khuôn" có data + hành vi cho nhiều object.
 
 1. **Mô hình hóa đối tượng** có dữ liệu + hành vi: User, Product, Order...
 2. **Cần kế thừa và tái sử dụng code** giữa các "loại" đối tượng.
@@ -182,171 +99,43 @@ class MyComponent extends React.Component {
 5. **Library/API design** — public class interface cho developer khác dùng.
 6. **Stateful objects** — object cần giữ state và có methods thao tác state.
 
+> **Tóm gọn 1 câu:** Khi bạn thấy mình đang định nghĩa "một loại đồ vật" (User, Order...) chứ không phải một việc đơn lẻ — đó là lúc viết class.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ — từ class cơ bản đến mixin và pattern giả abstract.
 
 ### Ví dụ 1: Basic class
 
-```js
-class Animal {
-  constructor(name) {
-    this.name = name;
-  }
-  speak() {
-    console.log(this.name + " makes noise");
-  }
-}
-class Dog extends Animal {
-  speak() {
-    super.speak();          // gọi phương thức cha
-    console.log(this.name + " barks");
-  }
-}
-new Dog("Rex").speak();
-// Rex makes noise
-// Rex barks
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-basic-class.js`](examples/10-vi-du-1-basic-class.js)
 
 ### Ví dụ 2: Class với getter/setter
 
-```js
-class BankAccount {
-  constructor(owner, balance = 0) {
-    this.#owner = owner;
-    this.#balance = balance;
-  }
-  
-  get balance() { return this.#balance; }
-  get owner() { return this.#owner; }
-  
-  deposit(amount) {
-    if (amount <= 0) throw new Error("Must be positive");
-    this.#balance += amount;
-  }
-  
-  withdraw(amount) {
-    if (amount > this.#balance) throw new Error("Insufficient funds");
-    this.#balance -= amount;
-  }
-}
-
-const account = new BankAccount("Alice", 1000);
-account.deposit(500);
-console.log(account.balance); // 1500
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-class-voi-getter-setter.js`](examples/11-vi-du-2-class-voi-getter-setter.js)
 
 ### Ví dụ 3: Static methods và fields
 
-```js
-class Counter {
-  static count = 0;           // static field (ES2022)
-  
-  static increment() {
-    Counter.count++;
-  }
-  
-  static reset() {
-    Counter.count = 0;
-  }
-}
-
-Counter.increment();
-Counter.increment();
-console.log(Counter.count); // 2
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-static-methods-va-fields.js`](examples/12-vi-du-3-static-methods-va-fields.js)
 
 ### Ví dụ 4: Private fields encapsulation
 
-```js
-class SecureStorage {
-  #data = {};
-  #encryptionKey;
-  
-  constructor(key) {
-    this.#encryptionKey = key;
-  }
-  
-  set(key, value) {
-    this.#data[key] = this.#encrypt(value, this.#encryptionKey);
-  }
-  
-  get(key) {
-    return this.#decrypt(this.#data[key], this.#encryptionKey);
-  }
-  
-  #encrypt(value, key) { /* ... */ return value; }
-  #decrypt(value, key) { /* ... */ return value; }
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-private-fields-encapsulation.js`](examples/13-vi-du-4-private-fields-encapsulation.js)
 
 ### Ví dụ 5: Class với array of instances
 
-```js
-class Course {
-  static all = [];
-  static count() { return Course.all.length; }
-  
-  constructor(name, price) {
-    this.name = name;
-    this.price = price;
-    Course.all.push(this);
-  }
-}
-
-new Course("HTML", 0);
-new Course("CSS", 0);
-new Course("JS", 100);
-console.log(Course.count()); // 3
-console.log(Course.all[0].name); // "HTML"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-class-voi-array-of-instances.js`](examples/14-vi-du-5-class-voi-array-of-instances.js)
 
 ### Ví dụ 6: Mixin pattern với class
 
-```js
-const Flyable = {
-  fly() { return `${this.name} is flying!`; }
-};
-
-const Swimmable = {
-  swim() { return `${this.name} is swimming!` };
-};
-
-class Duck {
-  constructor(name) { this.name = name; }
-}
-Object.assign(Duck.prototype, Flyable, Swimmable);
-
-const donald = new Duck("Donald");
-console.log(donald.fly()); // "Donald is flying!"
-console.log(donald.swim()); // "Donald is swimming!"
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-mixin-pattern-voi-class.js`](examples/15-vi-du-6-mixin-pattern-voi-class.js)
 
 ### Ví dụ 7: Abstract-like class pattern
 
-```js
-class Shape {
-  constructor(color) {
-    if (new.target === Shape) {
-      throw new Error("Cannot instantiate Abstract class");
-    }
-    this.color = color;
-  }
-  area() {
-    throw new Error("Method 'area()' must be implemented");
-  }
-}
-
-class Circle extends Shape {
-  constructor(color, radius) {
-    super(color);
-    this.radius = radius;
-  }
-  area() {
-    return Math.PI * this.radius ** 2;
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-abstract-like-class-pattern.js`](examples/16-vi-du-7-abstract-like-class-pattern.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt class cạnh ba cách tạo object khác — bảng tham khảo khi bạn chọn pattern cho project.
 
 | Approach | Syntax | Inheritance | Private fields | Browser support |
 |----------|--------|-------------|----------------|-----------------|
@@ -355,7 +144,11 @@ class Circle extends Shape {
 | Object.create | Functional | Prototype chain | Symbols | All modern |
 | Factory function | Flexible | Composition | Closures | All |
 
+> **Cách đọc bảng này:** cột Private fields cho thấy class là pattern duy nhất có encapsulation "chính chủ" với `#` — điểm quyết định khi so với constructor function và factory.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" viết class hiệu quả và dễ bảo trì.
 
 - **Methods trên prototype** — chỉ tồn tại 1 bản, tiết kiệm bộ nhớ so với định nghĩa trong constructor.
 - **Arrow field methods** (`method = () => {}`) tự bind this — tiện trong React nhưng tạo method mới mỗi instance.
@@ -363,6 +156,8 @@ class Circle extends Shape {
 - **Static methods** cho utility không cần instance state.
 - **Private fields `#`** — enforce encapsulation, nhưng không compile-time enforced (reflect có thể access).
 - **Use `instanceof`** cẩn thận — cross-iframe/window khác nhau có thể sai.
+
+> **Tóm gọn 1 câu:** Dùng class như dùng khuôn: method lên prototype, kế thừa nông, private khi cần — và luôn nhớ khuôn này đúc trên nền prototype.
 
 ## 🔗 Liên kết chéo
 

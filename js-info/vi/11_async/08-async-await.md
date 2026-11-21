@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Có một cú pháp đặc biệt để làm việc với promises theo cách thoải mái hơn, được gọi là "async/await". Nó rất dễ hiểu và sử dụng.
+Bài này nói về "async/await" — cú pháp giúp bạn làm việc với promise dễ chịu hơn nhiều. Nếu bạn từng thấy `.then` xếp tầng dài loằng ngoằng, đây chính là "liều thuốc". Promise giống phiếu nhận đồ ở tiệm sửa xe: đưa xe đi sửa, nhận phiếu, phiếu sẽ "có giá trị" khi xe xong.
 
 ## [Async functions](#async-functions)
 
-Hãy bắt đầu với từ khóa `async`. Nó có thể được đặt trước một hàm, như thế này:
+Bắt đầu với từ khóa `async`. Đây là "nhãn dán" bạn gắn trước một hàm, như thế này:
 
 ```
 async function f() {
@@ -16,9 +16,9 @@ async function f() {
 }
 ```
 
-Từ "async" trước một hàm có nghĩa một thứ đơn giản: một hàm luôn trả về một promise. Các giá trị khác được gói gọn trong một promise đã resolved tự động.
+Gắn "async" vào hàm chỉ có một nghĩa: hàm đó luôn trả về một promise. Giá trị thường (số, chuỗi…) được gói vào phiếu tự động.
 
-Ví dụ, hàm này trả về một promise đã resolved với kết quả của `1`; hãy kiểm tra nó:
+Ví dụ: hàm dưới đây trả về phiếu đã "xong việc" với kết quả là `1`. Thử xem:
 
 ```
 async function f() {
@@ -28,7 +28,7 @@ async function f() {
 f().then(alert); // 1
 ```
 
-…Chúng ta có thể explicitly return một promise, điều đó sẽ giống nhau:
+…Bạn cũng có thể tự trả về một promise sẵn. Kết quả y hệt:
 
 ```
 async function f() {
@@ -38,20 +38,22 @@ async function f() {
 f().then(alert); // 1
 ```
 
-Vì vậy, `async` đảm bảo rằng hàm trả về một promise, và gói các non-promise trong đó. Đơn giản đủ, phải không? Nhưng không chỉ có vậy. Có một từ khóa khác, `await`, chỉ hoạt động bên trong các hàm `async`, và nó rất tuyệt.
+Tóm lại: `async` đảm bảo hàm luôn trả về promise, và tự gói giá trị thường vào promise. Đơn giản vậy thôi — nhưng chưa hết. Còn một từ khóa nữa, `await`, chỉ sống bên trong hàm `async`. Và nó mới là "nhân vật chính".
+
+> **Tóm gọn 1 câu:** Từ khóa `async` biến mọi hàm thành "quầy trả phiếu" — luôn đưa ra một promise, dù bạn return cái gì đi nữa.
 
 ## [Await](#await)
 
-Cú pháp:
+Mục này giải thích `await` — cách "đứng chờ" lấy kết quả từ promise. Cú pháp:
 
 ```
 // chỉ hoạt động bên trong các hàm async
 let value = await promise;
 ```
 
-Từ khóa `await` làm cho JavaScript chờ cho đến khi promise settle và trả về kết quả của nó.
+Từ khóa `await` bảo JavaScript: "đứng chờ cho tới khi phiếu này xong, rồi mới làm tiếp". "Settle" nghĩa là phiếu đã có kết quả cuối — hoặc xong (resolve) hoặc hỏng (reject).
 
-Dưới đây là một ví dụ với một promise resolve sau 1 giây:
+Dưới đây là ví dụ với một promise xong sau 1 giây:
 
 ```
 async function f() {
@@ -68,11 +70,11 @@ async function f() {
 f();
 ```
 
-Execution của hàm "dừng lại" ở dòng `(*)` và tiếp tục khi promise settle, với `result` trở thành kết quả của nó. Vì vậy mã ở trên hiển thị "done!" trong một giây.
+Hàm "đứng hình" ở dòng `(*)`. Khi promise xong, nó chạy tiếp và `result` nhận kết quả. Nên mã trên hiển thị "done!" sau một giây.
 
-Hãy nhấn mạnh: `await` về mặt ngữ nghĩa làm tạm dừng execution của hàm cho đến khi promise settle, và sau đó tiếp tục nó với kết quả promise. Điều đó không tiêu tốn bất kỳ tài nguyên CPU nào, vì engine JavaScript có thể làm các công việc khác trong thời gian đó: thực thi các script khác, xử lý events, v.v.
+Cần nói rõ: `await` "đóng băng" hàm cho tới khi promise xong, rồi chạy tiếp với kết quả đó. Nhưng nó không đốt CPU nào cả. Giống như bạn gọi món rồi ngồi thảnh thơi — bếp vẫn nấu, nhân viên phục vụ vẫn chạy bàn, engine JavaScript vẫn xử lý script khác và events trong lúc chờ.
 
-Nó chỉ là một cú pháp thanh lịch hơn để nhận kết quả promise so với `promise.then`. Và, dễ đọc và viết hơn.
+Nó chỉ là cách nhận kết quả promise "mượt" hơn `promise.then`. Đọc và viết cũng dễ hơn hẳn.
 
 Không thể sử dụng `await` trong các hàm thông thường
 
@@ -85,12 +87,12 @@ function f() {
 }
 ```
 
-Chúng ta có thể nhận được lỗi này nếu chúng ta quên đặt `async` trước một hàm. Như đã nêu trước đó, `await` chỉ hoạt động bên trong một hàm `async`.
+Chúng ta có thể nhận lỗi này nếu quên gắn `async` trước một hàm. Hãy nhớ: `await` chỉ sống trong hàm `async`.
 
-Hãy lấy ví dụ `showAvatar()` từ chương [Chuỗi Promises](/promise-chaining) và viết lại nó bằng cách sử dụng `async/await`:
+Để thấy sức mạnh thật sự, hãy lấy ví dụ `showAvatar()` từ chương [Chuỗi Promises](/promise-chaining) và viết lại bằng `async/await`:
 
-1. Chúng ta sẽ cần thay thế các cuộc gọi `.then` với `await`.
-2. Cũng nên làm cho hàm `async` để chúng hoạt động.
+1. Thay các cuộc gọi `.then` bằng `await`.
+2. Gắn `async` trước hàm để `await` hoạt động.
 
 ```
 async function showAvatar() {
@@ -120,11 +122,13 @@ async function showAvatar() {
 showAvatar();
 ```
 
-Rất sạch và dễ đọc, phải không? Tốt hơn nhiều so với trước đây.
+Sạch và dễ đọc hẳn lên, đúng không? Giống như đi từ đường đông xe sang con ngõ vắng.
+
+> **Tóm gọn 1 câu:** `await` giúp JavaScript "đứng chờ" lấy kết quả promise ngay tại chỗ — chỉ dùng được trong hàm `async`, nhưng không tốn CPU vì engine vẫn chạy việc khác.
 
 Trình duyệt hiện đại cho phép top-level `await` trong modules
 
-Trong các trình duyệt hiện đại, `await` ở top level hoạt động tốt, khi chúng ta đang ở bên trong một module. Chúng ta sẽ đề cập đến modules trong bài viết [Modules, introduction](/modules-intro).
+Tin vui: trong trình duyệt hiện đại, bạn có thể dùng `await` ngay "trên mặt đất" — tức là ngoài mọi hàm — miễn là đang ở trong một module. Modules sẽ được nói kỹ trong bài [Modules, introduction](/modules-intro).
 
 Ví dụ:
 
@@ -136,7 +140,7 @@ let user = await response.json();
 console.log(user);
 ```
 
-Nếu chúng ta không sử dụng modules, hoặc phải hỗ trợ [các trình duyệt cũ](https://caniuse.com/mdn-javascript_operators_await_top_level), có một công thức phổ quát: gói vào một anonymous async function.
+Nếu bạn không dùng modules, hoặc phải ôm [các trình duyệt cũ](https://caniuse.com/mdn-javascript_operators_await_top_level), có một "công thức dân gian" phổ biến: bọc code vào một hàm async ẩn danh rồi gọi luôn.
 
 Như thế này:
 
@@ -150,9 +154,9 @@ Như thế này:
 
 `await` chấp nhận "thenables"
 
-Giống như `promise.then`, `await` cho phép chúng ta sử dụng các đối tượng thenable (những cái có phương thức `then` có thể gọi được). Ý tưởng là một đối tượng của bên thứ ba có thể không phải là promise, nhưng tương thích promise: nếu nó hỗ trợ `.then`, điều đó là đủ để sử dụng nó với `await`.
+Giống như `promise.then`, `await` cũng ăn khớp với "thenable" — đối tượng bất kỳ có phương thức `then` gọi được. Ví von thực tế: tiệm nào in "chấp nhận thanh toán MOMO" thì bạn quẹt MOMO được, dù nó không hẳn là ví MOMO chính chủ. Đối tượng của thư viện thứ ba có thể không phải promise, nhưng chỉ cần có `.then` là `await` chịu chơi.
 
-Dưới đây là một lớp `Thenable` demo; `await` bên dưới chấp nhận các instances của nó:
+Dưới đây là một lớp `Thenable` demo; `await` chấp nhận các instances của nó:
 
 ```
 class Thenable {
@@ -175,11 +179,11 @@ async function f() {
 f();
 ```
 
-Nếu `await` nhận được một đối tượng non-promise với `.then`, nó gọi phương thức đó cung cấp các hàm tích hợp `resolve` và `reject` như các đối số (giống như nó làm cho executor `Promise` thông thường). Sau đó `await` chờ cho đến khi một trong số chúng được gọi (trong ví dụ ở trên nó xảy ra ở dòng `(*)`) và sau đó tiếp tục với kết quả.
+Khi `await` gặp một đối tượng không phải promise nhưng có `.then`, nó gọi phương thức đó và đưa vào hai hàm có sẵn `resolve` và `reject` làm đối số (giống với executor của `Promise` thường). Rồi `await` đứng chờ tới khi một trong hai được gọi (ở ví dụ trên là dòng `(*)`), sau đó chạy tiếp với kết quả.
 
 Async class methods
 
-Để khai báo một async class method, chỉ cần thêm `async` trước nó:
+Để khai báo một async class method, chỉ cần gắn `async` trước nó:
 
 ```
 class Waiter {
@@ -193,11 +197,13 @@ new Waiter()
   .then(alert); // 1 (điều này giống như (result => alert(result)))
 ```
 
-Ý nghĩa là giống nhau: nó đảm bảo rằng giá trị trả về là một promise và kích hoạt `await`.
+Ý nghĩa không đổi: phương thức luôn trả về promise, và `await` được bật bên trong nó.
+
+> **Tóm gọn 1 câu:** `await` đứng chờ lấy kết quả ngay tại chỗ, chấp nhận cả promise lẫn "thenable", và dùng được trong hàm async lẫn class method async.
 
 ## [Xử lý lỗi](#error-handling)
 
-Nếu một promise resolve bình thường, thì `await promise` trả về kết quả. Nhưng trong trường hợp rejection, nó ném lỗi, giống như nếu có một câu lệnh `throw` ở dòng đó.
+Mục này trả lời câu hỏi quan trọng: nếu promise "hỏng" thì `await` xử lý sao? Nếu promise xong bình thường, `await promise` trả về kết quả. Nếu promise bị reject, `await` ném lỗi — y như có lệnh `throw` ngay tại dòng đó.
 
 Mã này:
 
@@ -207,7 +213,7 @@ async function f() {
 }
 ```
 
-…Giống như mã này:
+…Giống hệt mã này:
 
 ```
 async function f() {
@@ -215,9 +221,9 @@ async function f() {
 }
 ```
 
-Trong các tình huống thực tế, promise có thể mất một số thời gian trước khi nó reject. Trong trường hợp đó sẽ có một độ trễ trước khi `await` ném lỗi.
+Trong đời thực, promise có thể hỏng sau một khoảng chờ. Khi đó sẽ có độ trễ trước khi `await` ném lỗi ra.
 
-Chúng ta có thể bắt lỗi đó bằng cách sử dụng `try..catch`, giống như một `throw` thông thường:
+Và tin tốt là bạn bắt lỗi bằng `try..catch` quen thuộc, y như bắt `throw` thường:
 
 ```
 async function f() {
@@ -232,7 +238,7 @@ async function f() {
 f();
 ```
 
-Trong trường hợp có lỗi, điều khiển nhảy đến khối `catch`. Chúng ta cũng có thể gói nhiều dòng:
+Khi có lỗi, chương trình "nhảy" ngay vào khối `catch`. Bạn cũng có thể ôm nhiều dòng vào một `try`:
 
 ```
 async function f() {
@@ -249,7 +255,7 @@ async function f() {
 f();
 ```
 
-Nếu chúng ta không có `try..catch`, thì promise được tạo bởi cuộc gọi của hàm async `f()` sẽ trở nên rejected. Chúng ta có thể thêm `.catch` để xử lý nó:
+Nếu không có `try..catch` nào, promise do hàm async `f()` tạo ra sẽ rơi vào trạng thái rejected. Bạn có thể gắn `.catch` để xử lý:
 
 ```
 async function f() {
@@ -260,17 +266,17 @@ async function f() {
 f().catch(alert); // TypeError: failed to fetch // (*)
 ```
 
-Nếu chúng ta quên thêm `.catch` ở đó, thì chúng ta nhận được một lỗi promise không được xử lý (có thể xem trong console). Chúng ta có thể bắt các lỗi như vậy bằng cách sử dụng handler sự kiện toàn cục `unhandledrejection` như được mô tả trong chương [Xử lý lỗi với promises](/promise-error-handling).
+Nếu quên thêm `.catch`, bạn sẽ có một lỗi promise "rơi tự do" không ai bắt (thấy được trong console). Có thể bắt các lỗi này qua handler sự kiện toàn cục `unhandledrejection` — mô tả trong chương [Xử lý lỗi với promises](/promise-error-handling).
 
 `async/await` và `promise.then/catch`
 
-Khi chúng ta sử dụng `async/await`, chúng ta hiếm khi cần `.then`, vì `await` xử lý việc chờ đợi cho chúng ta. Và chúng ta có thể sử dụng `try..catch` thông thường thay vì `.catch`. Điều đó thường (nhưng không phải lúc nào) thuận tiện hơn.
+Khi dùng `async/await`, bạn hiếm khi cần `.then` — `await` lo phần chờ đợi sẵn. Và bạn dùng `try..catch` thường thay cho `.catch`. Nói chung tiện hơn, dù không phải lúc nào cũng vậy.
 
-Nhưng ở top level của mã, khi chúng ta đang ngoài bất kỳ hàm `async` nào, chúng ta không thể sử dụng `await` về mặt cú pháp, vì vậy đó là một practice thông thường để thêm `.then/catch` để xử lý kết quả cuối cùng hoặc lỗi tràn, như trong dòng `(*)` của ví dụ ở trên.
+Nhưng ở "mặt đất" — ngoài mọi hàm async — bạn không thể dùng `await` (syntax không cho phép). Nên cách làm quen thuộc là gắn `.then/catch` để xử lý kết quả cuối hoặc lỗi tràn ra, như dòng `(*)` ở ví dụ trên.
 
 `async/await` hoạt động tốt với `Promise.all`
 
-Khi chúng ta cần chờ nhiều promise, chúng ta có thể gói chúng trong `Promise.all` và sau đó `await`:
+Khi cần chờ nhiều promise cùng lúc, hãy gói chúng vào `Promise.all` rồi `await`:
 
 ```
 // chờ mảng kết quả
@@ -281,23 +287,29 @@ let results = await Promise.all([
 ]);
 ```
 
-Trong trường hợp có lỗi, nó được propagate như thông thường, từ promise thất bại đến `Promise.all`, và sau đó trở thành exception mà chúng ta có thể bắt bằng cách sử dụng `try..catch` xung quanh cuộc gọi.
+Khi có lỗi, lỗi được "truyền lên" như thường lệ: từ promise hỏng đến `Promise.all`, rồi thành exception mà bạn bắt được bằng `try..catch` bao ngoài.
+
+> **Tóm gọn 1 câu:** Promise hỏng thì `await` ném lỗi ngay tại chỗ — bắt bằng `try..catch` bên trong, hoặc `.catch` bên ngoài, và ghép cặp ngon với `Promise.all`.
 
 ## [Tóm tắt](#summary)
 
-Từ khóa `async` trước một hàm có hai tác dụng:
+Đây là phần gói lại toàn bộ bài — chốt hai từ khóa để bạn mang về dùng.
 
-1. Làm cho nó luôn trả về một promise.
-2. Cho phép `await` được sử dụng trong nó.
+Gắn `async` trước một hàm thì có hai tác dụng:
 
-Từ khóa `await` trước một promise làm cho JavaScript chờ cho đến khi promise settle, và sau đó:
+1. Luôn trả về một promise.
+2. Cho phép dùng `await` bên trong.
 
-1. Nếu đó là lỗi, một exception được tạo — giống như nếu `throw error` được gọi tại chỗ đó.
+Gắn `await` trước một promise thì JavaScript đứng chờ tới khi promise xong, sau đó:
+
+1. Nếu là lỗi, một exception được ném — như thể `throw error` được gọi ngay tại đó.
 2. Nếu không, nó trả về kết quả.
 
-Kết hợp với nhau chúng cung cấp một framework tuyệt vời để viết mã không đồng bộ dễ đọc và viết.
+Hai từ khóa ghép lại thành bộ công cụ tuyệt vời để viết mã bất đồng bộ dễ đọc, dễ viết. Giống như đổi từ viết thư chờ trả lời sang gọi điện trực tiếp.
 
-Với `async/await` chúng ta hiếm khi cần viết `promise.then/catch`, nhưng chúng ta vẫn không nên quên rằng chúng dựa trên promises, vì đôi khi (ví dụ trong outermost scope) chúng ta phải sử dụng các methods này. Cũng `Promise.all` rất hữu ích khi chúng ta chờ nhiều task cùng lúc.
+Với `async/await`, bạn hiếm khi cần viết `promise.then/catch` — nhưng đừng quên nền móng vẫn là promises. Đôi khi (ví dụ ở scope ngoài cùng) bạn buộc phải dùng các methods này. Và `Promise.all` rất hữu ích khi chờ nhiều task cùng lúc.
+
+> **Tóm gọn 1 câu:** `async` + `await` = hàm luôn trả promise + đứng chờ lấy kết quả ngay tại chỗ, giúp mã bất đồng bộ đọc như mã chạy tuần tự.
 
 ---
 
@@ -309,7 +321,7 @@ Với `async/await` chúng ta hiếm khi cần viết `promise.then/catch`, như
 
 ### [Viết lại bằng async/await](#rewrite-using-async-await)
 
-Viết lại mã ví dụ từ chương [Chuỗi Promises](/promise-chaining) bằng cách sử dụng `async/await` thay vì `.then/catch`:
+Viết lại mã ví dụ từ chương [Chuỗi Promises](/promise-chaining) bằng `async/await` thay cho `.then/catch`:
 
 ```
 function loadJson(url) {
@@ -329,7 +341,7 @@ loadJson('https://javascript.info/no-such-user.json')
 
 lời giải
 
-Các ghi chú ở dưới mã:
+Đây là cách chuyển "dần dần": mỗi `.then` đổi thành một dòng `await`. Xem các ghi chú dưới mã:
 
 ```
 async function loadJson(url) { // (1)
@@ -349,9 +361,9 @@ loadJson('https://javascript.info/no-such-user.json')
 
 Ghi chú:
 
-1. Hàm `loadJson` trở thành `async`.
-2. Tất cả `.then` bên trong được thay thế bằng `await`.
-3. Chúng ta có thể `return response.json()` thay vì awaiting cho nó, như thế này:
+1. Hàm `loadJson` được gắn `async`.
+2. Toàn bộ `.then` bên trong đổi thành `await`.
+3. Có thể `return response.json()` luôn mà không cần `await`, như thế này:
 
    ```
    if (response.status == 200) {
@@ -359,14 +371,16 @@ Ghi chú:
    }
    ```
 
-   Sau đó mã bên ngoài sẽ phải `await` cho promise đó resolve. Trong trường hợp của chúng ta nó không quan trọng.
-4. Lỗi được throw từ `loadJson` được xử lý bởi `.catch`. Chúng ta không thể sử dụng `await loadJson(…)`) ở đó, vì chúng ta không ở trong một hàm `async`.
+   Khi đó mã bên ngoài phải `await` phiếu này resolve. Trong ví dụ của ta thì hai cách như nhau.
+4. Lỗi ném từ `loadJson` được `.catch` bắt. Ở dòng này không thể viết `await loadJson(…)` — vì ta đang đứng ngoài hàm `async`.
+
+> **Tóm gọn 1 câu:** Bài này luyện "phép dịch" cơ bản: mỗi `.then` thành một dòng `await`, và gắn `async` cho hàm.
 
 ### [Viết lại "rethrow" bằng async/await](#rewrite-rethrow-with-async-await)
 
-Dưới đây bạn có thể tìm thấy ví dụ "rethrow". Viết lại nó bằng cách sử dụng `async/await` thay vì `.then/catch`.
+Dưới đây là ví dụ "rethrow" (ném lỗi đi ném lỗi lại). Hãy viết lại bằng `async/await` thay cho `.then/catch`.
 
-Và loại bỏ đệ quy thay thế bằng một loop trong `demoGithubUser`: với `async/await` điều đó trở nên dễ dàng.
+Thêm một việc nữa: bỏ đệ quy, thay bằng một vòng lặp trong `demoGithubUser`. Với `async/await`, việc này dễ như đếm nhịp.
 
 ```
 class HttpError extends Error {
@@ -412,7 +426,7 @@ demoGithubUser();
 
 lời giải
 
-Không có mẹo gì ở đây. Chỉ cần thay thế `.catch` bằng `try..catch` bên trong `demoGithubUser` và thêm `async/await` nơi cần thiết:
+Không có mẹo gì đặc biệt. Chỉ cần thay `.catch` bằng `try..catch` bên trong `demoGithubUser`, rồi gắn `async/await` chỗ cần thiết:
 
 ```
 class HttpError extends Error {
@@ -460,9 +474,11 @@ async function demoGithubUser() {
 demoGithubUser();
 ```
 
+> **Tóm gọn 1 câu:** Vòng lặp `while` + `try..catch` thay thế hoàn hảo cho đệ quy với `.catch` — mỗi lần lỗi 404 thì hỏi lại tên user.
+
 ### [Gọi async từ non-async](#call-async-from-non-async)
 
-Chúng ta có một hàm "thông thường" được gọi là `f`. Bạn có thể gọi hàm `async wait()` và sử dụng kết quả của nó bên trong `f` như thế nào?
+Ta có một hàm "thường" tên là `f`. Làm sao gọi hàm async `wait()` và dùng được kết quả của nó bên trong `f`?
 
 ```
 async function wait() {
@@ -478,13 +494,13 @@ function f() {
 }
 ```
 
-P.S. Bài tập về mặt kỹ thuật rất đơn giản, nhưng câu hỏi khá phổ biến cho các nhà phát triển mới với async/await.
+P.S. Bài này về kỹ thuật thì dễ, nhưng câu hỏi lại rất hay gặp ở người mới làm quen async/await.
 
 lời giải
 
-Đó là trường hợp khi biết cách nó hoạt động bên trong là hữu ích.
+Lúc này thì biết cách mọi thứ chạy bên trong phát huy tác dụng.
 
-Chỉ cần xử lý cuộc gọi `async` như promise và attach `.then` vào nó:
+Chỉ cần coi cuộc gọi hàm async như một promise, rồi gắn `.then` vào:
 
 ```
 async function wait() {
@@ -501,19 +517,21 @@ function f() {
 f();
 ```
 
+> **Tóm gọn 1 câu:** Hàm async vẫn chỉ là promise — ở nơi không dùng được `await`, hãy dùng `.then` như bình thường.
+
 ### [Dangerous Promise.all](#dangerous-promise-all)
 
-`Promise.all` là một cách tuyệt vời để parallelize nhiều hoạt động. Nó đặc biệt hữu ích khi chúng ta cần thực hiện các yêu cầu song song đến nhiều dịch vụ.
+`Promise.all` là cách tuyệt vời để chạy nhiều việc song song. Nó đặc biệt hợp khi cần gửi nhiều yêu cầu cùng lúc tới nhiều dịch vụ.
 
-Tuy nhiên, có một nguy hiểm ẩn giấu. Chúng ta sẽ xem một ví dụ trong bài tập này và khám phá cách tránh nó.
+Nhưng đằng sau nó có một cái bẫy ẩn. Bài tập này sẽ cho bạn thấy bẫy đó — và cách né.
 
-Giả sử chúng ta có một kết nối đến một dịch vụ từ xa, chẳng hạn như cơ sở dữ liệu.
+Giả sử ta có một kết nối tới dịch vụ từ xa, chẳng hạn cơ sở dữ liệu.
 
 Có hai hàm: `connect()` và `disconnect()`.
 
-Khi đã kết nối, chúng ta có thể gửi các yêu cầu bằng cách sử dụng `database.query(...)` — một async function thường trả về kết quả nhưng cũng có thể ném lỗi.
+Khi đã kết nối, ta gửi yêu cầu bằng `database.query(...)` — một hàm async thường trả về kết quả, nhưng đôi khi cũng ném lỗi.
 
-Dưới đây là một implementation đơn giản:
+Dưới đây là một bản triển khai đơn giản:
 
 ```
 let database;
@@ -539,9 +557,9 @@ function disconnect() {
 // disconnect()
 ```
 
-Bây giờ đây là vấn đề.
+Bây giờ mới tới chuyện.
 
-Chúng ta đã viết mã để kết nối và gửi 3 queries song song (tất cả đều mất thời gian khác nhau, ví dụ 100, 200 và 300ms), sau đó disconnect:
+Ta viết code để kết nối, gửi 3 queries song song (mất lần lượt 100, 200 và 300ms), rồi disconnect:
 
 ```
 // Helper function để gọi async function `fn` sau `ms` milliseconds
@@ -572,27 +590,27 @@ async function run() {
 run();
 ```
 
-Hai trong số các queries này không thành công, nhưng chúng ta đủ thông minh để gói cuộc gọi `Promise.all` vào một khối `try..catch`.
+Hai queries trong số này hỏng, nhưng ta "khôn ngoan" lắm — đã bọc `Promise.all` vào khối `try..catch`.
 
-Tuy nhiên, điều đó không giúp gì! Script này thực sự dẫn đến một lỗi không được catch trong console!
+Vậy mà vô ích! Script này vẫn văng ra một lỗi không ai bắt, ngay trên console!
 
-Tại sao? Làm thế nào để tránh nó?
+Tại sao? Và tránh nó bằng cách nào?
 
 lời giải
 
-Gốc rễ của vấn đề là `Promise.all` ngay lập tức reject khi một trong các promise của nó reject, nhưng nó không làm gì để hủy các promise khác.
+Cái gốc rễ của chuyện này: `Promise.all` reject ngay khi một promise con hỏng, nhưng nó không hề hủy các promise còn lại. Giống như bảo vệ phát hiện một cửa có trộm rồi gióng chuông — nhưng các cửa khác vẫn cứ mở rộng.
 
-Trong trường hợp của chúng ta, query thứ hai thất bại, vì vậy `Promise.all` reject, và khối `try...catch` bắt lỗi này.Trong khi đó, các promise khác *không bị ảnh hưởng* – chúng độc lập tiếp tục thực thi. Trong trường hợp của chúng ta, query thứ ba ném một lỗi của riêng nó sau một chút thời gian. Và lỗi đó không bao giờ được catch, chúng ta có thể thấy nó trong console.
+Trong ví dụ ta, query thứ hai hỏng, nên `Promise.all` reject, và khối `try..catch` bắt được lỗi này. Trong lúc đó, các promise khác *không hề hay biết* — chúng vẫn chạy tiếp độc lập. Query thứ ba ném một lỗi riêng của nó sau một lúc nhỏ. Lỗi đó chẳng ai bắt, nên nó hiện lên console.
 
-Vấn đề đặc biệt nguy hiểm trong các môi trường server-side, chẳng hạn như Node.js, khi một lỗi không được catch có thể gây ra process crash.
+Chuyện này đặc biệt nguy hiểm ở môi trường server-side như Node.js, nơi một lỗi không được bắt có thể làm crash cả process.
 
-Làm thế nào để sửa nó?
+Vậy sửa sao?
 
-Một giải pháp lý tưởng sẽ là hủy tất cả các query chưa hoàn thành khi một trong số chúng thất bại. Cách này chúng ta tránh được bất kỳ lỗi tiềm ẩn nào.
+Giải pháp lý tưởng là hủy mọi query chưa xong khi một promise hỏng. Cách này chặn đứng mọi lỗi tiềm ẩn.
 
-Tuy nhiên, tin xấu là các service calls (như `database.query`) thường được thực hiện bởi một thư viện bên thứ ba không hỗ trợ cancellation. Sau đó không có cách nào để hủy một cuộc gọi.
+Nhưng tin buồn: các service calls (như `database.query`) thường nằm trong thư viện thứ ba không hỗ trợ cancellation. Nghĩa là không có cách nào hủy một cuộc gọi đang chạy.
 
-Như một giải pháp thay thế, chúng ta có thể viết wrapper function của riêng chúng ta xung quanh `Promise.all` thêm một handler `then/catch` tùy chỉnh cho mỗi promise để theo dõi chúng: kết quả được thu thập và, nếu có lỗi xảy ra, tất cả các promise tiếp theo bị bỏ qua.
+Vậy là ta tự viết một wrapper quanh `Promise.all`, gắn handler `then/catch` riêng cho từng promise để theo dõi: kết quả được gom về, và ngay khi có lỗi thì mọi promise sau bị bỏ qua.
 
 ```
 function customPromiseAll(promises) {
@@ -621,13 +639,13 @@ function customPromiseAll(promises) {
 }
 ```
 
-Cách tiếp cận này có một vấn đề của riêng nó – thường không mong muốn để `disconnect()` khi queries vẫn đang trong quá trình.
+Cách tiếp cận này có cái dở của riêng nó — thường ta không muốn `disconnect()` khi queries vẫn đang chạy dở dang.
 
-Có thể quan trọng là tất cả các queries hoàn thành, đặc biệt nếu một số trong số chúng thực hiện các cập nhật quan trọng.
+Có khi quan trọng là mọi query phải xong hết, nhất là khi một số query thực hiện cập nhật quan trọng.
 
-Vì vậy chúng ta nên chờ cho đến khi tất cả các promise settle trước khi tiếp tục với execution và cuối cùng disconnect.
+Vậy nên ta nên chờ cho tới khi tất cả promise settle rồi mới chạy tiếp và disconnect.
 
-Dưới đây là một implementation khác. Nó hoạt động tương tự như `Promise.all` – cũng resolve với lỗi đầu tiên, nhưng chờ cho đến khi tất cả các promise settle.
+Dưới đây là một bản triển khai khác. Nó hoạt động như `Promise.all` — cũng reject với lỗi đầu tiên — nhưng chờ cho tới khi mọi promise settle.
 
 ```
 function customPromiseAllWait(promises) {
@@ -661,11 +679,11 @@ function customPromiseAllWait(promises) {
 }
 ```
 
-Bây giờ `await customPromiseAllWait(...)` sẽ stall execution cho đến khi tất cả queries được xử lý.
+Giờ `await customPromiseAllWait(...)` sẽ giữ chương trình đứng chờ cho tới khi mọi query được xử lý xong.
 
-Đây là một cách tiếp cận đáng tin cậy hơn, vì nó đảm bảo một luồng execution dự đoán được.
+Đây là cách tiếp cận đáng tin hơn, vì nó đảm bảo luồng chạy luôn đoán được.
 
-Cuối cùng, nếu chúng ta muốn xử lý tất cả lỗi, chúng ta có thể sử dụng `Promise.allSettled` hoặc viết một wrapper xung quanh nó để thu thập tất cả lỗi trong một đối tượng [AggregateError](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) duy nhất và reject với nó.
+Cuối cùng, nếu bạn muốn xử lý tất cả lỗi, hãy dùng `Promise.allSettled` hoặc viết một wrapper quanh nó để gom mọi lỗi vào một đối tượng [AggregateError](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/AggregateError) duy nhất rồi reject với nó.
 
 ```
 // chờ tất cả promises settle
@@ -692,3 +710,5 @@ function allOrAggregateError(promises) {
   });
 }
 ```
+
+> **Tóm gọn 1 câu:** `Promise.all` không hủy promise con khi một promise hỏng — hãy tự "canh" từng promise, hoặc chờ tất cả settle rồi mới disconnect.

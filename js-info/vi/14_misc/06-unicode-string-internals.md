@@ -8,9 +8,9 @@ Kiến thức chuyên sâu
 
 Phần này đi sâu vào nội bộ string. Kiến thức này sẽ hữu ích cho bạn nếu bạn dự định xử lý emoji, các ký tự toán học hiếm hoặc hieroglyph, hoặc các ký tự hiếm khác.
 
-Như chúng ta đã biết, các string JavaScript dựa trên [Unicode](https://en.wikipedia.org/wiki/Unicode): mỗi ký tự được biểu diễn bằng một chuỗi byte 1-4 byte.
+Như chúng ta đã biết, các string JavaScript dựa trên [Unicode](https://en.wikipedia.org/wiki/Unicode): mỗi ký tự được biểu diễn bằng một chuỗi byte 1-4 byte. Hãy hình dung string như dãy hộp thư: mỗi "lá thư" (ký tự) có thể gọn nhẹ hoặc cồng kềnh, tùy ký tự là gì.
 
-JavaScript cho phép chúng ta chèn một ký tự vào string bằng cách chỉ định mã Unicode hexadecimal của nó với một trong ba ký hiệu sau:
+JavaScript cho phép chèn một ký tự vào string bằng cách chỉ định mã Unicode hexadecimal của nó với một trong ba ký hiệu sau — cứ coi đây là ba "mã số" để gọi đúng ký tự bạn cần:
 
 - `\xXX`
 
@@ -43,13 +43,17 @@ JavaScript cho phép chúng ta chèn một ký tự vào string bằng cách ch�
   alert( "\u{1F60D}" ); // 😍, ký hiệu mặt cười (Unicode dài khác)
   ```
 
+> **Tóm gọn 1 câu:** Ba ký hiệu `\xXX`, `\uXXXX`, `\u{X…}` là ba "mã số gọi ký tự" — càng dài thì "sổ địa chỉ" càng rộng, gọi được cả emoji và ký tự hiếm.
+
 ## [Các cặp surrogate](#surrogate-pairs)
+
+Mục này giải thích một "di sản lịch sử" gây rối khi xử lý emoji và ký tự hiếm: vì sao có ký tự mà `length` trả về 2, và cách làm việc đúng với chúng.
 
 Tất cả các ký tự thường dùng có mã 2 byte (4 chữ số hex). Các chữ cái trong hầu hết các ngôn ngữ châu Âu, số, và các bộ ký tự CJK thống kê cơ bản (CJK – từ tiếng Trung, Nhật và Hàn), có biểu diễn 2 byte.
 
- ban đầu, JavaScript dựa trên encoding UTF-16 chỉ cho phép 2 byte mỗi ký tự. Nhưng 2 byte chỉ cho phép 65536 tổ hợp và điều đó không đủ cho mọi ký tự có thể có của Unicode.
+Ban đầu, JavaScript dựa trên encoding UTF-16 chỉ cho phép 2 byte mỗi ký tự. Nhưng 2 byte chỉ cho phép 65536 tổ hợp — như một tòa khách sạn chỉ có 65536 phòng — và điều đó không đủ cho mọi ký tự có thể có của Unicode.
 
-Vì vậy các ký tự hiếm yêu cầu nhiều hơn 2 byte được mã hóa với một cặp 2 byte ký tự được gọi là "một cặp surrogate".
+Vì vậy, các ký tự hiếm yêu cầu nhiều hơn 2 byte được mã hóa với một cặp 2 byte ký tự được gọi là "một cặp surrogate" — tức là "gộp hai phòng liền kề" thành một suite lớn.
 
 Như một side effect, độ dài của các ký tự như vậy là `2`:
 
@@ -72,7 +76,7 @@ alert( '𝒳'[0] ); // hiển thị các ký tự kỳ lạ...
 alert( '𝒳'[1] ); // ...pieces của cặp surrogate
 ```
 
-Các pieces của một cặp surrogate không có ý nghĩa khi không có nhau. Vì vậy các alert trong ví dụ ở trên thực sự hiển thị rác.
+Các pieces của một cặp surrogate không có ý nghĩa khi không có nhau — giống như nửa trái và nửa phải của một miếng ghép: tách rời chỉ còn là rác. Vì vậy các alert trong ví dụ ở trên thực sự hiển thị rác.
 
 Về mặt kỹ thuật, các cặp surrogate cũng có thể được phát hiện bằng mã của chúng: nếu một ký tự có mã trong khoảng `0xd800..0xdbff`, thì đó là phần đầu tiên của cặp surrogate. Ký tự tiếp theo (phần thứ hai) phải có mã trong khoảng `0xdc00..0xdfff`. Các khoảng này được dành riêng exclusively cho các cặp surrogate theo tiêu chuẩn.
 
@@ -113,9 +117,13 @@ alert( 'hi 😂'.slice(0, 4) ); //  hi [?]
 
 Chỉ cần nhận thức về điều đó nếu bạn dự định làm việc đáng tin cậy với các cặp surrogate. Có thể không phải là vấn đề lớn, nhưng ít nhất bạn nên hiểu những gì đang xảy ra.
 
+> **Tóm gọn 1 câu:** Ký tự hiếm là "cặp đôi không thể rời" gồm hai nửa surrogate — mọi thao tác cắt giữa chừng hay đọc lẻ một nửa đều cho ra kết quả vô nghĩa, nên hãy dùng `codePointAt`/`fromCodePoint`.
+
 ## [Các dấu phụ và chuẩn hóa](#diacritical-marks-and-normalization)
 
-Trong nhiều ngôn ngữ, có các ký tự được cấu thành từ ký tự cơ bản với một dấu ở trên/dưới nó.
+Mục này nói về việc ghép ký tự cơ bản với các dấu phụ — và một cái bẫy thú vị: hai string trông y hệt nhau có thể được ghép theo hai cách khác nhau, và cách "chuẩn hóa" để đối chiếu cho công bằng.
+
+Trong nhiều ngôn ngữ, có các ký tự được cấu thành từ ký tự cơ bản với một dấu ở trên/dưới nó. Hãy hình dung như viết chữ cái rồi "trang trí" thêm dấu mũ, dấu chấm ở trên hay dưới — Unicode cho phép ghép riêng từng lớp như vậy.
 
 Ví dụ, chữ cái `a` có thể là ký tự cơ bản cho các ký tự: `àáâäãåā`.
 
@@ -139,7 +147,7 @@ Ví dụ:
 alert( 'S\u0307\u0323' ); // Ṩ
 ```
 
-Điều này cung cấp flexibility lớn, nhưng cũng một vấn đề thú vị: hai ký tự có thể trông giống nhau về mặt trực quan, nhưng được biểu diễn với các composition Unicode khác nhau.
+Điều này cung cấp flexibility lớn, nhưng cũng một vấn đề thú vị: hai ký tự có thể trông giống nhau về mặt trực quan, nhưng được biểu diễn với các composition Unicode khác nhau — như hai người cùng viết chữ "á" mà một người viết dấu trước chữ sau, nhìn thì giống nhau, "vân tay" byte thì khác.
 
 Ví dụ:
 
@@ -171,3 +179,5 @@ alert( "S\u0307\u0323".normalize() == "\u1e68" ); // true
 Trong thực tế, điều đó không phải lúc nào cũng vậy. Lý do là ký tự `Ṩ` là "đủ phổ biến", vì vậy các nhà sáng tạo Unicode đã bao gồm nó trong bảng chính và cho nó mã.
 
 Nếu bạn muốn tìm hiểu thêm về các quy tắc chuẩn hóa và các biến thể – chúng được mô tả trong phụ lục của tiêu chuẩn Unicode: [Unicode Normalization Forms](https://www.unicode.org/reports/tr15/), nhưng đối với hầu hết các mục đích thực tế thông tin từ phần này là đủ.
+
+> **Tóm gọn 1 câu:** Cùng một ký tự có thể "trang trí" theo nhiều thứ tự khác nhau — `str.normalize()` đưa mọi cách ghép về một dạng chuẩn duy nhất để so sánh cho công bằng.

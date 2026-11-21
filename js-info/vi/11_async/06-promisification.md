@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-"Promisification" là một từ dài cho một phép biến đổi đơn giản. Đó là chuyển đổi một hàm chấp nhận callback thành một hàm trả về promise.
+"Promisification" là một từ dài cho một phép biến đổi đơn giản. Đó là chuyển đổi một hàm chấp nhận callback thành một hàm trả về promise. Hãy hình dung như đổi từ "gọi điện chờ bên kia nhấc máy" sang "nhắn tin nhận xác nhận" — cùng một việc, nhưng cách nhận kết quả tiện hơn.
 
 Các phép biến đổi như vậy thường được yêu cầu trong thực tế, vì nhiều hàm và thư viện dựa trên callback. Nhưng promises thuận tiện hơn, vì vậy có ý nghĩa để promisifying chúng.
 
@@ -51,11 +51,11 @@ let loadScriptPromise = function(src) {
 // loadScriptPromise('path/script.js').then(...)
 ```
 
-Như chúng ta có thể thấy, hàm mới là một wrapper xung quanh hàm `loadScript` gốc. Nó gọi nó cung cấp callback tùy chỉnh của nó mà chuyển đổi thành promise `resolve/reject`.
+Như chúng ta có thể thấy, hàm mới là một wrapper xung quanh hàm `loadScript` gốc. Nó gọi nó cung cấp callback tùy chỉnh của nó mà chuyển đổi thành promise `resolve/reject`. Nói cách khác: người phiên dịch đứng giữa — nhận yêu cầu, gọi người cũ làm việc, rồi dịch kết quả về dạng promise.
 
 Bây giờ `loadScriptPromise` phù hợp với mã dựa trên promise. Nếu chúng ta thích promises hơn callbacks (và sớm chúng ta sẽ thấy nhiều lý do hơn cho điều đó), thì chúng ta sẽ sử dụng nó thay thế.
 
-Trong thực tế chúng ta có thể cần promisifying nhiều hơn một hàm, vì vậy có ý nghĩa để sử dụng một helper.
+Trong thực tế chúng ta có thể cần promisifying nhiều hơn một hàm, vì vậy có ý nghĩa để sử dụng một helper. Thay vì "phiên dịch" từng hàm một, chúng ta làm hẳn một "công ty phiên dịch" phục vụ mọi hàm callback.
 
 Chúng ta sẽ gọi nó là `promisify(f)`: nó nhận một hàm để promisifies `f` và trả về wrapper function.
 
@@ -135,3 +135,5 @@ Promisification là một cách tiếp cận tuyệt vời, đặc biệt khi b�
 Hãy nhớ rằng, một promise chỉ có thể có một kết quả, nhưng một callback về mặt kỹ thuật có thể được gọi nhiều lần.
 
 Vì vậy promisification chỉ dành cho các hàm gọi callback một lần. Các cuộc gọi tiếp theo sẽ bị bỏ qua.
+
+> **Tóm gọn 1 câu:** Promisification là "lớp áo promise" khoác lên hàm callback cũ — tiện cho `async/await`, nhưng chỉ hợp với callback gọi đúng một lần.

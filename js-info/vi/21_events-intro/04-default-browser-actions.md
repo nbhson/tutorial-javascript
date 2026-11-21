@@ -4,7 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Nhiều sự kiện tự động dẫn đến các hành động nhất định được thực hiện bởi trình duyệt.
+Mục này trả lời câu hỏi: browser tự làm sẵn nhiều thứ khi ta click/phím, làm sao "cấm" nó khi ta muốn tự xử lý bằng JavaScript?
+
+Nhiều sự kiện tự động dẫn đến các hành động nhất định được thực hiện bởi trình duyệt. Ví von: browser như trợ lý nhỏ luôn tự động làm việc theo thói quen — bạn click là nó lập tức hành động theo "quy tắc mặc định".
 
 Ví dụ:
 
@@ -16,9 +18,11 @@ Nếu chúng ta xử lý sự kiện trong JavaScript, chúng ta có thể khôn
 
 ## [Ngăn hành động trình duyệt](#preventing-browser-actions)
 
+Mục này chỉ ra hai cách "ra lệnh" cho browser đừng tự tiện hành động.
+
 Có hai cách để nói với trình duyệt rằng chúng ta không muốn nó hành động:
 
-- Cách chính là dùng đối tượng `event`. Có phương thức `event.preventDefault()`.
+- Cách chính là dùng đối tượng `event`. Có phương thức `event.preventDefault()`. Giống như giơ tay ngăn: "khoan, việc này để mình lo".
 - Nếu trình xử lý được gán bằng `on<event>` (không phải bằng `addEventListener`), thì trả về `false` cũng hoạt động tương tự.
 
 Trong HTML này, một lần nhấp vào liên kết không dẫn đến điều hướng; trình duyệt không làm gì cả:
@@ -33,13 +37,17 @@ Trong ví dụ tới, chúng ta sẽ dùng kỹ thuật này để tạo menu b�
 
 Trả về `false` từ trình xử lý là ngoại lệ
 
-Giá trị trả về của trình xử lý sự kiện thường bị bỏ qua.
+Giá trị trả về của trình xử lý sự kiện thường bị bỏ qua — như bạn nói chuyện một mình, chẳng ai nghe.
 
 Ngoại lệ duy nhất là `return false` từ trình xử lý gán bằng `on<event>`.
 
 Trong mọi trường hợp khác, giá trị `return` bị bỏ qua. Đặc biệt, không có lý do gì để trả về `true`.
 
+> **Tóm gọn 1 câu:** Dùng `event.preventDefault()` để chặn hành động mặc định; `return false` chỉ ăn tiền với handler gán bằng `on<event>`.
+
 ### [Ví dụ: menu](#example-the-menu)
+
+Mục này áp dụng ngay kỹ thuật trên vào một tình huống thật: tự làm menu bằng JavaScript.
 
 Xét menu trang web, như sau:
 
@@ -73,13 +81,13 @@ menu.onclick = function(event) {
 };
 ```
 
-Nếu chúng ta bỏ qua `return false`, thì sau khi mã chúng ta thực thi, trình duyệt sẽ làm "hành động mặc định" – điều hướng đến URL trong `href`. Và chúng ta không cần điều đó ở đây, vì chúng ta đang xử lý nhấp chuột bằng chính mình.
+Nếu chúng ta bỏ qua `return false`, thì sau khi mã chúng ta thực thi, trình duyệt sẽ làm "hành động mặc định" – điều hướng đến URL trong `href`. Và chúng ta không cần điều đó ở đây, vì chúng ta đang xử lý nhấp chuột bằng chính mình. Giống như bạn đã nhận việc từ đầu thì trợ lý đừng tự nhảy vào làm nữa.
 
 Nhân tiện, dùng event delegation ở đây làm cho menu của chúng ta rất linh hoạt. Chúng ta có thể thêm danh sách lồng nhau và style chúng bằng CSS để "trượt xuống".
 
 Sự kiện nối tiếp
 
-Một số sự kiện chảy vào nhau. Nếu chúng ta ngăn sự kiện đầu tiên, sẽ không có sự kiện thứ hai.
+Một số sự kiện chảy vào nhau. Nếu chúng ta ngăn sự kiện đầu tiên, sẽ không có sự kiện thứ hai — như chặn cửa ở sảnh thì không ai lên được tầng.
 
 Ví dụ, `mousedown` trên trường `<input>` dẫn đến focus trong đó, và sự kiện `focus`. Nếu chúng ta ngăn sự kiện `mousedown`, sẽ không có focus.
 
@@ -92,7 +100,11 @@ Thử nhấp vào `<input>` đầu tiên bên dưới – sự kiện `focus` x�
 
 Điều đó là vì hành động trình duyệt bị hủy trên `mousedown`. Việc focus vẫn có thể xảy ra nếu chúng ta dùng cách khác để nhập vào input. Ví dụ, phím `Tab` để chuyển từ input 1 sang input 2. Nhưng không còn bằng nhấp chuột nữa.
 
+> **Tóm gọn 1 câu:** Sự kiện nối thành chuỗi — chặn mắt xích đầu (`mousedown`) thì mắt sau (`focus`) cũng không xảy ra.
+
 ## [Tùy chọn trình xử lý "passive"](#the-passive-handler-option)
+
+Mục này nói về một mẹo tối ưu cho mobile: báo trước với browser là "tôi không chặn cuộn đâu, cứ cuộn thoải mái".
 
 Tùy chọn `passive: true` của `addEventListener` báo cho trình duyệt biết trình xử lý sẽ không gọi `preventDefault()`.
 
@@ -100,13 +112,17 @@ Tại sao điều đó có thể cần?
 
 Có một số sự kiện như `touchmove` trên thiết bị di động (khi người dùng di chuyển ngón tay trên màn hình), gây cuộn mặc định, nhưng cuộn đó có thể bị ngăn bằng `preventDefault()` trong trình xử lý.
 
-Vì vậy khi trình duyệt phát hiện sự kiện như vậy, nó phải xử lý tất cả trình xử lý trước, và sau đó nếu `preventDefault` không được gọi ở đâu, nó có thể tiếp tục với cuộn. Điều đó có thể gây trễ không cần thiết và "giật" trong UI.
+Vì vậy khi trình duyệt phát hiện sự kiện như vậy, nó phải xử lý tất cả trình xử lý trước, và sau đó nếu `preventDefault` không được gọi ở đâu, nó có thể tiếp tục với cuộn. Điều đó có thể gây trễ không cần thiết và "giật" trong UI. Giống như bảo bếp chờ cả bàn submit xong đơn mới được nấu — chậm mà không cần thiết.
 
 Tùy chọn `passive: true` báo cho trình duyệt rằng trình xử lý sẽ không hủy cuộn. Sau đó trình duyệt cuộn ngay lập tức mang lại trải nghiệm mượt mà nhất, và sự kiện được xử lý đồng thời.
 
 Đối với một số trình duyệt (Firefox, Chrome), `passive` mặc định là `true` cho các sự kiện `touchstart` và `touchmove`.
 
+> **Tóm gọn 1 câu:** `passive: true` hứa với browser "tôi không chặn cuộn", giúp màn hình cuộn mượt ngay không phải chờ handler chạy xong.
+
 ## [event.defaultPrevented](#event-defaultprevented)
+
+Mục này giới thiệu một thuộc tính giúp các handler "bắt tay" với nhau: biết sự kiện đã được xử lý chưa.
 
 Thuộc tính `event.defaultPrevented` là `true` nếu hành động mặc định bị ngăn, và `false` nếu ngược lại.
 
@@ -194,11 +210,11 @@ Giải pháp thay thế là kiểm tra trong trình xử lý `document` xem hàn
 </script>
 ```
 
-Bây giờ mọi thứ cũng hoạt động đúng. Nếu chúng ta có các phần tử lồng nhau, và mỗi cái có menu ngữ cảnh riêng, điều đó cũng hoạt động. Chỉ cần đảm bảo kiểm tra `event.defaultPrevented` trong mỗi trình xử lý `contextmenu`.
+Bây giờ mọi thứ cũng hoạt động đúng. Nếu chúng ta có các phần tử lồng nhau, và mỗi cái có menu ngữ cảnh riêng, điều đó cũng hoạt động. Chỉ cần đảm bảo kiểm tra `event.defaultPrevented` trong mỗi trình xử lý `contextmenu`. Giống như mỗi phòng tự treo biển "đã có người phục vụ" để quầy chính khỏi phục vụ trùng.
 
 event.stopPropagation() và event.preventDefault()
 
-Như chúng ta thấy rõ, `event.stopPropagation()` và `event.preventDefault()` (còn gọi là `return false`) là hai điều khác nhau. Chúng không liên quan đến nhau.
+Như chúng ta thấy rõ, `event.stopPropagation()` và `event.preventDefault()` (còn gọi là `return false`) là hai điều khác nhau. Chúng không liên quan đến nhau. Một bên "không cho sự kiện tràn lên trên", một bên "không cho browser làm việc mặc định" — như cấm lan tin khác với hủy đơn hàng.
 
 Kiến trúc menu ngữ cảnh lồng nhau
 
@@ -208,7 +224,11 @@ Cũng có các cách thay thế để triển khai menu ngữ cảnh lồng nhau
 
 Nhưng sau đó mỗi đoạn code muốn có menu ngữ cảnh nên biết về đối tượng đó và dùng sự giúp đỡ của nó thay vì trình xử lý `contextmenu` riêng.
 
+> **Tóm gọn 1 câu:** `event.defaultPrevented` là cờ "đã có người xử lý rồi", giúp handler ở ngoài thôi can thiệp thay vì dùng `stopPropagation()` cắt đứt thông tin.
+
 ## [Tóm tắt](#summary)
+
+Chốt lại toàn bộ chương này:
 
 Có nhiều hành động mặc định của trình duyệt:
 
@@ -231,11 +251,13 @@ Giữ tính ngữ nghĩa, đừng lạm dụng
 
 Về mặt kỹ thuật, bằng cách ngăn hành động mặc định và thêm JavaScript, chúng ta có thể tùy chỉnh hành vi của bất kỳ phần tử nào. Ví dụ, chúng ta có thể làm cho liên kết `<a>` hoạt động như nút, và nút `<button>` hoạt động như liên kết (điều hướng đến URL khác v.v).
 
-Nhưng nói chung chúng ta nên giữ ý nghĩa ngữ nghĩa của các phần tử HTML. Ví dụ, `<a>` nên thực hiện điều hướng, không phải nút.
+Nhưng nói chung chúng ta nên giữ ý nghĩa ngữ nghĩa của các phần tử HTML. Ví dụ, `<a>` nên thực hiện điều hướng, không phải nút. Giống như dùng dao đúng việc của dao, đừng biến dao thành vít.
 
 Bên cạnh là "chỉ là điều tốt", điều đó làm cho HTML của bạn tốt hơn về mặt khả năng truy cập.
 
 Cũng nếu chúng ta xem xét ví dụ với `<a>`, thì xin lưu ý: trình duyệt cho phép chúng ta mở các liên kết như vậy trong cửa sổ mới (bằng cách nhấp chuột phải và các cách khác). Và mọi người thích điều đó. Nhưng nếu chúng ta làm cho nút hoạt động như liên kết bằng JavaScript và thậm chí trông như liên kết bằng CSS, thì các tính năng trình duyệt cụ thể cho `<a>` vẫn sẽ không hoạt động cho nó.
+
+> **Tóm gọn 1 câu:** Browser có sẵn nhiều hành động mặc định, dùng `event.preventDefault()` (hoặc `return false` với `on<event>`) để chặn — nhưng đừng lạm dụng, hãy giữ đúng ngữ nghĩa từng thẻ HTML.
 
 ---
 
@@ -248,6 +270,8 @@ Cũng nếu chúng ta xem xét ví dụ với `<a>`, thì xin lưu ý: trình du
 ### [Tại sao "return false" không hoạt động?](#why-return-false-doesn-t-work)
 
 importance: 3
+
+Bài tập đầu tiên thử hiểu sâu: vì sao `return false` "vô hiệu" trong một số cách gán handler.
 
 Tại sao trong mã dưới đây `return false` hoàn toàn không hoạt động?
 
@@ -268,7 +292,7 @@ Làm sao để sửa?
 
 solution
 
-Khi trình duyệt đọc thuộc tính `on*` như `onclick`, nó tạo trình xử lý từ nội dung của nó.
+Khi trình duyệt đọc thuộc tính `on*` như `onclick`, nó tạo trình xử lý từ nội dung của nó. Chìa khóa để hiểu nằm ở đây.
 
 Cho `onclick="handler()"` hàm sẽ là:
 
@@ -278,7 +302,7 @@ function(event) {
 }
 ```
 
-Bây giờ chúng ta có thể thấy giá trị trả về bởi `handler()` không được dùng và không ảnh hưởng đến kết quả.
+Bây giờ chúng ta có thể thấy giá trị trả về bởi `handler()` không được dùng và không ảnh hưởng đến kết quả. Giống như bạn ghi ra giấy "không chuyển trang" nhưng không đưa tờ giấy đó cho ai cả.
 
 Sửa đơn giản:
 
@@ -306,9 +330,13 @@ Cũng có thể dùng `event.preventDefault()`, như sau:
 <a href="https://w3.org" onclick="handler(event)">w3.org</a>
 ```
 
+> **Tóm gọn 1 câu:** `onclick="handler()"` vứt bỏ giá trị trả về, phải viết `return handler()` hoặc gọi thẳng `event.preventDefault()`.
+
 ### [Bắt liên kết trong phần tử](#catch-links-in-the-element)
 
 importance: 5
+
+Bài tập thực hành event delegation: bắt click trên mọi liên kết con bằng một handler duy nhất.
 
 Làm cho tất cả liên kết bên trong phần tử có `id="contents"` hỏi người dùng liệu họ có thực sự muốn rời đi không. Và nếu không thì đừng điều hướng.
 
@@ -323,7 +351,7 @@ Chi tiết:
 
 solution
 
-Đó là một cách dùng tuyệt vời của mẫu event delegation.
+Đó là một cách dùng tuyệt vời của mẫu event delegation — một "lát gác" duy nhất bắt hết mọi click từ các liên kết con.
 
 Trong đời thực thay vì hỏi, chúng ta có thể gửi yêu cầu "logging" đến máy chủ lưu thông tin về nơi người truy cập rời đi. Hoặc chúng ta có thể tải nội dung và hiển thị nó ngay trên trang (nếu cho phép).
 
@@ -335,6 +363,8 @@ Tất cả những gì cần là bắt `contents.onclick` và dùng `confirm` đ
 
 importance: 5
 
+Bài tập cuối ghép cả hai kỹ năng: delegation và ngăn hành động mặc định để làm thư viện ảnh.
+
 Tạo thư viện ảnh nơi ảnh chính thay đổi bằng nhấp chuột vào ảnh thu nhỏ.
 
 Như sau:
@@ -345,6 +375,8 @@ P.S. Dùng event delegation.
 
 solution
 
-Giải pháp là gán trình xử lý cho vùng chứa và theo dõi nhấp chuột. Nếu lần nhấp là trên liên kết `<a>`, thì thay đổi `src` của `#largeImg` thành `href` của ảnh thu nhỏ.
+Giải pháp là gán trình xử lý cho vùng chứa và theo dõi nhấp chuột. Nếu lần nhấp là trên liên kết `<a>`, thì thay đổi `src` của `#largeImg` thành `href` của ảnh thu nhỏ. Nhớ chặn hành động mặc định để browser không điều hướng theo liên kết.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/M87V9DEGPlAgeyOk?p=preview)
+
+> **Tóm gọn 1 câu:** Ba bài tập củng cố trọn chuỗi kiến thức: `return false` với handler inline, event delegation và ngăn điều hướng mặc định khi làm thư viện ảnh.

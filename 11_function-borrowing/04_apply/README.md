@@ -2,23 +2,29 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về `apply()`: anh em song sinh của `call`, khác mỗi kiểu "bê đối số". Đọc để biết khi nào dữ liệu dạng mảng thì apply là lựa chọn tự nhiên.
+
 `fn.apply(thisArg, [arg1, arg2, ...])` **gọi ngay lập tức** hàm `fn` với `this` = `thisArg`, nhưng đối số được truyền **dưới dạng mảng** (array) thay vì danh sách.
 
 Về bản chất `apply` giống hệt `call`, chỉ khác hình thức truyền đối số:
 - `call`: `fn.call(ctx, a, b, c)` — từng đối số riêng lẻ
 - `apply`: `fn.apply(ctx, [a, b, c])` — tất cả trong một mảng
 
+Ví von: `call` và `apply` như hai cách giao hàng — call giao từng kiện một, apply chở cả container. Hàng hóa (đối số) như nhau, chỉ khác phương tiện.
+
 `apply` rất hợp khi số lượng đối số không biết trước — ví dụ rải (`spread`) một mảng vào hàm nhận lẻ từng giá trị như `Math.max`, `Math.min`.
 
 **Lưu ý quan trọng:** ES2015+ có spread operator `...` khiến `apply` ít cần hơn trong code hiện đại, nhưng `apply` vẫn quan trọng khi làm việc với `arguments` object (không phải array thật) hoặc legacy code.
 
+> **Tóm gọn 1 câu:** `apply` = `call` phiên bản "chở cả container": nhận mảng đối số, gọi ngay một phát — hợp khi không biết trước số lượng đối số.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về cú pháp apply, so sánh với call, và cách thisArg đặc biệt được xử lý. Đọc để nắm "luật bốc hàng" của apply.
 
 ### Signature
 
-```js
-result = fn.apply(thisArg, [arg1, arg2, arg3, ...])
-```
+> 📄 **Code ví dụ:** [`examples/01-signature.js`](examples/01-signature.js)
 
 ### Bảng so sánh call vs apply
 
@@ -28,6 +34,8 @@ result = fn.apply(thisArg, [arg1, arg2, arg3, ...])
 | Gọi ngay | ✅ | ✅ |
 | Applicable when | Đối số cố định, biết trước | Đối số động, trong mảng/arguments |
 
+> **Cách đọc bảng này:** dòng đầu là khác biệt duy nhất giữa hai phương thức; hai dòng sau cho biết cả hai đều "chạy liền". Khi data đã là mảng → apply, khi đối số lẻ → call.
+
 ### `thisArg` special values
 
 | `thisArg` | Non-strict | Strict |
@@ -36,28 +44,15 @@ result = fn.apply(thisArg, [arg1, arg2, arg3, ...])
 | `null` / `undefined` | `window` / `globalThis` | `null` / `undefined` |
 | Primitive | Boxed object | Primitive |
 
+> **Tóm gọn 1 câu:** Bảng thisArg: truyền object thật thì this chuẩn; null/undefined và primitive sẽ bị "dịch chuyển" khác nhau tùy strict mode.
+
 ### Apply vs Spread operator (ES2015+)
 
-```js
-const nums = [1, 2, 3];
-
-// ES5: apply
-Math.max.apply(null, nums); // 3
-
-// ES2015+: spread (ngắn gọn hơn)
-Math.max(...nums); // 3
-
-// Nhưng apply vẫn cần khi làm việc với arguments
-function sum() {
-  return Array.prototype.reduce.call(arguments, (a, b) => a + b, 0);
-}
-// apply version:
-function sumApply() {
-  return Array.prototype.reduce.apply(arguments, [(a, b) => a + b, 0]);
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-apply-vs-spread-operator-es2015.js`](examples/02-apply-vs-spread-operator-es2015.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này liệt kê lợi thế của apply. Đọc để thấy apply tỏa sáng ở đâu — đặc biệt với mảng động và `arguments`.
 
 1. **Làm việc tự nhiên với mảng và object `arguments`** — đối số mềm của hàm.
 2. **Dùng chung với `call`** cho mọi nhu cầu mượn hàm, bind this, kế thừa.
@@ -70,67 +65,47 @@ function sumApply() {
 9. **Convert array-like to real array** — `Array.prototype.slice.apply(arguments)`.
 10. **Function composition** — apply arguments from one function to another.
 
+> **Tóm gọn 1 câu:** Apply mạnh ở "biến mảng thành danh sách đối số" — từ Math.max trên mảng đến chuyển tiếp `arguments` cho hàm cha.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 7 bẫy của apply. Đọc để tránh nhầm dạng đối số và hiểu giới hạn kích thước mảng.
 
 ### Bẫy 1: Truyền sai dạng đối số — call vs apply nhầm
 
-```js
-const nums = [1, 2, 3];
-Math.max.call(null, nums);   // NaN — nums là 1 đối số duy nhất (array)
-Math.max.apply(null, nums);  // 3 ✅ — array được spread thành 3 đối số
-```
+Ví von: nhầm call với apply giống như đưa thùng hàng vào cửa "giao kiện lẻ" — cửa từ chối vì sai định dạng.
+
+> 📄 **Code ví dụ:** [`examples/03-bay-1-truyen-sai-dang-oi-so-call.js`](examples/03-bay-1-truyen-sai-dang-oi-so-call.js)
 
 ### Bẫy 2: `arguments` không phải array thật
 
-```js
-function example() {
-  Math.max.apply(null, arguments); // ✅ arguments là array-like, apply chấp nhận
-  Math.max.call(null, arguments);  // ❌ NaN — arguments là 1 đối số object
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-2-arguments-khong-phai-array-that.js`](examples/04-bay-2-arguments-khong-phai-array-that.js)
 
 ### Bẫy 3: Mảng quá lớn — stack overflow
 
-```js
-const hugeArray = new Array(1000000).fill(1);
-Math.max.apply(null, hugeArray); // RangeError: Maximum call stack size exceeded
-// Fix: dùng loop hoặc reduce
-console.log(hugeArray.reduce((a, b) => Math.max(a, b)));
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-mang-qua-lon-stack-overflow.js`](examples/05-bay-3-mang-qua-lon-stack-overflow.js)
 
 ### Bẫy 4: `null` thisArg trong strict mode
 
-```js
-"use strict";
-function fn() { return this; }
-fn.apply(null); // null (không tự động thành window)
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-4-null-thisarg-trong-strict-mode.js`](examples/06-bay-4-null-thisarg-trong-strict-mode.js)
 
 ### Bẫy 5: Quên `apply` gọi ngay — nhầm với `bind`
 
-```js
-const result = Math.max.apply(null, [1, 2, 3]); // 3 — apply gọi ngay
-// Nếu muốn hàm mới: Math.max.bind(null, ...) — nhưng bind không nhận array
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-5-quen-apply-goi-ngay-nham-voi.js`](examples/07-bay-5-quen-apply-goi-ngay-nham-voi.js)
 
 ### Bẫy 6: Apply với thisArg là primitive
 
-```js
-function greet() {
-  return `Hello, ${this.name}!`;
-}
-greet.apply("string"); // "Hello, string!" — primitive auto-boxed
-greet.apply(null);     // "Hello, undefined!" (non-strict) hoặc throw (strict)
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-6-apply-voi-thisarg-la-primitive.js`](examples/08-bay-6-apply-voi-thisarg-la-primitive.js)
 
 ### Bẫy 7: Apply không hoạt động với arrow function
 
-```js
-const arrow = () => console.log(this);
-arrow.apply({ x: 1 }); // vẫn in globalThis — arrow không có this riêng
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-7-apply-khong-hoat-ong-voi-arrow.js`](examples/09-bay-7-apply-khong-hoat-ong-voi-arrow.js)
+
+> **Tóm gọn 1 câu:** Bẫy apply: sai dạng đối số, mảng quá lớn vỡ stack, và arrow function "không nhận hàng" — nhớ 3 điều này là an toàn phần lớn.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật của apply. Đọc để nhận diện chỗ nào mảng động đang cần apply (hoặc spread hiện đại).
 
 1. **Gọi constructor cha**: `Animal.apply(this, arguments)` — truyền toàn bộ arguments.
 2. **`Math.max.apply(null, numbers)`** tìm max của mảng không biết trước độ dài.
@@ -141,157 +116,51 @@ arrow.apply({ x: 1 }); // vẫn in globalThis — arrow không có this riêng
 7. **Check if value in array** (pre-ES6 includes): `Array.prototype.indexOf.call(arr, val)`.
 8. **Apply bindings for utility functions** — khi arguments đến từ một mảng đã build.
 
+> **Tóm gọn 1 câu:** Dùng apply khi đối số "đã nằm sẵn trong mảng" và bạn muốn đổ thẳng vào hàm — Math.max, constructor cha, gộp mảng là ba sân khấu kinh điển.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 10 ví dụ từ apply cơ bản đến matrix operations. Đọc kèm file code để thấy mảng được "đổ" vào hàm thế nào.
 
 ### Ví dụ 1: Cơ bản — apply với mảng đối số
 
-```js
-const teacher = {
-  firstName: "Thu",
-  lastName: "Minh",
-};
-
-function greet(greeting, message) {
-  return `${greeting} ${this.firstName} ${this.lastName}, ${message}`;
-}
-
-// apply: đối số trong mảng
-console.log(greet.apply(teacher, ["Em chào cô", "Cô dạy môn gì thế?"]));
-// Em chào cô Thu Minh, Cô dạy môn gì thế?
-
-// tương đương với call (danh sách)
-console.log(greet.call(teacher, "Em chào cô", "Cô dạy môn gì thế?"));
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-co-ban-apply-voi-mang.js`](examples/10-vi-du-1-co-ban-apply-voi-mang.js)
 
 ### Ví dụ 2: Kế thừa qua arguments
 
-```js
-function Animal(name, weight) {
-  this.name = name;
-  this.weight = weight;
-}
-
-function Parrot() {
-  Animal.apply(this, arguments); // rải toàn bộ arguments
-  this.speak = function () { console.log("Nhà có khách"); };
-}
-
-new Parrot("Vẹt", 300).speak(); // Nhà có khách
-const p = new Parrot("Vẹt", 300);
-console.log(p.name); // "Vẹt"
-console.log(p.weight); // 300
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-ke-thua-qua-arguments.js`](examples/11-vi-du-2-ke-thua-qua-arguments.js)
 
 ### Ví dụ 3: Math.max với array
 
-```js
-const scores = [85, 92, 78, 95, 88];
-console.log(Math.max.apply(null, scores)); // 95
-
-// So sánh với reduce (alternative)
-console.log(scores.reduce((a, b) => Math.max(a, b))); // 95
-
-// So sánh với spread (modern)
-console.log(Math.max(...scores)); // 95
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-math-max-voi-array.js`](examples/12-vi-du-3-math-max-voi-array.js)
 
 ### Ví dụ 4: Gộp array với push.apply
 
-```js
-const arr1 = [1, 2, 3];
-const arr2 = [4, 5, 6];
-
-// Cách cổ điển (pre-ES6)
-Array.prototype.push.apply(arr1, arr2);
-console.log(arr1); // [1, 2, 3, 4, 5, 6]
-
-// Cách hiện đại (spread)
-const arr3 = [...arr1, ...arr2];
-console.log(arr3); // [1, 2, 3, 4, 5, 6]
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-gop-array-voi-push-apply.js`](examples/13-vi-du-4-gop-array-voi-push-apply.js)
 
 ### Ví dụ 5: Convert arguments to array
 
-```js
-function convertArgs() {
-  // arguments là array-like
-  const argsArray = Array.prototype.slice.apply(arguments);
-  return argsArray.map(x => x * 2);
-}
-console.log(convertArgs(1, 2, 3)); // [2, 4, 6]
-
-// Cách hiện đại
-function convertArgsModern(...args) {
-  return args.map(x => x * 2);
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-convert-arguments-to-array.js`](examples/14-vi-du-5-convert-arguments-to-array.js)
 
 ### Ví dụ 6: Min/Max trên dynamic data
 
-```js
-function findExtremes() {
-  const values = Array.prototype.slice.apply(arguments);
-  return {
-    min: Math.min.apply(null, values),
-    max: Math.max.apply(null, values),
-  };
-}
-console.log(findExtremes(3, 7, 1, 9, 4)); // { min: 1, max: 9 }
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-min-max-tren-dynamic-data.js`](examples/15-vi-du-6-min-max-tren-dynamic-data.js)
 
 ### Ví dụ 7: Check if value in array (pre-ES6 includes)
 
-```js
-function contains(arr, value) {
-  return Array.prototype.indexOf.call(arr, value) !== -1;
-}
-console.log(contains([1, 2, 3], 2)); // true
-console.log(contains("hello", "l")); // true (string là array-like)
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-check-if-value-in-array.js`](examples/16-vi-du-7-check-if-value-in-array.js)
 
 ### Ví dụ 8: Apply với function nhận nhiều đối số
 
-```js
-function describe(color, size, brand) {
-  return `A ${color} ${size} ${brand} shirt`;
-}
-
-const attrs = ["red", "M", "Nike"];
-console.log(describe.apply(null, attrs)); // "A red M Nike shirt"
-
-// So với call — phải liệt kê từng đối số
-console.log(describe.call(null, "red", "M", "Nike")); // cùng result
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-8-apply-voi-function-nhan-nhieu.js`](examples/17-vi-du-8-apply-voi-function-nhan-nhieu.js)
 
 ### Ví dụ 9: Matrix operations với apply
 
-```js
-function addMatrices(a, b) {
-  return a.map((row, i) => row.map((val, j) => val + b[i][j]));
-}
-
-function transformMatrix(matrix, fn) {
-  return matrix.map(row => fn.apply(null, row));
-}
-
-const matrix = [[1, 2], [3, 4]];
-console.log(transformMatrix(matrix, (a, b) => a + b)); // [[3], [7]]
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-9-matrix-operations-voi-apply.js`](examples/18-vi-du-9-matrix-operations-voi-apply.js)
 
 ### Ví dụ 10: Binding methods with pre-filled args
 
-```js
-function createLogger(prefix) {
-  return function(level, message) {
-    const timestamp = new Date().toISOString();
-    console.log(`[${timestamp}] [${prefix}] [${level}] ${message}`);
-  };
-}
-
-const info = createLogger("APP");
-info.apply(null, ["INFO", "Server started"]);
-// [2024-01-01T00:00:00.000Z] [APP] [INFO] Server started
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-10-binding-methods-with-pre-filled.js`](examples/19-vi-du-10-binding-methods-with-pre-filled.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -302,20 +171,15 @@ info.apply(null, ["INFO", "Server started"]);
 | `reduce` | Loop-based | Chậm hơn | Cao | Functional style |
 | `for` loop | Manual | Nhanh nhất | Thấp | Performance-critical |
 
-```js
-const nums = [1, 2, 3, 4, 5];
+> **Cách đọc bảng này:** so apply với spread hiện đại và các cách loop thủ công. Code mới → spread `fn(...arr)` dễ đọc nhất; code cũ hoặc `arguments` → apply vẫn là chân ái.
 
-// Apply (legacy)
-Math.max.apply(null, nums);
+> 📄 **Code ví dụ:** [`examples/20-so-sanh-voi-alternatives.js`](examples/20-so-sanh-voi-alternatives.js)
 
-// Spread (modern)
-Math.max(...nums);
-
-// Reduce (functional)
-nums.reduce((a, b) => Math.max(a, b));
-```
+> **Tóm gọn 1 câu:** Apply vẫn đủ nhanh, nhưng spread `...` hiện đại hơn cho code mới — giữ apply cho `arguments` và legacy code.
 
 ## 📊 Performance & Best Practices
+
+Mục này nói về hiệu năng và thói quen tốt với apply. Đọc để biết giới hạn kích thước mảng và thay thế hiện đại.
 
 - **Spread `...` hiện đại hơn** — `Math.max(...nums)` đọc dễ hơn `Math.max.apply(null, nums)`.
 - **Apply vẫn cần cho `arguments`** — arguments không hỗ trợ spread trong function signature cũ.
@@ -323,6 +187,8 @@ nums.reduce((a, b) => Math.max(a, b));
 - **Prefer `call` khi đối số cố định**, `apply` khi đối số trong mảng/arguments.
 - **Arrow function không dùng apply** — arrow không có `this` riêng, apply không ảnh hưởng.
 - **Khi có thể, dùng native methods** — `.reduce()`, `.find()` thay vì borrow apply.
+
+> **Tóm gọn 1 câu:** Best practice apply: dùng spread khi được, giữ apply cho `arguments`/legacy, và đừng "đổ" mảng quá lớn vào một lần gọi.
 
 ## 🔗 Liên kết chéo
 

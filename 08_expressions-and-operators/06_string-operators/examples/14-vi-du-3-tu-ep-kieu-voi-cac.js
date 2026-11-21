@@ -1,0 +1,8 @@
+console.log("Value: " + null);     // "Value: null"
+console.log("Value: " + undefined); // "Value: undefined"
+console.log("Value: " + true);     // "Value: true"
+console.log("Value: " + false);    // "Value: false"
+console.log("Value: " + NaN);      // "Value: NaN"
+console.log("Value: " + []);       // "Value: "
+console.log("Value: " + [1, 2]);   // "Value: 1,2"
+console.log("Value: " + {});       // "Value: [object Object]"

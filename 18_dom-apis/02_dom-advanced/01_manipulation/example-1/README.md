@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Ví dụ này minh họa các thao tác **thêm/xóa/đổi vị trí node** trong DOM tree. Đây là nền tảng của mọi DOM manipulation — hiểu rõ các method này giúp bạn làm chủ việc xây dựng dynamic UI.
+Mục này giới thiệu ví dụ minh họa các thao tác thêm/xóa/đổi vị trí node. Đọc nó để nắm bộ công cụ "ghép ghép gỡ gỡ" của DOM trước khi xem code.
+
+Ví dụ này minh họa các thao tác **thêm/xóa/đổi vị trí node** trong DOM tree. Hãy hình dung DOM tree như **cây gia phả mà bạn được phép viết lại**: thêm người mới, chuyển người từ nhánh này sang nhánh kia, xóa một nhánh — tất cả qua các method dưới đây. Đây là nền tảng của mọi DOM manipulation — hiểu rõ các method này giúp bạn làm chủ việc xây dựng dynamic UI.
 
 ### Bảng methods thao tác node
 
@@ -20,62 +22,29 @@ Ví dụ này minh họa các thao tác **thêm/xóa/đổi vị trí node** tro
 | `node.before(...nodes)` | DOM Level 4 — chèn trước node |
 | `node.after(...nodes)` | DOM Level 4 — chèn sau node |
 
+> **Cách đọc bảng này:** mỗi dòng là một method; ba dòng đầu là bộ "cổ điển" (phải gọi qua parent), các dòng từ `node.remove()` trở xuống là bộ "modern" (node tự gọi). Cột Mô tả đủ để nhớ method làm gì — chi tiết cú pháp xem trong file ví dụ.
+
+> **Tóm gọn 1 câu:** DOM manipulation là "viết lại cây gia phả": thêm, chèn, thay, xóa node — và append một node đang tồn tại là di chuyển chứ không copy.
+
 ### Điểm quan trọng: append node đã tồn tại → DI CHUYỂN chứ không COPY
-```js
-const parent = document.querySelector('#parent');
-const child = document.querySelector('#child');
-parent.appendChild(child); // child di chuyển từ vị trí cũ sang cuối parent
-// child KHÔNG bị copy — nó biến khỏi vị trí cũ
-```
+> 📄 **Code ví dụ:** [`examples/01-iem-quan-trong-append-node-a-ton-tai.js`](examples/01-iem-quan-trong-append-node-a-ton-tai.js)
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn tới ba file ví dụ: CRUD một todo list, clone node và reorder danh sách.
+
 ### Todo list CRUD
-```js
-const list = document.querySelector("ul");
-const input = document.querySelector("input");
-const btn = document.querySelector("button");
-
-function addTodo(text) {
-  const li = document.createElement("li");
-  li.textContent = text;
-  
-  const delBtn = document.createElement("button");
-  delBtn.textContent = "✕";
-  delBtn.addEventListener("click", () => li.remove());
-  
-  li.appendChild(delBtn);
-  list.appendChild(li);
-}
-
-btn.addEventListener("click", () => {
-  if (input.value.trim()) {
-    addTodo(input.value.trim());
-    input.value = "";
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-todo-list-crud.js`](examples/02-todo-list-crud.js)
 
 ### Clone và thêm
-```js
-const template = document.querySelector("#item-template");
-const clone = template.cloneNode(true); // deep clone — cả children
-clone.querySelector(".name").textContent = "New Item";
-list.appendChild(clone);
-```
+> 📄 **Code ví dụ:** [`examples/03-clone-va-them.js`](examples/03-clone-va-them.js)
 
 ### Reorder bằng drag (giả lập)
-```js
-// Di chuyển item đầu tiên xuống cuối
-const first = list.firstElementChild;
-if (first) list.appendChild(first);
-
-// Hoặc đưa lên đầu
-const last = list.lastElementChild;
-if (last) list.insertBefore(last, list.firstElementChild);
-```
+> 📄 **Code ví dụ:** [`examples/04-reorder-bang-drag-gia-lap.js`](examples/04-reorder-bang-drag-gia-lap.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm ưu điểm của bộ method thao tác node — đọc nhanh để biết vì sao nên dùng chúng.
 
 1. **Di chuyển node không copy** — node biến khỏi vị trí cũ tự động, tiết kiệm bộ nhớ.
 2. **`cloneNode(true)` copy nguyên subtree** — hữu ích cho template-based rendering.
@@ -85,13 +54,19 @@ if (last) list.insertBefore(last, list.firstElementChild);
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là tập bẫy của người đi trước — đặc biệt bẫy số 1 (di chuyển thay vì copy) khiến rất nhiều người mới bất ngờ.
+
 1. **Append node đã tồn tại → di chuyển chứ không copy** — nếu muốn copy, dùng `cloneNode(true)` trước.
 2. **`removeChild` cần reference đến node con** — nếu chỉ có selector phải query lại.
 3. **`cloneNode(false)` chỉ clone node itself, không clone children** — thường không phải cái bạn muốn.
 4. **Clone giữ event listeners?** — `cloneNode(true)` clone DOM structure nhưng NOT event listeners (trừ khi dùng `{ capture: true }` special case).
 5. **insertBefore với ref=null** — tương đương appendChild (thêm vào cuối).
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Bẫy lớn nhất: append node đang tồn tại là "dọn nhà" chứ không phải "photocopy" — muốn bản sao phải `cloneNode` trước.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra các tình huống công việc thật cần thao tác node: todo list, drag & drop, table động, modal.
 
 1. **Todo list**: add/remove/edit item động.
 2. **Drag & drop reorder** — di chuyển element trong list.
@@ -102,80 +77,22 @@ if (last) list.insertBefore(last, list.firstElementChild);
 
 ## 🎯 Ví dụ minh họa
 
+Mục này tăng dần độ khó từ CRUD cơ bản đến các method DOM Level 4 — mỗi ví dụ một file chạy được.
+
 ### Ví dụ 1: Todo list CRUD hoàn chỉnh
-```js
-const list = document.querySelector("ul");
-const input = document.querySelector("input");
-const btn = document.querySelector("button");
-
-function addTodo(text) {
-  const li = document.createElement("li");
-  li.textContent = text;
-  
-  const delBtn = document.createElement("button");
-  delBtn.textContent = "✕";
-  delBtn.addEventListener("click", () => li.remove());
-  
-  li.appendChild(delBtn);
-  list.appendChild(li);
-}
-
-btn.addEventListener("click", () => {
-  if (input.value.trim()) {
-    addTodo(input.value.trim());
-    input.value = "";
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-todo-list-crud-hoan-chinh.js`](examples/05-vi-du-1-todo-list-crud-hoan-chinh.js)
 
 ### Ví dụ 2: Clone template
-```js
-const template = document.querySelector("#item-template");
-const clone = template.cloneNode(true);
-clone.querySelector(".name").textContent = "New Item";
-clone.querySelector(".price").textContent = "$9.99";
-list.appendChild(clone);
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-clone-template.js`](examples/06-vi-du-2-clone-template.js)
 
 ### Ví dụ 3: Move to top
-```js
-function moveToTop(item) {
-  if (item.parentElement.firstChild !== item) {
-    item.parentElement.insertBefore(item, item.parentElement.firstChild);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-move-to-top.js`](examples/07-vi-du-3-move-to-top.js)
 
 ### Ví dụ 4: Replace entire list
-```js
-function replaceList(newItems) {
-  const list = document.querySelector("ul");
-  list.innerHTML = ''; // clear all
-  newItems.forEach(text => {
-    const li = document.createElement("li");
-    li.textContent = text;
-    list.appendChild(li);
-  });
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-replace-entire-list.js`](examples/08-vi-du-4-replace-entire-list.js)
 
 ### Ví dụ 5: DOM Level 4 methods (modern)
-```js
-const el = document.querySelector(".container");
-
-// prepend — thêm vào đầu
-el.prepend("<span>First</span>", document.createTextNode(" Text"));
-
-// append — thêm vào cuối
-el.append("<span>Last</span>");
-
-// before/after — sibling insertion
-el.before("<div>Before</div>");
-el.after("<div>After</div>");
-
-// replaceWith — thay thế
-el.replaceWith("<span>Replaced</span>");
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-dom-level-4-methods-modern.js`](examples/09-vi-du-5-dom-level-4-methods-modern.js)
 
 ## 🔗 Liên kết chéo
 

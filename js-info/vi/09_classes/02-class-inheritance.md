@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Kế thừa class là cách để một class mở rộng một class khác.
+Kế thừa class là cách để một class mở rộng từ một class khác.
 
-Vì vậy, chúng ta có thể tạo ra chức năng mới dựa trên chức năng hiện có.
+Hãy nghĩ như trong gia đình: con sinh ra được dùng sẵn nhà cửa, đồ đạc của cha mẹ. Class con cũng vậy — dùng lại mọi thứ của class cha, rồi chỉ thêm phần riêng của mình.
+
+Vì vậy, chúng ta có thể tạo chức năng mới dựa trên chức năng đã có.
 
 ## [Từ khóa "extends"]( #tu-khoa-extends)
 
-Giả sử chúng ta có class `Animal`:
+Mục này cho biết cách khai báo "class A là con của class B" bằng từ khóa `extends`. Giả sử chúng ta có class `Animal`:
 
 ```
 class Animal {
@@ -31,15 +33,15 @@ class Animal {
 let animal = new Animal("My animal");
 ```
 
-Đây là cách chúng ta có thể biểu diễn đồ họa đối tượng `animal` và class `Animal`:
+Hãy hình dung đối tượng `animal` và class `Animal` qua sơ đồ:
 
 ![](/article/class-inheritance/rabbit-animal-independent-animal.svg)
 
 …Và chúng ta muốn tạo một `class Rabbit` khác.
 
-Vì rabbits là animals, class `Rabbit` nên dựa trên `Animal`, có quyền truy cập vào các phương thức của animal, vì vậy rabbits có thể làm những gì các "animals" generic có thể làm.
+Thỏ cũng là động vật. Nên `Rabbit` nên dựa trên `Animal`: dùng lại chạy, dừng, rồi chỉ thêm chi tiết riêng của thỏ.
 
-Cú pháp để kế thừa từ một class khác là: `class Child extends Parent`.
+`extends` giống như giấy khai sinh: nó ghi rõ "con sinh ra từ cha". Cú pháp kế thừa từ một class khác là: `class Child extends Parent`.
 
 Hãy tạo `class Rabbit` kế thừa từ `Animal`:
 
@@ -56,9 +58,9 @@ rabbit.run(5); // White Rabbit runs with speed 5.
 rabbit.hide(); // White Rabbit hides!
 ```
 
-Đối tượng của class `Rabbit` có quyền truy cập vào cả các phương thức `Rabbit`, như `rabbit.hide()`, và cả các phương thức `Animal`, như `rabbit.run()`.
+Đối tượng của class `Rabbit` dùng được cả phương thức của `Rabbit` (như `rabbit.hide()`) lẫn của `Animal` (như `rabbit.run()`).
 
-Về mặt nội bộ, từ khóa `extends` hoạt động bằng cách sử dụng cơ chế prototype cũ kỹ. Nó đặt `Rabbit.prototype.[[Prototype]]` thành `Animal.prototype`. Vì vậy, nếu một phương thức không được tìm thấy trong `Rabbit.prototype`, JavaScript sẽ lấy nó từ `Animal.prototype`.
+Về mặt nội bộ, `extends` dùng lại cơ chế prototype cũ. Nó đặt `Rabbit.prototype.[[Prototype]]` thành `Animal.prototype`. Prototype giống "tủ đồ dự phòng": không thấy đồ trong tủ của mình thì sang mượn tủ của cha. Cụ thể, nếu không thấy phương thức trong `Rabbit.prototype`, JavaScript lôi nó từ `Animal.prototype`.
 
 ![](/article/class-inheritance/animal-rabbit-extends.svg)
 
@@ -68,11 +70,11 @@ Ví dụ, để tìm phương thức `rabbit.run`, engine kiểm tra (từ dư�
 2. Prototype của nó, đó là `Rabbit.prototype` (có `hide`, nhưng không có `run`).
 3. Prototype của nó, đó là (do `extends`) `Animal.prototype`, cuối cùng có phương thức `run`.
 
-Như chúng ta có thể nhớ từ chương [Native prototypes](/native-prototypes), chính JavaScript sử dụng prototypal inheritance cho các đối tượng built-in. Ví dụ `Date.prototype.[[Prototype]]` là `Object.prototype`. Đó là lý do tại sao dates có quyền truy cập vào các phương thức object generic.
+Như đã nhớ từ chương [Native prototypes](/native-prototypes), chính JavaScript cũng dùng prototypal inheritance cho các đối tượng built-in. Ví dụ `Date.prototype.[[Prototype]]` là `Object.prototype`. Vì thế date dùng được các phương thức object chung.
 
 Bất kỳ expression nào cũng được phép sau `extends`
 
-Cú pháp class cho phép chỉ định không chỉ một class, mà bất kỳ expression nào sau `extends`.
+Sau `extends` không nhất thiết phải là tên class. Bạn có thể đặt bất kỳ expression nào.
 
 Ví dụ, một function call sinh ra parent class:
 
@@ -90,13 +92,17 @@ new User().sayHi(); // Hello
 
 Ở đây `class User` kế thừa từ kết quả của `f("Hello")`.
 
-Điều đó có thể hữu ích cho các mẫu lập trình nâng cao khi chúng ta sử dụng functions để sinh ra các class dựa trên nhiều điều kiện và có thể kế thừa từ chúng.
+Cách này hữu ích cho mẫu lập trình nâng cao. Bạn dùng functions để "đúc" class theo nhiều điều kiện, rồi kế thừa từ class đó.
+
+> **Tóm gọn 1 câu:** `extends` cho class con dùng lại phương thức của class cha qua cơ chế prototype, và sau `extends` thậm chí đặt được bất kỳ expression nào.
 
 ## [Ghi đè phương thức](#overriding-a-method)
 
-Bây giờ hãy tiến xa hơn và override một phương thức. Theo mặc định, tất cả các phương thức không được chỉ định trong `class Rabbit` được lấy trực tiếp "nguyên trạng" từ `class Animal`.
+Mục này trả lời: muốn làm khác ý class cha thì sao? Câu trả lời là ghi đè (override) — tự khai báo lại phương thức trong class con.
 
-Nhưng nếu chúng ta chỉ định phương thức của riêng mình trong `Rabbit`, như `stop()` thì nó sẽ được sử dụng thay thế:
+Mặc định, các phương thức không khai báo trong `class Rabbit` được lấy "nguyên trạng" từ `class Animal`. Như ở lại nhà cha mẹ: nội thất cũ vẫn y nguyên.
+
+Nhưng nếu ta khai báo phương thức riêng trong `Rabbit`, ví dụ `stop()`, thì bản của con thắng:
 
 ```
 class Rabbit extends Animal {
@@ -107,14 +113,14 @@ class Rabbit extends Animal {
 }
 ```
 
-Thông thường, tuy nhiên, chúng ta không muốn thay thế hoàn toàn một phương thức parent, mà là xây dựng dựa trên nó để tinh chỉnh hoặc mở rộng chức năng của nó. Chúng ta làm điều gì đó trong phương thức của mình, nhưng gọi phương thức parent trước/sau khi nó hoặc trong quá trình đó.
+Thường thì ta không muốn thay hoàn toàn phương thức cha. Ta muốn "xào lại": làm phần của mình, nhưng vẫn gọi phương thức cha trước/sau hoặc giữa chừng. Giống như nấu lại món của mẹ nhưng thêm gia vị riêng.
 
-Classes cung cấp từ khóa `"super"` cho việc đó.
+Classes cung cấp từ khóa `"super"` cho việc đó. Hãy nhớ `super` giống "gọi điện hỏi cha": nhờ cha làm phần gốc, rồi mình làm phần còn lại.
 
 - `super.method(...)` để gọi một phương thức parent.
 - `super(...)` để gọi một constructor parent (chỉ bên trong constructor của chúng ta).
 
-Ví dụ, hãy làm cho rabbit autohide khi stopped:
+Ví dụ, cho thỏ tự ẩn khi dừng:
 
 ```
 class Animal {
@@ -153,13 +159,15 @@ rabbit.run(5); // White Rabbit runs with speed 5.
 rabbit.stop(); // White Rabbit stands still. White Rabbit hides!
 ```
 
-Bây giờ `Rabbit` có phương thức `stop` gọi phương thức `super.stop()` của parent trong quá trình đó.
+Bây giờ `Rabbit` có `stop` riêng. Nó gọi `super.stop()` của cha trước, rồi tự `hide()`.
 
 Arrow functions không có `super`
 
-Như đã đề cập trong chương [Arrow functions revisited](/arrow-functions), arrow functions không có `super`.
+Phần này lưu ý một cái bẫy nhỏ: arrow function không mang theo `super` của riêng nó.
 
-Nếu được truy cập, nó được lấy từ function bên ngoài. Ví dụ:
+Như đã nói ở chương [Arrow functions revisited](/arrow-functions), arrow functions không có `super`.
+
+Nếu bạn truy cập `super` trong arrow function, nó lấy từ function bọc bên ngoài. Ví dụ:
 
 ```
 class Rabbit extends Animal {
@@ -169,20 +177,24 @@ class Rabbit extends Animal {
 }
 ```
 
-`super` trong arrow function giống như trong `stop()`, vì vậy nó hoạt động như dự định. Nếu chúng ta chỉ định một function "thường" ở đây, sẽ có lỗi:
+`super` trong arrow function giống như trong `stop()`, nên code chạy đúng ý. Nếu dùng function "thường" ở đây, sẽ lỗi ngay:
 
 ```
 // Unexpected super
 setTimeout(function() { super.stop() }, 1000);
 ```
 
+> **Tóm gọn 1 câu:** Ghi đè = khai báo lại phương thức trong class con; muốn giữ thêm bản của cha thì gọi `super.method()`, và nhớ arrow function không có `super` riêng.
+
 ## [Ghi đè constructor](#overriding-constructor)
+
+Mục này nói về cái bẫy lớn nhất của kế thừa: tự viết constructor trong class con.
 
 Với constructors, mọi thứ trở nên hơi phức tạp.
 
-Cho đến nay, `Rabbit` không có `constructor` riêng.
+Cho đến nay, `Rabbit` chưa có `constructor` riêng. Vậy class con "được tặng" cái gì?
 
-Theo [specification](https://tc39.github.io/ecma262/#sec-runtime-semantics-classdefinitionevaluation), nếu một class kế thừa từ một class khác và không có `constructor`, thì sau đây "empty" `constructor` được tạo:
+Theo [specification](https://tc39.github.io/ecma262/#sec-runtime-semantics-classdefinitionevaluation), class kế thừa mà không có `constructor` thì được tạo sẵn một constructor "rỗng":
 
 ```
 class Rabbit extends Animal {
@@ -193,9 +205,9 @@ class Rabbit extends Animal {
 }
 ```
 
-Như chúng ta có thể thấy, nó về cơ bản gọi `constructor` parent truyền cho nó tất cả các đối số. Điều đó xảy ra nếu chúng ta không viết một constructor của riêng mình.
+Thấy chưa? Nó chỉ gọi constructor cha và chuyển cả đống đối số qua. Đó là điều xảy ra khi ta không tự viết constructor.
 
-Bây giờ hãy thêm một constructor tùy chỉnh vào `Rabbit`. Nó sẽ chỉ định `earLength` ngoài `name`:
+Giờ thử thêm constructor riêng vào `Rabbit`. Nó sẽ khai báo thêm `earLength` ngoài `name`:
 
 ```
 class Animal {
@@ -221,26 +233,24 @@ class Rabbit extends Animal {
 let rabbit = new Rabbit("White Rabbit", 10); // Error: this is not defined.
 ```
 
-Whoops! Chúng ta đã gặp lỗi. Bây giờ chúng ta không thể tạo rabbits. Đã xảy ra lỗi gì?
+Whoops! Lỗi rồi. Không tạo được rabbit nữa. Chuyện gì xảy ra?
 
-Câu trả lời ngắn gọn là:
+Câu trả lời ngắn gọn:
 
-- **Constructors trong các class kế thừa phải gọi `super(...)`, và (!) làm điều đó trước khi sử dụng `this`.**
+- **Constructor của class kế thừa phải gọi `super(...)`, và (!) phải gọi trước khi dùng `this`.**
 
-…Nhưng tại sao? Đã xảy ra chuyện gì ở đây? Thực ra, yêu cầu này có vẻ lạ.
+…Nhưng tại sao? Quy định nghe có vẻ kỳ. Có lời giải thích, và hiểu xong bạn sẽ thấy hợp lý.
 
-Tất nhiên, có một lời giải thích. Hãy đi vào chi tiết, để bạn thực sự hiểu những gì đang xảy ra.
+Trong JavaScript, constructor của class con (gọi là "derived constructor") khác các function thường. Nó mang nhãn nội bộ `[[ConstructorKind]:"derived"`.
 
-Trong JavaScript, có sự phân biệt giữa constructor function của một class kế thừa (được gọi là "derived constructor") và các functions khác. Một derived constructor có thuộc tính nội bộ đặc biệt `[[ConstructorKind]]:"derived"`. Đó là một nhãn nội bộ đặc biệt.
+Nhãn đó đổi cách nó chạy với `new`. Hãy tưởng tượng: function thường khi chạy với `new` tự "trả phòng trống" — tạo object rỗng gán cho `this`. Derived constructor thì không tự trả phòng; nó đợi cha trả phòng trước rồi mới dọn vào.
 
-Nhãn đó ảnh hưởng đến hành vi của nó với `new`.
+- Khi một function thường chạy với `new`, nó tạo object rỗng và gán cho `this`.
+- Nhưng derived constructor không làm vậy. Nó để constructor cha làm việc đó.
 
-- Khi một function thường được thực thi với `new`, nó tạo một đối tượng rỗng và gán nó cho `this`.
-- Nhưng khi một derived constructor chạy, nó không làm điều đó. Nó mong đợi constructor parent làm công việc đó.
+Vì vậy derived constructor phải gọi `super` để chạy constructor cha. Không gọi thì object cho `this` chưa được tạo, và ta ăn lỗi ngay.
 
-Vì vậy một derived constructor phải gọi `super` để thực thi parent (base) constructor của nó, nếu không đối tượng cho `this` sẽ không được tạo. Và chúng ta sẽ nhận được lỗi.
-
-Để `Rabbit` constructor hoạt động, nó cần gọi `super()` trước khi sử dụng `this`, như ở đây:
+Để constructor `Rabbit` chạy, nó cần gọi `super()` trước khi dùng `this`:
 
 ```
 class Animal {
@@ -273,15 +283,15 @@ alert(rabbit.earLength); // 10
 
 Ghi chú nâng cao
 
-Ghi chú này giả định bạn có kinh nghiệm nhất định với classes, có thể trong các ngôn ngữ lập trình khác.
+Ghi chú này dành cho bạn nào đã quen classes, có thể qua ngôn ngữ lập trình khác.
 
-Nó cung cấp cái nhìn sâu sắc hơn về ngôn ngữ và cũng giải thích hành vi có thể là nguồn gốc của bugs (nhưng không thường xuyên).
+Nó giúp hiểu sâu ngôn ngữ hơn, và giải thích một hành vi từng là nguồn gốc của bugs (nhưng không thường xuyên).
 
-Nếu bạn thấy khó hiểu, cứ tiếp tục đọc, sau đó quay lại ghi chú này sau.
+Nếu thấy khó hiểu, cứ đọc tiếp, sau đó quay lại ghi chú này.
 
-Chúng ta có thể override không chỉ methods, mà còn class fields.
+Mục này chỉ ra: ta có thể ghi đè không chỉ methods mà cả class fields. Field giống như "đồ để sẵn trong phòng" — ai sinh sau sẽ dọn đồ của mình vào thay đồ của cha.
 
-Tuy nhiên, có một hành vi tinh vi khi chúng ta truy cập một field đã override trong parent constructor, khá khác với hầu hết các ngôn ngữ lập trình khác.
+Nhưng có một hành vi tinh vi khi truy cập field đã ghi đè trong parent constructor. Nó khác hẳn với đa số ngôn ngữ khác.
 
 Xét ví dụ sau:
 
@@ -302,19 +312,19 @@ new Animal(); // animal
 new Rabbit(); // animal
 ```
 
-Ở đây, class `Rabbit` kế thừa `Animal` và override field `name` với giá trị của riêng nó.
+Ở đây class `Rabbit` kế thừa `Animal` và ghi đè field `name` bằng giá trị riêng.
 
-Không có constructor riêng trong `Rabbit`, vì vậy `Animal` constructor được gọi.
+`Rabbit` không có constructor riêng, nên `Animal` constructor được gọi.
 
-Điều thú vị là trong cả hai trường hợp: `new Animal()` và `new Rabbit()`, `alert` ở dòng `(*)` hiển thị `animal`.
+Điều thú vị: cả `new Animal()` lẫn `new Rabbit()`, alert ở dòng `(*)` đều hiển thị `animal`.
 
-**Nói cách khác, parent constructor luôn sử dụng giá trị field của riêng nó, không phải giá trị đã override.**
+**Nói cách khác, parent constructor luôn dùng giá trị field của riêng nó, không phải giá trị đã ghi đè.**
 
 Điều kỳ lạ là gì?
 
-Nếu vẫn chưa rõ, vui lòng so sánh với methods.
+Nếu vẫn chưa rõ, hãy so sánh với methods.
 
-Đây là cùng mã, nhưng thay vì field `this.name` chúng ta gọi phương thức `this.showName()`:
+Đây là cùng mã, nhưng thay field `this.name` ta gọi phương thức `this.showName()`:
 
 ```
 class Animal {
@@ -337,50 +347,54 @@ new Animal(); // animal
 new Rabbit(); // rabbit
 ```
 
-Hãy chú ý: bây giờ output khác nhau.
+Chú ý: bây giờ output khác nhau.
 
-Và đó là những gì chúng ta mong đợi một cách tự nhiên. Khi parent constructor được gọi trong derived class, nó sử dụng phương thức đã override.
+Và đó là điều ta mong đợi tự nhiên. Khi parent constructor chạy trong derived class, nó dùng phương thức đã ghi đè.
 
-…Nhưng đối với class fields thì không phải vậy. Như đã nói, parent constructor luôn sử dụng field parent.
+…Nhưng với class fields thì không. Parent constructor luôn dùng field của cha.
 
-Tại sao có sự khác biệt?
+Tại sao khác vậy?
 
-Chà, lý do là thứ tự khởi tạo field. Class field được khởi tạo:
+Lý do nằm ở thứ tự khởi tạo field. Class field được khởi tạo:
 
 - Trước constructor cho base class (không kế thừa gì),
 - Ngay sau `super()` cho derived class.
 
-Trong trường hợp của chúng ta, `Rabbit` là derived class. Không có `constructor()` trong nó. Như đã nói trước đó, đó giống như có một constructor trống chỉ với `super(...args)`.
+Trong ví dụ, `Rabbit` là derived class. Nó không có `constructor()`. Như đã nói trước đó, điều đó giống như có constructor trống chỉ với `super(...args)`.
 
-Vì vậy, `new Rabbit()` gọi `super()`, do đó thực thi parent constructor, và (theo quy tắc cho derived classes) chỉ sau đó các class fields của nó được khởi tạo. Tại thời điểm thực thi parent constructor, không có class fields `Rabbit` nào, đó là lý do tại sao `Animal` fields được sử dụng.
+Vậy `new Rabbit()` gọi `super()`, chạy parent constructor, và chỉ SAU đó fields của `Rabbit` mới được khởi tạo. Tại thời điểm parent constructor chạy, fields của `Rabbit` chưa tồn tại, nên `Animal` fields được dùng.
+
+Giống như: bạn sang nhà cha ăn tiệc trước, rồi mới dọn đồ về nhà mình. Lúc cha nhìn quanh, đồ của bạn chưa chuyển tới.
 
 Sự khác biệt tinh tế giữa fields và methods là đặc thù của JavaScript.
 
-May mắn thay, hành vi này chỉ bộc lộ nếu một field đã override được sử dụng trong parent constructor. Sau đó nó có thể khó hiểu những gì đang xảy ra, vì vậy chúng ta đang giải thích nó ở đây.
+May là hành vi này chỉ lộ diện khi field đã ghi đè được dùng trong parent constructor. Lúc đó khá khó hiểu, nên ta giải thích ở đây.
 
-Nếu nó trở thành vấn đề, một người có thể khắc phục nó bằng cách sử dụng methods hoặc getters/setters thay vì fields.
+Nếu thành vấn đề, hãy dùng methods hoặc getters/setters thay vì fields.
+
+> **Tóm gọn 1 câu:** Fields của class con chỉ được khởi tạo sau `super()`, nên parent constructor luôn thấy field của cha — khác với methods, vốn dùng bản ghi đè.
 
 ## [Super: chi tiết nội bộ, [[HomeObject]]](#super-internals-homeobject)
 
 Thông tin nâng cao
 
-Nếu bạn đang đọc tutorial lần đầu tiên – phần này có thể được bỏ qua.
+Nếu bạn đọc tutorial lần đầu – có thể bỏ qua phần này.
 
-Nó về các cơ chế nội bộ đằng sau inheritance và `super`.
+Nó về cơ chế nội bộ đằng sau inheritance và `super`.
 
-Hãy đi sâu hơn vào nội bộ của `super`. Chúng ta sẽ thấy một số điều thú vị dọc đường.
+Hãy đào sâu vào nội bộ của `super`. Sẽ thấy vài điều thú vị dọc đường.
 
-Đầu tiên phải nói, từ tất cả những gì chúng ta đã học till now, không thể để `super` hoạt động at all!
+Đầu tiên phải nói: với mọi thứ đã học, sẽ KHÔNG thể làm cho `super` hoạt động được!
 
-Đúng vậy, hãy tự hỏi, nó nên hoạt động về mặt kỹ thuật như thế nào? Khi một object method chạy, nó nhận được object hiện tại dưới dạng `this`. Nếu chúng ta gọi `super.method()` thì, engine cần lấy `method` từ prototype của object hiện tại. Nhưng như thế nào?
+Đúng vậy, hãy tự hỏi: về kỹ thuật nó nên chạy thế nào? Khi một object method chạy, nó nhận object hiện tại dưới dạng `this`. Nếu gọi `super.method()`, engine cần lấy `method` từ prototype của object hiện tại. Nhưng lấy kiểu gì?
 
-Nhiệm vụ có vẻ đơn giản, nhưng không phải vậy. Engine biết object hiện tại `this`, vì vậy nó có thể lấy parent `method` là `this.__proto__.method`. Thật không may, giải pháp "naive" như vậy sẽ không hoạt động.
+Nhiệm vụ nghe đơn giản, nhưng không. Engine biết `this`, nên có thể lấy parent method là `this.__proto__.method`. Tiếc là giải pháp "ngây thơ" này hỏng.
 
-Hãy minh họa vấn đề. Không có classes, sử dụng plain objects để đơn giản hóa.
+Hãy minh họa vấn đề. Không dùng classes, chỉ plain objects cho dễ.
 
-Bạn có thể bỏ qua phần này và chuyển đến phần `[[HomeObject]]` bên dưới nếu bạn không muốn biết chi tiết. Điều đó sẽ không gây hại. Hoặc đọc tiếp nếu bạn quan tâm đến việc hiểu sâu sắc mọi thứ.
+Bạn có thể bỏ qua và nhảy tới phần `[[HomeObject]]` bên dưới nếu không muốn biết chi tiết. Không hại gì cả. Hoặc đọc tiếp nếu thích hiểu sâu mọi thứ.
 
-Trong ví dụ dưới đây, `rabbit.__proto__ = animal`. Bây giờ hãy thử: trong `rabbit.eat()` chúng ta sẽ gọi `animal.eat()`, sử dụng `this.__proto__`:
+Trong ví dụ dưới đây, `rabbit.__proto__ = animal`. Giờ thử: trong `rabbit.eat()` ta gọi `animal.eat()` bằng `this.__proto__`:
 
 ```
 let animal = {
@@ -402,11 +416,11 @@ let rabbit = {
 rabbit.eat(); // Rabbit eats.
 ```
 
-Ở dòng `(*)` chúng ta lấy `eat` từ prototype (`animal`) và gọi nó trong ngữ cảnh của object hiện tại. Xin lưu ý rằng `.call(this)` là quan trọng ở đây, vì một đơn giản `this.__proto__.eat()` sẽ thực thi parent `eat` trong ngữ cảnh của prototype, không phải object hiện tại.
+Ở dòng `(*)` ta lấy `eat` từ prototype (`animal`) và gọi trong ngữ cảnh object hiện tại. Lưu ý `.call(this)` rất quan trọng: nếu chỉ viết `this.__proto__.eat()` thì parent `eat` chạy trong ngữ cảnh của prototype, không phải object hiện tại.
 
-Và trong mã ở trên nó thực sự hoạt động như dự định: chúng ta có `alert` đúng.
+Và mã trên thực sự chạy đúng ý: alert đúng như mong đợi.
 
-Bây giờ hãy thêm một object nữa vào chain. Chúng ta sẽ thấy mọi thứ bị phá vỡ như thế nào:
+Giờ thêm một object nữa vào chain. Ta sẽ thấy mọi thứ vỡ:
 
 ```
 let animal = {
@@ -435,17 +449,17 @@ let longEar = {
 longEar.eat(); // Error: Maximum call stack size exceeded
 ```
 
-Mã không hoạt động nữa! Chúng ta có thể thấy lỗi khi gọi `longEar.eat()`.
+Mã không chạy nữa! Gọi `longEar.eat()` là gặp lỗi ngay.
 
-Nó có thể không rõ ràng như vậy, nhưng nếu chúng ta trace cuộc gọi `longEar.eat()`, thì chúng ta có thể thấy tại sao. Ở cả hai dòng `(*)` và `(**)` giá trị của `this` là object hiện tại (`longEar`). Điều đó rất quan trọng: tất cả các object methods nhận được object hiện tại là `this`, không phải prototype hoặc thứ gì khác.
+Chuyện không rõ ràng lắm, nhưng trace cuộc gọi `longEar.eat()` là thấy ngay tại sao. Ở cả dòng `(*)` và `(**)`, giá trị `this` là object hiện tại (`longEar`). Điều này rất quan trọng: mọi object methods nhận object hiện tại là `this`, không phải prototype hay thứ gì khác.
 
-Vì vậy, ở cả hai dòng `(*)` và `(**)` giá trị của `this.__proto__` giống hệt nhau: `rabbit`. Cả hai đều gọi `rabbit.eat` mà không đi lên chain trong endless loop.
+Vậy ở cả hai dòng, `this.__proto__` giống hệt nhau: `rabbit`. Cả hai đều gọi `rabbit.eat`, không đi lên chain được, rơi vào vòng lặp vô hạn.
 
-Đây là hình ảnh về những gì đang xảy ra:
+Đây là hình dung những gì đang xảy ra:
 
 ![](/article/class-inheritance/this-super-loop.svg)
 
-1. Bên trong `longEar.eat()`, dòng `(**)` gọi `rabbit.eat` cung cấp cho nó `this=longEar`.
+1. Bên trong `longEar.eat()`, dòng `(**)` gọi `rabbit.eat` với `this=longEar`.
 
    ```
    // inside longEar.eat() we have this = longEar
@@ -455,7 +469,7 @@ Vì vậy, ở cả hai dòng `(*)` và `(**)` giá trị của `this.__proto__`
    // that is
    rabbit.eat.call(this);
    ```
-2. Sau đó ở dòng `(*)` của `rabbit.eat`, chúng ta muốn chuyển cuộc gọi lên cao hơn nữa trong chain, nhưng `this=longEar`, vì vậy `this.__proto__.eat` lại là `rabbit.eat`!
+2. Sau đó ở dòng `(*)` của `rabbit.eat`, ta muốn chuyển cuộc gọi lên cao hơn trong chain, nhưng `this=longEar`, nên `this.__proto__.eat` lại là `rabbit.eat`!
 
    ```
    // inside rabbit.eat() we also have this = longEar
@@ -465,19 +479,21 @@ Vì vậy, ở cả hai dòng `(*)` và `(**)` giá trị của `this.__proto__`
    // or (again)
    rabbit.eat.call(this);
    ```
-3. …Vì vậy `rabbit.eat` gọi chính nó trong endless loop, vì nó không thể ascend any further.
+3. …Vì vậy `rabbit.eat` gọi chính nó trong vòng lặp vô hạn, vì nó không đi lên cao hơn được.
 
-Vấn đề không thể được giải quyết bằng cách chỉ sử dụng `this`.
+Vấn đề không thể giải quyết chỉ bằng `this`.
 
 ### [`[[HomeObject]]`](#homeobject)
 
-Để cung cấp giải pháp, JavaScript thêm một thuộc tính nội bộ đặc biệt khác cho các functions: `[[HomeObject]]`.
+Mục này giới thiệu "chìa khóa" thật sự đằng sau `super`: thuộc tính nội bộ `[[HomeObject]]`.
 
-Khi một function được chỉ định là một class hoặc object method, thuộc tính `[[HomeObject]]` của nó trở thành object đó.
+Để giải quyết vấn đề, JavaScript thêm một thuộc tính nội bộ đặc biệt nữa cho các functions: `[[HomeObject]]`.
 
-Sau đó `super` sử dụng nó để resolve parent prototype và các methods của nó.
+Khi một function được khai báo là class hoặc object method, `[[HomeObject]]` của nó trở thành object đó. Như mỗi nhân viên đeo thẻ ghi rõ "nơi công tác" — `super` chỉ cần đọc thẻ là biết đến đâu tìm cha.
 
-Hãy xem nó hoạt động như thế nào, đầu tiên với plain objects:
+Sau đó `super` dùng nó để tìm parent prototype và các methods của nó.
+
+Hãy xem nó chạy thế nào, trước tiên với plain objects:
 
 ```
 let animal = {
@@ -507,17 +523,21 @@ let longEar = {
 longEar.eat();  // Long Ear eats.
 ```
 
-Nó hoạt động như dự định, do cơ chế `[[HomeObject]]`. Một method, như `longEar.eat`, biết `[[HomeObject]]` của nó và lấy phương thức parent từ prototype của nó. Không có bất kỳ sử dụng nào của `this`.
+Nó chạy đúng ý nhờ cơ chế `[[HomeObject]]`. Một method như `longEar.eat` biết `[[HomeObject]]` của nó và lấy phương thức cha từ prototype của nó. Hoàn toàn không dùng `this`.
+
+> **Tóm gọn 1 câu:** Mỗi method được gắn sẵn `[[HomeObject]]` — "thẻ nơi công tác" — và `super` dựa vào đó tìm phương thức cha, nên không lệ thuộc `this`.
 
 ### [Methods, not function properties](#methods-not-function-properties)
 
-Như chúng ta đã biết trước đây, nói chung các functions là "free", không được bind vào objects trong JavaScript. Vì vậy chúng có thể được copy giữa các objects và gọi với một `this` khác.
+Mục này cảnh báo: `[[HomeObject]]` làm method "gắn chặt" vào object của nó, nên cẩn thận khi copy method.
 
-Việc tồn tại của `[[HomeObject]]` vi phạm nguyên tắc đó, vì các methods nhớ objects của chúng. `[[HomeObject]]` không thể bị thay đổi, vì vậy bond này là vĩnh viễn.
+Như ta đã biết, thông thường các functions là "tự do", không gắn vào objects trong JavaScript. Nên ta copy chúng giữa các objects và gọi với `this` khác được.
 
-Nơi duy nhất trong ngôn ngữ nơi `[[HomeObject]]` được sử dụng – là `super`. Vì vậy, nếu một method không sử dụng `super`, thì chúng ta vẫn có thể coi nó là free và copy giữa các objects. Nhưng với `super` mọi thứ có thể đi sai.
+Sự tồn tại của `[[HomeObject]]` phá vỡ nguyên tắc đó. Methods nhớ objects của chúng, và `[[HomeObject]]` không đổi được, nên mối ràng buộc này là vĩnh viễn. Giống như chiếc thẻ công trạng đã khắc tên công ty rồi — sang công ty khác cũng không xóa được.
 
-Đây là demo của kết quả `super` sai sau khi copy:
+Nơi duy nhất trong ngôn ngữ dùng `[[HomeObject]]` là `super`. Vậy nên method không dùng `super` thì vẫn coi như tự do, copy thoải mái. Nhưng với `super`, mọi thứ có thể sai.
+
+Đây là demo `super` sai sau khi copy:
 
 ```
 let animal = {
@@ -549,25 +569,29 @@ let tree = {
 tree.sayHi();  // I'm an animal (?!?)
 ```
 
-Một cuộc gọi đến `tree.sayHi()` hiển thị "I'm an animal". Chắc chắn là sai.
+Gọi `tree.sayHi()` hiển thị "I'm an animal". Chắc chắn là sai.
 
 Lý do rất đơn giản:
 
-- Trong dòng `(*)`, phương thức `tree.sayHi` được copy từ `rabbit`. Có lẽ chúng ta chỉ muốn tránh duplicate code?
-- `[[HomeObject]]` của nó là `rabbit`, vì nó được tạo trong `rabbit`. Không có cách nào để thay đổi `[[HomeObject]]`.
+- Trong dòng `(*)`, phương thức `tree.sayHi` được copy từ `rabbit`. Có lẽ ta chỉ muốn khỏi viết lại code?
+- `[[HomeObject]]` của nó là `rabbit`, vì nó được tạo trong `rabbit`. Không có cách nào đổi `[[HomeObject]]`.
 - Mã của `tree.sayHi()` có `super.sayHi()` bên trong. Nó đi lên từ `rabbit` và lấy phương thức từ `animal`.
 
-Đây là sơ đồ về những gì đang xảy ra:
+Đây là sơ đồ những gì đang xảy ra:
 
 ![](/article/class-inheritance/super-homeobject-wrong.svg)
 
+> **Tóm gọn 1 câu:** Method có `super` bị "gắn chặt" vào nơi sinh (`[[HomeObject]]`), nên copy sang object khác là `super` sẽ chỉ sai cha.
+
 ### [Các methods, không phải function properties](#methods-not-function-properties)
 
-`[[HomeObject]]` được định nghĩa cho methods trong cả classes và plain objects. Nhưng đối với objects, methods phải được chỉ định chính xác là `method()`, không phải là `"method: function()"`.
+Mục này nhắc một chi tiết cú pháp nhỏ mà JavaScript "cân" chữ.
 
-Sự khác biệt có thể không quan trọng đối với chúng ta, nhưng nó quan trọng đối với JavaScript.
+`[[HomeObject]]` được định nghĩa cho methods trong cả classes và plain objects. Nhưng với objects, methods phải viết đúng kiểu `method()`, không phải `"method: function()"`.
 
-Trong ví dụ dưới đây một non-method syntax được sử dụng để so sánh. Thuộc tính `[[HomeObject]]` không được đặt và inheritance không hoạt động:
+Sự khác biệt có thể không quan trọng với ta, nhưng nó quan trọng với JavaScript.
+
+Trong ví dụ dưới đây dùng non-method syntax để so sánh. `[[HomeObject]]` không được đặt, và inheritance không chạy:
 
 ```
 let animal = {
@@ -586,21 +610,25 @@ let rabbit = {
 rabbit.eat();  // Error calling super (because there's no [[HomeObject]])
 ```
 
+> **Tóm gọn 1 câu:** Muốn `super` chạy đúng trong plain objects, viết method theo cú pháp `method()` — kiểu `method: function()` thì không có `[[HomeObject]]`.
+
 ## [Tóm tắt](#summary)
 
 1. Để extend một class: `class Child extends Parent`:
-   - Điều đó có nghĩa là `Child.prototype.__proto__` sẽ là `Parent.prototype`, vì vậy các methods được inheritance.
-2. Khi overriding một constructor:
-   - Chúng ta phải gọi parent constructor là `super()` trong `Child` constructor trước khi sử dụng `this`.
-3. Khi overriding một method khác:
-   - Chúng ta có thể sử dụng `super.method()` trong một `Child` method để gọi `Parent` method.
+   - Điều đó nghĩa là `Child.prototype.__proto__` sẽ là `Parent.prototype`, nên methods được kế thừa.
+2. Khi ghi đè một constructor:
+   - Phải gọi constructor cha `super()` trong `Child` constructor trước khi dùng `this`.
+3. Khi ghi đè một method khác:
+   - Dùng `super.method()` trong `Child` method để gọi `Parent` method.
 4. Nội bộ:
-   - Các methods nhớ class/object của chúng trong thuộc tính nội bộ `[[HomeObject]]`. Đó là cách `super` resolve các phương thức parent.
-   - Vì vậy, không an toàn để copy một method có `super` từ object này sang object khác.
+   - Methods nhớ class/object của chúng trong thuộc tính nội bộ `[[HomeObject]]`. Đó là cách `super` tìm phương thức cha.
+   - Vì vậy, không nên copy method có `super` từ object này sang object khác.
 
 Cũng:
 
-- Arrow functions không có `this` hoặc `super` riêng, vì vậy chúng fit vào ngữ cảnh xung quanh một cách transparent.
+- Arrow functions không có `this` hoặc `super` riêng, nên chúng "trong suốt" với ngữ cảnh xung quanh.
+
+> **Tóm gọn 1 câu:** Kế thừa = `extends` (mượn prototype của cha), constructor con phải gọi `super()` trước khi dùng `this`, method con có thể gọi `super.method()`, và đừng copy method dùng `super`.
 
 ---
 
@@ -616,7 +644,7 @@ importance: 5
 
 Đây là mã với `Rabbit` extending `Animal`.
 
-Thật không may, các đối tượng `Rabbit` không thể được tạo. Đã xảy ra lỗi gì? Sửa nó.
+Tiếc là các đối tượng `Rabbit` không tạo được. Lỗi gì vậy? Sửa nó.
 
 ```
 class Animal {
@@ -640,7 +668,7 @@ alert(rabbit.name);
 
 [lời giải](#solution)
 
-Đó là vì child constructor phải gọi `super()`.
+Lỗi đó vì child constructor phải gọi `super()` trước khi dùng `this`.
 
 Đây là mã đã sửa:
 
@@ -664,9 +692,13 @@ let rabbit = new Rabbit("White Rabbit"); // ok now
 alert(rabbit.name); // White Rabbit
 ```
 
+> **Tóm gọn 1 câu:** Lỗi "this is not defined" là do quên gọi `super()` trước khi gán `this` trong constructor class con.
+
 ### [Extended clock](#extended-clock)
 
 importance: 5
+
+Bài tập này cho bạn luyện `extends` với một class `Clock` có sẵn.
 
 Chúng ta đã có class `Clock`. Hiện tại, nó in thời gian mỗi giây.
 
@@ -707,7 +739,7 @@ class Clock {
 }
 ```
 
-Tạo class mới `ExtendedClock` kế thừa từ `Clock` và thêm parameter `precision` – số lượng `ms` giữa các "ticks". Mặc định nên là `1000` (1 giây).
+Tạo class mới `ExtendedClock` kế thừa từ `Clock`, thêm parameter `precision` – số `ms` giữa các "ticks". Mặc định là `1000` (1 giây).
 
 - Mã của bạn nên nằm trong file `extended-clock.js`
 - Đừng sửa đổi `clock.js` ban đầu. Extend nó.
@@ -732,3 +764,5 @@ class ExtendedClock extends Clock {
 ```
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/jFyrQiEw32ZfFYqN?p=preview)
+
+> **Tóm gọn 1 câu:** Chỉ cần `extends Clock`, gọi `super(options)` rồi thêm `precision` và nạp đè `start()` để dùng nhịp riêng.

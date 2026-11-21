@@ -6,9 +6,9 @@
 
 Sao nếu dữ liệu nhị phân thực ra là một chuỗi? Ví dụ, chúng ta nhận được một tệp với dữ liệu văn bản.
 
-Đối tượng tích hợp [TextDecoder](https://encoding.spec.whatwg.org/#interface-textdecoder) cho phép đọc giá trị vào chuỗi JavaScript thực tế, đã cho buffer và encoding.
+Đối tượng tích hợp [TextDecoder](https://encoding.spec.whatwg.org/#interface-textdecoder) cho phép đọc giá trị vào chuỗi JavaScript thực tế, đã cho buffer và encoding. Hãy hình dung nó như một thông dịch viên: bạn đưa "đống byte" và nói rõ "mã nào đó là ngôn ngữ gì", nó đọc cho bạn thành câu.
 
-Chúng ta trước tiên cần tạo nó:
+Chúng ta trước tiên cần tạo nó — tức là thuê thông dịch viên và nói rõ loại ngôn ngữ:
 
 ```
 let decoder = new TextDecoder([label], [options]);
@@ -55,9 +55,13 @@ let binaryString = uint8Array.subarray(1, -1);
 alert( new TextDecoder().decode(binaryString) ); // Hello
 ```
 
+> **Tóm gọn 1 câu:** `TextDecoder` là thông dịch viên biến byte thành chữ — tạo một lần, gọi `decode` nhiều lần, kể cả với stream dữ liệu đến từng đợt.
+
 ## [TextEncoder](#textencoder)
 
-[TextEncoder](https://encoding.spec.whatwg.org/#interface-textencoder) làm ngược lại – chuyển đổi một chuỗi thành các byte.
+Mục này nói về chiều ngược lại: biến chuỗi thành byte. Đọc để biết cách "gói" chữ thành dữ liệu nhị phân để gửi đi hay lưu lại.
+
+[TextEncoder](https://encoding.spec.whatwg.org/#interface-textencoder) làm ngược lại – chuyển đổi một chuỗi thành các byte. Nếu `TextDecoder` là thông dịch viên đọc ra, thì `TextEncoder` là người "chép ra mã Morse": chữ vào, mã ra.
 
 Cú pháp là:
 
@@ -78,3 +82,5 @@ let encoder = new TextEncoder();
 let uint8Array = encoder.encode("Hello");
 alert(uint8Array); // 72,101,108,108,111
 ```
+
+> **Tóm gọn 1 câu:** `TextEncoder` là chiều ngược của `TextDecoder` — chữ vào, `Uint8Array` byte ra, và chỉ hiểu mỗi ngôn ngữ `utf-8`.

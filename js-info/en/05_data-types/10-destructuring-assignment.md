@@ -4,20 +4,22 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The two most used data structures in JavaScript are `Object` and `Array`.
+In JavaScript, the two data structures you will meet every day are `Object` and `Array`.
 
-- Objects allow us to create a single entity that stores data items by key.
-- Arrays allow us to gather data items into an ordered list.
+- Objects let you pack many data items into one entity. Each item has its own key, like a name tag.
+- Arrays let you line up data items in an ordered list, like seats in a row.
 
-However, when we pass these to a function, we may not need all of it. The function might only require certain elements or properties.
+But sometimes a function only needs one or two items from there. Passing the whole thing is like carrying the whole suitcase when you only need one shirt.
 
-*Destructuring assignment* is a special syntax that allows us to “unpack” arrays or objects into a bunch of variables, as sometimes that’s more convenient.
+*Destructuring assignment* is a special syntax that “unpacks” an array or object into separate variables. Think of it like unboxing a delivery: the box arrives as one package, but you take out only the items you need.
 
-Destructuring also works well with complex functions that have a lot of parameters, default values, and so on. Soon we’ll see that.
+Destructuring also shines in functions with many parameters and default values. We’ll see that soon.
+
+> **One-line summary:** Destructuring is a shortcut that pulls values out of arrays and objects straight into variables.
 
 ## [Array destructuring](#array-destructuring)
 
-Here’s an example of how an array is destructured into variables:
+This section shows how to unpack an array into variables. Here is the basic example:
 
 ```
 // we have an array with a name and surname
@@ -32,9 +34,9 @@ alert(firstName); // John
 alert(surname);  // Smith
 ```
 
-Now we can work with variables instead of array members.
+Now we use plain variables instead of `arr[0]` and `arr[1]`. Easier to read, easier to type.
 
-It looks great when combined with `split` or other array-returning methods:
+It pairs nicely with `split` and other methods that return arrays:
 
 ```
 let [firstName, surname] = "John Smith".split(' ');
@@ -42,11 +44,11 @@ alert(firstName); // John
 alert(surname);  // Smith
 ```
 
-As you can see, the syntax is simple. There are several peculiar details though. Let’s see more examples to understand it better.
+The syntax is simple. But a few details are worth knowing, so let’s look at more examples.
 
 “Destructuring” does not mean “destructive”.
 
-It’s called “destructuring assignment,” because it “destructurizes” by copying items into variables. However, the array itself is not modified.
+The name sounds scary, but nothing gets destroyed. It just copies items into variables. The original array stays untouched — like photocopying a page instead of tearing it out.
 
 It’s just a shorter way to write:
 
@@ -143,9 +145,11 @@ Here we create a temporary array of two variables and immediately destructure it
 
 We can swap more than two variables this way.
 
+> **One-line summary:** Array destructuring copies array items into variables by position, leaving the array itself unchanged.
+
 ### [The rest ‘…’](#the-rest)
 
-Usually, if the array is longer than the list at the left, the “extra” items are omitted.
+This subsection handles the case when the array has more items than your variables. Usually, the “extra” items are omitted.
 
 For example, here only two items are taken, and the rest is just ignored:
 
@@ -157,7 +161,7 @@ alert(name2); // Caesar
 // Further items aren't assigned anywhere
 ```
 
-If we’d like also to gather all that follows – we can add one more parameter that gets “the rest” using three dots `"..."`:
+If we’d like also to gather all that follows – we can add one more parameter that gets “the rest” using three dots `"..."`. Think of `...rest` as a shopping bag: it picks up everything left on the shelf.
 
 ```
 let [name1, name2, ...rest] = ["Julius", "Caesar", "Consul", "of the Roman Republic"];
@@ -177,9 +181,11 @@ let [name1, name2, ...titles] = ["Julius", "Caesar", "Consul", "of the Roman Rep
 // now titles = ["Consul", "of the Roman Republic"]
 ```
 
+> **One-line summary:** Three dots `...` collect all leftover array items into one array, and it must come last.
+
 ### [Default values](#default-values)
 
-If the array is shorter than the list of variables on the left, there will be no errors. Absent values are considered undefined:
+This subsection covers what happens when the array runs out of items. If the array is shorter than the list of variables on the left, there will be no errors. Absent values are considered undefined:
 
 ```
 let [firstName, surname] = [];
@@ -188,7 +194,7 @@ alert(firstName); // undefined
 alert(surname); // undefined
 ```
 
-If we want a “default” value to replace the missing one, we can provide it using `=`:
+If we want a “default” value to replace the missing one, we can provide it using `=`. It works like a fallback dish: if your chosen dish is sold out, the kitchen serves the default.
 
 ```
 // default values
@@ -212,9 +218,11 @@ alert(surname); // whatever prompt gets
 
 Please note: the `prompt` will run only for the missing value (`surname`).
 
+> **One-line summary:** Missing array items become `undefined` unless you set a fallback value with `=`.
+
 ## [Object destructuring](#object-destructuring)
 
-The destructuring assignment also works with objects.
+This section moves from arrays to objects. The destructuring assignment also works with objects.
 
 The basic syntax is:
 
@@ -317,7 +325,7 @@ alert(w);      // 100
 alert(h);      // 200
 ```
 
-If we have a complex object with many properties, we can extract only what we need:
+If we have a complex object with many properties, we can extract only what we need. It’s like ordering à la carte instead of the full set meal:
 
 ```
 let options = {
@@ -332,9 +340,11 @@ let { title } = options;
 alert(title); // Menu
 ```
 
+> **One-line summary:** Object destructuring copies properties into variables by name, with `:` for renaming and `=` for defaults.
+
 ### [The rest pattern “…”](#the-rest-pattern)
 
-What if the object has more properties than we have variables? Can we take some and then assign the “rest” somewhere?
+This subsection answers a simple question: what if the object has more properties than we have variables? Can we take some and then assign the “rest” somewhere?
 
 We can use the rest pattern, just like we did with arrays. It’s not supported by some older browsers (IE, use Babel to polyfill it), but works in modern ones.
 
@@ -382,7 +392,7 @@ The problem is that JavaScript treats `{...}` in the main code flow (not inside 
 
 So here JavaScript assumes that we have a code block, that’s why there’s an error. We want destructuring instead.
 
-To show JavaScript that it’s not a code block, we can wrap the expression in parentheses `(...)`:
+To show JavaScript that it’s not a code block, we can wrap the expression in parentheses `(...)`. The parentheses work like a name tag on the door: they tell JavaScript “this is an assignment, not a block”.
 
 ```
 let title, width, height;
@@ -393,9 +403,11 @@ let title, width, height;
 alert( title ); // Menu
 ```
 
+> **One-line summary:** `...rest` also gathers leftover object properties, and parentheses `( )` are required when destructuring into existing variables.
+
 ## [Nested destructuring](#nested-destructuring)
 
-If an object or an array contains other nested objects and arrays, we can use more complex left-side patterns to extract deeper portions.
+This section shows how to dig into objects or arrays that contain other objects and arrays. We can use more complex left-side patterns to extract deeper portions.
 
 In the code below `options` has another object in the property `size` and an array in the property `items`. The pattern on the left side of the assignment has the same structure to extract values from them:
 
@@ -434,9 +446,11 @@ Finally, we have `width`, `height`, `item1`, `item2` and `title` from the defaul
 
 Note that there are no variables for `size` and `items`, as we take their content instead.
 
+> **One-line summary:** For nested data, mirror the structure on the left side and the values come out one level at a time.
+
 ## [Smart function parameters](#smart-function-parameters)
 
-There are times when a function has many parameters, most of which are optional. That’s especially true for user interfaces. Imagine a function that creates a menu. It may have a width, a height, a title, an item list and so on.
+This section shows the most practical use of destructuring: function parameters. There are times when a function has many parameters, most of which are optional. That’s especially true for user interfaces. Imagine a function that creates a menu. It may have a width, a height, a title, an item list and so on.
 
 Here’s a bad way to write such a function:
 
@@ -459,7 +473,7 @@ That’s ugly. And becomes unreadable when we deal with more parameters.
 
 Destructuring comes to the rescue!
 
-We can pass parameters as an object, and the function immediately destructurizes them into variables:
+We can pass parameters as an object, and the function immediately destructurizes them into variables. The object works like an order form: you fill in only the fields you want, and the blanks get default values.
 
 ```
 // we pass object to function
@@ -532,7 +546,11 @@ showMenu(); // Menu 100 200
 
 In the code above, the whole arguments object is `{}` by default, so there’s always something to destructurize.
 
+> **One-line summary:** Pass an object as the parameter list and destructure it inside the function — order stops mattering and defaults fill the gaps.
+
 ## [Summary](#summary)
+
+This section recaps the whole article in a few lines.
 
 - Destructuring assignment allows for instantly mapping an object or array onto many variables.
 - The full object syntax:
@@ -552,6 +570,8 @@ In the code above, the whole arguments object is `{}` by default, so there’s a
 
   The first item goes to `item1`; the second goes into `item2`, and all the rest makes the array `rest`.
 - It’s possible to extract data from nested arrays/objects, for that the left side must have the same structure as the right one.
+
+> **One-line summary:** Destructuring maps arrays and objects onto variables in one line, using position for arrays and property names for objects.
 
 ---
 
@@ -608,6 +628,8 @@ alert( age ); // 30
 alert( isAdmin ); // false
 ```
 
+> **One-line summary:** Rename with `:` and set a fallback with `=` — that solves this task in one line.
+
 ### [The maximal salary](#the-maximal-salary)
 
 importance: 5
@@ -651,3 +673,5 @@ function topSalary(salaries) {
 ```
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/wsYDW5HhZ4MzjtOb?p=preview)
+
+> **One-line summary:** Loop over `Object.entries`, destructure each `[name, salary]` pair, and keep the biggest one.

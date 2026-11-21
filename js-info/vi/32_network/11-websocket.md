@@ -4,38 +4,38 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The `WebSocket` protocol, described in the specification [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455), provides a way to exchange data between browser and server via a persistent connection. The data can be passed in both directions as “packets”, without breaking the connection and the need of additional HTTP-requests.
+Giao thức `WebSocket`, mô tả trong đặc tả [RFC 6455](https://datatracker.ietf.org/doc/html/rfc6455), cho phép trình duyệt và server trao đổi dữ liệu qua một kết nối "dây telephone" không ngắt. Dữ liệu chạy cả hai chiều theo từng "gói", không cần ngắt kết nối hay phát thêm các HTTP-request mới.
 
-WebSocket is especially great for services that require continuous data exchange, e.g. online games, real-time trading systems and so on.
+WebSocket đặc biệt hợp với các dịch vụ cần trao đổi dữ liệu liên tục, ví dụ game online, hệ thống giao dịch thời gian thực, v.v.
 
 ## [A simple example](#a-simple-example)
 
-To open a websocket connection, we need to create `new WebSocket` using the special protocol `ws` in the url:
+Để mở kết nối websocket, chúng ta tạo `new WebSocket` với giao thức đặc biệt `ws` trong url:
 
 ```
 let socket = new WebSocket("ws://javascript.info");
 ```
 
-There’s also encrypted `wss://` protocol. It’s like HTTPS for websockets.
+Ngoài ra còn có giao thức mã hóa `wss://`. Nó giống "bản HTTPS" của websocket.
 
 Always prefer `wss://`
 
-The `wss://` protocol is not only encrypted, but also more reliable.
+Giao thức `wss://` không chỉ mã hóa mà còn đáng tin hơn.
 
-That’s because `ws://` data is not encrypted, visible for any intermediary. Old proxy servers do not know about WebSocket, they may see “strange” headers and abort the connection.
+Vì sao? Dữ liệu `ws://` không được mã hóa, ai đi ngang cũng đọc được. Proxy server cũ không biết WebSocket, chúng thấy header "lạ lạ" là cắt kết nối.
 
-On the other hand, `wss://` is WebSocket over TLS, (same as HTTPS is HTTP over TLS), the transport security layer encrypts the data at the sender and decrypts it at the receiver. So data packets are passed encrypted through proxies. They can’t see what’s inside and let them through.
+Còn `wss://` là WebSocket chạy trên TLS (giống HTTPS là HTTP trên TLS): dữ liệu được khóa ở nơi gửi và mở ở nơi nhận. Gói tin đi qua proxy dưới dạng mật mã, chúng không đọc được bên trong nên để yên cho đi qua.
 
-Once the socket is created, we should listen to events on it. There are totally 4 events:
+Sau khi socket được tạo, chúng ta lắng nghe các sự kiện trên nó. Có tất cả 4 sự kiện:
 
-- **`open`** – connection established,
-- **`message`** – data received,
-- **`error`** – websocket error,
-- **`close`** – connection closed.
+- **`open`** – kết nối đã thiết lập xong,
+- **`message`** – nhận được dữ liệu,
+- **`error`** – lỗi websocket,
+- **`close`** – kết nối đã đóng.
 
-…And if we’d like to send something, then `socket.send(data)` will do that.
+…Còn nếu muốn gửi gì đó, `socket.send(data)` sẽ lo việc đó.
 
-Here’s an example:
+Đây là ví dụ:
 
 ```
 let socket = new WebSocket("wss://javascript.info/article/websocket/demo/hello");
@@ -65,19 +65,23 @@ socket.onerror = function(error) {
 };
 ```
 
-For demo purposes, there’s a small server [server.js](/article/websocket/demo/server.js) written in Node.js, for the example above, running. It responds with “Hello from server, John”, then waits 5 seconds and closes the connection.
+Để minh họa, có một server nhỏ [server.js](/article/websocket/demo/server.js) viết bằng Node.js đang chạy cho ví dụ trên. Nó trả lời "Hello from server, John", đợi 5 giây rồi đóng kết nối.
 
-So you’ll see events `open` → `message` → `close`.
+Vậy là bạn sẽ thấy các sự kiện `open` → `message` → `close`.
 
-That’s actually it, we can talk WebSocket already. Quite simple, isn’t it?
+Đó là tất cả, chúng ta đã nói chuyện được bằng WebSocket. Đơn giản chứ?
 
-Now let’s talk more in-depth.
+Giờ hãy nói sâu hơn.
+
+> **Tóm gọn 1 câu:** tạo `new WebSocket(url)`, lắng nghe 4 sự kiện `open/message/error/close`, và gửi dữ liệu bằng `socket.send(data)`.
 
 ## [Opening a websocket](#opening-a-websocket)
 
-When `new WebSocket(url)` is created, it starts connecting immediately.
+Phần này cho biết kết nối WebSocket thực ra được thiết lập thế nào — biết điều đó giúp bạn hiểu vì sao một số proxy chặn được và cách server "bật công tắc".
 
-During the connection, the browser (using headers) asks the server: “Do you support Websocket?” And if the server replies “yes”, then the talk continues in WebSocket protocol, which is not HTTP at all.
+Khi `new WebSocket(url)` được tạo, nó bắt đầu kết nối ngay lập tức.
+
+Trong lúc kết nối, trình duyệt (qua các header) hỏi server: "Bạn có hỗ trợ WebSocket không?" Nếu server trả lời "có", cuộc trò chuyện tiếp tục bằng giao thức WebSocket — không phải HTTP nữa.
 
 ![](/article/websocket/websocket-handshake.svg)
 
@@ -93,17 +97,17 @@ Sec-WebSocket-Key: Iv8io/9s+lYFgZWcXczP8Q==
 Sec-WebSocket-Version: 13
 ```
 
-- `Origin` – the origin of the client page, e.g. `https://javascript.info`. WebSocket objects are cross-origin by nature. There are no special headers or other limitations. Old servers are unable to handle WebSocket anyway, so there are no compatibility issues. But the `Origin` header is important, as it allows the server to decide whether or not to talk WebSocket with this website.
-- `Connection: Upgrade` – signals that the client would like to change the protocol.
-- `Upgrade: websocket` – the requested protocol is “websocket”.
-- `Sec-WebSocket-Key` – a random browser-generated key, used to ensure that the server supports WebSocket protocol. It’s random to prevent proxies from caching any following communication.
-- `Sec-WebSocket-Version` – WebSocket protocol version, 13 is the current one.
+- `Origin` – nguồn gốc của trang client, ví dụ `https://javascript.info`. Đối tượng WebSocket vốn là cross-origin, không có header giới hạn đặc biệt nào. Server cũ cũng không xử lý nổi WebSocket nên không vấn đề tương thích. Nhưng header `Origin` vẫn quan trọng: nhờ nó server quyết định có "nói chuyện" WebSocket với website này hay không.
+- `Connection: Upgrade` – tín hiệu cho biết client muốn đổi giao thức.
+- `Upgrade: websocket` – giao thức được yêu cầu là "websocket".
+- `Sec-WebSocket-Key` – một khóa ngẫu nhiên do trình duyệt tạo, dùng để xác nhận server thực sự hỗ trợ WebSocket. Nó ngẫu nhiên để proxy không cache được các giao tiếp sau đó.
+- `Sec-WebSocket-Version` – phiên bản giao thức WebSocket, hiện tại là 13.
 
 WebSocket handshake can’t be emulated
 
-We can’t use `XMLHttpRequest` or `fetch` to make this kind of HTTP-request, because JavaScript is not allowed to set these headers.
+Chúng ta không thể dùng `XMLHttpRequest` hay `fetch` để gửi loại HTTP-request này, vì JavaScript không được phép đặt các header đó.
 
-If the server agrees to switch to WebSocket, it should send code 101 response:
+Nếu server đồng ý chuyển sang WebSocket, nó phải gửi phản hồi mã 101:
 
 ```
 101 Switching Protocols
@@ -114,26 +118,30 @@ Sec-WebSocket-Accept: hsBlbuDTkk24srzEOTBUlZAlC2g=
 
 Here `Sec-WebSocket-Accept` is `Sec-WebSocket-Key`, recoded using a special algorithm. Upon seeing it, the browser understands that the server really does support the WebSocket protocol.
 
-Afterwards, the data is transferred using the WebSocket protocol, we’ll see its structure (“frames”) soon. And that’s not HTTP at all.
+Ở đây `Sec-WebSocket-Accept` chính là `Sec-WebSocket-Key` được mã hóa lại bằng một thuật toán đặc biệt. Thấy nó, trình duyệt hiểu rằng server thực sự hỗ trợ WebSocket.
+
+Sau đó, dữ liệu được truyền bằng giao thức WebSocket — ta sẽ xem cấu trúc của nó ("frame") ngay sau đây. Đó không còn là HTTP gì cả.
 
 ### [Extensions and subprotocols](#extensions-and-subprotocols)
 
-There may be additional headers `Sec-WebSocket-Extensions` and `Sec-WebSocket-Protocol` that describe extensions and subprotocols.
+Phần này giải thích hai header tùy chọn cho trình duyệt và server "thỏa thuận" thêm tính năng và định dạng dữ liệu trước khi bắt đầu.
 
-For instance:
+Có thể có thêm các header `Sec-WebSocket-Extensions` và `Sec-WebSocket-Protocol` mô tả extensions và subprotocols.
 
-- `Sec-WebSocket-Extensions: deflate-frame` means that the browser supports data compression. An extension is something related to transferring the data, functionality that extends the WebSocket protocol. The header `Sec-WebSocket-Extensions` is sent automatically by the browser, with the list of all extensions it supports.
-- `Sec-WebSocket-Protocol: soap, wamp` means that we’d like to transfer not just any data, but the data in [SOAP](https://en.wikipedia.org/wiki/SOAP) or WAMP (“The WebSocket Application Messaging Protocol”) protocols. WebSocket subprotocols are registered in the [IANA catalogue](https://www.iana.org/assignments/websocket/websocket.xml). So, this header describes the data formats that we’re going to use.
+Ví dụ:
 
-  This optional header is set using the second parameter of `new WebSocket`. That’s the array of subprotocols, e.g. if we’d like to use SOAP or WAMP:
+- `Sec-WebSocket-Extensions: deflate-frame` nghĩa là trình duyệt hỗ trợ nén dữ liệu. Extension là tính năng mở rộng liên quan đến việc truyền dữ liệu. Header `Sec-WebSocket-Extensions` do trình duyệt tự gửi, kèm danh sách extension nó hỗ trợ.
+- `Sec-WebSocket-Protocol: soap, wamp` nghĩa là chúng ta muốn gửi không phải dữ liệu tùy ý, mà dữ liệu theo giao thức [SOAP](https://en.wikipedia.org/wiki/SOAP) hoặc WAMP ("The WebSocket Application Messaging Protocol"). Các subprotocol WebSocket được đăng ký trong [danh mục IANA](https://www.iana.org/assignments/websocket/websocket.xml). Header này mô tả định dạng dữ liệu mà chúng ta sẽ dùng.
+
+  Header tùy chọn này được đặt qua tham số thứ hai của `new WebSocket`. Đó là mảng các subprotocol, ví dụ khi muốn dùng SOAP hoặc WAMP:
 
   ```
   let socket = new WebSocket("wss://javascript.info/chat", ["soap", "wamp"]);
   ```
 
-The server should respond with a list of protocols and extensions that it agrees to use.
+Server phải trả lời bằng danh sách các protocol và extension mà nó đồng ý dùng.
 
-For example, the request:
+Ví dụ, yêu cầu:
 
 ```
 GET /chat
@@ -158,28 +166,30 @@ Sec-WebSocket-Extensions: deflate-frame
 Sec-WebSocket-Protocol: soap
 ```
 
-Here the server responds that it supports the extension “deflate-frame”, and only SOAP of the requested subprotocols.
+Ở đây server trả lời rằng nó hỗ trợ extension "deflate-frame", và trong số các subprotocol được yêu cầu thì chỉ hỗ trợ SOAP.
+
+> **Tóm gọn 1 câu:** hai header tùy chọn giúp hai bên thỏa thuận trước về tính năng mở rộng (nén dữ liệu...) và định dạng dữ liệu (SOAP, WAMP...).
 
 ## [Data transfer](#data-transfer)
 
-WebSocket communication consists of “frames” – data fragments, that can be sent from either side, and can be of several kinds:
+WebSocket giao tiếp bằng các "frame" — những mảnh dữ liệu có thể gửi từ bất kỳ bên nào, gồm vài loại:
 
-- “text frames” – contain text data that parties send to each other.
-- “binary data frames” – contain binary data that parties send to each other.
-- “ping/pong frames” are used to check the connection, sent from the server, the browser responds to these automatically.
-- there’s also “connection close frame” and a few other service frames.
+- “text frames” – chứa dữ liệu văn bản mà các bên gửi cho nhau.
+- “binary data frames” – chứa dữ liệu nhị phân mà các bên gửi cho nhau.
+- “ping/pong frames” dùng để kiểm tra kết nối, do server gửi, trình duyệt tự động trả lời.
+- còn có “connection close frame” và vài frame dịch vụ khác.
 
-In the browser, we directly work only with text or binary frames.
+Trong trình duyệt, chúng ta chỉ trực tiếp làm việc với frame văn bản hoặc nhị phân.
 
-**WebSocket `.send()` method can send either text or binary data.**
+**Phương thức `WebSocket .send()` có thể gửi dữ liệu dạng văn bản hoặc nhị phân.**
 
-A call `socket.send(body)` allows `body` in string or a binary format, including `Blob`, `ArrayBuffer`, etc. No settings are required: just send it out in any format.
+Lời gọi `socket.send(body)` chấp nhận `body` là chuỗi hoặc định dạng nhị phân, gồm `Blob`, `ArrayBuffer`, v.v. Không cần cấu hình gì: cứ gửi thoải mái.
 
-**When we receive the data, text always comes as string. And for binary data, we can choose between `Blob` and `ArrayBuffer` formats.**
+**Khi nhận dữ liệu, văn bản luôn đến dưới dạng chuỗi. Với dữ liệu nhị phân, ta có thể chọn giữa `Blob` và `ArrayBuffer`.**
 
-That’s set by `socket.binaryType` property, it’s `"blob"` by default, so binary data comes as `Blob` objects.
+Việc chọn được đặt qua thuộc tính `socket.binaryType`, mặc định là `"blob"`, nên dữ liệu nhị phân đến dưới dạng đối tượng `Blob`.
 
-[Blob](/blob) is a high-level binary object, it directly integrates with `<a>`, `<img>` and other tags, so that’s a sane default. But for binary processing, to access individual data bytes, we can change it to `"arraybuffer"`:
+[Blob](/blob) là đối tượng nhị phân cấp cao, dùng thẳng với `<a>`, `<img>` và các thẻ khác, nên đó là lựa chọn mặc định hợp lý. Nhưng nếu cần xử lý nhị phân, đụng đến từng byte dữ liệu, ta đổi sang `"arraybuffer"`:
 
 ```
 socket.binaryType = "arraybuffer";
@@ -188,15 +198,19 @@ socket.onmessage = (event) => {
 };
 ```
 
+> **Tóm gọn 1 câu:** gửi thì tự do giữa chuỗi và nhị phân, còn nhận về thì chữ là chuỗi, còn nhị phân là `Blob` hoặc `ArrayBuffer` tùy `socket.binaryType`.
+
 ## [Rate limiting](#rate-limiting)
 
-Imagine, our app is generating a lot of data to send. But the user has a slow network connection, maybe on a mobile internet, outside of a city.
+Mục này nói về việc gửi dữ liệu nhanh hơn mạng kịp chuyển — và cách đo xem bao nhiêu dữ liệu còn "kẹt" trong hàng chờ.
 
-We can call `socket.send(data)` again and again. But the data will be buffered (stored) in memory and sent out only as fast as network speed allows.
+Hãy tưởng tượng ứng dụng của chúng ta sinh ra rất nhiều dữ liệu cần gửi. Nhưng người dùng đang dùng mạng chậm, có thể là 3G ngoài vùng ven.
 
-The `socket.bufferedAmount` property stores how many bytes remain buffered at this moment, waiting to be sent over the network.
+Chúng ta có thể gọi `socket.send(data)` liên tục. Nhưng dữ liệu sẽ được xếp vào bộ đệm (như hàng chờ ở quầy) và chỉ rời đi nhanh tùy tốc độ mạng.
 
-We can examine it to see whether the socket is actually available for transmission.
+Thuộc tính `socket.bufferedAmount` cho biết hiện còn bao nhiêu byte đang nằm trong hàng chờ, đợi được gửi đi qua mạng.
+
+Dựa vào đó, ta biết socket có thực sự rảnh để gửi thêm hay không.
 
 ```
 // every 100ms examine the socket and send more data
@@ -208,9 +222,13 @@ setInterval(() => {
 }, 100);
 ```
 
+> **Tóm gọn 1 câu:** kiểm tra `socket.bufferedAmount` trước khi gửi thêm — bằng 0 nghĩa là hàng chờ đã rỗng, gửi được.
+
 ## [Connection close](#connection-close)
 
-Normally, when a party wants to close the connection (both browser and server have equal rights), they send a “connection close frame” with a numeric code and a textual reason.
+Mục này nói về cách hai bên "gác máy" một cách lịch sự, kèm mã lý do để bên kia hiểu chuyện gì xảy ra.
+
+Bình thường, khi một bên muốn đóng kết nối (trình duyệt và server có quyền ngang nhau), nó gửi một "connection close frame" kèm mã số và lời lý do bằng chữ.
 
 The method for that is:
 
@@ -218,10 +236,10 @@ The method for that is:
 socket.close([code], [reason]);
 ```
 
-- `code` is a special WebSocket closing code (optional)
-- `reason` is a string that describes the reason of closing (optional)
+- `code` là mã đóng kết nối đặc biệt của WebSocket (tùy chọn)
+- `reason` là chuỗi mô tả lý do đóng (tùy chọn)
 
-Then the other party in the `close` event handler gets the code and the reason, e.g.:
+Khi đó, bên kia nhận được mã và lý do trong trình xử lý sự kiện `close`, ví dụ:
 
 ```
 // closing party:
@@ -235,21 +253,21 @@ socket.onclose = event => {
 };
 ```
 
-Most common code values:
+Các mã hay gặp nhất:
 
-- `1000` – the default, normal closure (used if no `code` supplied),
-- `1006` – no way to set such code manually, indicates that the connection was lost (no close frame).
+- `1000` – mã mặc định, đóng bình thường (dùng khi không cung cấp `code`),
+- `1006` – không thể đặt mã này bằng tay, nó báo hiệu kết nối bị mất (không có close frame).
 
-There are other codes like:
+Còn có các mã khác như:
 
-- `1001` – the party is going away, e.g. server is shutting down, or a browser leaves the page,
-- `1009` – the message is too big to process,
-- `1011` – unexpected error on server,
-- …and so on.
+- `1001` – bên kia sắp rời đi, ví dụ server sắp tắt, hoặc trình duyệt rời trang,
+- `1009` – tin nhắn quá lớn để xử lý,
+- `1011` – lỗi ngoài dự kiến trên server,
+- …v.v.
 
-The full list can be found in [RFC6455, §7.4.1](https://tools.ietf.org/html/rfc6455#section-7.4.1).
+Danh sách đầy đủ nằm trong [RFC6455, §7.4.1](https://tools.ietf.org/html/rfc6455#section-7.4.1).
 
-WebSocket codes are somewhat like HTTP codes, but different. In particular, codes lower than `1000` are reserved, there’ll be an error if we try to set such a code.
+Mã WebSocket giống mã HTTP ở kiểu cách nhưng khác nội dung. Đặc biệt, các mã nhỏ hơn `1000` được để dành, nếu cố đặt sẽ báo lỗi.
 
 ```
 // in case connection is broken
@@ -260,20 +278,26 @@ socket.onclose = event => {
 };
 ```
 
+> **Tóm gọn 1 câu:** `socket.close(code, reason)` là cách "gác máy lịch sự", và bên kia đọc được mã cùng lý do qua sự kiện `close`.
+
 ## [Connection state](#connection-state)
 
-To get connection state, additionally there’s `socket.readyState` property with values:
+Mục này cho biết cách hỏi socket đang ở trạng thái nào — vừa mới gọi, đang nói chuyện, hay đã gác máy.
+
+Để lấy trạng thái kết nối, có thêm thuộc tính `socket.readyState` với các giá trị:
 
 - **`0`** – “CONNECTING”: the connection has not yet been established,
 - **`1`** – “OPEN”: communicating,
 - **`2`** – “CLOSING”: the connection is closing,
-- **`3`** – “CLOSED”: the connection is closed.
+- **`3`** – “CLOSED”: kết nối đã đóng.
+
+> **Tóm gọn 1 câu:** `socket.readyState` trả về 0–3: CONNECTING, OPEN, CLOSING, CLOSED.
 
 ## [Chat example](#chat-example)
 
-Let’s review a chat example using browser WebSocket API and Node.js WebSocket module <https://github.com/websockets/ws>. We’ll pay the main attention to the client side, but the server is also simple.
+Mục này ghép tất cả lại thành một ví dụ chat hoàn chỉnh: client dùng WebSocket API của trình duyệt, server dùng module WebSocket của Node.js <https://github.com/websockets/ws>. Trọng tâm nằm ở phía client, nhưng phía server cũng rất gọn.
 
-HTML: we need a `<form>` to send messages and a `<div>` for incoming messages:
+HTML: chúng ta cần một `<form>` để gửi tin nhắn và một `<div>` cho tin nhắn đến:
 
 ```
 <!-- message form -->
@@ -286,13 +310,13 @@ HTML: we need a `<form>` to send messages and a `<div>` for incoming messages:
 <div id="messages"></div>
 ```
 
-From JavaScript we want three things:
+Từ phía JavaScript, chúng ta cần ba thứ:
 
-1. Open the connection.
-2. On form submission – `socket.send(message)` for the message.
-3. On incoming message – append it to `div#messages`.
+1. Mở kết nối.
+2. Khi form được submit – `socket.send(message)` gửi tin nhắn.
+3. Khi có tin nhắn đến – thêm nó vào `div#messages`.
 
-Here’s the code:
+Đây là mã:
 
 ```
 let socket = new WebSocket("wss://javascript.info/article/websocket/chat/ws");
@@ -317,7 +341,9 @@ socket.onmessage = function(event) {
 
 Server-side code is a little bit beyond our scope. Here we’ll use Node.js, but you don’t have to. Other platforms also have their means to work with WebSocket.
 
-The server-side algorithm will be:
+Mã phía server hơi vượt phạm vi bài này. Ở đây ta dùng Node.js, nhưng không bắt buộc. Các nền tảng khác cũng có cách làm việc với WebSocket riêng.
+
+Thuật toán phía server sẽ là:
 
 1. Create `clients = new Set()` – a set of sockets.
 2. For each accepted websocket, add it to the set `clients.add(socket)` and set `message` event listener to get its messages.
@@ -353,19 +379,21 @@ function onSocketConnect(ws) {
 }
 ```
 
-Here’s the working example:
+Đây là ví dụ chạy được:
 
-You can also download it (upper-right button in the iframe) and run it locally. Just don’t forget to install [Node.js](https://nodejs.org/en/) and `npm install ws` before running.
+Bạn cũng có thể tải nó về (nút ở góc trên bên phải của iframe) rồi chạy tại chỗ. Chỉ cần nhớ cài [Node.js](https://nodejs.org/en/) và `npm install ws` trước khi chạy.
+
+> **Tóm gọn 1 câu:** một chat WebSocket chỉ gồm ba bước phía client — mở kết nối, gửi khi submit form, và hiển thị tin nhắn đến.
 
 ## [Summary](#summary)
 
-WebSocket is a modern way to have persistent browser-server connections.
+WebSocket là cách hiện đại để giữ kết nối liên tục giữa trình duyệt và server.
 
-- WebSockets don’t have cross-origin limitations.
-- They are well-supported in browsers.
-- Can send/receive strings and binary data.
+- WebSockets không có giới hạn cross-origin.
+- Trình duyệt hỗ trợ rất tốt.
+- Gửi/nhận được cả chuỗi lẫn dữ liệu nhị phân.
 
-The API is simple.
+API rất đơn giản.
 
 Methods:
 
@@ -379,8 +407,10 @@ Events:
 - `error`,
 - `close`.
 
-WebSocket by itself does not include reconnection, authentication and many other high-level mechanisms. So there are client/server libraries for that, and it’s also possible to implement these capabilities manually.
+WebSocket tự thân không có cơ chế kết nối lại, xác thực và nhiều cơ chế cấp cao khác. Vì vậy có các thư viện client/server đảm nhiệm việc đó, hoặc bạn có thể tự viết.
 
-Sometimes, to integrate WebSocket into existing projects, people run a WebSocket server in parallel with the main HTTP-server, and they share a single database. Requests to WebSocket use `wss://ws.site.com`, a subdomain that leads to the WebSocket server, while `https://site.com` goes to the main HTTP-server.
+Đôi khi, để tích hợp WebSocket vào dự án hiện có, người ta chạy một WebSocket server song song với HTTP-server chính, và cả hai dùng chung một cơ sở dữ liệu. Request WebSocket đi vào `wss://ws.site.com` — subdomain dẫn tới WebSocket server, còn `https://site.com` đi vào HTTP-server chính.
 
-Surely, other ways of integration are also possible.
+Dĩ nhiên, các cách tích hợp khác cũng hoàn toàn khả thi.
+
+> **Tóm gọn 1 câu:** WebSocket giữ một kết nối hai chiều liên tục với API tối giản, nhưng tự bạn phải lo kết nối lại, xác thực và các cơ chế cấp cao khác.

@@ -4,17 +4,21 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Một phần tử nhận focus khi người dùng click vào nó hoặc dùng phím `Tab` trên bàn phím. Cũng có thuộc tính HTML `autofocus` đặt focus vào một phần tử mặc định khi trang tải và các cách khác để nhận focus.
+Một phần tử nhận focus khi người dùng click vào nó hoặc dùng phím `Tab` trên bàn phím. Focus giống như đèn rọi sân khấu: phần tử nào đang "được chiếu sáng" là phần tử đang nhận dữ liệu. Cũng có thuộc tính HTML `autofocus` đặt focus vào một phần tử mặc định khi trang tải và các cách khác để nhận focus.
 
 Focus vào một phần tử thường có nghĩa là "chuẩn bị chấp nhận dữ liệu ở đây", đó là lúc ta có thể chạy code để khởi tạo chức năng cần thiết.
 
 Lúc mất focus ("blur") thậm chí còn quan trọng hơn. Đó là khi người dùng click vào nơi khác hoặc nhấn `Tab` để chuyển sang trường form tiếp theo, hoặc có các cách khác.
 
-Mất focus thường có nghĩa là "dữ liệu đã được nhập", nên ta có thể chạy code để kiểm tra hoặc thậm chí lưu nó lên server và v.v.
+Mất focus thường có nghĩa là "dữ liệu đã được nhập", nên ta có thể chạy code để kiểm tra hoặc thậm chí lưu nó lên server và v.v. — như khách rời quầy thì nhân viên mới soát lại phiếu vừa ghi.
 
 Có những điểm đặc biệt quan trọng khi làm việc với sự kiện focus. Chúng ta sẽ làm tốt nhất để giải thích chúng.
 
+> **Tóm gọn 1 câu:** Focus là "đèn chiếu" rọi vào phần tử đang nhận dữ liệu, và mất focus là lúc thích hợp nhất để kiểm tra dữ liệu.
+
 ## [Sự kiện focus/blur](#events-focus-blur)
+
+Mục này giới thiệu hai sự kiện cốt lõi `focus`/`blur` và dùng ngay vào việc validate form — việc bạn sẽ làm đi làm lại trong mọi dự án.
 
 Sự kiện `focus` được gọi khi focus vào, và `blur` – khi phần tử mất focus.
 
@@ -55,7 +59,11 @@ input.onfocus = function() {
 
 HTML hiện đại cho phép ta thực hiện nhiều validation bằng các thuộc tính input: `required`, `pattern` và v.v. Và đôi khi chúng chính là thứ ta cần. JavaScript có thể dùng khi ta muốn linh hoạt hơn. Ngoài ra ta có thể tự động gửi giá trị đã thay đổi lên server nếu nó hợp lệ.
 
+> **Tóm gọn 1 câu:** `focus` hiện khi vào ô nhập, `blur` hiện khi rời ô — cặp đôi hoàn hảo để validate form.
+
 ## [Phương thức focus/blur](#methods-focus-blur)
+
+Mục này chuyển từ "nghe sự kiện" sang "ra lệnh": tự đặt hoặc bỏ focus bằng code, và cả cách gài bẫy giữ người dùng lại — kèm cảnh báo khi nên tránh.
 
 Phương thức `elem.focus()` và `elem.blur()` đặt/bỏ focus trên phần tử.
 
@@ -91,7 +99,7 @@ Nếu ta nhập gì đó vào input rồi thử dùng `Tab` hoặc click ra kh�
 
 Lưu ý rằng ta không thể "ngăn mất focus" bằng cách gọi `event.preventDefault()` trong `onblur`, vì `onblur` chạy *sau* khi phần tử đã mất focus.
 
-Trong thực tế, ta nên cân nhắc kỹ trước khi cài đặt thứ gì đó như vậy, vì ta thường *nên hiện lỗi* cho người dùng, nhưng *không nên ngăn tiến trình* của họ khi điền form. Họ có thể muốn điền các trường khác trước.
+Trong thực tế, ta nên cân nhắc kỹ trước khi cài đặt thứ gì đó như vậy, vì ta thường *nên hiện lỗi* cho người dùng, nhưng *không nên ngăn tiến trình* của họ khi điền form. Họ có thể muốn điền các trường khác trước — như nhân viên giữ khách lại quầy bằng chân thì khách chỉ khó chịu, chứ không vui vẻ điền nốt phiếu.
 
 Mất focus do JavaScript
 
@@ -100,13 +108,17 @@ Mất focus có thể xảy ra vì nhiều lý do.
 Một trong số đó là khi người dùng click vào nơi khác. Nhưng cũng có thể JavaScript tự gây ra nó, ví dụ:
 
 - `alert` di chuyển focus vào chính nó, nên nó gây mất focus tại phần tử (`blur` event), và khi `alert` bị đóng, focus quay lại (`focus` event).
-- Nếu một phần tử bị xóa khỏi DOM, thì nó cũng gây mất focus. Nếu nó được chèn lại sau, thì focus không quay lại.
+- Nếu một phần tử bị xóa khỏi DOM, thì nó cũng gây mất focus. Nếu nó được chèn lại sau, thì focus không quay lại — như ghế bị dỡ đi rồi đặt lại, người ngồi cũ đã đi mất.
 
 Những đặc điểm này đôi khi khiến handler `focus/blur` hoạt động sai – kích hoạt khi không cần.
 
 Cách tốt nhất là cẩn trọng khi dùng các sự kiện này. Nếu ta muốn theo dõi focus-loss do người dùng khởi tạo, thì nên tránh tự gây ra nó.
 
+> **Tóm gọn 1 câu:** `focus()`/`blur()` điều khiển focus bằng code, nhưng đừng lạm dụng để khóa người dùng, và nhớ rằng alert hay xóa DOM cũng làm mất focus.
+
 ## [Cho phép focus vào mọi phần tử: tabindex](#allow-focusing-on-any-element-tabindex)
+
+Mục này giải nghĩa `tabindex` — chìa khóa để mọi phần tử (kể cả `<div>`) nhận focus, rất cần khi làm component tự viết và accessibility.
 
 Theo mặc định, nhiều phần tử không hỗ trợ focus.
 
@@ -114,7 +126,7 @@ Danh sách thay đổi một chút giữa các trình duyệt, nhưng một đi�
 
 Ngược lại, các phần tử tồn tại để định dạng thứ gì đó, chẳng hạn `<div>`, `<span>`, `<table>` – không thể focus theo mặc định. Phương thức `elem.focus()` không hoạt động trên chúng, và sự kiện `focus/blur` không bao giờ được kích hoạt.
 
-Điều này có thể thay đổi bằng thuộc tính HTML `tabindex`.
+Điều này có thể thay đổi bằng thuộc tính HTML `tabindex`. Hãy coi nó như phát thẻ vào cửa cho phần tử: có thẻ mới được phép bước vào hàng đợi Tab.
 
 Bất kỳ phần tử nào cũng trở thành focusable nếu có `tabindex`. Giá trị của thuộc tính là số thứ tự của phần tử khi `Tab` (hoặc thứ gì đó tương tự) được dùng để chuyển đổi giữa chúng.
 
@@ -129,7 +141,7 @@ Có hai giá trị đặc biệt:
 - `tabindex="0"` đặt phần tử vào cùng nhóm những phần tử không có `tabindex`. Nghĩa là, khi ta chuyển đổi phần tử, các phần tử có `tabindex=0` đi sau các phần tử có `tabindex ≥ 1`.
 
   Thường dùng để làm phần tử focusable, nhưng giữ thứ tự chuyển đổi mặc định. Để phần tử trở thành một phần của form ngang hàng với `<input>`.
-- `tabindex="-1"` chỉ cho phép focus theo chương trình lên phần tử. Phím `Tab` bỏ qua các phần tử như vậy, nhưng phương thức `elem.focus()` hoạt động.
+- `tabindex="-1"` chỉ cho phép focus theo chương trình lên phần tử. Phím `Tab` bỏ qua các phần tử như vậy, nhưng phương thức `elem.focus()` hoạt động — như khách mời riêng vào cửa sau, không xếp hàng cổng chính.
 
 Ví dụ, đây là một danh sách. Click item đầu tiên và nhấn `Tab`:
 
@@ -154,9 +166,13 @@ Thuộc tính `elem.tabIndex` cũng hoạt động
 
 Ta có thể thêm `tabindex` từ JavaScript bằng cách dùng thuộc tính `elem.tabIndex`. Cái đó có cùng hiệu ứng.
 
+> **Tóm gọn 1 câu:** `tabindex` cho phép mọi phần tử nhận focus: `0` giữ thứ tự mặc định, số dương xếp trước, `-1` chỉ focus bằng code.
+
 ## [Delegation: focusin/focusout](#delegation-focusin-focusout)
 
-Sự kiện `focus` và `blur` không bubble.
+Mục này giải quyết một khó chịu kinh điển: `focus/blur` không bubble, nên gắn handler lên `<form>` thì vô dụng — và chỉ ra hai cách né.
+
+Sự kiện `focus` và `blur` không bubble. (Bubble là hiện tượng sự kiện "nổi bọt" từ phần tử con lên các phần tử cha — giống tin đồn lan từ người trong cuộc lên cả xóm.)
 
 Ví dụ, ta không thể đặt `onfocus` trên `<form>` để highlight nó, như sau:
 
@@ -213,6 +229,8 @@ Vậy đây là một biến thể hoạt động khác:
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Vì `focus/blur` không bubble, hãy dùng capturing handler hoặc cặp `focusin/focusout` khi cần bắt sự kiện ở phần tử cha.
+
 ## [Tóm tắt](#summary)
 
 Sự kiện `focus` và `blur` kích hoạt trên phần tử focus/mất focus.
@@ -223,6 +241,8 @@ Sự kiện `focus` và `blur` kích hoạt trên phần tử focus/mất focus.
 - Hầu hết các phần tử không hỗ trợ focus theo mặc định. Dùng `tabindex` để làm bất kỳ thứ gì focusable.
 
 Phần tử đang được focus có sẵn trong `document.activeElement`.
+
+> **Tóm gọn 1 câu:** Ghi nhớ ba thứ: `focus/blur` không bubble, `tabindex` mở cửa focus cho mọi phần tử, và `document.activeElement` cho biết ai đang giữ focus.
 
 ---
 
@@ -250,6 +270,8 @@ solution
 
 [Mở giải pháp trong sandbox.](https://plnkr.co/edit/c9KqjiReHjcIkGvo?p=preview)
 
+> **Tóm gọn 1 câu:** Bài này luyện chuyển đổi `<div>` ↔ `<textarea>` bằng sự kiện click, Enter và blur.
+
 ### [Edit TD on click](#edit-td-on-click)
 
 importance: 5
@@ -274,6 +296,8 @@ solution
 
 [Mở giải pháp trong sandbox.](https://plnkr.co/edit/Lnr1JsNqWZe8KpeL?p=preview)
 
+> **Tóm gọn 1 câu:** Bài này luyện biến ô bảng thành ô nhập liệu đúng kích thước và quản lý một ô đang edit duy nhất.
+
 ### [Keyboard-driven mouse](#keyboard-driven-mouse)
 
 importance: 4
@@ -297,3 +321,5 @@ Lưu ý là `keydown` chỉ kích hoạt trên các phần tử có focus. Vậy
 P.S. Ta cũng có thể thay `mouse.onclick` bằng `mouse.onfocus`.
 
 [Mở giải pháp trong sandbox.](https://plnkr.co/edit/FzIo4brtQ43K5fGI?p=preview)
+
+> **Tóm gọn 1 câu:** Bài này luyện kết hợp focus + `keydown` + `tabIndex` từ JavaScript để điều khiển phần tử bằng bàn phím.

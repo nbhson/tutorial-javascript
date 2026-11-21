@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Ba kiểu nguyên thủy này có vẻ "nhỏ" nhưng **gây nhiều nhầm lẫn nhất** trong JavaScript. Cần phân biệt rõ bản chất và cách dùng của từng loại.
+Mục này soi kỹ 3 kiểu "nhỏ mà có võ" — null, undefined, boolean — nguyên nhân của nhiều nhầm lẫn nhất trong JS. Đọc để phân biệt đúng "không có" kiểu nào thuộc về ai.
+
+Ba kiểu nguyên thủy này có vẻ "nhỏ" nhưng **gây nhiều nhầm lẫn nhất** trong JavaScript. Cần phân biệt rõ bản chất và cách dùng của từng loại. Ví von: `undefined` như **chỗ trống trong form chưa ai điền** (engine tự để trống), còn `null` như **ô bạn cố ý gạch ngang** ghi "không áp dụng" — một cái là "chưa có", một cái là "chủ động không có".
 
 ### 1. `undefined` — giá trị do engine tự đặt
+
+Mục con này liệt kê 4 tình huống engine "để trống" giá trị — đọc để hiểu undefined là dấu vết máy móc, không phải quyết định của bạn.
 
 `undefined` là giá trị mặc định khi:
 - Biến được khai báo nhưng **chưa gán giá trị**.
@@ -12,73 +16,35 @@ Ba kiểu nguyên thủy này có vẻ "nhỏ" nhưng **gây nhiều nhầm lẫ
 - Truy cập **phần tử mảng bỏ trống** (sparse array).
 - Hàm **không trả về gì** (không có `return` hoặc `return` không có giá trị).
 
-```js
-let x;
-console.log(x);          // undefined
-console.log(typeof x);   // "undefined"
-
-function f() {}         // không có return
-console.log(f());        // undefined
-
-const o = {};
-console.log(o.ten);      // undefined — property không tồn tại
-
-const arr = [1, , 3];  // sparse array — phần tử giữa undefined
-console.log(arr[1]);     // undefined
-```
+> 📄 **Code ví dụ:** [`examples/01-1-undefined-gia-tri-do-engine-tu-at.js`](examples/01-1-undefined-gia-tri-do-engine-tu-at.js)
 
 ### 2. `null` — giá trị do lập trình viên cố ý đặt
 
+Mục con này phân biệt "rỗng có chủ đích" — một quyết định của bạn chứ không phải của engine.
+
 `null` biểu thị **"rỗng có chủ đích"** — lập trình viên chủ động set để nói "không có giá trị gì ở đây".
 
-```js
-const user = null;       // rõ ràng: chưa có user nào
-const connection = null; // chưa kết nối
-const result = search(id); // có thể trả về null nếu không tìm thấy
-```
+> 📄 **Code ví dụ:** [`examples/02-2-null-gia-tri-do-lap-trinh-vien.js`](examples/02-2-null-gia-tri-do-lap-trinh-vien.js)
 
 > ⚠️ **Bug lịch sử:** `typeof null` trả `"object"` (engine tạo từ năm đầu, không sửa được vì sẽ phá hàng tỉ trang web). Trên thực tế `null` **KHÔNG phải object** — nó là primitive. Luôn dùng `=== null` để kiểm tra.
 
 ### So sánh null và undefined
 
-```js
-null == undefined;   // true  (loose equality: cùng "không có giá trị")
-null === undefined;  // false (strict: khác kiểu — null ≠ undefined)
-
-// Thủ thuật hay: `value != null` bắt CẢ null LẨN undefined
-const maybeValue = null;
-if (maybeValue != null) {    // false — bắt cả null và undefined
-  console.log(maybeValue);
-}
-
-const another = undefined;
-if (another != null) {       // false — cũng bắt undefined
-  console.log(another);
-}
-
-const hasValue = "hello";
-if (hasValue != null) {      // true — có giá trị thật
-  console.log(hasValue);     // "hello"
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-so-sanh-null-va-undefined.js`](examples/03-so-sanh-null-va-undefined.js)
 
 ### 3. `boolean` — `true` / `false`
 
+Mục con này giới thiệu kiểu "đèn bật/tắt" — kết quả của mọi phép so sánh, và cách ép giá trị bất kỳ về true/false.
+
 Boolean là kết quả của biểu thức so sánh (`5 > 3` → `true`). Có thể chuyển đổi bằng `Boolean(value)` hoặc toán tử `!!`:
 
-```js
-console.log(Boolean(0));       // false
-console.log(Boolean(""));      // false
-console.log(Boolean(null));    // false
-console.log(Boolean([]));      // true  — mảng rỗng vẫn "truthy"!
-console.log(Boolean({}));      // true  — object rỗng cũng "truthy"!
-console.log(Boolean("0"));     // true  — chuỗi "0" KHÔNG rỗng!
-console.log(Boolean("false")); // true  — chuỗi chứa ký tự là truthy!
-```
+> 📄 **Code ví dụ:** [`examples/04-3-boolean-true-false.js`](examples/04-3-boolean-true-false.js)
 
 ## 📐 Truthy / Falsy — bảng đầy đủ 8 giá trị falsy
 
-Trong JavaScript, mọi giá trị đều có thể được "ép" thành boolean trong ngữ cảnh điều kiện (`if`, `&&`, `||`, `!`). Có đúng **8 giá trị falsy** — tất cả còn lại đều là **truthy**:
+Mục này là "danh sách đen" của JS: chỉ đúng 8 giá trị bị coi là false trong điều kiện — tất cả còn lại đều truthy. Đọc để đoán đúng kết quả của mọi câu `if`.
+
+Trong JavaScript, mọi giá trị đều có thể được "ép" thành boolean trong ngữ cảnh điều kiện (`if`, `&&`, `||`, `!`). Có đúng **8 giá trị falsy** — tất cả còn lại đều là **truthy**: giống như một câu lạc bộ "đặc biệt" chỉ có 8 thành viên, ai không nằm trong danh sách này đều được vào cửa.
 
 | Falsy (đúng 8 giá trị) | Truthy (mọi thứ còn lại) |
 |------------------------|--------------------------|
@@ -89,31 +55,17 @@ Trong JavaScript, mọi giá trị đều có thể được "ép" thành boolea
 | `undefined` | |
 | `NaN` | |
 
+> **Cách đọc bảng này:** cột trái là "danh sách đen" (8 falsy) — học thuộc từng dòng; cột phải là ví dụ tiêu biểu của "mọi thứ còn lại" — chú ý mấy cái phản trực giác: `"0"`, `" "`, `[]`, `{}` đều truthy.
+
 > **Mẹo nhớ:** "**F**alse, **Z**ero, **N**aN, **N**ull, **U**ndefined, **E**mpty string" → **"FZNNUE"** → đọc trại thành "Phải nhớ_null_undefined" trong đầu.
 
-```js
-// Kiểm chứng falsy
-console.log(Boolean(false));       // false
-console.log(Boolean(0));           // false
-console.log(Boolean(-0));          // false
-console.log(Boolean(0n));          // false
-console.log(Boolean(""));          // false
-console.log(Boolean(null));        // false
-console.log(Boolean(undefined));   // false
-console.log(Boolean(NaN));         // false
+> 📄 **Code ví dụ:** [`examples/05-truthy-falsy-bang-ay-u-8-gia-tri.js`](examples/05-truthy-falsy-bang-ay-u-8-gia-tri.js)
 
-// Kiểm chứng truthy
-console.log(Boolean(1));           // true
-console.log(Boolean(-1));          // true
-console.log(Boolean(Infinity));    // true
-console.log(Boolean("0"));         // true — chuỗi "0" không rỗng!
-console.log(Boolean("false"));     // true
-console.log(Boolean([]));          // true — mảng rỗng vẫn truthy!
-console.log(Boolean({}));          // true — object rỗng vẫn truthy!
-console.log(Boolean(" "));         // true — chuỗi có khoảng trắng
-```
+> **Tóm gọn 1 câu:** Chỉ 8 giá trị falsy — `false`, `0`, `""`, `null`, `undefined`, `NaN` (+ `-0`, `0n`) — còn lại mọi thứ đều truthy, kể cả `[]` và `"0"`.
 
 ## ✅ Điểm mạnh — Tại sao hiểu rõ 3 kiểu này quan trọng
+
+Mục này nêu lợi ích của việc nắm chắc 3 kiểu "rỗng" — đọc để thấy nó ảnh hưởng tới cả UI lẫn logic validation.
 
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
@@ -123,7 +75,11 @@ console.log(Boolean(" "));         // true — chuỗi có khoảng trắng
 | 4 | **`Boolean()` tường minh** | Code dễ đọc, tránh coercion ngầm khó đoán |
 | 5 | **`value != null` pattern** | Bắt cả null và undefined — thủ thuật phổ biến trong codebase |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi ích; dòng 1 là bug người mới gặp nhiều nhất (in chữ "undefined" lên màn hình cho user) — cột "Lý do" giải thích tại sao nắm bài này là tránh được.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của null/undefined/boolean — bẫy 3 (mảng rỗng vẫn truthy) là cú lừa kinh điển khi validation.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -135,7 +91,13 @@ console.log(Boolean(" "));         // true — chuỗi có khoảng trắng
 | 6 | **`NaN !== NaN`** | NaN không bằng chính nó | Dùng `Number.isNaN(x)` |
 | 7 | **Falsy check `if (arr)` với mảng rỗng** | `if ([])` → true — mảng rỗng vẫn truthy | Dùng `if (arr.length > 0)` thay `if (arr)` |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ" là hiện trường, "Cách tránh" là đơn thuốc; bẫy 1–4 đều xoay quanh quy tắc "8 giá trị falsy" ở trên.
+
+> **Tóm gọn 1 câu:** `undefined` là "chưa có" do engine, `null` là "không có" do bạn, và mảng/object rỗng luôn truthy — nhớ 3 điều này là tránh được phần lớn nhầm lẫn.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "cẩm nang kiểm tra rỗng" — đọc để chọn đúng pattern validation cho từng tình huống.
 
 1. **Kiểm tra biến có tồn tại/đã gán** → `value != null` (bắt cả null lẫn undefined) hoặc `value !== undefined && value !== null`.
 2. **Trả về "không có kết quả" từ hàm** → `null` (có chủ đích) thay vì để lẫn lộn với undefined.
@@ -146,152 +108,35 @@ console.log(Boolean(" "));         // true — chuỗi có khoảng trắng
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ: từ so sánh null/undefined đến pattern hiện đại `?.` + `??` — làm tuần tự để rèn "trực giác rỗng".
+
 ### Ví dụ 1: So sánh null và undefined
 
-```js
-console.log(typeof null);          // "object" ← BUG LỊCH SỬ!
-console.log(null == undefined);    // true  (loose equality)
-console.log(null === undefined);   // false (strict: khác kiểu)
-
-let x;
-console.log(x, typeof x);          // undefined "undefined"
-
-const y = null;
-console.log(y, typeof y);          // null "object"
-
-// Pattern thường gặp: kiểm tra "có giá trị"
-function greet(name) {
-  if (name != null) {              // bắt cả null VÀ undefined
-    return `Xin chào, ${name}!`;
-  }
-  return "Xin chào, Khách!";
-}
-console.log(greet("Nam"));         // "Xin chào, Nam!"
-console.log(greet(null));          // "Xin chào, Khách!"
-console.log(greet(undefined));     // "Xin chào, Khách!"
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-so-sanh-null-va-undefined.js`](examples/06-vi-du-1-so-sanh-null-va-undefined.js)
 
 ### Ví dụ 2: Truthy/Falsy — bảng đầy đủ
 
-```js
-// 8 falsy values
-console.log(!!false);              // false
-console.log(!!0);                  // false
-console.log(!!-0);                 // false
-console.log(!!0n);                 // false
-console.log(!!"");                 // false
-console.log(!!null);               // false
-console.log(!!undefined);          // false
-console.log(!!NaN);                // false
-
-// Các giá trị truthy phổ biến
-console.log(!!1);                  // true
-console.log(!!"hello");            // true
-console.log(!![]);                 // true — mảng rỗng vẫn truthy!
-console.log(!!{});                 // true — object rỗng vẫn truthy!
-console.log(!!function(){});       // true
-console.log(!!new Date());         // true
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-truthy-falsy-bang-ay-u.js`](examples/07-vi-du-2-truthy-falsy-bang-ay-u.js)
 
 ### Ví dụ 3: Bẫy falsy — mảng rỗng và object rỗng
 
-```js
-// Bẫy kinh điển: if ([]) là TRUE
-if ([]) {
-  console.log("Mảng rỗng là truthy!"); // Dòng này CHẠY!
-}
-
-if ({}) {
-  console.log("Object rỗng là truthy!"); // Dòng này CHẠY!
-}
-
-// Đúng cách kiểm tra mảng rỗng
-const emptyArr = [];
-if (Array.isArray(emptyArr) && emptyArr.length === 0) {
-  console.log("Mảng thực sự rỗng");
-}
-
-// Đúng cách kiểm tra object rỗng
-const emptyObj = {};
-const keys = Object.keys(emptyObj);
-if (keys.length === 0) {
-  console.log("Object thực sự rỗng");
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-bay-falsy-mang-rong-va.js`](examples/08-vi-du-3-bay-falsy-mang-rong-va.js)
 
 ### Ví dụ 4: Default values — các pattern
 
-```js
-const user = { name: null, age: undefined };
-
-// Pattern 1: || (logical OR) — falsy check
-const displayName1 = user.name || "Khách";       // "Khách" — null falsy
-const displayAge1 = user.age || 0;               // 0 — undefined falsy
-
-// Pattern 2: ?? (nullish coalescing, ES2020) — chỉ null/undefined
-const displayName2 = user.name ?? "Khách";        // "Khách" — null → default
-const displayAge2 = user.age ?? 0;               // 0 — undefined → default
-
-// DIFFERENCE quan trọng: || thay mọi falsy, ?? chỉ thay nullish
-const zeroValue = 0;
-console.log(zeroValue || 10);      // 10 — 0 là falsy, || thay thế
-console.log(zeroValue ?? 10);      // 0  — 0 không phải nullish, ?? giữ nguyên
-
-const emptyString = "";
-console.log(emptyString || "default"); // "default"
-console.log(emptyString ?? "default"); // "" — empty string giữ nguyên
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-default-values-cac-pattern.js`](examples/09-vi-du-4-default-values-cac-pattern.js)
 
 ### Ví dụ 5: Ứng dụng thực tế — validate input
 
-```js
-function validateUser(input) {
-  // Kiểm tra input có giá trị (không null/undefined/empty)
-  if (input == null || input === "") {
-    throw new Error("Input không được để trống");
-  }
-
-  // Chuyển về string, trim
-  const name = String(input).trim();
-
-  // Kiểm tra truthy
-  if (!name) {
-    throw new Error("Tên không hợp lệ");
-  }
-
-  return name;
-}
-
-console.log(validateUser("  Sơn  "));   // "Sơn"
-// validateUser(null);                  // Error
-// validateUser("");                    // Error
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-ung-dung-thuc-te-validate.js`](examples/10-vi-du-5-ung-dung-thuc-te-validate.js)
 
 ### Ví dụ 6: Optional chaining + nullish coalescing — pattern hiện đại
 
-```js
-const company = {
-  name: "F8",
-  address: {
-    city: "Hà Nội",
-    // không có street
-  }
-};
-
-// Optional chaining (?.) — an toàn truy cập nested property
-const street = company?.address?.street;   // undefined — không lỗi
-const city = company?.address?.city;        // "Hà Nội"
-const country = company?.address?.country?.name; // undefined — safe
-
-// Nullish coalescing (??) — default value
-const displayStreet = company?.address?.street ?? "Chưa cập nhật";
-console.log(displayStreet); // "Chưa cập nhật"
-
-// Kết hợp: pattern phổ biến trong React/API handling
-const userCity = user?.profile?.address?.city ?? "Không có thành phố";
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-optional-chaining-nullish-coalescing-pattern.js`](examples/11-vi-du-6-optional-chaining-nullish-coalescing-pattern.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so các cách kiểm tra "không có giá trị" — đọc để chọn pattern phù hợp cho từng tình huống.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -302,7 +147,11 @@ const userCity = user?.profile?.address?.city ?? "Không có thành phố";
 | **`??` (nullish coalescing)** | ES2020, chỉ nullish → default | Không thay thế falsy khác (0, "", false) |
 | **`||` (logical OR)** | Thay mọi falsy → default | Có thể thay thế giá trị hợp lệ (0, "") |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách kiểm tra; dòng 3 và 5 là cặp "chuẩn hiện đại" — `!= null` để kiểm tra, `??` để gán default; quy tắc nhớ: `??` chỉ "đổi" khi nullish, `||` đổi cả khi falsy.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các quy tắc kiểm tra null/undefined "chuẩn mực" — đọc để code validation sạch và rõ ý.
 
 - **Dùng `=== null`** thay `typeof x === "object"` để kiểm tra null — chính xác, tránh bug typeof null.
 - **Dùng `value != null`** pattern — bắt cả null và undefined, ngắn gọn, phổ biến trong codebase.
@@ -312,7 +161,11 @@ const userCity = user?.profile?.address?.city ?? "Không có thành phố";
 - **Avoid `if (string)`** để check empty — dùng `string.length > 0` hoặc `string !== ""` rõ ràng hơn.
 - **Throw Error thay return null** khi input invalid — fail fast, dễ debug hơn.
 
+> **Tóm gọn 1 câu:** `=== null` để check null, `??` để gá default, `arr.length` để check mảng rỗng — ba cách kiểm tra tường minh thay cho mọi cú lừa truthy/falsy.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu coercion, so sánh, hay optional chaining.
 
 - Xem thêm: `02_data-types/01_primitive-types/` — overview 7 primitive types
 - Xem thêm: `02_data-types/03_type-casting-and-coercion/03_implicit/` — implicit coercion và truthy/falsy

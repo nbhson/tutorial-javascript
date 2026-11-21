@@ -6,7 +6,11 @@
 
 There’s one more way to create a function. It’s rarely used, but sometimes there’s no alternative.
 
+Think of `new Function` as a 3D printer for functions: instead of writing the code by hand, you feed it a string — and out comes a working function. Handy in rare situations, but you wouldn’t print your furniture this way every day.
+
 ## [Syntax](#syntax)
+
+This section covers the unusual constructor call — read it to learn how arguments and body are passed as strings.
 
 The syntax for creating a function:
 
@@ -47,7 +51,11 @@ func();
 
 It is used in very specific cases, like when we receive code from a server, or to dynamically compile a function from a template, in complex web-applications.
 
+> **One-line summary:** `new Function('a', 'b', 'return a + b')` builds a function from strings at run time — code that didn’t exist when the script was written.
+
 ## [Closure](#closure)
+
+This section covers the surprising rule `new Function` breaks — read it to learn why such functions see only globals, not outer variables.
 
 Usually, a function remembers where it was born in the special property `[[Environment]]`. It references the Lexical Environment from where it’s created (we covered that in the chapter [Variable scope, closure](/closure)).
 
@@ -101,7 +109,11 @@ Besides, such code would be architecturally bad and prone to errors.
 
 To pass something to a function, created as `new Function`, we should use its arguments.
 
+> **One-line summary:** A `new Function` is born “rootless”: its `[[Environment]]` points to the global scope, so outer variables are invisible — pass everything through arguments.
+
 ## [Summary](#summary)
+
+This section recaps the syntax and the no-closure rule.
 
 The syntax:
 
@@ -120,3 +132,5 @@ new Function('a , b', 'return a + b'); // comma-separated with spaces
 ```
 
 Functions created with `new Function`, have `[[Environment]]` referencing the global Lexical Environment, not the outer one. Hence, they cannot use outer variables. But that’s actually good, because it insures us from errors. Passing parameters explicitly is a much better method architecturally and causes no problems with minifiers.
+
+> **One-line summary:** `new Function` turns strings into functions that see only globals — rare, and always fed through explicit arguments.

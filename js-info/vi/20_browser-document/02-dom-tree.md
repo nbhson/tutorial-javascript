@@ -6,7 +6,7 @@
 
 Xương sống của một tài liệu HTML là các thẻ.
 
-Theo Mô hình Đối tượng Tài liệu (DOM), mọi thẻ HTML là một đối tượng. Các thẻ lồng nhau là "con" của thẻ bao quanh. Văn bản bên trong một thẻ cũng là một đối tượng.
+Theo Mô hình Đối tượng Tài liệu (DOM), mọi thẻ HTML là một đối tượng. Hãy tưởng tượng DOM như sơ đồ tổ chức công ty: mỗi thẻ là một "nhân viên" có danh thiếp, các thẻ lồng nhau là "con" của thẻ bao quanh, văn bản bên trong một thẻ cũng là một đối tượng.
 
 Tất cả các đối tượng này có thể truy cập được bằng JavaScript, và chúng ta có thể sử dụng chúng để sửa đổi trang.
 
@@ -26,9 +26,13 @@ setTimeout(() => document.body.style.background = '', 3000); // hoàn tác
 - `offsetWidth` – chiều rộng của nút (theo pixel)
 - …và nhiều thứ khác nữa.
 
-Sớm thôi chúng ta sẽ học thêm nhiều cách thao tác với DOM, nhưng trước tiên chúng ta cần biết về cấu trúc của nó.
+Sớm thôi chúng ta sẽ học thêm nhiều cách thao tác với DOM, nhưng trước tiên chúng ta cần biết về cấu trúc của nó — phải biết sơ đồ nhà trước rồi mới sửa nhà được.
+
+> **Tóm gọn 1 câu:** Trong DOM, mọi thẻ và cả văn bản đều là đối tượng mà JavaScript chạm tới được — đây là nền tảng để sửa đổi trang.
 
 ## [Một ví dụ về DOM](#an-example-of-the-dom)
+
+Mục này cho bạn xem một cây DOM thật để hình dung "cây" trông như thế nào.
 
 Hãy bắt đầu với tài liệu đơn giản sau:
 
@@ -55,7 +59,7 @@ Mỗi nút trên cây là một đối tượng.
 
 Các thẻ là *nút phần tử* (hoặc đơn giản là phần tử) và hình thành cấu trúc cây: `<html>` ở gốc, sau đó `<head>` và `<body>` là con của nó, v.v.
 
-Văn bản bên trong các phần tử hình thành *nút văn bản*, được gắn nhãn là `#text`. Một nút văn bản chứa duy nhất một chuỗi. Nó không thể có con và luôn là lá của cây.
+Văn bản bên trong các phần tử hình thành *nút văn bản*, được gắn nhãn là `#text`. Một nút văn bản chứa duy nhất một chuỗi. Nó không thể có con và luôn là lá của cây — như lá cây ở ngọn cành, không mọc thêm gì nữa.
 
 Ví dụ, thẻ `<title>` có văn bản `"About elk"`.
 
@@ -72,13 +76,14 @@ Chỉ có hai ngoại lệ ở cấp cao nhất:
 2. Nếu chúng ta đặt thứ gì đó sau `</body>`, thì thứ đó sẽ tự động được di chuyển vào bên trong `body`, ở cuối, vì đặc tả HTML yêu cầu tất cả nội dung phải nằm trong `<body>`. Vì vậy, không thể có khoảng trắng nào sau `</body>`.
 
 Trong các trường hợp khác thì mọi thứ đều rõ ràng – nếu có khoảng trắng (giống như bất kỳ ký tự nào khác) trong tài liệu, thì chúng sẽ trở thành các nút văn bản trong DOM, và nếu chúng ta xóa chúng, thì sẽ không có gì.
-
 Sau đây không có nút văn bản chỉ chứa khoảng trắng:
 
 ```
 <!DOCTYPE HTML>
 <html><head><title>About elk</title></head><body>The truth about elk.</body></html>
 ```
+
+> **Tóm gọn 1 câu:** Cây DOM gồm nút phần tử (thẻ) và nút văn bản — kể cả khoảng trắng cũng thành nút, trừ hai ngoại lệ trước `<head>` và sau `</body>`.
 
 let node2 = {"name":"HTML","nodeType":1,"children":[{"name":"HEAD","nodeType":1,"children":[{"name":"TITLE","nodeType":1,"children":[{"name":"#text","nodeType":3,"content":"About elk"}]}]},{"name":"BODY","nodeType":1,"children":[{"name":"#text","nodeType":3,"content":"The truth about elk."}]}]}
 drawHtmlTree(node2, 'div.domtree', 690, 210);
@@ -92,6 +97,8 @@ Công cụ phát triển tiết kiệm không gian màn hình theo cách này.
 Trong các hình DOM tiếp theo, chúng ta đôi khi sẽ bỏ qua chúng khi chúng không liên quan. Những khoảng trắng như vậy thường không ảnh hưởng đến cách tài liệu được hiển thị.
 
 ## [Tự động sửa chữa](#autocorrection)
+
+Mục này giải thích vì sao DOM của bạn đôi khi "khác" với HTML bạn viết: trình duyệt tự sửa lỗi như một giáo viên đều tay bài làm có chỗ sai.
 
 Nếu trình duyệt gặp phải HTML không hợp lệ, nó sẽ tự động sửa chữa khi tạo DOM.
 
@@ -135,7 +142,11 @@ drawHtmlTree(node5, 'div.domtree', 600, 200);
 
 Bạn thấy không? `<tbody>` xuất hiện từ đâu không rõ. Chúng ta nên ghi nhớ điều này khi làm việc với bảng để tránh những bất ngờ.
 
+> **Tóm gọn 1 câu:** Trình duyệt luôn "chữa" HTML lỗi khi dựng DOM — thêm thẻ thiếu, đóng thẻ hở, và tự sinh `<tbody>` cho bảng.
+
 ## [Các loại nút khác](#other-node-types)
+
+Mục này giới thiệu các loại nút ít gặp hơn: chú thích và những nút "vô hình" khác cũng có mặt trong cây.
 
 Có một số loại nút khác ngoài nút phần tử và nút văn bản.
 
@@ -175,7 +186,11 @@ Có [12 loại nút](https://dom.spec.whatwg.org/#node). Trong thực tế, chú
 3. nút văn bản – chứa văn bản.
 4. chú thích – đôi khi chúng ta có thể đặt thông tin vào đó, nó sẽ không được hiển thị, nhưng JS có thể đọc nó từ DOM.
 
+> **Tóm gọn 1 câu:** Mọi thứ trong HTML đều vào DOM — kể cả chú thích và DOCTYPE; thực tế bạn hay đụng 4 loại: document, phần tử, văn bản, chú thích.
+
 ## [Tự xem](#see-it-for-yourself)
+
+Mục này chỉ cho bạn cách tự ngắm cây DOM thật bằng công cụ có sẵn — cách nhanh nhất để hiểu lý thuyết phía trên.
 
 Để xem cấu trúc DOM theo thời gian thực, hãy thử [Live DOM Viewer](https://software.hixie.ch/utilities/js/live-dom-viewer/). Chỉ cần nhập tài liệu, và nó sẽ hiển thị ngay lập tức dưới dạng DOM.
 
@@ -206,7 +221,11 @@ Một cách khác để làm điều đó là nhấp chuột phải vào trang w
 
 Cách tốt nhất để tìm hiểu chúng là nhấp xung quanh. Hầu hết các giá trị có thể được chỉnh sửa tại chỗ.
 
+> **Tóm gọn 1 câu:** Mở DevTools tab Elements là cách nhanh nhất để soi và chỉnh DOM thật — cứ nhấp thử là hiểu ngay.
+
 ## [Tương tác với bảng điều khiển](#interaction-with-console)
+
+Mục này dạy mẹo "hát chéo" giữa tab Elements và Console — chọn nút ở Elements rồi gõ lệnh ở Console.
 
 Khi làm việc với DOM, chúng ta cũng có thể muốn áp dụng JavaScript vào nó. Như: lấy một nút và chạy một số mã để sửa đổi nó, để xem kết quả. Dưới đây là một số mẹo để di chuyển giữa tab Elements và bảng điều khiển.
 
@@ -233,7 +252,11 @@ Hoặc chúng ta có thể xuất nút DOM ra bảng điều khiển và khám p
 
 Công cụ phát triển trình duyệt là một trợ giúp rất lớn trong phát triển: chúng ta có thể khám phá DOM, thử nghiệm và xem những gì đang sai.
 
+> **Tóm gọn 1 câu:** Dùng `$0` để kéo nút từ Elements sang Console, dùng `inspect(node)` để đi đường ngược lại.
+
 ## [Tóm tắt](#summary)
+
+Mục này gom lại toàn bộ bài thành vài dòng để bạn mang đi dùng.
 
 Một tài liệu HTML/XML được biểu diễn trong trình duyệt dưới dạng cây DOM.
 
@@ -246,3 +269,5 @@ Chúng ta có thể sử dụng công cụ phát triển để kiểm tra DOM v�
 Ở đây chúng ta đã đề cập đến những kiến thức cơ bản, các hành động được sử dụng và quan trọng nhất để bắt đầu. Có tài liệu hướng dẫn rộng rãi về Chrome Developer Tools tại <https://developers.google.com/web/tools/chrome-devtools>. Cách tốt nhất để làm quen với các công cụ là nhấp vào đây và đó, đọc menu: hầu hết các tùy chọn đều rõ ràng. Sau đó, khi bạn biết chúng nói chung, hãy đọc tài liệu và tìm hiểu phần còn lại.
 
 Nút DOM có các thuộc tính và phương thức cho phép chúng ta di chuyển giữa chúng, sửa đổi chúng, di chuyển xung quanh trang và nhiều hơn nữa. Chúng ta sẽ đi sâu vào chúng trong các chương tiếp theo.
+
+> **Tóm gọn 1 câu:** DOM là cây các nút (phần tử, văn bản, chú thích) — dùng DevTools để xem và chỉnh, còn chương sau sẽ học điều khiển DOM bằng JavaScript.

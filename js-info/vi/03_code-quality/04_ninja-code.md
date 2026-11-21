@@ -22,6 +22,8 @@ Nhiều người cố gắng đi theo con đường ninja. Số ít thành công
 
 ## [Cô đọng là linh hồn của sự tinh anh](#brevity-is-the-soul-of-wit)
 
+Mục này là "mẹo" đầu tiên trong bài hài hước mang tính mỉa mai này: viết code càng ngắn càng "khủng". Đọc để hiểu rõ hơn kiểu code mà bạn *không nên* bắt chước.
+
 Làm cho code càng ngắn càng tốt. Thể hiện bạn thông minh thế nào.
 
 Hãy để các tính năng tinh tế của ngôn ngữ dẫn dắt bạn.
@@ -37,6 +39,8 @@ Tuyệt, đúng không? Nếu bạn viết như vậy, một nhà phát triển 
 
 Bảo họ rằng ngắn gọn luôn luôn tốt hơn. Hướng dẫn họ vào con đường ninja.
 
+> **Tóm gọn 1 câu:** "Ninja" viết ternary lồng nhau để code ngắn mà *không ai đọc nổi* — đời thực thì đó là bẫy, đừng nhặt.
+
 ## [Biến một chữ cái](#one-letter-variables)
 
 > Đạo giấu mình trong sự vô ngôn. Chỉ có Đạo mới bắt đầu tốt và kết thúc tốt.
@@ -51,6 +55,8 @@ Một biến ngắn biến mất trong code như một ninja thực thụ trong 
 
 Một biến kỳ lạ làm bộ đếm vòng lặp đặc biệt tuyệt nếu thân vòng lặp chiếm 1-2 trang (làm cho nó dài hơn nếu bạn có thể). Sau đó, nếu ai đó nhìn sâu vào bên trong vòng lặp, họ sẽ không thể nhanh chóng tìm ra rằng biến tên `x` là bộ đếm vòng lặp.
 
+> **Tóm gọn 1 câu:** Biến một chữ cái là "ninja giấu mình trong rừng" — tìm không ra, đọc không hiểu, đúng mục đích (gây hại) của bài học này.
+
 ## [Sử dụng viết tắt](#use-abbreviations)
 
 Nếu quy tắc nhóm cấm sử dụng tên một chữ cái và tên mơ hồ – hãy viết tắt chúng, tạo các viết tắt.
@@ -63,6 +69,8 @@ Như thế này:
 - …etc
 
 Chỉ những người có trực giác thực sự tốt mới có thể hiểu được những tên như vậy. Hãy cố gắng viết tắt mọi thứ. Chỉ có người xứng đáng mới có thể duy trì việc phát triển code của bạn.
+
+> **Tóm gọn 1 câu:** Viết tắt tên biến (`lst`, `ua`, `brsr`) là kiểu "mã hóa thư tình" — chỉ mình viết mới giải mã được.
 
 ## [Bay cao. Trừu tượng hóa.](#soar-high-be-abstract)
 
@@ -89,6 +97,8 @@ Trong khi chọn tên, hãy cố gắng sử dụng từ trừu tượng nhất.
   Không có cách nào để tìm ra mà không có một sự thiền định tốt!
 - **…Nhưng nếu không còn tên như vậy thì sao?** Chỉ cần thêm một số: `data1, item2, elem5`…
 
+> **Tóm gọn 1 câu:** Đặt tên trừu tượng (`data`, `value`, `obj`) là xóa sổ toàn bộ thông tin — đọc code thành bài thiền định.
+
 ## [Kiểm tra sự chú ý](#attention-test)
 
 Chỉ có một lập trình viên thực sự chú ý mới có thể hiểu code của bạn. Nhưng làm thế nào để kiểm tra điều đó?
@@ -100,6 +110,8 @@ Trộn chúng ở bất cứ đâu bạn có thể.
 Việc đọc nhanh code như vậy trở nên bất khả thi. Và khi có lỗi chính tả… Ummm… Chúng ta bị mắc kẹt lâu, đến lúc uống trà.
 
 ## [Synonyms thông minh](#smart-synonyms)
+
+Mục này "dạy" cách dùng nhiều từ đồng nghĩa cho cùng một việc (`display`, `show`, `render`, `paint`...) — và ngược lại, dùng chung một từ cho những việc khác nhau.
 
 > Đạo mà có thể nói ra không phải là Đạo vĩnh cửu. Tên mà có thể đặt tên không phải là tên vĩnh cửu.
 >
@@ -118,6 +130,8 @@ Làm một thỏa thuận với các ninja đồng nghiệp trong nhóm: nếu J
 Đối với hai hàm có sự khác biệt quan trọng – hãy sử dụng cùng một tiền tố!
 
 Ví dụ, hàm `printPage(page)` sẽ sử dụng máy in. Và hàm `printText(text)` sẽ đặt text lên màn hình. Hãy để một người đọc không quen thuộc suy nghĩ kỹ về hàm tên tương tự `printMessage`: "Nó đặt thông báo ở đâu? Đến máy in hay lên màn hình?". Để làm cho nó thực sự nổi bật, `printMessage(message)` nên output nó trong cửa sổ mới!
+
+> **Tóm gọn 1 câu:** Synonyms thông minh là "một thứ nhiều tên, nhiều thứ một tên" — đủ để người đọc luôn phải đoán mò.
 
 ## [Tái sử dụng tên](#reuse-names)
 
@@ -154,7 +168,11 @@ Một lập trình viên đồng nghiệp muốn làm việc với `elem` trong 
 
 Thấy trong code thường xuyên. Cực kỳ hiệu quả ngay cả đối với một ninja có kinh nghiệm.
 
+> **Tóm gọn 1 câu:** Tái sử dụng tên biến là "áo cũ mặc tiếp hết người này đến người khác" — không ai biết trong đó giờ chứa gì.
+
 ## [Dấu gạch dưới cho vui](#underscores-for-fun)
+
+Mục này "dạy" cách rắc dấu gạch dưới `_`, `__` vào tên biến để không ai hiểu ý nghĩa — kể cả chính bạn sau một tháng.
 
 Đặt dấu gạch dưới `_` và `__` trước tên biến. Như `_name` hoặc `__value`. Sẽ tuyệt nếu chỉ có bạn biết ý nghĩa của chúng. Hoặc, tốt hơn, thêm chúng chỉ để vui, không có ý nghĩa đặc biệt nào cả. Hoặc các ý nghĩa khác nhau ở các nơi khác nhau.
 
@@ -162,13 +180,19 @@ Bạn giết hai chú thỏ bằng một viên đạn. Thứ nhất, code trở 
 
 Một ninja thông minh đặt dấu gạch dưới ở một chỗ của code và tránh chúng ở các nơi khác. Điều đó làm cho code giòn hơn nữa và tăng xác suất lỗi trong tương lai.
 
+> **Tóm gọn 1 câu:** Dấu gạch dưới "cho vui" là mã hóa bí mật không có chìa khóa — ai đọc cũng phải dừng lại đoán.
+
 ## [Thể hiện tình yêu của bạn](#show-your-love)
 
 Hãy để mọi người thấy các entity của bạn vĩ đại thế nào! Các tên như `superElement`, `megaFrame` và `niceItem` chắc chắn sẽ soi sáng một người đọc.
 
 Thật vậy, từ một phía, có điều gì đó được viết: `super..`, `mega..`, `nice..`. Nhưng từ phía kia – điều đó không mang lại chi tiết. Một người đọc có thể quyết định tìm kiếm ý nghĩa ẩn và thiền trong một hoặc hai giờ làm việc được trả lương của họ.
 
+> **Tóm gọn 1 câu:** Tên nghe hoành tráng (`superElement`, `megaFrame`) mà không nói lên điều gì — như biển hiệu lớn không ghi bán gì.
+
 ## [Che khuất các biến outer](#overlap-outer-variables)
+
+Mục này "dạy" cách shadow biến ngoài bằng biến cục bộ cùng tên — một trong những bẫy phổ biến nhất ngoài đời thực.
 
 > Khi ở trong ánh sáng, không thể thấy gì trong bóng tối.  
 > Khi ở trong bóng tối, có thể thấy mọi thứ trong ánh sáng.
@@ -196,6 +220,8 @@ Sau đó họ sẽ cố gắng làm việc với `user` với giả định rằ
 
 ## [Side-effects ở mọi nơi!](#side-effects-everywhere)
 
+Mục này "dạy" cách giấu hành động phụ vào những hàm nghe tên rất vô hại.
+
 Có những hàm trông như thể chúng không thay đổi gì. Như `isReady()`, `checkPermission()`, `findTags()`… Chúng được giả định là thực hiện các phép tính, tìm và trả về data, mà không thay đổi bất cứ thứ gì bên ngoài chúng. Nói cách khác, không có "side-effects".
 
 **Một thủ thuật đẹp thực sự là thêm một hành động "hữu ích" vào chúng, bên cạnh nhiệm vụ chính.**
@@ -209,6 +235,8 @@ Thể hiện tư duy độc đáo của bạn! Hãy để gọi `checkPermission
 Những nhà phát triển cố gắng viết `if (checkPermission(..))`, sẽ tự hỏi tại sao nó không hoạt động. Bảo họ: "Đọc docs!". Và đưa bài viết này.
 
 ## [Hàm mạnh mẽ!](#powerful-functions)
+
+Mục này "dạy" cách nhét nhiều việc không liên quan vào một hàm — chỉ khác với lời khuyên chuẩn "mỗi hàm một việc".
 
 > Đạo lớn chảy khắp nơi,  
 > cả sang trái và sang phải.
@@ -232,3 +260,5 @@ Tất cả "lời khuyên" ở trên là từ code thực tế… Đôi khi, đ�
 - Hãy làm theo một số trong số chúng, và code của bạn sẽ trở nên đầy bất ngờ.
 - Làm theo nhiều trong số chúng, và code của bạn sẽ trở nên thực sự của bạn, không ai muốn thay đổi nó.
 - Làm theo tất cả, và code của bạn sẽ trở thành một bài học quý giá cho các nhà phát triển trẻ đang tìm kiếm sự khai sáng.
+
+> **Tóm gọn 1 câu:** Ninja code là tài liệu "làm ngược lại tất cả" — càng tuân thủ nhiều "lời khuyên" ở trên, code càng khó bảo trì, và đó chính xác là lý do bạn phải nhận diện được chúng để né.

@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Bắt giữ và tràn cho phép chúng ta triển khai một trong những mẫu xử lý sự kiện mạnh mẽ nhất gọi là *event delegation*.
+Mục này nói về một kỹ thuật xử lý sự kiện cực mạnh: *event delegation* (ủy quyền sự kiện). Nó giúp bạn gắn một trình xử lý duy nhất thay vì hàng trăm.
 
-Ý tưởng là nếu chúng ta có nhiều phần tử được xử lý theo cách tương tự, thì thay vì gán trình xử lý cho từng cái – chúng ta đặt một trình xử lý duy nhất trên phần tử tổ tiên chung của chúng.
+"Bắt giữ" (capturing) và "tràn" (bubbling) cho phép chúng ta triển khai mẫu xử lý sự kiện mạnh mẽ đó.
 
-Trong trình xử lý, chúng ta lấy `event.target` để xem sự kiện thực sự xảy ra ở đâu và xử lý nó.
+Ý tưởng rất đời thường, giống một tổng đài tiếp nhận: thay vì mỗi nhân viên một đường dây nóng, cả công ty chỉ cần một số tổng đài. Nếu chúng ta có nhiều phần tử được xử lý theo cách tương tự, thay vì gán trình xử lý cho từng cái, chúng ta đặt một trình xử lý duy nhất trên phần tử tổ tiên chung.
 
-Hãy xem ví dụ – [Sơ đồ Ba-Gua](http://en.wikipedia.org/wiki/Ba_gua) phản ánh triết học Trung Hoa cổ đại.
+Trong trình xử lý, chúng ta lấy `event.target` — chỗ sự kiện thực sự xảy ra — rồi xử lý.
+
+Hãy xem ví dụ: [Sơ đồ Ba-Gua](http://en.wikipedia.org/wiki/Ba_gua), biểu đồ phản ánh triết học Trung Hoa cổ đại.
 
 Đây là nó:
 
@@ -31,13 +33,13 @@ HTML như sau:
 </table>
 ```
 
-Bảng có 9 ô, nhưng có thể có 99 hoặc 9999, không quan trọng.
+Bảng có 9 ô, nhưng có thể là 99 hay 9999 ô — không quan trọng.
 
-**Nhiệm vụ của chúng ta là làm nổi bật một ô `<td>` khi nhấp chuột.**
+**Nhiệm vụ: làm nổi bật một ô `<td>` khi nhấp chuột.**
 
-Thay vì gán trình xử lý `onclick` cho mỗi `<td>` (có thể nhiều) – chúng ta sẽ thiết lập trình xử lý "bắt khắp" trên phần tử `<table>`.
+Thay vì gán trình xử lý `onclick` cho mỗi `<td>` (có thể rất nhiều), chúng ta đặt trình xử lý "bắt khắp" trên `<table>`. Giống bảo vệ tòa nhà: thay vì canh từng phòng, đứng một chỗ ở sảnh và hỏi khách muốn vào đâu.
 
-Nó sẽ dùng `event.target` để lấy phần tử đã nhấp và làm nổi bật nó.
+Trình xử lý sẽ dùng `event.target` để lấy phần tử được nhấp và làm nổi bật nó.
 
 Mã:
 
@@ -61,13 +63,13 @@ function highlight(td) {
 }
 ```
 
-Mã như vậy không quan tâm có bao nhiêu ô trong bảng. Chúng ta có thể thêm/xóa `<td>` động bất cứ lúc nào và việc làm nổi bật vẫn hoạt động.
+Mã như vậy không quan tâm bảng có bao nhiêu ô. Chúng ta có thể thêm/xóa `<td>` động bất cứ lúc nào, việc làm nổi bật vẫn hoạt động.
 
-Vẫn còn đó một nhược điểm.
+Nhưng vẫn còn một nhược điểm.
 
-Nhấp chuột có thể xảy ra không phải trên `<td>`, nhưng bên trong nó.
+Nhấp chuột có thể xảy ra không phải trên `<td>`, mà bên trong nó.
 
-Trong trường hợp của chúng ta, nếu nhìn vào HTML, chúng ta có thể thấy các thẻ lồng nhau bên trong `<td>`, như `<strong>`:
+Trong trường hợp này, nhìn HTML ta thấy có thẻ lồng nhau bên trong `<td>`, như `<strong>`:
 
 ```
 <td>
@@ -76,13 +78,13 @@ Trong trường hợp của chúng ta, nếu nhìn vào HTML, chúng ta có th�
 </td>
 ```
 
-Tự nhiên, nếu nhấp chuột trên `<strong>` đó thì nó trở thành giá trị của `event.target`.
+Đương nhiên, nếu nhấp vào `<strong>` đó thì nó trở thành giá trị của `event.target`.
 
 ![](/article/event-delegation/bagua-bubble.svg)
 
-Trong trình xử lý `table.onclick`, chúng ta nên lấy `event.target` đó và tìm ra xem lần nhấp có bên trong `<td>` hay không.
+Trong trình xử lý `table.onclick`, chúng ta nên lấy `event.target` đó và tìm hiểu xem lần nhấp có nằm trong `<td>` hay không.
 
-Đây là mã được cải tiến:
+Đây là mã cải tiến:
 
 ```
 table.onclick = function(event) {
@@ -98,26 +100,30 @@ table.onclick = function(event) {
 
 Giải thích:
 
-1. Phương thức `elem.closest(selector)` trả về phần tử tổ tiên gần nhất khớp với selector. Trong trường hợp của chúng ta, chúng ta tìm `<td>` trên đường đi lên từ phần tử nguồn.
-2. Nếu `event.target` không nằm trong bất kỳ `<td>` nào, thì gọi trả về ngay lập tức, vì không có gì phải làm.
-3. Trong trường hợp bảng lồng nhau, `event.target` có thể là một `<td>`, nhưng nằm ngoài bảng hiện tại. Vì vậy chúng ta kiểm tra xem đó có thực sự là `<td>` của *bảng chúng ta* không.
-4. Và, nếu vậy, thì làm nổi bật nó.
+1. Phương thức `elem.closest(selector)` trả về phần tử tổ tiên gần nhất khớp selector. Ở đây ta tìm `<td>` trên đường đi lên từ phần tử nguồn — giống hỏi "anh ngồi chung bàn với ai?" để tìm đúng nhóm.
+2. Nếu `event.target` không nằm trong bất kỳ `<td>` nào, gọi return ngay, vì không có gì phải làm.
+3. Với bảng lồng nhau, `event.target` có thể là `<td>` nhưng thuộc bảng khác. Nên ta kiểm tra xem đó có thật là `<td>` của *bảng chúng ta* không.
+4. Nếu đúng vậy, làm nổi bật nó.
 
-Kết quả là chúng ta có mã làm nổi bật nhanh, hiệu quả, không quan tâm đến tổng số `<td>` trong bảng.
+Kết quả: mã làm nổi bật nhanh, gọn, không quan tâm tổng số `<td>` trong bảng.
+
+> **Tóm gọn 1 câu:** Đặt một trình xử lý ở tổ tiên chung, dùng `event.target` (kèm `closest`) tìm đúng phần tử bên trong rồi xử lý.
 
 ## [Ví dụ ủy quyền: hành động trong markup](#delegation-example-actions-in-markup)
 
+Mục này cho thấy một cách dùng khác của delegation: gắn "hành động" vào markup bằng thuộc tính, thay vì gán handler cho từng nút.
+
 Có các cách dùng khác cho event delegation.
 
-Giả sử, chúng ta muốn tạo menu với các nút "Save", "Load", "Search" và cứ thế. Và có một đối tượng với các phương thức `save`, `load`, `search`… Làm sao để khớp chúng?
+Giả sử chúng ta muốn tạo menu với các nút "Save", "Load", "Search". Và có một đối tượng với các phương thức `save`, `load`, `search`… Làm sao khớp chúng?
 
-Ý nghĩ đầu tiên có thể là gán trình xử lý riêng cho mỗi nút. Nhưng có giải pháp thanh lịch hơn. Chúng ta có thể thêm trình xử lý cho toàn bộ menu và thuộc tính `data-action` cho các nút có phương thức để gọi:
+Ý nghĩ đầu tiên có thể là gán trình xử lý riêng cho mỗi nút. Nhưng có giải pháp thanh lịch hơn: thêm trình xử lý cho toàn bộ menu, và thêm thuộc tính `data-action` cho các nút để nói rõ gọi phương thức nào:
 
 ```
 <button data-action="save">Click to Save</button>
 ```
 
-Trình xử lý đọc thuộc tính và thực thi phương thức. Hãy xem ví dụ hoạt động:
+Trình xử lý đọc thuộc tính rồi thực thi phương thức. Hãy xem ví dụ hoạt động:
 
 ```
 <div id="menu">
@@ -157,27 +163,33 @@ Trình xử lý đọc thuộc tính và thực thi phương thức. Hãy xem v�
 </script>
 ```
 
-Lưu ý rằng `this.onClick` được bind với `this` trong `(*)`. Điều đó quan trọng, vì nếu không `this` bên trong nó sẽ tham chiếu đến phần tử DOM (`elem`), không phải đối tượng `Menu`, và `this[action]` sẽ không phải như chúng ta cần.
+Lưu ý: `this.onClick` được bind với `this` tại `(*)`. Điều này quan trọng: nếu không, `this` bên trong sẽ là phần tử DOM (`elem`), không phải đối tượng `Menu`, và `this[action]` sẽ không hoạt động như mong muốn.
 
-Vậy, những lợi ích nào mà ủy quyền mang lại ở đây?
+Vậy ủy quyền mang lại lợi ích gì ở đây?
 
-- Chúng ta không cần viết mã để gán trình xử lý cho mỗi nút. Chỉ cần tạo phương thức và đặt nó trong markup.
-- Cấu trúc HTML linh hoạt, chúng ta có thể thêm/xóa nút bất cứ lúc nào.
+- Không cần viết mã gán trình xử lý cho mỗi nút. Chỉ cần tạo phương thức và đặt nó trong markup.
+- Cấu trúc HTML linh hoạt: thêm/xóa nút bất cứ lúc nào.
 
-Chúng ta cũng có thể dùng các class `.action-save`, `.action-load`, nhưng thuộc tính `data-action` tốt hơn về mặt ngữ nghĩa. Và chúng ta có thể dùng nó trong các quy tắc CSS.
+Chúng ta cũng có thể dùng các class `.action-save`, `.action-load`, nhưng thuộc tính `data-action` tốt hơn về ngữ nghĩa. Và có thể dùng nó trong quy tắc CSS.
+
+> **Tóm gọn 1 câu:** Gắn tên hành động vào `data-action` trong markup, một trình xử lý duy nhất đọc và gọi đúng phương thức.
 
 ## [Mẫu "hành vi"](#the-behavior-pattern)
 
-Chúng ta cũng có thể dùng event delegation để thêm "hành vi" vào các phần tử *khai báo*, với các thuộc tính và class đặc biệt.
+Mục này giới thiệu "behavior pattern": viết hành vi vào thuộc tính HTML, để cả trang dùng chung không cần viết JS riêng.
+
+Chúng ta cũng có thể dùng event delegation để thêm "hành vi" vào các phần tử theo kiểu *khai báo*, với các thuộc tính và class đặc biệt.
 
 Mẫu có hai phần:
 
-1. Chúng ta thêm một thuộc tính tùy chỉnh cho một phần tử mô tả hành vi của nó.
-2. Một trình xử lý toàn tài liệu theo dõi sự kiện, và nếu sự kiện xảy ra trên phần tử có thuộc tính – thực hiện hành động.
+1. Thêm một thuộc tính tùy chỉnh cho phần tử để mô tả hành vi của nó.
+2. Một trình xử lý toàn tài liệu theo dõi sự kiện; nếu sự kiện xảy ra trên phần tử có thuộc tính đó, thực hiện hành động.
+
+> **Tóm gọn 1 câu:** Mẫu "hành vi" = mô tả hành vi bằng thuộc tính HTML + một trình xử lý toàn trang thực thi nó.
 
 ### [Hành vi: Bộ đếm](#behavior-counter)
 
-Ví dụ, ở đây thuộc tính `data-counter` thêm hành vi: "tăng giá trị khi nhấp" cho các nút:
+Ví dụ đầu tiên: thuộc tính `data-counter` thêm hành vi "tăng giá trị khi nhấp" cho các nút. Xem nó như dán nhãn "bấm để cộng" lên nút — ai dán nhãn thì nút tự biết việc.
 
 ```
 Counter: <input type="button" value="1" data-counter>
@@ -194,19 +206,21 @@ One more counter: <input type="button" value="2" data-counter>
 </script>
 ```
 
-Nếu chúng ta nhấp vào nút – giá trị của nó tăng lên. Không phải các nút, mà phương pháp tổng quát mới quan trọng ở đây.
+Nếu nhấp vào nút, giá trị của nó tăng. Điều quan trọng không phải các nút, mà phương pháp tổng quát.
 
-Có thể có bao nhiêu thuộc tính với `data-counter` tùy thích. Chúng ta có thể thêm mới vào HTML bất cứ lúc nào. Dùng event delegation chúng ta đã "mở rộng" HTML, thêm một thuộc tính mô tả hành vi mới.
+Có thể đặt bao nhiêu thuộc tính `data-counter` tùy thích. Có thể thêm mới vào HTML bất cứ lúc nào. Với event delegation, chúng ta đã "mở rộng" HTML: thêm một thuộc tính mô tả hành vi mới.
 
 Đối với trình xử lý cấp tài liệu – luôn luôn `addEventListener`
 
-Khi chúng ta gán trình xử lý sự kiện cho đối tượng `document`, chúng ta nên luôn dùng `addEventListener`, không phải `document.on<event>`, vì cái后者 sẽ gây xung đột: trình xử lý mới ghi đè trình xử lý cũ.
+Khi gán trình xử lý sự kiện cho đối tượng `document`, luôn dùng `addEventListener`, không dùng `document.on<event>`. Vì cách sau gây xung đột: trình xử lý mới ghi đè trình xử lý cũ.
 
-Đối với dự án thực tế, việc có nhiều trình xử lý trên `document` được đặt bởi các phần code khác nhau là bình thường.
+Trong dự án thực tế, việc có nhiều trình xử lý trên `document` — đặt bởi các phần code khác nhau — là bình thường.
+
+> **Tóm gọn 1 câu:** Thuộc tính `data-counter` + một listener trên `document` = bất kỳ nút nào dán nhãn này đều tự đếm khi bấm.
 
 ### [Hành vi: Bộ chuyển đổi](#behavior-toggler)
 
-Một ví dụ nữa về hành vi. Một lần nhấp vào phần tử có thuộc tính `data-toggle-id` sẽ hiện/ẩn phần tử có `id` đã cho:
+Một ví dụ nữa về hành vi: nhấp vào phần tử có thuộc tính `data-toggle-id` sẽ hiện/ẩn phần tử có `id` đã cho. Giống công tắc đèn gắn nhãn tên phòng.
 
 ```
 <button data-toggle-id="subscribe-mail">
@@ -229,15 +243,19 @@ Một ví dụ nữa về hành vi. Một lần nhấp vào phần tử có thu�
 </script>
 ```
 
-Hãy lưu lại một lần nữa những gì chúng ta đã làm. Bây giờ, để thêm chức năng chuyển đổi cho một phần tử – không cần biết JavaScript, chỉ cần dùng thuộc tính `data-toggle-id`.
+Hãy lưu lại những gì chúng ta vừa làm. Giờ đây, để thêm chức năng chuyển đổi cho một phần tử, không cần biết JavaScript — chỉ cần dùng thuộc tính `data-toggle-id`.
 
-Điều đó có thể rất tiện – không cần viết JavaScript cho mọi phần tử như vậy. Chỉ cần dùng hành vi. Trình xử lý cấp tài liệu làm nó hoạt động cho bất kỳ phần tử nào của trang.
+Điều đó rất tiện: không cần viết JavaScript cho mọi phần tử như vậy. Chỉ cần dùng hành vi. Trình xử lý cấp tài liệu làm nó hoạt động cho mọi phần tử trên trang.
 
 Chúng ta cũng có thể kết hợp nhiều hành vi trên một phần tử.
 
-Mẫu "hành vi" có thể là thay thế cho các đoạn mã JavaScript nhỏ.
+Mẫu "hành vi" có thể thay thế cho các đoạn JavaScript nhỏ lẻ.
+
+> **Tóm gọn 1 câu:** Với `data-toggle-id` và một listener chung, bất kỳ nút nào cũng hiện/ẩn được phần tử mà không cần viết thêm JS.
 
 ## [Tóm tắt](#summary)
+
+Phần này chốt lại event delegation thành thuật toán 3 bước và danh sách lợi thế/hạn chế.
 
 Event delegation thực sự tuyệt! Đó là một trong những mẫu hữu ích nhất cho sự kiện DOM.
 
@@ -246,19 +264,21 @@ Nó thường được dùng để thêm xử lý giống nhau cho nhiều phầ
 Thuật toán:
 
 1. Đặt một trình xử lý duy nhất trên vùng chứa.
-2. Trong trình xử lý – kiểm tra phần tử nguồn `event.target`.
-3. Nếu sự kiện xảy ra bên trong phần tử chúng ta quan tâm, thì xử lý sự kiện.
+2. Trong trình xử lý, kiểm tra phần tử nguồn `event.target`.
+3. Nếu sự kiện xảy ra bên trong phần tử chúng ta quan tâm, xử lý sự kiện.
 
 Lợi ích:
 
 - Đơn giản hóa khởi tạo và tiết kiệm bộ nhớ: không cần thêm nhiều trình xử lý.
-- Ít mã hơn: khi thêm hoặc xóa phần tử, không cần thêm/xóa trình xử lý.
-- Thay đổi DOM: chúng ta có thể thêm/xóa hàng loạt phần tử với `innerHTML` và tương tự.
+- Ít mã hơn: thêm/xóa phần tử không cần thêm/xóa trình xử lý.
+- Thay đổi DOM: có thể thêm/xóa hàng loạt phần tử bằng `innerHTML` và tương tự.
 
-Ủy quyền có các giới hạn của nó dĩ nhiên:
+Ủy quyền cũng có giới hạn, dĩ nhiên:
 
-- Đầu tiên, sự kiện phải tràn. Một số sự kiện không tràn. Cũng nên tránh dùng `event.stopPropagation()` trong trình xử lý cấp thấp.
-- Thứ hai, ủy quyền có thể thêm tải CPU, vì trình xử lý cấp vùng chứa phản ứng với sự kiện ở bất kỳ vị trí nào trong vùng chứa, bất kể chúng có quan tâm hay không. Nhưng thường tải không đáng kể, nên chúng ta không tính đến.
+- Thứ nhất, sự kiện phải tràn (bubble). Một số sự kiện không tràn. Cũng nên tránh `event.stopPropagation()` trong trình xử lý cấp thấp.
+- Thứ hai, ủy quyền có thể tăng tải CPU: trình xử lý cấp vùng chứa phản ứng với sự kiện ở bất kỳ đâu trong vùng chứa, dù có quan tâm hay không. Thường tải này không đáng kể.
+
+> **Tóm gọn 1 câu:** Event delegation = 1 handler ở cha + kiểm tra `event.target`: ít mã, tự thích ứng DOM, đổi lại cần sự kiện bubble và chút tải CPU.
 
 ---
 
@@ -272,11 +292,13 @@ Lợi ích:
 
 importance: 5
 
-Có một danh sách tin nhắn với nút xóa `[x]`. Làm cho các nút hoạt động.
+Mục này luyện delegation qua bài thực tế: nút xóa tin nhắn dùng chung một listener.
+
+Có một danh sách tin nhắn với nút xóa `[x]`. Hãy làm cho các nút hoạt động.
 
 Như sau:
 
-P.S. Nên chỉ có một trình lắng nghe sự kiện trên vùng chứa, dùng event delegation.
+P.S. Chỉ nên có một trình lắng nghe sự kiện trên vùng chứa, dùng event delegation.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/DAtj1Sf3roead0td?p=preview)
 
@@ -284,16 +306,20 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/4lxsl5ZY8rW2kT0s?p=preview)
 
+> **Tóm gọn 1 câu:** Một listener trên vùng chứa, kiểm tra `event.target` có phải nút `[x]` không rồi ẩn tin nhắn cha.
+
 ### [Menu cây](#tree-menu)
 
 importance: 5
+
+Bài này xây menu cây đóng/mở bằng đúng một handler delegation.
 
 Tạo cây hiển thị/ẩn các phần tử con khi nhấp:
 
 Yêu cầu:
 
-- Chỉ một trình xử lý sự kiện (dùng ủy quyền)
-- Nhấp chuột ngoài tiêu đề phần tử (trên khoảng trống) không nên làm gì.
+- Chỉ một trình xử lý sự kiện (dùng ủy quyền).
+- Nhấp ra ngoài tiêu đề phần tử (trên khoảng trống) không nên làm gì.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/w3HHOacWRFRmWmfD?p=preview)
 
@@ -301,16 +327,20 @@ solution
 
 Giải pháp có hai phần.
 
-1. Đóng mọi tiêu đề nút cây vào `<span>`. Sau đó chúng ta có thể CSS-style chúng khi `:hover` và xử lý nhấp chuột chính xác trên văn bản, vì chiều rộng `<span>` chính xác là chiều rộng văn bản (khác với không có nó).
-2. Đặt trình xử lý cho nút gốc `tree` và xử lý nhấp chuột trên các tiêu đề `<span>` đó.
+1. Bọc mọi tiêu đề nút cây trong `<span>`. Nhờ đó có thể CSS-style khi `:hover` và xử lý nhấp chính xác trên văn bản, vì chiều rộng `<span>` đúng bằng chiều rộng văn bản (khác với không có nó).
+2. Đặt trình xử lý cho nút gốc `tree` và xử lý nhấp trên các tiêu đề `<span>` đó.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/YoJ5i6rY45o7oaXk?p=preview)
+
+> **Tóm gọn 1 câu:** Bọc tiêu đề bằng `<span>` để biết chính xác chỗ bấm, rồi một handler trên gốc cây đóng/mở nhánh con.
 
 ### [Bảng có thể sắp xếp](#sortable-table)
 
 importance: 4
 
-Làm cho bảng có thể sắp xếp: nhấp chuột vào các phần tử `<th>` nên sắp xếp theo cột tương ứng.
+Bài này luyện kết hợp `data-*` với delegation: bấm tiêu đề cột là sắp xếp.
+
+Làm cho bảng có thể sắp xếp: nhấp vào `<th>` nên sắp xếp theo cột tương ứng.
 
 Mỗi `<th>` có loại trong thuộc tính, như sau:
 
@@ -336,13 +366,13 @@ Mỗi `<th>` có loại trong thuộc tính, như sau:
 </table>
 ```
 
-Trong ví dụ trên cột đầu có số, và cột thứ hai – chuỗi. Hàm sắp xếp nên xử lý sắp xếp theo loại.
+Trong ví dụ trên, cột đầu là số, cột thứ hai là chuỗi. Hàm sắp xếp nên xử lý theo loại.
 
-Chỉ nên hỗ trợ các loại `"string"` và `"number"`.
+Chỉ cần hỗ trợ hai loại `"string"` và `"number"`.
 
 Ví dụ hoạt động:
 
-P.S. Bảng có thể lớn, với bất kỳ số dòng và cột nào.
+P.S. Bảng có thể lớn, với số dòng và cột bất kỳ.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/pfEuFs8BE2Sw3Iw9?p=preview)
 
@@ -350,13 +380,17 @@ solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/QRZyAxlQ8rEy1YMn?p=preview)
 
+> **Tóm gọn 1 câu:** Đọc `data-type` của `<th>` bị bấm, rồi sort `tbody` theo số hoặc chuỗi tương ứng.
+
 ### [Hành vi Tooltip](#tooltip-behavior)
 
 importance: 5
 
+Bài cuối tổng hợp mọi thứ: làm tooltip bằng delegation với hai sự kiện `mouseover`/`mouseout`.
+
 Tạo JS-code cho hành vi tooltip.
 
-Khi chuột di vào phần tử có `data-tooltip`, tooltip nên hiện lên trên nó, và khi rời đi thì ẩn.
+Khi chuột vào phần tử có `data-tooltip`, tooltip hiện lên trên nó; khi chuột rời đi, tooltip ẩn.
 
 Ví dụ HTML chú thích:
 
@@ -367,28 +401,30 @@ Ví dụ HTML chú thích:
 
 Nên hoạt động như sau:
 
-Trong bài tập này chúng ta giả định rằng tất cả phần tử có `data-tooltip` chỉ có văn bản bên trong. Không có thẻ lồng nhau (chưa có).
+Trong bài này, giả định mọi phần tử có `data-tooltip` chỉ chứa văn bản bên trong. Không có thẻ lồng nhau (chưa cần).
 
 Chi tiết:
 
-- Khoảng cách giữa phần tử và tooltip nên là `5px`.
-- Tooltip nên được căn giữa tương đối với phần tử, nếu có thể.
-- Tooltip không được vượt ra cạnh cửa sổ. Bình thường nó nên ở trên phần tử, nhưng nếu phần tử ở đầu trang và không có chỗ cho tooltip, thì ở dưới nó.
-- Nội dung tooltip được cho trong thuộc tính `data-tooltip`. Nó có thể là HTML tùy ý.
+- Khoảng cách giữa phần tử và tooltip là `5px`.
+- Tooltip được căn giữa so với phần tử, nếu có thể.
+- Tooltip không được tràn ra ngoài cửa sổ. Bình thường nó nằm trên phần tử; nếu phần tử ở đầu trang và không còn chỗ, thì nằm dưới.
+- Nội dung tooltip nằm trong thuộc tính `data-tooltip`, có thể là HTML tùy ý.
 
-Bạn sẽ cần hai sự kiện ở đây:
+Bạn sẽ cần hai sự kiện:
 
-- `mouseover` kích hoạt khi con trỏ di vào phần tử.
+- `mouseover` kích hoạt khi con trỏ vào phần tử.
 - `mouseout` kích hoạt khi con trỏ rời phần tử.
 
-Hãy dùng event delegation: thiết lập hai trình xử lý trên `document` để theo dõi tất cả lần "vào" và "ra" từ các phần tử có `data-tooltip` và quản lý tooltip từ đó.
+Hãy dùng event delegation: đặt hai trình xử lý trên `document` để theo dõi mọi lần "vào"/"ra" của các phần tử có `data-tooltip` và quản lý tooltip từ đó.
 
-Sau khi hành vi được triển khai, thậm chí người không quen với JavaScript cũng có thể thêm các phần tử chú thích.
+Sau khi triển khai xong, kể cả người không biết JavaScript cũng có thể thêm phần tử chú thích.
 
-P.S. Chỉ một tooltip có thể hiện cùng lúc.
+P.S. Cùng lúc chỉ có một tooltip hiện.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/h6G2YUWOGQHhcHVO?p=preview)
 
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/s8bChzqdT2cphbpW?p=preview)
+
+> **Tóm gọn 1 câu:** Hai listener `mouseover`/`mouseout` trên `document` + đọc `data-tooltip` là đủ làm tooltip cho cả trang.

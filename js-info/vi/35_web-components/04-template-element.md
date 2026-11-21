@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Phần tử `<template>` tích hợp sẵn đóng vai trò là nơi lưu trữ các mẫu HTML markup. Trình duyệt bỏ qua nội dung của nó, chỉ kiểm tra tính hợp lệ của cú pháp, nhưng chúng ta có thể truy cập và sử dụng nó trong JavaScript để tạo các phần tử khác.
+Phần tử `<template>` tích hợp sẵn đóng vai trò là nơi lưu trữ các mẫu HTML markup. Trình duyệt bỏ qua nội dung của nó, chỉ kiểm tra tính hợp lệ của cú pháp, nhưng chúng ta có thể truy cập và sử dụng nó trong JavaScript để tạo các phần tử khác. Hãy hình dung nó như một nhà kho chứa sẵn các "bộ lắp ráp": hàng hóa cất trong kho thì chưa hoạt động, nhưng cứ lấy ra (clone) và lắp vào trang là sống dậy.
 
 Về lý thuyết, chúng ta có thể tạo bất kỳ phần tử vô hình nào đó trong HTML để lưu trữ HTML markup. Điều gì làm cho `<template>` đặc biệt?
 
@@ -39,7 +39,11 @@ Trình duyệt coi nội dung `<template>` “nằm ngoài document”: các sty
 
 Nội dung trở nên hoạt động (các style được áp dụng, các scripts được thực thi, v.v.) khi chúng ta chèn nó vào document.
 
+> **Tóm gọn 1 câu:** `<template>` là nhà kho: trình duyệt kiểm tra cú pháp hàng hóa nhưng không chạy chúng — cho đến khi bạn lấy ra lắp vào trang.
+
 ## [Chèn template](#inserting-template)
+
+Mục này nói về cách lấy hàng từ kho: thuộc tính `content` kiểu `DocumentFragment`, và mẹo `cloneNode(true)` để dùng lại nhiều lần. Đọc để biết hàng hóa "sống dậy" đúng khoảnh khắc nào.
 
 Nội dung template có sẵn trong thuộc tính `content` của nó dưới dạng [DocumentFragment](/modifying-document#document-fragment) – một loại nút DOM đặc biệt.
 
@@ -98,6 +102,8 @@ Chúng tạo thành shadow DOM:
     <p id="message"></p>
 </div>
 ```
+
+> **Tóm gọn 1 câu:** `tmpl.content.cloneNode(true)` là "photocopy bộ mẫu" — chèn bản sao vào đâu thì style, script của bộ mẫu sống dậy tại đó.
 
 ## [Tóm tắt](#summary)
 

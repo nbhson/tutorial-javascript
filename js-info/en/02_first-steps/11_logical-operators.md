@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-There are four logical operators in JavaScript: `||` (OR), `&&` (AND), `!` (NOT), `??` (Nullish Coalescing). Here we cover the first three, the `??` operator is in the next article.
+There are four logical operators in JavaScript: `||` (OR), `&&` (AND), `!` (NOT), `??` (Nullish Coalescing). This article covers the first three; `??` gets its own article next.
 
-Although they are called “logical”, they can be applied to values of any type, not only boolean. Their result can also be of any type.
+They are called “logical”, but don't let the name fool you. Any value works with them, not just booleans, and the result can be any type too.
 
-Let’s see the details.
+Let's see the details.
 
 ## [|| (OR)](#or)
+
+This section covers the OR operator — the tool you need when "at least one condition being true is enough".
 
 The “OR” operator is represented with two vertical line symbols:
 
@@ -18,9 +20,9 @@ The “OR” operator is represented with two vertical line symbols:
 result = a || b;
 ```
 
-In classical programming, the logical OR is meant to manipulate boolean values only. If any of its arguments are `true`, it returns `true`, otherwise it returns `false`.
+In classical programming, OR only works with booleans: if any argument is `true`, it returns `true`; otherwise it returns `false`.
 
-In JavaScript, the operator is a little bit trickier and more powerful. But first, let’s see what happens with boolean values.
+In JavaScript, the operator is trickier and more powerful. But first, let's see how it behaves with plain booleans.
 
 There are four possible logical combinations:
 
@@ -31,11 +33,11 @@ alert( true || false );  // true
 alert( false || false ); // false
 ```
 
-As we can see, the result is always `true` except for the case when both operands are `false`.
+The result is always `true`, except when both operands are `false`.
 
-If an operand is not a boolean, it’s converted to a boolean for the evaluation.
+What if an operand is not a boolean? JavaScript converts it to a boolean first. Think of it as a bouncer at a door: everyone gets checked, "in" or "out", before entering.
 
-For instance, the number `1` is treated as `true`, the number `0` as `false`:
+For instance, the number `1` counts as `true`, the number `0` as `false`:
 
 ```
 if (1 || 0) { // works just like if( true || false )
@@ -43,7 +45,7 @@ if (1 || 0) { // works just like if( true || false )
 }
 ```
 
-Most of the time, OR `||` is used in an `if` statement to test if *any* of the given conditions is `true`.
+Most of the time, OR `||` sits inside an `if` statement. It tests whether *any* of the given conditions is `true`.
 
 For example:
 
@@ -66,13 +68,15 @@ if (hour < 10 || hour > 18 || isWeekend) {
 }
 ```
 
+> **One-line summary:** OR gives `true` when at least one side is true — perfect for "any of these conditions" checks.
+
 ## [OR "||" finds the first truthy value](#or-finds-the-first-truthy-value)
 
-The logic described above is somewhat classical. Now, let’s bring in the “extra” features of JavaScript.
+That was the classical part. Now comes JavaScript's "extra" behavior, and it's what makes `||` genuinely useful.
 
-The extended algorithm works as follows.
+The extended algorithm works like this.
 
-Given multiple OR’ed values:
+Given multiple OR'ed values:
 
 ```
 result = value1 || value2 || value3;
@@ -86,7 +90,7 @@ The OR `||` operator does the following:
 
 A value is returned in its original form, without the conversion.
 
-In other words, a chain of OR `||` returns the first truthy value or the last one if no truthy value is found.
+So a chain of OR `||` returns the first truthy value, or the last value if nothing was truthy. It works like trying doors down a hallway: you stop at the first one that opens.
 
 For instance:
 
@@ -99,13 +103,13 @@ alert( null || 0 || 1 ); // 1 (the first truthy value)
 alert( undefined || null || 0 ); // 0 (all falsy, returns the last value)
 ```
 
-This leads to some interesting usage compared to a “pure, classical, boolean-only OR”.
+This opens up some interesting uses beyond a “pure, classical, boolean-only OR”.
 
 1. **Getting the first truthy value from a list of variables or expressions.**
 
-   For instance, we have `firstName`, `lastName` and `nickName` variables, all optional (i.e. can be undefined or have falsy values).
+   Say we have `firstName`, `lastName` and `nickName` variables, all optional (they may be undefined or hold falsy values).
 
-   Let’s use OR `||` to choose the one that has the data and show it (or `"Anonymous"` if nothing set):
+   We can use OR `||` to pick whichever one has data and show it (or `"Anonymous"` if nothing is set):
 
    ```
    let firstName = "";
@@ -116,13 +120,16 @@ This leads to some interesting usage compared to a “pure, classical, boolean-o
    ```
 
    If all variables were falsy, `"Anonymous"` would show up.
+
 2. **Short-circuit evaluation.**
 
-   Another feature of OR `||` operator is the so-called “short-circuit” evaluation.
+   OR `||` has another trick called “short-circuit” evaluation.
 
-   It means that `||` processes its arguments until the first truthy value is reached, and then the value is returned immediately, without even touching the other argument.
+   The idea: `||` processes its arguments until it hits the first truthy value, then returns it immediately. The remaining arguments are never touched.
 
-   The importance of this feature becomes obvious if an operand isn’t just a value, but an expression with a side effect, such as a variable assignment or a function call.
+   Think of it as calling friends for a ride: the first one who says "yes" ends the calls.
+
+   This matters when an operand isn't just a value, but an expression with a side effect, such as a variable assignment or a function call.
 
    In the example below, only the second message is printed:
 
@@ -131,11 +138,15 @@ This leads to some interesting usage compared to a “pure, classical, boolean-o
    false || alert("printed");
    ```
 
-   In the first line, the OR `||` operator stops the evaluation immediately upon seeing `true`, so the `alert` isn’t run.
+   In the first line, the OR `||` operator stops as soon as it sees `true`, so the `alert` never runs.
 
-   Sometimes, people use this feature to execute commands only if the condition on the left part is falsy.
+   Sometimes people use this feature to execute commands only if the condition on the left is falsy.
+
+   > **One-line summary:** A chain of `||` returns the first truthy value and skips everything after it.
 
 ## [&& (AND)](#and)
+
+Now for the mirror twin: AND — the operator for when *every* condition must hold.
 
 The AND operator is represented with two ampersands `&&`:
 
@@ -171,9 +182,13 @@ if (1 && 0) { // evaluated as true && false
 }
 ```
 
+> **One-line summary:** AND gives `true` only when both sides are true — for "all of these conditions" checks.
+
 ## [AND “&&” finds the first falsy value](#and-finds-the-first-falsy-value)
 
-Given multiple AND’ed values:
+AND has its own extended algorithm, the exact mirror of OR's.
+
+Given multiple AND'ed values:
 
 ```
 result = value1 && value2 && value3;
@@ -187,7 +202,7 @@ The AND `&&` operator does the following:
 
 In other words, AND returns the first falsy value or the last value if none were found.
 
-The rules above are similar to OR. The difference is that AND returns the first *falsy* value while OR returns the first *truthy* one.
+The rules mirror OR. The difference: AND hunts for the first *falsy* value, OR hunts for the first *truthy* one.
 
 Examples:
 
@@ -217,13 +232,15 @@ alert( 1 && 2 && 3 ); // 3, the last one
 
 Precedence of AND `&&` is higher than OR `||`
 
+Which runs first when you mix `&&` and `||`? AND does — it binds tighter, like multiplication before addition in math.
+
 The precedence of AND `&&` operator is higher than OR `||`.
 
 So the code `a && b || c && d` is essentially the same as if the `&&` expressions were in parentheses: `(a && b) || (c && d)`.
 
 Don’t replace `if` with `||` or `&&`
 
-Sometimes, people use the AND `&&` operator as a “shorter way to write `if`”.
+Sometimes people use AND `&&` as a “shorter way to write `if`”. It works, but it costs readability.
 
 For instance:
 
@@ -245,7 +262,11 @@ if (x > 0) alert( 'Greater than zero!' );
 
 Although, the variant with `&&` appears shorter, `if` is more obvious and tends to be a little bit more readable. So we recommend using every construct for its purpose: use `if` if we want `if` and use `&&` if we want AND.
 
+> **One-line summary:** AND stops at the first falsy value it meets — the mirror image of OR — and runs before `||` in mixed expressions.
+
 ## [! (NOT)](#not)
+
+Last of the trio: NOT — the simplest operator, and the usual way to flip a true/false value.
 
 The boolean NOT operator is represented with an exclamation sign `!`.
 
@@ -274,9 +295,9 @@ alert( !!"non-empty string" ); // true
 alert( !!null ); // false
 ```
 
-That is, the first NOT converts the value to boolean and returns the inverse, and the second NOT inverses it again. In the end, we have a plain value-to-boolean conversion.
+That is, the first NOT converts the value to boolean and returns the inverse, and the second NOT inverses it again. In the end, we have a plain value-to-boolean conversion. Picture a mirror facing another mirror: the flip cancels out.
 
-There’s a little more verbose way to do the same thing – a built-in `Boolean` function:
+There’s a more verbose way to do the same thing – a built-in `Boolean` function:
 
 ```
 alert( Boolean("non-empty string") ); // true
@@ -284,6 +305,8 @@ alert( Boolean(null) ); // false
 ```
 
 The precedence of NOT `!` is the highest of all logical operators, so it always executes first, before `&&` or `||`.
+
+> **One-line summary:** `!` flips true to false and back, while `!!` is a quick trick to convert any value to a boolean.
 
 ---
 
@@ -311,6 +334,8 @@ The answer is `2`, that’s the first truthy value.
 alert( null || 2 || undefined );
 ```
 
+> **One-line summary:** `null || 2 || undefined` stops at `2`, the first truthy value.
+
 ### [What's the result of OR'ed alerts?](#what-s-the-result-of-or-ed-alerts)
 
 importance: 3
@@ -337,6 +362,8 @@ The call to `alert` does not return a value. Or, in other words, it returns `und
 
 There will be no `3`, because the evaluation does not reach `alert(3)`.
 
+> **One-line summary:** `alert` returns `undefined` (falsy), so OR skips it and returns `2`.
+
 ### [What is the result of AND?](#what-is-the-result-of-and)
 
 importance: 5
@@ -354,6 +381,8 @@ The answer: `null`, because it’s the first falsy value from the list.
 ```
 alert(1 && null && 2);
 ```
+
+> **One-line summary:** AND stops at the first falsy value — here, `null`.
 
 ### [What is the result of AND'ed alerts?](#what-is-the-result-of-and-ed-alerts)
 
@@ -376,6 +405,8 @@ alert( alert(1) && alert(2) );
 The call to `alert` returns `undefined` (it just shows a message, so there’s no meaningful return).
 
 Because of that, `&&` evaluates the left operand (outputs `1`), and immediately stops, because `undefined` is a falsy value. And `&&` looks for a falsy value and returns it, so it’s done.
+
+> **One-line summary:** `alert(1)` returns `undefined`, a falsy value, so AND grabs it and stops.
 
 ### [The result of OR AND OR](#the-result-of-or-and-or)
 
@@ -405,6 +436,8 @@ null || 3 || 4
 
 Now the result is the first truthy value: `3`.
 
+> **One-line summary:** AND runs before OR, so `2 && 3` evaluates first and the final answer is `3`.
+
 ### [Check the range between](#check-the-range-between)
 
 importance: 3
@@ -418,6 +451,8 @@ solution
 ```
 if (age >= 14 && age <= 90)
 ```
+
+> **One-line summary:** Pin down both edges with AND: `age` must be at least 14 and at most 90.
 
 ### [Check the range outside](#check-the-range-outside)
 
@@ -440,6 +475,8 @@ The second variant:
 ```
 if (age < 14 || age > 90)
 ```
+
+> **One-line summary:** Either negate the whole check with `!`, or restate it as "outside the range" with OR.
 
 ### [A question about "if"](#a-question-about-if)
 
@@ -476,6 +513,8 @@ if (-1 && 0) alert( 'second' );
 // null || -1 && 1  ->  null || 1  ->  1
 if (null || -1 && 1) alert( 'third' );
 ```
+
+> **One-line summary:** Two things to remember: `-1` is truthy, and AND runs before OR.
 
 ### [Check the login](#check-the-login)
 
@@ -526,3 +565,5 @@ if (userName === 'Admin') {
 ```
 
 Note the vertical indents inside the `if` blocks. They are technically not required, but make the code more readable.
+
+> **One-line summary:** Nest the `if` blocks in order — ask the name, then the password — and handle empty/cancelled input separately.

@@ -6,6 +6,8 @@
 
 JavaScript allows us to work with primitives (strings, numbers, etc.) as if they were objects. They also provide methods to call as such. We will study those soon, but first we’ll see how it works because, of course, primitives are not objects (and here we will make it even clearer).
 
+It feels like primitives have a “service desk”: you walk up to a plain string and ask it to uppercase itself — even though, underneath, the string is just a value and can’t hold anything. How that desk appears and disappears is the story of this article.
+
 Let’s look at the key distinctions between primitives and objects.
 
 A primitive
@@ -39,7 +41,11 @@ But, these features come with a cost!
 
 Objects are “heavier” than primitives. They require additional resources to support the internal machinery.
 
+> **One-line summary:** Primitives are single lightweight values; objects are multi-room containers with methods — more powerful, but heavier to carry around.
+
 ## [A primitive as an object](#a-primitive-as-an-object)
+
+This section resolves the paradox from the intro — read it to learn the “temporary wrapper” trick that gives primitives methods without making them heavy.
 
 Here’s the paradox faced by the creator of JavaScript:
 
@@ -71,6 +77,8 @@ Simple, right? Here’s what actually happens in `str.toUpperCase()`:
 3. The special object is destroyed, leaving the primitive `str` alone.
 
 So primitives can provide methods, but they still remain lightweight.
+
+The wrapper is like a rented tuxedo for the primitive: it’s put on the moment a method is called, does the job, and is handed straight back — the primitive underneath never changes.
 
 The JavaScript engine highly optimizes this process. It may even skip the creation of the extra object at all. But it must still adhere to the specification and behave as if it creates one.
 
@@ -126,10 +134,16 @@ An attempt to access a property of such value would give the error:
 alert(null.test); // error
 ```
 
+> **One-line summary:** Primitives get methods via a momentary “wrapper object” — created on call, destroyed right after — and `null`/`undefined` are the two who never get a wrapper at all.
+
 ## [Summary](#summary)
+
+This section recaps the two facts to remember from the article.
 
 - Primitives except `null` and `undefined` provide many helpful methods. We will study those in the upcoming chapters.
 - Formally, these methods work via temporary objects, but JavaScript engines are well tuned to optimize that internally, so they are not expensive to call.
+
+> **One-line summary:** Primitives behave like objects just long enough to run a method — convenient to use, cheap under the hood.
 
 ---
 

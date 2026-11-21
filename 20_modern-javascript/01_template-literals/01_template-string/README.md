@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm
 
-Template literal dùng **backtick** `` `...` `` thay single/double quotes. Ra mắt ES2015 (ES6).
+Mục này giới thiệu template literal — cách viết string "hiện đại" của ES6. Đọc nó để biết vì sao nên bỏ quên dấu `+` nối chuỗi.
+
+Template literal dùng **backtick** `` `...` `` thay single/double quotes. Ra mắt ES2015 (ES6). Ví von: nếu nối chuỗi bằng `+` như **dán từng mẩu giấy vụn lại với nhau** (dễ lệch chỗ trống, rối mắt), thì template literal như **tờ giấy in sẵn khung trống** — bạn chỉ việc điền chữ vào chỗ `${...}`.
 
 2 tính năng chính:
 1. **Interpolation**: `` `Hello ${name}` `` — nhúng expression bất kỳ
@@ -10,7 +12,11 @@ Template literal dùng **backtick** `` `...` `` thay single/double quotes. Ra m�
 
 **String.raw**: giữ nguyên escape sequences — `` String.raw`C:\Users\name` `` → `"C:\Users\name"`
 
+> **Tóm gọn 1 câu:** Template literal là "khung điền sẵn" cho chuỗi: backtick bao quanh, `${...}` là chỗ điền, xuống dòng thoải mái mà không cần `+`.
+
 ## ✅ Điểm mạnh
+
+Mục này tóm ưu điểm của template string so với nối chuỗi truyền thống.
 
 | Ưu điểm | Mô tả |
 |---|---|
@@ -20,31 +26,22 @@ Template literal dùng **backtick** `` `...` `` thay single/double quotes. Ra m�
 | String.raw | Giữ nguyên backslash cho paths |
 | Readable format | Code trông như output cuối cùng |
 
+> **Cách đọc bảng này:** mỗi dòng là một ưu điểm; đọc cột **Mô tả** để thấy chúng quy về một ý: template string giúp code "giống cái bạn muốn in ra" — ít lỗi nối chuỗi, dễ đọc.
+
 ## ⚠️ Bẫy thường gặp
 
 ### Bẫy 1: Backtick trong template
-```js
-const msg = `Anh ấy nói \`hello\` với tôi`; // escape backtick
-const bad = `Anh ấy nói `hello` với tôi`;   // SyntaxError!
-```
+> 📄 **Code ví dụ:** [`examples/01-bay-1-backtick-trong-template.js`](examples/01-bay-1-backtick-trong-template.js)
 
 ### Bẫy 2: Nested template priority
-```js
-const outer = `a is ${`b is ${2 + 2}`}`;
-// inner ${} evaluated first: "b is 4"
-// outer: "a is b is 4"
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-nested-template-priority.js`](examples/02-bay-2-nested-template-priority.js)
 
 ### Bẫy 3: Tagged template performance
-```js
-// Tagged template ~10x chậm hơn plain literal
-// Không dùng trong tight loop hoặc hot path
-for (let i = 0; i < 1000000; i++) {
-  tag`hello ${i}`; // đáng ngại performance
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-tagged-template-performance.js`](examples/03-bay-3-tagged-template-performance.js)
 
 ## 💡 Khi nào dùng
+
+Mục này gợi ý các tình huống template string tỏa sáng: template HTML/CSS/SQL, log phức tạp, i18n.
 
 - HTML/CSS/SQL template string (giữ cấu trúc)
 - Log message format phức tạp
@@ -53,35 +50,9 @@ for (let i = 0; i < 1000000; i++) {
 
 ## 🎯 Ví dụ
 
-```js
-const name = "Nguyễn Văn A";
-const age = 25;
+Mục này dẫn tới ví dụ tổng hợp chạy được.
 
-// Interpolation cơ bản
-console.log(`Tên: ${name}, Tuổi: ${age}`);
-// "Tên: Nguyễn Văn A, Tuổi: 25"
-
-// Multi-line HTML
-const card = `
-  <div class="card">
-    <h2>${title}</h2>
-    <p>${description}</p>
-    <button>Xem thêm</button>
-  </div>
-`;
-
-// Math expression
-const a = 10, b = 5;
-console.log(`${a} + ${b} = ${a + b}`);  // "10 + 5 = 15"
-console.log(`${a} × ${b} = ${a * b}`);  // "10 × 5 = 50"
-
-// String.raw
-console.log(`C:\\Users\\name`);         // "C:\Users\name"
-console.log(String.raw`C:\Users\name`);   // "C:\Users\name" (giữ nguyên)
-
-// SQL query
-const query = `SELECT * FROM users WHERE name = '${name}' AND age > ${age}`;
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du.js`](examples/04-vi-du.js)
 
 ## 🔗 Liên kết chéo
 - Xem: `20_modern-javascript/01_template-literals/02_tagged-templates`

@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Cú pháp regular `{...}` cho phép chúng ta tạo một object. Nhưng thường chúng ta cần tạo nhiều objects similar, như nhiều users hoặc menu items và vân vân.
+Cú pháp regular `{...}` cho phép chúng ta tạo một object. Nhưng thường chúng ta cần tạo nhiều objects similar, như nhiều users hoặc menu items và vân vân. Viết lại object literal từng cái một thì mệt như sao chép tay từng trang sổ địa chỉ. Bài này cho biết cách "đóng khuôn" để in ra nhiều object cùng kiểu.
 
 Điều đó có thể được thực hiện bằng constructor functions và toán tử `"new"`.
 
 ## [Constructor function](#constructor-function)
+
+Mục này nói về constructor function — "cái khuôn" dùng để đúc ra nhiều object giống nhau về cấu trúc.
 
 Constructor functions về mặt kỹ thuật là regular functions. Có hai conventions though:
 
@@ -29,7 +31,7 @@ alert(user.name); // Jack
 alert(user.isAdmin); // false
 ```
 
-Khi một function được executed với `new`, nó làm các steps sau:
+Khi một function được executed với `new`, nó làm các steps sau — giống như tiệm bánh nhận đơn: chuẩn bị hộp rỗng, bỏ bánh vào, rồi giao hộp cho khách:
 
 1. Một new empty object được tạo và gán cho `this`.
 2. Function body executes. Thường nó modifies `this`, thêm new properties vào nó.
@@ -60,9 +62,9 @@ let user = {
 
 Giờ nếu chúng ta muốn tạo các users khác, chúng ta có thể gọi `new User("Ann")`, `new User("Alice")` và vân vân. Ngắn hơn nhiều so với sử dụng literals mỗi lần, và cũng dễ đọc.
 
-Đó là main purpose của constructors – để implement reusable object creation code.
+Đó là main purpose của constructors – để implement reusable object creation code. Một cái khuôn, đúc được nhiều lần.
 
-Hãy note một lần nữa – về mặt kỹ thuật, bất kỳ function nào (ngoại trừ arrow functions, vì chúng không có `this`) có thể được sử dụng như một constructor. Nó có thể được chạy với `new`, và nó sẽ thực thi algorithm ở trên. "Chữ hoa first" là một common agreement, để làm rõ rằng một function sẽ được chạy với `new`.
+Hãy note một lần nữa – về mặt kỹ thuật, bất kỳ function nào (ngoại trừ arrow functions, vì chúng không có `this`) có thể được sử dụng như một constructor. Nó có thể được chạy với `new`, và nó sẽ thực thi algorithm ở trên. "Chữ hoa first" là một common agreement, như viết tên riêng lúc nào cũng hoa chữ cái đầu — để người đọc biết ngay function này dùng với `new`.
 
 new function() { … }
 
@@ -80,9 +82,13 @@ let user = new function() {
 };
 ```
 
-Constructor này không thể được gọi lại, vì nó không được lưu ở đâu, just created and called. Vì vậy trick này aims to encapsulate code that constructs the single object, without future reuse.
+Constructor này không thể được gọi lại, vì nó không được lưu ở đâu, just created and called. Giống như đổ khuôn một lần rồi vứt khuôn: object được tạo xong là xong. Vì vậy trick này aims to encapsulate code that constructs the single object, without future reuse.
+
+> **Tóm gọn 1 câu:** `new User(...)` tạo object rỗng, gán property qua `this`, rồi trả object đó ra — viết một lần, dùng cho mọi object cùng kiểu.
 
 ## [Constructor mode test: new.target](#constructor-mode-test-new-target)
+
+Mục này nói về `new.target`, cách để một function biết được "mình có được gọi với `new` không". Hiếm khi cần, nhưng biết thì tốt.
 
 Advanced stuff
 
@@ -125,13 +131,17 @@ Approach như vậy đôi khi được sử dụng trong các libraries để l�
 
 Có lẽ không phải là một good thing để sử dụng ở mọi nơi though, vì omitting `new` làm cho nó hơi less obvious what's going on. Với `new` chúng ta bất kỳ biết rằng new object đang được tạo.
 
+> **Tóm gọn 1 câu:** `new.target` cho biết function có được gọi với `new` hay không, và có thể dùng để tự sửa lỗi người gọi quên `new`.
+
 ## [Return từ constructors](#return-from-constructors)
 
-Thông thường, constructors không có một `return` statement. Task của họ là viết tất cả necessary stuff vào `this`, và nó automatically trở thành result.
+Mục này nói về chuyện gì xảy ra khi constructor có lệnh `return` — một ca hiếm nhưng nên hiểu.
+
+Thông thường, constructors không có một `return` statement. Task của họ là viết tất cả necessary stuff vào `this`, và nó automatically trở thành result — như thợ đổ khuôn, hộp bánh đã có sẵn là phần giao khách.
 
 Nhưng nếu có một `return` statement, sau đó rule là đơn giản:
 
-- Nếu `return` được gọi với một object, thì object được return thay vì `this`.
+- Nếu `return` được gọi với một object, thì object được return thay vì `this` — như khách tự mang hộp bánh của mình đến và bắt giao hộp đó.
 - Nếu `return` được gọi với một primitive, nó bị ignore.
 
 Nói cách khác, `return` với một object return object đó, trong mọi trường hợp khác `this` được return.
@@ -149,7 +159,7 @@ function BigUser() {
 alert( new BigUser().name );  // Godzilla, got that object
 ```
 
-Và đây là mộtví dụví dụ với một empty `return` (hoặc chúng ta có thể place một primitive sau nó, không quan trọng):
+Và đây là một ví dụ với một empty `return` (hoặc chúng ta có thể place một primitive sau nó, không quan trọng):
 
 ```
 function SmallUser() {
@@ -174,13 +184,17 @@ let user = new User; // <-- no parentheses
 let user = new User();
 ```
 
-Bỏ qua parentheses ở đây không được xem như là một "good style", nhưng syntax được permitted bởi specification.
+Bỏ qua parentheses ở đây không được xem như là một "good style", nhưng syntax được permitted bởi specification. Tuy được phép, cứ viết đủ dấu ngoặc cho rõ ràng.
+
+> **Tóm gọn 1 câu:** Constructor `return` object nào thì trả object đó, còn lại luôn trả `this` — và thông thường cứ đừng `return` là an toàn.
 
 ## [Methods trong constructor](#methods-in-constructor)
 
+Mục này cho thấy constructor không chỉ gắn dữ liệu mà còn gắn cả hành động vào object.
+
 Sử dụng constructor functions để tạo objects cho một great deal của flexibility. Constructor function có thể có parameters định nghĩa làm thế nào để construct object, và những gì để put trong nó.
 
-Tất nhiên, chúng ta có thể thêm vào `this` không chỉ properties, mà còn methods.
+Tất nhiên, chúng ta có thể thêm vào `this` không chỉ properties, mà còn methods — tức là gắn cho object cả "thông tin" lẫn "khả năng làm việc", như nhân viên mới được cấp cả hồ sơ lẫn quyền hạn.
 
 Ví dụ, `new User(name)` dưới đây tạo một object với `name` được cho và method `sayHi`:
 
@@ -207,6 +221,8 @@ john = {
 
 Để tạo các complex objects, có một advanced syntax hơn, [classes](/classes), mà chúng ta sẽ cover sau.
 
+> **Tóm gọn 1 câu:** Constructor gắn cả properties lẫn methods vào object qua `this`, cho ra object vừa có dữ liệu vừa biết cách hành xử.
+
 ## [Tổng kết](#summary)
 
 - Constructor functions hoặc, nói tắt, constructors, là regular functions, nhưng có một common agreement để named them với chữ hoa first.
@@ -215,6 +231,8 @@ john = {
 Chúng ta có thể sử dụng constructor functions để tạo nhiều objects similar.
 
 JavaScript cung cấp constructor functions cho nhiều built-in language objects: như `Date` cho dates, `Set` cho sets và others mà chúng ta plan để study.
+
+> **Tóm gọn 1 câu:** Constructor function viết hoa chữ cái đầu, luôn gọi với `new`, và là cách chuẩn để tạo ra nhiều object cùng kiểu.
 
 Objects, chúng ta sẽ quay lại!
 
@@ -246,15 +264,15 @@ let b = new B();
 alert( a == b ); // true
 ```
 
-Nếu có thể, thì provide mộtví dụví dụ về code của chúng.
+Nếu có thể, thì đưa ra một ví dụ về code của chúng.
 
 lời giải
 
-Có, nó có thể.
+Có, có thể được.
 
-Nếu một function return một object thì `new` return nó thay vì `this`.
+Nhớ lại quy tắc return: nếu một function return một object thì `new` return object đó thay vì `this`.
 
-Vì vậy chúng có thể,ví dụví dụ, return cùng externally defined object `obj`:
+Vì vậy `A` và `B` có thể cùng return một object `obj` được định nghĩa bên ngoài:
 
 ```
 let obj = {};
@@ -265,6 +283,8 @@ function B() { return obj; }
 alert( new A() == new B() ); // true
 ```
 
+> **Tóm gọn 1 câu:** Được, vì khi constructor return một object, `new` trả object đó thay vì `this` — cho cả hai cùng return một object là xong.
+
 ### [Tạo Calculator mới](#create-new-calculator)
 
 mức độ quan trọng: 5
@@ -272,8 +292,8 @@ mức độ quan trọng: 5
 Tạo một constructor function `Calculator` tạo ra các objects với 3 methods:
 
 - `read()` yêu cầu nhập hai giá trị và save chúng như object properties với names `a` và `b` respectively.
-- `sum()` trả về sum củacác properties.
-- `mul()` trả về multiplication product củacác properties.
+- `sum()` trả về sum của các properties.
+- `mul()` trả về multiplication product của các properties.
 
 Ví dụ:
 
@@ -317,6 +337,8 @@ alert( "Mul=" + calculator.mul() );
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/7mXTSwXLzswVByuQ?p=preview)
 
+> **Tóm gọn 1 câu:** Constructor `Calculator` gắn 3 methods vào `this`; mỗi method làm việc với `this.a` và `this.b` của chính object đó.
+
 ### [Tạo Accumulator mới](#create-new-accumulator)
 
 mức độ quan trọng: 5
@@ -328,7 +350,7 @@ Object mà nó tạo nên:
 - Store "current value" trong property `value`. Starting value được set đến argument của constructor `startingValue`.
 - Method `read()` nên sử dụng `prompt` để đọc một số mới và add nó vào `value`.
 
-Nói cách khác, property `value` là sum của tất cả user-entered values với initial value `startingValue`.
+Nói cách khác, property `value` là sum của tất cả user-entered values với initial value `startingValue`. Hãy nghĩ như cây heo đất: tiền bắt đầu có sẵn, mỗi lần bạn bỏ thêm là tổng tăng lên.
 
 Ở đây là demo của code:
 
@@ -364,3 +386,5 @@ alert(accumulator.value);
 ```
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/QpnKj8aVbW4EOnpR?p=preview)
+
+> **Tóm gọn 1 câu:** `Accumulator` khởi tạo `this.value` bằng tham số đầu vào, và `read()` cứ cộng dồn số người dùng nhập vào property đó.

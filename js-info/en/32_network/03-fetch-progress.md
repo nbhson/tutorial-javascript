@@ -6,6 +6,8 @@
 
 The `fetch` method allows to track *download* progress.
 
+Think of `response.json()` as waiting for the whole pizza box before opening it, while `response.body` lets you count the slices as they come out of the oven — that's how a progress bar is made.
+
 Please note: there’s currently no way for `fetch` to track *upload* progress. For that purpose, please use [XMLHttpRequest](/xmlhttprequest), we’ll cover it later.
 
 To track download progress, we can use `response.body` property. It’s a `ReadableStream` – a special object that provides body chunk-by-chunk, as it comes. Readable streams are described in the [Streams API](https://streams.spec.whatwg.org/#rs-class) specification.
@@ -36,6 +38,8 @@ The result of `await reader.read()` call is an object with two properties:
 
 - **`done`** – `true` when the reading is complete, otherwise `false`.
 - **`value`** – a typed array of bytes: `Uint8Array`.
+
+Each `read()` is like checking the mailbox: `value` is whatever arrived this round, and `done` is the note saying "no more mail — that's everything".
 
 Please note:
 
@@ -118,3 +122,5 @@ At the end we have the result (as a string or a blob, whatever is convenient), a
 Once again, please note, that’s not for *upload* progress (no way now with `fetch`), only for *download* progress.
 
 Also, if the size is unknown, we should check `receivedLength` in the loop and break it once it reaches a certain limit. So that the `chunks` won’t overflow the memory.
+
+> **One-line summary:** For a download progress bar, read `response.body` chunk by chunk with `reader.read()`, tally the bytes — and remember `fetch` still can't show *upload* progress.

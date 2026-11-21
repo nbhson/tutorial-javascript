@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về đặc điểm "định mệnh" của arrow function: nó không có `this` riêng mà phải mượn của scope bên ngoài. Đọc để hiểu tại sao arrow function đôi khi "cứu" bạn khỏi mất `this`, đôi khi lại khiến `this` sai bét.
+
 Arrow function (`() => {}`) **không có `this` riêng của nó**. Đây là đặc điểm khác biệt quan trọng nhất so với function thường. Thay vì tạo `this` mới dựa trên cách gọi (call-site), arrow function **mượn lexical `this`** — tức `this` từ phạm vi bao bọc ngay bên ngoài nơi nó được khai báo.
+
+Hãy hình dung arrow function như một đứa con chưa có sổ ngân hàng: mọi giao dịch "this" của nó đều quẹt thẻ của cha mẹ (scope bao ngoài) — từ lúc khai báo đến mãi về sau, không đổi được.
 
 Điều này có nghĩa:
 - Gọi `arrow.call(obj)` / `arrow.apply(obj)` / `arrow.bind(obj)` đều **hoàn toàn không đổi** được `this` — các phương thức explicit binding bị bỏ qua.
@@ -12,6 +16,8 @@ Arrow function (`() => {}`) **không có `this` riêng của nó**. Đây là đ
 Chính vì vậy, arrow function **không bao giờ được dùng làm method của object** nếu bạn cần `this` trỏ object đó.
 
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về "hồ sơ lý lịch" của arrow function so với function thường. Đọc bảng để biết ngay arrow function bị cấm/giới hạn ở đâu.
 
 ### Đặc điểm arrow function liên quan đến `this`
 
@@ -24,19 +30,19 @@ Chính vì vậy, arrow function **không bao giờ được dùng làm method c
 | Có `arguments` object | ✅ | ❌ — dùng rest params `...args` |
 | Lexical `this` | ❌ — dynamic binding | ✅ — static binding |
 
+> **Cách đọc bảng này:** mỗi dòng là một khả năng, cột giữa nói function thường ✅/❌ ra sao, cột phải là arrow function. Cột "❌" của arrow là những chỗ bạn sẽ bị sập nếu dùng nhầm.
+
+> **Tóm gọn 1 câu:** Arrow function không tự có `this` — nó là "người mượn" `this` của scope khai báo, nên call/apply/bind với nó như ném đá xuống nước.
+
 ### Cú pháp cơ bản
 
-```js
-// Function thường — this được xác định khi gọi
-function regular() { console.log(this); }
-
-// Arrow function — this kế thừa từ scope chứa nó
-const arrow = () => console.log(this);
-```
+> 📄 **Code ví dụ:** [`examples/01-cu-phap-co-ban.js`](examples/01-cu-phap-co-ban.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
-1. **Giữ context ổn định trong callback** — `setTimeout(() => this.method(), 0)` không lo mất `this`.
+Mục này liệt kê các "điểm cộng" khi chọn arrow function. Đọc để biết arrowFunction phát huy ở những tình huống nào.
+
+1. **Giữ context ổn định trong callback** — `setTimeout(() => this.method(), 0)` không lo mất `this` — giống như dán ghi chú ngay tại chỗ cần nhớ, thay vì chạy đi chạy lại tìm.
 2. **Không cần `const that = this` hay `.bind(this)`** — code sạch hơn nhiều.
 3. **Dự đoán được** — nhìn vào nơi khai báo là biết `this` là gì.
 4. **Ngắn gọn, súc tích** — cú pháp ít chữ, phù hợp callback one-liner.
@@ -45,61 +51,43 @@ const arrow = () => console.log(this);
 7. **Hiệu suất tốt** — engine tối ưu arrow function tốt hơn function thường trong nhiều case.
 8. **Phù hợp array methods** — `arr.map(x => x * 2)` — `this` không liên quan, không lo conflict.
 
+> **Tóm gọn 1 câu:** Arrow function giống "khóa cố định" — chốt `this` ngay lúc khai báo, callback chạy đâu cũng không rơi.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 6 cái bẫy kinh điển khi dùng arrow function sai chỗ. Đọc để tránh "dính đòn" trước khi gặp lỗi ngoài đời.
 
 ### Bẫy 1: Arrow làm method — `this` là global/undefined
 
-```js
-const obj = {
-  value: 42,
-  getValue: () => this.value  // this = globalThis, không phải obj
-};
-obj.getValue(); // undefined (hoặc globalThis.value)
-```
+Ví von: arrow làm method giống như thuê bảo vệ của tòa nhà bên cạnh trông nhà bạn — "làm việc" trong nhà bạn nhưng vẫn trung thành với chủ cũ.
+
+> 📄 **Code ví dụ:** [`examples/02-bay-1-arrow-lam-method-this-la-global.js`](examples/02-bay-1-arrow-lam-method-this-la-global.js)
 
 ### Bẫy 2: Call/Apply/Bind vô dụng với arrow
 
-```js
-const arrow = () => console.log(this);
-arrow.call({ x: 1 }); // vẫn in globalThis/undefined, KHÔNG in {x: 1}
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-call-apply-bind-vo-dung-voi.js`](examples/03-bay-2-call-apply-bind-vo-dung-voi.js)
 
 ### Bẫy 3: Arrow trong object method — kế thừa từ method, không từ object
 
-```js
-const counter = {
-  count: 0,
-  increment() {
-    setTimeout(() => {
-      this.count++; // ✅ this = counter (kế thừa từ increment)
-    }, 100);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-trong-object-method-ke-thua.js`](examples/04-bay-3-arrow-trong-object-method-ke-thua.js)
 
 ### Bẫy 4: Không dùng được `new` với arrow
 
-```js
-const Person = () => {};
-new Person(); // TypeError: Person is not a constructor
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-khong-dung-uoc-new-voi-arrow.js`](examples/05-bay-4-khong-dung-uoc-new-voi-arrow.js)
 
 ### Bẫy 5: Mất `arguments` object
 
-```js
-const fn = (...args) => args;  // ✅ dùng rest
-const bad = () => arguments;   // ❌ ReferenceError — arrow không có arguments
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-mat-arguments-object.js`](examples/06-bay-5-mat-arguments-object.js)
 
 ### Bẫy 6: Arrow trong event handler — `this` không phải element
 
-```js
-btn.addEventListener("click", () => {
-  console.log(this); // globalThis/undefined — KHÔNG phải btn
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-6-arrow-trong-event-handler-this-khong.js`](examples/07-bay-6-arrow-trong-event-handler-this-khong.js)
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của arrow là dùng nó ở nơi cần `this` động (method, event handler) — lúc đó `this` không phải object bạn đang nghĩ.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về "địa bàn hoạt động" của arrow function. Đọc để chọn đúng lúc cầm arrow, đúng lúc cầm function thường.
 
 1. **Callback bất đồng bộ giữ context** — `setTimeout`, `Promise.then`, `fetch().then()`.
 2. **Array methods** — `map`, `filter`, `reduce` với callback ngắn, không cần `this`.
@@ -109,99 +97,39 @@ btn.addEventListener("click", () => {
 6. **IIFE hiện đại thay thế** — `(params => { ... })(values)` không cần function keyword.
 7. **Data transformation pipelines** — chuỗi `.map().filter().reduce()` sạch sẽ.
 
+> **Tóm gọn 1 câu:** Dùng arrow khi cần callback "mượn `this` của nhà ngoài" — đặc biệt là setTimeout, Promise và array methods.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập thực hành" với 6 ví dụ đi từ dễ đến khó. Đọc kết hợp file code để thấy `this` hành xử thế nào trong từng case.
 
 ### Ví dụ 1: Arrow không đổi bằng call/apply/bind
 
-```js
-const globalThis = { name: "global" };
-const customThis = { name: "custom" };
-
-const arrow = () => console.log(this.name);
-
-arrow.call(customThis);   // "global" — call bị bỏ qua
-arrow.apply(customThis);  // "global" — apply bị bỏ qua
-arrow.bind(customThis)(); // "global" — bind bị bỏ qua
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-arrow-khong-oi-bang-call.js`](examples/08-vi-du-1-arrow-khong-oi-bang-call.js)
 
 ### Ví dụ 2: Arrow làm method — sai kết quả
 
-```js
-const user = {
-  name: "Alice",
-  // ❌ WRONG: arrow method
-  getName: () => this.name,
-};
-user.getName(); // undefined — this không phải user
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-arrow-lam-method-sai-ket.js`](examples/09-vi-du-2-arrow-lam-method-sai-ket.js)
 
 ### Ví dụ 3: Arrow giữ context trong setTimeout
 
-```js
-const person = {
-  name: "Bob",
-  greet() {
-    // Arrow kế thừa this từ greet() — tức person
-    setTimeout(() => {
-      console.log(`Hello, I'm ${this.name}`); // "Hello, I'm Bob"
-    }, 1000);
-  }
-};
-person.greet();
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-arrow-giu-context-trong-settimeout.js`](examples/10-vi-du-3-arrow-giu-context-trong-settimeout.js)
 
 ### Ví dụ 4: So sánh function thường vs arrow trong setTimeout
 
-```js
-const app = {
-  count: 0,
-
-  // ❌ Function thường — this = window trong setTimeout
-  incrementBad() {
-    setInterval(function () {
-      this.count++; // TypeError: Cannot read properties of undefined
-    }, 1000);
-  },
-
-  // ✅ Arrow — this = app
-  incrementGood() {
-    setInterval(() => {
-      this.count++; // ✅ this vẫn là app
-      console.log("count:", this.count);
-    }, 1000);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-so-sanh-function-thuong-vs.js`](examples/11-vi-du-4-so-sanh-function-thuong-vs.js)
 
 ### Ví dụ 5: Arrow trong Array methods
 
-```js
-const numbers = [1, 2, 3, 4, 5];
-
-// ✅ Arrow không cần this — perfect cho array methods
-const doubled = numbers.map(n => n * 2);          // [2, 4, 6, 8, 10]
-const evens = numbers.filter(n => n % 2 === 0);   // [2, 4]
-const sum = numbers.reduce((acc, n) => acc + n);   // 15
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-arrow-trong-array-methods.js`](examples/12-vi-du-5-arrow-trong-array-methods.js)
 
 ### Ví dụ 6: Arrow trong object method — trường hợp hợp lệ
 
-```js
-const calculator = {
-  base: 10,
-  operations: [
-    { name: "square", fn: x => x * x },
-    { name: "double", fn: x => x * 2 }
-  ],
-  run(opIndex, value) {
-    return this.operations[opIndex].fn(value);
-  }
-};
-console.log(calculator.run(0, 5)); // 25 (square)
-console.log(calculator.run(1, 5)); // 10 (double)
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-arrow-trong-object-method-truong.js`](examples/13-vi-du-6-arrow-trong-object-method-truong.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so arrow với các cách "giữ `this`" khác. Đọc để biết nên chọn vũ khí nào cho từng tình huống.
 
 | Cách | `this` behavior | Ưu điểm | Nhược điểm |
 |------|-----------------|---------|------------|
@@ -210,13 +138,21 @@ console.log(calculator.run(1, 5)); // 10 (double)
 | `.bind(this)` | Ép thành object | Giữ được function thường | Tạo thêm closure |
 | `const that = this` | Tham chiếu outer `this` | Works everywhere | Dài dòng |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận, đọc từ cột `this` behavior sang phải để cân ưu/nhược. Nếu cần đổi `this` linh hoạt → function thường + bind; nếu muốn "chốt một lần, mãi an toàn" → arrow.
+
+> **Tóm gọn 1 câu:** Arrow là lựa chọn tốt nhất cho callback, nhưng đừng dùng nó làm method — mỗi cách trong bảng có "lối đi riêng" của nó.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về hiệu năng và quy tắc code sạch với arrow. Đọc để tránh những thói quen gây memory leak hoặc code khó debug.
 
 - **Arrow function nhẹ hơn** function thường — engine tối ưu tốt hơn cho callback pattern.
 - **Tránh arrow trong class fields** nếu không cần — có thể gây memory leak nếu subclass override.
 - **Luôn dùng arrow trong Promise chains** — `promise.then(() => ...)` giữ context đúng.
 - **Không bao giờ dùng arrow làm constructor hoặc object method** — trái với ý đồ thiết kế.
 - **Dùng arrow trong React props** — `onClick={() => handler()}` hoặc arrow method field.
+
+> **Tóm gọn 1 câu:** Arrow tối ưu cho callback và React props, nhưng cấm dùng làm method/constructor — đó là quy tắc vàng của mục này.
 
 ## 🔗 Liên kết chéo
 

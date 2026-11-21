@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript gives exceptional flexibility when dealing with functions. They can be passed around, used as objects, and now we’ll see how to *forward* calls between them and *decorate* them.
+JavaScript treats functions with amazing flexibility. You can pass them around like tools, store them like objects. In this article we’ll learn two tricks: how to *forward* calls from one function to another, and how to *decorate* a function — wrap it to give it new abilities without editing its code.
 
 ## [Transparent caching](#transparent-caching)
 
-Let’s say we have a function `slow(x)` which is CPU-heavy, but its results are stable. In other words, for the same `x` it always returns the same result.
+This section solves a speed problem. We want a slow function to stop repeating work it has already done.
 
-If the function is called often, we may want to cache (remember) the results to avoid spending extra-time on recalculations.
+Imagine a function `slow(x)`. It is CPU-heavy, like a craftsman who needs an hour per order. But its results are *stable*: for the same `x` it always returns the same answer.
 
-But instead of adding that functionality into `slow()` we’ll create a wrapper function, that adds caching. As we’ll see, there are many benefits of doing so.
+*Caching* means writing each answer down in a notebook. Next time the same question comes, we read the notebook instead of making the craftsman work again.
+
+We won’t touch the code of `slow()` itself. Instead we’ll wrap it with a caching layer — like putting a case on a phone: the phone stays the same, the case adds protection. As we’ll see, there are many benefits of doing so.
 
 Here’s the code, and explanations follow:
 
@@ -47,7 +49,7 @@ alert( slow(2) ); // slow(2) is cached and the result returned
 alert( "Again: " + slow(2) ); // slow(2) result returned from cache
 ```
 
-In the code above `cachingDecorator` is a *decorator*: a special function that takes another function and alters its behavior.
+In the code above `cachingDecorator` is a *decorator*: a special function that takes another function and alters its behavior. Think of it as a tailor: you hand over a jacket, you get it back with an extra pocket.
 
 The idea is that we can call `cachingDecorator` for any function, and it will return the caching wrapper. That’s great, because we can have many functions that could use such a feature, and all we need to do is to apply `cachingDecorator` to them.
 
@@ -65,7 +67,11 @@ To summarize, there are several benefits of using a separate `cachingDecorator` 
 - The caching logic is separate, it did not increase the complexity of `slow` itself (if there was any).
 - We can combine multiple decorators if needed (other decorators will follow).
 
+> **One-line summary:** A decorator wraps a function to add a feature like caching, and the original code stays untouched.
+
 ## [Using “func.call” for the context](#using-func-call-for-the-context)
+
+This section fixes a common decorator bug: losing `this`. If you plan to decorate object methods, you need it.
 
 The caching decorator mentioned above is not suited to work with object methods.
 
@@ -107,7 +113,7 @@ alert( worker.slow(2) ); // Whoops! Error: Cannot read property 'someMethod' of 
 
 The error occurs in the line `(*)` that tries to access `this.someMethod` and fails. Can you see why?
 
-The reason is that the wrapper calls the original function as `func(x)` in the line `(**)`. And, when called like that, the function gets `this = undefined`.
+Here `this` works like a name tag on the function — it says whom the function is working for. The wrapper calls the original function as `func(x)` in the line `(**)`. Called like a plain function, it gets `this = undefined`. The name tag is blank, so `this.someMethod` breaks.
 
 We would observe a similar symptom if we tried to run:
 
@@ -118,7 +124,7 @@ func(2);
 
 So, the wrapper passes the call to the original method, but without the context `this`. Hence the error.
 
-Let’s fix it.
+Let’s fix it. JavaScript has a built-in tool for exactly this job.
 
 There’s a special built-in function method [func.call(context, …args)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call) that allows to call a function explicitly setting `this`.
 
@@ -128,7 +134,7 @@ The syntax is:
 func.call(context, arg1, arg2, ...)
 ```
 
-It runs `func` providing the first argument as `this`, and the next as the arguments.
+It runs `func` providing the first argument as `this`, and the next as the arguments. In short: the first argument re-attaches the name tag, the rest are the usual arguments.
 
 To put it simply, these two calls do almost the same:
 
@@ -137,7 +143,7 @@ func(1, 2, 3);
 func.call(obj, 1, 2, 3)
 ```
 
-They both call `func` with arguments `1`, `2` and `3`. The only difference is that `func.call` also sets `this` to `obj`.
+They both call `func` with arguments `1`, `2` and `3`. The only difference is that `func.call` also pins the name tag to `obj`.
 
 As an example, in the code below we call `sayHi` in the context of different objects: `sayHi.call(user)` runs `sayHi` providing `this=user`, and the next line sets `this=admin`:
 
@@ -167,7 +173,7 @@ let user = { name: "John" };
 say.call( user, "Hello" ); // John: Hello
 ```
 
-In our case, we can use `call` in the wrapper to pass the context to the original function:
+In our case, we can use `call` in the wrapper to pass the context to the original function, like a courier handing over both the package and the delivery note:
 
 ```
 let worker = {
@@ -207,7 +213,11 @@ To make it all clear, let’s see more deeply how `this` is passed along:
 2. So when `worker.slow(2)` is executed, the wrapper gets `2` as an argument and `this=worker` (it’s the object before dot).
 3. Inside the wrapper, assuming the result is not yet cached, `func.call(this, x)` passes the current `this` (`=worker`) and the current argument (`=2`) to the original method.
 
+> **One-line summary:** `func.call(context, ...args)` runs a function with an explicit `this`, letting a wrapper forward the context to the original function.
+
 ## [Going multi-argument](#going-multi-argument)
+
+This section upgrades the decorator again: it should now handle functions with several arguments.
 
 Now let’s make `cachingDecorator` even more universal. Till now it was working only with single-argument functions.
 
@@ -224,7 +234,7 @@ let worker = {
 worker.slow = cachingDecorator(worker.slow);
 ```
 
-Previously, for a single argument `x` we could just `cache.set(x, result)` to save the result and `cache.get(x)` to retrieve it. But now we need to remember the result for a *combination of arguments* `(min,max)`. The native `Map` takes single value only as the key.
+Previously, for a single argument `x` we could just `cache.set(x, result)` to save the result and `cache.get(x)` to retrieve it. But now we need to remember the result for a *combination of arguments* `(min,max)`. A native `Map` is like a locker room: each locker opens with one single key. Our key is now a pair, and one locker key must be a single value.
 
 There are many solutions possible:
 
@@ -232,7 +242,7 @@ There are many solutions possible:
 2. Use nested maps: `cache.set(min)` will be a `Map` that stores the pair `(max, result)`. So we can get `result` as `cache.get(min).get(max)`.
 3. Join two values into one. In our particular case we can just use a string `"min,max"` as the `Map` key. For flexibility, we can allow to provide a *hashing function* for the decorator, that knows how to make one value from many.
 
-For many practical applications, the 3rd variant is good enough, so we’ll stick to it.
+For many practical applications, the 3rd variant is good enough, so we’ll stick to it. A *hashing function* is like a lunch cook who mixes many ingredients into one labeled box: `3` and `5` become the label `"3,5"`.
 
 Also we need to pass not just `x`, but all arguments in `func.call`. Let’s recall that in a `function()` we can get a pseudo-array of its arguments as `arguments`, so `func.call(this, x)` should be replaced with `func.call(this, ...arguments)`.
 
@@ -278,7 +288,11 @@ There are two changes:
 - In the line `(*)` it calls `hash` to create a single key from `arguments`. Here we use a simple “joining” function that turns arguments `(3, 5)` into the key `"3,5"`. More complex cases may require other hashing functions.
 - Then `(**)` uses `func.call(this, ...arguments)` to pass both the context and all arguments the wrapper got (not just the first one) to the original function.
 
+> **One-line summary:** To cache multi-argument calls, merge the arguments into one key with a hash function and forward everything with `func.call(this, ...arguments)`.
+
 ## [func.apply](#func-apply)
+
+This section introduces a sibling of `call`: `apply`. The two do the same job, but hand over arguments differently.
 
 Instead of `func.call(this, ...arguments)` we could use `func.apply(this, arguments)`.
 
@@ -288,7 +302,7 @@ The syntax of built-in method [func.apply](https://developer.mozilla.org/en-US/d
 func.apply(context, args)
 ```
 
-It runs the `func` setting `this=context` and using an array-like object `args` as the list of arguments.
+It runs the `func` setting `this=context` and using an array-like object `args` as the list of arguments. Picture a waiter: `call` carries the dishes out one by one, `apply` carries them all on a single tray.
 
 The only syntax difference between `call` and `apply` is that `call` expects a list of arguments, while `apply` takes an array-like object with them.
 
@@ -308,7 +322,7 @@ There’s only a subtle difference regarding `args`:
 
 …And for objects that are both iterable and array-like, such as a real array, we can use any of them, but `apply` will probably be faster, because most JavaScript engines internally optimize it better.
 
-Passing all arguments along with the context to another function is called *call forwarding*.
+Passing all arguments along with the context to another function is called *call forwarding*. It works like a receptionist who forwards a call to the boss: the caller, the topic, everything goes through unchanged.
 
 That’s the simplest form of it:
 
@@ -320,7 +334,11 @@ let wrapper = function() {
 
 When an external code calls such `wrapper`, it is indistinguishable from the call of the original function `func`.
 
+> **One-line summary:** `func.apply(context, args)` does the same job as `call`, but takes the arguments as one array-like “tray”.
+
 ## [Borrowing a method](#method-borrowing)
+
+This section shows a neat trick: using an array method on an object that is not a real array.
 
 Now let’s make one more minor improvement in the hashing function:
 
@@ -341,6 +359,8 @@ function hash(args) {
 ```
 
 …Unfortunately, that won’t work. Because we are calling `hash(arguments)`, and `arguments` object is both iterable and array-like, but not a real array.
+
+Think of it like a bicycle with a basket that only fits on a specific bike model. `join` belongs to real arrays. `arguments` looks similar, but the basket won’t click on.
 
 So calling `join` on it would fail, as we can see below:
 
@@ -364,7 +384,7 @@ hash(1, 2);
 
 The trick is called *method borrowing*.
 
-We take (borrow) a join method from a regular array (`[].join`) and use `[].join.call` to run it in the context of `arguments`.
+It’s like borrowing a neighbor’s ladder. The ladder belongs to the array “house”, but anyone with a compatible wall can climb it. We take (borrow) a join method from a regular array (`[].join`) and use `[].join.call` to run it in the context of `arguments`.
 
 Why does it work?
 
@@ -382,9 +402,13 @@ Taken from the specification almost “as-is”:
 
 So, technically it takes `this` and joins `this[0]`, `this[1]` …etc together. It’s intentionally written in a way that allows any array-like `this` (not a coincidence, many methods follow this practice). That’s why it also works with `this=arguments`.
 
+> **One-line summary:** Method borrowing runs an array method on any array-like object via `[].join.call(arguments)`, because the method only needs a compatible `this`.
+
 ## [Decorators and function properties](#decorators-and-function-properties)
 
-It is generally safe to replace a function or a method with a decorated one, except for one little thing. If the original function had properties on it, like `func.calledCount` or whatever, then the decorated one will not provide them. Because that is a wrapper. So one needs to be careful if one uses them.
+This section lists the small price you pay for using decorators.
+
+It is generally safe to replace a function or a method with a decorated one, except for one little thing. If the original function had properties on it, like `func.calledCount` or whatever, then the decorated one will not provide them. Because that is a wrapper. So one needs to be careful if one uses them. The wrapper is like a stunt double: it does the same job, but it does not carry the actor’s personal belongings.
 
 E.g. in the example above if `slow` function had any properties on it, then `cachingDecorator(slow)` is a wrapper without them.
 
@@ -392,11 +416,13 @@ Some decorators may provide their own properties. E.g. a decorator may count how
 
 There exists a way to create decorators that keep access to function properties, but this requires using a special `Proxy` object to wrap a function. We’ll discuss it later in the article [Proxy and Reflect](/proxy#proxy-apply).
 
+> **One-line summary:** A decorator is safe to use, but function properties attached to the original do not transfer to the wrapper.
+
 ## [Summary](#summary)
 
 *Decorator* is a wrapper around a function that alters its behavior. The main job is still carried out by the function.
 
-Decorators can be seen as “features” or “aspects” that can be added to a function. We can add one or add many. And all this without changing its code!
+Decorators can be seen as “features” or “aspects” that can be added to a function. We can add one or add many. And all this without changing its code! Think of them like apps installed on a phone: the phone keeps working, each app adds one more ability.
 
 To implement `cachingDecorator`, we studied methods:
 
@@ -415,6 +441,8 @@ We also saw an example of *method borrowing* when we take a method from an objec
 
 There are many decorators there in the wild. Check how well you got them by solving the tasks of this chapter.
 
+> **One-line summary:** Decorators add features via wrappers; `call`/`apply` forward `this` and arguments, and method borrowing reuses array methods on array-like objects.
+
 ---
 
 ---
@@ -426,6 +454,8 @@ There are many decorators there in the wild. Check how well you got them by solv
 ### [Spy decorator](#spy-decorator)
 
 importance: 5
+
+This task trains the basics: a decorator that records what happens around a function.
 
 Create a decorator `spy(func)` that should return a wrapper that saves all calls to function in its `calls` property.
 
@@ -454,7 +484,7 @@ P.S. That decorator is sometimes useful for unit-testing. Its advanced form is `
 
 solution
 
-The wrapper returned by `spy(f)` should store all arguments and then use `f.apply` to forward the call.
+The wrapper returned by `spy(f)` should store all arguments and then use `f.apply` to forward the call. Like a secretary writing down every caller’s message before passing it on.
 
 ```
 function spy(func) {
@@ -473,9 +503,13 @@ function spy(func) {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/YBIyZYwz2ZkfIfIY?p=preview)
 
+> **One-line summary:** `spy` stores each call’s arguments in `wrapper.calls` and forwards the call with `func.apply`.
+
 ### [Delaying decorator](#delaying-decorator)
 
 importance: 5
+
+This task shows a decorator that changes *when* a function runs, not *what* it does.
 
 Create a decorator `delay(f, ms)` that delays each call of `f` by `ms` milliseconds.
 
@@ -518,7 +552,7 @@ let f1000 = delay(alert, 1000);
 f1000("test"); // shows "test" after 1000ms
 ```
 
-Please note how an arrow function is used here. As we know, arrow functions do not have own `this` and `arguments`, so `f.apply(this, arguments)` takes `this` and `arguments` from the wrapper.
+Please note how an arrow function is used here. As we know, arrow functions do not have own `this` and `arguments`, so `f.apply(this, arguments)` takes `this` and `arguments` from the wrapper. The arrow simply “sees through” to the wrapper’s values.
 
 If we pass a regular function, `setTimeout` would call it without arguments and `this=window` (assuming we’re in the browser).
 
@@ -539,13 +573,17 @@ function delay(f, ms) {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/UmqFqUgYdZenLVc4?p=preview)
 
+> **One-line summary:** `delay(f, ms)` returns a wrapper that schedules `f.apply(this, arguments)` inside `setTimeout`, and an arrow function keeps `this`/`arguments` intact.
+
 ### [Debounce decorator](#debounce-decorator)
 
 importance: 5
 
+This task is about patience: wait until things calm down, then act once.
+
 The result of `debounce(f, ms)` decorator is a wrapper that suspends calls to `f` until there’s `ms` milliseconds of inactivity (no calls, “cooldown period”), then invokes `f` once with the latest arguments.
 
-In other words, `debounce` is like a secretary that accepts “phone calls”, and waits until there’s `ms` milliseconds of being quiet. And only then it transfers the latest call information to “the boss” (calls the actual `f`).
+In other words, `debounce` is like a secretary that accepts “phone calls”, and waits until there’s `ms` milliseconds of being quiet. And only then it transfers the latest call information to “the boss” (calls the actual `f`). Every new call resets the waiting clock.
 
 For instance, we had a function `f` and replaced it with `f = debounce(f, 1000)`.
 
@@ -568,7 +606,7 @@ setTimeout( () => f("c"), 500);
 
 Now a practical example. Let’s say, the user types something, and we’d like to send a request to the server when the input is finished.
 
-There’s no point in sending the request for every character typed. Instead we’d like to wait, and then process the whole result.
+There’s no point in sending a request for every single character. That would spam the server like calling a taxi for every step of a walk. We want to wait until the typing stops, then process the whole result.
 
 In a web-browser, we can setup an event handler – a function that’s called on every change of an input field. Normally, an event handler is called very often, for every typed key. But if we `debounce` it by 1000ms, then it will be only called once, after 1000ms after the last input.
 
@@ -598,13 +636,17 @@ function debounce(func, ms) {
 }
 ```
 
-A call to `debounce` returns a wrapper. When called, it schedules the original function call after given `ms` and cancels the previous such timeout.
+A call to `debounce` returns a wrapper. When called, it schedules the original function call after given `ms` and cancels the previous such timeout. In other words: every new call tells the timer “wait a bit longer”.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/U8aBqREMyhhzUssh?p=preview)
+
+> **One-line summary:** `debounce` resets a timer on every call and runs the function once, `ms` milliseconds after the last call.
 
 ### [Throttle decorator](#throttle-decorator)
 
 importance: 5
+
+This task is the opposite of debounce: keep a steady pace, never faster than allowed.
 
 Create a “throttling” decorator `throttle(f, ms)` – that returns a wrapper.
 
@@ -615,13 +657,13 @@ Compared to the debounce decorator, the behavior is completely different:
 - `debounce` runs the function once after the “cooldown” period. Good for processing the final result.
 - `throttle` runs it not more often than given `ms` time. Good for regular updates that shouldn’t be very often.
 
-In other words, `throttle` is like a secretary that accepts phone calls, but bothers the boss (calls the actual `f`) not more often than once per `ms` milliseconds.
+In other words, `throttle` is like a secretary that accepts phone calls, but bothers the boss (calls the actual `f`) not more often than once per `ms` milliseconds. Extra calls are not lost — the latest one waits its turn.
 
 Let’s check the real-life application to better understand that requirement and to see where it comes from.
 
 **For instance, we want to track mouse movements.**
 
-In a browser we can setup a function to run at every mouse movement and get the pointer location as it moves. During an active mouse usage, this function usually runs very frequently, can be something like 100 times per second (every 10 ms).
+In a browser we can setup a function to run at every mouse movement and get the pointer location as it moves. During an active mouse usage, this function usually runs very frequently, can be something like 100 times per second (every 10 ms). That is far more often than the screen actually needs.
 **We’d like to update some information on the web-page when the pointer moves.**
 
 …But updating function `update()` is too heavy to do it on every micro-movement. There is also no sense in updating more often than once per 100ms.
@@ -699,3 +741,5 @@ A call to `throttle(func, ms)` returns `wrapper`.
 The 3rd step runs not `func`, but `wrapper`, because we not only need to execute `func`, but once again enter the cooldown state and setup the timeout to reset it.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/kp1bPN27eeDsC5Ch?p=preview)
+
+> **One-line summary:** `throttle` runs the function at most once per `ms` and saves the latest ignored call to replay when the cooldown ends.

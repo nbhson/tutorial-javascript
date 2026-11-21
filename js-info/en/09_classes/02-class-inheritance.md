@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Class inheritance is a way for one class to extend another class.
+Class inheritance means one class borrows everything from another class. Think of a family recipe. The child dish keeps every ingredient of the parent dish, then adds its own twist.
 
-So we can create new functionality on top of the existing.
+Why do we care? Because you don’t rewrite code you already have. You build new functionality on top of the existing, like adding a new floor on a finished house.
+
+> **One-line summary:** Inheritance lets a child class reuse all the parent class’s features, then add its own.
 
 ## [The “extends” keyword](#the-extends-keyword)
 
-Let’s say we have class `Animal`:
+This section shows how `extends` works — the keyword that links a child class to a parent. Let’s say we have class `Animal`:
 
 ```
 class Animal {
@@ -37,9 +39,9 @@ Here’s how we can represent `animal` object and `Animal` class graphically:
 
 …And we would like to create another `class Rabbit`.
 
-As rabbits are animals, `Rabbit` class should be based on `Animal`, have access to animal methods, so that rabbits can do what “generic” animals can do.
+Rabbits are animals. So `Rabbit` should reuse `Animal`: every rabbit must be able to run and stop, like any “generic” animal.
 
-The syntax to extend another class is: `class Child extends Parent`.
+The keyword for this is `extends`. The line `class Child extends Parent` works like a birth certificate: it officially names the parent. The child gets the parent’s methods without copying them.
 
 Let’s create `class Rabbit` that inherits from `Animal`:
 
@@ -56,9 +58,9 @@ rabbit.run(5); // White Rabbit runs with speed 5.
 rabbit.hide(); // White Rabbit hides!
 ```
 
-Object of `Rabbit` class have access both to `Rabbit` methods, such as `rabbit.hide()`, and also to `Animal` methods, such as `rabbit.run()`.
+A `Rabbit` object can use both kinds of methods: its own, like `rabbit.hide()`, and borrowed ones, like `rabbit.run()`.
 
-Internally, `extends` keyword works using the good old prototype mechanics. It sets `Rabbit.prototype.[[Prototype]]` to `Animal.prototype`. So, if a method is not found in `Rabbit.prototype`, JavaScript takes it from `Animal.prototype`.
+How does that work under the hood? `extends` uses the good old prototype mechanics. It sets `Rabbit.prototype.[[Prototype]]` to `Animal.prototype`. Think of it as a chain of requests: if a method is not found in `Rabbit.prototype`, JavaScript asks `Animal.prototype`. Like asking mom for the scissors when they’re not in your room.
 
 ![](/article/class-inheritance/animal-rabbit-extends.svg)
 
@@ -68,11 +70,11 @@ For instance, to find `rabbit.run` method, the engine checks (bottom-up on the p
 2. Its prototype, that is `Rabbit.prototype` (has `hide`, but not `run`).
 3. Its prototype, that is (due to `extends`) `Animal.prototype`, that finally has the `run` method.
 
-As we can recall from the chapter [Native prototypes](/native-prototypes), JavaScript itself uses prototypal inheritance for built-in objects. E.g. `Date.prototype.[[Prototype]]` is `Object.prototype`. That’s why dates have access to generic object methods.
+JavaScript itself uses this trick. As we can recall from the chapter [Native prototypes](/native-prototypes), `Date.prototype.[[Prototype]]` is `Object.prototype`. That’s why dates have access to generic object methods.
 
 Any expression is allowed after `extends`
 
-Class syntax allows to specify not just a class, but any expression after `extends`.
+Here’s a small power-up: after `extends` you can put not just a class name, but any expression.
 
 For instance, a function call that generates the parent class:
 
@@ -90,13 +92,15 @@ new User().sayHi(); // Hello
 
 Here `class User` inherits from the result of `f("Hello")`.
 
-That may be useful for advanced programming patterns when we use functions to generate classes depending on many conditions and can inherit from them.
+Why would anyone do that? Some advanced patterns build classes on the fly, depending on conditions. `extends` accepts whatever those functions produce.
+
+> **One-line summary:** `extends` wires the child to the parent through prototypes, so missing methods are found on the parent.
 
 ## [Overriding a method](#overriding-a-method)
 
-Now let’s move forward and override a method. By default, all methods that are not specified in `class Rabbit` are taken directly “as is” from `class Animal`.
+This section is about replacing parent methods with your own — “overriding”. By default, methods missing from `class Rabbit` are taken “as is” from `class Animal`.
 
-But if we specify our own method in `Rabbit`, such as `stop()` then it will be used instead:
+But if we write our own `stop()` in `Rabbit`, our version wins. The parent’s copy stays on the shelf:
 
 ```
 class Rabbit extends Animal {
@@ -107,12 +111,12 @@ class Rabbit extends Animal {
 }
 ```
 
-Usually, however, we don’t want to totally replace a parent method, but rather to build on top of it to tweak or extend its functionality. We do something in our method, but call the parent method before/after it or in the process.
+Often we don’t want to throw the parent method away. We want to tweak it: run our part, and run the parent’s part too. Like reheating mom’s soup, then adding your own spices.
 
-Classes provide `"super"` keyword for that.
+For that, classes give us the `"super"` keyword.
 
-- `super.method(...)` to call a parent method.
-- `super(...)` to call a parent constructor (inside our constructor only).
+- `super.method(...)` calls a parent method.
+- `super(...)` calls a parent constructor (inside our constructor only).
 
 For instance, let our rabbit autohide when stopped:
 
@@ -157,9 +161,9 @@ Now `Rabbit` has the `stop` method that calls the parent `super.stop()` in the p
 
 Arrow functions have no `super`
 
-As was mentioned in the chapter [Arrow functions revisited](/arrow-functions), arrow functions do not have `super`.
+Quick heads-up: as the chapter [Arrow functions revisited](/arrow-functions) mentioned, arrow functions have no `super` of their own.
 
-If accessed, it’s taken from the outer function. For instance:
+If you write `super` inside one, it’s taken from the outer function. For instance:
 
 ```
 class Rabbit extends Animal {
@@ -169,7 +173,7 @@ class Rabbit extends Animal {
 }
 ```
 
-The `super` in the arrow function is the same as in `stop()`, so it works as intended. If we specified a “regular” function here, there would be an error:
+The `super` inside the arrow function is simply the `super` of `stop()`. So it works. A “regular” function here would fail with an error, because it has no `super` at all.
 
 ```
 // Unexpected super
@@ -178,7 +182,7 @@ setTimeout(function() { super.stop() }, 1000);
 
 ## [Overriding constructor](#overriding-constructor)
 
-With constructors it gets a little bit tricky.
+Overriding a constructor is trickier. A constructor is the “setup crew” that runs when `new` creates an object.
 
 Until now, `Rabbit` did not have its own `constructor`.
 
@@ -193,9 +197,9 @@ class Rabbit extends Animal {
 }
 ```
 
-As we can see, it basically calls the parent `constructor` passing it all the arguments. That happens if we don’t write a constructor of our own.
+This generated constructor just passes all arguments to the parent constructor. JavaScript writes it for us when we don’t.
 
-Now let’s add a custom constructor to `Rabbit`. It will specify the `earLength` in addition to `name`:
+Now let’s add a custom constructor to `Rabbit`. It will set the `earLength` in addition to `name`:
 
 ```
 class Animal {
@@ -221,24 +225,22 @@ class Rabbit extends Animal {
 let rabbit = new Rabbit("White Rabbit", 10); // Error: this is not defined.
 ```
 
-Whoops! We’ve got an error. Now we can’t create rabbits. What went wrong?
+Whoops! An error, and now we can’t create rabbits. What went wrong?
 
 The short answer is:
 
 - **Constructors in inheriting classes must call `super(...)`, and (!) do it before using `this`.**
 
-…But why? What’s going on here? Indeed, the requirement seems strange.
+Sounds strange? Here’s the plain-language version.
 
-Of course, there’s an explanation. Let’s get into details, so you’ll really understand what’s going on.
+In JavaScript, a constructor of an inheriting class is special. It’s called a “derived constructor”, and it carries an internal label: `[[ConstructorKind]]:"derived"`.
 
-In JavaScript, there’s a distinction between a constructor function of an inheriting class (so-called “derived constructor”) and other functions. A derived constructor has a special internal property `[[ConstructorKind]]:"derived"`. That’s a special internal label.
+That label changes what `new` does.
 
-That label affects its behavior with `new`.
+- With a regular function, `new` creates an empty object and assigns it to `this`.
+- With a derived constructor, that step is skipped. The parent constructor is expected to do it.
 
-- When a regular function is executed with `new`, it creates an empty object and assigns it to `this`.
-- But when a derived constructor runs, it doesn’t do this. It expects the parent constructor to do this job.
-
-So a derived constructor must call `super` in order to execute its parent (base) constructor, otherwise the object for `this` won’t be created. And we’ll get an error.
+So a derived constructor must call `super` to run the parent constructor. Otherwise no object is created for `this`, and we get an error. Like moving into a sublet flat: you can’t arrange furniture before the landlord hands over the keys.
 
 For the `Rabbit` constructor to work, it needs to call `super()` before using `this`, like here:
 
@@ -273,15 +275,15 @@ alert(rabbit.earLength); // 10
 
 Advanced note
 
-This note assumes you have a certain experience with classes, maybe in other programming languages.
+This note assumes some experience with classes, maybe from other programming languages.
 
-It provides better insight into the language and also explains the behavior that might be a source of bugs (but not very often).
+It gives deeper insight, and explains a behavior that can cause rare bugs.
 
-If you find it difficult to understand, just go on, continue reading, then return to it some time later.
+If it feels hard, just read on and come back later.
 
 We can override not only methods, but also class fields.
 
-Although, there’s a tricky behavior when we access an overridden field in parent constructor, quite different from most other programming languages.
+But watch out: accessing an overridden field inside a parent constructor behaves in a surprising way, unlike most other languages.
 
 Consider this example:
 
@@ -304,17 +306,17 @@ new Rabbit(); // animal
 
 Here, class `Rabbit` extends `Animal` and overrides the `name` field with its own value.
 
-There’s no own constructor in `Rabbit`, so `Animal` constructor is called.
+`Rabbit` has no own constructor, so the `Animal` constructor runs.
 
-What’s interesting is that in both cases: `new Animal()` and `new Rabbit()`, the `alert` in the line `(*)` shows `animal`.
+Here’s the surprise: for both `new Animal()` and `new Rabbit()`, the `alert` at line `(*)` shows `animal`.
 
 **In other words, the parent constructor always uses its own field value, not the overridden one.**
 
-What’s odd about it?
+What’s odd about that?
 
-If it’s not clear yet, please compare with methods.
+Compare it with methods, and the difference clicks.
 
-Here’s the same code, but instead of `this.name` field we call `this.showName()` method:
+Here’s the same code, but instead of the `this.name` field we call a `this.showName()` method:
 
 ```
 class Animal {
@@ -337,48 +339,50 @@ new Animal(); // animal
 new Rabbit(); // rabbit
 ```
 
-Please note: now the output is different.
+Note the output: it’s different now.
 
-And that’s what we naturally expect. When the parent constructor is called in the derived class, it uses the overridden method.
+And that’s what we naturally expect. When the parent constructor runs inside the derived class, it uses the overridden method.
 
-…But for class fields it’s not so. As said, the parent constructor always uses the parent field.
+…But fields don’t work that way. As said, the parent constructor always uses the parent field.
 
-Why is there a difference?
+Why the difference?
 
-Well, the reason is the field initialization order. The class field is initialized:
+The reason is the field initialization order. A class field is initialized:
 
-- Before constructor for the base class (that doesn’t extend anything),
-- Immediately after `super()` for the derived class.
+- Before the constructor, for a base class (one that extends nothing),
+- Immediately after `super()`, for a derived class.
 
-In our case, `Rabbit` is the derived class. There’s no `constructor()` in it. As said previously, that’s the same as if there was an empty constructor with only `super(...args)`.
+In our case, `Rabbit` is the derived class, and it has no `constructor()`. As said before, that’s the same as an empty constructor with only `super(...args)`.
 
-So, `new Rabbit()` calls `super()`, thus executing the parent constructor, and (per the rule for derived classes) only after that its class fields are initialized. At the time of the parent constructor execution, there are no `Rabbit` class fields yet, that’s why `Animal` fields are used.
+So `new Rabbit()` first calls `super()`, which runs the parent constructor. Only after that are `Rabbit`’s fields initialized. At parent-constructor time, no `Rabbit` fields exist yet, so the `Animal` field is used.
 
-This subtle difference between fields and methods is specific to JavaScript.
+This fields-vs-methods quirk is specific to JavaScript.
 
-Luckily, this behavior only reveals itself if an overridden field is used in the parent constructor. Then it may be difficult to understand what’s going on, so we’re explaining it here.
+Luckily, it only bites when an overridden field is used in the parent constructor. Then the cause can be hard to spot, which is why we cover it here.
 
-If it becomes a problem, one can fix it by using methods or getters/setters instead of fields.
+If it becomes a problem, use methods or getters/setters instead of fields.
+
+> **One-line summary:** A derived constructor must call `super()` before touching `this`, because the parent constructor creates the object.
 
 ## [Super: internals, [[HomeObject]]](#super-internals-homeobject)
 
 Advanced information
 
-If you’re reading the tutorial for the first time – this section may be skipped.
+Reading the tutorial for the first time? You may skip this section.
 
-It’s about the internal mechanisms behind inheritance and `super`.
+It’s about the internal machinery behind inheritance and `super`.
 
-Let’s get a little deeper under the hood of `super`. We’ll see some interesting things along the way.
+Let’s peek under the hood of `super`. Some interesting things are waiting there.
 
-First to say, from all that we’ve learned till now, it’s impossible for `super` to work at all!
+First, a shocking claim: based on everything we know so far, `super` shouldn’t be able to work at all!
 
-Yeah, indeed, let’s ask ourselves, how it should technically work? When an object method runs, it gets the current object as `this`. If we call `super.method()` then, the engine needs to get the `method` from the prototype of the current object. But how?
+Really. Ask yourself: how should it technically work? When an object method runs, it gets the current object as `this`. If we call `super.method()`, the engine must take `method` from the prototype of the current object. But how?
 
-The task may seem simple, but it isn’t. The engine knows the current object `this`, so it could get the parent `method` as `this.__proto__.method`. Unfortunately, such a “naive” solution won’t work.
+Looks simple, but it isn’t. The engine knows `this`, so it could fetch the parent method as `this.__proto__.method`. Sadly, this “naive” solution breaks.
 
-Let’s demonstrate the problem. Without classes, using plain objects for the sake of simplicity.
+Let’s demonstrate the problem, using plain objects for simplicity.
 
-You may skip this part and go below to the `[[HomeObject]]` subsection if you don’t want to know the details. That won’t harm. Or read on if you’re interested in understanding things in-depth.
+Feel free to skip ahead to the `[[HomeObject]]` subsection. Skipping won’t hurt. Or stay and see things in depth.
 
 In the example below, `rabbit.__proto__ = animal`. Now let’s try: in `rabbit.eat()` we’ll call `animal.eat()`, using `this.__proto__`:
 
@@ -402,11 +406,11 @@ let rabbit = {
 rabbit.eat(); // Rabbit eats.
 ```
 
-At the line `(*)` we take `eat` from the prototype (`animal`) and call it in the context of the current object. Please note that `.call(this)` is important here, because a simple `this.__proto__.eat()` would execute parent `eat` in the context of the prototype, not the current object.
+At line `(*)` we take `eat` from the prototype (`animal`) and call it with the current object as context. Note that `.call(this)` matters: a plain `this.__proto__.eat()` would run the parent `eat` with the prototype as `this`, not our object.
 
-And in the code above it actually works as intended: we have the correct `alert`.
+In the code above it works as intended: we get the correct `alert`.
 
-Now let’s add one more object to the chain. We’ll see how things break:
+Now let’s add one more object to the chain. Watch things break:
 
 ```
 let animal = {
@@ -435,13 +439,13 @@ let longEar = {
 longEar.eat(); // Error: Maximum call stack size exceeded
 ```
 
-The code doesn’t work anymore! We can see the error trying to call `longEar.eat()`.
+Broken! Calling `longEar.eat()` throws an error.
 
-It may be not that obvious, but if we trace `longEar.eat()` call, then we can see why. In both lines `(*)` and `(**)` the value of `this` is the current object (`longEar`). That’s essential: all object methods get the current object as `this`, not a prototype or something.
+Trace the call and the cause appears. In both lines `(*)` and `(**)`, `this` is the current object (`longEar`). That’s the key rule: methods always get the current object as `this`, never a prototype.
 
-So, in both lines `(*)` and `(**)` the value of `this.__proto__` is exactly the same: `rabbit`. They both call `rabbit.eat` without going up the chain in the endless loop.
+So in both lines `this.__proto__` is exactly the same: `rabbit`. Both call `rabbit.eat`, never climbing higher. Endless loop.
 
-Here’s the picture of what happens:
+Here’s the picture:
 
 ![](/article/class-inheritance/this-super-loop.svg)
 
@@ -467,17 +471,17 @@ Here’s the picture of what happens:
    ```
 3. …So `rabbit.eat` calls itself in the endless loop, because it can’t ascend any further.
 
-The problem can’t be solved by using `this` alone.
+`this` alone can’t solve this problem.
 
 ### [`[[HomeObject]]`](#homeobject)
 
-To provide the solution, JavaScript adds one more special internal property for functions: `[[HomeObject]]`.
+Here’s the fix: JavaScript gives every method a hidden address tag, `[[HomeObject]]`.
 
-When a function is specified as a class or object method, its `[[HomeObject]]` property becomes that object.
+When a function is written as a class or object method, its `[[HomeObject]]` becomes that object.
 
-Then `super` uses it to resolve the parent prototype and its methods.
+`super` reads this tag to find the parent prototype and its methods.
 
-Let’s see how it works, first with plain objects:
+Let’s see it work, first with plain objects:
 
 ```
 let animal = {
@@ -507,17 +511,19 @@ let longEar = {
 longEar.eat();  // Long Ear eats.
 ```
 
-It works as intended, due to `[[HomeObject]]` mechanics. A method, such as `longEar.eat`, knows its `[[HomeObject]]` and takes the parent method from its prototype. Without any use of `this`.
+It works, thanks to `[[HomeObject]]`. A method like `longEar.eat` knows its `[[HomeObject]]` and takes the parent method from that object’s prototype. No `this` involved.
+
+> **One-line summary:** `[[HomeObject]]` is a method’s hidden “home address”; `super` uses it to find the parent method.
 
 ### [Methods are not “free”](#methods-are-not-free)
 
-As we’ve known before, generally functions are “free”, not bound to objects in JavaScript. So they can be copied between objects and called with another `this`.
+Remember: functions in JavaScript are usually “free agents”, not tied to any object. You can copy them between objects and call them with any `this`.
 
-The very existence of `[[HomeObject]]` violates that principle, because methods remember their objects. `[[HomeObject]]` can’t be changed, so this bond is forever.
+`[[HomeObject]]` breaks that freedom. Methods remember their home object, and the tag can’t be changed. The bond is forever.
 
-The only place in the language where `[[HomeObject]]` is used – is `super`. So, if a method does not use `super`, then we can still consider it free and copy between objects. But with `super` things may go wrong.
+But there’s a loophole: only `super` ever reads `[[HomeObject]]`. A method without `super` stays “free” and safe to copy. With `super`, copying causes trouble.
 
-Here’s the demo of a wrong `super` result after copying:
+Here’s a demo of `super` going wrong after a copy:
 
 ```
 let animal = {
@@ -553,21 +559,25 @@ A call to `tree.sayHi()` shows “I’m an animal”. Definitely wrong.
 
 The reason is simple:
 
-- In the line `(*)`, the method `tree.sayHi` was copied from `rabbit`. Maybe we just wanted to avoid code duplication?
-- Its `[[HomeObject]]` is `rabbit`, as it was created in `rabbit`. There’s no way to change `[[HomeObject]]`.
-- The code of `tree.sayHi()` has `super.sayHi()` inside. It goes up from `rabbit` and takes the method from `animal`.
+- In the line `(*)`, the method `tree.sayHi` was copied from `rabbit`. Maybe just to avoid duplication?
+- Its `[[HomeObject]]` is still `rabbit`, because it was created there. There’s no way to change it.
+- Inside, the code calls `super.sayHi()`. So it goes up from `rabbit` and takes the method from `animal`.
 
-Here’s the diagram of what happens:
+Like a letter dropped in the wrong mailbox: the method still delivers to its old home.
+
+Here’s the diagram:
 
 ![](/article/class-inheritance/super-homeobject-wrong.svg)
 
+> **One-line summary:** A method with `super` remembers its original object, so copying it to another object gives wrong results.
+
 ### [Methods, not function properties](#methods-not-function-properties)
 
-`[[HomeObject]]` is defined for methods both in classes and in plain objects. But for objects, methods must be specified exactly as `method()`, not as `"method: function()"`.
+One fine print: `[[HomeObject]]` is set for methods in classes and in plain objects. But for objects, the method must be written exactly as `method()`, not `"method: function()"`.
 
-The difference may be non-essential for us, but it’s important for JavaScript.
+For us the difference looks tiny. For JavaScript it’s essential.
 
-In the example below a non-method syntax is used for comparison. `[[HomeObject]]` property is not set and the inheritance doesn’t work:
+In the example below, the non-method syntax is used on purpose. No `[[HomeObject]]` is set, so the inheritance fails:
 
 ```
 let animal = {
@@ -586,6 +596,8 @@ let rabbit = {
 rabbit.eat();  // Error calling super (because there's no [[HomeObject]])
 ```
 
+> **One-line summary:** Write object methods as `method() {}`, never as `method: function()`, or `super` will fail.
+
 ## [Summary](#summary)
 
 1. To extend a class: `class Child extends Parent`:
@@ -602,11 +614,15 @@ Also:
 
 - Arrow functions don’t have their own `this` or `super`, so they transparently fit into the surrounding context.
 
+> **One-line summary:** `extends` inherits, `super` delegates to the parent, and `[[HomeObject]]` quietly makes it all work.
+
 ---
 
 ---
 
 ## Tasks
+
+Time to practice. These two tasks use the constructor rule from this chapter.
 
 ## [Tasks](#tasks)
 
@@ -616,7 +632,7 @@ importance: 5
 
 Here’s the code with `Rabbit` extending `Animal`.
 
-Unfortunately, `Rabbit` objects can’t be created. What’s wrong? Fix it.
+But `Rabbit` objects can’t be created. What’s wrong? Fix it.
 
 ```
 class Animal {
@@ -640,7 +656,7 @@ alert(rabbit.name);
 
 solution
 
-That’s because the child constructor must call `super()`.
+Because the child constructor must call `super()` — before using `this`.
 
 Here’s the corrected code:
 
@@ -664,11 +680,13 @@ let rabbit = new Rabbit("White Rabbit"); // ok now
 alert(rabbit.name); // White Rabbit
 ```
 
+> **One-line summary:** The fix is one line: call `super(name)` first in the child constructor.
+
 ### [Extended clock](#extended-clock)
 
 importance: 5
 
-We’ve got a `Clock` class. As of now, it prints the time every second.
+We’ve got a `Clock` class. For now, it prints the time every second.
 
 ```
 class Clock {
@@ -707,7 +725,7 @@ class Clock {
 }
 ```
 
-Create a new class `ExtendedClock` that inherits from `Clock` and adds the parameter `precision` – the number of `ms` between “ticks”. Should be `1000` (1 second) by default.
+Now create a new class `ExtendedClock` that inherits from `Clock`. It adds a `precision` parameter — the number of `ms` between “ticks”. Default: `1000` (1 second).
 
 - Your code should be in the file `extended-clock.js`
 - Don’t modify the original `clock.js`. Extend it.
@@ -730,5 +748,7 @@ class ExtendedClock extends Clock {
   }
 };
 ```
+
+> **One-line summary:** Call `super(options)` first, then store `precision` and use it in the overridden `start()`.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/jFyrQiEw32ZfFYqN?p=preview)

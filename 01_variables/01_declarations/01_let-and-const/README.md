@@ -2,20 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-`let` và `const` là hai từ khóa khai báo biến hiện đại (có từ **ES6/2015**), được thiết kế để thay thế `var` đầy rắc rối của JavaScript cũ. Cả hai có **block scope** (`{}`, `if`, `for`, `while`...) và **không thể khai báo lại** trong cùng một scope. Điểm khác nhau duy nhất: `let` cho phép **gán lại giá trị**, còn `const` **không** — nó khóa **tham chiếu (reference)** của biến.
+Mục này giải thích cặp từ khóa `let`/`const` — chuẩn khai báo biến hiện đại mà bạn sẽ dùng 99% thời gian — đọc để hiểu rõ khác biệt cốt lõi trước khi xem ví dụ.
 
-```js
-{
-  let course = "JS Basic";
-  {
-    let course = "JS enhancement"; // biến trùng tên trong block lồng nhau là hợp lệ
-    console.log(course);           // "JS enhancement" — truy cập thằng gần nhất (shadowing)
-  }
-}
-console.log(course); // ❌ ReferenceError — course không tồn tại ngoài block
-```
+`let` và `const` là hai từ khóa khai báo biến hiện đại (có từ **ES6/2015**), được thiết kế để thay thế `var` đầy rắc rối của JavaScript cũ. Cả hai có **block scope** (`{}`, `if`, `for`, `while`...) và **không thể khai báo lại** trong cùng một scope. Điểm khác nhau duy nhất: `let` cho phép **gán lại giá trị**, còn `const` **không** — nó khóa **tham chiếu (reference)** của biến. Ví von: `const` giống như sổ tiết kiệm đứng tên không đổi được chủ — tiền trong sổ vẫn nạp/rút được, nhưng chính sổ thì không chuyển nhượng.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 ### Vì sao phải phân biệt `let` và `const`?
+
+Mục con này cho thấy khai báo biến còn là cách "giao tiếp với người đọc code sau bạn" — từ khóa chính là lời tuyên bố ý định.
 
 Vì nó ghi lại **ý định của lập trình viên**:
 - `const` nói: *"tham chiếu này là cố định, không được trỏ sang nơi khác"*
@@ -23,46 +18,31 @@ Vì nó ghi lại **ý định của lập trình viên**:
 
 Trình biên dịch sẽ chặn bạn nếu vô tình gán lại `const`:
 
-```js
-const b = { name: "JS" };
-b.name = "PHP";  // ✅ OK — sửa thuộc tính bên trong object
-b.age = 89;      // ✅ OK — thêm thuộc tính mới
-// b = {};       // ❌ TypeError: Assignment to constant variable
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-sao-phai-phan-biet-let-va-const.js`](examples/02-vi-sao-phai-phan-biet-let-va-const.js)
 
 Nguyên nhân: `const` chỉ khóa **tham chiếu (reference)** của biến trỏ đến object, **không "đóng băng" object đó**. Đây chính là sự khác biệt giữa **tham trị (primitive)** và **tham chiếu (object/reference)** — sẽ học kỹ ở `02_data-types/01_primitive-types/03_value-vs-reference`.
 
 ### Block scope — sức mạnh cốt lõi của let/const
 
-```js
-// var: function-scoped — thoát khỏi block
-if (true) {
-  var legacy = "ES5";
-}
-console.log(legacy);  // "ES5" — var thoát khỏi if!
+Mục con này trình diễn "điểm mạnh số 1": biến chỉ sống trong cặp ngoặc `{}` chứa nó — đọc để hiểu vì sao ít bug hơn `var`.
 
-// let: block-scoped — chỉ tồn tại trong {}
-if (true) {
-  const modern = "ES6+";
-}
-// console.log(modern);  // ❌ ReferenceError: modern is not defined
-```
+> 📄 **Code ví dụ:** [`examples/03-block-scope-suc-manh-cot-loi-cua-let.js`](examples/03-block-scope-suc-manh-cot-loi-cua-let.js)
 
 ### Temporal Dead Zone (TDZ)
 
-`let` và `const` đều có **TDZ** — vùng chết tạm thời từ đầu scope đến dòng khai báo. Truy cập biến trong TDZ gây `ReferenceError` (khác với `var` chỉ in `undefined`):
+Mục con này giải thích "vùng chết tạm thời" — khái niệm nghe đáng sợ nhưng thật ra là một người gác cổng bảo vệ bạn.
 
-```js
-console.log(x);  // ❌ ReferenceError: Cannot access 'x' before initialization
-let x = 10;
+`let` và `const` đều có **TDZ** — vùng chết tạm thời từ đầu scope đến dòng khai báo. Truy cập biến trong TDZ gây `ReferenceError` (khác với `var` chỉ in `undefined`): hãy hình dung TDZ như dải băng cảnh báo "chưa khai trương" phía trước cửa hàng — bạn đi vào dải đó là bị "la" (báo lỗi) ngay, thay vì lặng lẽ được phục vụ một đơn hàng trống (undefined) gây bug âm thầm.
 
-console.log(y);  // undefined — var hoisted về undefined, KHÔNG lỗi
-var y = 20;
-```
+> 📄 **Code ví dụ:** [`examples/04-temporal-dead-zone-tdz.js`](examples/04-temporal-dead-zone-tdz.js)
 
 > TDZ là tính năng **an toàn**: giúp phát hiện lỗi "dùng biến trước khi khai báo" ngay khi chạy, thay vì im lặng và gây bug logic.
 
+> **Tóm gọn 1 câu:** `const` khóa tham chiếu, `let` cho gán lại — cả hai đều block-scoped và có TDZ "gác cổng" chống dùng biến trước khi khai báo.
+
 ## 📐 Cấu trúc nhóm
+
+Mục này cho biết nhóm bài gồm những file nào — lướt qua để có bản đồ trước khi đọc tiếp.
 
 ```
 01_variables/01_declarations/
@@ -75,6 +55,8 @@ var y = 20;
 
 ## ✅ Điểm mạnh — Tại sao nên dùng let/const thay var
 
+Mục này liệt kê lợi thế của let/const so với `var` — đọc để có lý do cụ thể khi khuyên đồng nghiệp bỏ `var`.
+
 | # | Điểm mạnh | Lý do & Khi nào |
 |---|-----------|----------------|
 | 1 | **Block scope** | Biến chỉ tồn tại trong khối `{}`, không "rò rỉ" ra ngoài như `var` — an toàn hơn hẳn |
@@ -85,7 +67,11 @@ var y = 20;
 | 6 | **JIT compiler tối ưu tốt hơn** | V8 compile `let`/`const` nhanh hơn `var` vì scope xác định rõ |
 | 7 | **Phù hợp với strict mode** | Kết hợp `"use strict"` ngăn accidental globals |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế; dòng 1 (block scope) và dòng 3 (`const` truyền ý định) là hai lý do lớn nhất — cột "Lý do & Khi nào" cho biết lợi thế đó áp dụng vào hoàn cảnh nào.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn của let/const — bẫy 1 và 5 là hai mặt của cùng hiểu lầm "const = bất biến", hiểu lầm phổ biến nhất.
 
 | # | Bẫy | Ví dụ code | Cách tránh |
 |---|-----|-----------|-----------|
@@ -96,7 +82,13 @@ var y = 20;
 | 5 | **Hiểu nhầm const = immutable** | `const arr = []; arr.push(1);` — mảng vẫn thay đổi! | `const` khóa tham chiếu, không khóa nội dung |
 | 6 | **Shadowing gây nhầm lẫn** | `let x = 1; { let x = 2; } console.log(x)` → `1` | Tránh đặt tên trùng trong nested scope |
 
+> **Cách đọc bảng này:** bảng có 4 cột — "Bẫy" nêu vấn đề, "Ví dụ code" là hiện trường, "Cách tránh" là đơn thuốc; đọc theo hướng bẫy → cách tránh là đủ xử lý.
+
+> **Tóm gọn 1 câu:** `const` chỉ khóa "cái chốt" tham chiếu chứ không khóa nội dung object — muốn bất biến thật sự thì cần `Object.freeze`.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom "công thức chọn từ khóa" — đọc để hình thành thói quen `const` mặc định.
 
 1. **Mặc định dùng `const`** cho MỌI biến — vì ràng buộc chặt chẽ nhất, ngăn gán lại vô tình.
 2. **Chuyển sang `let`** chỉ khi chắc chắn biến cần gán lại: bộ đếm (`let i = 0`), biến lặp `for`, trạng thái thay đổi.
@@ -106,105 +98,35 @@ var y = 20;
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 6 ví dụ: từ const với DOM đến Object.freeze — làm tuần tự để thấy từng bẫy "sống dần".
+
 ### Ví dụ 1: const với DOM element — tham chiếu cố định, nội dung thay đổi
 
-```js
-// const dùng trỏ tới các phần tử DOM cố định
-const button = document.getElementById("btn");
-const container = document.querySelector(".container");
-
-// Nội dung bên trong vẫn thay đổi được
-button.textContent = "Click me";
-button.classList.add("active");
-container.innerHTML = "<p>New content</p>";
-
-// Nhưng không thể gán lại biến
-// button = document.getElementById("other"); // ❌ TypeError
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-const-voi-dom-element-tham.js`](examples/05-vi-du-1-const-voi-dom-element-tham.js)
 
 ### Ví dụ 2: let cho biến thay đổi — bộ đếm
 
-```js
-let count = 0;
-button.addEventListener("click", () => {
-  count += 1;              // gán lại — cần let
-  button.textContent = `Clicked ${count} times`;
-});
-// const count = 0;        // ❌ không thể gán lại count += 1
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-let-cho-bien-thay-oi.js`](examples/06-vi-du-2-let-cho-bien-thay-oi.js)
 
 ### Ví dụ 3: const + object — sửa thuộc tính được, gán lại biến thì không
 
-```js
-const user = { name: "Sơn", age: 25 };
-
-user.name = "Nam";         // ✅ sửa thuộc tính
-user.email = "nam@example.com";  // ✅ thêm thuộc tính mới
-console.log(user);         // { name: 'Nam', age: 25, email: 'nam@example.com' }
-
-// user = {};               // ❌ TypeError: Assignment to constant variable
-// user = { name: "Hoa" }; // ❌ TypeError
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-const-object-sua-thuoc-tinh.js`](examples/07-vi-du-3-const-object-sua-thuoc-tinh.js)
 
 ### Ví dụ 4: Block scope trong if/loop — so sánh var vs let
 
-```js
-// var: function-scoped — thoát khỏi if
-if (true) {
-  var legacy = 10;
-}
-console.log(legacy);        // 10 — var thoát khỏi if!
-
-// let: block-scoped — chỉ trong if
-if (true) {
-  let modern = 20;
-}
-// console.log(modern);     // ❌ ReferenceError: modern is not defined
-
-// let trong for loop — mỗi iteration có binding riêng
-for (let i = 0; i < 3; i++) {
-  setTimeout(() => console.log(i), 10);
-}
-// In: 0, 1, 2 — đúng! (var would print 3, 3, 3 do closure over same var)
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-block-scope-trong-if-loop.js`](examples/08-vi-du-4-block-scope-trong-if-loop.js)
 
 ### Ví dụ 5: TDZ — thời điểm khai báo quan trọng
 
-```js
-// TDZ: từ đầu scope đến dòng let
-console.log(a);  // ❌ ReferenceError: Cannot access 'a' before initialization
-let a = 1;
-
-console.log(b);  // undefined — var hoisted về undefined (không lỗi)
-var b = 2;
-
-// Function declaration: hoisted trọn vẹn — gọi trước định nghĩa OK
-console.log(sum(2, 3));    // 5 — function declaration được hoist
-function sum(x, y) {
-  return x + y;
-}
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-tdz-thoi-iem-khai-bao.js`](examples/09-vi-du-5-tdz-thoi-iem-khai-bao.js)
 
 ### Ví dụ 6: Object.freeze — khi nào thực sự cần immutable
 
-```js
-const config = { host: "localhost", port: 3000 };
-
-// const chỉ khóa tham chiếu — nội dung vẫn mutate được
-config.host = "production";  // ✅ vẫn đổi được
-
-// Object.freeze — shallow freeze, khóa toàn bộ thuộc tính
-const frozenConfig = Object.freeze({ host: "localhost", port: 3000 });
-frozenConfig.host = "production";  // ❌ silently fails (hoặc TypeError in strict mode)
-console.log(frozenConfig.host);    // "localhost" — không đổi
-
-// Lưu ý: freeze chỉ shallow — nested object vẫn mutate được
-const deep = Object.freeze({ user: { name: "Sơn" } });
-deep.user.name = "Nam";            // ✅ vẫn mutate được nested object!
-// Cần deep freeze hoặc immutable library (Immer, Immutable.js)
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-6-object-freeze-khi-nao-thuc.js`](examples/10-vi-du-6-object-freeze-khi-nao-thuc.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt let/const cạnh các phương án khai báo khác — đọc để biết khi nào `var` và freeze còn có chỗ đứng.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -214,7 +136,11 @@ deep.user.name = "Nam";            // ✅ vẫn mutate được nested object!
 | **`Object.freeze` + `const`** | Shallow immutable | Không freeze nested, overhead nhỏ | Config objects, constants |
 | **Deep freeze libraries** | Immutable thật sự | Performance cost, learning curve | State management (Redux, Immer) |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" bên phải là "lời khuyên tóm tắt" — đọc nó trước; hai dòng đầu là lựa chọn hằng ngày, ba dòng cuối cho tình huống đặc biệt.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom thói quen tốt được các style guide lớn khuyến nghị — đọc để viết đúng chuẩn ngay từ đầu.
 
 - **Mặc định `const`, chuyển `let` khi cần gán lại** — pattern được khuyến nghị bởi Airbnb, Google JS style guide.
 - **Dùng `for (let i = 0; ...)`** thay `for (var i = 0; ...)` — mỗi iteration có binding riêng, tránh closure bug.
@@ -223,7 +149,11 @@ deep.user.name = "Nam";            // ✅ vẫn mutate được nested object!
 - **Không dùng `var`** — ESLint rule `no-var` enforcement tự động.
 - **Arrow function + `const`** là pattern phổ biến nhất trong codebase hiện đại.
 
+> **Tóm gọn 1 câu:** Mặc định `const`, cần gán lại mới `let`, không bao giờ `var` — ba vế này là toàn bộ "tôn giáo khai báo biến" của code hiện đại.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu scope, hoisting, hay value vs reference.
 
 - Xem thêm: `01_variables/01_declarations/` — so sánh var/let/const tổng quan
 - Xem thêm: `01_variables/02_hoisting/` — TDZ và hoisting mechanism

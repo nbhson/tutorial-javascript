@@ -2,11 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Loose equality (`==`)** thực hiện **abstract comparison** — JavaScript tự động ép kiểu (coercion) hai vế về cùng kiểu trước khi so sánh giá trị.
+Mục này nói về hai phép so sánh `==` và `===` — "cặp song sinh" mà tính cách khác nhau một trời một vực. Đọc để hiểu vì sao thế giới JS khuyên bạn mặc định dùng `===`.
 
-**Strict equality (`===`)** so sánh **cả kiểu lẫn giá trị** — không ép kiểu, hai vế phải cùng type mới có thể bằng nhau.
+**Loose equality (`==`)** thực hiện **abstract comparison** — JavaScript tự động ép kiểu (coercion) hai vế về cùng kiểu trước khi so sánh giá trị. Hãy hình dung: `==` như phiên dịch viên nhiệt tình — thấy hai người nói "khác tiếng" là tự động dịch cho khớp, đôi khi dịch sai ý.
+
+**Strict equality (`===`)** so sánh **cả kiểu lẫn giá trị** — không ép kiểu, hai vế phải cùng type mới có thể bằng nhau. Giống như người soi hộ chiếu: khác quốc tịch là dừng lại ngay, không phiên dịch gì cả.
 
 ### Thuật toán Abstract Equality (ECMA-262 §11.9.3)
+
+Mục này phơi bày "sổ tay nội quy" mà `==` phải tuân theo — nhìn qua là hiểu vì sao `==` đầy bất ngờ khó lường.
 
 ```
 1. Nếu khác kiểu (type) → false (trừ null/undefined)
@@ -23,31 +27,26 @@
 9. Nếu cả hai là Object → so sánh REFERENCE (cùng object in memory)
 ```
 
+```
+
+> **Tóm gọn 1 câu:** `==` phiên dịch cho khớp bằng mọi giá, `===` soi hộ chiếu từng kiểu — muốn code đoán được thì mặc định dùng `===`.
+
 ## 📐 Quy tắc ép kiểu quan trọng
 
+Mục này dissect 3 "tuyến đường" ép kiểu hay gặp nhất của `==` — hiểu được ba cái này là hiểu được 80% cú lừa của loose equality.
+
 ### Boolean → Number
-```js
-true  →  1
-false →  0
-```
+> 📄 **Code ví dụ:** [`examples/01-boolean-number.js`](examples/01-boolean-number.js)
 
 ### String → Number
-```js
-"123"  →  123
-""     →  0
-"abc"  →  NaN
-" 5 "  →  5 (trim whitespace)
-```
+> 📄 **Code ví dụ:** [`examples/02-string-number.js`](examples/02-string-number.js)
 
 ### Object → Primitive
-```js
-// Đối tượng: call valueOf(), nếu không phải primitive → gọi toString()
-[1, 2] → "1,2"    // toString()
-{ x: 1 } → "[object Object]"
-new Date() → "Mon Jan 01 2024..."
-```
+> 📄 **Code ví dụ:** [`examples/03-object-primitive.js`](examples/03-object-primitive.js)
 
 ## ✅ Điểm mạnh
+
+Mục này công bằng ghi nhận vài chỗ `==` vẫn có ích — dù 95% thời gian `===` vẫn là lựa chọn đúng đắn.
 
 | `==` | `===` |
 |---|---|
@@ -57,38 +56,28 @@ new Date() → "Mon Jan 01 2024..."
 
 ## ⚠️ Bẫy thường gặp
 
+Mục này là "bộ sưu tập cú lừa" của `==` — 5 bẫy kinh điển khiến kết quả so sánh trái ngược trực giác, kèm code chạy thử ngay được.
+
 ### Bẫy 1: Empty string vs false
-```js
-"" == false   // true  — "" → 0, false → 0
-"" === false  // false — string ≠ boolean
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-1-empty-string-vs-false.js`](examples/04-bay-1-empty-string-vs-false.js)
 
 ### Bẫy 2: Số vs chuỗi số
-```js
-1 == "1"     // true  — "1" → 1
-1 === "1"    // false — number ≠ string
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-2-so-vs-chuoi-so.js`](examples/05-bay-2-so-vs-chuoi-so.js)
 
 ### Bẫy 3: Null vs Undefined
-```js
-null == undefined    // true  — quy tắc đặc biệt
-null === undefined   // false
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-3-null-vs-undefined.js`](examples/06-bay-3-null-vs-undefined.js)
 
 ### Bẫy 4: Array rỗng
-```js
-[] == false       // true  — [] → "" → 0, false → 0
-[] === false      // false
-!![] == ![]       // true  — cả hai đều false → 0 == 0
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-4-array-rong.js`](examples/07-bay-4-array-rong.js)
 
 ### Bẫy 5: Space trong string số
-```js
-"  " == 0       // true  — "  " → "" → 0
-"  " === 0      // false
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-5-space-trong-string-so.js`](examples/08-bay-5-space-trong-string-so.js)
+
+> **Tóm gọn 1 câu:** Mỗi bẫy đều xuất phát từ ép kiểu ngầm — `==` tự đổi tiền hộ cho bạn, và tỉ giá thì không phải lúc nào cũng đúng.
 
 ## 💡 Khi nào dùng
+
+Mục này là "bảng chỉ dẫn dược lý" — tình huống nào dùng `==`, tình huống nào dùng `===`, đọc một phát khỏi lăn tăn.
 
 | Tình huống | Dùng | Ví dụ |
 |---|---|---|
@@ -97,46 +86,24 @@ null === undefined   // false
 | Config validation | `===` | `if (mode === 0)` |
 | Falsy check tổng quát | `!x` hoặc `== null` | tùy ngữ cảnh |
 
+> **Cách đọc bảng này:** cột **Dùng** là toa thuốc, cột **Ví dụ** là mẫu kê đơn — tìm đúng hàng "bệnh" của bạn là lấy được phép so sánh phù hợp. Dòng duy nhất công nhận `==` là null-check, vì `== null` gộp được cả hai dạng "rỗng".
+
 ## 🎯 Ví dụ minh họa
 
-### Pattern: Null/undefined check
-```js
-// ✅ Industry standard — kiểm tra cả null lẫn undefined
-if (config == null) {
-  config = getDefaultConfig();
-}
+Mục này là "phòng tập" với 3 pattern thực chiến — null-check, type-safe comparison, và phân biệt falsy với nullish.
 
-// ❌ Tránh — chỉ kiểm tra undefined, bỏ sót null
-if (config === undefined) { ... }
-```
+### Pattern: Null/undefined check
+> 📄 **Code ví dụ:** [`examples/09-pattern-null-undefined-check.js`](examples/09-pattern-null-undefined-check.js)
 
 ### Pattern: Type-safe comparison
-```js
-const score = getValue();
-
-// ✅ Luôn dùng === cho numeric comparison
-if (score === 100) {
-  console.log("Perfect!");
-}
-
-// ❌ Nguy hiểm — "100" == 100 là true
-if (score == 100) {
-  // Có thể match string "100" không mong muốn
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-pattern-type-safe-comparison.js`](examples/10-pattern-type-safe-comparison.js)
 
 ### Pattern: Falsy vs nullish
-```js
-const value = getInput();
-
-// Nullish coalescing (ES2020) — chỉ bỏ null/undefined
-const result = value ?? "default";
-
-// OR logical — bỏ TẤT CẢ falsy (bao gồm 0, "", false)
-const resultOld = value || "default"; // 0 sẽ thành "default" — sai!
-```
+> 📄 **Code ví dụ:** [`examples/11-pattern-falsy-vs-nullish.js`](examples/11-pattern-falsy-vs-nullish.js)
 
 ## 🔬 So sánh performance
+
+Mục này trả lời câu hỏi hay bị lẫn: "chọn `===` có phải vì nó nhanh hơn?" — Spoiler: không hẳn.
 
 | Test | `==` | `===` | Gap |
 |---|---|---|---|
@@ -145,9 +112,16 @@ const resultOld = value || "default"; // 0 sẽ thành "default" — sai!
 | object vs object | ~0.01µs | ~0.01µs | ngang nhau |
 | mixed types | ~0.1µs | ~0.01µs | === nhanh hơn 10x |
 
+> **Cách đọc bảng này:** cột **Gap** là kết quả "cuộc đua", nhưng đừng vội mua — đơn vị là microgiây, khác biệt chưa đủ chạm tới cảm nhận của người dùng. Đọc để biết `===` không hề chậm hơn, thế là đủ.
+
 **Kết luận:** Difference không đáng kể trong thực tế. Chọn `===` vì **correctness > micro-optimization**.
 
+> **Tóm gọn 1 câu:** Chọn `===` vì nó đoán được, không phải vì nó nhanh — tính đúng đắn luôn đánh bại optimize từng microgiây.
+
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các thuật toán so sánh còn lại của bộ ba.
+
 - Xem thêm: `04_equality-comparisons/02_object-is` (SameValue)
 - Xem thêm: `04_equality-comparisons/03_samevaluezero` (SameValueZero)
 - Xem thêm: `02_data-types/03_type-casting` (Explicit/Implicit casting)

@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-A popup window is one of the oldest methods to show additional document to user.
+A popup window is one of the oldest methods to show additional document to user. Think of it as a small side window your page pops open on top of everything else.
 
 Basically, you just run:
 
@@ -14,7 +14,7 @@ window.open('https://javascript.info/')
 
 …And it will open a new window with given URL. Most modern browsers are configured to open url in new tabs instead of separate windows.
 
-Popups exist from really ancient times. The initial idea was to show another content without closing the main window. As of now, there are other ways to do that: we can load content dynamically with [fetch](/fetch) and show it in a dynamically generated `<div>`. So, popups is not something we use everyday.
+Popups exist from really ancient times. The initial idea was to show another content without closing the main window. It's like keeping your current page open while peeking at another one. As of now, there are other ways to do that: we can load content dynamically with [fetch](/fetch) and show it in a dynamically generated `<div>`. So, popups is not something we use everyday.
 
 Also, popups are tricky on mobile devices, that don’t show multiple windows simultaneously.
 
@@ -26,9 +26,13 @@ Still, there are tasks where popups are still used, e.g. for OAuth authorization
 
 ## [Popup blocking](#popup-blocking)
 
+This section explains when the browser says "no" to popups, and why. Browsers do it to protect you from ad-flooded pages.
+
 In the past, evil sites abused popups a lot. A bad page could open tons of popup windows with ads. So now most browsers try to block popups and protect the user.
 
 **Most browsers block popups if they are called outside of user-triggered event handlers like `onclick`.**
+
+In plain words: a popup must be a reply to a click or similar user action. A popup fired by itself, with no click behind it, gets blocked.
 
 For example:
 
@@ -44,7 +48,11 @@ button.onclick = () => {
 
 This way users are somewhat protected from unwanted popups, but the functionality is not disabled totally.
 
+> **One-line summary:** Browsers block popups unless they happen right after a user action like a click.
+
 ## [window.open](#window-open)
+
+Here is the recipe for opening a popup, and what each ingredient does.
 
 The syntax to open a popup is: `window.open(url, name, params)`:
 
@@ -52,7 +60,7 @@ url
 :   An URL to load into the new window.
 
 name
-:   A name of the new window. Each window has a `window.name`, and here we can specify which window to use for the popup. If there’s already a window with such name – the given URL opens in it, otherwise a new window is opened.
+:   A name of the new window. Each window has a `window.name`, and here we can specify which window to use for the popup. If there’s already a window with such name – the given URL opens in it, otherwise a new window is opened. The name works like a label on a jar: same label, same jar.
 
 params
 :   The configuration string for the new window. It contains settings, delimited by a comma. There must be no spaces in params, for instance: `width=200,height=100`.
@@ -72,7 +80,11 @@ Settings for `params`:
 
 There is also a number of less supported browser-specific features, which are usually not used. Check [window.open in MDN](https://developer.mozilla.org/en/DOM/window.open) for examples.
 
+> **One-line summary:** `window.open(url, name, params)` opens a popup; `params` is a comma-separated string of settings with no spaces.
+
 ## [Example: a minimalistic window](#example-a-minimalistic-window)
+
+Let's see what a stripped-down popup looks like, and how browsers correct odd settings.
 
 Let’s open a window with minimal set of features, just to see which of them browser allows to disable:
 
@@ -103,9 +115,13 @@ Rules for omitted settings:
 - If there is no `left/top` in params, then the browser tries to open a new window near the last opened window.
 - If there is no `width/height`, then the new window will be the same size as the last opened.
 
+Think of it as ordering food: give no order notes and you get the default dish. Give notes, and anything you didn't mention is left off.
+
+> **One-line summary:** Omit `params` and you get defaults; provide any params and unstated yes/no features become `no`.
+
 ## [Accessing popup from window](#accessing-popup-from-window)
 
-The `open` call returns a reference to the new window. It can be used to manipulate its properties, change location and even more.
+The `open` call returns a reference to the new window. A reference is like the key to that window: with it, you can reach in and change things.
 
 In this example, we generate popup content from JavaScript:
 
@@ -129,7 +145,7 @@ newWindow.onload = function() {
 };
 ```
 
-Please note: immediately after `window.open`, the new window isn’t loaded yet. That’s demonstrated by `alert` in line `(*)`. So we wait for `onload` to modify it. We could also use `DOMContentLoaded` handler for `newWin.document`.
+Please note: immediately after `window.open`, the new window isn’t loaded yet. That’s demonstrated by `alert` in line `(*)`. So we wait for `onload` to modify it. We could also use `DOMContentLoaded` handler for `newWin.document`. It's like the new tenant hasn't moved in yet, so don't redecorate before `onload`.
 
 Same origin policy
 
@@ -137,7 +153,11 @@ Windows may freely access content of each other only if they come from the same 
 
 Otherwise, e.g. if the main window is from `site.com`, and the popup from `gmail.com`, that’s impossible for user safety reasons. For the details, see chapter [Cross-window communication](/cross-window-communication).
 
+> **One-line summary:** `window.open` hands back a reference to the popup, but only same-origin windows may freely read and edit each other.
+
 ## [Accessing window from popup](#accessing-window-from-popup)
+
+The door works both ways: the popup can also reach the window that opened it. The handle for that is `window.opener`.
 
 A popup may access the “opener” window as well using `window.opener` reference. It is `null` for all windows except popups.
 
@@ -153,7 +173,11 @@ newWin.document.write(
 
 So the connection between the windows is bidirectional: the main window and the popup have a reference to each other.
 
+> **One-line summary:** `window.opener` lets a popup reach back to the window that opened it, so the link goes both ways.
+
 ## [Closing a popup](#closing-a-popup)
+
+This section covers the two basics of popup life: closing one and checking whether it's still open.
 
 To close a window: `win.close()`.
 
@@ -161,7 +185,7 @@ To check if a window is closed: `win.closed`.
 
 Technically, the `close()` method is available for any `window`, but `window.close()` is ignored by most browsers if `window` is not created with `window.open()`. So it’ll only work on a popup.
 
-The `closed` property is `true` if the window is closed. That’s useful to check if the popup (or the main window) is still open or not. A user can close it anytime, and our code should take that possibility into account.
+The `closed` property is `true` if the window is closed. That’s useful to check if the popup (or the main window) is still open or not. A user can close it anytime, and our code should take that possibility into account. It's like a customer hanging up mid-call: check the line before you keep talking.
 
 This code loads and then closes the window:
 
@@ -174,7 +198,11 @@ newWindow.onload = function() {
 };
 ```
 
+> **One-line summary:** `close()` shuts a popup down and `closed` tells you if it's gone — and users may close it at any moment.
+
 ## [Moving and resizing](#moving-and-resizing)
+
+Here are the tools for placing a popup where you want it on screen.
 
 There are methods to move/resize a window:
 
@@ -202,7 +230,11 @@ JavaScript has no way to minify or maximize a window. These OS-level functions a
 
 Move/resize methods do not work for maximized/minimized windows.
 
+> **One-line summary:** `moveBy/moveTo/resizeBy/resizeTo` place and size popups, but browsers restrict them to popups we opened ourselves.
+
 ## [Scrolling a window](#scrolling-a-window)
+
+Next: how to scroll a window's content from code, instead of making the user drag the scrollbar.
 
 We already talked about scrolling a window in the chapter [Window sizes and scrolling](/size-and-scroll-window).
 
@@ -217,7 +249,13 @@ We already talked about scrolling a window in the chapter [Window sizes and scro
 
 There’s also `window.onscroll` event.
 
+> **One-line summary:** `scrollBy/scrollTo/scrollIntoView` scroll a window from code, and `onscroll` reports the scrolling.
+
 ## [Focus/blur on a window](#focus-blur-on-a-window)
+
+This last section explains how to know when the user is looking at your window — and why browsers limit that knowledge.
+
+"Focus" simply means the window the user is currently paying attention to, like the person currently holding the microphone.
 
 Theoretically, there are `window.focus()` and `window.blur()` methods to focus/unfocus on a window. And there are also `focus/blur` events that allow to catch the moment when the visitor focuses on a window and switches elsewhere.
 
@@ -242,7 +280,11 @@ For instance:
 - When we open a popup, it might be a good idea to run `newWindow.focus()` on it. Just in case, for some OS/browser combinations it ensures that the user is in the new window now.
 - If we want to track when a visitor actually uses our web-app, we can track `window.onfocus/onblur`. That allows us to suspend/resume in-page activities, animations etc. But please note that the `blur` event means that the visitor switched out from the window, but they still may observe it. The window is in the background, but still may be visible.
 
+> **One-line summary:** `focus`/`blur` hint at where the user's attention is, but browsers limit them to stop abusive pages.
+
 ## [Summary](#summary)
+
+Let's wrap up the whole chapter in a few lines.
 
 Popup windows are used rarely, as there are alternatives: loading and displaying information in-page, or in iframe.
 
@@ -258,3 +300,5 @@ To close the popup: use `close()` call. Also the user may close them (just like 
 
 - Methods `focus()` and `blur()` allow to focus/unfocus a window. But they don’t work all the time.
 - Events `focus` and `blur` allow to track switching in and out of the window. But please note that a window may still be visible even in the background state, after `blur`.
+
+> **One-line summary:** Open popups with `open()`, reach them via the returned reference and `window.opener`, close them with `close()` — and let the user know a popup is coming.

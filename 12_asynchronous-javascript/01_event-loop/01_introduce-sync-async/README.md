@@ -2,9 +2,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này đặt nền móng: synchronous là gì, asynchronous là gì, và tại sao JS single-threaded vẫn làm được nhiều việc. Đọc để hiểu đúng bản chất trước khi học event loop.
+
 **Lập trình đồng bộ (synchronous)**: code chạy từng dòng một theo thứ tự viết; mỗi dòng phải xử lý xong mới đến dòng tiếp theo. Nếu một hàm chạy lâu (ví dụ đọc file, gọi mạng), mọi thứ phía sau phải **đứng chờ** — chương trình bị chặn.
 
 **Lập trình bất đồng bộ (asynchronous)**: chương trình có thể **bắt đầu** một tác vụ dài rồi **trả quyền điều khiển ngay lập tức**, tiếp tục đáp ứng các sự kiện khác. Khi tác vụ hoàn thành, kết quả được thông báo qua callback/promise.
+
+Ví von: sync là đi xếp hàng mua từng món — món nào cũng chờ xong mới qua món sau; async là đặt món ở quầy, nhận "số thứ tự" (callback/promise) rồi đi làm việc khác, tới lượt thì máy gọi tên.
 
 JavaScript là ngôn ngữ **single-threaded** — chỉ có một call stack. Để xử lý bất đồng bộ mà không chặn luồng chính, JS dựa vào **Web APIs** (browser) hoặc **libuv** (Node.js) để offload các tác vụ dài, rồi đưa callback vào queue khi xong.
 
@@ -17,7 +21,11 @@ Cơ chế này hoạt động như sau:
 
 **Hiểu đúng bản chất:** asynchronous KHÔNG có nghĩa là "chạy song song nhiều thread" — JS vẫn đơn luồng. Nó có nghĩa là **không chặn** — trong lúc chờ tác vụ dài, engine có thể làm việc khác.
 
+> **Tóm gọn 1 câu:** Async = "đặt món nhận số, không đứng chờ ở quầy" — một luồng duy nhất nhưng không bao giờ bị kẹt vì một tác vụ dài.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về so sánh sync vs async và các dạng async phổ biến. Đọc để có bảng tra cứu nhanh cho từng loại tác vụ.
 
 ### So sánh sync vs async
 
@@ -31,6 +39,8 @@ Cơ chế này hoạt động như sau:
 | Readability | Cao | Thấp hơn (callback hell) |
 | Debugging | Dễ | Khó hơn (stack trace phức tạp) |
 | Resource usage | Idle thời gian chờ | Tận dụng thời gian chờ |
+
+> **Cách đọc bảng này:** mỗi dòng là một "trọng tài" giữa hai phe — sync đơn giản nhưng chặn, async hiệu quả nhưng phức tạp. Đọc ngang để cân nhắc cái giá phải trả của từng lựa chọn.
 
 ### Timeline visual — so sánh rõ ràng
 
@@ -55,7 +65,11 @@ ASYNC:  [── A start ──][── B start ──][── C start ──]
 | **I/O** | `fs.readFile` (Node) | libuv thread pool |
 | **Animation** | `requestAnimationFrame` | Browser repaint cycle |
 
+> **Tóm gọn 1 câu:** 6 dạng async = 6 "quầy số" khác nhau trong cùng một nhà hàng: timer, network, DOM event, promise, I/O, animation — mỗi quầy xếp hàng theo queue riêng.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về lợi ích của bất đồng bộ. Đọc để hiểu vì sao mọi ứng dụng hiện đại đều "sống nhờ" async.
 
 1. **UI không bị "đứng hình"** khi chờ dữ liệu/timer — trải nghiệm người dùng tốt hơn.
 2. **Nhiều tác vụ chờ** (network, I/O) có thể chạy đan xen, tận dụng tối đa thời gian rảnh của CPU.
@@ -66,71 +80,43 @@ ASYNC:  [── A start ──][── B start ──][── C start ──]
 7. **Scalable** — cùng một server có thể phục vụ nhiều client đồng thời nhờ non-blocking I/O.
 8. **Real-time capabilities** — WebSocket, Server-Sent Events cho ứng dụng realtime.
 
+> **Tóm gọn 1 câu:** Async cho phép JS "đa nhiệm kiểu quản gia": nấu trên bếp, giặt máy vẫn chạy, điện thoại vẫn nghe — tất cả trên một cặp tay.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 6 bẫy của lập trình bất đồng bộ. Đọc để không bị bất ngờ khi kết quả "đến không đúng lúc".
 
 ### Bẫy 1: Kết quả in ra không theo thứ tự khai báo
 
-```js
-console.log("Start");
-fetch("/api").then(data => console.log("Data:", data));
-console.log("End");
-// Output: Start → End → Data: ... (Data đến sau, không phải giữa)
-// Nguyên nhân: fetch là async, callback vào microtask queue
-```
+Ví von: async giống gửi thư — bạn gửi thư A trước, nhưng thư A đi máy bay, thư B đi tàu hỏa... không chắc thư nào đến trước, dù thứ tự gửi rõ ràng.
+
+> 📄 **Code ví dụ:** [`examples/01-bay-1-ket-qua-in-ra-khong-theo.js`](examples/01-bay-1-ket-qua-in-ra-khong-theo.js)
 
 ### Bẫy 2: Code đồng bộ đơn giản nhưng nguy hiểm khi tác vụ lâu
 
-```js
-// Đồng bộ fetch (nếu có) sẽ đóng băng browser
-const data = syncFetch("/api"); // ❌ blocking — browser đơ cho đến khi xong
-console.log(data); // chỉ chạy sau khi fetch xong
-// Trong browser thật: không có sync fetch, nhưng sync XHR thì có
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-code-ong-bo-on-gian-nhung.js`](examples/02-bay-2-code-ong-bo-on-gian-nhung.js)
 
 ### Bẫy 3: Callback hell — code lồng nhau thành kim tự tháp
 
-```js
-step1(function(result1) {
-  step2(result1, function(result2) {
-    step3(result2, function(result3) {
-      step4(result3, function(result4) {
-        // pyramid of doom — khó đọc, khó debug, khó test
-      });
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-callback-hell-code-long-nhau-thanh.js`](examples/03-bay-3-callback-hell-code-long-nhau-thanh.js)
 
 ### Bẫy 4: `await` chỉ dùng được trong hàm `async`
 
-```js
-const data = await fetch("/api"); // ❌ SyntaxError outside async
-// Fix: wrap trong async function
-async function main() {
-  const data = await fetch("/api");
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-4-await-chi-dung-uoc-trong-ham.js`](examples/04-bay-4-await-chi-dung-uoc-trong-ham.js)
 
 ### Bẫy 5: Async function luôn trả về Promise
 
-```js
-async function getData() {
-  return "hello";
-}
-const result = getData();
-console.log(result); // Promise { 'hello' } — không phải "hello"!
-// Phải await hoặc .then() mới lấy được value
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-5-async-function-luon-tra-ve-promise.js`](examples/05-bay-5-async-function-luon-tra-ve-promise.js)
 
 ### Bẫy 6: Race condition — thứ tự không đảm bảo
 
-```js
-fetch("/api/a").then(data => console.log("A:", data));
-fetch("/api/b").then(data => console.log("B:", data));
-// Không biết A hay B in trước — phụ thuộc network latency
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-6-race-condition-thu-tu-khong-am.js`](examples/06-bay-6-race-condition-thu-tu-khong-am.js)
+
+> **Tóm gọn 1 câu:** Bẫy async: thứ tự không chắc (race), lỗi lọt lưới (unhandled rejection), và callback lồng như kim tự tháp — cả ba đều chữa được bằng promise/await.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật cần async. Đọc để biết ranh giới "nên async" và "sync cũng được".
 
 1. **Mọi tác vụ mạng, file, timer** — không nên đồng bộ hóa. Đây là use case phổ biến nhất.
 2. **Lắng nghe hành vi người dùng** (click, input, scroll) — async theo bản chất, chờ event.
@@ -141,140 +127,43 @@ fetch("/api/b").then(data => console.log("B:", data));
 7. **Cron jobs / scheduled tasks** — `setInterval` cho polling định kỳ.
 8. **Animation** — `requestAnimationFrame` thay vì `setInterval` cho smooth 60fps.
 
+> **Tóm gọn 1 câu:** Quy tắc nhanh: tác vụ chờ đợi (mạng, file, thời gian, người dùng) → async; tính toán nhanh thuần logic → sync cho đỡ phức tạp.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 8 ví dụ từ sync thuần đến debounce. Đọc kèm file code và tự chạy console để "nhìn thấy" thứ tự bất đồng bộ.
 
 ### Ví dụ 1: Synchronous — chạy tuần tự
 
-```js
-// Đồng bộ: mỗi dòng phải xong mới đến dòng sau
-const name = "Miriam";
-const greeting = `Hello, my name is ${name}!`;
-console.log(greeting); // Hello, my name is Miriam!
-
-const sum = 0;
-for (let i = 0; i < 1000000; i++) {
-  sum += i; // tính toán đồng bộ, có thể chậm
-}
-console.log("Sum:", sum); // chỉ chạy sau loop
-// Tổng thứ tự: greeting → Sum (dễ dự đoán)
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-synchronous-chay-tuan-tu.js`](examples/07-vi-du-1-synchronous-chay-tuan-tu.js)
 
 ### Ví dụ 2: Asynchronous với Promise — kết quả đến sau
 
-```js
-// Bất đồng bộ: fetch không chặn, kết quả đến sau
-console.log("Fetching...");
-fetch("https://jsonplaceholder.typicode.com/posts/1")
-  .then((res) => res.json())
-  .then((post) => console.log("Title:", post.title))
-  .catch((err) => console.error("Error:", err));
-console.log("Request sent, continuing...");
-// Output: Fetching... → Request sent, continuing... → Title: ...
-// Promise là microtask → chạy sau sync code, trước macrotask
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-asynchronous-voi-promise-ket-qua.js`](examples/08-vi-du-2-asynchronous-voi-promise-ket-qua.js)
 
 ### Ví dụ 3: Asynchronous với setTimeout — macrotask
 
-```js
-console.log("Start");
-setTimeout(() => {
-  console.log("Timer fired after 2 seconds");
-}, 2000);
-console.log("End");
-// Start → End → (2 giây sau) Timer fired...
-// setTimeout là macrotask → chạy sau mọi microtask
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-asynchronous-voi-settimeout-macrotask.js`](examples/09-vi-du-3-asynchronous-voi-settimeout-macrotask.js)
 
 ### Ví dụ 4: Async/await — đọc như synchronous
 
-```js
-async function loadData() {
-  console.log("Loading...");
-  const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
-  const data = await res.json();
-  console.log("Title:", data.title);
-  console.log("Done");
-}
-loadData();
-// Loading... → (wait) → Title: ... → Done
-// Code trông giống sync nhưng thực tế vẫn async
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-async-await-oc-nhu-synchronous.js`](examples/10-vi-du-4-async-await-oc-nhu-synchronous.js)
 
 ### Ví dụ 5: Parallel async operations — Promise.all
 
-```js
-async function loadDashboard() {
-  console.log("Loading dashboard...");
-  const [postsRes, usersRes, statsRes] = await Promise.all([
-    fetch("/api/posts"),
-    fetch("/api/users"),
-    fetch("/api/stats")
-  ]);
-  const [posts, users, stats] = await Promise.all([
-    postsRes.json(),
-    usersRes.json(),
-    statsRes.json()
-  ]);
-  renderDashboard(posts, users, stats);
-  // 3 requests chạy song song, chờ tất cả xong rồi render
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-parallel-async-operations-promise-all.js`](examples/11-vi-du-5-parallel-async-operations-promise-all.js)
 
 ### Ví dụ 6: So sánh sequential vs parallel
 
-```js
-// Sequential — chậm: 3s + 2s + 1s = 6s
-async function slow() {
-  const a = await fetch("/api/a"); // 3s
-  const b = await fetch("/api/b"); // 2s
-  const c = await fetch("/api/c"); // 1s
-}
-
-// Parallel — nhanh: max(3,2,1) = 3s
-async function fast() {
-  const [a, b, c] = await Promise.all([
-    fetch("/api/a"),
-    fetch("/api/b"),
-    fetch("/api/c")
-  ]);
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-so-sanh-sequential-vs-parallel.js`](examples/12-vi-du-6-so-sanh-sequential-vs-parallel.js)
 
 ### Ví dụ 7: Event handler — async tự nhiên
 
-```js
-document.getElementById("btn").addEventListener("click", async () => {
-  console.log("Button clicked!"); // chạy ngay
-  const data = await fetch("/api/data"); // không chặn button khác
-  console.log("Data loaded:", await data.json());
-});
-// User vẫn có thể click button khác trong lúc chờ fetch
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-event-handler-async-tu-nhien.js`](examples/13-vi-du-7-event-handler-async-tu-nhien.js)
 
 ### Ví dụ 8: Debounce pattern — async utility
 
-```js
-function debounce(fn, delay) {
-  let timer;
-  return function (...args) {
-    clearTimeout(timer); // hủy timer cũ
-    timer = setTimeout(() => {
-      fn.apply(this, args); // gọi sau delay ms
-    }, delay);
-  };
-}
-
-const search = debounce((query) => {
-  console.log("Searching:", query);
-}, 300);
-
-// Input "hello" → chỉ log "Searching: hello" sau 300ms kể từ keystroke cuối
-search("h");
-search("he");
-search("hel");
-search("hell");
-search("hello");
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-8-debounce-pattern-async-utility.js`](examples/14-vi-du-8-debounce-pattern-async-utility.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -287,7 +176,11 @@ search("hello");
 | Web Worker | Async | Không chặn main thread | Không access DOM | Heavy computation |
 | Observable (RxJS) | Async | Reactive, powerful | Steep learning curve | Real-time data, complex streams |
 
+> **Cách đọc bảng này:** mỗi dòng là một công cụ xử lý async, xếp từ đơn giản đến mạnh mẽ. Modern code nên dừng ở Async/Await; Web Worker và RxJS dành cho bài toán đặc biệt.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt khi viết async. Đọc để có checklist code sạch, không chặn UI.
 
 - **Giữ main thread lightweight** — đẩy tính toán nặng (>50ms) ra Web Worker.
 - **Dùng `Promise.all`** cho requests độc lập — parallel thay vì sequential, tiết kiệm thời gian đáng kể.
@@ -297,6 +190,8 @@ search("hello");
 - **Dùng `requestAnimationFrame`** cho animation thay vì `setInterval` — sync với browser repaint (~60fps).
 - **Debouncing và throttling** — giảm frequency của expensive operations (search, scroll).
 - **Async IIFE** — `(async () => { await ... })();` nếu cần top-level await behavior.
+
+> **Tóm gọn 1 câu:** Best practice async: giữ main thread nhẹ, Promise.all cho việc độc lập, luôn có `.catch()` — ba điều này giữ UI mượt và lỗi không lọt.
 
 ## 🔗 Liên kết chéo
 

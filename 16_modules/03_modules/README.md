@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu ESM — chuẩn module "chính thống" của JS — đọc để nắm bốn đặc tính then chốt và "quy tắc vàng" trước khi vào code.
+
+Hãy hình dung ESM như một **kho hàng có bản kê khai điện tử**: trước khi xe chạy, cả hệ thống đã biết trong kho có gì, thứ gì cần, thứ gì thừa (tree-shaking), và mỗi mã hàng chỉ mở thùng một lần duy nhất (singleton). CJS thì là kho sổ tay: cần gì tra tay, lấy chậm hơn, và không ai biết trước khoản nào thừa.
+
 Thư mục này tập trung vào **ES Modules (ESM)** — hệ module chuẩn ECMAScript 6, dùng cú pháp `import` / `export`. ESM là tương lai của JavaScript module system, được thiết kế để hoạt động tốt trên cả browser và Node.js.
 
 Khác với CommonJS (CJS) của Node.js, ESM có những đặc tính then chốt:
@@ -11,11 +15,15 @@ Khác với CommonJS (CJS) của Node.js, ESM có những đặc tính then ch�
 - **Hoisted**: tên export "nhô lên" đầu scope, thứ tự khai báo `import`/`export` không quan trọng.
 - **Singleton**: mỗi module được "đánh giá" (evaluate) **một lần duy nhất** trong suốt lifecycle. Các bên import đều thấy cùng một instance — kể cả khi import nhiều lần từ nhiều file.
 
+> **Tóm gọn 1 câu:** ESM là "kho có kê khai": tĩnh, async, hoisted, evaluate một lần — bốn tính chất sinh ra cả quy tắc vàng bên trên.
+
 Cấu trúc thư mục:
 - `01_commonjs-vs-esm/` — bảng so sánh CommonJS vs ESM kèm demo chạy được.
 - `logger/` — module logger thuần ESM gồm 4 file nhỏ: `const.js`, `function.js`, `logger.js`, `index.js`.
 
 ### Quy tắc vàng của ESM
+
+Bốn điều dưới đây là "luật đất" — vi phạm dòng nào là gặp lỗi ngay ở dòng đó.
 
 1. `import`/`export` **phải ở top-level** — không đặt trong `if`, `function`, hay vòng lặp (trừ dynamic `import()`).
 2. Path phải **tương đối** (`./`, `../`) và có **đuôi `.js`** — browser không tự thêm extension.
@@ -24,70 +32,27 @@ Cấu trúc thư mục:
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này demo các dạng export/import, re-export (barrel) và dynamic import — đọc như "menu chọn món" cho cách bọc code thành module.
+
 ### Các dạng export
 
-```js
-// Named export — bao nhiêu cũng được
-export const PI = 3.14159;
-export function greet(name) { return `Hello ${name}`; }
-export class Person { constructor(name) { this.name = name; } }
-
-// Default export — tối đa 1 per file
-export default function main() { console.log('main'); }
-// hoặc
-const helper = () => {};
-export { helper as default };
-```
+> 📄 **Code ví dụ:** [`examples/01-cac-dang-export.js`](examples/01-cac-dang-export.js)
 
 ### Các dạng import
 
-```js
-// Default import — đặt tên tùy ý
-import main from './module.js';
-
-// Named import — phải đúng tên
-import { PI, greet, Person } from './module.js';
-
-// Namespace import — tất cả vào object
-import * as math from './module.js';
-math.PI; math.greet('World');
-
-// Rename khi import
-import { greet as sayHello } from './module.js';
-
-// Side-effect only (chạy code, không lấy gì)
-import './module.js';
-```
+> 📄 **Code ví dụ:** [`examples/02-cac-dang-import.js`](examples/02-cac-dang-import.js)
 
 ### Re-export (thủy lôi / barrel pattern)
 
-```js
-// Forward export — chuyển tiếp từ module khác
-export { default } from './logger.js';
-export { default as newLogger } from './logger.js';
-export { PI } from './math.js';
-
-// Barrel file — gom nhiều export thành một điểm
-export { loggerFunction } from './logger.js';
-export { func_1, func_2 } from './function.js';
-export { TYPE_LOG, TYPE_ERROR } from './const.js';
-```
+> 📄 **Code ví dụ:** [`examples/03-re-export-thuy-loi-barrel-pattern.js`](examples/03-re-export-thuy-loi-barrel-pattern.js)
 
 ### Dynamic import
 
-```js
-// Trả về Promise — load module theo yêu cầu
-const mod = await import('./heavy-module.js');
-mod.default(); // gọi default export
-
-// Trong function/condition — được phép
-if (featureFlag) {
-  const mod = await import('./feature.js');
-  mod.init();
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-dynamic-import.js`](examples/04-dynamic-import.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tổng hợp 10 lợi ích của ESM — đọc để thấy chuẩn này "ăn điểm" ở đâu so với các hệ cũ.
 
 1. **Tree-shaking được** — bundler (Vite/Webpack/Rollup) loại bỏ export không dùng → bundle nhỏ hơn 30-70%.
 2. **Chạy natively** trên browser hiện đại — chỉ cần `<script type="module" src="app.js">`, không cần bundler cho app đơn giản.
@@ -100,61 +65,35 @@ if (featureFlag) {
 9. **Dead code elimination** — compiler biết chắc export nào không dùng để bỏ hẳn.
 10. **Future-proof** — ESM là chuẩn chính thức của ECMAScript, được tất cả engine hiện đại support.
 
+> **Tóm gọn 1 câu:** ESM mạnh nhất ở chỗ "engine nhìn được trước": tree-shake được, load song song, tooling phân tích chính xác.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của ESM — 6 bẫy đều quấn quanh tính tĩnh (static): không gọi được trong điều kiện, không require được, path phải có đuôi.
+
 ### Bẫy 1: Phải khai báo môi trường ESM
-```bash
-# Node.js mặc định hiểu .js là CommonJS
-node app.js   # ❌ SyntaxError: Cannot use import statement outside a module
-# Fix 1: package.json có "type": "module"
-# Fix 2: đổi thành app.mjs
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-1-phai-khai-bao-moi-truong-esm.sh`](examples/05-bay-1-phai-khai-bao-moi-truong-esm.sh)
 
 ### Bẫy 2: `import` không gọi được trong điều kiện
-```js
-if (condition) {
-  import('./mod.js'); // ❌ SyntaxError
-}
-// Fix: dùng dynamic import()
-if (condition) {
-  import('./mod.js').then(mod => mod.default());
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-2-import-khong-goi-uoc-trong-ieu.js`](examples/06-bay-2-import-khong-goi-uoc-trong-ieu.js)
 
 ### Bẫy 3: Không dùng `require` trong ESM
-```js
-import fs from 'fs';
-const data = require('./data.json'); // ❌ ReferenceError: require is not defined
-// Fix: import() hoặc createRequire
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-3-khong-dung-require-trong-esm.js`](examples/07-bay-3-khong-dung-require-trong-esm.js)
 
 ### Bẫy 4: Relative path thiếu đuôi `.js`
-```js
-import logger from './logger';      // ❌ browser yêu cầu đuôi
-import logger from './logger.js';   // ✅
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-4-relative-path-thieu-uoi-js.js`](examples/08-bay-4-relative-path-thieu-uoi-js.js)
 
 ### Bẫy 5: Circular dependency
-```js
-// a.js
-import { b } from './b.js';
-export const a = 1;
-
-// b.js
-import { a } from './a.js';
-export const b = a + 1;  // a có thể là undefined nếu load order sai
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-5-circular-dependency.js`](examples/09-bay-5-circular-dependency.js)
 
 ### Bẫy 6: Default export vs named export nhầm
-```js
-// logger/index.js
-export { default } from './logger.js';  // re-export default
-// app.js
-import newLogger from "./logger/index.js";  // ✅ default
-import { newLogger } from "./logger/index.js"; // cũng ✅ nếu index.js có re-export named
-```
+> 📄 **Code ví dụ:** [`examples/10-bay-6-default-export-vs-named-export-nham.js`](examples/10-bay-6-default-export-vs-named-export-nham.js)
+
+> **Tóm gọn 1 câu:** Tính tĩnh của ESM vừa là sức mạnh vừa là xiềng xích — khai báo môi trường đúng, path đủ đuôi, import ở top-level là hết bẫy.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "kim chỉ nam" áp dụng ESM vào 8 tình huống — từ project Node mới đến micro-frontend.
 
 1. **Project Node.js mới** — ESM là chuẩn khuyến khích, dùng `"type": "module"` trong `package.json`.
 2. **Code browser thuần** — `<script type="module" src="app.js">`, không cần build step.
@@ -165,119 +104,32 @@ import { newLogger } from "./logger/index.js"; // cũng ✅ nếu index.js có r
 7. **Feature flags** — chỉ import module khi flag bật, tiết kiệm bandwidth.
 8. **Shared utilities** — tách constants, helpers thành module riêng để tái sử dụng.
 
+> **Tóm gọn 1 câu:** Project mới, browser thuần, thư viện npm — đều nên mặc định ESM; lazy-load và tree-shaking là hai "quà kèm".
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là "phòng tập" 7 ví dụ — từ cấu trúc logger đến tree-shaking và module evaluation một lần.
+
 ### Ví dụ 1: Logger module structure (file `logger/`)
-```js
-// logger/const.js
-export const TYPE_LOG = 'log';
-export const TYPE_WARN = 'warn';
-export const TYPE_ERROR = 'error';
-
-// logger/function.js
-export function func_1(msg) {
-  console.warn('func 1:', msg);
-}
-export function func_2(msg) {
-  console.warn('func 2:', msg);
-}
-export function func_3(msg) {
-  console.warn('func 3:', msg);
-}
-
-// logger/logger.js
-import { TYPE_LOG } from './const.js';
-export default function loggerFunction(log, type = TYPE_LOG) {
-  console[type](log);
-}
-
-// logger/index.js — barrel file
-export { default } from './logger.js';
-export { default as newLogger } from './logger.js';
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-1-logger-module-structure-file-logger.js`](examples/11-vi-du-1-logger-module-structure-file-logger.js)
 
 ### Ví dụ 2: App importing multiple styles (file `03_modules/app.js`)
-```js
-// Named import
-import { func_1 } from "./logger/function.js";
-
-// Namespace import
-import * as constant from "./logger/const.js";
-
-// Default import
-import newLogger from "./logger/index.js";
-
-// Usage
-newLogger("Sơn Nguyên", constant.TYPE_ERROR); // console.error
-func_1("New message");                       // console.warn
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-2-app-importing-multiple-styles-file.js`](examples/12-vi-du-2-app-importing-multiple-styles-file.js)
 
 ### Ví dụ 3: HTML entry point (file `03_modules/index.html`)
-```html
-<!DOCTYPE html>
-<html lang="vi">
-<head>
-  <meta charset="UTF-8">
-  <title>ESM Demo</title>
-</head>
-<body>
-  <!-- type="module" là bắt buộc để browser hiểu ESM -->
-  <script type="module" src="app.js"></script>
-</body>
-</html>
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-html-entry-point-file-03.html`](examples/13-vi-du-3-html-entry-point-file-03.html)
 
 ### Ví dụ 4: Re-export với nhiều alias
-```js
-// logger/index.js
-export { default } from './logger.js';              // export mặc định
-export { default as newLogger } from './logger.js'; // export có alias
-
-// app.js — 2 cách import khác nhau từ cùng 1 file
-import loggerFunc from "./logger/index.js";    // nhận default
-import { newLogger } from "./logger/index.js";  // nhận named alias
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-re-export-voi-nhieu-alias.js`](examples/14-vi-du-4-re-export-voi-nhieu-alias.js)
 
 ### Ví dụ 5: Dynamic import — lazy load chart library
-```js
-async function initDashboard() {
-  const chartModule = await import('./chart-lib.js');
-  chartModule.createChart('#chart', data);
-}
-button.addEventListener('click', initDashboard);
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-dynamic-import-lazy-load-chart.js`](examples/15-vi-du-5-dynamic-import-lazy-load-chart.js)
 
 ### Ví dụ 6: Tree-shaking trong thực tế
-```js
-// utils/math.js — có nhiều function
-export function add(a, b) { return a + b; }
-export function subtract(a, b) { return a - b; }
-export function multiply(a, b) { return a * b; }
-export function divide(a, b) { return a / b; }
-
-// app.js — chỉ dùng add
-import { add } from './utils/math.js';
-console.log(add(2, 3)); // 5
-
-// Bundler sẽ bỏsubtract, multiply, divide ra khỏi bundle (tree-shaking)
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-6-tree-shaking-trong-thuc-te.js`](examples/16-vi-du-6-tree-shaking-trong-thuc-te.js)
 
 ### Ví dụ 7: Module evaluation chỉ một lần
-```js
-// counter.js
-let count = 0;
-export function increment() { count++; return count; }
-export function getCount() { return count; }
-console.log('counter.js evaluated'); // chỉ in 1 lần dù import ở nhiều nơi
-
-// a.js
-import { increment } from './counter.js';
-increment();
-
-// b.js
-import { getCount } from './counter.js';
-console.log(getCount()); // 1 — cùng instance, không reset
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-7-module-evaluation-chi-mot-lan.js`](examples/17-vi-du-7-module-evaluation-chi-mot-lan.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -290,7 +142,11 @@ console.log(getCount()); // 1 — cùng instance, không reset
 | Node native | ✅ `"type": "module"` | ✅ Mặc định | ❌ | ✅ |
 | Learning curve | Trung bình | Thấp | Cao | Cao |
 
+> **Cách đọc bảng này:** đi theo cột Tree-shake — chỉ ESM và SystemJS trụ được; kết hợp cột Node native để thấy ESM là lựa chọn duy nhất "hai sân đều ngon".
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" tối ưu module: hiệu năng load, bundle size, và cách tổ chức file.
 
 - **Tree-shaking effectiveness**: phụ thuộc vào static structure — đừng dùng `eval()` hay dynamic string trong import path.
 - **Bundle size**: ESM module overhead ~1-2KB/một file, nhưng tree-shaking có thể giảm bundle 30-70%.
@@ -300,6 +156,8 @@ console.log(getCount()); // 1 — cùng instance, không reset
 - **Prefer named exports over default**: named export clear hơn, tree-shaking chính xác hơn, refactor dễ hơn.
 - **Barrel files trade-off**: dễ dùng nhưng có thể gây circular dependency — cân nhắc dùng direct import thay vì barrel.
 - **TypeScript integration**: ESM + TypeScript là combo chuẩn — type-checking tại compile time, tree-shaking tại build.
+
+> **Tóm gọn 1 câu:** Chia module nhỏ để load song song, giữ cấu trúc tĩnh để tree-shake ngon, ưu tiên named export — đó là cả bộ tối ưu ESM.
 
 ## 🔗 Liên kết chéo
 

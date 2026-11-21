@@ -4,7 +4,9 @@
 
 ## Node là gì?
 
-- Một **node** là một phần tử của cây DOM — đơn vị dùng để truy cập mọi thành phần của trang web.
+Mục này trả lời câu hỏi nền tảng "node là gì" — đọc để hiểu đơn vị cấu thành cây DOM trước khi duyệt nó bằng code.
+
+- Một **node** là một phần tử của cây DOM — đơn vị dùng để truy cập mọi thành phần của trang web. Hãy ví von cây DOM như cây gia phả: mỗi node là một "người" trong phả hệ — có thể là người thật sự (element), lời nhắn để lại (comment), hay dòng chữ ghi bên cạnh (text).
 - Cây DOM là cây gồm các nút được trình duyệt tạo khi trang được tải. Cây là sự thể hiện của tài liệu HTML. Tất cả phần của cây này — head, body, thẻ HTML, text, attribute... — đều là node.
 
 ![Cấu trúc node trong DOM](node-structure-in-dom.png)
@@ -30,46 +32,44 @@
 | 10 | `DOCUMENT_TYPE_NODE` | `<!DOCTYPE html>` | |
 | 11 | `DOCUMENT_FRAGMENT_NODE` | `document.createDocumentFragment()` | Container tạm, không render |
 
+## Các node type — bảng chuẩn theo DOM Living Standard
+
+Mục này xếp loại node theo bảng chuẩn — đọc để nhận diện nodeType khi duyệt cây.
+
+Đây là bảng mà file gốc có vài chỗ sai giá trị — bạn nên thuộc ít nhất 4 giá trị đầu:
+
+| nodeType | Tên | Ví dụ | Ghi chú |
+|---|---|---|---|
+| 1 | `ELEMENT_NODE` | `<p>`, `<div>`, `<img>` | Hầu hết công việc hằng ngày của bạn là node này |
+| 2 | `ATTRIBUTE_NODE` | `class`, `src`, `title` | Không còn là node con trong DOM hiện đại; truy cập qua `attributes` |
+| 3 | `TEXT_NODE` | Text bên trong thẻ | **Bao gồm cả khoảng trắng/indent trong HTML!** |
+| 4 | `CDATA_SECTION_NODE` | `<![CDATA[ ... ]]>` | Chỉ trong XML, không xuất hiện trong HTML |
+| 8 | `COMMENT_NODE` | `<!-- comment -->` | |
+| 9 | `DOCUMENT_NODE` | `document` | Gốc của mọi cây |
+| 10 | `DOCUMENT_TYPE_NODE` | `<!DOCTYPE html>` | |
+| 11 | `DOCUMENT_FRAGMENT_NODE` | `document.createDocumentFragment()` | Container tạm, không render |
+
+> **Cách đọc bảng này:** mỗi dòng là một loại node với mã số riêng — thuộc dòng 1, 3, 8, 9 trước (chúng chiếm gần hết mọi tình huống); dòng 3 là bẫy nhiều nhất vì text node bao gồm cả khoảng trắng.
+
 Quy ước đặt tên: element node có `nodeName` là tên thẻ viết hoa (`DIV`, `P`...); text node có `nodeName` là `#text`; document node là `#document`; comment node là `#comment`.
+
+> **Tóm gọn 1 câu:** Node là "mọi thành viên của cây DOM" — element chỉ là nodeType 1, còn text, comment, attribute... là những node khác nhau bằng "số CMND" (nodeType).
 
 ## TextNode
 
-`TextNode` là loại node biểu diễn văn bản nằm giữa các thẻ. Ví dụ, trong mã HTML `<p>Hello, <strong>world</strong>!</p>`, có hai TextNode: một cho "Hello, " và một cho "!".
+Mục này nói về loại node dễ gặp và dễ gây bẫy nhất — đọc để hiểu vì sao số đếm childNodes luôn "lệch" so với dự tính.
 
-```js
-var paragraphElement = document.querySelector("p");
+`TextNode` là loại node biểu diễn văn bản nằm giữa các thẻ. Ví dụ, trong mã HTML `<p>Hello, <strong>world</strong>!</p>`, có hai TextNode: một cho "Hello, " và một cho "!". Hãy hình dung: giữa các "nhân vật" (element) trong gia phả luôn có những "dòng chữ thuyết minh" — chúng cũng là thành viên của cây dù không phải thẻ nào cả.
 
-var childNodes = paragraphElement.childNodes;
-
-for (var i = 0; i < childNodes.length; i++) {
-  if (childNodes[i].nodeType === Node.TEXT_NODE) {
-    console.log("TextNode:", childNodes[i].nodeValue);
-  }
-}
-
-// Result: "Hello, " và "!".
-```
+> 📄 **Code ví dụ:** [`examples/01-textnode.js`](examples/01-textnode.js)
 
 ### Bẫy whitespace — bẫy số 1 khi duyệt node
 
 HTML của bạn gần như luôn có xuống dòng và indent, và **mỗi chỗ đó là một TextNode**:
 
-```html
-<ul id="list">
-  <li>Một</li>
-  <li>Hai</li>
-</ul>
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-whitespace-bay-so-1-khi-duyet-node.html`](examples/02-bay-whitespace-bay-so-1-khi-duyet-node.html)
 
-```js
-const ul = document.getElementById("list");
-
-console.log(ul.childNodes.length); // 5! — text node (whitespace) xen kẽ các <li>
-console.log(ul.children.length);    // 2 — chỉ đếm element
-
-ul.firstChild.nodeType;              // 3 — là TEXT_NODE (dấu xuống dòng), không phải <li>!
-ul.firstElementChild;                // <li>Một</li> — dùng bản "Element" để bỏ qua text
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-whitespace-bay-so-1-khi-duyet-node.js`](examples/03-bay-whitespace-bay-so-1-khi-duyet-node.js)
 
 Quy tắc thực chiến:
 
@@ -77,13 +77,19 @@ Quy tắc thực chiến:
 - Muốn **mọi thứ kể cả text/comment** → dùng `childNodes`, `firstChild`, `nextSibling`
 - 99% thời gian bạn muốn nhóm đầu tiên.
 
+> **Tóm gọn 1 câu:** Whitespace trong HTML cũng là TextNode — muốn "chỉ đếm người" thì dùng nhóm property có chữ `Element`.
+
 ## AttributeNode và NamespaceNode
+
+Mục này nói về hai loại node ít đụng tới nhưng nên biết tồn tại — đọc để không bối rối khi gặp trong tài liệu cũ hoặc làm việc với SVG/XML.
 
 - `AttributeNode` (nodeType 2) biểu diễn một thuộc tính của phần tử HTML. Ví dụ với `<img src="image.jpg" alt="An example image">`, mỗi thuộc tính (src và alt) sẽ được biểu diễn bởi một attribute node.
   - Lưu ý: trong DOM tree hiện đại, attribute **không còn nằm trong `childNodes`** của element (khác với DOM thế hệ cũ) — bạn truy cập qua `element.attributes` hoặc `getAttribute()`.
 - `NamespaceNode` thể hiện không gian tên trong XML hoặc XHTML. Trong HTML thông thường, namespace ít khi được dùng; nó quan trọng trong ngữ cảnh XML/XHTML (và chính là lý do bạn phải dùng `createElementNS` khi tạo SVG — xem `21_graphics/01_raster-svg/`).
 
 ## Duyệt cây node — các property chuẩn
+
+Mục này liệt kê bộ "kim chỉ nam" để đi lại trong cây — đọc để biết property nào đi lên, đi xuống, hay sang ngang.
 
 ```
 parentNode / parentElement
@@ -92,56 +98,19 @@ parentNode / parentElement
 ├── nextSibling / nextElementSibling          | previousSibling / previousElementSibling
 ```
 
-```html
-<p id="para">This is a paragraph.</p>
-```
+> 📄 **Code ví dụ:** [`examples/04-duyet-cay-node-cac-property-chuan.html`](examples/04-duyet-cay-node-cac-property-chuan.html)
 
-```js
-// selecting node
-let p = document.getElementById("para");
-// get node name and node type
-console.log(p.nodeName, p.nodeType); // P, 1
-// get node name and node type of child node
-console.log(p.firstChild.nodeName, p.firstChild.nodeType); // #text, 3
-// get node name and node type of next sibling
-console.log(p.nextElementSibling?.nodeName); // element phía sau (nếu có)
-```
+> 📄 **Code ví dụ:** [`examples/05-duyet-cay-node-cac-property-chuan.js`](examples/05-duyet-cay-node-cac-property-chuan.js)
 
 Ví dụ duyệt có điều kiện theo nodeType:
 
-```js
-// Chỉ lấy text "thật" (bỏ whitespace thuần túy)
-function visibleText(node) {
-  let result = "";
-  for (const child of childNodesOf(node)) {
-    if (child.nodeType === Node.TEXT_NODE) {
-      const t = child.nodeValue.trim();
-      if (t) result += t + " ";
-    } else if (child.nodeType === Node.ELEMENT_NODE) {
-      result += visibleText(child);
-    }
-  }
-  return result.trim();
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-duyet-cay-node-cac-property-chuan.js`](examples/06-duyet-cay-node-cac-property-chuan.js)
 
 ## Element node — thao tác nhiều nhất
 
 Element node là node bạn thao tác 90% thời gian, với đầy đủ API:
 
-```js
-const el = document.querySelector("#para");
-
-el.tagName;                  // "P" — tên thẻ
-el.id, el.className;         // thuộc tính cơ bản
-el.textContent;              // text bên trong (gồm cả text node con)
-el.innerHTML;                // HTML bên trong
-el.children;                 // các element con
-el.classList.add("active");  // quản lý class
-el.setAttribute("lang", "vi");
-el.appendChild(node);        // thêm node con
-el.remove();                 // tự remove khỏi DOM
-```
+> 📄 **Code ví dụ:** [`examples/07-element-node-thao-tac-nhieu-nhat.js`](examples/07-element-node-thao-tac-nhieu-nhat.js)
 
 Bạn sẽ thấy các method này được đào sâu ở các bài `3_element`, `5_text`, `7_node-property` cùng nhóm.
 
@@ -153,21 +122,15 @@ The global node is used to get to all other nodes in the `document` node.
 
 Từ `document` bạn đi xuống toàn bộ cây:
 
-```js
-document.documentElement; // <html> — element gốc
-document.body;             // <body>
-document.head;             // <head>
-document.doctype;          // <!DOCTYPE html> — nodeType 10
-
-// Ba cách "nhập môn" phổ biến:
-document.getElementById("para");
-document.querySelector(".item");
-document.querySelectorAll("li"); // NodeList (tĩnh) — khác getElementsByTagName trả HTMLCollection (live)
-```
+> 📄 **Code ví dụ:** [`examples/08-document-node-goc-cua-cay.js`](examples/08-document-node-goc-cua-cay.js)
 
 Sự khác biệt `NodeList` vs `HTMLCollection` (static vs live) là một trong những bẫy kinh điển của DOM — gặp lại ở bài `2_dom-object`.
 
+> **Tóm gọn 1 câu:** Từ gốc `document` đi xuống bằng property tên có `Element` là đường an toàn — không vấp phải text node "ma" giữa đường.
+
 ## Sơ đồ tổng kết
+
+Mục này ghép mọi loại node vào một sơ đồ cụ thể — đọc để tự kiểm tra: bạn có đọc đúng loại từng node trong sơ đồ không?
 
 ```
 document (nodeType 9)
@@ -186,6 +149,8 @@ document (nodeType 9)
 ```
 
 Node nào trong sơ đồ trên là "element"? Chỉ những node có nodeType 1. Còn lại là text, comment, attribute... — đó chính là ý của ghi chú "every node is NOT an HTML element" ở đầu bài.
+
+> **Tóm gọn 1 câu:** Node là danh xưng chung, element chỉ là một "hạng" trong đó — đọc sơ đồ bằng nodeType là phân biệt được ai là ai.
 
 ## Checklist tự kiểm tra
 

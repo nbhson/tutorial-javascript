@@ -6,11 +6,15 @@
 
 As we know, `fetch` returns a promise. And JavaScript generally has no concept of “aborting” a promise. So how can we cancel an ongoing `fetch`? E.g. if the user actions on our site indicate that the `fetch` isn’t needed any more.
 
+Think of `AbortController` as a kill switch wired to your request: you install the switch (the `signal`) when starting the request, and flip it whenever you change your mind.
+
 There’s a special built-in object for such purposes: `AbortController`. It can be used to abort not only `fetch`, but other asynchronous tasks as well.
 
 The usage is very straightforward:
 
 ## [The AbortController object](#the-abortcontroller-object)
+
+This section covers the controller itself — read it to learn its two-part design: one side calls `abort()`, the other listens on `signal`.
 
 Create a controller:
 
@@ -57,7 +61,11 @@ We could implement the same kind of event listening in our code on our own, with
 
 But what’s valuable is that `fetch` knows how to work with the `AbortController` object. It’s integrated in it.
 
+> **One-line summary:** `AbortController` is just a switch: one side calls `abort()`, the other listens on `signal` — and `fetch` already knows how to listen.
+
 ## [Using with fetch](#using-with-fetch)
+
+This section covers wiring the switch to `fetch` — read it to learn the one option that makes a request cancelable, and the error to expect afterwards.
 
 To be able to cancel `fetch`, pass the `signal` property of an `AbortController` as a `fetch` option:
 
@@ -100,7 +108,11 @@ try {
 }
 ```
 
+An aborted `fetch` is like a phone call you hang up on: the caller (your `await`) hears the busy tone `AbortError`, so keep a `try..catch` ready to answer it politely.
+
 ## [AbortController is scalable](#abortcontroller-is-scalable)
+
+This section covers the power move — read it to learn how one controller can abort many fetches (and your own tasks) at once.
 
 `AbortController` is scalable. It allows to cancel multiple fetches at once.
 
@@ -148,6 +160,10 @@ let results = await Promise.all([...fetchJobs, ourJob]);
 
 ## [Summary](#summary)
 
+This section recaps the whole pattern — read it as the three-line mental model of cancellation.
+
 - `AbortController` is a simple object that generates an `abort` event on its `signal` property when the `abort()` method is called (and also sets `signal.aborted` to `true`).
 - `fetch` integrates with it: we pass the `signal` property as the option, and then `fetch` listens to it, so it’s possible to abort the `fetch`.
 - We can use `AbortController` in our code. The “call `abort()`” → “listen to `abort` event” interaction is simple and universal. We can use it even without `fetch`.
+
+> **One-line summary:** One controller, one switch, many listeners: pass `signal` to `fetch` (or your own tasks), call `abort()`, and everything wired to it stops at once.

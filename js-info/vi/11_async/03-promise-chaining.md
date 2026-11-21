@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hãy quay lại vấn đề được đề cập trong chương [Giới thiệu: callbacks](/callbacks): chúng ta có một chuỗi các tác vụ không đồng bộ cần được thực hiện nối tiếp — ví dụ, tải script. Làm thế nào để chúng ta mã hóa nó tốt?
+Hãy quay lại vấn đề trong chương [Giới thiệu: callbacks](/callbacks): ta có một chuỗi các tác vụ bất đồng bộ cần chạy nối tiếp — ví dụ, tải script. Làm sao viết mã cho gọn gàng?
 
-Promises cung cấp một vài công thức để làm điều đó.
+Promises cung cấp vài công thức để làm điều đó.
 
-Trong chương này chúng ta sẽ tìm hiểu về chuỗi promises.
+Chương này tìm hiểu về chuỗi promises — tức là nối các bước bất đồng bộ thành một hàng dài, giống chuyền lắp ráp trong nhà máy.
 
 Nó trông như thế này:
 
@@ -35,24 +35,24 @@ new Promise(function(resolve, reject) {
 });
 ```
 
-Ý tưởng là kết quả được truyền qua chuỗi các handler `.then`.
+Ý tưởng: kết quả được truyền qua chuỗi các handler `.then`, như gói hàng được chuyển tay qua từng trạm.
 
 Luồng ở đây là:
 
 1. Promise ban đầu resolve sau 1 giây `(*)`,
-2. Sau đó handler `.then` được gọi `(**)`, mà tự nó tạo ra một promise mới (được resolve với giá trị `2`).
-3. `then` tiếp theo `(***)` nhận kết quả từ cái trước, xử lý nó (nhân đôi) và truyền nó đến handler tiếp theo.
+2. Handler `.then` được gọi `(**)`. Nó trả về một giá trị, và giá trị đó trở thành kết quả cho promise mới (resolve với `2`).
+3. `then` tiếp theo `(***)` nhận kết quả từ cái trước, xử lý (nhân đôi), rồi truyền tiếp cho handler sau.
 4. …và cứ thế.
 
-Khi kết quả được truyền dọc theo chuỗi các handler, chúng ta có thể thấy một chuỗi các cuộc gọi `alert`: `1` → `2` → `4`.
+Kết quả được chuyền tay dọc chuỗi, nên ta thấy chuỗi `alert`: `1` → `2` → `4`.
 
 ![](/article/promise-chaining/promise-then-chain.svg)
 
-Toàn bộ mọi thứ hoạt động, vì mọi cuộc gọi đến `.then` đều trả về một promise mới, vì vậy chúng ta có thể gọi `.then` tiếp theo trên nó.
+Toàn bộ mọi thứ chạy được, vì mỗi cuộc gọi `.then` đều trả về một promise mới. Nhờ đó ta có thể gọi `.then` tiếp theo trên nó.
 
-Khi một handler trả về một giá trị, nó trở thành kết quả của promise đó, vì vậy `.then` tiếp theo được gọi với nó.
+Khi một handler trả về một giá trị, giá trị đó trở thành kết quả của promise. `.then` kế tiếp sẽ được gọi với nó.
 
-**Một lỗi kinh điển của người mới: về mặt kỹ thuật chúng ta cũng có thể thêm nhiều `.then` vào một promise đơn. Đây không phải là chaining.**
+**Một lỗi kinh điển của người mới: về mặt kỹ thuật có thể thêm nhiều `.then` vào cùng một promise. Nhưng đây không phải là chaining.**
 
 Ví dụ:
 
@@ -77,21 +77,25 @@ promise.then(function(result) {
 });
 ```
 
-Những gì chúng ta làm ở đây chỉ là thêm nhiều handler vào một promise. Chúng không truyền kết quả cho nhau; thay vào đó chúng xử lý nó một cách độc lập.
+Ở đây ta chỉ thêm nhiều handler vào cùng một promise. Chúng không chuyền kết quả cho nhau. Mỗi handler xử lý kết quả một cách độc lập.
 
-Dưới đây là hình ảnh (so sánh nó với chaining ở trên):
+Hình ảnh dưới đây (so sánh với chaining ở trên):
 
 ![](/article/promise-chaining/promise-then-many.svg)
 
-Tất cả `.then` trên cùng một promise đều nhận được cùng một kết quả – kết quả của promise đó. Vì vậy trong mã ở trên tất cả `alert` đều hiển thị cùng một: `1`.
+Tất cả `.then` trên cùng một promise đều nhận cùng một kết quả — kết quả của promise đó. Nên trong mã trên, mọi `alert` đều hiển thị `1`.
 
-Trong thực tế chúng ta hiếm khi cần nhiều handler cho một promise. Chaining được sử dụng thường xuyên hơn nhiều.
+Trong thực tế, ta hiếm khi cần nhiều handler cho một promise. Chaining được dùng thường xuyên hơn nhiều.
+
+> **Tóm gọn 1 câu:** Chaining là nối `.then` liên tiếp, kết quả chuyền tay từ handler trước sang handler sau.
 
 ## [Returning promises](#returning-promises)
 
-Một handler, được sử dụng trong `.then(handler)` có thể tạo và trả về một promise.
+Mục này nói về việc trả về promise từ bên trong `.then` — cách để chèn một bước "chờ đợi" vào giữa chuỗi.
 
-Trong trường hợp đó các handler tiếp theo sẽ chờ cho đến khi nó settled, và sau đó nhận kết quả của nó.
+Handler trong `.then(handler)` có thể tạo và trả về một promise.
+
+Khi đó, các handler tiếp theo sẽ chờ cho tới khi promise đó settled, rồi mới nhận kết quả. Giống như trạm trung chuyển: gói hàng dừng lại ở đó một chút trước khi đi tiếp.
 
 Ví dụ:
 
@@ -125,13 +129,19 @@ new Promise(function(resolve, reject) {
 
 Ở đây `.then` đầu tiên hiển thị `1` và trả về `new Promise(…)` ở dòng `(*)`. Sau một giây nó resolve, và kết quả (đối số của `resolve`, ở đây là `result * 2`) được truyền đến handler của `.then` thứ hai. Handler đó nằm ở dòng `(**)`, nó hiển thị `2` và làm同じ的事情。
 
-Vì vậy, đầu ra giống như trong ví dụ trước: 1 → 2 → 4, nhưng bây giờ với độ trễ 1 giây giữa các cuộc gọi `alert`.
+Ở đây `.then` đầu tiên hiển thị `1` và trả về `new Promise(…)` ở dòng `(*)`. Sau một giây nó resolve, và kết quả (đối số của `resolve`, tức `result * 2`) được truyền tới handler của `.then` thứ hai. Handler ở dòng `(**)` hiển thị `2` và làm y hệt chuyện tương tự.
 
-Trả về promises cho phép chúng ta xây dựng chuỗi các hành động không đồng bộ.
+Vì vậy đầu ra giống ví dụ trước: 1 → 2 → 4. Nhưng giờ mỗi lần `alert` cách nhau 1 giây delay.
+
+Trả về promises cho phép ta xây dựng chuỗi các hành động bất đồng bộ — nối các việc "phải chờ" thành một hàng.
+
+> **Tóm gọn 1 câu:** Handler trả về promise thì cả chuỗi chờ promise đó xong mới chạy tiếp.
 
 ## [Ví dụ: loadScript](#example-loadscript)
 
-Hãy sử dụng tính năng này với `loadScript` đã được promisified, được định nghĩa trong [chương trước](/promise-basics#loadscript), để tải script từng cái một, theo thứ tự tuần tự:
+Mục này áp dụng kỹ thuật trên vào ví dụ cụ thể: tải nhiều script lần lượt theo đúng thứ tự.
+
+Ta dùng `loadScript` đã promisified (định nghĩa trong [chương trước](/promise-basics#loadscript)) để tải script từng cái một:
 
 ```
 loadScript("/article/promise-chaining/one.js")
@@ -164,11 +174,11 @@ loadScript("/article/promise-chaining/one.js")
   });
 ```
 
-Ở đây mỗi cuộc gọi `loadScript` trả về một promise, và `.then` tiếp theo chạy khi nó resolve. Sau đó nó khởi động việc tải script tiếp theo. Vì vậy scripts được tải nối tiếp nhau.
+Ở đây mỗi cuộc gọi `loadScript` trả về một promise, và `.then` tiếp theo chạy khi nó resolve. Sau đó nó khởi động việc tải script kế tiếp. Vậy là scripts được tải nối tiếp nhau.
 
-Chúng ta có thể thêm nhiều hành động không đồng bộ hơn vào chuỗi. Xin lưu ý rằng mã vẫn "phẳng" — nó phát triển xuống, không sang phải. Không có dấu hiệu của "tháp thảm họa".
+Ta có thể thêm nhiều hành động bất đồng bộ nữa vào chuỗi. Chú ý: mã vẫn "phẳng" — nó phát triển xuống dưới, không sang phải. Không có "tháp thảm họa".
 
-Về mặt kỹ thuật, chúng ta có thể thêm `.then` trực tiếp vào mỗi `loadScript`, như thế này:
+Về mặt kỹ thuật, ta có thể viết `.then` lồng trực tiếp vào mỗi `loadScript`:
 
 ```
 loadScript("/article/promise-chaining/one.js").then(script1 => {
@@ -183,19 +193,19 @@ loadScript("/article/promise-chaining/one.js").then(script1 => {
 });
 ```
 
-Mã này làm giống nhau: tải 3 scripts theo thứ tự tuần tự. Nhưng nó "phát triển sang phải". Vì vậy chúng ta có cùng vấn đề như với callbacks.
+Mã này làm cùng một việc: tải 3 scripts theo thứ tự. Nhưng nó "phát triển sang phải". Ta lại gặp đúng vấn đề của callbacks — đống lồng nhau khó đọc.
 
-Những người bắt đầu sử dụng promises đôi khi không biết về chaining, vì vậy họ viết nó theo cách này. Nói chung, chaining được ưa chuộng hơn.
+Người mới dùng promises đôi khi chưa biết chaining nên viết kiểu này. Nhìn chung, chaining được ưa chuộng hơn.
 
-Đôi khi cũng ổn để viết `.then` trực tiếp, vì hàm lồng nhau có quyền truy cập vào phạm vi bên ngoài. Trong ví dụ ở trên callback lồng nhau nhất có quyền truy cập vào tất cả các biến `script1`, `script2`, `script3`. Nhưng đó là ngoại lệ chứ không phải quy tắc.
+Thỉnh thoảng viết `.then` lồng trực tiếp cũng ổn, vì hàm lồng nhau có quyền truy cập phạm vi bên ngoài. Trong ví dụ trên, callback lồng sâu nhất nhìn thấy cả `script1`, `script2`, `script3`. Nhưng đó là ngoại lệ, không phải quy tắc.
 
 Thenables
 
-Để chính xác, một handler có thể không trả về chính xác một promise, mà là một đối tượng gọi là "thenable" — một đối tượng tùy ý có phương thức `.then`. Nó sẽ được xử lý giống như một promise.
+Nói chính xác hơn: handler không nhất thiết trả về đúng promise, mà có thể trả về "thenable" — bất kỳ đối tượng nào có phương thức `.then`. Nó sẽ được đối xử như promise. Ví dụ đời thường: vé tàu paper hay vé điện tử, miễn là "có mã vé" thì đều được quét.
 
-Ý tưởng là các thư viện của bên thứ ba có thể thực hiện các đối tượng "tương thích promise" của riêng họ. Chúng có thể có một tập hợp các phương thức mở rộng, nhưng cũng tương thích với native promises, vì chúng thực hiện `.then`.
+Ý tưởng: thư viện bên thứ ba có thể tự làm các đối tượng "tương thích promise". Chúng có thể có thêm phương thức riêng, nhưng vẫn dùng được trong chuỗi native, vì có `.then`.
 
-Dưới đây là một ví dụ về đối tượng thenable:
+Đây là ví dụ về thenable:
 
 ```
 class Thenable {
@@ -218,23 +228,27 @@ new Promise(resolve => resolve(1))
 
 JavaScript kiểm tra đối tượng được trả về bởi handler `.then` ở dòng `(*)`: nếu nó có một phương thức có thể gọi được tên là `then`, thì nó gọi phương thức đó cung cấp các hàm native `resolve`, `reject` như các đối số (tương tự như executor) và chờ cho đến khi một trong số chúng được gọi. Trong ví dụ ở trên `resolve(2)` được gọi sau 1 giây `(**)`. Sau đó kết quả được truyền tiếp xuống chuỗi.
 
-Tính năng này cho phép chúng ta tích hợp các đối tượng tùy chỉnh với chuỗi promises mà không cần kế thừa từ `Promise`.
+JavaScript kiểm tra đối tượng trả về từ handler `.then` ở dòng `(*)`: nếu nó có một phương thức gọi được tên là `then`, JavaScript sẽ gọi phương thức đó, đưa vào các hàm native `resolve`, `reject` làm đối số (giống executor), rồi chờ tới khi một trong hai được gọi. Trong ví dụ trên, `resolve(2)` được gọi sau 1 giây `(**)`. Sau đó kết quả được chuyền tiếp xuống chuỗi.
+
+Tính năng này cho phép tích hợp đối tượng tùy chỉnh vào chuỗi promises, không cần kế thừa từ `Promise`.
+
+> **Tóm gọn 1 câu:** Handler trả về promise (hoặc thenable) thì chuỗi tự động chờ nó xong mới chạy tiếp.
 
 ## [Ví dụ lớn hơn: fetch](#bigger-example-fetch)
 
-Trong lập trình frontend, promises thường được sử dụng cho các yêu cầu mạng. Vì vậy hãy xem một ví dụ mở rộng về điều đó.
+Mục này dùng một ví dụ đời thực hơn: gọi mạng với `fetch`, việc mà promises hay được dùng nhất ở frontend.
 
-Chúng ta sẽ sử dụng phương thức [fetch](/fetch) để tải thông tin về user từ máy chủ từ xa. Nó có nhiều tham số tùy chọn được bao phủ trong [các chương riêng biệt](/fetch), nhưng cú pháp cơ bản khá đơn giản:
+Ta dùng phương thức [fetch](/fetch) để tải thông tin user từ máy chủ. Nó có nhiều tham số tùy chọn (xem [các chương riêng biệt](/fetch)), nhưng cú pháp cơ bản rất đơn giản:
 
 ```
 let promise = fetch(url);
 ```
 
-Điều này thực hiện một yêu cầu mạng đến `url` và trả về một promise. Promise resolve với một đối tượng `response` khi máy chủ từ xa phản hồi với các header, nhưng *trước khi bản đầy đủ được tải xuống*.
+Dòng này gửi một yêu cầu mạng tới `url` và trả về một promise. Promise resolve với đối tượng `response` khi máy chủ phản hồi các header, nhưng *trước khi toàn bộ nội dung tải xong*. Nghĩa là: thùng hàng vừa tới cổng, chưa mở nắp.
 
-Để đọc bản đầy đủ, chúng ta nên gọi phương thức `response.text()`: nó trả về một promise resolve khi văn bản đầy đủ được tải xuống từ máy chủ từ xa, với văn bản đó làm kết quả.
+Để đọc nội dung đầy đủ, gọi `response.text()`. Nó trả về một promise, resolve khi toàn bộ văn bản tải xong, với chính văn bản đó làm kết quả.
 
-Mã dưới đây thực hiện yêu cầu đến `user.json` và tải văn bản của nó từ máy chủ:
+Mã dưới đây gọi `user.json` và tải nội dung của nó:
 
 ```
 fetch('/article/promise-chaining/user.json')
@@ -250,9 +264,9 @@ fetch('/article/promise-chaining/user.json')
   });
 ```
 
-Đối tượng `response` được trả về từ `fetch` cũng bao gồm phương thức `response.json()` đọc dữ liệu từ xa và phân tích nó dưới dạng JSON. Trong trường hợp của chúng ta điều đó thậm chí còn thuận tiện hơn, vì vậy hãy chuyển sang nó.
+Đối tượng `response` từ `fetch` cũng có phương thức `response.json()`: đọc dữ liệu từ xa và phân tích thành JSON. Trong trường hợp này nó tiện hơn, nên ta dùng nó.
 
-Chúng ta cũng sẽ sử dụng arrow functions để viết ngắn gọn:
+Ta cũng dùng arrow functions cho gọn:
 
 ```
 // giống như ở trên, nhưng response.json() phân tích nội dung từ xa dưới dạng JSON
@@ -261,9 +275,9 @@ fetch('/article/promise-chaining/user.json')
   .then(user => alert(user.name)); // iliakan, đã lấy được tên user
 ```
 
-Bây giờ hãy làm gì đó với user đã tải.
+Bây giờ hãy làm gì đó với user vừa tải.
 
-Ví dụ, chúng ta có thể thực hiện một yêu cầu nữa đến GitHub, tải profile user và hiển thị avatar:
+Ví dụ, gọi thêm một request tới GitHub, tải profile user và hiển thị avatar:
 
 ```
 // Thực hiện yêu cầu cho user.json
@@ -285,11 +299,11 @@ fetch('/article/promise-chaining/user.json')
   });
 ```
 
-Mã hoạt động; xem comments về chi tiết. Tuy nhiên, có một vấn đề tiềm ẩn trong nó, một lỗi điển hình cho những người bắt đầu sử dụng promises.
+Mã chạy được; xem comments để biết chi tiết. Nhưng có một vấn đề tiềm ẩn — lỗi kinh điển của người mới dùng promises.
 
-Hãy nhìn vào dòng `(*)`: làm thế nào để chúng ta làm gì đó *sau* khi avatar đã hoàn thành hiển thị và bị xóa? Ví dụ, chúng ta muốn hiển thị một biểu mẫu để chỉnh sửa user đó hoặc một thứ gì khác. Cho đến nay, không có cách nào.
+Nhìn dòng `(*)`: làm sao để làm gì đó *sau khi* avatar hiển thị xong và bị xóa? Ví dụ, ta muốn hiện biểu mẫu chỉnh sửa user. Hiện tại: không có cách nào.
 
-Để làm cho chuỗi có thể mở rộng, chúng ta cần trả về một promise resolve khi avatar hoàn thành hiển thị.
+Để chuỗi có thể mở rộng, ta cần trả về một promise, resolve khi avatar hiển thị xong.
 
 Như thế này:
 
@@ -313,11 +327,11 @@ fetch('/article/promise-chaining/user.json')
   .then(githubUser => alert(`Hoàn thành hiển thị ${githubUser.name}`));
 ```
 
-Tức là, handler `.then` ở dòng `(*)` bây giờ trả về `new Promise`, mà chỉ settled sau khi gọi `resolve(githubUser)` trong `setTimeout` `(**)`. `.then` tiếp theo trong chuỗi sẽ chờ đợi điều đó.
+Tức là, handler `.then` ở dòng `(*)` giờ trả về `new Promise`, chỉ settled sau khi `resolve(githubUser)` được gọi trong `setTimeout` `(**)`. `.then` kế tiếp trong chuỗi sẽ chờ điều đó.
 
-Như một practice tốt, một hành động không đồng bộ nên luôn trả về một promise. Điều đó làm cho các hành động sau nó có thể được lên kế hoạch; ngay cả khi chúng ta không lên kế hoạch mở rộng chuỗi bây giờ, chúng ta có thể cần nó sau này.
+Practice tốt: mỗi hành động bất đồng bộ nên trả về một promise. Nhờ đó các hành động sau nó có thể được nối tiếp. Dù bây giờ chưa cần mở rộng chuỗi, sau này có thể cần.
 
-Cuối cùng, chúng ta có thể tách mã thành các hàm có thể tái sử dụng:
+Cuối cùng, ta có thể tách mã thành các hàm tái sử dụng:
 
 ```
 function loadJson(url) {
@@ -353,11 +367,13 @@ loadJson('/article/promise-chaining/user.json')
 
 ## [Tóm tắt](#summary)
 
-Nếu handler `.then` (hoặc `catch/finally`, không quan trọng) trả về một promise, phần còn lại của chuỗi sẽ chờ cho đến khi nó settled. Khi nó làm vậy, kết quả của nó (hoặc lỗi) được truyền tiếp.
+Nếu handler `.then` (hoặc `catch/finally`, không quan trọng) trả về một promise, phần còn lại của chuỗi sẽ chờ tới khi nó settled. Khi đó, kết quả (hoặc lỗi) của nó được chuyền tiếp.
 
-Dưới đây là bức tranh đầy đủ:
+Đây là bức tranh đầy đủ:
 
 ![](/article/promise-chaining/promise-handler-variants.svg)
+
+> **Tóm gọn 1 câu:** Handler trả về promise thì chuỗi chờ nó settled rồi mới chuyền kết quả đi tiếp.
 
 ---
 
@@ -369,7 +385,7 @@ Dưới đây là bức tranh đầy đủ:
 
 ### [Promise: then versus catch](#promise-then-versus-catch)
 
-Các fragment mã này có bằng nhau không? Nói cách khác, chúng có hành xử giống nhau trong mọi hoàn cảnh, cho bất kỳ hàm handler nào?
+Câu hỏi: hai fragment mã này có bằng nhau không? Tức là chúng có hành xử giống nhau trong mọi hoàn cảnh, với mọi hàm handler?
 
 ```
 promise.then(f1).catch(f2);
@@ -383,9 +399,9 @@ promise.then(f1, f2);
 
 lời giải
 
-Câu trả lời ngắn gọn là: **không, chúng không bằng nhau**:
+Câu trả lời ngắn gọn: **không, chúng không bằng nhau**:
 
-Sự khác biệt là nếu một lỗi xảy ra trong `f1`, thì nó được xử lý bởi `.catch` ở đây:
+Khác biệt nằm ở chỗ: nếu lỗi xảy ra trong `f1`, thì nó được `.catch` xử lý trong đoạn đầu:
 
 ```
 promise
@@ -400,6 +416,8 @@ promise
   .then(f1, f2);
 ```
 
-Đó là vì một lỗi được truyền dọc theo chuỗi, và trong đoạn mã thứ hai không có chuỗi bên dưới `f1`.
+Vì lỗi được truyền dọc theo chuỗi, còn trong đoạn thứ hai không có gì bên dưới `f1`.
 
-Nói cách khác, `.then` truyền kết quả/lỗi đến `.then/catch` tiếp theo. Vì vậy trong ví dụ đầu tiên, có một `catch` bên dưới, và trong ví dụ thứ hai không có, vì vậy lỗi không được xử lý.
+Nói nôm na: `.then` chuyền kết quả/lỗi cho `.then/catch` đứng sau nó. Ví dụ đầu có `catch` đứng dưới, ví dụ thứ hai thì không, nên lỗi không được xử lý.
+
+> **Tóm gọn 1 câu:** `.catch` phía sau chuỗi bắt được lỗi từ `f1`, còn `f2` dạng tham số thứ hai thì không.

@@ -8,15 +8,17 @@ Let’s return to functions and study them more in-depth.
 
 Our first topic will be *recursion*.
 
-If you are not new to programming, then it is probably familiar and you could skip this chapter.
+Never heard of recursion? No problem — we’ll build it up from everyday examples.
 
-Recursion is a programming pattern that is useful in situations when a task can be naturally split into several tasks of the same kind, but simpler. Or when a task can be simplified into an easy action plus a simpler variant of the same task. Or, as we’ll see soon, to deal with certain data structures.
+**What is recursion?** Think of Russian nesting dolls. You open a doll and find a smaller doll inside. You keep opening until you reach the tiny solid doll that cannot be opened. Recursion is the same idea: a task that contains a smaller copy of itself, until one copy is so simple you can answer it directly.
 
-When a function solves a task, in the process it can call many other functions. A partial case of this is when a function calls *itself*. That’s called *recursion*.
+Recursion is a programming pattern for tasks that split naturally into smaller tasks of the same kind. Or into one easy action plus a simpler version of the same task. As we’ll see soon, it also helps with certain data structures.
+
+When a function solves a task, it can call many other functions on the way. A special case: the function calls *itself*. That’s called *recursion*.
 
 ## [Two ways of thinking](#two-ways-of-thinking)
 
-For something simple to start with – let’s write a function `pow(x, n)` that raises `x` to a natural power of `n`. In other words, multiplies `x` by itself `n` times.
+For something simple to start with – let’s write a function `pow(x, n)` that raises `x` to a natural power `n`. In other words, it multiplies `x` by itself `n` times. For instance:
 
 ```
 pow(2, 2) = 4
@@ -24,7 +26,7 @@ pow(2, 3) = 8
 pow(2, 4) = 16
 ```
 
-There are two ways to implement it.
+There are two ways to implement it — a loop or recursion:
 
 1. Iterative thinking: the `for` loop:
 
@@ -56,9 +58,7 @@ There are two ways to implement it.
    alert( pow(2, 3) ); // 8
    ```
 
-Please note how the recursive variant is fundamentally different.
-
-When `pow(x, n)` is called, the execution splits into two branches:
+The recursive variant works differently. When `pow(x, n)` is called, it splits into two branches:
 
 ```
               if n==1  = x
@@ -68,27 +68,25 @@ pow(x, n) =
               else     = x * pow(x, n - 1)
 ```
 
-1. If `n == 1`, then everything is trivial. It is called *the base* of recursion, because it immediately produces the obvious result: `pow(x, 1)` equals `x`.
-2. Otherwise, we can represent `pow(x, n)` as `x * pow(x, n - 1)`. In maths, one would write `xn = x * xn-1`. This is called *a recursive step*: we transform the task into a simpler action (multiplication by `x`) and a simpler call of the same task (`pow` with lower `n`). Next steps simplify it further and further until `n` reaches `1`.
+1. If `n == 1`, everything is done — we return `x`. This is *the base* of recursion. It stops the chain.
+2. Otherwise, we return `x * pow(x, n - 1)`. This is *a recursive step*: we do one multiplication and hand the smaller task (n−1) back to the same function. This keeps shrinking until `n` hits `1`.
 
-We can also say that `pow` *recursively calls itself* till `n == 1`.
+We can say that `pow` *recursively calls itself* until `n == 1`.
 
 ![](/article/recursion/recursion-pow.svg)
 
-For example, to calculate `pow(2, 4)` the recursive variant does these steps:
+For example, `pow(2, 4)` runs through these steps:
 
 1. `pow(2, 4) = 2 * pow(2, 3)`
 2. `pow(2, 3) = 2 * pow(2, 2)`
 3. `pow(2, 2) = 2 * pow(2, 1)`
 4. `pow(2, 1) = 2`
 
-So, the recursion reduces a function call to a simpler one, and then – to even more simpler, and so on, until the result becomes obvious.
+So recursion breaks a big call into a simpler call, then into an even simpler one, until the answer is obvious.
 
-Recursion is usually shorter
+**Recursion is usually shorter.** A recursive solution is usually shorter than an iterative one.
 
-A recursive solution is usually shorter than an iterative one.
-
-Here we can rewrite the same using the conditional operator `?` instead of `if` to make `pow(x, n)` more terse and still very readable:
+The recursive `pow` can be written more concisely with the conditional operator `?`:
 
 ```
 function pow(x, n) {
@@ -96,41 +94,43 @@ function pow(x, n) {
 }
 ```
 
-The maximal number of nested calls (including the first one) is called *recursion depth*. In our case, it will be exactly `n`.
+The maximal number of nested calls (including the first) is the *recursion depth*. In this case, it’s exactly `n`.
 
-The maximal recursion depth is limited by JavaScript engine. We can rely on it being 10000, some engines allow more, but 100000 is probably out of limit for the majority of them. There are automatic optimizations that help alleviate this (“tail calls optimizations”), but they are not yet supported everywhere and work only in simple cases.
+JavaScript limits recursion depth — roughly 10000 for most engines. Some allow more, but 100000 is usually too deep. There are optimizations for special cases (*tail call optimization*), but they are not widely supported yet.
 
-That limits the application of recursion, but it still remains very wide. There are many tasks where recursive way of thinking gives simpler code, easier to maintain.
+That limit is manageable. Recursion is still very useful — it often gives simpler, easier-to-maintain code.
+
+> **One-line summary:** Recursion means a function calls itself to solve a smaller version of the same task, stopping at a base case.
 
 ## [The execution context and stack](#the-execution-context-and-stack)
 
-Now let’s examine how recursive calls work. For that we’ll look under the hood of functions.
+Now let’s examine how recursive calls work. We’ll look under the hood of functions.
 
-The information about the process of execution of a running function is stored in its *execution context*.
+**What is an execution context?** Think of it as a small notebook the engine keeps for each running function. The notebook records where the function is in its code, what its variables hold, the value of `this`, and a few internal details.
 
-The [execution context](https://tc39.github.io/ecma262/#sec-execution-contexts) is an internal data structure that contains details about the execution of a function: where the control flow is now, the current variables, the value of `this` (we don’t use it here) and few other internal details.
+The [execution context](https://tc39.github.io/ecma262/#sec-execution-contexts) is an internal data structure that contains details about the execution of a function: where the control flow is now, the current variables, the value of `this` (we don’t use it here) and a few other internal details.
 
-One function call has exactly one execution context associated with it.
+One function call has exactly one execution context.
 
-When a function makes a nested call, the following happens:
+**What happens on a nested call?** Picture a stack of notebooks. When a function pauses to make a nested call, its notebook goes onto the pile. The new call gets a fresh notebook on top. When that call finishes, the top notebook is taken off and the paused function continues right where it stopped:
 
 - The current function is paused.
-- The execution context associated with it is remembered in a special data structure called *execution context stack*.
+- Its execution context is remembered in a structure called the *execution context stack*.
 - The nested call executes.
-- After it ends, the old execution context is retrieved from the stack, and the outer function is resumed from where it stopped.
+- After it ends, the old context is retrieved from the stack, and the outer function resumes where it stopped.
 
-Let’s see what happens during the `pow(2, 3)` call.
+Let’s watch this happen during the call `pow(2, 3)`.
 
 ### [pow(2, 3)](#pow-2-3)
 
-In the beginning of the call `pow(2, 3)` the execution context will store variables: `x = 2, n = 3`, the execution flow is at line `1` of the function.
+Here is the first call, step by step. At the start of `pow(2, 3)`, the context stores `x = 2, n = 3`, and the flow is at line `1` of the function.
 
 We can sketch it as:
 
 - Context: { x: 2, n: 3, at line 1 }
   pow(2, 3)
 
-That’s when the function starts to execute. The condition `n == 1` is falsy, so the flow continues into the second branch of `if`:
+The function starts. The condition `n == 1` is falsy, so the flow goes into the second branch of `if`:
 
 ```
 function pow(x, n) {
@@ -144,45 +144,49 @@ function pow(x, n) {
 alert( pow(2, 3) );
 ```
 
-The variables are same, but the line changes, so the context is now:
+The variables stay the same, but the line changes, so the context is now:
 
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-To calculate `x * pow(x, n - 1)`, we need to make a subcall of `pow` with new arguments `pow(2, 2)`.
+To calculate `x * pow(x, n - 1)`, the engine must first run the subcall `pow(2, 2)`.
+
+> **One-line summary:** The first call creates a context with `x=2, n=3`, then pauses to make the subcall `pow(2, 2)`.
 
 ### [pow(2, 2)](#pow-2-2)
 
-To do a nested call, JavaScript remembers the current execution context in the *execution context stack*.
+This is where the stack comes in. To do a nested call, JavaScript remembers the current execution context in the *execution context stack*.
 
-Here we call the same function `pow`, but it absolutely doesn’t matter. The process is the same for all functions:
+Here we call the same function `pow`, but that doesn’t matter. The process is the same for all functions:
 
 1. The current context is “remembered” on top of the stack.
-2. The new context is created for the subcall.
-3. When the subcall is finished – the previous context is popped from the stack, and its execution continues.
+2. A new context is created for the subcall.
+3. When the subcall finishes – the previous context is popped from the stack, and its execution continues.
 
-Here’s the context stack when we entered the subcall `pow(2, 2)`:
+Here’s the context stack when we enter the subcall `pow(2, 2)`:
 
 - Context: { x: 2, n: 2, at line 1 }
   pow(2, 2)
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-The new current execution context is on top (and bold), and previous remembered contexts are below.
+The new current context is on top (and bold), and the remembered contexts are below.
 
-When we finish the subcall – it is easy to resume the previous context, because it keeps both variables and the exact place of the code where it stopped.
+When the subcall finishes, resuming is easy. The old context keeps both the variables and the exact place in the code where it stopped.
 
 Please note:
 
-Here in the picture we use the word “line”, as in our example there’s only one subcall in line, but generally a single line of code may contain multiple subcalls, like `pow(…) + pow(…) + somethingElse(…)`.
+Here in the picture we use the word “line”, as our example has only one subcall per line. Generally, a single line may contain multiple subcalls, like `pow(…) + pow(…) + somethingElse(…)`.
 
-So it would be more precise to say that the execution resumes “immediately after the subcall”.
+So it’s more precise to say that execution resumes “immediately after the subcall”.
+
+> **One-line summary:** Each nested call pushes the paused context onto a stack; when the call ends, the previous context is popped and continues.
 
 ### [pow(2, 1)](#pow-2-1)
 
-The process repeats: a new subcall is made at line `5`, now with arguments `x=2`, `n=1`.
+The same story again. A new subcall is made at line `5`, now with arguments `x=2`, `n=1`.
 
-A new execution context is created, the previous one is pushed on top of the stack:
+A new execution context is created, and the previous one is pushed on top of the stack:
 
 - Context: { x: 2, n: 1, at line 1 }
   pow(2, 1)
@@ -193,9 +197,11 @@ A new execution context is created, the previous one is pushed on top of the sta
 
 There are 2 old contexts now and 1 currently running for `pow(2, 1)`.
 
+> **One-line summary:** The stack grows to three contexts: one running for `pow(2, 1)` and two paused ones waiting.
+
 ### [The exit](#the-exit)
 
-During the execution of `pow(2, 1)`, unlike before, the condition `n == 1` is truthy, so the first branch of `if` works:
+Now the base case fires. During the execution of `pow(2, 1)`, unlike before, the condition `n == 1` is truthy, so the first branch of `if` works:
 
 ```
 function pow(x, n) {
@@ -209,27 +215,27 @@ function pow(x, n) {
 
 There are no more nested calls, so the function finishes, returning `2`.
 
-As the function finishes, its execution context is not needed anymore, so it’s removed from the memory. The previous one is restored off the top of the stack:
+The context of `pow(2, 1)` is no longer needed, so it’s removed from memory. The previous one is restored off the top of the stack:
 
 - Context: { x: 2, n: 2, at line 5 }
   pow(2, 2)
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-The execution of `pow(2, 2)` is resumed. It has the result of the subcall `pow(2, 1)`, so it also can finish the evaluation of `x * pow(x, n - 1)`, returning `4`.
+The execution of `pow(2, 2)` resumes. It already has the result of the subcall `pow(2, 1)`, so it can finish `x * pow(x, n - 1)` and return `4`.
 
 Then the previous context is restored:
 
 - Context: { x: 2, n: 3, at line 5 }
   pow(2, 3)
 
-When it finishes, we have a result of `pow(2, 3) = 8`.
+When it finishes, we get `pow(2, 3) = 8`.
 
 The recursion depth in this case was: **3**.
 
-As we can see from the illustrations above, recursion depth equals the maximal number of context in the stack.
+Recursion depth equals the maximal number of contexts in the stack.
 
-Note the memory requirements. Contexts take memory. In our case, raising to the power of `n` actually requires the memory for `n` contexts, for all lower values of `n`.
+Mind the memory. Every context takes memory. Raising to the power of `n` needs memory for `n` contexts, one for each lower value of `n`.
 
 A loop-based algorithm is more memory-saving:
 
@@ -245,17 +251,19 @@ function pow(x, n) {
 }
 ```
 
-The iterative `pow` uses a single context changing `i` and `result` in the process. Its memory requirements are small, fixed and do not depend on `n`.
+The iterative `pow` uses a single context, changing `i` and `result` as it goes. Its memory needs are small and fixed — they don’t depend on `n`.
 
 **Any recursion can be rewritten as a loop. The loop variant usually can be made more effective.**
 
-…But sometimes the rewrite is non-trivial, especially when a function uses different recursive subcalls depending on conditions and merges their results or when the branching is more intricate. And the optimization may be unneeded and totally not worth the efforts.
+…But the rewrite is sometimes non-trivial. Especially when a function makes different recursive subcalls depending on conditions and merges their results, or when the branching is intricate. And the optimization may simply not be worth the effort.
 
-Recursion can give a shorter code, easier to understand and support. Optimizations are not required in every place, mostly we need a good code, that’s why it’s used.
+Recursion can give shorter code that is easier to understand and support. Optimizations are not needed in every place — good code matters more.
+
+> **One-line summary:** Every nested call stacks a context; depth equals the stack’s peak size, and loops are leaner but not always simpler to write.
 
 ## [Recursive traversals](#recursive-traversals)
 
-Another great application of the recursion is a recursive traversal.
+Another great application of recursion is a recursive traversal. It lets us walk through data that nests inside itself — like folders inside folders.
 
 Imagine, we have a company. The staff structure can be presented as an object:
 
@@ -288,26 +296,26 @@ let company = {
 
 In other words, a company has departments.
 
-- A department may have an array of staff. For instance, `sales` department has 2 employees: John and Alice.
-- Or a department may split into subdepartments, like `development` has two branches: `sites` and `internals`. Each of them has their own staff.
-- It is also possible that when a subdepartment grows, it divides into subsubdepartments (or teams).
+- A department may have an array of staff. For instance, the `sales` department has 2 employees: John and Alice.
+- Or a department may split into subdepartments, like `development` with two branches: `sites` and `internals`. Each has its own staff.
+- A subdepartment can keep growing and split into subsubdepartments (or teams).
 
-  For instance, the `sites` department in the future may be split into teams for `siteA` and `siteB`. And they, potentially, can split even more. That’s not on the picture, just something to have in mind.
+  For instance, the `sites` department may later split into teams for `siteA` and `siteB`. And they, potentially, can split even more. That’s not on the picture, just something to have in mind.
 
 Now let’s say we want a function to get the sum of all salaries. How can we do that?
 
-An iterative approach is not easy, because the structure is not simple. The first idea may be to make a `for` loop over `company` with nested subloop over 1st level departments. But then we need more nested subloops to iterate over the staff in 2nd level departments like `sites`… And then another subloop inside those for 3rd level departments that might appear in the future? If we put 3-4 nested subloops in the code to traverse a single object, it becomes rather ugly.
+An iterative approach is not easy, because the structure is not simple. The first idea may be a `for` loop over `company` with a nested subloop over 1st-level departments. But then we need more nested subloops for the staff in 2nd-level departments like `sites`… And another subloop inside those for 3rd-level departments that might appear in the future? Three or four nested loops to traverse a single object turns the code ugly.
 
-Let’s try recursion.
+Let’s try recursion. The trick: treat every department the same way, and let the function call itself on smaller pieces.
 
 As we can see, when our function gets a department to sum, there are two possible cases:
 
-1. Either it’s a “simple” department with an *array* of people – then we can sum the salaries in a simple loop.
-2. Or it’s *an object* with `N` subdepartments – then we can make `N` recursive calls to get the sum for each of the subdeps and combine the results.
+1. Either it’s a “simple” department with an *array* of people – then we sum the salaries in a simple loop.
+2. Or it’s *an object* with `N` subdepartments – then we make `N` recursive calls, get the sum for each, and combine the results.
 
-The 1st case is the base of recursion, the trivial case, when we get an array.
+The 1st case is the base of recursion: the trivial case, when we get an array.
 
-The 2nd case when we get an object is the recursive step. A complex task is split into subtasks for smaller departments. They may in turn split again, but sooner or later the split will finish at (1).
+The 2nd case, when we get an object, is the recursive step. A complex task is split into subtasks for smaller departments. They may split again, but sooner or later the split finishes at (1).
 
 The algorithm is probably even easier to read from the code:
 
@@ -342,18 +350,20 @@ Here’s the diagram of calls:
 
 ![](/article/recursion/recursive-salaries.svg)
 
-We can easily see the principle: for an object `{...}` subcalls are made, while arrays `[...]` are the “leaves” of the recursion tree, they give immediate result.
+The principle is easy to see: for an object `{...}` subcalls are made, while arrays `[...]` are the “leaves” of the recursion tree — they give an immediate result.
 
-Note that the code uses smart features that we’ve covered before:
+Note that the code uses smart features covered before:
 
 - Method `arr.reduce` explained in the chapter [Array methods](/array-methods) to get the sum of the array.
 - Loop `for(val of Object.values(obj))` to iterate over object values: `Object.values` returns an array of them.
 
+> **One-line summary:** Recursion walks nested structures by calling itself on each subpart — arrays end the chain, objects trigger more calls.
+
 ## [Recursive structures](#recursive-structures)
 
-A recursive (recursively-defined) data structure is a structure that replicates itself in parts.
+A recursive (recursively-defined) data structure is a structure that replicates itself in parts. Think of a tree: every branch holds smaller branches of the same kind.
 
-We’ve just seen it in the example of a company structure above.
+We’ve just seen it in the company structure above.
 
 A company *department* is:
 
@@ -370,7 +380,7 @@ In the HTML document, an *HTML-tag* may contain a list of:
 
 That’s once again a recursive definition.
 
-For better understanding, we’ll cover one more recursive structure named “Linked list” that might be a better alternative for arrays in some cases.
+For better understanding, we’ll cover one more recursive structure named “Linked list” — it can be a better alternative for arrays in some cases.
 
 ### [Linked list](#linked-list)
 
@@ -382,11 +392,11 @@ The natural choice would be an array:
 let arr = [obj1, obj2, obj3];
 ```
 
-…But there’s a problem with arrays. The “delete element” and “insert element” operations are expensive. For instance, `arr.unshift(obj)` operation has to renumber all elements to make room for a new `obj`, and if the array is big, it takes time. Same with `arr.shift()`.
+…But arrays have a weak spot: deleting and inserting elements in the middle is expensive. For instance, `arr.unshift(obj)` must renumber all elements to make room for a new `obj`. If the array is big, it takes time. Same with `arr.shift()`.
 
-The only structural modifications that do not require mass-renumbering are those that operate with the end of array: `arr.push/pop`. So an array can be quite slow for big queues, when we have to work with the beginning.
+Think of a row of numbered seats: add one seat at the front and every seat number after it changes. Only operations at the end of the array (`arr.push/pop`) avoid this renumbering. So arrays can be quite slow for big queues, when we have to work with the beginning.
 
-Alternatively, if we really need fast insertion/deletion, we can choose another data structure called a [linked list](https://en.wikipedia.org/wiki/Linked_list).
+Alternatively, if we really need fast insertion/deletion, we can choose another data structure called a [linked list](https://en.wikipedia.org/wiki/Linked_list). It’s like a treasure hunt: each clue contains a value and a pointer to the next clue.
 
 The *linked list element* is recursively defined as an object with:
 
@@ -425,7 +435,7 @@ list.next.next.next = { value: 4 };
 list.next.next.next.next = null;
 ```
 
-Here we can even more clearly see that there are multiple objects, each one has the `value` and `next` pointing to the neighbour. The `list` variable is the first object in the chain, so following `next` pointers from it we can reach any element.
+Here we can even more clearly see that there are multiple objects, each with a `value` and a `next` pointing to its neighbour. The `list` variable is the first object in the chain, so following `next` pointers from it we can reach any element.
 
 The list can be easily split into multiple parts and later joined back:
 
@@ -468,11 +478,11 @@ list.next = list.next.next;
 
 We made `list.next` jump over `1` to value `2`. The value `1` is now excluded from the chain. If it’s not stored anywhere else, it will be automatically removed from the memory.
 
-Unlike arrays, there’s no mass-renumbering, we can easily rearrange elements.
+Unlike arrays, there’s no mass-renumbering. Rearranging elements is easy.
 
 Naturally, lists are not always better than arrays. Otherwise everyone would use only lists.
 
-The main drawback is that we can’t easily access an element by its number. In an array that’s easy: `arr[n]` is a direct reference. But in the list we need to start from the first item and go `next` `N` times to get the Nth element.
+The main drawback: we can’t easily access an element by its number. In an array that’s easy — `arr[n]` is a direct reference. In the list we must start from the first item and follow `next` `N` times to reach the Nth element. Like a treasure hunt: to see clue #50, you must follow clues 1 through 49 first.
 
 …But we don’t always need such operations. For instance, when we need a queue or even a [deque](https://en.wikipedia.org/wiki/Double-ended_queue) – the ordered structure that must allow very fast adding/removing elements from both ends, but access to its middle is not needed.
 
@@ -482,13 +492,15 @@ Lists can be enhanced:
 - We can also add a variable named `tail` referencing the last element of the list (and update it when adding/removing elements from the end).
 - …The data structure may vary according to our needs.
 
+> **One-line summary:** A linked list chains objects via `next` pointers — cheap inserts and removals anywhere, but no fast access by index.
+
 ## [Summary](#summary)
 
 Terms:
 
-- *Recursion* is a programming term that means calling a function from itself. Recursive functions can be used to solve tasks in elegant ways.
+- *Recursion* is a programming term that means calling a function from itself. It’s the nesting-dolls idea in code: the function hands a smaller version of the task to itself.
 
-  When a function calls itself, that’s called a *recursion step*. The *basis* of recursion is function arguments that make the task so simple that the function does not make further calls.
+  When a function calls itself, that’s called a *recursion step*. The *basis* of recursion is function arguments that make the task so simple that the function does not make further calls — like the tiny doll that can’t be opened.
 - A [recursively-defined](https://en.wikipedia.org/wiki/Recursive_data_type) data structure is a data structure that can be defined using itself.
 
   For instance, the linked list can be defined as a data structure consisting of an object referencing a list (or null).
@@ -497,11 +509,13 @@ Terms:
   list = { value, next -> list }
   ```
 
-  Trees like HTML elements tree or the department tree from this chapter are also naturally recursive: they have branches and every branch can have other branches.
+  Trees like the HTML elements tree or the department tree from this chapter are also naturally recursive: they have branches and every branch can have other branches.
 
   Recursive functions can be used to walk them as we’ve seen in the `sumSalary` example.
 
-Any recursive function can be rewritten into an iterative one. And that’s sometimes required to optimize stuff. But for many tasks a recursive solution is fast enough and easier to write and support.
+Any recursive function can be rewritten into an iterative one. That’s sometimes required to optimize stuff. But for many tasks a recursive solution is fast enough and easier to write and support.
+
+> **One-line summary:** Recursion = a function calling itself with a simpler input, stopping at a base case; recursive data structures are ones defined in terms of themselves.
 
 ---
 
@@ -585,15 +599,19 @@ alert( sumTo(100) );
 
 P.S. Naturally, the formula is the fastest solution. It uses only 3 operations for any number `n`. The math helps!
 
-The loop variant is the second in terms of speed. In both the recursive and the loop variant we sum the same numbers. But the recursion involves nested calls and execution stack management. That also takes resources, so it’s slower.
+The loop variant is second in speed. Both the recursive and the loop variant sum the same numbers. But recursion involves nested calls and execution stack management. That takes resources too, so it’s slower.
 
-P.P.S. Some engines support the “tail call” optimization: if a recursive call is the very last one in the function, with no other calculations performed, then the outer function will not need to resume the execution, so the engine doesn’t need to remember its execution context. That removes the burden on memory. But if the JavaScript engine does not support tail call optimization (most of them don’t), there will be an error: maximum stack size exceeded, because there’s usually a limitation on the total stack size.
+P.P.S. Some engines support the “tail call” optimization: if a recursive call is the very last operation in the function, the outer function has nothing left to do after it, so the engine doesn’t need to remember its execution context. That removes the burden on memory. But most engines don’t support it — then `sumTo(100000)` fails with the error “maximum stack size exceeded”, because there’s usually a limitation on the total stack size.
+
+> **One-line summary:** Three ways to sum 1..n — formula is fastest, loop next, recursion slowest and stack-limited.
 
 ### [Calculate factorial](#calculate-factorial)
 
 importance: 4
 
 The [factorial](https://en.wikipedia.org/wiki/Factorial) of a natural number is a number multiplied by `"number minus one"`, then by `"number minus two"`, and so on till `1`. The factorial of `n` is denoted as `n!`
+
+For example, `4!` (say: “four factorial”) is just `4 * 3 * 2 * 1`.
 
 We can write a definition of factorial like this:
 
@@ -623,7 +641,7 @@ solution
 
 By definition, a factorial `n!` can be written as `n * (n-1)!`.
 
-In other words, the result of `factorial(n)` can be calculated as `n` multiplied by the result of `factorial(n-1)`. And the call for `n-1` can recursively descend lower, and lower, till `1`.
+In other words, `factorial(n)` is `n` multiplied by the result of `factorial(n-1)`. And the call for `n-1` can recursively descend lower and lower, till `1`.
 
 ```
 function factorial(n) {
@@ -633,7 +651,7 @@ function factorial(n) {
 alert( factorial(5) ); // 120
 ```
 
-The basis of recursion is the value `1`. We can also make `0` the basis here, doesn’t matter much, but gives one more recursive step:
+The basis of recursion is the value `1`. We can also make `0` the basis here. Doesn’t matter much, but gives one more recursive step:
 
 ```
 function factorial(n) {
@@ -642,6 +660,8 @@ function factorial(n) {
 
 alert( factorial(5) ); // 120
 ```
+
+> **One-line summary:** Factorial is `n * (n-1)!` — a textbook recursion with `1` as the base case.
 
 ### [Fibonacci numbers](#fibonacci-numbers)
 
@@ -669,7 +689,7 @@ P.S. The function should be fast. The call to `fib(77)` should take no more than
 
 solution
 
-The first solution we could try here is the recursive one.
+The first solution we could try is the recursive one.
 
 Fibonacci numbers are recursive by definition:
 
@@ -683,9 +703,9 @@ alert( fib(7) ); // 13
 // fib(77); // will be extremely slow!
 ```
 
-…But for big values of `n` it’s very slow. For instance, `fib(77)` may hang up the engine for some time eating all CPU resources.
+…But for big values of `n` it’s very slow. For instance, `fib(77)` may hang the engine for some time, eating all CPU resources.
 
-That’s because the function makes too many subcalls. The same values are re-evaluated again and again.
+Why? The function makes too many subcalls. The same values are re-evaluated again and again — like solving the same homework exercise over and over instead of keeping the answer.
 
 For instance, let’s see a piece of calculations for `fib(5)`:
 
@@ -696,21 +716,21 @@ fib(4) = fib(3) + fib(2)
 ...
 ```
 
-Here we can see that the value of `fib(3)` is needed for both `fib(5)` and `fib(4)`. So `fib(3)` will be called and evaluated two times completely independently.
+Here we can see that `fib(3)` is needed for both `fib(5)` and `fib(4)`. So `fib(3)` will be called and evaluated two times, completely independently.
 
 Here’s the full recursion tree:
 
 ![](/task/fibonacci-numbers/fibonacci-recursion-tree.svg)
 
-We can clearly notice that `fib(3)` is evaluated two times and `fib(2)` is evaluated three times. The total amount of computations grows much faster than `n`, making it enormous even for `n=77`.
+Notice: `fib(3)` is evaluated two times, `fib(2)` three times. The total amount of computations grows much faster than `n` — enormous already for `n=77`.
 
-We can optimize that by remembering already-evaluated values: if a value of say `fib(3)` is calculated once, then we can just reuse it in future computations.
+Two fixes are possible. We can optimize by remembering already-evaluated values: if `fib(3)` was calculated once, just reuse it later.
 
-Another variant would be to give up recursion and use a totally different loop-based algorithm.
+Another variant: give up recursion and use a totally different loop-based algorithm.
 
-Instead of going from `n` down to lower values, we can make a loop that starts from `1` and `2`, then gets `fib(3)` as their sum, then `fib(4)` as the sum of two previous values, then `fib(5)` and goes up and up, till it gets to the needed value. On each step we only need to remember two previous values.
+Instead of going from `n` down to lower values, we can make a loop that starts from `1` and `2`, gets `fib(3)` as their sum, then `fib(4)` as the sum of two previous values, then `fib(5)` — and so on up to the needed value. On each step we only need to remember two previous values.
 
-Here are the steps of the new algorithm in details.
+Here are the steps of the new algorithm in detail.
 
 The start:
 
@@ -755,7 +775,7 @@ c = a + b; // c = fib(5)
 */
 ```
 
-…And so on until we get the needed value. That’s much faster than recursion and involves no duplicate computations.
+…And so on until we get the needed value. Much faster than recursion, with no duplicate computations.
 
 The full code:
 
@@ -779,6 +799,8 @@ alert( fib(77) ); // 5527939700884757
 The loop starts with `i=3`, because the first and the second sequence values are hard-coded into variables `a=1`, `b=1`.
 
 The approach is called [dynamic programming bottom-up](https://en.wikipedia.org/wiki/Dynamic_programming).
+
+> **One-line summary:** Naive recursion recomputes the same Fibonacci values repeatedly; a bottom-up loop that remembers two values is far faster.
 
 ### [Output a single-linked list](#output-a-single-linked-list)
 
@@ -844,7 +866,7 @@ function printList(list) {
 printList(list);
 ```
 
-Please note that we use a temporary variable `tmp` to walk over the list. Technically, we could use a function parameter `list` instead:
+Please note that we use a temporary variable `tmp` to walk over the list. It’s like a finger sliding along the chain. Technically, we could reuse the function parameter `list` instead:
 
 ```
 function printList(list) {
@@ -857,11 +879,11 @@ function printList(list) {
 }
 ```
 
-…But that would be unwise. In the future we may need to extend a function, do something else with the list. If we change `list`, then we lose such ability.
+…But that would be unwise. In the future we may need to extend the function and do something else with the list. If we change `list`, we lose that ability.
 
-Talking about good variable names, `list` here is the list itself. The first element of it. And it should remain like that. That’s clear and reliable.
+Talking about good variable names: `list` here is the list itself — its first element — and it should remain like that. That’s clear and reliable.
 
-From the other side, the role of `tmp` is exclusively a list traversal, like `i` in the `for` loop.
+The role of `tmp` is purely a list traversal, like `i` in the `for` loop.
 
 Recursive solution
 
@@ -899,9 +921,11 @@ printList(list);
 
 Now what’s better?
 
-Technically, the loop is more effective. These two variants do the same, but the loop does not spend resources for nested function calls.
+Technically, the loop is more effective. The two variants do the same, but the loop doesn’t spend resources on nested function calls.
 
-From the other side, the recursive variant is shorter and sometimes easier to understand.
+On the other hand, the recursive variant is shorter and sometimes easier to understand.
+
+> **One-line summary:** Both a loop and recursion can print the list; the loop is faster, recursion is shorter.
 
 ### [Output a single-linked list in the reverse order](#output-a-single-linked-list-in-the-reverse-order)
 
@@ -919,7 +943,7 @@ Using a recursion
 
 The recursive logic is a little bit tricky here.
 
-We need to first output the rest of the list and *then* output the current one:
+We need to first output the rest of the list and *then* output the current one. Recursion handles the waiting for us: each nested call “holds” its own item until the deeper ones finish.
 
 ```
 let list = {
@@ -952,11 +976,11 @@ Using a loop
 
 #### Using a loop
 
-The loop variant is also a little bit more complicated than the direct output.
+The loop variant is a little bit more complicated than the direct output.
 
-There is no way to get the last value in our `list`. We also can’t “go back”.
+There is no way to get the last value in our `list`. We also can’t “go back” — a one-way street with no U-turns.
 
-So what we can do is to first go through the items in the direct order and remember them in an array, and then output what we remembered in the reverse order:
+So what we can do is first go through the items in the direct order and remember them in an array, then output what we remembered in the reverse order:
 
 ```
 let list = {
@@ -991,3 +1015,5 @@ printReverseList(list);
 ```
 
 Please note that the recursive solution actually does exactly the same: it follows the list, remembers the items in the chain of nested calls (in the execution context stack), and then outputs them.
+
+> **One-line summary:** Reverse output needs to “reach the end first” — recursion does it with the call stack, a loop does it with an array.

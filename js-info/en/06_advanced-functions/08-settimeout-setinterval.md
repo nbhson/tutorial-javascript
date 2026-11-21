@@ -4,22 +4,28 @@
 
 <!-- fetched: 2026-09-14 -->
 
-We may decide to execute a function not right now, but at a certain time later. That’s called “scheduling a call”.
+Sometimes we don't want a function to run right now. We want it to run later, at a specific moment. That's called "scheduling a call".
+
+Think of it like setting an alarm clock before bed: the phone is quiet now, but it will ring at the right time.
 
 There are two methods for it:
 
-- `setTimeout` allows us to run a function once after the interval of time.
-- `setInterval` allows us to run a function repeatedly, starting after the interval of time, then repeating continuously at that interval.
+- `setTimeout` runs a function once, after a waiting time.
+- `setInterval` runs a function again and again, repeating at that same waiting time.
 
 These methods are not a part of JavaScript specification. But most environments have the internal scheduler and provide these methods. In particular, they are supported in all browsers and Node.js.
 
 ## [setTimeout](#settimeout)
+
+This section shows how to use `setTimeout` — the tool for "run this later, once". You'll use it constantly for delayed actions.
 
 The syntax:
 
 ```
 let timerId = setTimeout(func|code, [delay], [arg1], [arg2], ...)
 ```
+
+Read the syntax like an order form: what to run, how long to wait, then extra inputs.
 
 Parameters:
 
@@ -69,7 +75,7 @@ setTimeout(() => alert('Hello'), 1000);
 
 Pass a function, but don’t run it
 
-Novice developers sometimes make a mistake by adding brackets `()` after the function:
+Novice developers sometimes make a mistake by adding brackets `()` after the function. Here's why that breaks: `setTimeout` wants the meal itself, not the meal already eaten.
 
 ```
 // wrong!
@@ -78,7 +84,13 @@ setTimeout(sayHi(), 1000);
 
 That doesn’t work, because `setTimeout` expects a reference to a function. And here `sayHi()` runs the function, and the *result of its execution* is passed to `setTimeout`. In our case the result of `sayHi()` is `undefined` (the function returns nothing), so nothing is scheduled.
 
+So the rule is simple: hand over the function's name, without `()`.
+
+> **One-line summary:** `setTimeout(func, delay)` tells the browser "run `func` after `delay` milliseconds — but pass the function itself, never call it."
+
 ### [Canceling with clearTimeout](#canceling-with-cleartimeout)
+
+Sometimes plans change. This section shows how to cancel a scheduled call before it fires — like stopping an alarm you no longer need.
 
 A call to `setTimeout` returns a “timer identifier” `timerId` that we can use to cancel the execution.
 
@@ -105,7 +117,11 @@ Again, there is no universal specification for these methods, so that’s fine.
 
 For browsers, timers are described in the [timers section](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) of HTML Living Standard.
 
+> **One-line summary:** `setTimeout` hands back a timer id, and `clearTimeout(id)` cancels the call before it happens.
+
 ## [setInterval](#setinterval)
+
+This section covers `setInterval` — the tool for repeating actions, like a clock that ticks forever until you unplug it.
 
 The `setInterval` method has the same syntax as `setTimeout`:
 
@@ -133,7 +149,11 @@ In most browsers, including Chrome and Firefox the internal timer continues “t
 
 So if you run the code above and don’t dismiss the `alert` window for some time, then the next `alert` will be shown immediately as you do it. The actual interval between alerts will be shorter than 2 seconds.
 
+> **One-line summary:** `setInterval` repeats the function every `delay` ms, and `clearInterval(id)` stops the loop.
+
 ## [Nested setTimeout](#nested-settimeout)
+
+This section shows a second way to repeat actions: a `setTimeout` that schedules itself again. It gives you more control than `setInterval`.
 
 There are two ways of running something regularly.
 
@@ -205,6 +225,8 @@ Did you notice?
 
 **The real delay between `func` calls for `setInterval` is less than in the code!**
 
+Why? Think of it like a work shift: the timer starts counting from the *beginning* of each run, not the end. So the time `func` spends working "eats" part of the 100ms break.
+
 That’s normal, because the time taken by `func`’s execution “consumes” a part of the interval.
 
 It is possible that `func`’s execution turns out to be longer than we expected and takes more than 100ms.
@@ -219,9 +241,13 @@ And here is the picture for the nested `setTimeout`:
 
 **The nested `setTimeout` ensures a minimum delay (100ms here) between the end of one call and the beginning of the subsequent one.**
 
+That’s because a new call is planned at the end of the previous one. With `setInterval` the next run is booked from the start time; with nested `setTimeout` it's booked after the work is done.
+
 That’s because a new call is planned at the end of the previous one.
 
 Garbage collection and setInterval/setTimeout callback
+
+First, a quick term: *garbage collection* is JavaScript's automatic cleaner. It throws variables away once nothing refers to them anymore — like the city collecting trash nobody claims.
 
 When a function is passed in `setInterval/setTimeout`, an internal reference is created to it and saved in the scheduler. It prevents the function from being garbage collected, even if there are no other references to it.
 
@@ -234,7 +260,13 @@ For `setInterval` the function stays in memory until `clearInterval` is called.
 
 There’s a side effect. A function references the outer lexical environment, so, while it lives, outer variables live too. They may take much more memory than the function itself. So when we don’t need the scheduled function anymore, it’s better to cancel it, even if it’s very small.
 
+Think of it like a gym locker: the scheduler holds the key, so the locker (and everything inside) stays occupied until you cancel the timer.
+
+> **One-line summary:** The scheduler keeps a reference to your callback, so cancel timers you no longer need or their data stays in memory.
+
 ## [Zero delay setTimeout](#zero-delay-settimeout)
+
+This section explains `setTimeout(func, 0)` — a way to say "run this right after the current script finishes", not "run this instantly".
 
 There’s a special use case: `setTimeout(func, 0)`, or just `setTimeout(func)`.
 
@@ -252,11 +284,15 @@ alert("Hello");
 
 The first line “puts the call into calendar after 0ms”. But the scheduler will only “check the calendar” after the current script is complete, so `"Hello"` is first, and `"World"` – after it.
 
+Picture a restaurant: your order goes in first ("World"), but the chef finishes the dish already on the stove ("Hello") before starting yours.
+
 There are also advanced browser-related use cases of zero-delay timeout, that we’ll discuss in the chapter [Event loop: microtasks and macrotasks](/event-loop).
 
 Zero delay is in fact not zero (in a browser)
 
 In the browser, there’s a limitation of how often nested timers can run. The [HTML Living Standard](https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#timers) says: “after five nested timers, the interval is forced to be at least 4 milliseconds.”.
+
+So after five nested timers, the browser slows you down on purpose — like a tollgate that caps your speed after the fifth car.
 
 Let’s demonstrate what it means with the example below. The `setTimeout` call in it re-schedules itself with zero delay. Each call remembers the real time from the previous one in the `times` array. What do the real delays look like? Let’s see:
 
@@ -283,7 +319,11 @@ That limitation comes from ancient times and many scripts rely on it, so it exis
 
 For server-side JavaScript, that limitation does not exist, and there exist other ways to schedule an immediate asynchronous job, like [setImmediate](https://nodejs.org/api/timers.html#timers_setimmediate_callback_args) for Node.js. So this note is browser-specific.
 
+> **One-line summary:** "Zero delay" really means "as soon as possible, after the current script" — and in browsers it's at least 4ms after five nested timers.
+
 ## [Summary](#summary)
+
+This section recaps the whole chapter: the four timer facts worth remembering.
 
 - Methods `setTimeout(func, delay, ...args)` and `setInterval(func, delay, ...args)` allow us to run the `func` once/regularly after `delay` milliseconds.
 - To cancel the execution, we should call `clearTimeout/clearInterval` with the value returned by `setTimeout/setInterval`.
@@ -301,6 +341,10 @@ For example, the in-browser timer may slow down for a lot of reasons:
 
 All that may increase the minimal timer resolution (the minimal delay) to 300ms or even 1000ms depending on the browser and OS-level performance settings.
 
+So treat timer delays as "at least this long", never as an exact promise. Real-world examples: your laptop on battery saving mode is like a phone on low power — it drags its feet.
+
+> **One-line summary:** Timers schedule work for later, but the exact delay is a minimum, not a guarantee.
+
 ---
 
 ---
@@ -312,6 +356,8 @@ All that may increase the minimal timer resolution (the minimal delay) to 300ms 
 ### [Output every second](#output-every-second)
 
 importance: 5
+
+Here you'll practice both repeating styles from the chapter by printing numbers once per second.
 
 Write a function `printNumbers(from, to)` that outputs a number every second, starting from `from` and ending with `to`.
 
@@ -362,6 +408,8 @@ printNumbers(5, 10);
 
 Note that in both solutions, there is an initial delay before the first output. The function is called after `1000ms` the first time.
 
+That's like a microwave: it starts counting before it beeps, not the other way around.
+
 If we also want the function to run immediately, then we can add an additional call on a separate line, like this:
 
 ```
@@ -383,9 +431,13 @@ function printNumbers(from, to) {
 printNumbers(5, 10);
 ```
 
+> **One-line summary:** Both `setInterval` and nested `setTimeout` can print every second; call the function once extra if you want the first number immediately.
+
 ### [What will setTimeout show?](#what-will-settimeout-show)
 
 importance: 5
+
+This task checks the key rule: `setTimeout` never interrupts running code. It waits its turn, like a customer in a queue.
 
 In the code below there’s a `setTimeout` call scheduled, then a heavy calculation is run, that takes more than 100ms to finish.
 
@@ -412,6 +464,8 @@ solution
 
 Any `setTimeout` will run only after the current code has finished.
 
+The loop is the "current code", so the timer waits for it — even though 100ms passed long ago. It's like a delivery driver: they arrive in 100ms, but wait outside until you finish your meeting.
+
 The `i` will be the last one: `100000000`.
 
 ```
@@ -424,3 +478,5 @@ for(let j = 0; j < 100000000; j++) {
   i++;
 }
 ```
+
+> **One-line summary:** Answer 1 — the callback runs after the loop, so it shows the final value `100000000`.

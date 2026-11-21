@@ -4,25 +4,25 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Như chúng ta đã biết, các đối tượng có thể lưu trữ các thuộc tính.
+Object có thể lưu trữ các thuộc tính — bạn đã biết điều đó.
 
-Cho đến nay, một thuộc tính là một cặp "key-value" đơn giản đối với chúng ta. Nhưng một thuộc tính đối tượng thực sự là một thứ linh hoạt và mạnh mẽ hơn nhiều.
+Đến giờ, một thuộc tính chỉ là cặp "key-value". Hãy hình dung nó như một hộc tủ: tên hộc là key, đồ bên trong là value. Thực ra, một thuộc tính còn chứa nhiều thông tin hơn thế.
 
-Trong chương này, chúng ta sẽ nghiên cứu các tùy chọn cấu hình bổ sung, và trong chương tiếp theo, chúng ta sẽ xem cách biến chúng thành các hàm getter/setter một cách vô hình.
+Chương này nói về các công tắc cấu hình đi kèm thuộc tính. Biết chúng giúp bạn khoá giá trị, ẩn thuộc tính khỏi vòng lặp. Chương sau sẽ biến chúng thành hàm getter/setter vô hình.
 
 ## [cờ thuộc tính](#property-flags)
 
-Thuộc tính đối tượng, ngoài **`value`**, có ba thuộc tính đặc biệt (được gọi là "cờ"):
+Mỗi thuộc tính của object, ngoài **`value`**, còn có ba thuộc tính đặc biệt (gọi là "cờ"). Cờ giống ba công tắc gắn trên hộc tủ: bật hay tắt sẽ quyết định bạn được làm gì với hộc đó.
 
 - **`writable`** – nếu `true`, giá trị có thể thay đổi, nếu không thì chỉ đọc.
 - **`enumerable`** – nếu `true`, thì được liệt kê trong các vòng lặp, nếu không thì không.
 - **`configurable`** – nếu `true`, thuộc tính có thể bị xóa và các thuộc tính này có thể được sửa đổi, nếu không thì không.
 
-Chúng ta chưa thấy chúng vì nói chung chúng không hiện ra. Khi chúng ta tạo một thuộc tính "theo cách thông thường", tất cả đều là `true`. Nhưng chúng ta cũng có thể thay đổi chúng bất cứ lúc nào.
+Bạn chưa từng thấy chúng vì chúng thường ẩn đi. Giống như vali có khoá kéo mà bạn chưa từng bật. Khi tạo thuộc tính "theo cách thông thường", cả ba cờ đều là `true`. Bạn cũng có thể đổi chúng bất cứ lúc nào.
 
-Đầu tiên, hãy xem cách lấy các cờ đó.
+Trước tiên, hãy xem cách đọc các cờ đó.
 
-Phương thức [Object.getOwnPropertyDescriptor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor) cho phép truy vấn *toàn bộ* thông tin về một thuộc tính.
+Phương thức [Object.getOwnPropertyDescriptor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor) cho phép truy vấn *toàn bộ* thông tin về một thuộc tính. Nó giống soi bảng thông số sản phẩm: đưa tên thuộc tính vào, nó trả về mọi chi tiết.
 
 Cú pháp là:
 
@@ -36,7 +36,7 @@ let descriptor = Object.getOwnPropertyDescriptor(obj, propertyName);
 `propertyName`
 :   Tên của thuộc tính.
 
-Giá trị trả về là một đối tượng mô tả "thuộc tính" (property descriptor): nó chứa giá trị và tất cả các cờ.
+Giá trị trả về là một đối tượng gọi là "property descriptor" (bản mô tả thuộc tính). Bạn cứ hiểu nó như tờ khai chi tiết của hộc tủ: ghi đầy đủ giá trị và cả ba cờ.
 
 Ví dụ:
 
@@ -58,7 +58,7 @@ alert( JSON.stringify(descriptor, null, 2 ) );
 */
 ```
 
-Để thay đổi các cờ, chúng ta có thể sử dụng [Object.defineProperty](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty).
+Để đổi các cờ, dùng [Object.defineProperty](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperty). Nó giống như người quản lý tủ: chìa khoá cài đặt từng công tắc cho thuộc tính.
 
 Cú pháp là:
 
@@ -72,7 +72,7 @@ Object.defineProperty(obj, propertyName, descriptor)
 `descriptor`
 :   Đối tượng mô tả thuộc tính để áp dụng.
 
-Nếu thuộc tính tồn tại, `defineProperty` cập nhật các cờ của nó. Nếu không, nó tạo thuộc tính mới với giá trị và cờ đã cho; trong trường hợp đó, nếu một cờ không được cung cấp, nó được giả định là `false`.
+Nếu thuộc tính đã tồn tại, `defineProperty` cập nhật các cờ của nó. Nếu chưa có, nó tạo thuộc tính mới với giá trị và cờ đã cho. Lưu ý quan trọng: cờ nào không khai báo sẽ thành `false` — như quên bật công tắc, mặc định là tắt.
 
 Ví dụ, đây là thuộc tính `name` được tạo với tất cả các cờ falsy:
 
@@ -96,13 +96,15 @@ alert( JSON.stringify(descriptor, null, 2 ) );
  */
 ```
 
-So sánh với `user.name` được tạo "bình thường" ở trên: giờ đây tất cả các cờ đều là falsy. Nếu đó không phải là những gì chúng ta muốn thì tốt hơn là đặt chúng thành `true` trong `descriptor`.
+So sánh với `user.name` được tạo "bình thường" ở trên: giờ đây tất cả các cờ đều là falsy. Nếu đó không phải điều bạn muốn, hãy đặt chúng thành `true` trong `descriptor`.
 
-Giờ hãy xem hiệu ứng của các cờ qua ví dụ.
+Giờ hãy xem hiệu ứng của từng cờ qua ví dụ.
+
+> **Tóm gọn 1 câu:** Mỗi thuộc tính có ba cờ (writable, enumerable, configurable) điều khiển việc ghi, liệt kê và xóa — dùng `getOwnPropertyDescriptor` để đọc và `defineProperty` để đổi, nhưng cờ thiếu khi tạo mới sẽ là `false`.
 
 ## [Không thể ghi](#non-writable)
 
-Hãy làm cho `user.name` không thể ghi (không thể gán lại) bằng cách thay đổi cờ `writable`:
+Mục này cho thấy cờ `writable` có tác dụng gì. Hãy khoá `user.name` lại — tức là không ai gán giá trị mới được:
 
 ```
 let user = {
@@ -116,11 +118,11 @@ Object.defineProperty(user, "name", {
 user.name = "Pete"; // Error: Cannot assign to read only property 'name'
 ```
 
-Giờ không ai có thể thay đổi tên của người dùng của chúng ta, trừ khi họ áp dụng `defineProperty` của riêng họ để ghi đè lên cái của chúng ta.
+Giờ không ai thay được tên của user, trừ khi họ dùng `defineProperty` của riêng mình để ghi đè.
 
 Lỗi chỉ xuất hiện trong chế độ strict
 
-Ở chế độ không strict, không có lỗi xảy ra khi ghi vào các thuộc tính không thể ghi và tương tự. Nhưng hoạt động vẫn sẽ không thành công. Các hành động vi phạm cờ chỉ bị bỏ qua một cách im lặng trong chế độ không strict.
+Ở chế độ không strict, việc ghi vào thuộc tính không thể ghi không báo lỗi. Nhưng thao tác vẫn thất bại. Giống đẩy cửa đã khoá: không ai la, nhưng cửa chẳng mở. Hành vi vi phạm cờ bị bỏ qua im lặng trong chế độ không strict.
 
 Đây là cùng một ví dụ, nhưng thuộc tính được tạo từ đầu:
 
@@ -138,11 +140,15 @@ alert(user.name); // John
 user.name = "Pete"; // Error
 ```
 
+> **Tóm gọn 1 câu:** Đặt `writable: false` là khoá giá trị thuộc tính lại — gán mới báo lỗi trong strict mode và thất bại lặng lẽ ở chế độ thường.
+
 ## [Không liệt kê được](#non-enumerable)
+
+Mục này nói về cờ `enumerable`: nó quyết định thuộc tính có bị "bắt gặp" khi chạy vòng lặp `for..in` hay không. Cần nó khi bạn muốn giữ một thuộc tính mà không cho nó lộn xộn danh sách key.
 
 Giờ hãy thêm `toString` tùy chỉnh vào `user`.
 
-Theo mặc định, `toString` tích hợp sẵn cho các đối tượng là không liệt kê được, nó không hiện ra trong `for..in`. Nhưng nếu chúng ta thêm một `toString` của riêng mình, thì theo mặc định nó sẽ hiện ra trong `for..in`, như thế này:
+Thông thường, `toString` tích hợp sẵn của object là không liệt kê được — nó không hiện trong `for..in`. Nhưng nếu bạn thêm `toString` của riêng mình, mặc định nó sẽ hiện ra trong `for..in`, như thế này:
 
 ```
 let user = {
@@ -156,7 +162,7 @@ let user = {
 for (let key in user) alert(key); // name, toString
 ```
 
-Nếu chúng ta không thích điều đó, thì chúng ta có thể đặt `enumerable:false`. Khi đó nó sẽ không xuất hiện trong vòng lặp `for..in`, giống như cái tích hợp sẵn:
+Nếu không thích điều đó, hãy đặt `enumerable:false`. Khi đó nó biến mất khỏi vòng lặp `for..in`, giống như bản tích hợp sẵn:
 
 ```
 let user = {
@@ -174,17 +180,21 @@ Object.defineProperty(user, "toString", {
 for (let key in user) alert(key); // name
 ```
 
-Các thuộc tính không liệt kê được cũng bị loại trừ từ `Object.keys`:
+Các thuộc tính không liệt kê được cũng bị loại trừ khỏi `Object.keys`:
 
 ```
 alert(Object.keys(user)); // name
 ```
 
+> **Tóm gọn 1 câu:** `enumerable: false` ẩn thuộc tính khỏi `for..in` và `Object.keys`, hữu ích khi bạn muốn thuộc tính "làm việc thầm lặng".
+
 ## [Không thể cấu hình](#non-configurable)
+
+Mục này về cờ `configurable` — công tắc mạnh nhất, quyết định thuộc tính có bị xóa hay đổi cờ được không. Biết nó giúp bạn hiểu vì sao `Math.PI` không thể chỉnh.
 
 Cờ không thể cấu hình (`configurable:false`) đôi khi được đặt sẵn cho các đối tượng và thuộc tính tích hợp sẵn.
 
-Một thuộc tính không thể cấu hình không thể bị xóa, các thuộc tính của nó không thể bị sửa đổi.
+Một thuộc tính không thể cấu hình không thể bị xóa, và các cờ của nó không thể bị sửa đổi. Hãy tưởng tượng nó như chữ ký đóng dấu son: một khi đóng rồi thì không tẩy được.
 
 Ví dụ, `Math.PI` là không thể ghi, không liệt kê được và không thể cấu hình:
 
@@ -202,7 +212,7 @@ alert( JSON.stringify(descriptor, null, 2 ) );
 */
 ```
 
-Vì vậy, lập trình viên không thể thay đổi giá trị của `Math.PI` hoặc ghi đè lên nó.
+Vì vậy, lập trình viên không thể thay đổi giá trị của `Math.PI` hay ghi đè lên nó.
 
 ```
 Math.PI = 3; // Error, because it has writable: false
@@ -217,9 +227,9 @@ Chúng ta cũng không thể thay đổi `Math.PI` thành `writable` nữa:
 Object.defineProperty(Math, "PI", { writable: true });
 ```
 
-Không có gì chúng ta có thể làm với `Math.PI`.
+Không còn gì làm được với `Math.PI` nữa.
 
-Việc làm cho một thuộc tính không thể cấu hình là một con đường một chiều. Chúng ta không thể thay đổi nó trở lại bằng `defineProperty`.
+Việc làm cho một thuộc tính không thể cấu hình là con đường một chiều. Giống như đỗ xe vào bãi không lối lùi: bạn không thể đổi lại bằng `defineProperty`.
 
 **Xin lưu ý: `configurable: false` ngăn chặn việc thay đổi các cờ thuộc tính và xóa thuộc tính, trong khi cho phép thay đổi giá trị của nó.**
 
@@ -238,7 +248,7 @@ user.name = "Pete"; // works fine
 delete user.name; // Error
 ```
 
-Và ở đây chúng ta làm cho `user.name` trở thành một hằng số "bị niêm phong vĩnh viễn", giống như `Math.PI` tích hợp sẵn:
+Và ở đây chúng ta biến `user.name` thành hằng số "niêm phong vĩnh viễn", giống hệt `Math.PI` tích hợp sẵn:
 
 ```
 let user = {
@@ -257,15 +267,19 @@ delete user.name;
 Object.defineProperty(user, "name", { value: "Pete" });
 ```
 
-Chỉ có một thay đổi thuộc tính duy nhất có thể xảy ra: writable true → false
+Chỉ có một thay đổi cờ duy nhất được phép: writable true → false
 
-Có một ngoại lệ nhỏ về việc thay đổi các cờ.
+Vẫn còn một ngoại lệ nhỏ khi đổi cờ.
 
-Chúng ta có thể thay đổi `writable: true` thành `false` cho một thuộc tính không thể cấu hình, do đó ngăn chặn việc sửa đổi giá trị của nó (để thêm một lớp bảo vệ khác). Không phải theo chiều ngược lại.
+Với thuộc tính không thể cấu hình, bạn chỉ có thể đổi `writable: true` thành `false`. Nói cách khác, chỉ được khoá thêm chứ không được mở khoá. Chiều ngược lại thì không.
+
+> **Tóm gọn 1 câu:** `configurable: false` khoá việc xóa và đổi cờ vĩnh viễn, trừ nước đi duy nhất là hạ `writable` từ `true` xuống `false`.
 
 ## [Object.defineProperties](#object-defineproperties)
 
-Có một phương thức [Object.defineProperties(obj, descriptors)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperties) cho phép xác định nhiều thuộc tính cùng một lúc.
+Mục này giới thiệu cách đặt cờ cho nhiều thuộc tính cùng lúc, giúp bạn đỡ phải gọi `defineProperty` lặp đi lặp lại.
+
+Có phương thức [Object.defineProperties(obj, descriptors)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/defineProperties) cho phép định nghĩa nhiều thuộc tính cùng một lúc. Nếu `defineProperty` là bấm từng công tắc một, thì đây là bật cả bảng công tắc một lượt.
 
 Cú pháp là:
 
@@ -287,19 +301,23 @@ Object.defineProperties(user, {
 });
 ```
 
-Vì vậy, chúng ta có thể đặt nhiều thuộc tính cùng một lúc.
+Vậy là bạn có thể đặt nhiều thuộc tính cùng một lúc.
+
+> **Tóm gọn 1 câu:** `Object.defineProperties` cho phép định nghĩa hàng loạt thuộc tính cùng lúc thay vì gọi `defineProperty` từng cái.
 
 ## [Object.getOwnPropertyDescriptors](#object-getownpropertydescriptors)
 
+Mục này cho bạn cách lấy toàn bộ cờ của mọi thuộc tính chỉ với một lệnh gọi. Nó hữu ích nhất khi cần sao chép object mà không làm mất cờ.
+
 Để lấy tất cả các mô tả thuộc tính cùng một lúc, chúng ta có thể sử dụng phương thức [Object.getOwnPropertyDescriptors(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptors).
 
-Kết hợp với `Object.defineProperties`, nó có thể được sử dụng như một cách "hiểu biết về cờ" để sao chép một đối tượng:
+Kết hợp với `Object.defineProperties`, nó trở thành cách sao chép object "có hiểu biết về cờ":
 
 ```
 let clone = Object.defineProperties({}, Object.getOwnPropertyDescriptors(obj));
 ```
 
-Thông thường khi chúng ta sao chép một đối tượng, chúng ta sử dụng phép gán để sao chép các thuộc tính, như thế này:
+Thông thường khi sao chép object, ta dùng phép gán để chép từng thuộc tính, như thế này:
 
 ```
 for (let key in user) {
@@ -307,13 +325,17 @@ for (let key in user) {
 }
 ```
 
-…Nhưng điều đó không sao chép các cờ. Vì vậy nếu chúng ta muốn một bản sao "tốt hơn" thì `Object.defineProperties` được ưu tiên.
+…Nhưng cách đó không chép theo các cờ. Muốn bản sao "chất lượng cao hơn" thì `Object.defineProperties` là lựa chọn tốt hơn.
 
-Một sự khác biệt khác là `for..in` bỏ qua các thuộc tính symbolic và không liệt kê được, nhưng `Object.getOwnPropertyDescriptors` trả về *tất cả* các mô tả thuộc tính bao gồm cả symbolic và không liệt kê được.
+Một khác biệt nữa: `for..in` bỏ qua thuộc tính symbolic và không liệt kê được. Trong khi `Object.getOwnPropertyDescriptors` trả về *tất cả*, kể cả symbolic và không liệt kê được. Giống như chép nhà: một cách chỉ chép phòng khách, cách kia chép cả cả kho giấu.
+
+> **Tóm gọn 1 câu:** `Object.getOwnPropertyDescriptors` lấy descriptor của mọi thuộc tính (kể cả symbolic/ẩn), và kết hợp với `defineProperties` cho ra bản sao giữ nguyên cờ.
 
 ## [Niêm phong một đối tượng trên toàn cầu](#sealing-an-object-globally)
 
-Các mô tả thuộc tính hoạt động ở cấp độ các thuộc tính riêng lẻ.
+Mục này chuyển từ mức "từng thuộc tính" lên mức "cả object". Cả ba phương thức dưới đây đều có liên hệ với cờ `configurable`/`writable` bạn vừa học.
+
+Các mô tả thuộc tính hoạt động ở cấp độ từng thuộc tính riêng lẻ.
 
 Cũng có các phương thức hạn chế truy cập vào *toàn bộ* đối tượng:
 
@@ -337,4 +359,6 @@ Và cũng có các phương thức kiểm tra cho chúng:
 [Object.isFrozen(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/isFrozen)
 :   Trả về `true` nếu cấm thêm/xóa/thay đổi thuộc tính, và tất cả các thuộc tính hiện tại đều là `configurable: false, writable: false`.
 
-Các phương thức này hiếm khi được sử dụng trong thực tế.
+Các phương thức này hiếm khi được dùng trong thực tế. Bạn cứ nhớ ba mức: `preventExtensions` là cấm thêm đồ mới vào vali, `seal` là khoá kéo vali, `freeze` là đóng băng nguyên cái vali.
+
+> **Tóm gọn 1 câu:** `preventExtensions`, `seal`, `freeze` khoá dần cả object (cấm thêm → cấm thêm/xóa → cấm luôn ghi), và các phương thức `is*` để kiểm tra trạng thái.

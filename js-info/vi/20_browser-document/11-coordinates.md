@@ -4,29 +4,33 @@
 
 <!-- fetched: 2026-09-14 -->
 
-To move elements around we should be familiar with coordinates.
+Muốn di chuyển phần tử trên trang, trước hết bạn phải biết “nó đang đứng ở đâu”. Đó chính là chuyện của tọa độ.
 
-Most JavaScript methods deal with one of two coordinate systems:
+Hãy tưởng tượng bạn chỉ đường cho ai đó: “đi từ cửa nhà bạn” hay “đi từ đầu con phố”? Hai mốc xuất phát cho hai kết quả khác nhau. Tọa độ trong trình duyệt cũng vậy, có hai hệ:
 
 1. **Relative to the window** – similar to `position:fixed`, calculated from the window top/left edge.
    - we'll denote these coordinates as `clientX/clientY`, the reasoning for such name will become clear later, when we study event properties.
 2. **Relative to the document** – similar to `position:absolute` in the document root, calculated from the document top/left edge.
    - we'll denote them `pageX/pageY`.
 
-When the page is scrolled to the very beginning, so that the top/left corner of the window is exactly the document top/left corner, these coordinates equal each other. But after the document shifts, window-relative coordinates of elements change, as elements move across the window, while document-relative coordinates remain the same.
+Khi trang chưa cuộn chút nào, đỉnh cửa sổ trùng với đỉnh tài liệu, nên hai hệ tọa độ cho cùng một giá trị. Nhưng cứ cuộn xuống là chúng tách nhau ra: điểm dưới mắt bạn (theo cửa sổ) đổi vị trí, còn vị trí trong tài liệu thì đứng im.
 
 On this picture we take a point in the document and demonstrate its coordinates before the scroll (left) and after it (right):
 
 ![](/article/coordinates/document-and-window-coordinates-scrolled.svg)
 
-When the document scrolled:
+Khi tài liệu được cuộn:
 
 - `pageY` – document-relative coordinate stayed the same, it's counted from the document top (now scrolled out).
 - `clientY` – window-relative coordinate did change (the arrow became shorter), as the same point became closer to window top.
 
 ## [Element coordinates: getBoundingClientRect](#element-coordinates-getboundingclientrect)
 
-The method `elem.getBoundingClientRect()` returns window coordinates for a minimal rectangle that encloses `elem` as an object of built-in [DOMRect](https://www.w3.org/TR/geometry-1/#domrect) class.
+Phần này giới thiệu công cụ quan trọng nhất: lấy tọa độ của một phần tử bất kỳ.
+
+Phương thức `elem.getBoundingClientRect()` trả về window coordinates cho một hình chữ nhật nhỏ nhất bao trọn `elem`, dưới dạng object thuộc class [DOMRect](https://www.w3.org/TR/geometry-1/#domrect) có sẵn.
+
+Hãy hình dung như rải một tấm khăn đúng khít quanh món đồ: tấm khăn ấy chính là hình chữ nhật trả về.
 
 Main `DOMRect` properties:
 
@@ -66,10 +70,14 @@ As you can see, `x/y` and `width/height` fully describe the rectangle. Derived p
 - `right = x + width`
 - `bottom = y + height`
 
+Bốn thuộc tính dẫn xuất chỉ là phép tính cộng trừ, giống như biết điểm xuất phát và quãng đường là suy ra được điểm đến.
+
 Please note:
 
 - Coordinates may be decimal fractions, such as `10.5`. That's normal, internally browser uses fractions in calculations. We don't have to round them when setting to `style.left/top`.
 - Coordinates may be negative. For instance, if the page is scrolled so that `elem` is now above the window, then `elem.getBoundingClientRect().top` is negative.
+
+Số âm không phải lỗi. Nó chỉ nghĩa là phần tử đang nằm “trên” vùng nhìn thấy, giống như một tòa nhà có tầng hầm được đánh số -1.
 
 Why derived properties are needed? Why does `top/left` exist if there's `x/y`?
 
@@ -93,6 +101,8 @@ Internet Explorer doesn't support `x/y` properties for historical reasons.
 
 So we can either make a polyfill (add getters in `DomRect.prototype`) or just use `top/left`, as they are always the same as `x/y` for positive `width/height`, in particular in the result of `elem.getBoundingClientRect()`.
 
+Polyfill là “bộ vá”: viết thêm code JavaScript để bổ sung tính năng mà trình duyệt cũ còn thiếu.
+
 Coordinates right/bottom are different from CSS position properties
 
 There are obvious similarities between window-relative coordinates and CSS `position:fixed`.
@@ -101,9 +111,17 @@ But in CSS positioning, `right` property means the distance from the right edge,
 
 If we just look at the picture above, we can see that in JavaScript it is not so. All window coordinates are counted from the top-left corner, including these ones.
 
+Cần nhớ: trong JavaScript, `right/bottom` không phải “khoảng cách từ mép phải/dưới”. Chúng vẫn tính từ góc trên-trái, khác hẳn CSS.
+
+> **Tóm gọn 1 câu:** `getBoundingClientRect()` cho hình chữ nhật bao phần tử theo tọa độ cửa sổ; các thuộc tính dẫn xuất chỉ là phép cộng trừ từ `x/y` và `width/height`.
+
 ## [elementFromPoint(x, y)](#elementFromPoint)
 
+Phần này trả lời câu hỏi ngược lại: cho một điểm, phần tử nào đang nằm dưới đó?
+
 The call to `document.elementFromPoint(x, y)` returns the most nested element at window coordinates `(x, y)`.
+
+“Most nested” nghĩa là phần tử nằm sâu nhất trong cây. Nếu một đoạn chữ nằm trong thẻ `<span>` mà `<span>` nằm trong `<p>`, bạn nhận về `<span>` — giống như mở hộp trong hộp rồi lấy món đồ nhỏ nhất.
 
 The syntax is:
 
@@ -131,6 +149,8 @@ The method `document.elementFromPoint(x,y)` only works if `(x,y)` are inside the
 
 If any of the coordinates is negative or exceeds the window width/height, then it returns `null`.
 
+Điểm phải nằm trong vùng nhìn thấy. Nếu bạn hỏi “dưới điểm ngoài màn hình là gì”, hàm chỉ biết trả lời `null` — giống hỏi người bán ngoài giờ thì cửa hàng đóng, không ai trả lời.
+
 Here's a typical error that may occur if we don't check for it:
 
 ```
@@ -139,7 +159,11 @@ let elem = document.elementFromPoint(x, y);
 elem.style.background = ''; // Error!
 ```
 
+> **Tóm gọn 1 câu:** `elementFromPoint(x, y)` cho phần tử sâu nhất tại một điểm theo tọa độ cửa sổ, nhưng trả `null` nếu điểm đó nằm ngoài vùng nhìn thấy.
+
 ## [Using for "fixed" positioning](#using-for-fixed-positioning)
+
+Phần này biến tọa độ thành việc có ích thật sự: đặt một thứ gì đó cạnh một phần tử.
 
 Most of time we need coordinates in order to position something.
 
@@ -182,15 +206,21 @@ The code can be modified to show the message at the left, right, below, apply CS
 
 But note the important detail: when the page is scrolled, the message flows away from the button.
 
+Đây là điểm hay sai nhất: thông báo “bỏ trôi” khi cuộn trang. Nguyên nhân rõ ràng: thông báo dùng `position:fixed`, nên nó neo vào cửa sổ. Còn trang thì cuộn đi. Giống như dán giấy note lên kiếng cửa sổ trong khi đứng im, còn cảnh phía sau thì chuyển động.
+
 The reason is obvious: the message element relies on `position:fixed`, so it remains at the same place of the window while the page scrolls away.
 
 To change that, we need to use document-based coordinates and `position:absolute`.
 
+> **Tóm gọn 1 câu:** Lấy tọa độ từ `getBoundingClientRect` rồi đặt phần tử bằng `position:fixed`, nhưng nhớ: cuộn trang thì phần tử fixed đứng yên còn nội dung thì trôi đi.
+
 ## [Document coordinates](#getCoords)
+
+Phần này giới thiệu hệ tọa độ thứ hai: tính từ đầu tài liệu, không phải từ cửa sổ.
 
 Document-relative coordinates start from the upper-left corner of the document, not the window.
 
-In CSS, window coordinates correspond to `position:fixed`, while document coordinates are similar to `position:absolute` on top.
+Trong CSS, tọa độ cửa sổ ứng với `position:fixed`, còn tọa độ tài liệu giống `position:absolute` trên cùng. Ví von: `fixed` là dán lên kiếng cửa sổ xe, `absolute` là đóng đinh vào thùng xe — xe đi, thứ nào dán lên kiếng thì đứng yên so với kiếng, thứ nào đóng vào thùng thì đi theo xe.
 
 We can use `position:absolute` and `top/left` to put something at a certain place of the document, so that it remains there during a page scroll. But we need the right coordinates first.
 
@@ -219,6 +249,8 @@ function getCoords(elem) {
 
 If in the example above we used it with `position:absolute`, then the message would stay near the element on scroll.
 
+Công thức chỉ là một phép cộng: tọa độ trong tài liệu = tọa độ trong cửa sổ + phần tài liệu đã bị cuộn khuất.
+
 The modified `createMessageUnder` function:
 
 ```
@@ -239,6 +271,8 @@ function createMessageUnder(elem, html) {
 
 ## [Summary](#summary)
 
+Chốt lại hai hệ tọa độ trước khi sang phần bài tập.
+
 Any point on the page has coordinates:
 
 1. Relative to the window – `elem.getBoundingClientRect()`.
@@ -247,6 +281,8 @@ Any point on the page has coordinates:
 Window coordinates are great to use with `position:fixed`, and document coordinates do well with `position:absolute`.
 
 Both coordinate systems have their pros and cons; there are times we need one or the other one, just like CSS `position` `absolute` and `fixed`.
+
+> **Tóm gọn 1 câu:** Tọa độ cửa sổ lấy từ `getBoundingClientRect()`, tọa độ tài liệu cộng thêm lượng cuộn; cái hợp với `position:fixed`, cái hợp với `position:absolute`.
 
 ---
 
@@ -259,6 +295,8 @@ Both coordinate systems have their pros and cons; there are times we need one or
 ### [Find window coordinates of the field](#find-window-coordinates-of-the-field)
 
 importance: 5
+
+Bài tập luyện tay với `getBoundingClientRect` và thuộc tính viền.
 
 In the iframe below you can see a document with the green "field".
 
@@ -287,6 +325,8 @@ Outer corners
 
 Outer corners are basically what we get from [elem.getBoundingClientRect()](https://developer.mozilla.org/en-US/docs/DOM/element.getBoundingClientRect).
 
+Góc ngoài chính là những gì thư viện trả về sẵn — không cần tính thêm gì.
+
 Coordinates of the upper-left corner `answer1` and the bottom-right corner `answer2`:
 
 ```
@@ -301,6 +341,8 @@ Left-upper inner corner
 #### Left-upper inner corner
 
 That differs from the outer corner by the border width. A reliable way to get the distance is `clientLeft/clientTop`:
+
+Góc trong thụt vào đúng bằng độ dày viền. `clientLeft/clientTop` cho biết độ dày đó.
 
 ```
 let answer3 = [coords.left + field.clientLeft, coords.top + field.clientTop];
@@ -332,9 +374,13 @@ let answer4 = [
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/IBrRCQXy9m5vPo60?p=preview)
 
+> **Tóm gọn 1 câu:** Góc ngoài lấy thẳng từ `getBoundingClientRect()`, góc trong lùi vào bằng độ dày viền `clientLeft/clientTop`.
+
 ### [Show a note near the element](#show-a-note-near-the-element)
 
 importance: 5
+
+Bài tập về đặt ghi chú cạnh một phần tử, theo ba vị trí cho trước.
 
 Create a function `positionAt(anchor, position, elem)` that positions `elem`, depending on `position` near `anchor` element.
 
@@ -357,7 +403,11 @@ In this task we only need to accurately calculate the coordinates. See the code 
 Please note: the elements must be in the document to read `offsetHeight` and other properties.
 A hidden (`display:none`) or out of the document element has no size.
 
+Điểm dễ quên: phần tử phải đang nằm trong tài liệu mới có kích thước. Phần tử ẩn (`display:none`) giống món đồ trong thùng chưa mở — ai cũng biết nó tồn tại, nhưng chưa đo được kích thước.
+
 [Open the solution in a sandbox.](https://plnkr.co/edit/KpPSh1WNclyAoe8B?p=preview)
+
+> **Tóm gọn 1 câu:** Việc còn lại chỉ là tính tọa độ chuẩn; nhớ rằng phần tử ẩn hoặc ngoài tài liệu thì không có kích thước để đọc.
 
 ### [Show a note near the element (absolute)](#show-a-note-near-the-element-absolute)
 
@@ -377,6 +427,8 @@ The solution is actually pretty simple:
 - Use the function [getCoords()](/coordinates#getCoords) from the chapter [Coordinates](/coordinates) to get document-relative coordinates.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/faOuXhUKYA1U0wWo?p=preview)
+
+> **Tóm gọn 1 câu:** Đổi `position:fixed` thành `position:absolute` và dùng `getCoords()` để ghi chú theo tài liệu, không còn “bỏ trôi” khi cuộn.
 
 ### [Position the note inside (absolute)](#position-the-note-inside-absolute)
 
@@ -406,3 +458,5 @@ As the source code, take the solution of the task [Show a note near the element 
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/tzu5AT4fJA5WaMtF?p=preview)
+
+> **Tóm gọn 1 câu:** Mở rộng `positionAt` thêm các giá trị `-out` (đặt ngoài cạnh) và `-in` (đặt sát cạnh bên trong) của `anchor`.

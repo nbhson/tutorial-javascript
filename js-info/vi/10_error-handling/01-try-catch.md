@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Không quan trọng chúng ta giỏi lập trình đến đâu, đôi khi scripts của chúng ta vẫn có lỗi. Chúng có thể xảy ra do lỗi của chúng ta, một đầu vào user không mong đợi, một response server sai, và hàng nghìn lý do khác.
+Dù bạn giỏi đến đâu, code vẫn có lúc lỗi. Lỗi có thể do mình viết sai, do user nhập dữ liệu lạ, do server trả kết quả lung tung — lý do thì vô vàn.
 
-Thông thường, một script "chết" (dừng ngay lập tức) khi có lỗi, in nó ra console.
+Bình thường, khi gặp lỗi, script "chết" ngay tức khắc. Giống như bạn đang nấu ăn mà làm rơi nồi canh — mọi việc dừng lại luôn, không dọn dẹp gì cả.
 
-Nhưng có một cấu trúc cú pháp `try...catch` cho phép chúng ta "bắt" lỗi để script có thể, thay vì chết, làm điều gì đó hợp lý hơn.
+May mắn là JavaScript có cặp thẻ `try...catch`. Nó giống như trải tấm bạt dưới sàn trước khi nấu: nồi canh rơi thì cũng bẩn, nhưng mình bắt được và xử lý được, thay vì ôi thôi luôn tay.
 
 ## [Cú pháp "try…catch"]( #cu-phap-try-catch)
 
-Construct `try...catch` có hai block chính: `try`, và sau đó là `catch`:
+Phần này giải thích cách viết và cách chạy của `try...catch` — nền tảng để mọi phần sau.
+
+`try...catch` gồm hai khối chính: `try` và `catch`:
 
 ```
 try {
@@ -26,17 +28,17 @@ try {
 }
 ```
 
-Nó hoạt động như sau:
+Cách nó chạy như thế này:
 
-1. Đầu tiên, code trong `try {...}` được thực thi.
-2. Nếu không có lỗi, thì `catch (err)` bị bỏ qua: execution đến cuối `try` và tiếp tục, bỏ qua `catch`.
-3. Nếu một lỗi xảy ra, thì `try` execution bị dừng, và control flow đến đầu của `catch (err)`. Biến `err` (chúng ta có thể dùng bất kỳ tên nào) sẽ chứa error object với chi tiết về những gì đã xảy ra.
+1. Trước tiên, code trong `try {...}` được chạy.
+2. Nếu chạy mà không lỗi, khối `catch (err)` bị bỏ qua luôn: máy chạy hết `try` rồi đi tiếp, chẳng ghé qua `catch`.
+3. Nếu có lỗi, phần còn lại của `try` bị bỏ dở ngay, và máy nhảy xuống `catch (err)`. Biến `err` (đặt tên gì cũng được) là "túi đựng bằng chứng" — chứa thông tin chi tiết về vụ lỗi vừa xảy ra.
 
 ![](/article/try-catch/try-catch-flow.svg)
 
-Vì vậy, một lỗi bên trong block `try {...}` không giết script – chúng ta có cơ hội xử lý nó trong `catch`.
+Vậy là lỗi bên trong `try {...}` không giết được script — mình còn cơ hội "vớt" nó trong `catch`.
 
-Hãy xem một số ví dụ.
+Hãy xem vài ví dụ.
 
 - Một ví dụ không có lỗi: hiển thị `alert` `(1)` và `(2)`:
 
@@ -73,11 +75,11 @@ Hãy xem một số ví dụ.
   }
   ```
 
-`try...catch` chỉ hoạt động cho runtime errors
+`try...catch` chỉ bắt được lỗi lúc chạy code
 
-Để `try...catch` hoạt động, code phải runnable. Nói cách khác, nó phải là valid JavaScript.
+Để `try...catch` có việc làm, code phải chạy được đã. Tức là phải là JavaScript hợp lệ.
 
-Nó sẽ không hoạt động nếu code sai về mặt cú pháp, ví dụ nó có unmatched curly braces:
+Code sai cú pháp thì không được. Ví dụ, thiếu dấu ngoặc nhọn như bên dưới:
 
 ```
 try {
@@ -87,13 +89,13 @@ try {
 }
 ```
 
-JavaScript engine đầu tiên đọc code, sau đó chạy nó. Các lỗi xảy ra ở phase đọc được gọi là "parse-time" errors và không thể recover (từ bên trong code đó). Đó là vì engine không thể hiểu code.
+Vì sao vậy? JavaScript engine đọc code trước, rồi mới chạy. Lỗi phát hiện lúc đọc gọi là "parse-time error" — như người giao hàng chưa đọc nổi địa chỉ thì đã trả lại hàng, chẳng tới nơi để bạn ký nhận. Lỗi này không thể xử lý từ bên trong code.
 
-Vì vậy, `try...catch` chỉ có thể xử lý các lỗi xảy ra trong code hợp lệ. Những lỗi như vậy được gọi là "runtime errors" hoặc, đôi khi, "exceptions".
+Vậy nên `try...catch` chỉ xử lý được lỗi xảy ra khi code hợp lệ và đang chạy. Loại lỗi này gọi là "runtime error", hay còn gọi là "exception".
 
-`try...catch` hoạt động synchronously
+`try...catch` chỉ chạy theo kiểu đồng bộ (synchronous)
 
-Nếu một exception xảy ra trong code "scheduled", như trong `setTimeout`, thì `try...catch` sẽ không bắt được nó:
+Nếu lỗi xảy ra trong code "hẹn giờ chạy sau", như bên trong `setTimeout`, thì `try...catch` ở ngoài không bắt được:
 
 ```
 try {
@@ -105,9 +107,9 @@ try {
 }
 ```
 
-Đó là vì function đó được thực thi sau, khi engine đã rời khỏi construct `try...catch`.
+Lý do: hàm bên trong `setTimeout` chạy sau 1 giây. Lúc đó máy đã đi qua hết `try...catch` rồi, như bạn khóa cửa ra khỏi nhà rồi thì đứa trẻ trong nhà kêu cũng không nghe được.
 
-Để bắt một exception bên trong một scheduled function, `try...catch` phải nằm bên trong function đó:
+Muốn bắt lỗi bên trong hàm hẹn giờ, phải đặt `try...catch` ngay bên trong hàm đó:
 
 ```
 setTimeout(function() {
@@ -119,9 +121,13 @@ setTimeout(function() {
 }, 1000);
 ```
 
+> **Tóm gọn 1 câu:** `try...catch` gồm khối `try` chạy code và khối `catch` bắt lỗi lúc chạy — nhưng chỉ với code hợp lệ, chạy đồng bộ ngay tại chỗ.
+
 ## [Error object](#error-object)
 
-Khi một lỗi xảy ra, JavaScript tạo một object chứa chi tiết về nó. Object đó sau đó được truyền như một argument cho `catch`:
+Phần này cho bạn biết khi bắt được lỗi, thông tin lỗi nằm ở đâu và đọc gì trong đó.
+
+Khi lỗi xảy ra, JavaScript tạo một object mô tả vụ lỗi. Object đó được truyền vào `catch` như một tham số:
 
 ```
 try {
@@ -131,18 +137,18 @@ try {
 }
 ```
 
-Đối với tất cả các built-in errors, error object có hai properties chính:
+Error object của mọi loại lỗi có sẵn đều có hai properties chính:
 
 `name`
-:   Tên lỗi. Ví dụ, cho một undefined variable đó là `"ReferenceError"`.
+:   Tên loại lỗi. Ví dụ, truy cập một biến chưa định nghĩa thì tên là `"ReferenceError"` — giống như bảng tên của "thủ phạm".
 
 `message`
-:   Thông điệp dạng text về chi tiết lỗi.
+:   Thông điệp dạng text mô tả chi tiết lỗi — giống như lời khai của thủ phạm.
 
-Có các properties non-standard khác có sẵn trong hầu hết các environments. Một trong những properties được sử dụng rộng rãi và được hỗ trợ nhiều nhất là:
+Ngoài ra còn một số properties không nằm trong chuẩn, nhưng hầu hết môi trường (browser, Node.js) đều có. Dùng phổ biến nhất là:
 
 `stack`
-:   Current call stack: một string với thông tin về chuỗi các nested calls dẫn đến lỗi. Được sử dụng cho mục đích debugging.
+:   Current call stack: một string ghi lại chuỗi các hàm gọi lồng nhau dẫn tới lỗi. Giống như nhật ký camera an ninh: ai đi ngang qua đâu trước khi sự cố xảy ra. Rất hữu ích khi debug.
 
 Ví dụ:
 
@@ -160,14 +166,18 @@ try {
 }
 ```
 
+> **Tóm gọn 1 câu:** Lỗi xảy ra thì JavaScript tạo error object (có `name`, `message`, `stack`) đưa thẳng vào biến của `catch` cho mình xử lý.
+
 ## [Optional "catch" binding](#optional-catch-binding)
+
+Phần này nói về cách viết `catch` gọn hơn khi mình chẳng cần biết chi tiết lỗi.
 
 Một bổ sung gần đây
 
 Đây là một bổ sung gần đây cho ngôn ngữ.
 Các browser cũ có thể cần [polyfills](https://javascript.info/polyfills).
 
-Nếu chúng ta không cần chi tiết lỗi, `catch` có thể bỏ qua nó:
+Nếu chẳng cần chi tiết lỗi, `catch` có thể bỏ hẳn biến:
 
 ```
 try {
@@ -177,15 +187,17 @@ try {
 }
 ```
 
+> **Tóm gọn 1 câu:** Không cần biết lỗi là gì thì viết `catch {}` không biến cho gọn.
+
 ## [Sử dụng "try…catch"]( #su-dung-try-catch)
 
-Hãy khám phá một use case thực tế của `try...catch`.
+Giờ xem một tình huống đời thực: bắt lỗi khi đọc dữ liệu JSON từ server.
 
-Như chúng ta đã biết, JavaScript hỗ trợ phương thức [JSON.parse(str)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) để đọc các giá trị được encode bằng JSON.
+JavaScript có sẵn phương thức [JSON.parse(str)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) để đọc giá trị được encode bằng JSON.
 
-Thường thì nó được dùng để decode data nhận được qua network, từ server hoặc nguồn khác.
+Việc dùng phổ biến nhất là decode data nhận qua network, từ server hoặc nguồn khác.
 
-Chúng ta nhận nó và gọi `JSON.parse` như thế này:
+Quy trình quen thuộc là nhận chuỗi rồi gọi `JSON.parse`:
 
 ```
 let json = '{"name":"John", "age": 30}'; // data from the server
@@ -199,13 +211,13 @@ alert( user.age );  // 30
 
 Bạn có thể tìm thấy thông tin chi tiết hơn về JSON trong chương [JSON methods, toJSON](/json).
 
-**Nếu `json` bị malformed, `JSON.parse` tạo ra một lỗi, vì vậy script "chết".**
+**Nhưng nếu chuỗi `json` bị hỏng (sai định dạng), `JSON.parse` ném lỗi ra — và script "chết".**
 
-Chúng ta có thể chấp nhận điều đó không? Tất nhiên là không!
+Chấp nhận được không? Tất nhiên là không!
 
-Cách này, nếu có gì sai với data, visitor sẽ không bao giờ biết (trừ khi họ mở developer console). Và mọi người thực sự không thích khi thứ gì đó "chỉ chết" mà không có thông báo lỗi.
+Vì nếu data có vấn đề, visitor sẽ không hề hay biết (trừ khi họ mở developer console). Mà ai cũng khó chịu khi trang web "tắt ngóm" không một lời giải thích.
 
-Hãy dùng `try...catch` để xử lý lỗi:
+Giờ dùng `try...catch` để xử lý lỗi cho đàng hoàng:
 
 ```
 let json = "{ bad json }";
@@ -223,11 +235,15 @@ try {
 }
 ```
 
-Ở đây chúng ta dùng block `catch` chỉ để hiển thị message, nhưng chúng ta có thể làm nhiều hơn: gửi một network request mới, đề xuất một alternative cho visitor, gửi thông tin về lỗi đến logging facility, … . Tất cả tốt hơn nhiều so với chỉ chết.
+Ở đây khối `catch` chỉ hiển thị message, nhưng mình có thể làm nhiều hơn thế: gửi lại request, đưa phương án thay thế cho visitor, ghi log lỗi về server,... Cách nào cũng tốt hơn nhiều so với việc chết im lặng.
+
+> **Tóm gọn 1 câu:** `try...catch` giúp trang web không "chết lặng" khi data từ server hỏng — mình bắt lỗi và thông báo, thử lại hoặc ghi log.
 
 ## [Ném lỗi của chính chúng ta](#nem-loi-cua-chinh-chung-ta)
 
-Điều gì xảy ra nếu `json` về mặt cú pháp đúng, nhưng không có required property `name`?
+Phần này trả lời câu hỏi: lỗi thì mình đã biết bắt, còn khi nào và làm sao để mình chủ động "báo động" một lỗi?
+
+Câu chuyện thế này: nếu `json` đúng cú pháp nhưng thiếu property bắt buộc `name` thì sao?
 
 Như thế này:
 
@@ -244,13 +260,13 @@ try {
 }
 ```
 
-Ở đây `JSON.parse` chạy bình thường, nhưng sự vắng mặt của `name` thực sự là một lỗi đối với chúng ta.
+Ở đây `JSON.parse` chạy êm ru. Nhưng thiếu `name`, theo nghiệp vụ của mình, thì coi như dữ liệu hỏng.
 
-Để unified error handling, chúng ta sẽ sử dụng toán tử `throw`.
+Muốn mọi lỗi về chung một mối để xử lý, mình dùng toán tử `throw`.
 
 ### [Toán tử "Throw"]( #toan-tu-throw)
 
-Toán tử `throw` tạo ra một lỗi.
+Toán tử `throw` giống như bấm chuông báo động: nó chủ động tạo ra một lỗi.
 
 Cú pháp là:
 
@@ -258,9 +274,9 @@ Cú pháp là:
 throw <error object>
 ```
 
-Về mặt kỹ thuật, chúng ta có thể sử dụng bất cứ thứ gì làm error object. Đó có thể thậm chí là một primitive, như một number hoặc một string, nhưng tốt hơn là dùng objects, ưu tiên với properties `name` và `message` (để stay somewhat compatible với built-in errors).
+Về kỹ thuật, cái ném ra có thể là bất cứ thứ gì: number, string,... đều được. Nhưng tốt nhất là dùng objects, ưu tiên loại có `name` và `message` (để giống với các lỗi có sẵn, dễ xử lý về sau).
 
-JavaScript có nhiều built-in constructors cho standard errors: `Error`, `SyntaxError`, `ReferenceError`, `TypeError` và các loại khác. Chúng ta có thể dùng chúng để tạo error objects cũng được.
+JavaScript có sẵn nhiều constructors cho các lỗi chuẩn: `Error`, `SyntaxError`, `ReferenceError`, `TypeError`... Mình có thể dùng chúng để tạo error objects.
 
 Cú pháp của chúng là:
 
@@ -272,7 +288,7 @@ let error = new ReferenceError(message);
 // ...
 ```
 
-Đối với built-in errors (không phải cho bất kỳ objects nào, chỉ cho errors), property `name` chính xác là tên của constructor. Và `message` được lấy từ argument.
+Riêng với các lỗi có sẵn (chỉ áp dụng cho errors, không phải mọi object), property `name` đúng bằng tên constructor. Còn `message` lấy từ tham số truyền vào.
 
 Ví dụ:
 
@@ -294,9 +310,9 @@ try {
 }
 ```
 
-Như chúng ta thấy, đó là `SyntaxError`.
+Như vậy, đó là `SyntaxError`.
 
-Và trong trường hợp của chúng ta, sự vắng mặt của `name` là một lỗi, vì users phải có `name`.
+Trong trường hợp của mình, thiếu `name` là một lỗi, vì user nào cũng phải có `name`.
 
 Vì vậy hãy ném nó:
 
@@ -320,11 +336,15 @@ try {
 
 Ở dòng `(*)`, toán tử `throw` tạo ra một `SyntaxError` với `message` đã cho, giống như JavaScript tự tạo nó. Execution của `try` dừng ngay lập tức và control flow nhảy vào `catch`.
 
-Bây giờ `catch` trở thành một nơi duy nhất cho tất cả error handling: cả cho `JSON.parse` và các trường hợp khác.
+Bây giờ `catch` là nơi duy nhất xử lý tất cả lỗi: từ `JSON.parse` lẫn các lỗi mình tự ném ra.
+
+> **Tóm gọn 1 câu:** `throw` cho phép mình chủ động ném lỗi khi dữ liệu "đúng cú pháp nhưng sai nghiệp vụ", để mọi lỗi về chung một mối xử lý trong `catch`.
 
 ## [Rethrowing](#rethrowing)
 
-Trong ví dụ trên chúng ta dùng `try...catch` để xử lý incorrect data. Nhưng có thể *một unexpected error khác* xảy ra trong block `try {...}`? Như một programming error (variable không defined) hoặc thứ gì khác, không chỉ cái "incorrect data" này.
+Phần này giải quyết một lỗ hổng tinh vi: `catch` bắt sạch mọi lỗi, kể cả những lỗi nó không biết xử lý. Làm sao để "bắt nhầm thì trả lại"?
+
+Trong ví dụ trên, `try...catch` được đặt ra để xử lý data sai. Nhưng nếu một lỗi khác hoàn toàn ngoài dự tính xảy ra trong `try {...}` thì sao? Ví dụ một lỗi code (gọi biến chưa định nghĩa), chứ không phải "data sai".
 
 Ví dụ:
 
@@ -341,21 +361,21 @@ try {
 }
 ```
 
-Tất nhiên, mọi thứ đều có thể xảy ra! Programmers mắc lỗi. Ngay cả trong open-source utilities được hàng triệu người dùng trong nhiều thập kỷ – bất ngờ một bug có thể được phát hiện dẫn đến những hack khủng khiếp.
+Tất nhiên mọi thứ đều có thể xảy ra! Lập trình viên nào cũng có lúc sai. Ngay cả trong các thư viện open-source được hàng triệu người dùng nhiều thập kỷ, thỉnh thoảng vẫn lộ ra bug.
 
-Trong trường hợp của chúng ta, `try...catch` được đặt để bắt lỗi "incorrect data". Nhưng theo bản chất của nó, `catch` nhận *tất cả* các lỗi từ `try`. Ở đây nó nhận một unexpected error, nhưng vẫn hiển thị cùng message `"JSON Error"`. Đó là sai và cũng làm code khó debug hơn.
+Vấn đề là: `catch` theo bản chất bắt *tất cả* lỗi từ `try`. Đến lượt lỗi ngoài dự tính rơi vào, nó vẫn hiển thị message `"JSON Error"` như thường. Báo sai bệnh rồi, và code cũng khó debug hơn.
 
-Để tránh các vấn đề như vậy, chúng ta có thể sử dụng kỹ thuật "rethrowing". Quy tắc đơn giản:
+Muốn tránh chuyện đó, dùng kỹ thuật "rethrowing" — ném trả lại. Quy tắc đơn giản:
 
-**Catch chỉ nên xử lý những lỗi mà nó biết và "rethrow" tất cả các lỗi khác.**
+**`catch` chỉ nên xử lý những lỗi nó biết, còn lỗi nào khác thì "ném trả" ra ngoài.**
 
-Kỹ thuật "rethrowing" có thể được giải thích chi tiết hơn như sau:
+Kỹ thuật "rethrowing" diễn giải kỹ hơn như sau:
 
-1. Catch nhận tất cả các lỗi.
-2. Trong block `catch (err) {...}` chúng ta phân tích error object `err`.
-3. Nếu chúng ta không biết cách xử lý nó, chúng ta làm `throw err`.
+1. `catch` bắt tất cả các lỗi.
+2. Trong `catch (err) {...}`, mình soi kỹ error object `err`.
+3. Nếu không biết cách xử lý, mình `throw err` — ném trả ra ngoài.
 
-Thông thường, chúng ta có thể kiểm tra error type bằng toán tử `instanceof`:
+Thường thì mình kiểm tra loại lỗi bằng toán tử `instanceof` (toán tử hỏi "đây có phải loại X không?"):
 
 ```
 try {
@@ -367,9 +387,9 @@ try {
 }
 ```
 
-Chúng ta cũng có thể lấy tên error class từ property `err.name`. Tất cả native errors đều có nó. Một option khác là đọc `err.constructor.name`.
+Còn một cách khác là đọc tên error class từ `err.name` — mọi lỗi gốc đều có property này. Hoặc đọc `err.constructor.name`.
 
-Trong mã dưới đây, chúng ta dùng rethrowing để `catch` chỉ xử lý `SyntaxError`:
+Trong mã dưới đây, mình dùng rethrowing để `catch` chỉ xử lý `SyntaxError`:
 
 ```
 let json = '{ "age": 30 }'; // incomplete data
@@ -396,11 +416,11 @@ try {
 }
 ```
 
-Error throwing ở dòng `(*)` từ bên trong `catch` block "rơi ra" khỏi `try...catch` và có thể bị bắt bởi một outer `try...catch` construct (nếu tồn tại), hoặc nó giết script.
+Lệnh `throw` ở dòng `(*)` bên trong `catch` sẽ "rơi ra" khỏi `try...catch` này. Nó có thể bị một `try...catch` bên ngoài bắt (nếu có), hoặc làm chết script.
 
-Vì vậy block `catch` thực sự chỉ xử lý những lỗi mà nó biết cách deal with và "bỏ qua" tất cả các lỗi khác.
+Vậy nên khối `catch` thực chất chỉ xử lý những lỗi mình biết cách xử lý, còn lại thì "đẩy ngược lên cấp trên".
 
-Ví dụ dưới đây minh họa cách các lỗi như vậy có thể bị bắt bởi một level `try...catch` khác:
+Ví dụ dưới đây minh họa cách lỗi bị đẩy lên một cấp `try...catch` khác:
 
 ```
 function readData() {
@@ -424,18 +444,22 @@ try {
 }
 ```
 
-Ở đây `readData` chỉ biết cách xử lý `SyntaxError`, trong khi outer `try...catch` biết cách xử lý mọi thứ.
+Ở đây `readData` chỉ biết xử lý `SyntaxError`, còn `try...catch` bên ngoài thì "ôm" được mọi thứ.
+
+> **Tóm gọn 1 câu:** Rethrowing là thói quen tốt: `catch` chỉ giữ lại lỗi nó hiểu, lỗi lạ thì `throw err` ném lên tầng trên xử lý.
 
 ## [try…catch…finally]( #try-catch-finally)
 
-Đợi đã, chưa xong đâu.
+Phần này thêm mảnh ghép cuối cùng: khối `finally` — việc gì cần làm dứt điểm thì nhét vào đó, dù có lỗi hay không.
 
-Construct `try...catch` có thể có thêm một code clause: `finally`.
+Construct `try...catch` có thể kèm thêm một khối nữa: `finally`.
 
-Nếu nó tồn tại, nó chạy trong tất cả các cases:
+Nếu có `finally`, nó luôn chạy, trong mọi trường hợp:
 
 - sau `try`, nếu không có lỗi,
 - sau `catch`, nếu có lỗi.
+
+Nó giống việc bạn luôn tắt bếp sau khi nấu — dù món thành công hay cháy khét.
 
 Cú pháp mở rộng trông như thế này:
 
@@ -467,13 +491,13 @@ Mã có hai cách execution:
 1. Nếu bạn trả lời "Yes" cho "Make an error?", thì `try -> catch -> finally`.
 2. Nếu bạn nói "Không", thì `try -> finally`.
 
-Clause `finally` thường được sử dụng khi chúng ta bắt đầu làm gì đó và muốn finalize nó trong bất kỳ case nào của outcome.
+Khối `finally` thường dùng khi mình bắt đầu một việc và muốn kết thúc nó cho ra hồn, bất kể kết cục ra sao.
 
-Ví dụ, chúng ta muốn đo thời gian mà function tính số Fibonacci `fib(n)` tốn. Tự nhiên, chúng ta có thể bắt đầu đo trước khi nó chạy và kết thúc sau đó. Nhưng nếu có lỗi trong quá trình gọi function thì sao? Cụ thể, implementation của `fib(n)` trong code dưới đây trả về lỗi cho negative hoặc non-integer numbers.
+Ví dụ: mình muốn bấm giờ xem hàm tính số Fibonacci `fib(n)` chạy mất bao lâu. Chuẩn bị sẵn đồng hồ trước khi chạy, rồi dừng sau đó. Nhưng nếu giữa chừng hàm ném lỗi thì sao? Cụ thể, bản `fib(n)` dưới đây ném lỗi nếu nhận số âm hoặc số lẻ.
 
-Clause `finally` là một nơi tuyệt vời để kết thúc việc đo đạc bất kể gì.
+Đó chính là lúc `finally` phát huy tác dụng: kết thúc việc bấm giờ dù xảy ra bất cứ điều gì.
 
-Ở đây `finally` đảm bảo rằng thời gian sẽ được đo đúng trong cả hai tình huống – khi `fib` thực thi thành công và khi có lỗi trong nó:
+Với `finally`, thời gian được đo đúng trong cả hai trường hợp — `fib` chạy thành công lẫn gặp lỗi:
 
 ```
 let num = +prompt("Enter a positive integer number?", 35)
@@ -502,21 +526,21 @@ alert(result || "error occurred");
 alert( `execution took ${diff}ms` );
 ```
 
-Bạn có thể kiểm tra bằng cách chạy code với nhập `35` vào `prompt` – nó executes bình thường, `finally` sau `try`. Và sau đó nhập `-1` – sẽ có lỗi ngay lập tức, và execution sẽ tốn `0ms`. Cả hai measurements đều được thực hiện đúng.
+Bạn có thể tự kiểm tra: nhập `35` vào `prompt` — code chạy bình thường, `finally` chạy sau `try`. Rồi nhập `-1` — lỗi lập tức, và thời gian đo được là `0ms`. Cả hai lần đều đo chuẩn.
 
-Nói cách khác, function có thể kết thúc bằng `return` hoặc `throw`, không quan trọng. Clause `finally` executes trong cả hai cases.
+Nói cách khác: hàm có thể kết thúc bằng `return` hoặc `throw`, gì cũng được. `finally` vẫn chạy trong cả hai trường hợp.
 
 Variables là local bên trong `try...catch...finally`
 
-Xin lưu ý rằng các biến `result` và `diff` trong mã trên được khai báo *trước* `try...catch`.
+Lưu ý nhỏ: biến `result` và `diff` trong mã trên được khai báo *trước* `try...catch`.
 
-Nếu không, nếu chúng ta khai báo `let` trong `try` block, nó sẽ chỉ visible bên trong nó.
+Nếu khai báo `let` ngay trong khối `try`, biến đó chỉ nhìn thấy bên trong khối thôi — như chìa khóa để trong phòng khách thì ngoài sân không cầm được.
 
 `finally` và `return`
 
-Clause `finally` hoạt động cho *bất kỳ* exit từ `try...catch`. Đó bao gồm cả explicit `return`.
+`finally` chạy trước *mọi* lối ra khỏi `try...catch`, kể cả lối ra "chính danh" là `return`.
 
-Trong ví dụ dưới đây, có một `return` trong `try`. Trong trường hợp này, `finally` được thực thi ngay trước khi control trả về outer code.
+Trong ví dụ dưới đây, có `return` trong `try`. Lúc này `finally` vẫn được chạy trước khi control trả về code bên ngoài.
 
 ```
 function func() {
@@ -536,7 +560,7 @@ alert( func() ); // first works alert from finally, and then this one
 
 `try...finally`
 
-Construct `try...finally`, không có clause `catch`, cũng hữu ích. Chúng ta áp dụng nó khi chúng ta không muốn handle errors ở đây (để chúng fall through), nhưng muốn chắc chắn rằng các processes chúng ta đã bắt đầu được finalized.
+Cặp `try...finally` không có `catch` cũng hữu ích. Dùng nó khi mình không muốn xử lý lỗi tại đây (cứ để lỗi bay qua), nhưng vẫn muốn chắc chắn các việc đang dở được hoàn tất.
 
 ```
 function func() {
@@ -551,17 +575,19 @@ function func() {
 
 Trong mã trên, một lỗi bên trong `try` luôn fall out, vì không có `catch`. Nhưng `finally` hoạt động trước khi execution flow rời khỏi function.
 
+Trong mã trên, lỗi bên trong `try` luôn bay ra ngoài, vì không có `catch`. Nhưng `finally` vẫn chạy trước khi luồng thực thi rời khỏi hàm.
+
+> **Tóm gọn 1 câu:** `finally` là khối "chạy chắc chắn luôn" — dù thành công, lỗi, hay `return`, nó đều được thực thi trước khi đi tiếp.
+
 ## [Global catch]( #global-catch)
 
-Environment-specific
+Phần này nói về "lưới bắt lỗi cuối cùng" cho những lỗi lọt lưới ngoài mọi `try...catch`. Lưu ý: đây là tính năng riêng của từng môi trường, không nằm trong chuẩn JavaScript.
 
-Thông tin từ phần này không phải là một phần của core JavaScript.
+Hãy tưởng tượng một lỗi nặng xảy ra ngoài `try...catch`, và script chết. Ví dụ một lỗi code, hoặc chuyện gì khủng khiếp khác.
 
-Hãy tưởng tượng chúng ta có một fatal error bên ngoài `try...catch`, và script chết. Như một programming error hoặc một vài điều khủng khiếp khác.
+Có cách nào để phản ứng với các lỗi lọt lưới như vậy không? Mình có thể muốn ghi log, hoặc hiển thị thông báo cho user (thường họ không thấy error messages), v.v.
 
-Có cách nào để react trên các occurrences như vậy không? Chúng ta có thể muốn log lỗi, hiển thị gì đó cho user (thông thường họ không thấy error messages), v.v.
-
-Không có trong specification, nhưng environments thường cung cấp nó, vì nó thực sự hữu ích. Ví dụ, Node.js có [`process.on("uncaughtException")`](https://nodejs.org/api/process.html#process_event_uncaughtexception) cho việc đó. Và trong browser chúng ta có thể gán một function cho property đặc biệt [window.onerror](https://developer.mozilla.org/en-US/docs/Web/API/GlobalEventHandlers/onerror), sẽ chạy trong trường hợp uncaught error.
+Chuẩn JavaScript không có, nhưng các môi trường thường tự trang bị, vì nó quá hữu ích. Ví dụ Node.js có [`process.on("uncaughtException")`](https://nodejs.org/api/process.html#process_event_uncaughtexception). Còn trong browser, mình gán một function cho property đặc biệt [window.onerror](https://developer.mozilla.org/en-US/docs/Web/API/GlobalEventHandlers/onerror) — nó sẽ chạy mỗi khi có lỗi không được bắt.
 
 Cú pháp:
 
@@ -572,13 +598,13 @@ window.onerror = function(message, url, line, col, error) {
 ```
 
 `message`
-:   Error message.
+:   Error message — nội dung lỗi.
 
 `url`
-:   URL của script nơi error xảy ra.
+:   URL của script nơi lỗi xảy ra.
 
 `line`, `col`
-:   Line và column numbers nơi error xảy ra.
+:   Số dòng và số cột nơi lỗi xảy ra.
 
 `error`
 :   Error object.
@@ -599,20 +625,24 @@ Ví dụ:
 </script>
 ```
 
-Vai trò của global handler `window.onerror` thường không phải là recover script execution – điều đó có lẽ impossible trong trường hợp programming errors, mà là gửi error message cho developers.
+Vai trò chính của `window.onerror` không phải là "hồi sinh" script — với lỗi code thì gần như bất khả thi — mà là gửi error message về cho đội phát triển.
 
-Cũng có các web-services cung cấp error-logging cho các cases như vậy, như <https://muscula.com> hoặc <https://www.sentry.io>.
+Ngoài ra có các web-services chuyên cung cấp error-logging cho các trường hợp này, như <https://muscula.com> hoặc <https://www.sentry.io>.
 
-Chúng ta hoạt động như thế này:
+Quy trình làm việc như sau:
 
-1. Chúng ta register tại service và nhận một piece of JS (hoặc script URL) từ họ để chèn vào pages.
-2. JS script đó thiết lập một custom `window.onerror` function.
-3. Khi một lỗi xảy ra, nó gửi một network request về nó đến service.
-4. Chúng ta có thể log in vào web interface của service và xem errors.
+1. Mình đăng ký tài khoản và nhận một đoạn JS (hoặc script URL) từ họ để chèn vào pages.
+2. Đoạn JS đó tự thiết lập một `window.onerror` tùy chỉnh.
+3. Khi lỗi xảy ra, nó gửi một network request mô tả lỗi về service.
+4. Mình đăng nhập vào web interface của service và xem các lỗi đã ghi.
+
+> **Tóm gọn 1 câu:** `window.onerror` (và tương tự ở Node.js) là lưới an toàn cuối cùng: không "chữa" được script, nhưng ghi nhận và báo lỗi về cho developer.
 
 ## [Summary](#summary)
 
-Construct `try...catch` cho phép handle runtime errors. Nó thực sự cho phép "try" chạy code và "catch" các errors có thể xảy ra trong nó.
+Vòng cuối cùng: nhìn lại toàn bộ những gì đã học về `try...catch`.
+
+Construct `try...catch` dùng để xử lý runtime errors. Nó cho phép mình "thử" chạy code trong `try` và "bắt" lỗi trong `catch` nếu có chuyện xảy ra.
 
 Cú pháp là:
 
@@ -627,21 +657,23 @@ try {
 }
 ```
 
-Có thể không có section `catch` hoặc không có `finally`, vì vậy các constructs ngắn hơn `try...catch` và `try...finally` cũng valid.
+Có thể bỏ hẳn khối `catch` hoặc khối `finally` — nên các phiên bản ngắn hơn `try...catch` và `try...finally` đều hợp lệ.
 
 Error objects có các properties sau:
 
-- `message` – human-readable error message.
-- `name` – string với error name (error constructor name).
-- `stack` (non-standard, nhưng well-supported) – stack tại thời điểm tạo error.
+- `message` – error message dạng text dễ đọc.
+- `name` – string là tên lỗi (tên constructor của lỗi).
+- `stack` (không chuẩn, nhưng được hỗ trợ rộng rãi) – call stack tại thời điểm tạo lỗi.
 
-Nếu error object không cần thiết, chúng ta có thể bỏ qua nó bằng cách sử dụng `catch {` thay vì `catch (err) {`.
+Nếu không cần error object, bỏ hẳn biến bằng cách viết `catch {` thay vì `catch (err) {`.
 
-Chúng ta cũng có thể tạo ra lỗi của riêng mình bằng toán tử `throw`. Về mặt kỹ thuật, argument của `throw` có thể là bất cứ thứ gì, nhưng thường nó là một error object kế thừa từ built-in `Error` class. Xem thêm về extending errors trong chương tiếp theo.
+Mình cũng có thể tự tạo lỗi bằng toán tử `throw`. Về kỹ thuật, tham số của `throw` có thể là bất cứ thứ gì, nhưng thường là một error object kế thừa từ class `Error` có sẵn. Xem thêm về extending errors trong chương tiếp theo.
 
-*Rethrowing* là một pattern rất quan trọng của error handling: một `catch` block thường expect và biết cách xử lý particular error type, vì vậy nó nên rethrow những errors mà nó không biết.
+*Rethrowing* là một pattern rất quan trọng: khối `catch` thường chỉ "rành" một số loại lỗi nhất định, nên những lỗi lạ cần ném trả ra ngoài.
 
-Ngay cả khi chúng ta không có `try...catch`, hầu hết environments cho phép chúng ta setup một "global" error handler để bắt các errors "rơi ra". In-browser, đó là `window.onerror`.
+Dù không đặt `try...catch`, hầu hết môi trường vẫn cho mình gắn một "global" error handler để bắt các lỗi "rơi ra". Trong browser, đó là `window.onerror`.
+
+> **Tóm gọn 1 câu:** `try...catch` (tùy chọn kèm `finally`) bắt và xử lý lỗi lúc chạy; `throw` tự ném lỗi; rethrow trả lỗi lạ lên cấp trên; `window.onerror` là lưới an toàn toàn cục.
 
 ---
 
@@ -655,9 +687,9 @@ Ngay cả khi chúng ta không có `try...catch`, hầu hết environments cho p
 
 importance: 5
 
-So sánh hai code fragments.
+So sánh hai đoạn code sau.
 
-1. Cái đầu tiên dùng `finally` để execute code sau `try...catch`:
+1. Đoạn đầu dùng `finally` để chạy code dọn dẹp sau `try...catch`:
 
    ```
    try {
@@ -668,7 +700,7 @@ So sánh hai code fragments.
      cleanup the working space
    }
    ```
-2. Fragment thứ hai đặt cleaning ngay sau `try...catch`:
+2. Đoạn thứ hai đặt việc dọn dẹp ngay sau `try...catch`, không dùng `finally`:
 
    ```
    try {
@@ -680,17 +712,17 @@ So sánh hai code fragments.
    cleanup the working space
    ```
 
-Chắc chắn chúng ta cần cleanup sau khi work, không quan trọng có error hay không.
+Chắc chắn là mình cần dọn dẹp sau khi làm việc, bất kể có lỗi hay không.
 
-Có advantage nào ở đây khi dùng `finally` không, hay cả hai code fragments đều equal? Nếu có advantage như vậy, thì cho ví dụ khi nó matters.
+Vậy dùng `finally` có lợi gì hơn không, hay hai đoạn code như nhau? Nếu có lợi, hãy cho ví dụ khi sự khác biệt đó lộ ra.
 
 solution
 
-Sự khác biệt trở nên rõ ràng khi chúng ta nhìn vào code bên trong một function.
+Sự khác biệt lộ ra khi code nằm bên trong một hàm.
 
-Hành vi khác nhau nếu có một "jump out" của `try...catch`.
+Hành vi đổi khác khi có "cú nhảy" ra khỏi `try...catch`.
 
-Ví dụ, khi có `return` bên trong `try...catch`. Clause `finally` hoạt động trong case của *bất kỳ* exit từ `try...catch`, thậm chí qua `return` statement: ngay sau khi `try...catch` xong, nhưng trước khi calling code nhận control.
+Ví dụ, khi có `return` bên trong `try...catch`. `finally` chạy trước *mọi* lối ra khỏi `try...catch`, kể cả qua `return`: ngay sau khi `try...catch` kết thúc, nhưng trước khi code gọi hàm nhận lại quyền điều khiển.
 
 ```
 function f() {
@@ -728,4 +760,6 @@ function f() {
 f(); // cleanup!
 ```
 
-Đó là `finally` đảm bảo cleanup ở đây. Nếu chúng ta chỉ đặt code ở cuối `f`, nó sẽ không chạy trong những tình huống này.
+Đó là nhờ `finally` mà việc dọn dẹp vẫn được đảm bảo trong các tình huống trên. Nếu chỉ đặt code ở cuối hàm `f`, nó sẽ không chạy trong những trường hợp này.
+
+> **Tóm gọn 1 câu:** Đáp án: có khác — `finally` chạy cả khi có `return`/`throw` nhảy ra khỏi `try...catch`, còn code đặt sau khối thì không.

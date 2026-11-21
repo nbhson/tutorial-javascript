@@ -4,6 +4,10 @@
 
 <!-- fetched: 2026-09-14 -->
 
+This page explains the biggest difference between objects and primitives when copying. Once you get it, you will stop wondering "why did editing one variable change the other?"
+
+**Primitives** are basic value types: strings, numbers, booleans, and so on. Picture them as banknotes: each bill is a separate, self-contained value. **Objects** are different — they behave more like a house.
+
 One of the fundamental differences of objects versus primitives is that objects are stored and copied “by reference”, whereas primitive values: strings, numbers, booleans, etc – are always copied “as a whole value”.
 
 That’s easy to understand if we look a bit under the hood of what happens when we copy a value.
@@ -17,7 +21,7 @@ let message = "Hello!";
 let phrase = message;
 ```
 
-As a result we have two independent variables, each one storing the string `"Hello!"`.
+As a result we have two independent variables, each one storing the string `"Hello!"`. Like photocopying a page: each side keeps its own copy, and edits never leak across.
 
 ![](/article/object-copy/variable-copy-value.svg)
 
@@ -26,6 +30,8 @@ Quite an obvious result, right?
 Objects are not like that.
 
 **A variable assigned to an object stores not the object itself, but its “address in memory” – in other words “a reference” to it.**
+
+A **reference** is literally the "home address". The variable never holds the house itself, only a slip of paper with the address written on it.
 
 Let’s look at an example of such a variable:
 
@@ -43,11 +49,13 @@ The object is stored somewhere in memory (at the right of the picture), while th
 
 We may think of an object variable, such as `user`, like a sheet of paper with the address of the object on it.
 
-When we perform actions with the object, e.g. take a property `user.name`, the JavaScript engine looks at what’s at that address and performs the operation on the actual object.
+When we perform actions with the object, e.g. take a property `user.name`, the JavaScript engine looks at what’s at that address and performs the operation on the actual object. It follows the address to the house itself, rather than doing anything with the slip of paper.
 
 Now here’s why it’s important.
 
 **When an object variable is copied, the reference is copied, but the object itself is not duplicated.**
+
+Copying an object variable means writing the same home address on another slip of paper. There is still only one house.
 
 For instance:
 
@@ -79,6 +87,8 @@ It’s as if we had a cabinet with two keys and used one of them (`admin`) to ge
 
 ## [Comparison by reference](#comparison-by-reference)
 
+This section answers: when are two objects considered "equal"? Short answer: only when they are the same house — not two houses that merely look alike.
+
 Two objects are equal only if they are the same object.
 
 For instance, here `a` and `b` reference the same object, thus they are equal:
@@ -100,11 +110,15 @@ let b = {}; // two independent objects
 alert( a == b ); // false
 ```
 
+Two separate objects are like two houses built from the same blueprint: identical brickwork, yet still two homes. `==` on objects asks "same address?", never "look the same?".
+
 For comparisons like `obj1 > obj2` or for a comparison against a primitive `obj == 5`, objects are converted to primitives. We’ll study how object conversions work very soon, but to tell the truth, such comparisons are needed very rarely – usually they appear as a result of a programming mistake.
 
 Const objects can be modified
 
 An important side effect of storing objects as references is that an object declared as `const` *can* be modified.
+
+Sounds contradictory: `const` means "constant", so how can it change? Because `const` only locks the slip of paper — you cannot write a new address on it — it does not lock the house itself.
 
 For instance:
 
@@ -124,7 +138,11 @@ In other words, the `const user` gives an error only if we try to set `user=...`
 
 That said, if we really need to make constant object properties, it’s also possible, but using totally different methods. We’ll mention that in the chapter [Property flags and descriptors](/property-descriptors).
 
+> **One-line summary:** Objects are equal only when they share a reference, and `const` locks the reference, not the contents inside the object.
+
 ## [Cloning and merging, Object.assign](#cloning-and-merging-object-assign)
+
+This section shows how to make a "real" copy of an object, instead of adding yet another address slip. Reach for it whenever you need an independent object.
 
 So, copying an object variable creates one more reference to the same object.
 
@@ -164,7 +182,7 @@ Object.assign(dest, ...sources)
 - The first argument `dest` is a target object.
 - Further arguments is a list of source objects.
 
-It copies the properties of all source objects into the target `dest`, and then returns it as the result.
+It copies the properties of all source objects into the target `dest`, and then returns it as the result. Picture it: `dest` is an empty box, the source objects are bags of items — Assign empties the bags into the box, then hands the box back to you.
 
 For example, we have `user` object, let’s add a couple of permissions to it:
 
@@ -211,7 +229,11 @@ Here it copies all properties of `user` into the empty object and returns it.
 
 There are also other methods of cloning an object, e.g. using the [spread syntax](/rest-parameters-spread) `clone = {...user}`, covered later in the tutorial.
 
+> **One-line summary:** For an independent copy, loop over properties or use `Object.assign`, and remember that duplicate property names get overwritten.
+
 ## [Nested cloning](#nested-cloning)
+
+This section exposes the blind spot of `Object.assign`: it only copies the surface. If an object contains other objects, you need something stronger.
 
 Until now we assumed that all properties of `user` are primitive. But properties can be references to other objects.
 
@@ -249,9 +271,15 @@ user.sizes.width = 60;    // change a property from one place
 alert(clone.sizes.width); // 60, get the result from the other one
 ```
 
+This kind of copy is called a "shallow copy": only the outer shell is copied, while nested objects still share one address. It is like a photo of a house facade — it looks like a new house, but the rooms inside are still the old ones.
+
 To fix that and make `user` and `clone` truly separate objects, we should use a cloning loop that examines each value of `user[key]` and, if it’s an object, then replicate its structure as well. That is called a “deep cloning” or “structured cloning”. There’s [structuredClone](https://developer.mozilla.org/en-US/docs/Web/API/structuredClone) method that implements deep cloning.
 
+> **One-line summary:** `Object.assign` performs a shallow copy — nested objects stay shared, so a true split requires deep cloning.
+
 ### [structuredClone](#structuredclone)
+
+This section introduces `structuredClone` — the built-in tool for deep cloning. It is already there, so use it instead of writing your own.
 
 The call `structuredClone(object)` clones the `object` with all nested properties.
 
@@ -277,7 +305,7 @@ alert(clone.sizes.width); // 50, not related
 
 The `structuredClone` method can clone most data types, such as objects, arrays, primitive values.
 
-It also supports circular references, when an object property references the object itself (directly or via a chain or references).
+It also supports circular references, when an object property references the object itself (directly or via a chain or references). A **circular reference** is like a dog chasing its own tail: object A points to object B, and B points straight back to A.
 
 For instance:
 
@@ -308,10 +336,16 @@ Function properties aren’t supported.
 
 To handle such complex cases we may need to use a combination of cloning methods, write custom code or, to not reinvent the wheel, take an existing implementation, for instance [\_.cloneDeep(obj)](https://lodash.com/docs#cloneDeep) from the JavaScript library [lodash](https://lodash.com).
 
+> **One-line summary:** `structuredClone` deep-clones most data, including circular references, but chokes on function properties — use another approach there.
+
 ## [Summary](#summary)
+
+This section wraps up the whole page in three short points. Re-read it whenever the rest gets fuzzy.
 
 Objects are assigned and copied by reference. In other words, a variable stores not the “object value”, but a “reference” (address in memory) for the value. So copying such a variable or passing it as a function argument copies that reference, not the object itself.
 
 All operations via copied references (like adding/removing properties) are performed on the same single object.
 
 To make a “real copy” (a clone) we can use `Object.assign` for the so-called “shallow copy” (nested objects are copied by reference) or a “deep cloning” function `structuredClone` or use a custom cloning implementation, such as [\_.cloneDeep(obj)](https://lodash.com/docs#cloneDeep).
+
+> **One-line summary:** An object variable holds an address — copying the variable copies the address; a true clone needs a shallow copy or deep clone depending on depth.

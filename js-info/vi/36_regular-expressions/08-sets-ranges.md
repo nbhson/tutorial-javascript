@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Một vài ký tự hoặc character class bên trong dấu ngoặc vuông `[…]` có nghĩa là “tìm bất kỳ ký tự nào trong số đã cho”.
+Một vài ký tự hoặc character class bên trong dấu ngoặc vuông `[…]` có nghĩa là “tìm bất kỳ ký tự nào trong số đã cho”. Hãy tưởng tượng dấu ngoặc vuông như một "menu món ăn": regex sẽ chọn đúng 1 món từ menu đó.
 
 ## [Character set](#sets)
 
@@ -34,11 +34,15 @@ Pattern tìm:
 
 Vậy nên sẽ có match với `Vola` hoặc `Vila`.
 
+> **Tóm gọn 1 câu:** `[...]` là menu ký tự — regex chọn đúng 1 ký tự từ menu, dù menu có bao nhiêu món đi nữa.
+
 ## [Range](#ranges)
+
+Signpost: mục này cho phép bạn viết "menu" gọn hơn — thay liệt kê từng chữ, dùng khoảng từ–đến.
 
 Dấu ngoặc vuông cũng có thể chứa *range ký tự*.
 
-Ví dụ, `[a-z]` là một ký tự trong khoảng từ `a` đến `z`, và `[0-5]` là chữ số từ `0` đến `5`.
+Ví dụ, `[a-z]` là một ký tự trong khoảng từ `a` đến `z`, và `[0-5]` là chữ số từ `0` đến `5`. Giống như nói "số nhà 1 đến 10" thay vì đọc từng số.
 
 Trong ví dụ bên dưới, chúng ta tìm `"x"` theo sau bởi hai chữ số hoặc chữ cái từ `A` đến `F`:
 
@@ -66,7 +70,9 @@ Ví dụ:
 
 ### [Ví dụ: \w đa ngôn ngữ](#example-multi-language-w)
 
-Vì character class `\w` là cách viết tắt của `[a-zA-Z0-9_]`, nên nó không thể tìm được hieroglyph tiếng Trung, chữ cái Cyrillic, v.v.
+Signpost: `\w` chỉ hiểu chữ tiếng Anh — mục này dạy cách bắt chữ của mọi ngôn ngữ bằng Unicode properties.
+
+Vì character class `\w` là cách viết tắt của `[a-zA-Z0-9_]`, nên nó không thể tìm được hieroglyph tiếng Trung, chữ cái Cyrillic, v.v. Character class là "tên viết tắt" cho một nhóm ký tự — như gọi "đồ ăn nhanh" thay vì liệt kê từng món.
 
 Chúng ta có thể viết một pattern tổng quát hơn, tìm các ký tự thuộc word trong bất kỳ ngôn ngữ nào. Điều đó dễ dàng với tính chất Unicode: `[\p{Alpha}\p{M}\p{Nd}\p{Pc}\p{Join_C}]`.
 
@@ -97,11 +103,15 @@ Các tính chất Unicode `\p{…}` không được triển khai trong IE. Nếu
 
 Hoặc đơn giản là dùng range ký tự của ngôn ngữ quan tâm, ví dụ `[а-я]` cho chữ cái Cyrillic.
 
+> **Tóm gọn 1 câu:** `\w` chỉ hiểu chữ Latinh — muốn bắt chữ mọi ngôn ngữ thì dùng Unicode properties `\p{...}` kèm flag `u`.
+
 ## [Loại trừ range](#excluding-ranges)
+
+Signpost: mục này dạy cách "chọn ngược" — bắt mọi ký tự trừ những ký tự trong menu.
 
 Ngoài các range thường, còn có các range “loại trừ” trông như `[^…]`.
 
-Chúng được ký hiệu bằng dấu `^` ở đầu và match bất kỳ ký tự nào *ngoài những ký tự đã cho*.
+Chúng được ký hiệu bằng dấu `^` ở đầu và match bất kỳ ký tự nào *ngoài những ký tự đã cho*. Tưởng tượng như lời bài tuyển dụng: "tất cả mọi người trừ người trong danh sách đen đều được".
 
 Ví dụ:
 
@@ -115,9 +125,13 @@ Ví dụ bên dưới tìm các ký tự không phải chữ cái, chữ số ha
 alert( "alice15@gmail.com".match(/[^\d\sA-Z]/gi) ); // @ và .
 ```
 
+> **Tóm gọn 1 câu:** `^` ngay sau `[` nghĩa là "mọi thứ trừ": `[^0-9]` bắt mọi ký tự không phải số.
+
 ## [Escaping bên trong [...]](#escaping-in-)
 
-Thường thì khi muốn tìm đúng một ký tự đặc biệt, chúng ta cần escape nó như `\.`. Và nếu cần dấu `\`, thì dùng `\\`, và vân vân.
+Signpost: mục này trả lời câu hỏi "trong ngoặc vuông thì cần gõ `\` trước ký tự đặc biệt không?" — trả lời: hầu hết là không cần.
+
+Thường thì khi muốn tìm đúng một ký tự đặc biệt, chúng ta cần escape nó như `\.`. Và nếu cần dấu `\`, thì dùng `\\`, và vân vân. Escape giống như đặt ký tự trong ngoặc kép để nói "đây là ký tự thường nhé, đừng hiểu nhầm là lệnh".
 
 Bên trong dấu ngoặc vuông, chúng ta có thể dùng phần lớn các ký tự đặc biệt mà không cần escape:
 
@@ -148,9 +162,13 @@ let regexp = /[\-\(\)\.\^\+]/g;
 alert( "1 + 2 - 3".match(regexp) ); // cũng hoạt động: +, -
 ```
 
+> **Tóm gọn 1 câu:** Trong `[...]`, hầu hết ký tự đặc biệt mất phép màu — không cần escape trừ `]` và `^` đầu cụm.
+
 ## [Range và flag “u”](#ranges-and-flag-u)
 
-Nếu có surrogate pair trong character set, cần flag `u` để chúng hoạt động đúng.
+Signpost: mục này về lỗi dễ gặp nhất với ký tự hiếm (emoji, chữ hoa trang trí) — thiếu flag `u` là regex hiểu sai.
+
+Nếu có surrogate pair trong character set, cần flag `u` để chúng hoạt động đúng. Surrogate pair là ký tự Unicode "khủng" mà JS phải dùng 2 "miếng ghép" 16-bit để lưu — như cần 2 ô chữ để viết 1 chữ phức tạp.
 
 Ví dụ, hãy tìm `[𝒳𝒴]` trong string `𝒳`:
 
@@ -201,6 +219,8 @@ Với flag `u`, pattern hoạt động đúng:
 alert( '𝒴'.match(/[𝒳-𝒵]/u) ); // 𝒴
 ```
 
+> **Tóm gọn 1 câu:** Ký tự ngoài mặt phẳng BMP (𝒳, emoji...) cần flag `u`, nếu không regex chia nó làm 2 nửa và sai bét.
+
 ---
 
 ---
@@ -208,6 +228,8 @@ alert( '𝒴'.match(/[𝒳-𝒵]/u) ); // 𝒴
 ## Bài tập
 
 ## [Bài tập](#tasks)
+
+Signpost: 2 bài tập để kiểm tra bạn hiểu thật sự trước khi sang bài sau.
 
 ### [Java[^script]](#java-script)
 
@@ -253,3 +275,5 @@ alert( "Breakfast at 09:00. Dinner at 21-30".match(regexp) ); // 09:00, 21-30
 ```
 
 Lưu ý rằng dấu gạch `'-'` có ý nghĩa đặc biệt trong dấu ngoặc vuông, nhưng chỉ giữa các ký tự khác, không phải khi ở đầu hoặc cuối, nên chúng ta không cần escape nó.
+
+> **Tóm gọn 1 câu:** Đáp án bài này là `\d\d[-:]\d\d` — 2 chữ số, rồi dấu `-` hoặc `:`, rồi 2 chữ số nữa.

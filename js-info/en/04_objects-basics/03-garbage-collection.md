@@ -6,9 +6,13 @@
 
 Memory management in JavaScript is performed automatically and invisibly to us. We create primitives, objects, functions… All that takes memory.
 
+Think of the JavaScript engine as a cleaning service that works the night shift: while your code runs, a silent janitor wanders the building, checks which rooms are still in use, and clears out anything nobody can reach anymore.
+
 What happens when something is not needed any more? How does the JavaScript engine discover it and clean it up?
 
 ## [Reachability](#reachability)
+
+This section covers the one concept the whole mechanism rests on — read it to learn the rule the janitor uses to decide what to throw away.
 
 The main concept of memory management in JavaScript is *reachability*.
 
@@ -30,7 +34,13 @@ Simply put, “reachable” values are those that are accessible or usable someh
 
 There’s a background process in the JavaScript engine that is called [garbage collector](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)). It monitors all objects and removes those that have become unreachable.
 
+Picture it as a hot-air balloon: as long as at least one rope ties it to the ground (a root), it stays. Cut every rope, and it drifts away — that’s when the collector takes it.
+
+> **One-line summary:** A value stays in memory only while a chain of references leads back to a root — no path, no memory.
+
 ## [A simple example](#a-simple-example)
+
+This section walks through the smallest possible case — read it to see reachability in action with a single object and a single reference.
 
 Here’s the simplest example:
 
@@ -55,7 +65,11 @@ user = null;
 
 Now John becomes unreachable. There’s no way to access it, no references to it. Garbage collector will junk the data and free the memory.
 
+> **One-line summary:** Overwrite the last reference and the object is instantly “lost property” — the collector hauls it away.
+
 ## [Two references](#two-references)
+
+This section shows what changes with two ropes instead of one — read it to learn why one `null` isn’t always enough.
 
 Now let’s imagine we copied the reference from `user` to `admin`:
 
@@ -78,7 +92,11 @@ user = null;
 
 …Then the object is still reachable via `admin` global variable, so it must stay in memory. If we overwrite `admin` too, then it can be removed.
 
+> **One-line summary:** Each reference is a rope holding the object up — the object falls only when the *last* rope is cut.
+
 ## [Interlinked objects](#interlinked-objects)
+
+This section covers a family of objects referencing each other — read it to learn the crucial difference between incoming and outgoing references.
 
 Now a more complex example. The family:
 
@@ -129,7 +147,11 @@ After garbage collection:
 
 ![](/article/garbage-collection/family-no-father-2.svg)
 
+> **One-line summary:** Only *incoming* references keep an object alive — pointing out at others earns you nothing when nobody points at you.
+
 ## [Unreachable island](#unreachable-island)
+
+This section scales the idea up — read it to see how a whole group of connected objects can vanish together.
 
 It is possible that the whole island of interlinked objects becomes unreachable and is removed from the memory.
 
@@ -149,7 +171,11 @@ It’s obvious that John and Ann are still linked, both have incoming references
 
 The former `"family"` object has been unlinked from the root, there’s no reference to it any more, so the whole island becomes unreachable and will be removed.
 
+> **One-line summary:** A tightly linked island still sinks if the bridge to the root is cut — mutual references inside don’t count.
+
 ## [Internal algorithms](#internal-algorithms)
+
+This section opens the hood on the “mark-and-sweep” algorithm and its optimizations — read it to learn how the engine actually finds the garbage.
 
 The basic garbage collection algorithm is called “mark-and-sweep”.
 
@@ -195,7 +221,11 @@ Some of the optimizations:
 
 There exist other optimizations and flavours of garbage collection algorithms. As much as I’d like to describe them here, I have to hold off, because different engines implement different tweaks and techniques. And, what’s even more important, things change as engines develop, so studying deeper “in advance”, without a real need is probably not worth that. Unless, of course, it is a matter of pure interest, then there will be some links for you below.
 
+> **One-line summary:** Mark-and-sweep is a paint spill from the roots: everything it reaches is kept, everything untouched is swept away — with optimizations making the sweeps small and frequent.
+
 ## [Summary](#summary)
+
+This section condenses the chapter into the three facts you should carry with you.
 
 The main things to know:
 
@@ -212,3 +242,5 @@ If you are familiar with low-level programming, more detailed information about 
 The [V8 blog](https://v8.dev/) also publishes articles about changes in memory management from time to time. Naturally, to learn more about garbage collection, you’d better prepare by learning about V8 internals in general and read the blog of [Vyacheslav Egorov](https://mrale.ph) who worked as one of the V8 engineers. I’m saying: “V8”, because it is best covered by articles on the internet. For other engines, many approaches are similar, but garbage collection differs in many aspects.
 
 In-depth knowledge of engines is good when you need low-level optimizations. It would be wise to plan that as the next step after you’re familiar with the language.
+
+> **One-line summary:** Garbage collection is automatic and unstoppable — an object lives exactly as long as some path from the roots can reach it.

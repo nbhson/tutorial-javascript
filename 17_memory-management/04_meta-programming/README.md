@@ -2,7 +2,9 @@
 
 ## 🔑 Kh khái niệm cốt lõi
 
-**Metaprogramming** là kỹ thuật lập trình trong đó chương trình có thể **đọc, sinh, phân tích hoặc tự sửa đổi** chính chương trình (hoặc chương trình khác) khi đang chạy. Trong JavaScript, metaprogramming hiện thực qua hai cơ chế chính:
+Mục này giới thiệu metaprogramming qua hai công cụ Proxy và Reflect — đọc để hiểu cách "bọc" object mà không đụng vào code gốc.
+
+**Metaprogramming** là kỹ thuật lập trình trong đó chương trình có thể **đọc, sinh, phân tích hoặc tự sửa đổi** chính chương trình (hoặc chương trình khác) khi đang chạy. Hãy ví von như việc gắn camera hành trình và bộ điều khiển từ xa cho một chiếc xe: xe vẫn chạy như thường, nhưng bạn vừa theo dõi được, vừa chặn/điều chỉnh được từng thao tác. Trong JavaScript, metaprogramming hiện thực qua hai cơ chế chính:
 
 ### Reflection (Khả năng nhìn vào cấu trúc)
 - **Introspection**: chỉ đọc cấu trúc object — `Object.keys()`, `Object.getOwnPropertyNames()`, `Reflect.ownKeys()`.
@@ -34,29 +36,18 @@ Proxy bọc quanh object `target`, cho phép **trap** (can thiệp) các thao t�
 - `defineProperty` — chặn `Object.defineProperty`
 - `getOwnPropertyDescriptor` — chặn `Object.getOwnPropertyDescriptor`
 
-**Kết hợp kinh điển**: `Proxy` = nơi viết logic can thiệp; `Reflect` = nơi gọi **đúng hành vi mặc định** bên trong trap (giữ nguyên ngữ nghĩa gốc). Pattern này gọi là "forward with interception".
+**Kết hợp kinh điển**: `Proxy` = nơi viết logic can thiệp; `Reflect` = nơi gọi **đúng hành vi mặc định** bên trong trap (giữ nguyên ngữ nghĩa gốc). Ví von: Proxy là trạm thu phí — Reflect là đường dẫn ngang để xe đi qua đúng như chưa từng có trạm. Pattern này gọi là "forward with interception".
 
 File `app.js` trong thư mục này là ví dụ hoàn chỉnh: Proxy log mỗi lần GET/SET property trên object `employee` và dùng `Reflect` để chuyển tiếp mặc định.
 
+> **Tóm gọn 1 câu:** Proxy là "người gác cổng" chặn mọi thao tác trên object, Reflect là "cuốn sổ tay quy trình gốc" — kết hợp lại bạn can thiệp mà không phá ngữ nghĩa.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này liệt kê các trap phổ biến và pattern thực dụng — đọc để biết gài "cổng chặn" nào cho nhu cầu nào.
+
 ### Proxy cơ bản
-```js
-const target = { message: 'Hello' };
-const handler = {
-  get(trapTarget, prop, receiver) {
-    console.log(`Đã đọc property: ${prop}`);
-    return Reflect.get(trapTarget, prop, receiver); // forward default
-  },
-  set(trapTarget, prop, value, receiver) {
-    console.log(`Đã gán property: ${prop} = ${value}`);
-    return Reflect.set(trapTarget, prop, value, receiver); // forward default
-  }
-};
-const proxy = new Proxy(target, handler);
-console.log(proxy.message); // "Đã đọc property: message" → "Hello"
-proxy.message = 'World';    // "Đã gán property: message = World"
-```
+> 📄 **Code ví dụ:** [`examples/01-proxy-co-ban.js`](examples/01-proxy-co-ban.js)
 
 ### Các trap phổ biến
 | Trap | Intercept | Default via Reflect |
@@ -70,23 +61,10 @@ proxy.message = 'World';    // "Đã gán property: message = World"
 | `ownKeys(target)` | `Object.keys(proxy)`, `for...in` | `Reflect.ownKeys(...)` |
 | `getPrototypeOf(target)` | `Object.getPrototypeOf(proxy)` | `Reflect.getPrototypeOf(...)` |
 
+> **Cách đọc bảng này:** mỗi dòng là một trap; cột giữa cho biết thao tác nào của người dùng sẽ "rớt" vào trap đó, cột phải là cách gọi hành vi mặc định bên trong trap bằng `Reflect` — luôn đọc cặp giữa-phải cùng nhau.
+
 ### Handler pattern — validation
-```js
-const validator = {
-  set(target, prop, value) {
-    if (prop === 'age' && !Number.isInteger(value)) {
-      throw new TypeError(`age must be integer, got ${typeof value}`);
-    }
-    if (prop === 'age' && value < 0) {
-      throw new TypeError('age cannot be negative');
-    }
-    return Reflect.set(target, prop, value);
-  }
-};
-const person = new Proxy({ age: 0 }, validator);
-person.age = 25;   // ✅
-person.age = 'abc'; // ❌ TypeError
-```
+> 📄 **Code ví dụ:** [`examples/02-handler-pattern-validation.js`](examples/02-handler-pattern-validation.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
@@ -104,54 +82,22 @@ person.age = 'abc'; // ❌ TypeError
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
 ### Bẫy 1: Hiệu năng — mỗi truy cập qua proxy tốn thêm trap
-```js
-const proxy = new Proxy(obj, handler);
-// Mỗi proxy.prop = get trap call → Reflect.get → return
-// Hot loop qua proxy chậm hơn 5-10x so với direct access
-// ⚠️ Đừng bọc proxy vào "hot path" vô tội vạ
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-1-hieu-nang-moi-truy-cap-qua.js`](examples/03-bay-1-hieu-nang-moi-truy-cap-qua.js)
 
 ### Bẫy 2: Khó gỡ lỗi
-```js
-const proxy = new Proxy(obj, {
-  get(target, prop) {
-    return target[prop]; // lỗi ở đây khó trace — stack trace không hiện proxy
-  }
-});
-// Debug phải "nhìn xuyên proxy" mới hiểu tại sao
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-2-kho-go-loi.js`](examples/04-bay-2-kho-go-loi.js)
 
 ### Bẫy 3: Ma thuật quá mức
-```js
-// Viết nhiều proxy lồng proxy → code khó đọc, khó suy đoán
-// Giới hạn proxy đúng chỗ — không bọc mọi object
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-ma-thuat-qua-muc.js`](examples/05-bay-3-ma-thuat-qua-muc.js)
 
 ### Bẫy 4: `Reflect.set` trả false khi không thể set
-```js
-const obj = { get readonly() { return 1; } };
-const proxy = new Proxy(obj, {
-  set(target, prop, value) {
-    return Reflect.set(target, prop, value); // false nếu non-writable
-  }
-});
-const result = proxy.readonly = 2; // result = false, không throw!
-// Cần check return value hoặc throw lỗi explicitly
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-4-reflect-set-tra-false-khi-khong.js`](examples/06-bay-4-reflect-set-tra-false-khi-khong.js)
 
 ### Bẫy 5: Proxy không clone được bằng structuredClone
-```js
-const proxy = new Proxy({ a: 1 }, handler);
-structuredClone(proxy); // ❌ TypeError: Could not create a cloned copy of a Proxy object
-// Fix: clone target trước, không clone proxy
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-5-proxy-khong-clone-uoc-bang-structuredclone.js`](examples/07-bay-5-proxy-khong-clone-uoc-bang-structuredclone.js)
 
 ### Bẫy 6: ` instanceof Proxy` không hoạt động
-```js
-const proxy = new Proxy({}, handler);
-console.log(proxy instanceof Object); // true (proxy forwards to target)
-// Nhưng Object.getPrototypeOf(proxy) !== Object.prototype nếu handler can thiệp
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-6-instanceof-proxy-khong-hoat-ong.js`](examples/08-bay-6-instanceof-proxy-khong-hoat-ong.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -167,150 +113,28 @@ console.log(proxy instanceof Object); // true (proxy forwards to target)
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Log proxy cơ bản (file `app.js`)
-```js
-const employee = {
-  firstName: 'Tapas',
-  lastName: 'Adhikary'
-};
-
-const logHandler = {
-  get(target, field) {
-    console.log('GET', field);              // truy vấn trước
-    return Reflect.get(target, field);      // forward hành vi mặc định
-  },
-  set(target, key, value) {
-    console.log('SET', key, '=', value);
-    return Reflect.set(target, key, value); // forward hành vi mặc định
-  }
-};
-
-const p = new Proxy(employee, logHandler);
-console.log(p.firstName);   // GET firstName -> Tapas
-console.log(p.lastName);    // GET lastName -> Adhikary
-p.age = 15;                 // SET age = 15
-console.log(p.age);         // GET age -> 15
-console.log(p);             // handler & target both visible
-console.log(employee);      // target cũng có age = 15 (shared)
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-log-proxy-co-ban-file.js`](examples/09-vi-du-1-log-proxy-co-ban-file.js)
 
 ### Ví dụ 2: Validation proxy
-```js
-function createValidatedPerson(initial) {
-  return new Proxy(initial, {
-    set(target, key, value) {
-      if (key === 'age') {
-        if (!Number.isInteger(value)) throw new TypeError('age must be integer');
-        if (value < 0 || value > 150) throw new RangeError('age out of range');
-      }
-      if (key === 'email' && !value.includes('@')) {
-        throw new TypeError('invalid email');
-      }
-      return Reflect.set(target, key, value);
-    }
-  });
-}
-
-const person = createValidatedPerson({ name: 'Sơn', age: 25, email: 'son@example.com' });
-person.age = 30;        // ✅
-person.age = 'abc';     // ❌ TypeError: age must be integer
-person.email = 'bad';   // ❌ TypeError: invalid email
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-validation-proxy.js`](examples/10-vi-du-2-validation-proxy.js)
 
 ### Ví dụ 3: Computed property proxy
-```js
-const person = { firstName: 'Nguyễn', lastName: 'Sơn' };
-const proxy = new Proxy(person, {
-  get(target, prop) {
-    if (prop === 'fullName') {
-      return `${target.firstName} ${target.lastName}`; // computed on-the-fly
-    }
-    return Reflect.get(target, prop);
-  }
-});
-console.log(proxy.fullName); // 'Nguyễn Sơn' — computed từ firstName + lastName
-person.firstName = 'Trần';
-console.log(proxy.fullName); // 'Trần Sơn' — tự động cập nhật
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-computed-property-proxy.js`](examples/11-vi-du-3-computed-property-proxy.js)
 
 ### Ví dụ 4: Default value proxy
-```js
-const config = { timeout: 5000 };
-const proxy = new Proxy(config, {
-  get(target, prop) {
-    if (!(prop in target)) {
-      return `Default for ${prop}`; // trả default thay vì undefined
-    }
-    return Reflect.get(target, prop);
-  }
-});
-console.log(proxy.timeout);      // 5000
-console.log(proxy.retries);      // "Default for retries" — không undefined
-console.log(proxy.unknownProp);  // "Default for unknownProp"
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-default-value-proxy.js`](examples/12-vi-du-4-default-value-proxy.js)
 
 ### Ví dụ 5: Read-only proxy (immutable)
-```js
-function readonly(obj) {
-  return new Proxy(obj, {
-    set(_target, prop, _value) {
-      throw new TypeError(`Cannot set readonly property: ${String(prop)}`);
-    }
-  });
-}
-const state = readonly({ count: 0, name: 'app' });
-state.count = 1; // ❌ TypeError: Cannot set readonly property: count
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-read-only-proxy-immutable.js`](examples/13-vi-du-5-read-only-proxy-immutable.js)
 
 ### Ví dụ 6: Trapping `in` operator
-```js
-const target = { a: 1, b: 2 };
-const handler = {
-  has(target, prop) {
-    console.log(`Check '${prop}' in target`);
-    return prop in target; // hoặc logic custom
-  }
-};
-const proxy = new Proxy(target, handler);
-console.log('a' in proxy); // "Check 'a' in target" → true
-console.log('z' in proxy); // "Check 'z' in target" → false
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-trapping-in-operator.js`](examples/14-vi-du-6-trapping-in-operator.js)
 
 ### Ví dụ 7: Function proxy (trap apply)
-```js
-function add(a, b) { return a + b; }
-const loggedAdd = new Proxy(add, {
-  apply(target, thisArg, args) {
-    console.log(`add(${args.join(', ')})`);
-    return Reflect.apply(target, thisArg, args);
-  }
-});
-console.log(loggedAdd(2, 3)); // "add(2, 3)" → 5
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-function-proxy-trap-apply.js`](examples/15-vi-du-7-function-proxy-trap-apply.js)
 
 ### Ví dụ 8: Array proxy — track changes
-```js
-function createTrackedArray(initial = []) {
-  return new Proxy(initial, {
-    set(target, prop, value) {
-      if (isNaN(parseInt(prop))) {
-        // Không phải index — forward bình thường
-        return Reflect.set(target, prop, value);
-      }
-      const old = target[prop];
-      console.log(`Array[${prop}]: ${old} → ${value}`);
-      return Reflect.set(target, prop, value);
-    },
-    deleteProperty(target, prop) {
-      console.log(`Array[${prop}] deleted`);
-      return Reflect.deleteProperty(target, prop);
-    }
-  });
-}
-const arr = createTrackedArray([1, 2, 3]);
-arr[0] = 10;  // "Array[0]: 1 → 10"
-arr[5] = 5;   // "Array[5]: undefined → 5"
-delete arr[1]; // "Array[1] deleted"
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-array-proxy-track-changes.js`](examples/16-vi-du-8-array-proxy-track-changes.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -322,7 +146,11 @@ delete arr[1]; // "Array[1] deleted"
 | **Manual wrapper object** | Đơn giản, dễ hiểu | Không đồng bộ với target tự động | Object nhỏ, ít property |
 | **Immutable.js / Immer** | Immutable data structures | Thư viện ngoài, bundle size tăng | State management phức tạp |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách can thiệp hành vi object; bắt đầu từ cột "Phù hợp khi" để lọc theo bài toán của bạn, cột "Nhược điểm" là cái giá phải trả cho mỗi lựa chọn.
+
 ## 📊 Performance & Best Practices
+
+Mục này nhắc những quy tắc để Proxy không trở thành "vũ khí tự sát" hiệu năng — đọc trước khi dùng trong production.
 
 - **Proxy overhead**: mỗi trap call ~10-100ns thêm so với direct access. Hot loop qua proxy chậm hơn 5-10x — đừng dùng trong animation frame.
 - **Reflect là bắt buộc trong handler** — không `return target[prop]` trực tiếp (gây infinite recursion).
@@ -332,6 +160,8 @@ delete arr[1]; // "Array[1] deleted"
 - **Deep proxy vs shallow proxy** — deep proxy (bọc nested object) phức tạp hơn, dễ bug — cân nhắc shallow trước.
 - **Use Proxy.revocable()** khi cần thu hồi proxy — `proxyRevocable.revoke()` cắt connection proxy ↔ target.
 - **Browser compatibility**: IE không support Proxy — cần polyfill hoặc fallback.
+
+> **Tóm gọn 1 câu:** Proxy mạnh nhưng đắt — chỉ bọc ở biên (API, input), luôn đi kèm `Reflect`, và đừng bao giờ để proxy vào animation frame.
 
 ## 🔗 Liên kết chéo
 

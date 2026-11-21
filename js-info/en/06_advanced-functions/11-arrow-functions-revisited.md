@@ -20,7 +20,11 @@ It’s in the very spirit of JavaScript to create a function and pass it somewhe
 
 And in such functions we usually don’t want to leave the current context. That’s where arrow functions come in handy.
 
+Think of an arrow function as a guest who never changes clothes: wherever it’s handed, it keeps the “context” of the room where it was created — no `this` of its own, no `arguments` of its own.
+
 ## [Arrow functions have no “this”](#arrow-functions-have-no-this)
+
+This section covers the headline feature — read it to learn how arrows inherit `this` from outside and when that saves you from errors.
 
 As we remember from the chapter [Object methods, "this"](/object-methods), arrow functions do not have `this`. If `this` is accessed, it is taken from the outside.
 
@@ -76,7 +80,11 @@ There’s a subtle difference between an arrow function `=>` and a regular funct
 - `.bind(this)` creates a “bound version” of the function.
 - The arrow `=>` doesn’t create any binding. The function simply doesn’t have `this`. The lookup of `this` is made exactly the same way as a regular variable search: in the outer lexical environment.
 
+> **One-line summary:** An arrow function has no `this` of its own — it looks it up in the outer scope like an ordinary variable, unlike `.bind(this)` which creates a fixed copy.
+
 ## [Arrows have no “arguments”](#arrows-have-no-arguments)
+
+This section covers the second “missing piece” — read it to learn why that absence makes decorators cleaner.
 
 Arrow functions also have no `arguments` variable.
 
@@ -114,7 +122,11 @@ function defer(f, ms) {
 
 Here we had to create additional variables `args` and `ctx` so that the function inside `setTimeout` could take them.
 
+> **One-line summary:** No `arguments` either — the arrow reaches outward for both `this` and `arguments`, which is exactly what makes forwarding wrappers one line short.
+
 ## [Summary](#summary)
+
+This section lists what arrow functions *don’t* have — and why that’s the point.
 
 Arrow functions:
 
@@ -124,3 +136,5 @@ Arrow functions:
 - They also don’t have `super`, but we didn’t study it yet. We will on the chapter [Class inheritance](/class-inheritance)
 
 That’s because they are meant for short pieces of code that do not have their own “context”, but rather work in the current one. And they really shine in that use case.
+
+> **One-line summary:** Arrow functions are “contextless visitors” — no `this`, no `arguments`, no `new` — borrowed context from outside is the whole feature.

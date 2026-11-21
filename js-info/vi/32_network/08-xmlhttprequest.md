@@ -4,25 +4,27 @@
 
 <!-- fetched: 2026-09-14 -->
 
-`XMLHttpRequest` is a built-in browser object that allows to make HTTP requests in JavaScript.
+`XMLHttpRequest` is a built-in browser object that lets JavaScript make HTTP requests.
 
-Despite having the word “XML” in its name, it can operate on any data, not only in XML format. We can upload/download files, track progress and much more.
+Despite the word “XML” in its name, it works with any data, not just XML. We can upload/download files, track progress and much more.
 
-Right now, there’s another, more modern method `fetch`, that somewhat deprecates `XMLHttpRequest`.
+Right now there's a more modern method, `fetch`, that somewhat deprecates `XMLHttpRequest`.
 
-In modern web-development `XMLHttpRequest` is used for three reasons:
+In modern web-development `XMLHttpRequest` is still used for three reasons:
 
 1. Historical reasons: we need to support existing scripts with `XMLHttpRequest`.
-2. We need to support old browsers, and don’t want polyfills (e.g. to keep scripts tiny).
-3. We need something that `fetch` can’t do yet, e.g. to track upload progress.
+2. We need to support old browsers, and don't want polyfills (e.g. to keep scripts tiny).
+3. We need something that `fetch` can't do yet, e.g. to track upload progress.
 
 Does that sound familiar? If yes, then all right, go on with `XMLHttpRequest`. Otherwise, please head on to [Fetch](/fetch).
 
 ## [The basics](#the-basics)
 
+This section walks through the basic request recipe: create, configure, send, listen. You'll use these four steps in almost every `XMLHttpRequest`.
+
 XMLHttpRequest has two modes of operation: synchronous and asynchronous.
 
-Let’s see the asynchronous first, as it’s used in the majority of cases.
+Let's see the asynchronous one first, as it's used in the majority of cases.
 
 To do the request, we need 3 steps:
 
@@ -41,12 +43,12 @@ To do the request, we need 3 steps:
 
    This method specifies the main parameters of the request:
 
-   - `method` – HTTP-method. Usually `"GET"` or `"POST"`.
+   - `method` – HTTP-method. Usually `"GET"` (asking for data) or `"POST"` (sending data).
    - `URL` – the URL to request, a string, can be [URL](/url) object.
-   - `async` – if explicitly set to `false`, then the request is synchronous, we’ll cover that a bit later.
+   - `async` – if explicitly set to `false`, then the request is synchronous, we'll cover that a bit later.
    - `user`, `password` – login and password for basic HTTP auth (if required).
 
-   Please note that `open` call, contrary to its name, does not open the connection. It only configures the request, but the network activity only starts with the call of `send`.
+   Please note that `open` call, contrary to its name, does not open the connection. It only configures the request, like filling out an envelope. The network activity only starts with the call of `send`.
 3. Send it out.
 
    ```
@@ -119,15 +121,15 @@ xhr.onerror = function() {
 Once the server has responded, we can receive the result in the following `xhr` properties:
 
 `status`
-:   HTTP status code (a number): `200`, `404`, `403` and so on, can be `0` in case of a non-HTTP failure.
+:   HTTP status code (a number): `200`, `404`, `403` and so on, can be `0` in case of a non-HTTP failure. Treat `200` as "all good".
 
 `statusText`
 :   HTTP status message (a string): usually `OK` for `200`, `Not Found` for `404`, `Forbidden` for `403` and so on.
 
 `response` (old scripts may use `responseText`)
-:   The server response body.
+:   The server response body — the actual content we asked for.
 
-We can also specify a timeout using the corresponding property:
+We can also specify a timeout using the corresponding property. It works like a kitchen timer: if the request takes longer, it gets cut off.
 
 ```
 xhr.timeout = 10000; // timeout in ms, 10 seconds
@@ -147,7 +149,11 @@ url.searchParams.set('q', 'test me!');
 xhr.open('GET', url); // https://google.com/search?q=test+me%21
 ```
 
+> **One-line summary:** A request follows four steps — create, `open`, `send`, then listen to `load`/`error`/`progress` events.
+
 ## [Response Type](#response-type)
+
+By default the response arrives as text. This section shows how to ask for JSON, binary data, or a document instead.
 
 We can use `xhr.responseType` property to set the response format:
 
@@ -182,7 +188,11 @@ In the old scripts you may also find `xhr.responseText` and even `xhr.responseXM
 
 They exist for historical reasons, to get either a string or XML document. Nowadays, we should set the format in `xhr.responseType` and get `xhr.response` as demonstrated above.
 
+> **One-line summary:** Set `xhr.responseType` and read `xhr.response` — JavaScript then hands you the data already in the right shape.
+
 ## [Ready states](#ready-states)
+
+A request goes through several stages, like a parcel moving from "packed" to "shipped" to "delivered". This section maps those stages to `xhr.readyState`.
 
 `XMLHttpRequest` changes between states as it progresses. The current state is accessible as `xhr.readyState`.
 
@@ -211,9 +221,13 @@ xhr.onreadystatechange = function() {
 };
 ```
 
-You can find `readystatechange` listeners in really old code, it’s there for historical reasons, as there was a time when there were no `load` and other events. Nowadays, `load/error/progress` handlers deprecate it.
+You can find `readystatechange` listeners in really old code, it's there for historical reasons, as there was a time when there were no `load` and other events. Nowadays, `load/error/progress` handlers deprecate it.
+
+> **One-line summary:** `readyState` counts from 0 to 4 as the request advances, but modern code just listens to `load`/`error` instead.
 
 ## [Aborting request](#aborting-request)
+
+Changed your mind mid-request? Here's the "cancel" button.
 
 We can terminate the request at any time. The call to `xhr.abort()` does that:
 
@@ -223,11 +237,15 @@ xhr.abort(); // terminate the request
 
 That triggers `abort` event, and `xhr.status` becomes `0`.
 
+> **One-line summary:** `xhr.abort()` kills the request immediately; the `abort` event fires and `status` drops to `0`.
+
 ## [Synchronous requests](#synchronous-requests)
+
+There's also an "old-school" mode where the request freezes everything. This section explains why to avoid it.
 
 If in the `open` method the third parameter `async` is set to `false`, the request is made synchronously.
 
-In other words, JavaScript execution pauses at `send()` and resumes when the response is received. Somewhat like `alert` or `prompt` commands.
+In other words, JavaScript execution pauses at `send()` and resumes when the response is received. Somewhat like `alert` or `prompt` commands — nothing else on the page can run meanwhile.
 
 Here’s the rewritten example, the 3rd parameter of `open` is `false`:
 
@@ -252,9 +270,13 @@ It might look good, but synchronous calls are used rarely, because they block in
 
 Many advanced capabilities of `XMLHttpRequest`, like requesting from another domain or specifying a timeout, are unavailable for synchronous requests. Also, as you can see, no progress indication.
 
-Because of all that, synchronous requests are used very sparingly, almost never. We won’t talk about them any more.
+Because of all that, synchronous requests are used very sparingly, almost never. We won't talk about them any more.
+
+> **One-line summary:** Synchronous requests block the whole page until the answer arrives — avoid them; keep `async` as `true`.
 
 ## [HTTP-headers](#http-headers)
+
+Headers are the extra labels attached to every request and response, like the shipping info on a parcel. This section shows how to read and write them.
 
 `XMLHttpRequest` allows both to send custom headers and read headers from the response.
 
@@ -332,7 +354,11 @@ There are 3 methods for HTTP-headers:
     // headers['Content-Type'] = 'image/png'
     ```
 
+> **One-line summary:** `setRequestHeader` labels outgoing requests, `getResponseHeader`/`getAllResponseHeaders` read what came back.
+
 ## [POST, FormData](#post-formdata)
+
+GET asks for data; POST sends it. This section shows the easiest way to POST data, including whole HTML forms.
 
 To make a POST request, we can use the built-in [FormData](https://developer.mozilla.org/en-US/docs/Web/API/FormData) object.
 
@@ -394,7 +420,11 @@ xhr.send(json);
 
 The `.send(body)` method is pretty omnivore. It can send almost any `body`, including `Blob` and `BufferSource` objects.
 
+> **One-line summary:** Wrap your data in `FormData` (or `JSON.stringify` it), then `send` it — just remember to set `Content-Type` for JSON.
+
 ## [Upload progress](#upload-progress)
+
+Downloading progress is easy to track. Uploading is a different story, and this section shows the object made for it.
 
 The `progress` event triggers only on the downloading stage.
 
@@ -459,11 +489,15 @@ function upload(file) {
 </script>
 ```
 
+> **One-line summary:** `xhr.upload` mirrors the usual events, but fires for the outgoing data — perfect for file-upload progress bars.
+
 ## [Cross-origin requests](#cross-origin-requests)
+
+A page from one site normally can't just talk to another site. This section explains how `XMLHttpRequest` handles that rule, called CORS.
 
 `XMLHttpRequest` can make cross-origin requests, using the same CORS policy as [fetch](/fetch-crossorigin).
 
-Just like `fetch`, it doesn’t send cookies and HTTP-authorization to another origin by default. To enable them, set `xhr.withCredentials` to `true`:
+Just like `fetch`, it doesn't send cookies and HTTP-authorization to another origin by default. To enable them, set `xhr.withCredentials` to `true`:
 
 ```
 let xhr = new XMLHttpRequest();
@@ -475,7 +509,11 @@ xhr.open('POST', 'http://anywhere.com/request');
 
 See the chapter [Fetch: Cross-Origin Requests](/fetch-crossorigin) for details about cross-origin headers.
 
+> **One-line summary:** Cross-origin calls follow the same CORS rules as `fetch`; turn on `withCredentials` when cookies must travel along.
+
 ## [Summary](#summary)
+
+Let's wrap up with the standard GET-request pattern and the full event list.
 
 Typical code of the GET-request with `XMLHttpRequest`:
 
@@ -523,3 +561,5 @@ The most used events are load completion (`load`), load failure (`error`), or we
 We’ve already seen another event: `readystatechange`. Historically, it appeared long ago, before the specification settled. Nowadays, there’s no need to use it, we can replace it with newer events, but it can often be found in older scripts.
 
 If we need to track uploading specifically, then we should listen to same events on `xhr.upload` object.
+
+> **One-line summary:** Create, `open`, `send`, listen — plus `xhr.upload` for outgoing progress; that's the whole `XMLHttpRequest` story.

@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-*Một sự kiện* là tín hiệu cho biết đã có cái gì đó xảy ra. Tất cả các nút DOM đều tạo ra các tín hiệu như vậy (nhưng sự kiện không giới hạn ở DOM).
+*Một sự kiện* (event) là tín hiệu báo "có chuyện vừa xảy ra". Hãy nghĩ đến chuông cửa: khách bấm chuông, chuông kêu, bạn ra mở cửa. Chuông là sự kiện, còn việc bạn ra mở cửa là cách phản ứng. Trình duyệt hoạt động y như vậy. Mọi nút DOM đều phát tín hiệu kiểu này (nhưng sự kiện không giới hạn ở DOM).
 
 Dưới đây là danh sách các sự kiện DOM hữu ích nhất, chỉ để xem thôi:
 
@@ -35,17 +35,21 @@ Dưới đây là danh sách các sự kiện DOM hữu ích nhất, chỉ để
 
 Còn nhiều sự kiện khác. Chúng ta sẽ đi sâu vào chi tiết các sự kiện cụ thể trong các chương tới.
 
+> **Tóm gọn 1 câu:** Sự kiện là tín hiệu trình duyệt phát ra mỗi khi có chuyện xảy ra — việc của ta là bắt tín hiệu đó và phản ứng cho đúng.
+
 ## [Trình xử lý sự kiện](#event-handlers)
 
-Để phản ứng lại sự kiện, chúng ta có thể gán một *trình xử lý* – một hàm chạy trong trường hợp sự kiện xảy ra.
+Mục này trả lời câu hỏi: "đã có sự kiện rồi, làm sao để chạy code khi nó xảy ra?". Câu trả lời là gán một *trình xử lý* (handler) – tức một hàm, và hàm đó sẽ chạy mỗi khi sự kiện xảy ra.
 
-Trình xử lý là cách để chạy mã JavaScript khi có hành động của người dùng.
+Nó giống như bạn dặn người giúp việc: "chuông kêu thì ra mở cửa". Trình xử lý chính là cách để chạy mã JavaScript khi có hành động của người dùng.
 
-Có một số cách để gán trình xử lý. Hãy xem chúng, bắt đầu từ cách đơn giản nhất.
+Có một số cách để gán trình xử lý. Ta xem lần lượt, bắt đầu từ cách đơn giản nhất.
+
+> **Tóm gọn 1 câu:** Trình xử lý là hàm bạn gắn vào phần tử, để nó tự chạy khi sự kiện xảy ra.
 
 ### [Thuộc tính HTML](#html-attribute)
 
-Một trình xử lý có thể được đặt trong HTML với một thuộc tính tên là `on<event>`.
+Cách gắn trình xử lý đầu tiên, cũng là cách "ăn liền": viết thẳng vào HTML bằng thuộc tính tên `on<event>`.
 
 Ví dụ, để gán trình xử lý `click` cho một `input`, chúng ta có thể sử dụng `onclick`, như sau:
 
@@ -55,9 +59,9 @@ Ví dụ, để gán trình xử lý `click` cho một `input`, chúng ta có th
 
 Khi nhấp chuột, mã bên trong `onclick` chạy.
 
-Lưu ý rằng bên trong `onclick` chúng ta sử dụng dấu ngoặc đơn, vì chính thuộc tính đó nằm trong dấu ngoặc kép. Nếu quên rằng mã nằm bên trong thuộc tính và sử dụng dấu ngoặc kép bên trong, như sau: `onclick="alert("Click!")"`, thì nó sẽ không hoạt động đúng.
+Lưu ý: trong `onclick` phải dùng dấu ngoặc đơn. Vì chính thuộc tính nằm trong dấu ngoặc kép rồi. Nếu quên điều đó và viết `onclick="alert("Click!")"` thì trình duyệt sẽ đọc nhầm. Mã sẽ không chạy đúng.
 
-Thuộc tính HTML không phải là nơi thuận tiện để viết nhiều mã, vì vậy chúng ta nên tạo một hàm JavaScript và gọi nó ở đó.
+Thuộc tính HTML không phải chỗ tốt để viết mã dài. Thay vào đó, hãy viết một hàm JavaScript riêng rồi gọi hàm đó tại đây.
 
 Ở đây một lần nhấp chuột chạy hàm `countRabbits()`:
 
@@ -75,9 +79,11 @@ Thuộc tính HTML không phải là nơi thuận tiện để viết nhiều m�
 
 Như chúng ta biết, tên thuộc tính HTML không phân biệt chữ hoa chữ thường, nên `ONCLICK` hoạt động giống như `onClick` và `onCLICK`... Nhưng thường thì các thuộc tính được viết thường: `onclick`.
 
+> **Tóm gọn 1 câu:** Thuộc tính `onclick` trong HTML gắn xử lý nhanh gọn, nhưng chỉ hợp với mã ngắn.
+
 ### [Thuộc tính DOM](#dom-property)
 
-Chúng ta có thể gán trình xử lý bằng cách sử dụng thuộc tính DOM `on<event>`.
+Cách thứ hai: gắn xử lý từ phía JavaScript, qua thuộc tính DOM `on<event>`. Cách này giúp giữ HTML sạch, còn code nằm hết trong script.
 
 Ví dụ, `elem.onclick`:
 
@@ -92,7 +98,7 @@ Ví dụ, `elem.onclick`:
 
 Nếu trình xử lý được gán bằng thuộc tính HTML thì trình duyệt đọc nó, tạo một hàm mới từ nội dung thuộc tính và ghi nó vào thuộc tính DOM.
 
-Vì vậy cách này thực tế giống với cách trước.
+Vì vậy cách này thực tế giống với cách trước. Như hai chiếc chìa khóa mở cùng một căn phòng.
 
 Hai đoạn mã này hoạt động giống nhau:
 
@@ -116,6 +122,8 @@ Trong ví dụ đầu tiên, thuộc tính HTML được dùng để khởi tạ
 
 **Vì chỉ có một thuộc tính `onclick`, chúng ta không thể gán hơn một trình xử lý sự kiện.**
 
+Hãy tưởng tượng `onclick` là một chiếc móc treo áo duy nhất. Gắn áo mới lên thì áo cũ rơi xuống. Gán gấp đôi cũng vậy: cái gán sau đè cái gán trước.
+
 Trong ví dụ dưới đây, việc thêm trình xử lý bằng JavaScript ghi đè trình xử lý hiện có:
 
 ```
@@ -129,9 +137,13 @@ Trong ví dụ dưới đây, việc thêm trình xử lý bằng JavaScript ghi
 
 Để xóa trình xử lý – gán `elem.onclick = null`.
 
+> **Tóm gọn 1 câu:** Thuộc tính DOM `elem.onclick` gắn xử lý từ JavaScript, nhưng chỉ chứa được một trình xử lý — gán lần sau là đè lần trước.
+
 ## [Truy cập phần tử: this](#accessing-the-element-this)
 
-Giá trị của `this` bên trong trình xử lý là phần tử. Phần tử có trình xử lý trên nó.
+Mục này giải đáp: "đang đứng trong trình xử lý, làm sao biết phần tử nào vừa bị nhấp?". Câu trả lời là `this`.
+
+Giá trị của `this` bên trong trình xử lý là phần tử. Phần tử có trình xử lý trên nó. Hãy hình dung `this` như tấm gương: soi vào là thấy ngay "chủ nhân" của trình xử lý.
 
 Trong mã dưới đây `button` hiển thị nội dung của nó bằng `this.innerHTML`:
 
@@ -139,7 +151,11 @@ Trong mã dưới đây `button` hiển thị nội dung của nó bằng `this.
 <button onclick="alert(this.innerHTML)">Click me</button>
 ```
 
+> **Tóm gọn 1 câu:** Bên trong trình xử lý, `this` chính là phần tử đang gắn trình xử lý đó.
+
 ## [Các lỗi có thể xảy ra](#possible-mistakes)
+
+Mục này liệt kê vài "bẫy" kinh điển khiến trình xử lý không chạy. Người mới nên đọc kỹ để đỡ mất thời gian debug.
 
 Nếu bạn mới bắt đầu làm việc với sự kiện – hãy lưu ý một số điểm tinh tế.
 
@@ -163,7 +179,7 @@ button.onclick = sayThanks;
 button.onclick = sayThanks();
 ```
 
-Nếu thêm dấu ngoặc đơn, thì `sayThanks()` trở thành lời gọi hàm. Vì vậy dòng cuối cùng thực tế lấy *kết quả* của việc thực thi hàm, đó là `undefined` (vì hàm không trả về gì), và gán nó cho `onclick`. Điều đó không hoạt động.
+Nếu thêm dấu ngoặc đơn, thì `sayThanks()` trở thành lời gọi hàm. Dòng cuối cùng thực tế lấy *kết quả* của việc thực thi hàm, đó là `undefined` (vì hàm không trả về gì), và gán nó cho `onclick`. Điều đó không hoạt động. Khác nhau ở chỗ: `sayThanks` là "tên người", còn `sayThanks()` là "kêu người đó làm việc ngay". Ta cần giao tên, không phải kết quả của việc kêu.
 
 …Mặt khác, trong markup chúng ta *cần* dấu ngoặc đơn:
 
@@ -195,7 +211,11 @@ document.body.setAttribute('onclick', function() { alert(1) });
 
 Gán trình xử lý cho `elem.onclick`, không phải `elem.ONCLICK`, vì thuộc tính DOM phân biệt chữ hoa chữ thường.
 
+> **Tóm gọn 1 câu:** Gán hàm thì bỏ dấu `()` trong JS nhưng phải có `()` trong HTML, đừng dùng `setAttribute`, và viết đúng chữ thường `onclick`.
+
 ## [addEventListener](#addeventlistener)
+
+Mục này giới thiệu "vũ khí chuẩn" để gắn trình xử lý. Cần nó vì hai cách trên chỉ chứa được một trình xử lý cho mỗi sự kiện.
 
 Vấn đề cơ bản của các cách gán trình xử lý nêu trên là chúng ta *không thể gán nhiều trình xử lý cho một sự kiện*.
 
@@ -210,6 +230,8 @@ input.onclick = function() { alert(2); } // thay thế trình xử lý trước 
 ```
 
 Nhà phát triển chuẩn web đã hiểu điều đó từ lâu và đề xuất một cách thay thế để quản lý trình xử lý bằng các phương thức đặc biệt `addEventListener` và `removeEventListener` không bị giới hạn bởi ràng buộc đó.
+
+Nếu `onclick` là một móc treo áo duy nhất thì `addEventListener` là cả tủ áo: thêm bao nhiêu áo cũng được.
 
 Cú pháp để thêm trình xử lý:
 
@@ -239,6 +261,8 @@ element.removeEventListener(event, handler, [options]);
 Xóa yêu cầu cùng một hàm
 
 Để xóa trình xử lý, chúng ta nên truyền chính xác hàm giống như đã gán.
+
+Nghĩ như trả sách ở thư viện: bạn phải trả đúng cuốn đã mượn. Một bản sao y hệt in ra sau đó thì thủ thư không nhận.
 
 Điều này không hoạt động:
 
@@ -308,11 +332,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
 Vì vậy `addEventListener` phổ biến hơn. Mặc dù, những sự kiện như vậy là ngoại lệ chứ không phải quy tắc.
 
+> **Tóm gọn 1 câu:** `addEventListener` thêm được nhiều trình xử lý và dùng được cho mọi sự kiện — muốn xóa thì phải truyền đúng hàm đã gán.
+
 ## [Đối tượng sự kiện](#event-object)
 
-Để xử lý đúng một sự kiện, chúng ta muốn biết thêm về những gì đã xảy ra. Không chỉ "click" hay "keydown", mà tọa độ con trỏ là gì? Phím nào được nhấn? V.v.
+Mục này trả lời: "sự kiện xảy ra rồi, làm sao biết chi tiết như tọa độ chuột hay phím nào được bấm?". Trình duyệt đã gói mọi chi tiết vào một vật gọi là *đối tượng sự kiện*.
 
-Khi sự kiện xảy ra, trình duyệt tạo một *đối tượng sự kiện*, đặt chi tiết vào nó và truyền nó làm đối số cho trình xử lý.
+Khi sự kiện xảy ra, trình duyệt tạo một *đối tượng sự kiện*, đặt chi tiết vào nó và truyền nó làm đối số cho trình xử lý. Hãy coi nó như phiếu tiếp đón ở bệnh viện: họ tên, thời gian, lý do — tất cả ghi sẵn trên một tờ, và tờ đó được đưa thẳng vào tay trình xử lý.
 
 Đây là ví dụ về lấy tọa độ con trỏ từ đối tượng sự kiện:
 
@@ -341,6 +367,8 @@ Một số thuộc tính của đối tượng `event`:
 
 Còn nhiều thuộc tính khác. Nhiều thuộc tính trong số đó phụ thuộc vào loại sự kiện: sự kiện bàn phím có một tập thuộc tính, sự kiện con trỏ – tập khác, chúng ta sẽ nghiên cứu chúng sau khi chuyển sang chi tiết các sự kiện khác nhau.
 
+> **Tóm gọn 1 câu:** Trình duyệt luôn đưa một đối tượng `event` vào trình xử lý — trên đó ghi đầy đủ chi tiết của sự kiện vừa xảy ra.
+
 Đối tượng sự kiện cũng có sẵn trong trình xử lý HTML
 
 Nếu chúng ta gán trình xử lý trong HTML, chúng ta cũng có thể dùng đối tượng `event`, như sau:
@@ -353,7 +381,11 @@ Nếu chúng ta gán trình xử lý trong HTML, chúng ta cũng có thể dùng
 
 ## [Trình xử lý đối tượng: handleEvent](#object-handlers-handleevent)
 
+Mục này giới thiệu một cách gắn xử lý ít người biết: thay vì hàm, ta giao cả một đối tượng. Hữu ích khi muốn tổ chức code thành lớp gọn gàng.
+
 Chúng ta không chỉ gán một hàm, mà còn có thể gán một đối tượng làm trình xử lý sự kiện bằng `addEventListener`. Khi sự kiện xảy ra, phương thức `handleEvent` của nó được gọi.
+
+Cứ tưởng tượng bạn thuê một công ty thay vì một người. Mọi việc sẽ được chuyển đến đúng "bộ phận handleEvent" của công ty đó.
 
 Ví dụ:
 
@@ -432,7 +464,11 @@ Phương thức `handleEvent` không phải làm tất cả việc mình. Nó c�
 
 Bây giờ trình xử lý sự kiện được tách biệt rõ ràng, có thể dễ dàng hỗ trợ hơn.
 
+> **Tóm gọn 1 câu:** Gán đối tượng vào `addEventListener` thì phương thức `handleEvent` của nó sẽ chạy khi có sự kiện — tiện để tổ chức code thành lớp.
+
 ## [Tóm tắt](#summary)
+
+Mục này chốt lại toàn bộ bài. Đọc nhanh để nhớ ba cách gắn xử lý và nên chọn cách nào.
 
 Có 3 cách để gán trình xử lý sự kiện:
 
@@ -450,6 +486,8 @@ Không quan trọng bạn gán trình xử lý như thế nào – nó nhận đ
 
 Chúng ta sẽ tìm hiểu thêm về sự kiện nói chung và về các loại sự kiện khác nhau trong các chương tới.
 
+> **Tóm gọn 1 câu:** Ba cách gắn xử lý: HTML, thuộc tính DOM, `addEventListener` — cái cuối linh hoạt nhất, và mọi trình xử lý đều nhận đối tượng `event` chứa chi tiết.
+
 ---
 
 ---
@@ -463,6 +501,8 @@ Chúng ta sẽ tìm hiểu thêm về sự kiện nói chung và về các loạ
 importance: 5
 
 Thêm JavaScript cho `button` để làm `<div id="text">` biến mất khi nhấp vào nó.
+
+Cách làm: gắn trình xử lý `onclick` vào nút, rồi trong đó đặt `text.style.display = 'none'`.
 
 Demo:
 
@@ -482,11 +522,13 @@ Như sau:
 
 solution
 
-Có thể dùng `this` trong trình xử lý để tham chiếu "phần tử chính nó" ở đây:
+Có thể dùng `this` trong trình xử lý để tham chiếu "phần tử chính nó" ở đây. Vì như bài trên đã nói, `this` trong trình xử lý chính là phần tử gắn xử lý:
 
 ```
 <input type="button" onclick="this.hidden=true" value="Click to hide">
 ```
+
+> **Tóm gọn 1 câu:** Dùng `this` trong trình xử lý để phần tử tự thao tác lên chính nó.
 
 ### [Trình xử lý nào chạy?](#which-handlers-run)
 
@@ -508,7 +550,7 @@ solution
 
 Đáp án: `1` và `2`.
 
-Trình xử lý đầu tiên kích hoạt, vì nó không bị xóa bởi `removeEventListener`. Để xóa trình xử lý, chúng ta cần truyền chính xác hàm đã gán. Và trong mã một hàm mới được truyền, trông giống nhau, nhưng vẫn là một hàm khác.
+Trình xử lý đầu tiên kích hoạt, vì nó không bị xóa bởi `removeEventListener`. Để xóa trình xử lý, chúng ta cần truyền chính xác hàm đã gán. Và trong mã một hàm mới được truyền, trông giống nhau, nhưng vẫn là một hàm khác. Hai hàm trông giống nhau vẫn là hai vật khác nhau, như hai bản photo của một giấy phép không thể thay thế bản gốc.
 
 Để xóa một đối tượng hàm, chúng ta cần lưu tham chiếu đến nó, như sau:
 
@@ -522,6 +564,8 @@ button.removeEventListener("click", handler);
 ```
 
 Trình xử lý `button.onclick` hoạt động độc lập và bổ sung cho `addEventListener`.
+
+> **Tóm gọn 1 câu:** `removeEventListener` chỉ xóa được khi truyền đúng hàm đã gán — hàm "na ná" thì không ăn thua.
 
 ### [Di chuyển bóng qua sân](#move-the-ball-across-the-field)
 
@@ -547,7 +591,7 @@ solution
 
 Trước tiên chúng ta cần chọn phương thức định vị bóng.
 
-Chúng ta không thể dùng `position:fixed` cho nó, vì cuộn trang sẽ di chuyển bóng ra khỏi sân.
+Chúng ta không thể dùng `position:fixed` cho nó, vì `fixed` neo bóng vào khung cửa sổ. Cuộn trang là bóng trôi khỏi sân ngay.
 
 Vì vậy chúng ta nên dùng `position:absolute` và, để định vị thực sự vững chắc, làm cho `field` được định vị.
 
@@ -598,6 +642,8 @@ Lưu ý rằng chiều rộng/cao bóng phải được biết tại thời đi�
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/wuQbNr1Sz9GuDim1?p=preview)
 
+> **Tóm gọn 1 câu:** Bóng phải trừ đi viền sân và lùi nửa kích thước bóng thì tâm mới đúng dưới con trỏ.
+
 ### [Tạo menu trượt](#create-a-sliding-menu)
 
 importance: 5
@@ -633,7 +679,7 @@ Danh sách các mục menu có thể bố trí như danh sách `ul/li`.
 </div>
 ```
 
-Chúng ta dùng `<span>` cho tiêu đề, vì `<div>` có `display:block` ngầm định, và nó sẽ chiếm 100% chiều ngang.
+Chúng ta dùng `<span>` cho tiêu đề, vì `<div>` có `display:block` ngầm định, và nó sẽ chiếm 100% chiều ngang. Mà tiêu đề menu chỉ cần rộng vừa chữ thôi.
 
 Như sau:
 
@@ -688,6 +734,8 @@ Nó sẽ bị đóng nếu không có class:
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/PYMbEaFxTp7NBw8y?p=preview)
 
+> **Tóm gọn 1 câu:** JavaScript chỉ việc thêm/xóa class `.open`, còn phần hiển thị để CSS lo.
+
 ### [Thêm nút đóng](#add-a-closing-button)
 
 importance: 5
@@ -718,11 +766,13 @@ pane.firstChild.onclick = () => pane.remove();
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/a1RbQkIgBi9pzbGe?p=preview)
 
+> **Tóm gọn 1 câu:** Chèn nút `[x]` vào đầu pane, rồi gắn `onclick` để xóa cả pane khi nhấp.
+
 ### [Carousel](#carousel)
 
 importance: 4
 
-Tạo một "carousel" – dải hình ảnh có thể cuộn bằng cách nhấp vào mũi tên.
+Tạo một "carousel" – dải hình ảnh có thể cuộn bằng cách nhấp vào mũi tên. Giống dải ảnh ở trang bán hàng: bấm mũi tên là ảnh trôi sang.
 
 Sau này có thể thêm nhiều tính năng hơn: cuộn vô hạn, tải động v.v.
 
@@ -751,3 +801,5 @@ Cho `<img>` chúng ta cũng nên điều chỉnh `display`, vì mặc định n�
 Cả carousel là một "thành phần đồ họa" độc lập trên trang, vì vậy tốt hơn là gói nó vào một `<div class="carousel">` đơn và định kiểu các thứ bên trong nó.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/2xa7Ra0Bkq3yUndf?p=preview)
+
+> **Tóm gọn 1 câu:** Bọc dải ảnh trong một khung `<div>` cố định rồi dịch `<ul>` bằng `transform: translateX()` là có carousel.

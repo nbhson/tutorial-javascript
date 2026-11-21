@@ -12,6 +12,8 @@ Vậy trước hết, hãy xem cách nhúng một script vào trang web. Đối 
 
 ## [Thẻ "script"](#the-script-tag)
 
+Mục này nói về cách "cắm" JavaScript vào trang web — đọc để biết thẻ `<script>` hoạt động ra sao và vì sao code trong đó tự chạy.
+
 Chương trình JavaScript có thể được chèn vào hầu hết mọi nơi trong tài liệu HTML bằng thẻ `<script>`.
 
 Ví dụ:
@@ -39,7 +41,11 @@ Bạn có thể chạy ví dụ bằng cách nhấp vào nút "Chạy" ở góc 
 
 Thẻ `<script>` chứa mã JavaScript sẽ tự động được thực thi khi trình duyệt xử lý thẻ.
 
+> **Tóm gọn 1 câu:** Thẻ `<script>` là "ổ cắm điện" cho mã JavaScript — trình duyệt chạm tới đâu là chạy code ngay tới đó.
+
 ## [Đánh dấu hiện đại](#modern-markup)
+
+Mục này nói về các "di tích lịch sử" của thẻ `<script>` — đọc để nhận ra mã cũ khi gặp và biết vì sao ngày nay không cần các thuộc tính đó nữa.
 
 Thẻ `<script>` có một số thuộc tính hiếm khi được sử dụng ngày nay nhưng vẫn có thể tìm thấy trong mã cũ:
 
@@ -61,6 +67,8 @@ Các comment trước và sau scripts.
     Mẹo này không được sử dụng trong JavaScript hiện đại. Những comment này ẩn mã JavaScript khỏi các trình duyệt cũ không biết cách xử lý thẻ `<script>`. Vì các trình duyệt phát hành trong 15 năm gần đây không có vấn đề này, loại comment này có thể giúp bạn nhận ra mã rất cũ.
 
 ## [Scripts bên ngoài](#external-scripts)
+
+Mục này nói về cách tách mã ra file riêng — đọc để hiểu vì sao đây là cách làm chuẩn, và cái bẫy "src + code trong cùng thẻ".
 
 Nếu chúng ta có nhiều mã JavaScript, chúng ta có thể đặt nó vào một tệp riêng biệt.
 
@@ -110,6 +118,8 @@ Một thẻ `<script>` đơn không thể có cả thuộc tính `src` và mã b
 
 Chúng ta phải chọn một trong hai: một `<script src="…">` bên ngoài hoặc một `<script>` thông thường với mã.
 
+Ví von: thẻ script giống một cái phong bì — hoặc đựng thư (mã bên trong), hoặc ghi địa chỉ người nhận (`src`) trên bìa, nhưng không thể vừa ghi địa chỉ vừa nhét thư vào trong cùng lúc.
+
 Ví dụ trên có thể được chia thành hai scripts để hoạt động:
 
 ```
@@ -124,6 +134,8 @@ Ví dụ trên có thể được chia thành hai scripts để hoạt động:
 - Chúng ta có thể sử dụng thẻ `<script>` để thêm mã JavaScript vào trang.
 - Các thuộc tính `type` và `language` không cần thiết.
 - Một script trong một tệp bên ngoài có thể được chèn với `<script src="path/to/script.js"></script>`.
+
+> **Tóm gọn 1 câu:** Một thẻ `<script>` chỉ làm một việc — hoặc chứa mã, hoặc trỏ tới file ngoài qua `src`; file ngoài còn được trình duyệt "ghi nhớ" (cache) nên trang tải nhanh hơn.
 
 Còn rất nhiều điều cần học về các script trình duyệt và cách tương tác của chúng với trang web. Nhưng hãy nhớ rằng phần này của khóa học dành cho ngôn ngữ JavaScript, vì vậy chúng ta không nên làm phân tâm với các cài đặt cụ thể cho trình duyệt. Chúng ta sẽ sử dụng trình duyệt như một cách để chạy JavaScript, rất thuận tiện cho việc đọc trực tuyến, nhưng chỉ là một trong nhiều cách.
 

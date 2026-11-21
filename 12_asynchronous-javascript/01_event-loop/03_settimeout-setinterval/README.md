@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về hai hàm hẹn giờ cơ bản nhất của JS. Đọc để hiểu cách lập lịch chạy trễ/lặp và "cái giá" của sự chờ đợi trong event loop.
+
 `setTimeout` và `setInterval` là hai hàm hẹn giờ (timer) thuộc **Web APIs** — kết quả của chúng rơi vào **Macrotask Queue**. Chúng cho phép lập lịch thực thi code sau một khoảng thời gian, mà không chặn luồng chính.
 
 | Hàm | Cách hoạt động | Dừng lại |
@@ -9,25 +11,23 @@
 | `setTimeout(fn, ms)` | Chạy `fn` **một lần** sau ít nhất `ms` ms | `clearTimeout(id)` |
 | `setInterval(fn, ms)` | Chạy `fn` **lặp lại mỗi** `ms` ms | `clearInterval(id)` |
 
+> **Cách đọc bảng này:** dòng 1 là "báo thức" (chuông một lần), dòng 2 là "đồng hồ báo mỗi giờ" (chuông lặp lại). Cột Dừng lại chính là "nút tắt" — quên tắt là chuông kêu mãi.
+
 Quan trọng: thời gian chỉ là **tối thiểu** (minimum delay). Callback chỉ chạy khi **Call Stack trống** — nên `setTimeout(fn, 0)` vẫn chạy sau toàn bộ code đồng bộ (và sau mọi microtask).
+
+Ví von: hẹn giờ giống hẹn khách đến nhà — bạn hẹn 3 giờ, nhưng nếu mình đang bận dọn dẹp (sync code), khách vẫn phải đợi ngoài cửa dù đã đúng giờ.
 
 Vì `setTimeout`/`setInterval` là **macrotask**, chúng luôn chạy **sau** mọi microtask (promise) đang chờ cùng lúc.
 
+> **Tóm gọn 1 câu:** Timer chỉ hứa "ít nhất X ms" chứ không hứa "đúng X ms" — stack trống đến đâu callback chạy đến đó.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về signature và giá trị trả về của timer. Đọc để biết truyền gì và giữ gì lại để clear sau này.
 
 ### Signature đầy đủ
 
-```js
-// setTimeout
-const timeoutId = setTimeout(callback, delay_ms, arg1, arg2, ...);
-
-// setInterval
-const intervalId = setInterval(callback, delay_ms, arg1, arg2, ...);
-
-// Hủy
-clearTimeout(timeoutId);
-clearInterval(intervalId);
-```
+> 📄 **Code ví dụ:** [`examples/01-signature-ay-u.js`](examples/01-signature-ay-u.js)
 
 ### Bảng tham số
 
@@ -37,6 +37,8 @@ clearInterval(intervalId);
 | `delay_ms` | ✅ | Thời gian chờ (ms) trước khi chạy callback |
 | `arg1, arg2, ...` | ❌ | Đối số truyền vào callback |
 
+> **Cách đọc bảng này:** callback là "việc cần làm", delay là "hẹn bao giờ làm", các đối số sau là "nguyên liệu đưa sẵn cho việc đó". Hai tham số đầu bắt buộc, phần sau tùy chọn.
+
 ### Return value
 
 | Hàm | Trả về | Kiểu |
@@ -44,7 +46,11 @@ clearInterval(intervalId);
 | `setTimeout` | Timer ID | `number` (browser) / `Timeout` (Node) |
 | `setInterval` | Timer ID | `number` (browser) / `Timeout` (Node) |
 
+> **Tóm gọn 1 câu:** Timer ID là " vé để hủy chuyến" — lưu nó lại, cần thì `clearTimeout`/`clearInterval` ngay.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này liệt kê lợi ích của timer. Đọc để thấy debounce, throttle, retry đều xuất phát từ hai hàm này.
 
 1. **Trì hoãn/định kỳ tác vụ** mà không chặn luồng chính.
 2. **Dùng `setTimeout`** chạy trễ sau khi sự kiện hiện tại xử lý xong.
@@ -55,64 +61,41 @@ clearInterval(intervalId);
 7. **Animation frames** — thay thế `setInterval` bằng `requestAnimationFrame`.
 8. **Retry logic** — retry request sau N giây khi fail.
 
+> **Tóm gọn 1 câu:** Timer là "người hẹn lịch" của JS: từ debounce search đến retry request — mọi thứ cần "chờ một nhịp" đều qua tay nó.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 6 bẫy của timer. Đọc để tránh quên clear và hiểu vì sao timer không chính xác tuyệt đối.
 
 ### Bẫy 1: `setTimeout(fn, 0)` không chạy ngay
 
-```js
-console.log("A");
-setTimeout(() => console.log("B"), 0);
-console.log("C");
-// Output: A → C → B (B chạy sau sync code)
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-settimeout-fn-0-khong-chay-ngay.js`](examples/02-bay-1-settimeout-fn-0-khong-chay-ngay.js)
 
 ### Bẫy 2: `setInterval` chạy mãi nếu không `clearInterval`
 
-```js
-const id = setInterval(() => console.log("tick"), 1000);
-// Phải gọi clearInterval(id) khi không cần nữa
-// Nếu quên: tốn CPU, memory leak, UI lag
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-setinterval-chay-mai-neu-khong-clearinterval.js`](examples/03-bay-2-setinterval-chay-mai-neu-khong-clearinterval.js)
 
 ### Bẫy 3: Callback dồn chồng khi task nặng hơn interval
 
-```js
-setInterval(() => {
-  // giả sử fetch mất 2 giây
-  fetch("/api").then(...);
-}, 1000); // mỗi 1s trigger, nhưng fetch mất 2s → requests dồn chồng!
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-callback-don-chong-khi-task-nang.js`](examples/04-bay-3-callback-don-chong-khi-task-nang.js)
 
 ### Bẫy 4: `setTimeout(0)` chạy sau tất cả microtask
 
-```js
-setTimeout(() => console.log("timeout"), 0);
-Promise.resolve().then(() => console.log("promise"));
-// promise chạy trước timeout, dù setTimeout khai báo trước
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-settimeout-0-chay-sau-tat-ca.js`](examples/05-bay-4-settimeout-0-chay-sau-tat-ca.js)
 
 ### Bẫy 5: Timer accuracy không đảm bảo
 
-```js
-// setTimeout(fn, 100) có thể chạy sau 100ms, 150ms, hoặc 500ms
-// tùy thuộc vào stack load tại thời điểm đó
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-timer-accuracy-khong-am-bao.js`](examples/06-bay-5-timer-accuracy-khong-am-bao.js)
 
 ### Bẫy 6: Arrow function trong timer — `this` kế thừa outer scope
 
-```js
-const obj = {
-  count: 0,
-  start() {
-    setTimeout(() => {
-      this.count++; // ✅ arrow giữ this = obj
-      console.log(this.count);
-    }, 1000);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-6-arrow-function-trong-timer-this-ke.js`](examples/07-bay-6-arrow-function-trong-timer-this-ke.js)
+
+> **Tóm gọn 1 câu:** Bẫy timer: 0ms vẫn chờ, interval quên clear chạy mãi, và callback dồn chồng khi task nặng hơn nhịp hẹn.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật của timer. Đọc để nhận diện các pattern quen thuộc trong app bạn đang viết.
 
 1. **Debounce tìm kiếm** — `setTimeout` + `clearTimeout` cho autocomplete.
 2. **Animation, đếm ngược, đồng hồ** — `setInterval` + `clearInterval`.
@@ -122,129 +105,39 @@ const obj = {
 6. **Retrying failed requests** — exponential backoff với setTimeout.
 7. **Rate limiting** — throttling API calls.
 
+> **Tóm gọn 1 câu:** Timer dùng thật ở debounce, countdown, auto-dismiss, retry — mọi chỗ code cần "thở" một nhịp trước khi làm.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ từ timer cơ bản đến lazy loading. Đọc kèm file code để tự lắp các pattern nổi tiếng từ hai hàm cơ bản.
 
 ### Ví dụ 1: Basic setTimeout
 
-```js
-console.log(1);
-setTimeout(() => console.log("timeout 0"), 0); // macrotask → chạy sau
-console.log(3);
-// Output: 1 → 3 → timeout 0
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-settimeout.js`](examples/08-vi-du-1-basic-settimeout.js)
 
 ### Ví dụ 2: Basic setInterval
 
-```js
-let n = 0;
-const id = setInterval(() => {
-  console.log("interval", ++n);
-  if (n >= 2) clearInterval(id); // dừng vòng lặp
-}, 10);
-// interval 1 → interval 2 (rồi dừng)
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-basic-setinterval.js`](examples/09-vi-du-2-basic-setinterval.js)
 
 ### Ví dụ 3: Debounce pattern
 
-```js
-function debounce(fn, delay) {
-  let timer;
-  return function (...args) {
-    clearTimeout(timer); // hủy timer cũ
-    timer = setTimeout(() => {
-      fn.apply(this, args);
-    }, delay);
-  };
-}
-
-const search = debounce((query) => {
-  console.log("Searching:", query);
-}, 300);
-
-search("a"); // chưa search
-search("ab"); // chưa search
-search("abc"); // sau 300ms → "Searching: abc"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-debounce-pattern.js`](examples/10-vi-du-3-debounce-pattern.js)
 
 ### Ví dụ 4: Throttle pattern
 
-```js
-function throttle(fn, limit) {
-  let inThrottle;
-  return function (...args) {
-    if (!inThrottle) {
-      fn.apply(this, args);
-      inThrottle = true;
-      setTimeout(() => inThrottle = false, limit);
-    }
-  };
-}
-
-const scrollHandler = throttle(() => {
-  console.log("Scroll at:", Date.now());
-}, 200);
-
-window.addEventListener("scroll", scrollHandler);
-// Chỉ log mỗi 200ms dù scroll liên tục
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-throttle-pattern.js`](examples/11-vi-du-4-throttle-pattern.js)
 
 ### Ví dụ 5: Retry với exponential backoff
 
-```js
-async function fetchWithRetry(url, retries = 3, delay = 1000) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const res = await fetch(url);
-      if (res.ok) return res.json();
-    } catch (err) {
-      if (i === retries - 1) throw err;
-    }
-    // exponential backoff
-    await new Promise(resolve => setTimeout(resolve, delay * Math.pow(2, i)));
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-retry-voi-exponential-backoff.js`](examples/12-vi-du-5-retry-voi-exponential-backoff.js)
 
 ### Ví dụ 6: Countdown timer
 
-```js
-function countdown(seconds, element) {
-  let remaining = seconds;
-  element.textContent = remaining;
-  
-  const id = setInterval(() => {
-    remaining--;
-    element.textContent = remaining;
-    if (remaining <= 0) clearInterval(id);
-  }, 1000);
-  
-  return id; // trả id để caller có thể clearInterval
-}
-
-const timerEl = document.getElementById("timer");
-const timerId = countdown(10, timerEl);
-// clearInterval(timerId); // hủy nếu cần
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-countdown-timer.js`](examples/13-vi-du-6-countdown-timer.js)
 
 ### Ví dụ 7: Lazy image loading
 
-```js
-const images = document.querySelectorAll("img[data-src]");
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const img = entry.target;
-      setTimeout(() => {
-        img.src = img.dataset.src; // load sau khi visible
-      }, 100); // delay nhẹ để không burst load
-      observer.unobserve(img);
-    }
-  });
-});
-
-images.forEach(img => observer.observe(img));
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-7-lazy-image-loading.js`](examples/14-vi-du-7-lazy-image-loading.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -255,7 +148,11 @@ images.forEach(img => observer.observe(img));
 | `requestAnimationFrame` | Sync with repaint (~60fps) | Auto-cancel on hide | All modern |
 | `Atomics.wait` (Worker) | Precise | Thread-level | Limited |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách hẹn giờ, cột "Chính xác" cho biết sai số chấp nhận được. Animation → `requestAnimationFrame`; công việc thường → setTimeout/Interval là đủ.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt khi dùng timer. Đọc để app không dính "chuông ma" kêu ngầm tốn tài nguyên.
 
 - **Prefer `requestAnimationFrame`** cho animation — sync với browser refresh rate.
 - **Always clear timers** — `clearTimeout`/`clearInterval` khi component unmount.
@@ -264,6 +161,8 @@ images.forEach(img => observer.observe(img));
 - **Throttle scroll/resize handlers** — giới hạn callback frequency.
 - **Không dùng setInterval cho animation** — có thể miss frames, jittery.
 - **Monitor timer count** — quá nhiều active timers = memory leak risk.
+
+> **Tóm gọn 1 câu:** Best practice timer: animation dùng rAF, interval luôn clear, setInterval lồng nhau thay bằng setTimeout đệ quy.
 
 ## 🔗 Liên kết chéo
 

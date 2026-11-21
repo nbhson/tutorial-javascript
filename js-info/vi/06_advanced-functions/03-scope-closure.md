@@ -4,27 +4,29 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript là một ngôn ngữ hướng hàm rất mạnh. Nó mang lại cho chúng ta nhiều sự tự do. Một hàm có thể được tạo ra bất cứ lúc nào, được truyền như một đối số đến hàm khác, và sau đó được gọi từ một vị trí hoàn toàn khác trong mã.
+JavaScript cho bạn rất nhiều tự do với hàm. Hãy coi hàm như một chiếc hộp phép thuật: bạn tạo nó bất cứ lúc nào, đem đi cho hàm khác như đưa một món đồ, rồi gọi nó ở một chỗ hoàn toàn khác trong mã.
 
-Chúng ta đã biết rằng một hàm có thể truy cập các biến bên ngoài nó ("biến ngoài").
+Chúng ta đã biết một hàm có thể dùng các biến bên ngoài nó ("biến ngoài").
 
-Nhưng điều gì sẽ xảy ra nếu các biến ngoài thay đổi kể từ khi hàm được tạo? Hàm sẽ lấy giá trị mới hay giá trị cũ?
+Nhưng nếu các biến ngoài thay đổi sau khi hàm được tạo thì sao? Hàm sẽ lấy giá trị mới hay giá trị cũ?
 
-Và nếu một hàm được truyền như một đối số và được gọi từ một vị trí khác trong mã, liệu nó có thể truy cập các biến ngoài tại vị trí mới hay không?
+Còn nếu hàm được đem đi xa, gọi ở một vị trí khác, nó còn "nhớ" được các biến ngoài ở chỗ cũ không?
 
-Hãy mở rộng kiến thức của chúng ta để hiểu những kịch bản này và những trường hợp phức tạp hơn.
+Hãy mở rộng kiến thức để trả lời những câu hỏi này. Hiểu được chúng là nền tảng để hiểu closure sau này.
 
 Chúng ta sẽ nói về các biến `let/const` ở đây
 
-Trong JavaScript, có 3 cách để khai báo biến: `let`, `const` (các cách hiện đại), và `var` (di sản của quá khứ).
+Trong JavaScript, có 3 cách khai báo biến: `let`, `const` (cách hiện đại), và `var` (di sản của quá khứ).
 
-- Trong bài viết này, chúng ta sẽ sử dụng biến `let` trong các ví dụ.
-- Các biến được khai báo với `const` hoạt động giống hệt, vì vậy bài viết này cũng áp dụng cho `const`.
-- `var` cũ có một số khác biệt đáng chú ý, chúng sẽ được trình bày trong bài viết [Var cũ](/var).
+- Trong bài này, các ví dụ dùng biến `let`.
+- Biến khai báo với `const` hoạt động giống hệt, nên mọi điều dưới đây cũng đúng với `const`.
+- `var` cũ có vài khác biệt đáng chú ý, sẽ nói riêng trong bài [Var cũ](/var).
 
 ## [Khối mã](#code-blocks)
 
-Nếu một biến được khai báo bên trong một khối mã `{...}`, nó chỉ hiển thị trong khối đó.
+Mục này trả lời câu hỏi: biến khai báo trong cặp ngoặc nhọn `{...}` sống được ở đâu? Biết điều này giúp bạn không nhầm biến "trong phòng" với biến "ngoài nhà".
+
+Nếu một biến được khai báo bên trong một khối mã `{...}`, nó chỉ hiển thị trong khối đó. Hãy coi khối `{...}` như một phòng riêng: đồ đạc (biến) trong phòng chỉ dùng được trong phòng, bước ra ngoài là không thấy nữa.
 
 Ví dụ:
 
@@ -40,7 +42,7 @@ Ví dụ:
 alert(message); // Error: message is not defined
 ```
 
-Chúng ta có thể sử dụng điều này để cô lập một đoạn mã thực hiện nhiệm vụ riêng, với các biến chỉ thuộc về nó:
+Chúng ta dùng mẹo này để "nhốt" một đoạn mã có nhiệm vụ riêng, cùng các biến riêng của nó, khỏi lo trùng tên với bên ngoài:
 
 ```
 {
@@ -57,7 +59,7 @@ Chúng ta có thể sử dụng điều này để cô lập một đoạn mã t
 ```
 Sẽ có lỗi nếu không có các khối
 
-Xin lưu ý, không có các khối riêng biệt sẽ gây ra lỗi, nếu chúng ta sử dụng `let` với tên biến đã tồn tại:
+Xin lưu ý: nếu bỏ các khối riêng biệt đi mà vẫn khai báo `let` với tên biến đã có, sẽ bị lỗi ngay:
 
 ```
 // hiển thị thông điệp
@@ -69,7 +71,7 @@ let message = "Goodbye"; // Lỗi: biến đã được khai báo
 alert(message);
 ```
 
-Đối với `if`, `for`, `while` và tương tự, các biến được khai báo trong `{...}` cũng chỉ hiển thị bên trong:
+Đối với `if`, `for`, `while` và tương tự, biến khai báo trong `{...}` cũng chỉ sống bên trong:
 
 ```
 if (true) {
@@ -81,11 +83,11 @@ if (true) {
 alert(phrase); // Lỗi, không có biến đó!
 ```
 
-Ở đây, sau khi `if` kết thúc, `alert` bên dưới sẽ không thể nhìn thấy `phrase`, do đó gây ra lỗi.
+Ở đây, sau khi `if` kết thúc, `alert` bên dưới không còn nhìn thấy `phrase`, nên báo lỗi.
 
-Điều này rất tuyệt vì nó cho phép chúng ta tạo các biến cục bộ trong khối, cụ thể cho một nhánh `if`.
+Điều này rất tiện: bạn tạo được biến cục bộ riêng cho từng nhánh `if`, không sợ đụng biến ở chỗ khác.
 
-Điều tương tự cũng đúng với các vòng lặp `for` và `while`:
+Điều tương tự cũng đúng với vòng lặp `for` và `while`:
 
 ```
 for (let i = 0; i < 3; i++) {
@@ -98,13 +100,15 @@ alert(i); // Lỗi, không có biến đó
 
 Theo trực quan, `let i` nằm ngoài `{...}`. Nhưng cấu trúc `for` ở đây đặc biệt: biến được khai báo bên trong nó được coi là một phần của khối.
 
+> **Tóm gọn 1 câu:** Biến khai báo trong khối `{...}` chỉ sống trong khối đó, giúp bạn viết biến cục bộ riêng cho từng đoạn mã mà không lo trùng tên.
+
 ## [Hàm lồng nhau](#nested-functions)
 
-Một hàm được gọi là "hàm lồng nhau" khi nó được tạo bên trong một hàm khác.
+Mục này nói về hàm nằm trong hàm — nền móng để hiểu closure ở phía sau. Bạn cần nó vì đây là cách JavaScript "gói" biến lại cho hàm dùng.
 
-Điều này dễ dàng thực hiện được với JavaScript.
+Một hàm được gọi là "hàm lồng nhau" khi nó được tạo bên trong một hàm khác. Hãy tưởng tượng như một món đồ được gói sẵn bên trong hộp to: hộp con thấy được mọi thứ trong hộp to.
 
-Chúng ta có thể sử dụng nó để tổ chức mã của mình, như thế này:
+Chúng ta có thể dùng nó để sắp xếp mã gọn gàng, như thế này:
 
 ```
 function sayHiBye(firstName, lastName) {
@@ -120,9 +124,9 @@ function sayHiBye(firstName, lastName) {
 }
 ```
 
-Hàm *lồng nhau* `getFullName()` được tạo ra để thuận tiện. Nó có thể truy cập các biến ngoài và do đó có thể trả về tên đầy đủ. Hàm lồng nhau khá phổ biến trong JavaScript.
+Hàm *lồng nhau* `getFullName()` được tạo ra cho tiện. Nó truy cập được các biến ngoài, nên trả về được tên đầy đủ. Hàm lồng nhau khá phổ biến trong JavaScript.
 
-Điều thú vị hơn cả là một hàm lồng nhau có thể được trả về: như một thuộc tính của một đối tượng mới hoặc là kết quả trực tiếp. Nó sau đó có thể được sử dụng ở nơi khác. Bất kể ở đâu, nó vẫn có quyền truy cập vào các biến ngoài cùng.
+Thú vị hơn nữa: một hàm lồng nhau có thể được trả về — như một thuộc tính của đối tượng mới hoặc là kết quả trực tiếp. Sau đó nó được dùng ở chỗ khác. Và dù ở đâu, nó vẫn giữ quyền truy cập vào các biến ngoài của nó. Giống như bạn mang theo chìa khóa nhà cũ: chuyển đi xa rồi mà vẫn mở được cửa nhà đó.
 
 Bên dưới, `makeCounter` tạo ra hàm "đếm" trả về số tiếp theo sau mỗi lần gọi:
 
@@ -142,42 +146,50 @@ alert( counter() ); // 1
 alert( counter() ); // 2
 ```
 
-Mặc dù đơn giản, các biến thể hơi được sửa đổi của mã đó có ứng dụng thực tế, chẳng hạn như một [máy tạo số ngẫu nhiên](https://en.wikipedia.org/wiki/Pseudorandom_number_generator) để tạo các giá trị ngẫu nhiên cho các bài kiểm tra tự động.
+Mã này nhìn đơn giản, nhưng các biến thể của nó dùng được ngoài đời thật, chẳng hạn như một [máy tạo số ngẫu nhiên](https://en.wikipedia.org/wiki/Pseudorandom_number_generator) để tạo giá trị ngẫu nhiên cho bài kiểm tra tự động.
 
-Cách hoạt động của nó là gì? Nếu chúng ta tạo nhiều bộ đếm, chúng có độc lập không? Điều gì đang xảy ra với các biến ở đây?
+Nó hoạt động thế nào? Nếu tạo nhiều bộ đếm, chúng có độc lập với nhau không? Biến ở đây đang bị gì?
 
-Hiểu những điều như vậy rất tốt cho kiến thức tổng thể về JavaScript và hữu ích cho các kịch bản phức tạp hơn. Vì vậy, hãy đi sâu một chút.
+Hiểu được những điều này rất tốt cho kiến thức nền của JavaScript và hữu ích cho các tình huống phức tạp hơn. Vì vậy, hãy đi sâu một chút.
+
+> **Tóm gọn 1 câu:** Hàm lồng nhau có thể được trả ra ngoài và vẫn "nhớ" được biến của hàm mẹ — đó chính là mầm mống của closure.
 
 ## [Môi trường từ vựng](#lexical-environment)
 
 Đây là phần chuyên sâu!
 
-Giải thích kỹ thuật chi tiết đang chờ đón bạn.
+Phía trước là những giải thích kỹ thuật chi tiết.
 
-Dù tôi muốn tránh các chi tiết ngôn ngữ cấp thấp, bất kỳ sự hiểu biết nào thiếu chúng đều không đầy đủ, vì vậy hãy chuẩn bị tinh thần.
+Dù tôi muốn tránh các chi tiết ngôn ngữ cấp thấp, nhưng thiếu chúng thì hiểu biết sẽ không đầy đủ, vậy hãy chuẩn bị tinh thần.
 
-Để rõ ràng, phần giải thích được chia thành nhiều bước.
+Muốn dễ thở, phần giải thích được chia thành nhiều bước. Giống như học nấu ăn: làm từng bước một, không nhồi tất cả cùng lúc.
+
+> **Tóm gọn 1 câu:** Phần này giải thích cơ chế bên trong của biến và hàm bằng khái niệm "Môi trường từ vựng", chia làm 4 bước tăng dần.
 
 ### [Bước 1. Biến](#step-1-variables)
 
-Trong JavaScript, mọi hàm đang chạy, khối mã `{...}`, và toàn bộ kịch bản đều có một đối tượng nội bộ (ẩn) được gọi là *Môi trường từ vựng* (Lexical Environment).
+Mục này trả lời câu hỏi nền tảng: biến thực chất là gì bên trong JavaScript? Hiểu được nó, mọi hành vi "lạ" của biến sau này đều có lý.
 
-Đối tượng Môi trường từ vựng bao gồm hai phần:
+Trong JavaScript, mọi hàm đang chạy, khối mã `{...}`, và toàn bộ kịch bản đều có một đối tượng nội bộ (ẩn) được gọi là *Môi trường từ vựng* (Lexical Environment). Hãy hình dung nó như một cuốn sổ tay ghi chép biến của mỗi "phòng" đang làm việc.
+
+Đối tượng Môi trường từ vựng gồm hai phần:
 
 1. *Environment Record* – đối tượng lưu trữ tất cả các biến cục bộ như các thuộc tính của nó (và một số thông tin khác như giá trị của `this`).
 2. Một tham chiếu đến *môi trường từ vựng ngoài*, là môi trường được liên kết với mã bên ngoài.
 
 **"Biến" chỉ là một thuộc tính của đối tượng nội bộ đặc biệt `Environment Record`. "Lấy hoặc thay đổi biến" có nghĩa là "lấy hoặc thay đổi thuộc tính của đối tượng đó".**
 
+Nói đời thường: biến không phải "đồ vật" bay lơ lửng, mà là một dòng ghi trong cuốn sổ. Đọc và sửa biến tức là đọc và sửa dòng ghi đó.
+
 Trong mã đơn giản không có hàm, chỉ có một Môi trường từ vựng:
 
 ![](/article/closure/lexical-environment-global.svg)
 
-Đây là Môi trường từ vựng *toàn cục*, được liên kết với toàn bộ kịch bản.
+Đây là Môi trường từ vựng *toàn cục*, gắn với toàn bộ kịch bản. Nó giống cuốn sổ chính của cả chương trình.
 
-Trong hình trên, hình chữ nhật có nghĩa là Environment Record (bộ lưu trữ biến) và mũi tên có nghĩa là tham chiếu ra ngoài. Môi trường từ vựng toàn cục không có tham chiếu ra ngoài, đó là lý do tại sao mũi tên trỏ đến `null`.
+Trong hình trên, hình chữ nhật nghĩa là Environment Record (bộ lưu trữ biến), mũi tên nghĩa là tham chiếu ra ngoài. Môi trường từ vựng toàn cục không có chỗ "ngoài" để trỏ tới, nên mũi tên trỏ đến `null`.
 
-Khi mã bắt đầu thực thi và tiếp tục, Môi trường từ vựng thay đổi.
+Khi mã bắt đầu thực thi và tiếp tục, Môi trường từ vựng thay đổi. Cuốn sổ được ghi thêm và xóa đi theo tiến độ chạy.
 
 Đây là một mã dài hơn một chút:
 
@@ -193,58 +205,70 @@ Các hình chữ nhật ở bên phải minh họa cách Môi trường từ v�
 
 Tất cả trông rất đơn giản cho đến giờ, phải không?
 
-- Biến là một thuộc tính của một đối tượng nội bộ đặc biệt, được liên kết với khối/hàm/kịch bản đang thực thi.
-- Làm việc với biến thực chất là làm việc với các thuộc tính của đối tượng đó.
+- Biến là một thuộc tính của một đối tượng nội bộ, gắn với khối/hàm/kịch bản đang chạy.
+- Làm việc với biến thực chất là làm việc với các dòng ghi trong "cuốn sổ" đó.
 
 Môi trường từ vựng là một đối tượng đặc tả
 
-"Môi trường từ vựng" là một đối tượng đặc tả: nó chỉ tồn tại "một cách lý thuyết" trong [đặc tả ngôn ngữ](https://tc39.es/ecma262/#sec-lexical-environments) để mô tả cách mọi thứ hoạt động. Chúng ta không thể lấy đối tượng này trong mã của mình và thao tác trực tiếp.
+"Môi trường từ vựng" là một đối tượng đặc tả: nó chỉ tồn tại "trên giấy" trong [đặc tả ngôn ngữ](https://tc39.es/ecma262/#sec-lexical-environments) để mô tả cách mọi thứ hoạt động. Giống như bản vẽ kỹ thuật của ngôi nhà: bản vẽ có, nhưng bạn không cầm bản vẽ lên ở được. Chúng ta không thể lấy đối tượng này trong mã và thao tác trực tiếp.
 
-Các engine JavaScript cũng có thể tối ưu hóa nó, loại bỏ các biến không được sử dụng để tiết kiệm bộ nhớ và thực hiện các thủ thuật nội bộ khác, miễn là hành vi hiển thị vẫn được mô tả như trên.
+Các engine JavaScript có thể tối ưu hóa nó, bỏ đi biến không dùng để tiết kiệm bộ nhớ và làm các thủ thuật nội bộ khác, miễn là hành vi hiển thị vẫn giống như mô tả.
+
+> **Tóm gọn 1 câu:** Biến chỉ là dòng ghi trong "cuốn sổ" (Environment Record) của khối/hàm đang chạy, và cuốn sổ này là khái niệm đặc tả chứ không phải đối tượng thật trong mã.
 
 ### [Bước 2. Khai báo hàm](#step-2-function-declarations)
+
+Mục này giải thích tại sao có hàm dùng được trước cả lúc khai báo, còn biến thì không. Nó giúp bạn tránh lỗi "biến chưa tồn tại".
 
 Hàm cũng là một giá trị, giống như biến.
 
 **Sự khác biệt là Function Declaration được khởi tạo đầy đủ ngay lập tức.**
 
-Khi một Môi trường từ vựng được tạo, một Function Declaration ngay lập tức trở thành một hàm sẵn sàng sử dụng (không giống như `let`, không thể sử dụng cho đến khi khai báo).
+Khi một Môi trường từ vựng được tạo, Function Declaration ngay lập tức trở thành hàm sẵn sàng dùng (khác với `let`, phải đợi tới dòng khai báo). Như khi dọn vào nhà: Function Declaration là đồ đã lắp sẵn trong hộp, còn `let` là đồ cần tự lắp rồi mới dùng được.
 
-Đó là lý do tại sao chúng ta có thể sử dụng một hàm được khai báo là Function Declaration ngay cả trước khi khai báo chính nó.
+Đó là lý do chúng ta dùng được hàm khai báo theo kiểu Function Declaration ngay cả trước dòng khai báo nó.
 
 Ví dụ, đây là trạng thái ban đầu của Môi trường từ vựng toàn cục khi chúng ta thêm một hàm:
 
 ![](/article/closure/closure-function-declaration.svg)
 
-Tất nhiên, hành vi này chỉ áp dụng cho Function Declarations, không phải Function Expressions nơi chúng ta gán hàm cho một biến, chẳng hạn như `let say = function(name)...`.
+Tất nhiên, hành vi này chỉ áp dụng cho Function Declarations, không áp dụng cho Function Expressions (khi ta gán hàm vào biến, kiểu `let say = function(name)...`).
+
+> **Tóm gọn 1 câu:** Function Declaration được "lắp sẵn" ngay khi môi trường từ vựng tạo ra, nên gọi được trước dòng khai báo; Function Expression thì không.
 
 ### [Bước 3. Môi trường từ vựng trong và ngoài](#step-3-inner-and-outer-lexical-environment)
 
-Khi một hàm chạy, ở đầu lời gọi, một Môi trường từ vựng mới được tạo tự động để lưu trữ các biến cục bộ và tham số của lời gọi.
+Mục này giải thích JavaScript tìm biến ở đâu khi code chạy. Đây là chìa khóa để hiểu vì sao hàm con đọc được biến của hàm cha.
 
-Ví dụ, đối với `say("John")`, nó trông như thế này (việc thực thi đang ở dòng được gắn nhãn bằng mũi tên):
+Khi một hàm chạy, ở đầu lời gọi, một Môi trường từ vựng mới được tạo tự động để lưu biến cục bộ và tham số của lời gọi. Hãy tưởng tượng mỗi lần gọi hàm là mở một "cuốn sổ con" mới, và cuốn sổ con này có đường dẫn chỉ về "cuốn sổ cha" bên ngoài.
+
+Ví dụ, với `say("John")`, nó trông như thế này (thực thi đang ở dòng gắn mũi tên):
 
 ![](/article/closure/lexical-environment-simple.svg)
 
-Trong quá trình gọi hàm, chúng ta có hai Môi trường từ vựng: môi trường trong (cho lời gọi hàm) và môi trường ngoài (toàn cục):
+Trong lúc gọi hàm, chúng ta có hai Môi trường từ vựng: môi trường trong (cho lời gọi hàm) và môi trường ngoài (toàn cục):
 
-- Môi trường từ vựng trong tương ứng với việc thực thi hiện tại của `say`. Nó có một thuộc tính: `name`, đối số của hàm. Chúng ta đã gọi `say("John")`, vì vậy giá trị của `name` là `"John"`.
+- Môi trường từ vựng trong tương ứng với lần chạy hiện tại của `say`. Nó có một thuộc tính: `name`, đối số của hàm. Ta gọi `say("John")`, nên `name` là `"John"`.
 - Môi trường từ vựng ngoài là Môi trường từ vựng toàn cục. Nó có biến `phrase` và chính hàm đó.
 
-Môi trường từ vựng trong có một tham chiếu đến môi trường `ngoài`.
+Môi trường từ vựng trong có một tham chiếu đến môi trường `ngoài`. Cuốn sổ con được "khâu" vào cuốn sổ cha.
 
-**Khi mã muốn truy cập một biến – Môi trường từ vựng trong được tìm kiếm trước, sau đó đến môi trường ngoài, rồi đến môi trường ngoài hơn nữa và cứ thế cho đến khi đạt đến toàn cục.**
+**Khi mã muốn truy cập một biến – Môi trường từ vựng trong được tìm trước, sau đó đến môi trường ngoài, rồi môi trường ngoài hơn nữa, cứ thế cho đến toàn cục.** Giống như tìm một cây bút: xem bàn làm việc trước, rồi tủ phòng, rồi cả nhà.
 
-Nếu không tìm thấy biến ở bất kỳ đâu, đó là lỗi trong chế độ strict (không có `use strict`, việc gán cho biến không tồn tại sẽ tạo ra một biến toàn cục mới, để tương thích với mã cũ).
+Nếu không tìm thấy biến ở bất kỳ đâu, đó là lỗi trong chế độ strict (không có `use strict`, gán cho biến không tồn tại sẽ tạo ra biến toàn cục mới, để tương thích với mã cũ).
 
 Trong ví dụ này, việc tìm kiếm diễn ra như sau:
 
-- Đối với biến `name`, `alert` bên trong `say` tìm thấy nó ngay lập tức trong Môi trường từ vựng trong.
-- Khi nó muốn truy cập `phrase`, thì không có `phrase` cục bộ, vì vậy nó đi theo tham chiếu đến Môi trường từ vựng ngoài và tìm thấy nó ở đó.
+- Với biến `name`, `alert` bên trong `say` tìm thấy ngay trong Môi trường từ vựng trong.
+- Khi muốn truy cập `phrase`, không có `phrase` cục bộ, nên nó đi theo tham chiếu ra Môi trường từ vựng ngoài và tìm thấy ở đó.
 
 ![](/article/closure/lexical-environment-simple-lookup.svg)
 
+> **Tóm gọn 1 câu:** Khi chạy, mỗi lời gọi hàm có "cuốn sổ" riêng, và việc tìm biến đi từ sổ trong ra sổ ngoài, tới tận toàn cục mới dừng.
+
 ### [Bước 4. Trả về một hàm](#step-4-returning-a-function)
+
+Mục này là nơi closure chính thức xuất hiện: vì sao hàm được trả ra ngoài vẫn nhớ biến cũ. Đây là phần quan trọng nhất của bài.
 
 Hãy quay lại ví dụ `makeCounter`.
 
@@ -260,25 +284,25 @@ function makeCounter() {
 let counter = makeCounter();
 ```
 
-Ở đầu mỗi lần gọi `makeCounter()`, một đối tượng Môi trường từ vựng mới được tạo, để lưu trữ các biến cho lần chạy `makeCounter` này.
+Ở đầu mỗi lần gọi `makeCounter()`, một đối tượng Môi trường từ vựng mới được tạo, để lưu biến cho lần chạy `makeCounter` này.
 
-Vì vậy, chúng ta có hai Môi trường từ vựng lồng nhau, giống như trong ví dụ trên:
+Vì vậy, chúng ta có hai Môi trường từ vựng lồng nhau, giống như ví dụ trên:
 
 ![](/article/closure/closure-makecounter.svg)
 
-Điều khác biệt là, trong quá trình thực thi `makeCounter()`, một hàm nhỏ lồng nhau chỉ có một dòng được tạo: `return count++`. Chúng ta chưa chạy nó, chỉ tạo ra.
+Điều khác biệt là, trong lúc chạy `makeCounter()`, một hàm nhỏ lồng nhau chỉ một dòng được tạo: `return count++`. Ta chưa chạy nó, chỉ mới tạo ra.
 
-Tất cả các hàm ghi nhớ Môi trường từ vựng mà chúng được tạo. Về mặt kỹ thuật, không có phép màu nào ở đây: tất cả các hàm có thuộc tính ẩn được đặt tên là `[[Environment]]`, lưu trữ tham chiếu đến Môi trường từ vựng nơi hàm được tạo:
+Tất cả các hàm đều ghi nhớ Môi trường từ vựng nơi chúng được tạo. Về mặt kỹ thuật, không có phép màu: mọi hàm có thuộc tính ẩn tên `[[Environment]]`, lưu tham chiếu đến Môi trường từ vựng nơi hàm được tạo. Hãy coi `[[Environment]]` như tờ giấy nhớ "nhà của tôi" đính kèm theo hàm: dù đem hàm đi đâu, tờ giấy nhớ vẫn chỉ về chỗ cũ.
 
 ![](/article/closure/closure-makecounter-environment.svg)
 
-Vì vậy, `counter.[[Environment]]` có tham chiếu đến Môi trường từ vựng `{count: 0}`. Đó là cách hàm ghi nhớ nơi nó được tạo, bất kể nó được gọi ở đâu. Tham chiếu `[[Environment]]` được đặt một lần và mãi mãi tại thời điểm tạo hàm.
+Vì vậy, `counter.[[Environment]]` có tham chiếu đến Môi trường từ vựng `{count: 0}`. Đó là cách hàm ghi nhớ nơi nó được tạo, bất kể nó được gọi ở đâu. Tham chiếu `[[Environment]]` được đặt một lần và mãi mãi ngay lúc tạo hàm.
 
 Sau đó, khi `counter()` được gọi, một Môi trường từ vựng mới được tạo cho lời gọi, và tham chiếu Môi trường từ vựng ngoài của nó được lấy từ `counter.[[Environment]]`:
 
 ![](/article/closure/closure-makecounter-nested-call.svg)
 
-Bây giờ khi mã bên trong `counter()` tìm biến `count`, nó trước tiên tìm trong Môi trường từ vựng của chính nó (trống, vì không có biến cục bộ nào ở đó), sau đó tìm trong Môi trường từ vựng của lời gọi `makeCounter()` ngoài, nơi nó tìm thấy và thay đổi nó.
+Bây giờ khi mã bên trong `counter()` tìm biến `count`, nó tìm trước trong Môi trường từ vựng của chính nó (trống, vì không có biến cục bộ), rồi tìm trong Môi trường từ vựng của lời gọi `makeCounter()` ngoài, nơi nó tìm thấy và thay đổi biến.
 
 **Biến được cập nhật trong Môi trường từ vựng nơi nó sống.**
 
@@ -286,25 +310,29 @@ Bây giờ khi mã bên trong `counter()` tìm biến `count`, nó trước tiê
 
 ![](/article/closure/closure-makecounter-nested-call-2.svg)
 
-Nếu chúng ta gọi `counter()` nhiều lần, biến `count` sẽ được tăng lên `2`, `3` và cứ thế, tại cùng một vị trí.
+Nếu gọi `counter()` nhiều lần, biến `count` sẽ tăng lên `2`, `3` và cứ thế, tại cùng một vị trí. Mỗi lần gọi hàm là một "lượt vào phòng", nhưng biến `count` vẫn là dòng ghi cũ trong sổ — ai vào cũng thấy cùng một giá trị.
 
 Closure
 
 Có một thuật ngữ lập trình tổng quát "closure", mà các nhà phát triển nói chung nên biết.
 
-[Một closure](https://en.wikipedia.org/wiki/Closure_(computer_programming)) là một hàm ghi nhớ các biến ngoài của nó và có thể truy cập chúng. Trong một số ngôn ngữ, điều đó không khả thi, hoặc hàm phải được viết theo một cách đặc biệt để thực hiện được điều đó. Nhưng như đã giải thích ở trên, trong JavaScript, tất cả các hàm đều là closures (có một ngoại lệ duy nhất, sẽ được đề cập trong [Cú pháp "new Function"](/new-function)).
+[Một closure](https://en.wikipedia.org/wiki/Closure_(computer_programming)) là một hàm ghi nhớ các biến ngoài của nó và truy cập được chúng. Hãy nghĩ như thế này: closure giống như bạn mang theo vé xe buýt đã mua từ nhà — ra khỏi nhà rồi mà vé vẫn còn dùng được. Trong một số ngôn ngữ, điều đó không khả thi, hoặc hàm phải viết theo cách đặc biệt mới được vậy. Nhưng như đã giải thích ở trên, trong JavaScript, tất cả các hàm đều là closures (có một ngoại lệ duy nhất, sẽ đề cập trong [Cú pháp "new Function"](/new-function)).
 
-Điều đó có nghĩa là: chúng tự động ghi nhớ nơi chúng được tạo bằng thuộc tính `[[Environment]]` ẩn, và sau đó mã của chúng có thể truy cập các biến ngoài.
+Điều đó nghĩa là: chúng tự động ghi nhớ nơi mình được tạo bằng thuộc tính `[[Environment]]` ẩn, và sau đó mã của chúng truy cập được các biến ngoài.
 
-Khi phỏng vấn, một nhà phát triển frontend được hỏi về "closure là gì?", câu trả lời hợp lệ sẽ là định nghĩa của closure và giải thích rằng tất cả các hàm trong JavaScript đều là closures, và có lẽ vài lời更多关于 chi tiết kỹ thuật: thuộc tính `[[Environment]]` và cách Môi trường từ vựng hoạt động.
+Khi phỏng vấn, nếu nhà phát triển frontend được hỏi "closure là gì?", câu trả lời hợp lệ gồm: định nghĩa closure, giải thích rằng tất cả hàm trong JavaScript đều là closures, và vài chi tiết kỹ thuật như thuộc tính `[[Environment]]` cùng cách Môi trường từ vựng hoạt động.
+
+> **Tóm gọn 1 câu:** Closure là hàm "mang theo" Môi trường từ vựng nơi nó sinh ra qua thuộc tính `[[Environment]]`, nên luôn đọc và sửa được biến ngoài dù được gọi ở đâu.
 
 ## [Thu gom rác](#garbage-collection)
 
-Thông thường, Môi trường từ vựng bị xoá khỏi bộ nhớ cùng với tất cả các biến sau khi lời gọi hàm kết thúc. Đó là vì không có tham chiếu nào đến nó. Giống như bất kỳ đối tượng JavaScript nào, nó chỉ được giữ trong bộ nhớ khi còn có thể truy cập được.
+Mục này trả lời câu hỏi: biến của hàm đã chạy xong bị dọn đi khi nào? Hiểu nó giúp bạn tránh "rò rỉ bộ nhớ" khi dùng closure.
 
-Tuy nhiên, nếu có một hàm lồng nhau vẫn có thể truy cập được sau khi hàm kết thúc, thì nó có thuộc tính `[[Environment]]` trỏ đến môi trường từ vựng.
+Thông thường, Môi trường từ vựng bị xoá khỏi bộ nhớ cùng tất cả biến sau khi lời gọi hàm kết thúc. Lý do: không còn tham chiếu nào trỏ tới nó. Giống như bất kỳ đối tượng JavaScript nào, nó chỉ được giữ trong bộ nhớ khi còn ai đó "giữ tay" vào nó.
 
-Trong trường hợp đó, Môi trường từ vựng vẫn có thể truy cập được ngay cả sau khi hàm hoàn tất, vì vậy nó vẫn sống.
+Tuy nhiên, nếu có một hàm lồng nhau vẫn truy cập được sau khi hàm kết thúc, thì nó có thuộc tính `[[Environment]]` trỏ đến Môi trường từ vựng.
+
+Trong trường hợp đó, Môi trường từ vựng vẫn truy cập được sau khi hàm hoàn tất, nên nó vẫn sống. Như người dọn nhà thấy còn ai giữ chìa khóa phòng thì không dọn phòng đó.
 
 Ví dụ:
 
@@ -321,7 +349,7 @@ let g = f(); // g.[[Environment]] lưu trữ một tham chiếu đến Môi trư
 // của lời gọi f() tương ứng
 ```
 
-Xin lưu ý rằng nếu `f()` được gọi nhiều lần, và các hàm kết quả được lưu, thì tất cả các đối tượng Môi trường từ vựng tương ứng cũng sẽ được giữ lại trong bộ nhớ. Trong mã dưới đây, cả 3 cái:
+Xin lưu ý: nếu `f()` được gọi nhiều lần, và các hàm kết quả được lưu lại, thì tất cả các đối tượng Môi trường từ vựng tương ứng cũng sẽ được giữ trong bộ nhớ. Trong mã dưới đây, cả 3 cái:
 
 ```
 function f() {
@@ -335,9 +363,9 @@ function f() {
 let arr = [f(), f(), f()];
 ```
 
-Một đối tượng Môi trường từ vựng chết khi nó không thể truy cập được (giống như bất kỳ đối tượng nào khác). Nói cách khác, nó chỉ tồn tại khi có ít nhất một hàm lồng nhau trỏ đến nó.
+Một đối tượng Môi trường từ vựng chết khi nó không truy cập được nữa (giống bất kỳ đối tượng nào khác). Nói cách khác, nó chỉ tồn tại khi còn ít nhất một hàm lồng nhau trỏ đến nó.
 
-Trong mã dưới đây, sau khi hàm lồng nhau bị xoá, Môi trường từ vựng bao quanh nó (và do đó là `value`) được dọn dẹp khỏi bộ nhớ:
+Trong mã dưới đây, sau khi hàm lồng nhau bị xoá, Môi trường từ vựng bao quanh nó (và do đó là `value`) được dọn khỏi bộ nhớ:
 
 ```
 function f() {
@@ -353,11 +381,15 @@ let g = f(); // trong khi hàm g tồn tại, giá trị vẫn tồn tại trong
 g = null; // ...và bây giờ bộ nhớ được dọn dẹp
 ```
 
+> **Tóm gọn 1 câu:** Môi trường từ vựng chỉ sống trong bộ nhớ chừng nào còn hàm lồng nào đó "giữ" nó; không ai trỏ tới nữa là bị dọn đi.
+
 ### [Tối ưu hoá trong thực tế](#real-life-optimizations)
 
-Như chúng ta đã thấy, về lý thuyết trong khi một hàm còn sống, tất cả các biến ngoài cũng được giữ lại.
+Mục này cảnh báo một hành vi thật của engine V8 mà lý thuyết không nói tới: biến ngoài có thể bị xoá trước khi bạn ngờ tới. Biết trước sẽ đỡ mất thời gian gỡ lỗi.
 
-Nhưng trong thực tế, các engine JavaScript cố gắng tối ưu hóa điều đó. Chúng phân tích việc sử dụng biến và nếu rõ ràng từ mã rằng một biến ngoài không được sử dụng – nó sẽ bị xoá.
+Như chúng ta đã thấy, về lý thuyết, chừng nào hàm còn sống thì tất cả biến ngoài cũng được giữ lại.
+
+Nhưng thực tế, các engine JavaScript cố tối ưu hóa điều đó. Chúng phân tích việc dùng biến, và nếu rõ ràng từ mã rằng một biến ngoài không được dùng – nó sẽ bị xoá.
 
 **Một hiệu ứng phụ quan trọng trong V8 (Chrome, Edge, Opera) là biến đó sẽ trở nên không khả dụng trong quá trình gỡ lỗi.**
 
@@ -380,9 +412,9 @@ let g = f();
 g();
 ```
 
-Như bạn có thể thấy – không có biến đó! Về lý thuyết, nó nên có thể truy cập được, nhưng engine đã tối ưu hóa nó ra.
+Như bạn thấy – không có biến đó! Về lý thuyết, nó phải truy cập được, nhưng engine đã tối ưu hóa nó ra khỏi bộ nhớ.
 
-Điều đó có thể dẫn đến các vấn đề gỡ lỗi kỳ lạ (nếu không phải là tốn thời gian). Một trong số chúng – chúng ta có thể thấy một biến ngoài cùng tên thay vì biến mong đợi:
+Điều đó có thể gây ra các vấn đề gỡ lỗi kỳ lạ (thậm chí tốn thời gian). Một trong số đó – ta có thể thấy một biến ngoài cùng tên thay vì biến mong đợi:
 
 ```
 let value = "Surprise!";
@@ -401,9 +433,11 @@ let g = f();
 g();
 ```
 
-Tính năng này của V8 là điều đáng biết. Nếu bạn đang gỡ lỗi với Chrome/Edge/Opera, sớm hay muộn bạn sẽ gặp phải nó.
+Tính năng này của V8 là điều đáng biết. Nếu bạn gỡ lỗi với Chrome/Edge/Opera, sớm hay muộn bạn sẽ gặp nó.
 
-Đó không phải là lỗi trong trình gỡ lỗi, mà là một tính năng đặc biệt của V8. Có lẽ nó sẽ được thay đổi vào một lúc nào đó. Bạn luôn có thể kiểm tra bằng cách chạy các ví dụ trên trang này.
+Đó không phải là lỗi của trình gỡ lỗi, mà là một tính năng đặc biệt của V8. Có lẽ nó sẽ được thay đổi vào lúc nào đó. Bạn luôn có thể kiểm chứng bằng cách chạy các ví dụ trên trang này.
+
+> **Tóm gọn 1 câu:** Engine V8 có thể xoá biến ngoài không được dùng, nên khi gỡ lỗi trên Chrome/Edge/Opera biến có thể "biến mất" hoặc hiện nhầm giá trị.
 
 ---
 
@@ -417,7 +451,7 @@ Tính năng này của V8 là điều đáng biết. Nếu bạn đang gỡ lỗ
 
 độ quan trọng: 5
 
-Hàm sayHi sử dụng biến ngoài name. Khi hàm chạy, nó sẽ sử dụng giá trị nào?
+Hàm sayHi sử dụng biến ngoài name. Khi hàm chạy, nó sẽ dùng giá trị nào?
 
 ```
 let name = "John";
@@ -431,17 +465,19 @@ name = "Pete";
 sayHi(); // nó sẽ hiển thị: "John" hay "Pete"?
 ```
 
-Những tình huống như vậy phổ biến cả trong phát triển trình duyệt và server-side. Một hàm có thể được lên lịch thực thi sau khi nó được tạo, chẳng hạn như sau khi người dùng thực hiện hành động hoặc yêu cầu mạng.
+Những tình huống như vậy rất phổ biến, cả khi phát triển trình duyệt lẫn server-side. Một hàm có thể được hẹn chạy sau khi nó được tạo, ví dụ sau khi người dùng bấm nút hoặc sau một yêu cầu mạng.
 
-Vì vậy, câu hỏi là: nó có lấy những thay đổi mới nhất không?
+Vậy câu hỏi là: nó có lấy thay đổi mới nhất không?
 
 solution
 
 Câu trả lời là: **Pete**.
 
-Hàm nhận các biến ngoài như chúng đang tồn tại hiện tại, nó sử dụng các giá trị mới nhất.
+Hàm nhận các biến ngoài theo trạng thái hiện tại của chúng, tức là dùng giá trị mới nhất.
 
-Các giá trị biến cũ không được lưu ở bất kỳ đâu. Khi một hàm muốn một biến, nó lấy giá trị hiện tại từ Môi trường từ vựng của chính nó hoặc môi trường ngoài.
+Giá trị cũ của biến không được lưu ở đâu cả. Khi hàm cần một biến, nó lấy giá trị hiện tại từ Môi trường từ vựng của chính nó hoặc từ môi trường ngoài.
+
+> **Tóm gọn 1 câu:** Hàm luôn đọc giá trị mới nhất của biến ngoài tại thời điểm chạy, không "chụp ảnh" giá trị cũ lúc hàm được tạo.
 
 ### [Các biến nào có sẵn?](#which-variables-are-available)
 
@@ -449,7 +485,7 @@ Các giá trị biến cũ không được lưu ở bất kỳ đâu. Khi một 
 
 Hàm `makeWorker` bên dưới tạo ra một hàm khác và trả về nó. Hàm mới đó có thể được gọi từ nơi khác.
 
-Liệu nó có quyền truy cập vào các biến ngoài từ nơi nó được tạo, hay từ nơi nó được gọi, hay cả hai?
+Vậy nó truy cập được biến ngoài từ nơi nó được tạo, hay từ nơi nó được gọi, hay cả hai?
 
 ```
 function makeWorker() {
@@ -475,19 +511,21 @@ solution
 
 Câu trả lời là: **Pete**.
 
-Hàm `work()` trong mã dưới đây lấy `name` từ nơi khởi nguồn của nó thông qua tham chiếu môi trường từ vựng ngoài:
+Hàm `work()` trong mã dưới đây lấy `name` từ nơi khởi nguồn của nó, thông qua tham chiếu môi trường từ vựng ngoài. Hàm luôn "quay về chỗ cũ" để tìm biến, không phụ thuộc nơi nó được gọi:
 
 ![](/task/closure-variable-access/lexenv-nested-work.svg)
 
 Vì vậy, kết quả là `"Pete"` ở đây.
 
-Nhưng nếu không có `let name` trong `makeWorker()`, thì việc tìm kiếm sẽ đi ra ngoài và lấy biến toàn cục như chúng ta có thể thấy từ chuỗi trên. Trong trường hợp đó kết quả sẽ là `"John"`.
+Nhưng nếu không có `let name` trong `makeWorker()`, việc tìm kiếm sẽ đi ra ngoài và lấy biến toàn cục, như ta thấy từ chuỗi trên. Khi đó kết quả sẽ là `"John"`.
+
+> **Tóm gọn 1 câu:** Hàm lấy biến từ Môi trường từ vựng nơi nó được tạo ra, chứ không phải từ nơi nó được gọi.
 
 ### [Các bộ đếm có độc lập không?](#are-counters-independent)
 
 độ quan trọng: 5
 
-Ở đây chúng ta tạo hai bộ đếm: `counter` và `counter2` sử dụng cùng hàm `makeCounter`.
+Ở đây chúng ta tạo hai bộ đếm: `counter` và `counter2` từ cùng hàm `makeCounter`.
 
 Chúng có độc lập không? Bộ đếm thứ hai sẽ hiển thị gì? `0,1` hay `2,3` hay cái gì khác?
 
@@ -516,7 +554,9 @@ Câu trả lời: **0,1.**
 
 Hàm `counter` và `counter2` được tạo bởi các lời gọi khác nhau của `makeCounter`.
 
-Vì vậy, chúng có Môi trường từ vựng ngoài độc lập, mỗi cái có `count` riêng.
+Vì vậy, chúng có Môi trường từ vựng ngoài độc lập, mỗi cái có `count` riêng. Hai bộ đếm như hai người cùng dùng chung một kiểu cuốn sổ, nhưng mỗi người một cuốn riêng.
+
+> **Tóm gọn 1 câu:** Mỗi lời gọi `makeCounter()` tạo một Môi trường từ vựng riêng, nên các bộ đếm đếm độc lập với nhau.
 
 ### [Đối tượng bộ đếm](#counter-object)
 
@@ -549,7 +589,7 @@ solution
 
 Chắc chắn nó sẽ hoạt động tốt.
 
-Cả hai hàm lồng nhau được tạo trong cùng Môi trường từ vựng ngoài, vì vậy chúng chia sẻ quyền truy cập vào cùng biến `count`:
+Cả hai hàm lồng nhau được tạo trong cùng một Môi trường từ vựng ngoài, nên chúng dùng chung biến `count`. Cũng như hai người cùng ghi lên một cuốn sổ: người cộng, người trừ, nhưng dòng ghi thì chỉ một.
 
 ```
 function Counter() {
@@ -570,6 +610,8 @@ alert( counter.up() ); // 1
 alert( counter.up() ); // 2
 alert( counter.down() ); // 1
 ```
+
+> **Tóm gọn 1 câu:** Các hàm lồng nhau tạo trong cùng một lời gọi hàm cha dùng chung biến của lời gọi đó, nên `up` và `down` cùng cộng trừ một biến `count`.
 
 ### [Hàm trong if](#function-in-if)
 
@@ -595,7 +637,9 @@ solution
 
 Kết quả là **lỗi**.
 
-Hàm `sayHi` được khai báo bên trong `if`, vì vậy nó chỉ sống trong đó. Không có `sayHi` ở bên ngoài.
+Hàm `sayHi` được khai báo bên trong `if`, nên nó chỉ sống trong khối đó. Ra ngoài thì không có `sayHi` nào cả.
+
+> **Tóm gọn 1 câu:** Hàm khai báo trong khối `if` chỉ tồn tại trong khối đó, gọi từ bên ngoài là lỗi ngay.
 
 ### [Phép cộng với closures](#sum-with-closures)
 
@@ -603,7 +647,7 @@ Hàm `sayHi` được khai báo bên trong `if`, vì vậy nó chỉ sống tron
 
 Viết hàm `sum` hoạt động như thế này: `sum(a)(b) = a+b`.
 
-Đúng vậy, chính xác theo cách này, sử dụng dấu ngoặc kép (không phải lỗi đánh máy).
+Đúng vậy, chính xác như thế này, có hai cặp ngoặc (không phải lỗi đánh máy). Giống như gọi điện hai lần liên tiếp: lần một "giao nhiệm vụ", lần hai "thực thi".
 
 Ví dụ:
 
@@ -614,7 +658,7 @@ sum(5)(-1) = 4
 
 solution
 
-Để dấu ngoặc kép thứ hai hoạt động, dấu ngoặc đơn thứ nhất phải trả về một hàm.
+Để cặp ngoặc thứ hai hoạt động, cặp ngoặc đầu tiên phải trả về một hàm. Còn hàm trả về đó "nhớ" giá trị `a` nhờ closure.
 
 Như thế này:
 
@@ -630,6 +674,8 @@ function sum(a) {
 alert( sum(1)(2) ); // 3
 alert( sum(5)(-1) ); // 4
 ```
+
+> **Tóm gọn 1 câu:** `sum(a)(b)` hoạt động được vì lần gọi đầu trả về một hàm closure, hàm đó nhớ `a` và đợi `b` để tính tổng.
 
 ### [Biến có hiển thị không?](#is-variable-visible)
 
@@ -649,7 +695,7 @@ function func() {
 func();
 ```
 
-P.S. Có một cạm bẫy trong nhiệm vụ này. Lời giải không rõ ràng.
+P.S. Có một cạm bẫy trong nhiệm vụ này. Lời giải không rõ ràng đâu.
 
 solution
 
@@ -668,11 +714,11 @@ function func() {
 func();
 ```
 
-Trong ví dụ này chúng ta có thể quan sát sự khác biệt kỳ lạ giữa biến "không tồn tại" và biến "chưa khởi tạo".
+Trong ví dụ này ta thấy được sự khác biệt lạ giữa biến "không tồn tại" và biến "chưa khởi tạo". Giống như khách mời chưa vào tiệc: người ta biết tên anh ta trong danh sách, nhưng chưa được phép ngồi xuống bàn.
 
-Như bạn có thể đã đọc trong bài viết [Phạm vi biến, closure](/closure), một biến bắt đầu ở trạng thái "chưa khởi tạo" kể từ khi việc thực thi nhập vào một khối mã (hoặc một hàm). Và nó vẫn chưa khởi tạo cho đến khi câu lệnh `let` tương ứng.
+Như bạn có thể đã đọc trong bài viết [Phạm vi biến, closure](/closure), một biến bắt đầu ở trạng thái "chưa khởi tạo" kể từ khi việc thực thi bước vào một khối mã (hoặc một hàm). Và nó vẫn chưa khởi tạo cho đến khi đến câu lệnh `let` tương ứng.
 
-Nói cách khác, về mặt kỹ thuật biến tồn tại, nhưng không thể sử dụng trước `let`.
+Nói cách khác, về mặt kỹ thuật biến đã tồn tại, nhưng không dùng được trước `let`.
 
 Mã ở trên minh chứng cho điều đó.
 
@@ -688,23 +734,27 @@ function func() {
 }
 ```
 
-Vùng không khả dụng tạm thời này của biến (từ đầu khối mã đến `let`) đôi khi được gọi là "vùng chết" (dead zone).
+Vùng không thể dùng tạm thời này của biến (từ đầu khối mã đến `let`) đôi khi được gọi là "vùng chết" (dead zone).
+
+> **Tóm gọn 1 câu:** Biến `let` "tồn tại trong danh sách" ngay từ đầu khối nhưng bị phong ấn cho tới dòng `let`, dùng sớm là lỗi ReferenceError.
 
 ### [Lọc qua hàm](#filter-through-function)
 
 độ quan trọng: 5
 
-Chúng ta có phương thức có sẵn `arr.filter(f)` cho mảng. Nó lọc tất cả các phần tử qua hàm `f`. Nếu nó trả về `true`, thì phần tử đó được trả về trong mảng kết quả.
+Mục này tập cho bạn một kiểu dùng closure rất thực tế: tạo sẵn các "bộ lọc đóng gói" để dùng lại. Biết cách này, code lọc mảng của bạn gọn hơn nhiều.
+
+Chúng ta có phương thức có sẵn `arr.filter(f)` cho mảng. Nó lọc tất cả phần tử qua hàm `f`. Nếu hàm trả về `true`, phần tử đó được giữ lại trong mảng kết quả.
 
 Tạo một bộ "sẵn sàng sử dụng" cho các bộ lọc:
 
-- `inBetween(a, b)` – giữa `a` và `b` hoặc bằng chúng (bao gồm cả hai đầu).
-- `inArray([...])` – trong mảng đã cho.
+- `inBetween(a, b)` – chọn phần tử nằm giữa `a` và `b` (bao gồm cả hai đầu).
+- `inArray([...])` – chọn phần tử có trong mảng đã cho.
 
-Cách sử dụng phải như thế này:
+Cách dùng phải như thế này:
 
 - `arr.filter(inBetween(3,6))` – chỉ chọn các giá trị giữa 3 và 6.
-- `arr.filter(inArray([1,2,3]))` – chỉ chọn các phần tử khớp với một trong các thành viên của `[1,2,3]`.
+- `arr.filter(inArray([1,2,3]))` – chỉ chọn phần tử khớp với một trong các thành viên của `[1,2,3]`.
 
 Ví dụ:
 
@@ -753,11 +803,13 @@ alert( arr.filter(inArray([1, 2, 10])) ); // 1,2
 
 [Mở lời giải với các bài kiểm tra trong sandbox.](https://plnkr.co/edit/t3Y0JoreWEhO5nED?p=preview)
 
+> **Tóm gọn 1 câu:** `inBetween` và `inArray` là hàm trả về hàm — hàm con dùng closure để nhớ tham số (`a`, `b` hay mảng) và chọn phần tử theo tiêu chí đó.
+
 ### [Sắp xếp theo trường](#sort-by-field)
 
 độ quan trọng: 5
 
-Chúng ta có một mảng các đối tượng để sắp xếp:
+Chúng ta có một mảng các đối tượng cần sắp xếp. Bài này tập cho bạn cách "đóng gói" hàm so sánh bằng closure để đỡ viết lại mã:
 
 ```
 let users = [
@@ -767,7 +819,7 @@ let users = [
 ];
 ```
 
-Cách thông thường để làm điều đó là:
+Cách thông thường để làm là:
 
 ```
 // theo tên (Ann, John, Pete)
@@ -777,16 +829,16 @@ users.sort((a, b) => a.name > b.name ? 1 : -1);
 users.sort((a, b) => a.age > b.age ? 1 : -1);
 ```
 
-Có thể làm cho nó gọn gàng hơn không, như thế này?
+Có thể làm cho nó gọn hơn, như thế này?
 
 ```
 users.sort(byField('name'));
 users.sort(byField('age'));
 ```
 
-Vì vậy, thay vì viết một hàm, chỉ cần đặt `byField(fieldName)`.
+Vậy là thay vì viết hàm so sánh thủ công mỗi lần, chỉ cần đặt `byField(fieldName)`.
 
-Viết hàm `byField` có thể được sử dụng cho mục đích đó.
+Viết hàm `byField` để dùng được cho mục đích đó.
 
 [Mở sandbox với các bài kiểm tra.](https://plnkr.co/edit/NVcpKrKxSrM51sLP?p=preview)
 
@@ -800,13 +852,15 @@ function byField(fieldName){
 
 [Mở lời giải với các bài kiểm tra trong sandbox.](https://plnkr.co/edit/fM9R72meB79VtlBx?p=preview)
 
+> **Tóm gọn 1 câu:** `byField(fieldName)` trả về một hàm so sánh nhớ tên trường qua closure, nên một hàm dùng được để sắp xếp theo bất kỳ trường nào.
+
 ### [Đội quân các hàm](#army-of-functions)
 
 độ quan trọng: 5
 
-Mã sau tạo ra một mảng `shooters`.
+Mã sau tạo ra một mảng `shooters`. Đây là bài kinh điển về "bẫy closure" — làm xong bạn sẽ hiểu thật sâu biến trong vòng lặp hoạt động ra sao.
 
-Mỗi hàm được thiết kế để xuất ra số của nó. Nhưng có gì đó sai...
+Mỗi hàm được thiết kế để in ra số của nó. Nhưng có gì đó sai...
 
 ```
 function makeArmy() {
@@ -833,7 +887,7 @@ army[1](); // 10 từ shooter số 1
 army[2](); // 10 ...và cứ thế.
 ```
 
-Tại sao tất cả shooters đều hiển thị cùng một giá trị?
+Tại sao tất cả shooters đều in ra cùng một giá trị?
 
 Sửa mã sao cho chúng hoạt động như dự định.
 
@@ -841,7 +895,7 @@ Sửa mã sao cho chúng hoạt động như dự định.
 
 solution
 
-Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ trở nên rõ ràng.
+Hãy lần theo từng bước trong `makeArmy`, và lời giải sẽ tự rõ.
 
 1. Nó tạo một mảng rỗng `shooters`:
 
@@ -850,7 +904,7 @@ Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ 
    ```
 2. Điền nó bằng các hàm qua `shooters.push(function)` trong vòng lặp.
 
-   Mỗi phần tử là một hàm, vì vậy mảng kết quả trông như thế này:
+   Mỗi phần tử là một hàm, nên mảng kết quả trông như thế này:
 
    ```
    shooters = [
@@ -868,15 +922,15 @@ Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ 
    ```
 3. Mảng được trả về từ hàm.
 
-   Sau đó, sau đó, lời gọi bất kỳ thành viên nào, ví dụ `army[5]()` sẽ lấy phần tử `army[5]` từ mảng (là một hàm) và gọi nó.
+   Sau đó, lời gọi bất kỳ thành viên nào, ví dụ `army[5]()` sẽ lấy phần tử `army[5]` từ mảng (là một hàm) và gọi nó.
 
-   Bây giờ tại sao tất cả các hàm như vậy lại hiển thị cùng một giá trị, `10`?
+   Bây giờ tại sao tất cả các hàm như vậy lại in ra cùng một giá trị, `10`?
 
-   Đó là vì không có biến cục bộ `i` bên trong các hàm `shooter`. Khi một hàm như vậy được gọi, nó lấy `i` từ môi trường từ vựng ngoài của nó.
+   Vì không có biến cục bộ `i` bên trong các hàm `shooter`. Khi hàm như vậy được gọi, nó lấy `i` từ môi trường từ vựng ngoài của nó. Tất cả shooters cùng trỏ về một cuốn sổ duy nhất, nên cùng thấy một giá trị `i`.
 
    Sau đó, giá trị của `i` sẽ là gì?
 
-   Nếu chúng ta nhìn vào nguồn:
+   Nếu nhìn lại mã nguồn:
 
    ```
    function makeArmy() {
@@ -893,13 +947,13 @@ Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ 
    }
    ```
 
-   Chúng ta có thể thấy rằng tất cả các hàm `shooter` được tạo trong môi trường từ vựng của hàm `makeArmy()`. Nhưng khi `army[5]()` được gọi, `makeArmy` đã hoàn thành công việc của nó, và giá trị cuối cùng của `i` là `10` (`while` dừng lại ở `i=10`).
+   Ta có thể thấy tất cả các hàm `shooter` được tạo trong môi trường từ vựng của hàm `makeArmy()`. Nhưng khi `army[5]()` được gọi, `makeArmy` đã xong việc từ lâu, và giá trị cuối cùng của `i` là `10` (`while` dừng lại ở `i=10`).
 
-   Kết quả là, tất cả các hàm `shooter` nhận cùng một giá trị từ môi trường từ vựng ngoài và đó là, giá trị cuối cùng, `i=10`.
+   Kết quả là, tất cả các hàm `shooter` cùng lấy một giá trị từ môi trường từ vựng ngoài, và đó là giá trị cuối cùng, `i=10`. Tưởng tượng như 10 người cùng chụp ảnh một tấm bảng số: bảng cuối cùng ghi số mấy, tất cả đều thấy số đó.
 
    ![](/task/make-army/lexenv-makearmy-empty.svg)
 
-   Như bạn có thể thấy ở trên, trên mỗi lần lặp của khối `while {...}`, một môi trường từ vựng mới được tạo. Vì vậy, để sửa lỗi này, chúng ta có thể sao chép giá trị của `i` vào một biến trong khối `while {...}`, như thế này:
+   Như bạn có thể thấy ở trên, mỗi lần lặp của khối `while {...}` tạo ra một môi trường từ vựng mới. Vậy để sửa lỗi này, ta có thể sao chép giá trị của `i` vào một biến trong khối `while {...}`, như thế này:
 
    ```
    function makeArmy() {
@@ -925,13 +979,13 @@ Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ 
    army[5](); // 5
    ```
 
-   Ở đây `let j = i` khai báo biến `j` "theo lần lặp" và sao chép `i` vào nó. Các kiểu nguyên thủy được sao chép "bằng giá trị", vì vậy chúng ta thực sự nhận được một bản sao độc lập của `i`, thuộc về lần lặp vòng lặp hiện tại.
+   Ở đây `let j = i` khai báo biến `j` "theo từng lần lặp" và sao chép `i` vào nó. Các giá trị nguyên thủy được sao chép "bằng giá trị", nên ta có một bản sao độc lập của `i`, thuộc về lần lặp hiện tại.
 
-   Các shooter hoạt động đúng, vì giá trị của `i` bây giờ sống gần hơn một chút. Không trong Môi trường từ vựng `makeArmy()`, mà trong Môi trường từ vựng tương ứng với lần lặp vòng lặp hiện tại:
+   Các shooter giờ hoạt động đúng, vì giá trị của `i` bây giờ sống gần hơn. Không phải trong Môi trường từ vựng `makeArmy()`, mà trong Môi trường từ vựng của từng lần lặp vòng lặp:
 
    ![](/task/make-army/lexenv-makearmy-while-fixed.svg)
 
-   Vấn đề tương tự cũng có thể được tránh nếu chúng ta sử dụng `for` ngay từ đầu, như thế này:
+   Vấn đề tương tự cũng được tránh nếu dùng `for` ngay từ đầu, như thế này:
 
    ```
    function makeArmy() {
@@ -954,14 +1008,16 @@ Hãy xem xét những gì xảy ra bên trong `makeArmy`, và lời giải sẽ 
    army[5](); // 5
    ```
 
-   Về cơ bản điều đó giống nhau, vì `for` trên mỗi lần lặp tạo ra một môi trường từ vựng mới, với biến `i` riêng. Vì vậy `shooter` được tạo trong mỗi lần lặp tham chiếu đến `i` riêng của nó, từ chính lần lặp đó.
+   Về cơ bản giống nhau, vì `for` tạo một môi trường từ vựng mới cho mỗi lần lặp, với biến `i` riêng. Nên `shooter` tạo trong mỗi lần lặp trỏ đến `i` riêng của nó, từ chính lần lặp đó.
 
    ![](/task/make-army/lexenv-makearmy-for-fixed.svg)
 
-Bây giờ, vì bạn đã bỏ nhiều nỗ lực đọc điều này, và công thức cuối cùng đơn giản chỉ – chỉ cần sử dụng `for`, bạn có thể tự hỏi – liệu có đáng không?
+Bây giờ, vì bạn đã bỏ nhiều công đọc tới đây, mà công thức cuối cùng đơn giản chỉ là – dùng `for`, bạn có thể tự hỏi – liệu có đáng không?
 
-Chà, nếu bạn có thể dễ dàng trả lời câu hỏi, bạn đã không đọc lời giải. Vì vậy, hy vọng nhiệm vụ này đã giúp bạn hiểu rõ hơn một chút.
+Thật ra, nếu bạn dễ dàng trả lời được câu hỏi ban đầu, bạn đã không cần đọc lời giải. Vậy hy vọng bài này đã giúp bạn hiểu closure sâu hơn một chút.
 
-Bên cạnh đó, có những trường hợp người ta thích `while` hơn `for`, và các kịch bản khác, nơi những vấn đề như vậy là có thật.
+Ngoài ra, vẫn có trường hợp người ta thích `while` hơn `for`, và các kịch bản khác, nơi những vấn đề như vậy là có thật.
 
 [Mở lời giải với các bài kiểm tra trong sandbox.](https://plnkr.co/edit/71PUiPA2uT028lWJ?p=preview)
+
+> **Tóm gọn 1 câu:** Mọi hàm shooter đều trỏ về cùng một `i` cuối cùng là 10 vì chúng dùng chung môi trường từ vựng của `makeArmy`; cho `for` tự tạo `i` riêng mỗi vòng lặp (hoặc sao chép `i` sang biến trong khối) là sửa được.

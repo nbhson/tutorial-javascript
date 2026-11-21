@@ -6,9 +6,13 @@
 
 Regular expressions are patterns that provide a powerful way to search and replace in text.
 
+Think of a regexp as a smart search filter for text: you describe the *shape* of what you want ("three digits, then a dash…") and the engine finds every fragment that fits the mold.
+
 In JavaScript, they are available via the [RegExp](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp) object, as well as being integrated in methods of strings.
 
 ## [Regular Expressions](#regular-expressions)
+
+This section covers the two syntaxes for creating a regexp — read it to learn when slashes `/.../` suffice and when `new RegExp` is the better tool.
 
 A regular expression (also “regexp”, or just “reg”) consists of a *pattern* and optional *flags*.
 
@@ -41,7 +45,11 @@ let tag = prompt("What tag do you want to find?", "h2");
 let regexp = new RegExp(`<${tag}>`); // same as /<h2>/ if answered "h2" in the prompt above
 ```
 
+> **One-line summary:** A regexp = pattern + flags; use `/pattern/` for static patterns and `new RegExp(...)` when the pattern is built at runtime — slashes can't embed variables.
+
 ## [Flags](#flags)
+
+This section covers the six letters that tune the search — read it to learn what each one switches on, then reach for them as needed.
 
 Regular expressions may have flags that affect the search.
 
@@ -74,6 +82,8 @@ From here on the color scheme is:
 - result – `green`
 
 ## [Searching: str.match](#searching-str-match)
+
+This section covers `str.match` — read it to learn its three personalities (all matches / first match with details / `null`), including the trap in mode 3.
 
 As mentioned previously, regular expressions are integrated with string methods.
 
@@ -128,7 +138,11 @@ It has 3 working modes:
    }
    ```
 
+   > **One-line summary:** The `null`-instead-of-empty-array gotcha is the classic `str.match` pitfall — `|| []` is the safety belt.
+
 ## [Replacing: str.replace](#replacing-str-replace)
+
+This section covers `str.replace` — read it to learn how flag `g` controls "first vs all", and the special `$` patterns for building the replacement.
 
 The method `str.replace(regexp, replacement)` replaces matches found using `regexp` in string `str` with `replacement` (all matches if there’s flag `g`, otherwise, only the first one).
 
@@ -153,6 +167,8 @@ The second argument is the `replacement` string. We can use special character co
 | `$<name>` | inserts the contents of the parentheses with the given `name`, more about it in the chapter [Capturing groups](/regexp-groups) |
 | `$$` | inserts character `$` |
 
+> **How to read this table:** each row is one `$`-code you can drop into the replacement string; start with `$&` (the whole match) — the rest mainly matter once you know capturing groups.
+
 An example with `$&`:
 
 ```
@@ -162,6 +178,8 @@ alert( "I love HTML".replace(/HTML/, "$& and JavaScript") ); // I love HTML and 
 ## [Testing: regexp.test](#testing-regexp-test)
 
 The method `regexp.test(str)` looks for at least one match, if found, returns `true`, otherwise `false`.
+
+Think of `test` as the quick yes/no question: "is there *any* match?" — the cheapest check when you don't need the match itself.
 
 ```
 let str = "I love JavaScript";
@@ -181,3 +199,5 @@ Full information about the methods is given in the article [Methods of RegExp an
 - The method `str.match(regexp)` looks for matches: all of them if there’s `g` flag, otherwise, only the first one.
 - The method `str.replace(regexp, replacement)` replaces matches found using `regexp` with `replacement`: all of them if there’s `g` flag, otherwise only the first one.
 - The method `regexp.test(str)` returns `true` if there’s at least one match, otherwise, it returns `false`.
+
+> **One-line summary:** Pattern + flags describe the mold, then three methods use it: `match` finds, `replace` swaps, `test` just answers yes/no.

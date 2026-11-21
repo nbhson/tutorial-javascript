@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**DOM (Document Object Model)** là biểu diễn cây của một tài liệu HTML trong bộ nhớ trình duyệt. Mỗi thẻ HTML, mỗi đoạn text, mỗi comment đều là một **node** trong cây. `document` là gateway chính để truy cập DOM từ JavaScript.
+Mục này trả lời câu hỏi nền tảng nhất: "DOM là gì và chạm vào nó từ đâu?" — đọc để có tư duy cây DOM trước khi học các API cụ thể.
+
+**DOM (Document Object Model)** là biểu diễn cây của một tài liệu HTML trong bộ nhớ trình duyệt. Ví von dễ hiểu: DOM như cây gia phả của trang web — mỗi thẻ HTML, mỗi đoạn text, mỗi comment đều là một **thành viên (node)** trong phả hệ. `document` là gateway chính để truy cập DOM từ JavaScript — cửa lớn duy nhất mà mọi truy vấn đều đi qua.
 
 ### Cấu trúc cây DOM
 
@@ -20,6 +22,8 @@ document                     ← Document Node (nodeType 9)
 
 ### Các thuộc tính quan trọng trên `document`
 
+Mục này liệt kê những thuộc tính dùng nhiều nhất trên `document` — đọc để biết "cửa sổ" nào nhìn được vào đâu của trang.
+
 | Thuộc tính | Trả về | Mô tả |
 |---|---|---|
 | `document.documentElement` | `<html>` element | Phần tử root của cây |
@@ -33,6 +37,8 @@ document                     ← Document Node (nodeType 9)
 | `document.referrer` | string | URL trang người dùng đến trước đó |
 | `document.lastModified` | string | Ngày sửa đổi cuối (UTC) |
 
+> **Cách đọc bảng này:** mỗi dòng là một thuộc tính; cột "Trả về" cho biết bạn nhận được element, string hay object — cột "Mô tả" là phần giải nghĩa; cần tra nhanh thì quét cột trái là đủ.
+
 ### Node types trong DOM
 | nodeType | Giá trị | Ý nghĩa |
 |---|---|---|
@@ -42,45 +48,20 @@ document                     ← Document Node (nodeType 9)
 | 9 | Document | Gốc cây DOM |
 | 11 | DocumentFragment | Container tạm thời |
 
+> **Cách đọc bảng này:** mỗi dòng là một loại node với mã số riêng — nhớ dòng 1 (Element) và dòng 3 (Text) trước, vì hai loại này chiếm gần hết mọi tình huống thực tế.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### Truy cập document properties
-```js
-// Root elements
-console.log(document.documentElement.tagName); // "HTML"
-console.log(document.head.tagName);            // "HEAD"
-console.log(document.body.tagName);            // "BODY"
+Mục này đi kèm code ví dụ cho từng nhóm thao tác — đọc để thấy thuộc tính vừa học chạy ra sao trong thực tế.
 
-// Metadata
-console.log(document.title);        // đọc tiêu đề
-document.title = "Trang mới";       // đổi tiêu đề (visible trên tab)
-console.log(document.URL);          // URL đầy đủ
-console.log(document.domain);       // tên miền
-console.log(document.referrer);     // trang đến trước
-console.log(document.lastModified); // ngày sửa đổi
-```
+### Truy cập document properties
+> 📄 **Code ví dụ:** [`examples/01-truy-cap-document-properties.js`](examples/01-truy-cap-document-properties.js)
 
 ### Kiểm tra null — tránh lỗi phổ biến
-```js
-const el = document.getElementById("no-exist");
-if (el) {
-  el.textContent = "An toàn vì đã check null";
-} else {
-  console.warn("Element không tồn tại — có thể DOM chưa sẵn sàng");
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-kiem-tra-null-tranh-loi-pho-bien.js`](examples/02-kiem-tra-null-tranh-loi-pho-bien.js)
 
 ### Trang information object
-```js
-console.log({
-  url: document.URL,
-  domain: document.domain,
-  title: document.title,
-  bodyHeight: document.body.scrollHeight,
-  charCount: document.body.innerText.length,
-  cookieCount: document.cookie.split(';').length
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-trang-information-object.js`](examples/03-trang-information-object.js)
 
 ## ✅ Điểm mạnh
 
@@ -115,85 +96,24 @@ console.log({
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Lấy và kiểm tra các phần tử root
-```js
-console.log(document.documentElement.tagName); // "HTML"
-console.log(document.head.tagName);            // "HEAD"
-console.log(document.body.tagName);            // "BODY"
-
-// Đổi tiêu đề trang
-document.title = "Trang mới";
-console.log(document.title); // "Trang mới"
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-lay-va-kiem-tra-cac.js`](examples/04-vi-du-1-lay-va-kiem-tra-cac.js)
 
 ### Ví dụ 2: Tránh lỗi null phổ biến
-```js
-const el = document.getElementById("no-exist");
-if (el) {
-  el.textContent = "An toàn vì đã check null";
-} else {
-  console.warn("Element không tồn tại");
-  // Có thể: khởi tạo element thay thế, hoặc skip operation
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-tranh-loi-null-pho-bien.js`](examples/05-vi-du-2-tranh-loi-null-pho-bien.js)
 
 ### Ví dụ 3: Sử dụng trong thực tế — trang info dashboard
-```js
-function logPageInfo() {
-  console.log({
-    url: document.URL,
-    domain: document.domain,
-    title: document.title,
-    bodyHeight: document.body.scrollHeight,
-    bodyWidth: document.body.clientWidth,
-    charCount: document.body.innerText.length,
-    elementCount: document.body.children.length,
-    lastModified: document.lastModified,
-    referrer: document.referrer || "(trang mới)"
-  });
-}
-logPageInfo();
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-su-dung-trong-thuc-te.js`](examples/06-vi-du-3-su-dung-trong-thuc-te.js)
 
 ### Ví dụ 4: Redirect dựa trên điều kiện
-```js
-function redirectBasedOnTime() {
-  const hour = new Date().getHours();
-  if (hour < 8 || hour >= 22) {
-    document.location.href = "/night-mode";
-  }
-}
-redirectBasedOnTime();
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-redirect-dua-tren-ieu-kien.js`](examples/07-vi-du-4-redirect-dua-tren-ieu-kien.js)
 
 ### Ví dụ 5: Set cookie và đọc lại
-```js
-function setThemeCookie(theme) {
-  document.cookie = `theme=${theme}; max-age=86400; path=/`;
-}
-function getThemeCookie() {
-  const match = document.cookie.match(/(?:^|;)theme=([^;]*)/);
-  return match ? match[1] : 'light';
-}
-setThemeCookie('dark');
-console.log(getThemeCookie()); // "dark"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-5-set-cookie-va-oc-lai.js`](examples/08-vi-du-5-set-cookie-va-oc-lai.js)
 
 ### Ví dụ 6: Kiểm tra DOM readiness
-```js
-// Cách 1: DOMContentLoaded — DOM parse xong
-document.addEventListener('DOMContentLoaded', () => {
-  console.log('DOM ready — elements available');
-  const el = document.getElementById('app');
-  console.log('Element found:', !!el);
-});
+> 📄 **Code ví dụ:** [`examples/09-vi-du-6-kiem-tra-dom-readiness.js`](examples/09-vi-du-6-kiem-tra-dom-readiness.js)
 
-// Cách 2: window.load — mọi tài nguyên xong
-window.addEventListener('load', () => {
-  console.log('All resources loaded — images have dimensions');
-  const img = document.querySelector('img');
-  console.log('Image natural size:', img?.naturalWidth, 'x', img?.naturalHeight);
-});
-```
+> **Tóm gọn 1 câu:** `document` là cánh cửa duy nhất vào cây DOM — nhớ cấu trúc cây và luôn kiểm tra null trước khi dùng là bạn đã vượt qua 80% lỗi DOM của người mới.
 
 ## 🔗 Liên kết chéo
 

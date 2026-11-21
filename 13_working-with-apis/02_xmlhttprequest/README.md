@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu "tiền bối" của fetch — đọc để hiểu nó vẫn sống ở đâu trong codebase hiện đại (progress bar, legacy browser) và khi nào nên để nó nghỉ hưu.
+
+Hãy hình dung XHR là **thế hệ máy nghe băng cối**: vẫn chạy tốt, thậm chí có vài nút mà máy đời mới không có (theo dõi tiến trình), nhưng thao tác thì dài dòng hơn hẳn. Bạn không cần dùng nó mỗi ngày, nhưng phải nhận ra nó khi gặp trong code cũ.
+
 **XMLHttpRequest** là API **tiền thân của fetch**, cho phép gửi HTTP request từ JS — dù tên có "XML" nhưng nó xử lý được mọi định dạng (JSON, text, binary...). XHR dựa trên **callback**: bạn gán các handler `onload`, `onerror`, `onprogress`... rồi gọi `send()`.
 
 Khác biệt cốt lõi so với fetch:
@@ -10,57 +14,15 @@ Khác biệt cốt lõi so với fetch:
 
 Ngày nay nên dùng **fetch**; chỉ giữ XHR khi cần tương thích rất cũ hoặc theo dõi tiến trình tải file.
 
+> **Tóm gọn 1 câu:** XHR là "tiền bối" callback-based của fetch — chỉ giữ lại khi cần thanh tiến trình tải lên/tải xuống hoặc chạy trên browser cổ.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này cho xem pattern cơ bản của XHR, bảng so sánh với fetch và ý nghĩa từng readyState — đọc để đọc hiểu code legacy mà không rối.
 
 ### XHR basic pattern
 
-```js
-const xhr = new XMLHttpRequest();
-
-// 1. Configure
-xhr.open(method, url, async=true);  // method: GET/POST/PUT/DELETE
-                                     // async: true (default) hoặc false
-
-// 2. Set headers (phải sau open, trước send)
-xhr.setRequestHeader("Content-Type", "application/json");
-xhr.setRequestHeader("Authorization", "Bearer token");
-
-// 3. Setup handlers
-xhr.onload = function() {
-  // chạy khi response nhận ĐỦ (dù status 200 hay 404)
-  console.log("Status:", xhr.status);
-  console.log("Response:", xhr.responseText);
-};
-
-xhr.onerror = function() {
-  // chỉ chạy khi NETWORK error
-  console.error("Network error");
-};
-
-xhr.onprogress = function(event) {
-  // tiến trình download
-  if (event.lengthComputable) {
-    const percent = (event.loaded / event.total) * 100;
-    console.log(`Downloaded ${percent.toFixed(1)}%`);
-  }
-};
-
-xhr.upload.onprogress = function(event) {
-  // tiến trình upload
-  if (event.lengthComputable) {
-    const percent = (event.loaded / event.total) * 100;
-    console.log(`Uploaded ${percent.toFixed(1)}%`);
-  }
-};
-
-xhr.ontimeout = function() {
-  console.error("Request timed out");
-};
-
-// 4. Send
-xhr.timeout = 5000; // ms
-xhr.send(body); // body: string, FormData, ArrayBuffer, null
-```
+> 📄 **Code ví dụ:** [`examples/01-xhr-basic-pattern.js`](examples/01-xhr-basic-pattern.js)
 
 ### XHR vs Fetch comparison table
 
@@ -75,6 +37,8 @@ xhr.send(body); // body: string, FormData, ArrayBuffer, null
 | CORS | ✅ | ✅ |
 | Modern browsers | All | All modern |
 
+> **Cách đọc bảng này:** đi theo hàng Progress tracking và Syntax trước — đây là hai lý do quyết định "dùng XHR hay fetch"; các hàng còn lại để tra khi đọc code cũ.
+
 ### XHR readyState values
 
 | Value | Name | Meaning |
@@ -85,7 +49,11 @@ xhr.send(body); // body: string, FormData, ArrayBuffer, null
 | 3 | `LOADING` | Data đang nhận |
 | 4 | `DONE` | Hoàn tất |
 
+> **Cách đọc bảng này:** trong thực tế bạn chỉ cần nhớ giá trị `4` (DONE) — các trạng thái 0-3 chỉ hữu ích khi debug code theo dõi từng bước tải.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này công bằng với "tiền bối": XHR vẫn có vài món độc quyền mà fetch chưa có — đọc để biết khi nào phải quay lại với nó.
 
 1. **Hỗ trợ mọi trình duyệt từ lâu đời** — IE6+, safe cho legacy projects.
 2. **Theo dõi tiến trình tải lên/tải xuống** (`progress` event) — fetch không có sẵn.
@@ -95,66 +63,41 @@ xhr.send(body); // body: string, FormData, ArrayBuffer, null
 6. **Binary response** dễ dàng — `.responseType = "blob|arraybuffer"`.
 7. **CORS preflight** tự động — XHR xử lý automatic.
 
+> **Tóm gọn 1 câu:** Độc quyền của XHR: progress tracking và timeout property đơn giản — thứ fetch phải nhờ AbortController thay thế.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" của XHR — đặc biệt chú ý hai bẫy đầu về `onload`/`onerror`, vì chúng đánh lừa đúng kiểu mà fetch cũng hay đánh lừa.
 
 ### Bẫy 1: `onload` chạy cả với HTTP error (404, 500)
 
-```js
-xhr.onload = function() {
-  // CHẠY ngay cả khi status 404!
-  if (xhr.status >= 200 && xhr.status < 300) {
-    console.log("Success:", xhr.responseText);
-  } else {
-    console.error("HTTP error:", xhr.status);
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-onload-chay-ca-voi-http-error.js`](examples/02-bay-1-onload-chay-ca-voi-http-error.js)
 
 ### Bẫy 2: `onerror` chỉ bắt network error, KHÔNG bắt HTTP error
 
-```js
-xhr.onerror = function() {
-  // Chỉ chạy khi network down, CORS blocked, aborted
-  // KHÔNG chạy khi server trả 404/500!
-};
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-onerror-chi-bat-network-error-khong.js`](examples/03-bay-2-onerror-chi-bat-network-error-khong.js)
 
 ### Bẫy 3: `setRequestHeader` phải gọi sau `open()`, trước `send()`
 
-```js
-xhr.open("POST", url);
-xhr.setRequestHeader("Content-Type", "application/json"); // ✅ đúng
-// xhr.open(...) phải trước setRequestHeader
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-setrequestheader-phai-goi-sau-open-truoc.js`](examples/04-bay-3-setrequestheader-phai-goi-sau-open-truoc.js)
 
 ### Bẫy 4: `send()` không tự stringify body — phải tự làm
 
-```js
-// ❌ Sai
-xhr.send({ name: "John" }); // → "[object Object]"
-
-// ✅ Đúng
-xhr.send(JSON.stringify({ name: "John" }));
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-send-khong-tu-stringify-body-phai.js`](examples/05-bay-4-send-khong-tu-stringify-body-phai.js)
 
 ### Bẫy 5: Async=false bị deprecate — không nên dùng
 
-```js
-// ❌ Sai — synchronous XHR chặn main thread
-xhr.open("GET", url, false); // false = sync
-xhr.send();
-// Modern browsers warn/deprecated
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-async-false-bi-deprecate-khong-nen.js`](examples/06-bay-5-async-false-bi-deprecate-khong-nen.js)
 
 ### Bẫy 6: Response type mặc định là text — cần set cho binary
 
-```js
-xhr.responseType = "blob"; // hoặc "arraybuffer", "document", "json"
-xhr.send();
-// xhr.response sẽ là blob thay vì text
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-6-response-type-mac-inh-la-text.js`](examples/07-bay-6-response-type-mac-inh-la-text.js)
+
+> **Tóm gọn 1 câu:** XHR "lười báo động" y hệt fetch — `onload` không phân biệt lỗi HTTP, bạn phải tự check `xhr.status` trong handler.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ chỗ nào XHR vẫn là lựa chọn hợp lệ — ngắn gọn: progress bar, legacy, và mục đích học hỏi.
 
 1. **Tải file có thanh tiến trình upload/download** — progress listening.
 2. **Hệ thống codebase cũ** đang dùng XHR — refactor dần.
@@ -162,186 +105,51 @@ xhr.send();
 4. **Legacy browser support** — IE11 không có fetch.
 5. **Streaming binary data** — download large files với progress.
 
+> **Tóm gọn 1 câu:** Dùng XHR chỉ vì hai chữ: "progress" và "legacy" — ngoài ra fetch luôn là câu trả lời.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 9 ví dụ — từ GET cơ bản đến wrap XHR trong Promise để "cầu nối" sang API hiện đại.
 
 ### Ví dụ 1: Basic GET với XHR
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1");
-xhr.onload = () => {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    const post = JSON.parse(xhr.responseText);
-    console.log("Title:", post.title);
-  } else {
-    console.error("HTTP error:", xhr.status);
-  }
-};
-xhr.onerror = () => console.error("Network error");
-xhr.send();
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-get-voi-xhr.js`](examples/08-vi-du-1-basic-get-voi-xhr.js)
 
 ### Ví dụ 2: XHR vs Fetch — cùng endpoint
 
-```js
-// XHR version
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1");
-xhr.onload = () =>
-  console.log("XHR status", xhr.status, xhr.responseText.slice(0, 100));
-xhr.onerror = () => console.log("XHR error");
-xhr.send();
-
-// Fetch equivalent
-fetch("https://jsonplaceholder.typicode.com/posts/1")
-  .then((r) => r.text())
-  .then((t) => console.log("fetch", t.slice(0, 100)));
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-xhr-vs-fetch-cung-endpoint.js`](examples/09-vi-du-2-xhr-vs-fetch-cung-endpoint.js)
 
 ### Ví dụ 3: POST với XHR
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("POST", "https://jsonplaceholder.typicode.com/posts");
-xhr.setRequestHeader("Content-Type", "application/json");
-xhr.onload = function() {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    const newPost = JSON.parse(xhr.responseText);
-    console.log("Created:", newPost.id);
-  }
-};
-xhr.onerror = () => console.error("Error");
-xhr.send(JSON.stringify({
-  title: "Foo",
-  body: "bar",
-  userId: 1
-}));
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-post-voi-xhr.js`](examples/10-vi-du-3-post-voi-xhr.js)
 
 ### Ví dụ 4: Progress tracking (download)
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "/large-file.zip");
-
-xhr.onprogress = (event) => {
-  if (event.lengthComputable) {
-    const percent = (event.loaded / event.total) * 100;
-    console.log(`Downloaded: ${percent.toFixed(1)}% (${event.loaded}/${event.total})`);
-  }
-};
-
-xhr.onload = () => {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    console.log("Download complete");
-  }
-};
-
-xhr.onerror = () => console.error("Download failed");
-xhr.send();
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-progress-tracking-download.js`](examples/11-vi-du-4-progress-tracking-download.js)
 
 ### Ví dụ 5: Upload với progress
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("POST", "/api/upload");
-
-xhr.upload.onprogress = (event) => {
-  if (event.lengthComputable) {
-    const percent = (event.loaded / event.total) * 100;
-    console.log(`Uploading: ${percent.toFixed(1)}%`);
-  }
-};
-
-xhr.onload = () => {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    console.log("Upload successful");
-  }
-};
-
-xhr.send(new FormData(document.getElementById("upload-form")));
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-upload-voi-progress.js`](examples/12-vi-du-5-upload-voi-progress.js)
 
 ### Ví dụ 6: Timeout handling
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "https://slow-api.com/data");
-xhr.timeout = 3000; // 3 seconds
-
-xhr.ontimeout = () => console.error("Timeout after 3s");
-xhr.onload = () => {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    console.log(JSON.parse(xhr.responseText));
-  }
-};
-xhr.onerror = () => console.error("Network error");
-xhr.send();
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-timeout-handling.js`](examples/13-vi-du-6-timeout-handling.js)
 
 ### Ví dụ 7: Abort XHR
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "/api/slow-request");
-
-xhr.onload = () => console.log(JSON.parse(xhr.responseText));
-xhr.send();
-
-// Abort after 5 seconds
-setTimeout(() => {
-  xhr.abort();
-  console.log("Request aborted");
-}, 5000);
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-7-abort-xhr.js`](examples/14-vi-du-7-abort-xhr.js)
 
 ### Ví dụ 8: XHR với JSON responseType
 
-```js
-const xhr = new XMLHttpRequest();
-xhr.open("GET", "https://jsonplaceholder.typicode.com/posts/1");
-xhr.responseType = "json"; // parse automatic
-
-xhr.onload = () => {
-  if (xhr.status >= 200 && xhr.status < 300) {
-    console.log("Title:", xhr.response.title); // direct object, no JSON.parse needed
-  }
-};
-xhr.send();
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-8-xhr-voi-json-responsetype.js`](examples/15-vi-du-8-xhr-voi-json-responsetype.js)
 
 ### Ví dụ 9: Wrap XHR in Promise (bridge to modern API)
 
-```js
-function xhrRequest(method, url, data = null) {
-  return new Promise((resolve, reject) => {
-    const xhr = new XMLHttpRequest();
-    xhr.open(method, url);
-    xhr.setRequestHeader("Content-Type", "application/json");
-    
-    xhr.onload = () => {
-      if (xhr.status >= 200 && xhr.status < 300) {
-        resolve(JSON.parse(xhr.responseText));
-      } else {
-        reject(new Error(`HTTP ${xhr.status}`));
-      }
-    };
-    xhr.onerror = () => reject(new Error("Network error"));
-    xhr.ontimeout = () => reject(new Error("Timeout"));
-    
-    xhr.timeout = 5000;
-    xhr.send(data ? JSON.stringify(data) : null);
-  });
-}
-
-// Sử dụng như fetch
-xhrRequest("GET", "https://jsonplaceholder.typicode.com/posts/1")
-  .then(post => console.log(post.title))
-  .catch(err => console.error(err));
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-9-wrap-xhr-in-promise-bridge.js`](examples/16-vi-du-9-wrap-xhr-in-promise-bridge.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này xếp XHR cạnh fetch và axios — bảng ngắn nhưng đủ để quyết định công cụ cho từng tính năng.
 
 | API | Syntax style | Progress | Timeout | Modern? |
 |-----|-------------|----------|---------|---------|
@@ -349,7 +157,11 @@ xhrRequest("GET", "https://jsonplaceholder.typicode.com/posts/1")
 | Fetch | Promise | ❌ | AbortController | ✅ Modern |
 | Axios | Promise | ✅ | `timeout` option | ✅ Library |
 
+> **Cách đọc bảng này:** nhìn cột Progress sẽ thấy chỉ XHR và axios có — nếu bạn không cần progress, cứ chọn fetch hoặc axios; nếu cần và không muốn thêm thư viện, XHR là phương án còn lại.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" cho những chỗ buộc phải dùng XHR.
 
 - **Prefers fetch** cho code mới — ngắn gọn, promise-based.
 - **Dùng XHR** khi cần progress tracking hoặc legacy support.
@@ -357,6 +169,8 @@ xhrRequest("GET", "https://jsonplaceholder.typicode.com/posts/1")
 - **Set `xhr.responseType`** khi cần binary/JSON auto-parse.
 - **Wrap XHR in Promise** nếu muốn dùng với async/await.
 - **Clear timeout** khi unmount/component destroy.
+
+> **Tóm gọn 1 câu:** Phải dùng XHR thì cứ dùng — nhưng luôn check `xhr.status` trong `onload` và wrap trong Promise để code mới không phải "sống chung" với callback.
 
 ## 🔗 Liên kết chéo
 

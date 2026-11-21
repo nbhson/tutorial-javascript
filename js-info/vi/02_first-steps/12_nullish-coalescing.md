@@ -20,6 +20,8 @@ Kết quả của `a ?? b` là:
 
 Nói cách khác, `??` trả về đối số đầu tiên nếu nó không phải là `null/undefined`. Ngược lại, trả về đối số thứ hai.
 
+Ví von: `??` giống "người trực về muộn" — ai có mặt thì dùng người đó; chỉ khi người thứ nhất "vắng nhà" (`null`/`undefined`) mới nhờ người thứ hai vào thế.
+
 Toán tử ghép không rỗng không phải là hoàn toàn mới. Nó chỉ là một cú pháp đẹp để lấy giá trị "có giá trị" đầu tiên trong hai giá trị.
 
 Chúng ta có thể viết lại `result = a ?? b` bằng các toán tử mà chúng ta đã biết, như thế này:
@@ -67,6 +69,8 @@ alert(firstName ?? lastName ?? nickName ?? "Anonymous"); // Supercoder
 
 ## [So sánh với \|\|](#comparison-with)
 
+Mục này nói về điểm khác biệt "chỉ một chữ mà đổi cả kết quả" giữa `??` và `||` — đọc để biết khi nào `||` "phanh" sớm hơn bạn muốn.
+
 Toán tử HOẶC `||` có thể được sử dụng theo cùng cách như `??`, như đã mô tả trong [chương trước](/logical-operators#or-finds-the-first-truthy-value).
 
 Vígiụ, trong mã ở trên chúng ta có thể thay thế `??` bằng `||` và vẫn nhận được kết quả giống hệt:
@@ -109,7 +113,11 @@ alert(height ?? 100); // 0
 
 Trong thực tế, chiều cao bằng không thường là giá trị hợp lệ, không nên được thay thế bằng giá trị mặc định. Vì vậy `??` làm đúng những gì cần thiết.
 
+> **Tóm gọn 1 câu:** `||` coi mọi "giá trị trống rỗng" đều như nhau, còn `??` chỉ coi `null`/`undefined` là "vắng nhà" — nên `0` hay `""` vẫn được giữ nguyên vẹn.
+
 ## [Độ ưu tiên](#precedence)
+
+Mục này nói về "quy tắc ai ăn trước" khi `??` đứng chung phép tính khác — đọc để biết vì sao nên bọc dấu ngoặc đơn.
 
 Độ ưu tiên của toán tử `??` bằng với `||`. Cả hai đều bằng `3` trong [bảng MDN](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/Operator_Precedence#Table).
 
@@ -169,3 +177,5 @@ alert(x); // 2
   ```
 - Toán tử `??` có độ ưu tiên rất thấp, chỉ cao hơn một chút so với `?` và `=`, vì vậy hãy cân nhắc thêm dấu ngoặc đơn khi sử dụng nó trong một biểu thức.
 - Cấm sử dụng nó với `||` hoặc `&&` mà không có dấu ngoặc đơn rõ ràng.
+
+> **Tóm gọn 1 câu:** `??` là "người trực về muộn" chỉ nhận ca khi `null`/`undefined` vắng mặt — nhớ bọc dấu ngoặc khi nó đứng cạnh toán tử khác.

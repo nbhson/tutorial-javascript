@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Nhóm này đi sâu vào **vòng đời và phạm vi của hàm** — trả lời các câu hỏi: biến tồn tại ở đâu, hàm nhớ được gì, chương trình chạy theo thứ tự nào. Đây là phần **nền tảng quan trọng nhất** để hiểu các khái niệm nâng cao: `this`, event loop, module, hooks (React).
+Nhóm này đi sâu vào **vòng đời và phạm vi của hàm** — trả lời các câu hỏi: biến tồn tại ở đâu, hàm nhớ được gì, chương trình chạy theo thứ tự nào. Hãy hình dung như học "cuộc đời của một hàm": sinh ra (được gọi), sống ở đâu (scope), nhớ được gì (closure), và kết thúc thế nào (pop khỏi stack). Đây là phần **nền tảng quan trọng nhất** để hiểu các khái niệm nâng cao: `this`, event loop, module, hooks (React).
 
 Cụ thể 5 thư mục con:
 
@@ -14,6 +14,8 @@ Cụ thể 5 thư mục con:
 | `04_non-blocking-io/` | Lý thuyết: cách JavaScript xử lý bất đồng bộ, không chặn luồng | README only |
 | `05_function-stack/` | Call stack (ngăn xếp gọi hàm) và scope chain | `app.js` + `index.html` |
 
+> **Cách đọc bảng này:** mỗi dòng là một thư mục con của nhóm; cột **Nội dung** cho biết thư mục đó dạy gì, cột **File chính** cho biết mở đâu để chạy thử. Đọc xong bảng là có bản đồ của cả nhóm.
+
 **Mối quan hệ giữa các khái niệm**:
 - **Strict mode** → enforce rules chặt chẽ hơn, prevent silent errors.
 - **IIFE** → tạo private scope, precursor của ES modules.
@@ -23,77 +25,32 @@ Cụ thể 5 thư mục con:
 
 Hiểu closure và scope chain, bạn sẽ hiểu tại sao mảng/object bị "giữ tham chiếu", tại sao IIFE tồn tại, và vì sao cần `"use strict"`.
 
+> **Tóm gọn 1 câu:** Nhóm này là "vòng đời của hàm": scope cho biết biến sống ở đâu, closure cho biết hàm nhớ gì, strict mode siết kỷ luật, stack kể chuyện ai đang chạy.
+
 ## 📐 Cấu trúc / Cú pháp
 
-### Strict Mode
-```js
-"use strict"; // bật strict mode cho toàn file
+Mục này dẫn đường tới code mẫu của từng chủ đề — coi như mục lục: cần ôn phần nào thì mở đúng file ví dụ của phần đó.
 
-// Hoặc trong hàm
-function myFunc() {
-  "use strict"; // chỉ áp dụng trong hàm này
-}
-```
+### Strict Mode
+> 📄 **Code ví dụ:** [`examples/01-strict-mode.js`](examples/01-strict-mode.js)
 
 ### IIFE (Immediately Invoked Function Expression)
-```js
-// Basic IIFE
-(function() {
-  const privateVar = 42;
-  console.log(privateVar); // 42
-})();
-
-// IIFE với params
-(function(greeting) {
-  console.log(greeting, "world"); // "hello world"
-})("hello");
-
-// IIFE trả về object (module pattern)
-const module = (function() {
-  let count = 0;
-  return {
-    increment: () => ++count,
-    getCount: () => count
-  };
-})();
-```
+> 📄 **Code ví dụ:** [`examples/02-iife-immediately-invoked-function-expression.js`](examples/02-iife-immediately-invoked-function-expression.js)
 
 ### Closure
-```js
-function createCounter() {
-  let count = 0; // biến "bị giữ lại" bởi closure
-  return function() {
-    return ++count; // hàm con nhớ count từ scope ngoài
-  };
-}
-const counter = createCounter();
-console.log(counter()); // 1
-console.log(counter()); // 2
-```
+> 📄 **Code ví dụ:** [`examples/03-closure.js`](examples/03-closure.js)
 
 ### Call Stack
-```js
-function a() { b(); }
-function b() { c(); }
-function c() { console.trace(); }
-a();
-// Call stack: a → b → c (push), c → b → a (pop)
-```
+> 📄 **Code ví dụ:** [`examples/04-call-stack.js`](examples/04-call-stack.js)
 
 ### Scope Chain
-```js
-let globalVar = "global";
-function outer() {
-  let outerVar = "outer";
-  function inner() {
-    console.log(globalVar, outerVar); // tìm qua scope chain
-  }
-  inner();
-}
-outer(); // "global" "outer"
-```
+> 📄 **Code ví dụ:** [`examples/05-scope-chain.js`](examples/05-scope-chain.js)
+
+> **Tóm gọn 1 câu:** Năm chủ đề khớp nhau như năm chương của một câu chuyện: hàm sống, nhớ, kỷ luật và kết thúc — mỗi file ví dụ là một chương.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao nhóm kiến thức này "đắt giá" — nó là nơi phỏng vấn hay hỏi và là nền của React hooks, module, async.
 
 1. **Bóc tách đúng những khái niệm người phỏng vấn thường hỏi**: closure, IIFE, call stack, strict mode — nắm vững = tự tin interview.
 2. **Lý thuyết (non-blocking I/O) kết hợp thực hành** (strict mode, IIFE, closure, function stack) — hiểu cả concept lẫn code.
@@ -106,50 +63,33 @@ outer(); // "global" "outer"
 9. **Closure là nền tảng của React hooks** — `useState`, `useEffect` về bản chất là closure pattern.
 10. **Call stack + scope chain** — hiểu tại sao code chạy theo thứ tự nào, biến tìm thấy ở đâu — debug skill quan trọng.
 
+> **Tóm gọn 1 câu:** Nắm vòng đời hàm là nắm "họng" của JavaScript: từ đó this, event loop hay React hooks đều đọc vào là hiểu.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" chung của cả nhóm — đọc để biết bẫy nào thuộc về closure, IIFE hay strict mode.
+
 1. **Closure giữ tham chiếu biến nên không được dọn** — có thể gây memory leak nếu không kiểm soát.
-   ```js
-   function processData(data) {
-     const result = heavyComputation(data);
-     return () => result; // closure giữ result — result không bao giờ GC'd
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 2. **IIFE phải có dấu `;` trước đó** — nếu dòng trước kết thúc bằng biểu thức (tự động chèn `;` bị bỏ qua), dễ gây lỗi ghép hai câu lệnh.
-   ```js
-   const x = 1
-   (function() { console.log("iife"); })();
-   // ❌ Có thể lỗi nếu engine không tự chèn ;
-   // ✅ Luôn có ; trước IIFE
-   const x = 1;
-   (function() { console.log("iife"); })();
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 3. **Strict mode áp dụng cho toàn file hoặc toàn hàm** — khai báo giữa chừng sẽ không có tác dụng với phần trước.
-   ```js
-   console.log("non-strict"); // không bị kiểm tra
-   "use strict"; // quá muộn cho dòng trên
-   x = 100; // vẫn chạy được ở non-strict part
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 4. **`04_non-blocking-io` chỉ có lý thuyết** (không có file code) — nên tự tìm thêm demo event loop.
 5. **Call stack có giới hạn độ sâu** — đệ quy không kiểm soát sẽ "tràn ngăn xếp".
 6. **Closure trong vòng lặp** — biến bị share across iterations nếu dùng `var` thay `let`.
-   ```js
-   // ❌ Bug kinh điển
-   for (var i = 0; i < 3; i++) {
-     setTimeout(() => console.log(i), 100); // in 3 3 3
-   }
-   // ✅ Sửa bằng let
-   for (let i = 0; i < 3; i++) {
-     setTimeout(() => console.log(i), 100); // in 0 1 2
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 7. **IIFE không giải quyết hoàn toàn việc chia module lớn** — hiện đại nên dùng ES modules (`import`/`export`).
 8. **Strict mode có thể "vỡ" code cũ** — viết theo kiểu "xả láng" sẽ gặp lỗi khi bật strict.
 
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của cả nhóm là "giữ tham chiếu quá lâu": closure, IIFE hay biến var trong loop đều rơi vào họ hàng này — nhớ `let`, nhớ thả tham chiếu.
+
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — đóng gói, ghi nhớ trạng thái, bật kỷ luật hay debug stack đều có một thư mục đảm nhiệm.
 
 1. **Bọc code riêng tư, tránh xung đột biến toàn cục** → IIFE (trong code legacy không có module).
 2. **Tạo biến "nhớ" trạng thái giữa các lần gọi** (counter, memoized function, hooks) → closure.
@@ -160,162 +100,47 @@ outer(); // "global" "outer"
 7. **Memoization/caching** — closure giữ cache giữa các lần gọi hàm.
 8. **Module pattern** — IIFE trả về object public API, giữ internals private.
 
+> **Tóm gọn 1 câu:** Mỗi nhu cầu về "phạm vi và vòng đời" đều có đúng một công cụ trong nhóm này — chọn theo câu hỏi bạn cần trả lời.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là ôn lại toàn bộ nhóm bằng thực hành.
+
 ### Ví dụ 1: Closure — biến đếm nhớ trạng thái (file `app.js` trong `03_closure/`)
-```js
-function createCounter() {
-  let count = 0; // biến "bị đóng gói" trong closure
-  return () => ++count; // hàm con nhớ count từ scope ngoài
-}
-const c = createCounter();
-console.log(c(), c(), c()); // 1 2 3 — mỗi lần gọi tăng dần
-// count = 0 ban đầu, nhưng sau mỗi lần gọi c(), count được giữ lại
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-closure-bien-em-nho-trang.js`](examples/10-vi-du-1-closure-bien-em-nho-trang.js)
 
 ### Ví dụ 2: IIFE — module private (file `app.js` trong `02_iife/`)
-```js
-// Module pattern bằng IIFE
-const app = (function() {
-  const cars = []; // private — ngoài không truy cập được
-  return {
-    add: car => cars.push(car),
-    all: () => [cars]
-  };
-})();
-app.add("Winner 2022");
-console.log(app.all()); // [["Winner 2022"]]
-// console.log(app.cars); // undefined — private!
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-iife-module-private-file-app.js`](examples/11-vi-du-2-iife-module-private-file-app.js)
 
 ### Ví dụ 3: Strict mode — this behavior (file `app.js` trong `01_strict-mode/`)
-```js
-"use strict";
-function test() {
-  console.log(this); // undefined (không phải window/global)
-}
-test();
-// Không có strict mode: this === window (browser) hoặc global (Node)
-// Có strict mode: this === undefined — rõ ràng hơn
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-strict-mode-this-behavior-file.js`](examples/12-vi-du-3-strict-mode-this-behavior-file.js)
 
 ### Ví dụ 4: Call stack trace (file `app.js` trong `05_function-stack/`)
-```js
-function a() { b(); }
-function b() { c(); }
-function c() {
-  console.log("stack:");
-  console.trace(); // in ra a → b → c
-}
-a();
-// stack:
-//     at c (<anonymous>:3:15)
-//     at b (<anonymous>:2:17)
-//     at a (<anonymous>:1:17)
-//     at <anonymous>:6:1
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-call-stack-trace-file-app.js`](examples/13-vi-du-4-call-stack-trace-file-app.js)
 
 ### Ví dụ 5: Non-blocking I/O — setTimeout concept (file `04_non-blocking-io/` README)
-```js
-console.log("1. bắt đầu");
-
-setTimeout(() => console.log("3. timer xong (bất đồng bộ)"), 0);
-
-console.log("2. chạy tiếp ngay — không bị chặn");
-
-// Kết quả in ra: 1. bắt đầu → 2. chạy tiếp → 3. timer xong
-// Dù timeout = 0, nó vẫn chạy SAU các câu lệnh đồng bộ
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-non-blocking-i-o-settimeout.js`](examples/14-vi-du-5-non-blocking-i-o-settimeout.js)
 
 ### Ví dụ 6: Closure factory — createLogger
-```js
-function createLogger(namespace) {
-  return function(message) {
-    console.log(`[${namespace}] ${message}`);
-  };
-}
-const logInfo = createLogger("Info");
-const logError = createLogger("Error");
-logInfo("Bắt đầu gửi mail!"); // [Info] Bắt đầu gửi mail!
-logError("Có lỗi xảy ra!");   // [Error] Có lỗi xảy ra!
-// Mỗi closure nhớ namespace riêng — độc lập với nhau
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-closure-factory-createlogger.js`](examples/15-vi-du-6-closure-factory-createlogger.js)
 
 ### Ví dụ 7: Closure memory leak pattern
-```js
-function init() {
-  const largeData = new Array(1000000).fill("data"); // large array
-  return function() {
-    return largeData[0]; // closure giữ reference đến largeData
-  };
-}
-const getter = init();
-// largeData KHÔNG bao giờ bị GC vì closure getter giữ reference
-// ✅ Giải pháp: null reference khi không cần
-getter = null; // bây giờ largeData có thể bị GC
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-closure-memory-leak-pattern.js`](examples/16-vi-du-7-closure-memory-leak-pattern.js)
 
 ### Ví dụ 8: IIFE với tham số — module factory
-```js
-const createModule = (function() {
-  let moduleCount = 0; // private counter
-  return function(name) {
-    moduleCount++;
-    return {
-      name,
-      id: moduleCount,
-      greet() { return `Hello from ${this.name}#${this.id}`; }
-    };
-  };
-})();
-const m1 = createModule("Alpha");
-const m2 = createModule("Beta");
-console.log(m1.greet()); // "Hello from Alpha#1"
-console.log(m2.greet()); // "Hello from Beta#2"
-// moduleCount được closure giữ — tăng dần qua các lần gọi
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-8-iife-voi-tham-so-module.js`](examples/17-vi-du-8-iife-voi-tham-so-module.js)
 
 ### Ví dụ 9: Scope chain — biến tìm từ trong ra ngoài
-```js
-let globalVar = "global";
-
-function outer() {
-  let outerVar = "outer";
-  function inner() {
-    let innerVar = "inner";
-    console.log(globalVar, outerVar, innerVar);
-    // scope chain: inner → outer → global
-  }
-  inner();
-}
-outer(); // "global" "outer" "inner"
-
-// Inner KHÔNG thể nhìn thấy biến của outer caller's scope
-// Chỉ có thể nhìn thấy: own scope → parent scope → ... → global
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-9-scope-chain-bien-tim-tu.js`](examples/18-vi-du-9-scope-chain-bien-tim-tu.js)
 
 ### Ví dụ 10: Strict mode — các hành vi bị cấm
-```js
-"use strict";
+> 📄 **Code ví dụ:** [`examples/19-vi-du-10-strict-mode-cac-hanh-vi.js`](examples/19-vi-du-10-strict-mode-cac-hanh-vi.js)
 
-// ❌ Gán biến chưa khai báo
-// x = 100; // TypeError: assignment to undeclared variable
-
-// ❌ delete biến
-// let v = 10; delete v; // TypeError
-
-// ❌ Octal literal
-// let octal = 010; // SyntaxError
-
-// ❌ Duplicate parameter names
-// function sum(a, a) {} // SyntaxError
-
-// ❌ this trong function gọi trực tiếp = undefined
-function test() { console.log(this); }
-test(); // undefined (không phải window)
-```
+> **Tóm gọn 1 câu:** 10 ví dụ là 10 trạm dừng trên bản đồ năm thư mục — đi hết là nắm trọn vòng đời của hàm.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt cách cổ điển cạnh cách hiện đại cho từng vấn đề — đọc để biết "cách xưa" giải quyết cái gì và "cách nay" thay thế ra sao.
 
 | Khái niệm | Cách tiếp cận cổ điển | Cách hiện đại |
 |---|---|---|
@@ -325,7 +150,11 @@ test(); // undefined (không phải window)
 | Async handling | Callbacks + setTimeout | Promise + `async/await` |
 | Call tracking | `console.trace()` | Browser DevTools Sources panel |
 
+> **Cách đọc bảng này:** mỗi dòng là một vấn đề; cột **Cách tiếp cận cổ điển** cho biết giải pháp truyền thống, cột **Cách hiện đại** cho biết nên dùng gì trong code mới. Dòng nào hai cột gần giống nhau thì "cũ" vẫn dùng tốt.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về chi phí bộ nhớ và thói quen viết tốt — đọc để dùng các khái niệm phạm vi mà không tốn tài nguyên thừa.
 
 **Performance**:
 - Closure có overhead nhỏ do tạo thêm scope chain — negligible trong 99% cases.
@@ -352,6 +181,8 @@ test(); // undefined (không phải window)
 - ❌ Không nên giữ closure reference lâu không cần — memory leak risk.
 - ❌ Không nên nest IIFE quá sâu — khó đọc, khó debug.
 - ❌ Không nên dùng IIFE thay ES modules trong code mới.
+
+> **Tóm gọn 1 câu:** Bật strict, dùng `let`, hiểu closure và thả tham chiếu kịp thời — bốn thói quen này giúp bạn "sống khỏe" với phạm vi của JavaScript.
 
 ## 🔗 Liên kết chéo
 

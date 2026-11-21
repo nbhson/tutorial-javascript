@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về event loop chi tiết — vòng lặp "gác cổng" giữa Call Stack và các hàng đợi. Đọc để nắm chu trình chuẩn và hai hàng đợi với độ ưu tiên khác nhau.
+
 **Event Loop** là cơ chế cho phép JS (đơn luồng) xử lý các tác vụ bất đồng bộ mà không bị chặn. Nó liên tục **quan sát Call Stack và các hàng đợi**, và chỉ khi **Call Stack trống** mới đưa callback từ hàng đợi vào stack để thực thi.
+
+Hãy hình dung event loop như trạm giao hàng có một lượt xe duy nhất: xe (call stack) còn chạy chuyến nào thì trạm chờ — xe trống thì bốc hàng từ bãi ưu tiên (microtask) trước, sau đó mới đến bãi thường (macrotask).
 
 Tóm tắt chu trình:
 ```
@@ -25,7 +29,11 @@ sync code → (microtask queue hết) → 1 macrotask → (microtask queue hết
 
 Sau mỗi macrotask, event loop **dọn hết microtask** trước khi lấy macrotask tiếp theo.
 
+> **Tóm gọn 1 câu:** Event loop = "xe chạy một chuyến một hàng": stack trống → dọn microtask → chạy 1 macrotask → dọn microtask → lặp mãi.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về kiến trúc runtime và bảng độ ưu tiên các hàng đợi. Đọc để biết callback nào được "ưu tiên phục vụ trước".
 
 ### Kiến trúc JavaScript Runtime
 
@@ -63,7 +71,13 @@ Sau mỗi macrotask, event loop **dọn hết microtask** trước khi lấy mac
 | **Macrotask** | `setInterval(fn, ms)` | Thấp | Mỗi interval, sau microtasks |
 | **Macrotask** | `click`, `scroll`, `load` | Thấp | Khi event xảy ra |
 
+> **Cách đọc bảng này:** 3 dòng trên (microtask) luôn được phục vụ trước 3 dòng dưới (macrotask). Khi đoán thứ tự log, hỏi đầu tiên: "callback này thuộc hàng đợi ưu tiên cao hay thấp?"
+
+> **Tóm gọn 1 câu:** Hai hàng đợi, một luật: microtask (promise) dọn sạch trước, macrotask (timer/event) mới được lên lượt.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về giá trị của việc am hiểu event loop. Đọc để thấy nó là "từ điển giải nghĩa" cho mọi output lạ của code async.
 
 1. **Giải thích được mọi output "bất ngờ"** của code bất đồng bộ.
 2. **Khiến JS nhanh và responsive** bất chấp đơn luồng.
@@ -74,53 +88,39 @@ Sau mỗi macrotask, event loop **dọn hết microtask** trước khi lấy mac
 7. **Tối ưu performance** — tránh chặn main thread bằng cách đẩy work ra queue.
 8. **Foundation cho mọi async pattern** — callback, promise, async/await đều dựa trên event loop.
 
+> **Tóm gọn 1 câu:** Event loop là "hạ tầng" của mọi pattern async — hiểu nó một lần, callback/promise/await đều sáng tỏ.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 5 bẫy của event loop ở mức chi tiết. Đọc để không bị "gạt" bởi thứ tự chạy và timing của timer.
 
 ### Bẫy 1: `setTimeout(fn, 0)` không chạy ngay
 
-```js
-console.log("A");
-setTimeout(() => console.log("B"), 0);
-console.log("C");
-// Output: A → C → B (B chạy sau cùng, dù timeout = 0)
-```
+Ví von: setTimeout 0 như "gửi tin nhắn ngay lập tức" — tin đi ngay, nhưng người nhận chỉ đọc khi rảnh tay (stack trống), không phải lúc bạn bấm gửi.
+
+> 📄 **Code ví dụ:** [`examples/01-bay-1-settimeout-fn-0-khong-chay-ngay.js`](examples/01-bay-1-settimeout-fn-0-khong-chay-ngay.js)
 
 ### Bẫy 2: Microtask "bỏ đói" macrotask
 
-```js
-// Tạo infinite microtask loop
-Promise.resolve().then(() => {
-  queueMicrotask(() => { /* lại enqueue thêm */ });
-});
-//Macrotask tasks bị delay vô hạn
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-microtask-bo-oi-macrotask.js`](examples/02-bay-2-microtask-bo-oi-macrotask.js)
 
 ### Bẫy 3: Task nặng trong stack chặn mọi callback
 
-```js
-console.log("Start");
-// Tính toán nặng 10 giây
-for (let i = 0; i < 1e9; i++) {}
-console.log("End"); // Chỉ khi loop xong callback mới chạy
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-task-nang-trong-stack-chan-moi.js`](examples/03-bay-3-task-nang-trong-stack-chan-moi.js)
 
 ### Bẫy 4: Thứ tự microtask không theo thứ tự khai báo
 
-```js
-Promise.resolve().then(() => console.log("P1"));
-Promise.resolve().then(() => console.log("P2"));
-// P1 và P2 chạy ngay lập tức sau sync, nhưng thứ tự phụ thuộc enqueue order
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-4-thu-tu-microtask-khong-theo-thu.js`](examples/04-bay-4-thu-tu-microtask-khong-theo-thu.js)
 
 ### Bẫy 5: Hiểu sai `setTimeout` timing
 
-```js
-setTimeout(() => console.log("timeout"), 500);
-// Callback KHÔNG chắc chạy đúng 500ms — chỉ là minimum
-// Nếu stack bận, callback chờ đến khi stack trống
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-5-hieu-sai-settimeout-timing.js`](examples/05-bay-5-hieu-sai-settimeout-timing.js)
+
+> **Tóm gọn 1 câu:** Bẫy event loop đều là "đọc nhầm lịch": tưởng 0ms là ngay, tưởng promise chờ timer, tưởng task nặng không ảnh hưởng callback.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về "địa bàn" của kiến thức event loop trong công việc. Đọc để biết nó dùng khi nào ngoài đời.
 
 1. **Debug thứ tự thực thi** của promise so với setTimeout.
 2. **Tối ưu UI** — đẩy tác vụ nặng ra khỏi main thread.
@@ -129,113 +129,35 @@ setTimeout(() => console.log("timeout"), 500);
 5. **Implement debounce/throttle** dùng setTimeout.
 6. **Batch DOM updates** — gather changes rồi render một lần.
 
+> **Tóm gọn 1 câu:** Hiểu event loop để debug thứ tự, tối ưu UI và không tự tay "bóp nghẹt" main thread.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 6 ví dụ đoán thứ tự log, từ basic đến polling pattern. Đọc kèm file code — đoán trước, chạy sau.
 
 ### Ví dụ 1: Basic event loop order
 
-```js
-console.log("1. Start");
-
-setTimeout(() => console.log("2. Timeout"), 0);      // macrotask
-Promise.resolve().then(() => console.log("3. Promise")); // microtask
-queueMicrotask(() => console.log("4. queueMicrotask"));  // microtask
-
-console.log("5. End");
-
-// 1. Start → 5. End → 3. Promise → 4. queueMicrotask → 2. Timeout
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-1-basic-event-loop-order.js`](examples/06-vi-du-1-basic-event-loop-order.js)
 
 ### Ví dụ 2: Nested promise + timeout
 
-```js
-console.log("A");
-
-setTimeout(() => console.log("B"), 0);
-
-Promise.resolve()
-  .then(() => {
-    console.log("C");
-    return Promise.resolve();
-  })
-  .then(() => console.log("D"));
-
-console.log("E");
-
-// A → E → C → D → B
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-2-nested-promise-timeout.js`](examples/07-vi-du-2-nested-promise-timeout.js)
 
 ### Ví dụ 3: Multiple microtasks in chain
 
-```js
-console.log("Start");
-
-Promise.resolve().then(() => console.log("P1"));
-Promise.resolve().then(() => console.log("P2"));
-
-setTimeout(() => console.log("T1"), 0);
-setTimeout(() => console.log("T2"), 0);
-
-console.log("End");
-
-// Start → End → P1 → P2 → T1 → T2
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-3-multiple-microtasks-in-chain.js`](examples/08-vi-du-3-multiple-microtasks-in-chain.js)
 
 ### Ví dụ 4: Macro + microtask interleaving
 
-```js
-console.log("1");
-
-setTimeout(() => {
-  console.log("2");
-  Promise.resolve().then(() => console.log("3"));
-}, 0);
-
-Promise.resolve().then(() => console.log("4"));
-
-console.log("5");
-
-// 1 → 5 → 4 → 2 → 3
-// Giải thích: sync(1,5) → microtask(4) → macrotask(2) → microtask trong macrotask(3)
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-4-macro-microtask-interleaving.js`](examples/09-vi-du-4-macro-microtask-interleaving.js)
 
 ### Ví dụ 5: Real-world — polling pattern
 
-```js
-async function poll(url, intervalMs) {
-  while (true) {
-    try {
-      const res = await fetch(url);
-      const data = await res.json();
-      console.log("Data:", data);
-    } catch (err) {
-      console.error("Poll error:", err);
-    }
-    // chờ interval trước khi poll lần nữa
-    await new Promise(resolve => setTimeout(resolve, intervalMs));
-  }
-}
-// poll("/api/status", 5000); // polling mỗi 5 giây
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-5-real-world-polling-pattern.js`](examples/10-vi-du-5-real-world-polling-pattern.js)
 
 ### Ví dụ 6: Debounce với setTimeout
 
-```js
-function debounce(fn, delay) {
-  let timer;
-  return function (...args) {
-    clearTimeout(timer); // hủy timer cũ
-    timer = setTimeout(() => {
-      fn.apply(this, args); // gọi sau delay ms
-    }, delay);
-  };
-}
-
-const search = debounce((query) => {
-  console.log("Searching:", query);
-}, 300);
-
-// Input "hello" → chỉ log "Searching: hello" sau 300ms kể từ keystroke cuối
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-6-debounce-voi-settimeout.js`](examples/11-vi-du-6-debounce-voi-settimeout.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -246,7 +168,11 @@ const search = debounce((query) => {
 | Microtask Queue | Promise callbacks | Chạy trước macrotask |
 | Macrotask Queue | Timer/event callbacks | Chạy sau microtask |
 
+> **Cách đọc bảng này:** bảng này là "giới thiệu nhân vật" — mỗi khái niệm một vai trong kịch bản async, cột Tương đương tóm tắt hành vi để nhớ nhanh.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt khi làm việc với event loop. Đọc để UI mượt và timer không "ngột ngạt".
 
 - **Ưu tiên microtask cho kết quả khẩn cấp** — Promise.then chạy trước setTimeout.
 - **Tránh tạo infinite microtask loop** — có thể block toàn bộ UI.
@@ -254,6 +180,8 @@ const search = debounce((query) => {
 - **Dùng `requestAnimationFrame`** cho animation — sync với browser repaint.
 - **Batch DOM reads/writes** — đọc nhiều lần rồi viết một lần để tránh reflow.
 - **Hiểu rằng `setTimeout(fn, 0)` ≈ "as soon as possible"** — không phải "ngay lập tức".
+
+> **Tóm gọn 1 câu:** Event loop tốt khi stack trống nhanh: microtask cho việc khẩn, worker cho việc nặng, rAF cho animation.
 
 ## 🔗 Liên kết chéo
 

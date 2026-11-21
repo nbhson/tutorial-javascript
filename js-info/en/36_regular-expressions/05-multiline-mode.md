@@ -10,6 +10,8 @@ It only affects the behavior of `^` and `$`.
 
 In the multiline mode they match not only at the beginning and the end of the string, but also at start/end of line.
 
+Think of a text without `m` as one long telegram: `^` and `$` only care about the very first and very last words. With `m`, the text becomes a stack of separate letters — and the anchors take up position at the edge of *every* line.
+
 ## [Searching at line start ^](#searching-at-line-start)
 
 In the example below the text has multiple lines. The pattern `/^\d/gm` takes a digit from the beginning of each line:
@@ -62,6 +64,8 @@ Please note:
 
 And at the text end.
 
+This section covers when to use the actual newline character `\n` instead of the anchors. Read it to learn the two practical differences: where matches land, and what they include in the result.
+
 ## [Searching for \n instead of ^ $](#searching-for-n-instead-of)
 
 To find a newline, we can use not only anchors `^` and `$`, but also the newline character `\n`.
@@ -85,3 +89,5 @@ That’s because there’s no newline after `3` (there’s text end though, so i
 Another difference: now every match includes a newline character `\n`. Unlike the anchors `^` `$`, that only test the condition (start/end of a line), `\n` is a character, so it becomes a part of the result.
 
 So, a `\n` in the pattern is used when we need newline characters in the result, while anchors are used to find something at the beginning/end of a line.
+
+> **One-line summary:** Flag `m` turns `^` and `$` from "border checkpoints of the whole text" into "doorsteps of every line" — while `\n` remains an actual character that ends up in your match.

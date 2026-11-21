@@ -2,120 +2,50 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Object** là một "hộp" chứa các cặp **khóa (key) – giá trị (value)**, gọi chung là **property**; nếu giá trị là hàm thì gọi là **method**. Object là nền tảng của JavaScript — học object là học "đơn vị dữ liệu cơ bản" của ngôn ngữ.
+Vậy làm sao gom nhiều thông tin lại thành một "đơn vị" duy nhất? Dùng **Object** — một "hộp" chứa các cặp **khóa (key) – giá trị (value)**, gọi chung là **property**; nếu giá trị là hàm thì gọi là **method**. Hãy hình dung object như một ngăn tủ hồ sơ: mỗi ngăn có dán nhãn (key) và bên trong đựng một thứ gì đó (value) — nhãn "name" đựng tên, nhãn "greet" đựng cả một hàm chào hỏi. Object là nền tảng của JavaScript — học object là học "đơn vị dữ liệu cơ bản" của ngôn ngữ.
 
 Trong JavaScript engine (V8), object được lưu trên **heap memory** dưới dạng **hidden class (map)** kết hợp với **property storage**:
 - **In-object properties** — stored directly on the object for fast access.
 - **Dictionary mode** — V8 chuyển sang hash table khi object có cấu trúc thay đổi liên tục (thêm/xóa property động).
 - **Prototype chain** — mỗi object có internal slot `[[Prototype]]` (truy cập qua `Object.getPrototypeOf()`).
 
+> **Tóm gọn 1 câu:** Object là "ngăn tủ có nhãn" của JS — property là nhãn, method là nhãn đựng hàm; bên dưới engine lưu rất tối ưu, nhưng bạn cứ thao tác tự do thêm/xóa như sắp xếp tủ.
+
 ### Tạo object literal và truy cập thuộc tính
 
-```js
-var myInfo = {
-  name: "Sơn",
-  age: 23,
-  sex: 1,
-  getFullName: function () {
-    return `${this.name} Nguyễn`; // method — dùng this để trỏ chính object
-  },
-};
+Phần này cho bạn thấy cách tạo object nhanh nhất và hai cách "bấm nhãn" để đọc giá trị: dấu chấm cho key cố định, ngoặc vuông cho key biến động.
 
-console.log(myInfo.name);      // "Sơn" — dot notation
-console.log(myInfo["name"]);   // "Sơn" — bracket notation
-```
+> 📄 **Code ví dụ:** [`examples/01-tao-object-literal-va-truy-cap-thuoc-tinh.js`](examples/01-tao-object-literal-va-truy-cap-thuoc-tinh.js)
 
 **Bracket notation đặc biệt hữu ích** khi key được lưu trong biến hoặc là dynamic key:
 
-```js
-var myKey = "email";
-console.log(myInfo[myKey]);    // giá trị của thuộc tính "email"
-myInfo[myKey] = "nbhson43@gmail.com"; // set dynamic key
-```
+> 📄 **Code ví dụ:** [`examples/02-tao-object-literal-va-truy-cap-thuoc-tinh.js`](examples/02-tao-object-literal-va-truy-cap-thuoc-tinh.js)
 
 ### Thêm / xóa thuộc tính bất cứ lúc nào (tính động của object)
 
-```js
-myInfo.email = "nbhson43@gmail.com";  // Thêm mới
-delete myInfo.sex;                     // Xóa
-console.log(myInfo);
-// { name: 'Sơn', age: 23, getFullName: [Function], email: 'nbhson43@gmail.com' }
-```
+> 📄 **Code ví dụ:** [`examples/03-them-xoa-thuoc-tinh-bat-cu-luc-nao.js`](examples/03-them-xoa-thuoc-tinh-bat-cu-luc-nao.js)
 
 ### Object constructor (hàm tạo)
+
+Muốn tạo hàng chục object cùng một "khuôn" (cùng các property, cùng hành vi)? Đừng gõ tay từng cái — dùng constructor. Giống như khuôn đựng bánh: một khuôn, nướng ra bao nhiêu chiếc cùng hình dáng.
 
 Dùng từ khóa `new` để tạo nhiều instance cùng "khuôn". Constructor function tạo:
 1. **Object mới** — `this` trỏ đến object vừa tạo.
 2. **Prototype link** — `new.target.prototype` được set làm prototype của object mới.
 
-```js
-function User(firstName, lastName, avatar) {
-  this.firstName = firstName;   // this trỏ đến object vừa tạo
-  this.lastName = lastName;
-  this.avatar = avatar;
-  // Method trong constructor — MỖI instance có bản sao riêng
-  this.getFullName = function () {
-    return `${this.firstName} ${this.lastName}`;
-  };
-}
-
-var teacher = new User("Sơn", "Đặng", "avatar_1");
-var student = new User("Sơn", "Nguyễn", "avatar_1");
-
-teacher.luong = "10.000.000đ";   // property của riêng teacher
-student.title = "Học sinh giỏi"; // property của riêng student
-console.log(teacher.getFullName()); // Sơn Đặng
-console.log(student.getFullName()); // Sơn Nguyễn
-```
+> 📄 **Code ví dụ:** [`examples/04-object-constructor-ham-tao.js`](examples/04-object-constructor-ham-tao.js)
 
 ### Prototype — dùng chung phương thức cho mọi instance
 
-Thay vì mỗi instance có một bản sao riêng của method (tốn bộ nhớ), đặt method trên `prototype`:
+Thay vì mỗi instance có một bản sao riêng của method (tốn bộ nhớ), đặt method trên `prototype` — giống như chung cư đặt một phòng gym chung thay vì mỗi căn hộ tự lắp một phòng gym riêng: ai cũng dùng được, tốn đúng một lần xây.
 
-```js
-function Person(name) {
-  this.name = name;
-}
-
-// ĐẶT METHOD LÊN PROTOTYPE — dùng chung cho mọi instance
-Person.prototype.greet = function () {
-  return `Hello, I'm ${this.name}`;
-};
-
-const p1 = new Person("Sơn");
-const p2 = new Person("Nam");
-
-console.log(p1.greet());         // "Hello, I'm Sơn"
-console.log(p1.greet === p2.greet); // true — CÙNG một function object!
-```
+> 📄 **Code ví dụ:** [`examples/05-prototype-dung-chung-phuong-thuc-cho-moi-instance.js`](examples/05-prototype-dung-chung-phuong-thuc-cho-moi-instance.js)
 
 ### Kế thừa qua prototype chain
 
-```js
-function Person(name) {
-  this.name = name;
-}
-Person.prototype.greet = function () {
-  return `Hello, I'm ${this.name}`;
-};
+Khi một property không có trên object, JS "đi hỏi lần lượt lên trên" qua chuỗi prototype — như đi hỏi các tầng: phòng này không có thì hỏi lên tầng trên, tầng trên không có thì hỏi lên roof, hết roof thì thôi (gặp `null`).
 
-function Superman(name, power) {
-  Person.call(this, name);  // kế thừa constructor
-  this.power = power;
-}
-
-// Prototype chain: Superman.prototype → Person.prototype → Object.prototype
-Superman.prototype = Object.create(Person.prototype);
-Superman.prototype.constructor = Superman;
-
-Superman.prototype.fly = function () {
-  return `${this.name} uses ${this.power} to fly!`;
-};
-
-const clark = new Superman("Clark", "strength");
-console.log(clark.greet());  // "Hello, I'm Clark" — from Person.prototype
-console.log(clark.fly());    // "Clark uses strength to fly!" — from Superman.prototype
-```
+> 📄 **Code ví dụ:** [`examples/06-ke-thua-qua-prototype-chain.js`](examples/06-ke-thua-qua-prototype-chain.js)
 
 ## 📐 Cấu trúc nhóm
 
@@ -129,6 +59,8 @@ console.log(clark.fly());    // "Clark uses strength to fly!" — from Superman.
 
 ## ✅ Điểm mạnh — Tại sao nên dùng object
 
+Mục này liệt kê 7 lý do object trở thành "đơn vị dữ liệu mặc định" của JavaScript — đọc để biết object mạnh ở điểm nào trước khi xuống phần bẫy.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Linh hoạt** | Thêm/sửa/xóa property bất cứ lúc nào — không cần schema |
@@ -139,7 +71,13 @@ console.log(clark.fly());    // "Clark uses strength to fly!" — from Superman.
 | 6 | **Computed property keys** | `[symbolKey]: value`, `[dynamicKey]: value` |
 | 7 | **Property shorthand** | ES6: `{ name, age }` thay `{ name: name, age: age }` |
 
+> **Cách đọc bảng này:** cột giữa nêu khả năng, cột phải giải thích vì sao nó có giá trị thực — đọc nhanh cột giữa là đủ, thấy điểm nào nghi ngờ thì mới đọc lý do.
+
+> **Tóm gọn 1 câu:** Object linh hoạt như tờ giấy nháp: muốn ghi thêm thì ghi, muốn xóa thì xóa — không cần ai duyệt schema trước.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "tường ghi nhớ tai nạn": 7 chỗ người mới ngã nhiều nhất khi làm việc với object. Đọc trước một lần để đỡ tự phát hiện bằng bug.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -151,7 +89,13 @@ console.log(clark.fly());    // "Clark uses strength to fly!" — from Superman.
 | 6 | **`for...in` include prototype properties** | `for (key in obj)` — lặp cả inherited enumerable props | Dùng `Object.keys()` hoặc check `hasOwnProperty` |
 | 7 | **Object key được coerce về string** | `{ [1]: "a", [true]: "b" }` → `{ "1": "a", "true": "b" }` | Nhớ key luôn là string (trừ Symbol) |
 
+> **Cách đọc bảng này:** đọc theo cột Bẫy là chính; khi thấy bẫy nào quen (đã từng gặp), đọc sang Ví dụ + Cách tránh của đúng dòng đó. Bẫy số 2 và 3 là hai lỗi gặp nhiều nhất với người mới.
+
+> **Tóm gọn 1 câu:** Object tự do là con dao hai lưỡi — phần lớn bẫy xoay quanh `this` mất chỗ neo và key bị ép thành string.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chuyển lý thuyết sang thực chiến: 7 tình huống đời thường mà object là "người được gọi tên đầu tiên".
 
 1. **Nhóm dữ liệu logic với nhau** — thông tin người dùng, sản phẩm, cấu hình → object literal.
 2. **Tạo nhiều đối tượng cùng cấu trúc** → constructor function (hoặc class ES6 cho syntax sạch).
@@ -163,148 +107,31 @@ console.log(clark.fly());    // "Clark uses strength to fly!" — from Superman.
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+5 ví dụ dưới đây xếp từ dễ đến khó — mỗi cái là một "bài tập mở rộng" của section phía trên. Chạy thử từng file, đừng chỉ đọc.
+
 ### Ví dụ 1: Object literal cơ bản + dot/bracket notation
 
-```js
-var myInfo = {
-  name: "Sơn",
-  age: 23,
-  getFullName: function () {
-    return `${this.name} Nguyễn`;
-  },
-};
-
-// Dot notation — truy cập trực tiếp
-console.log(myInfo.name);           // "Sơn"
-
-// Bracket notation — key là string literal hoặc variable
-console.log(myInfo["name"]);        // "Sơn"
-console.log(myInfo["getFullName"]()); // "Sơn Nguyễn"
-
-// Dynamic key
-var key = "age";
-console.log(myInfo[key]);           // 23
-
-// Add new property
-myInfo.email = "nbhson43@gmail.com";
-console.log(myInfo.email);          // "nbhson43@gmail.com"
-
-// Delete property
-delete myInfo.age;
-console.log(myInfo);                // { name: 'Sơn', getFullName: [Function], email: '...' }
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-object-literal-co-ban-dot.js`](examples/07-vi-du-1-object-literal-co-ban-dot.js)
 
 ### Ví dụ 2: Constructor function + prototype method
 
-```js
-function Product(name, price, category) {
-  this.name = name;
-  this.price = price;
-  this.category = category;
-}
-
-// Method trên prototype — dùng chung cho mọi instance
-Product.prototype.getFormattedPrice = function () {
-  return `${this.name}: ${this.price.toLocaleString("vi-VN")}đ`;
-};
-
-Product.prototype.applyDiscount = function (percent) {
-  return this.price * (1 - percent / 100);
-};
-
-const laptop = new Product("MacBook Pro", 45000000, "Electronics");
-const phone = new Product("iPhone 15", 25000000, "Electronics");
-
-console.log(laptop.getFormattedPrice()); // "MacBook Pro: 45.000.000đ"
-console.log(laptop.applyDiscount(10));    // 40500000
-console.log(laptop.getFormattedPrice === phone.getFormattedPrice); // true — same function!
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-constructor-function-prototype-method.js`](examples/08-vi-du-2-constructor-function-prototype-method.js)
 
 ### Ví dụ 3: Object.create — prototype kế thừa trực tiếp
 
-```js
-// Animal prototype
-const animalProto = {
-  init(name, sound) {
-    this.name = name;
-    this.sound = sound;
-    return this; // return cho chaining
-  },
-  speak() {
-    return `${this.name} says ${this.sound}`;
-  },
-};
-
-// Create objects với prototype = animalProto
-const dog = Object.create(animalProto).init("Buddy", "Woof");
-const cat = Object.create(animalProto).init("Whiskers", "Meow");
-
-console.log(dog.speak());  // "Buddy says Woof"
-console.log(cat.speak());  // "Whiskers says Meow"
-console.log(dog.speak === cat.speak); // true — shared via prototype!
-console.log(Object.getPrototypeOf(dog) === animalProto); // true
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-object-create-prototype-ke-thua.js`](examples/09-vi-du-3-object-create-prototype-ke-thua.js)
 
 ### Ví dụ 4: Property descriptors
 
-```js
-const user = {};
-
-// Define property with descriptor
-Object.defineProperty(user, 'id', {
-  value: 'USER001',
-  enumerable: false,     // not shown in Object.keys()
-  writable: false,       // cannot be changed
-  configurable: false,   // cannot be deleted or reconfigured
-});
-
-user.id = 'CHANGED';      // silently fails (or TypeError in strict mode)
-console.log(user.id);     // "USER001" — not changed!
-console.log(Object.keys(user)); // [] — id not enumerable
-
-// Regular property (writable, enumerable, configurable = true by default)
-user.name = "Sơn";
-console.log(Object.keys(user)); // ["name"]
-
-// Get descriptor
-console.log(Object.getOwnPropertyDescriptor(user, 'id'));
-// { value: 'USER001', writable: false, enumerable: false, configurable: false }
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-property-descriptors.js`](examples/10-vi-du-4-property-descriptors.js)
 
 ### Ví dụ 5: Object.keys/values/entries
 
-```js
-const car = {
-  brand: "Toyota",
-  model: "Camry",
-  year: 2024,
-  color: "White",
-};
-
-// Object.keys — mảng các key (own enumerable)
-console.log(Object.keys(car));
-// ["brand", "model", "year", "color"]
-
-// Object.values — mảng các giá trị
-console.log(Object.values(car));
-// ["Toyota", "Camry", 2024, "White"]
-
-// Object.entries — mảng các [key, value] pairs
-console.log(Object.entries(car));
-// [["brand","Toyota"], ["model","Camry"], ["year",2024], ["color","White"]]
-
-// Ứng dụng: Object.fromEntries (ES2019) — reverse entries
-const entries = Object.entries(car);
-const carCopy = Object.fromEntries(entries);
-
-// Transform values: capitalize string values
-const transformed = Object.fromEntries(
-  Object.entries(car).map(([k, v]) => [k, String(v).toUpperCase()])
-);
-console.log(transformed.brand); // "TOYOTA"
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-object-keys-values-entries.js`](examples/11-vi-du-5-object-keys-values-entries.js)
 
 ## 🔬 So sánh với alternatives
+
+Trước khi "chốt đơn" với object, mục này cho bạn thấy 5 phương án thay thế và ranh giới chọn giữa chúng — vì đôi khi Map hoặc factory function mới là chân ái.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |-----------|---------|------------|-------------|
@@ -314,7 +141,13 @@ console.log(transformed.brand); // "TOYOTA"
 | **`Object.create(proto)`** | Explicit prototype, no constructor needed | Less familiar to OOP devs | Factory functions, mixin pattern |
 | **Map/Set** | Any key type, ordered, `size` | Not JSON serializable, different API | Key-value pairs with complex keys |
 
+> **Cách đọc bảng này:** giữ nguyên cột "Phù hợp khi" làm cột quyết định — đó mới là chỗ trả lời "case của tôi nên chọn gì"; 2 cột giữa chỉ để cân nhắc thêm.
+
+> **Tóm gọn 1 câu:** Chọn theo nhu cầu, không chọn theo thói quen: literal cho dữ liệu, class cho OOP, Map cho key động.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "cẩm nang tay nghề": 8 quy ước giúp code object của bạn vừa nhanh vừa sạch — nên đọc một lần trước khi vào dự án thật.
 
 - **Đặt method trên prototype** thay vì trong constructor — tiết kiệm bộ nhớ cho hàng nghìn instances.
 - **Dùng `const`** cho object references — prevents reassignment but allows mutation.

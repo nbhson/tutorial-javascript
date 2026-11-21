@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Trước khi viết code phức tạp hơn, hãy nói về gỡ lỗi (debugging).
+Trước khi viết code phức tạp hơn, hãy nói về gỡ lỗi (debugging). Mục đích của mục này là cho bạn biết: khi code chạy sai, làm sao "bắt quả tang" nó ngay giữa chừng thay vì đoán mò.
 
-[Gỡ lỗi](https://en.wikipedia.org/wiki/Debugging) là quá trình tìm và sửa lỗi trong một script. Tất cả các trình duyệt hiện đại và hầu hết các môi trường khác đều hỗ trợ công cụ gỡ lỗi – một giao diện đặc biệt trong developer tools giúp việc gỡ lỗi dễ dàng hơn nhiều. Nó cũng cho phép chúng ta theo dõi từng bước thực thi của code để xem chính xác đang xảy ra điều gì.
+[Gỡ lỗi](https://en.wikipedia.org/wiki/Debugging) là quá trình tìm và sửa lỗi trong một script. Tất cả các trình duyệt hiện đại và hầu hết các môi trường khác đều hỗ trợ công cụ gỡ lỗi – một giao diện đặc biệt trong developer tools giúp việc gỡ lỗi dễ dàng hơn nhiều. Nó cũng cho phép chúng ta theo dõi từng bước thực thi của code để xem chính xác đang xảy ra điều gì. Hãy hình dung debugger như camera an ninh cho code: bạn xem lại từng khung hình để biết chính xác chuyện gì đã xảy ra.
 
 Chúng ta sẽ sử dụng Chrome ở đây, vì nó có đủ tính năng, các trình duyệt khác cũng có quy trình tương tự.
 
 ## [Panel "Sources"](#the-sources-panel)
+
+Mục này hướng dẫn bạn mở "phòng làm việc" của debugger trong Chrome. Đọc để biết nơi file, code và công cụ gỡ lỗi nằm ở đâu.
 
 Phiên bản Chrome của bạn có thể hơi khác một chút, nhưng vẫn phải rõ ràng những gì có ở đó.
 
@@ -30,13 +32,17 @@ Hãy bấm vào nó và chọn `hello.js` trong cây thư mục. Đây là nhữ
 
 Panel Sources có 3 phần:
 
-1.-pane **File Navigator** liệt kê các file HTML, JavaScript, CSS và các file khác, bao gồm cả hình ảnh đính kèm vào trang. Các extension của Chrome cũng có thể xuất hiện ở đây.
+1. pane **File Navigator** liệt kê các file HTML, JavaScript, CSS và các file khác, bao gồm cả hình ảnh đính kèm vào trang. Các extension của Chrome cũng có thể xuất hiện ở đây.
 2. pane **Code Editor** hiển thị source code.
 3. pane **JavaScript Debugging** dùng để gỡ lỗi, chúng ta sẽ khám phá nó sớm.
+
+Hãy tưởng tượng 3 phần này như một bàn làm việc: tủ hồ sơ (File Navigator), trang tài liệu đang mở (Code Editor), và bộ công cụ tra soát (JavaScript Debugging).
 
 Giờ bạn có thể bấm lại nút toggle  để ẩn danh sách tài nguyên và cho code thêm không gian.
 
 ## [Console](#console)
+
+Mục này nói về "cửa sổ trò chuyện" giữa bạn và trình duyệt: gõ lệnh gì cũng chạy được ngay tại đó.
 
 Nếu chúng ta nhấn `Esc`, thì một console sẽ mở ra bên dưới. Chúng ta có thể nhập lệnh ở đó và nhấn `Enter` để thực thi.
 
@@ -48,9 +54,11 @@ Ví dụ, ở đây `1+2` cho kết quả là `3`, còn hàm gọi `hello("debug
 
 ## [Breakpoints](#breakpoints)
 
+Mục này nói về công cụ quan trọng nhất của debugger: breakpoint — "cọc dừng" đặt giữa đường chạy của code. Đọc để biết cách đặt, xem và điều khiển chúng.
+
 Hãy xem xét những gì đang xảy ra trong code của [trang ví dụ](/article/debugging-chrome/debugging/index.html). Trong `hello.js`, bấm vào số dòng `4`. Đúng vậy, bấm ngay vào chữ `4`, không phải vào code.
 
-Chúc mừng! Bạn đã đặt một breakpoint. Vui lòng cũng bấm vào số dòng `8`.
+Chúc mừng! Bạn đã đặt một breakpoint — giống như dựng một trạm dừng trên tuyến xe buýt: xe chạy đến đây thì dừng lại cho bạn lên kiểm tra. Vui lòng cũng bấm vào số dòng `8`.
 
 Nó sẽ trông như thế này (màu xanh là nơi bạn nên bấm):
 
@@ -73,7 +81,11 @@ Conditional breakpoints
 
 Điều đó rất tiện khi chúng ta cần dừng lại chỉ cho một giá trị biến nhất định hoặc cho các đối số hàm nhất định.
 
+> **Tóm gọn 1 câu:** Breakpoint là trạm dừng bạn dựng sẵn trên đường chạy code; breakpoint điều kiện (conditional) còn tinh hơn — chỉ dừng khi điều kiện bạn đưa ra thỏa mãn.
+
 ## [Câu lệnh "debugger"](#the-command-debugger)
+
+Mục này cho bạn cách thứ hai để dừng code: không bấm vào giao diện mà viết sẵn trong code.
 
 Chúng ta cũng có thể tạm dừng code bằng cách sử dụng câu lệnh `debugger` trong code, như thế này:
 
@@ -90,6 +102,8 @@ function hello(name) {
 Câu lệnh như vậy chỉ hoạt động khi developer tools đang mở, nếu không trình duyệt sẽ bỏ qua nó.
 
 ## [Tạm dừng và quan sát](#pause-and-look-around)
+
+Mục này nói về việc làm gì *sau khi* code đã dừng: mở các bảng thông tin bên phải để xem biến đang mang giá trị gì, và ai đã gọi đến đây.
 
 Trong ví dụ của chúng ta, `hello()` được gọi trong quá trình tải trang, vì vậy cách dễ nhất để kích hoạt debugger (sau khi chúng ta đã đặt các breakpoint) là tải lại trang. Vì vậy, hãy nhấn `F5` (Windows, Linux) hoặc `Cmd+R` (Mac).
 
@@ -116,6 +130,8 @@ Vui lòng mở các dropdown thông tin bên phải (được đánh dấu bằn
    Cũng có từ khóa `this` ở đó mà chúng ta chưa học, nhưng chúng ta sẽ học sớm thôi.
 
 ## [Theo dõi quá trình thực thi](#tracing-the-execution)
+
+Mục này nói về các nút điều khiển ("Resume", "Step", "Step over"...) — bộ điều khiển từ xa để bạn tự lái code từng bước một. Đọc để biết nút nào làm gì và khi nào nên dùng nút nào.
 
 Bây giờ là lúc *theo dõi* script.
 
@@ -166,7 +182,9 @@ Bấm chuột phải vào một dòng code mở menu ngữ cảnh với một t�
 
 ## [Logging](#logging)
 
-Để xuất thứ gì đó ra console từ code của chúng ta, có hàm `console.log`.
+Mục này nói về cách gọn nhẹ hơn để "nhìn" vào code: in giá trị ra console bằng `console.log`, không cần dừng chương trình.
+
+Để xuất thứ gì đó ra console từ code của chúng ta, có hàm `console.log`. Hãy ví nó như ghi chú dán trên đường chạy: đi qua đâu là để lại một dòng thông tin ở đó, mà không cản trở ai.
 
 Ví dụ, cái này xuất các giá trị từ `0` đến `4` ra console:
 
@@ -183,6 +201,8 @@ Nếu chúng ta có đủ logging trong code, thì chúng ta có thể thấy nh
 
 ## [Tổng kết](#summary)
 
+Mục này gom lại ba cách để "dừng xe" và xem code.
+
 Như chúng ta có thể thấy, có ba cách chính để tạm dừng một script:
 
 1. Một breakpoint.
@@ -190,6 +210,8 @@ Như chúng ta có thể thấy, có ba cách chính để tạm dừng một sc
 3. Lỗi (nếu dev tools đang mở và nút  đang "bật").
 
 Khi tạm dừng, chúng ta có thể gỡ lỗi: kiểm tra các biến và theo dõi code để xem nơi thực thi bị sai.
+
+> **Tóm gọn 1 câu:** Debugger là camera an ninh cho code — đặt cọc dừng (breakpoint / `debugger` / lỗi), dừng lại, xem biến và đi từng bước để tìm ra thủ phạm.
 
 Có nhiều tùy chọn hơn trong developer tools so với những gì được đề cập ở đây. Tài liệu đầy đủ có tại <https://developers.google.com/web/tools/chrome-devtools>.
 

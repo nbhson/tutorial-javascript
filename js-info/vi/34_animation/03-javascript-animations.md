@@ -4,17 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript animation có thể xử lý những thứ mà CSS không làm tốt.
+Animation bằng JavaScript làm được những việc mà CSS chịu thua.
 
-Ví dụ, di chuyển dọc theo một đường phức tạp, với timing function khác đường cong Bézier, hoặc animation trên canvas.
+Ví dụ: di chuyển theo một đường phức tạp với tốc độ không theo đường cong Bézier, hoặc vẽ animation trên canvas.
 
 ## [Sử dụng setInterval](#using-setinterval)
 
-Animation có thể được triển khai như một chuỗi các khung hình – thường là những thay đổi nhỏ đối với các thuộc tính HTML/CSS.
+Animation nói cho cùng chỉ là một loạt khung hình chạy liên tiếp. Mỗi khung hình thay đổi một chút thuộc tính HTML/CSS.
 
-Ví dụ, thay đổi `style.left` từ `0px` đến `100px` sẽ di chuyển element. Và nếu chúng ta tăng nó bằng `setInterval`, thay đổi `2px` với một độ trễ nhỏ, khoảng 50 lần mỗi giây, thì nó trông mượt mà. Đó cũng là nguyên lý trong điện ảnh: 24 khung hình mỗi giây là đủ để trông mượt mà.
+Hiểu nôm na: giống lật quyển sổ tay vẽ phác. Mỗi trang hơi khác trang trước. Lật nhanh lên là hình có vẻ đang chạy.
 
-Mã giả có thể trông như thế này:
+Ví dụ, đổi `style.left` từ `0px` thành `100px` thì element sẽ nhích sang phải. Muốn chạy mượt, ta tăng giá trị bằng `setInterval`: mỗi lần thêm `2px`, nghỉ một chút, lặp khoảng 50 lần mỗi giây. Đây cũng là nguyên lý của điện ảnh: 24 khung hình mỗi giây là mắt người thấy đã mượt rồi.
+
+Mã giả — tức code "chỉ để đọc hiểu", chưa chạy thật — trông như thế này:
 
 ```
 let timer = setInterval(function() {
@@ -23,7 +25,7 @@ let timer = setInterval(function() {
 }, 20); // change by 2px every 20ms, about 50 frames per second
 ```
 
-Ví dụ hoàn chỉnh hơn của animation:
+Giờ xem một ví dụ hoàn chỉnh hơn:
 
 ```
 let start = Date.now(); // remember start time
@@ -49,7 +51,7 @@ function draw(timePassed) {
 }
 ```
 
-Nhấp để xem demo:
+Nhấp vào để xem demo:
 
 Result
 
@@ -92,15 +94,19 @@ index.html
 </html>
 ```
 
+> **Tóm gọn 1 câu:** Animation là thay đổi style từng chút một rồi lặp liên tục bằng `setInterval`; chạy đủ nhanh thì mắt người thấy là mượt.
+
 ## [Sử dụng requestAnimationFrame](#using-requestanimationframe)
 
-Hãy tưởng tượng chúng ta có nhiều animation chạy đồng thời.
+Mục này nói về `requestAnimationFrame` — công cụ chuẩn để chạy animation mượt hơn và đỡ tốn tài nguyên hơn `setInterval`.
 
-Nếu chúng ta chạy chúng riêng lẻ, thì mặc dù mỗi cái có `setInterval(..., 20)`, trình duyệt sẽ phải vẽ lại thường xuyên hơn nhiều so với mỗi `20ms`.
+Hãy tưởng tượng trang web có nhiều animation chạy cùng lúc.
 
-Điều đó là vì chúng có thời điểm bắt đầu khác nhau, vì vậy "mỗi 20ms" khác nhau giữa các animation. Các khoảng thời gian không được căn chỉnh. Vì vậy sẽ có nhiều lần chạy độc lập trong `20ms`.
+Nếu mỗi cái tự lo bằng `setInterval(..., 20)`, trình duyệt sẽ phải vẽ lại dồn dập hơn cả "20ms một lần".
 
-Nói cách khác, cái này:
+Sao lại thế? Vì mỗi cái bắt đầu ở thời điểm khác nhau. "Mỗi 20ms" của cái này lệch với cái kia. Trong 20ms, trình duyệt phải vẽ lại nhiều lần rời rạc.
+
+Nói cách khác, gộp chung một lịch thì nhẹ hơn:
 
 ```
 setInterval(function() {
@@ -110,7 +116,7 @@ setInterval(function() {
 }, 20)
 ```
 
-…Nhẹ hơn so với ba lời gọi độc lập:
+…Vẫn nhẹ hơn là ba lịch chạy rời nhau:
 
 ```
 setInterval(animate1, 20); // independent animations
@@ -118,11 +124,11 @@ setInterval(animate2, 20); // in different places of the script
 setInterval(animate3, 20);
 ```
 
-Nhiều lần vẽ lại độc lập này nên được nhóm lại, để việc vẽ lại dễ dàng hơn cho trình duyệt và do đó ít tốn CPU hơn và trông mượt hơn.
+Vậy nên ta nên gom các lần vẽ lại rời rạc lại thành một. Trình duyệt đỡ vất vả, CPU đỡ nóng, animation nhìn cũng mượt hơn.
 
-Có một điều nữa cần ghi nhớ. Đôi khi CPU quá tải, hoặc có những lý do khác để vẽ lại ít thường xuyên hơn (như khi tab trình duyệt bị ẩn), vì vậy chúng ta thực sự không nên chạy mỗi `20ms`.
+Còn một chuyện nữa cần nhớ. Có lúc CPU đang bận, hoặc tab trình duyệt đang bị ẩn. Lúc đó vẽ liên tục mỗi `20ms` là lãng phí. Chúng ta cần cách để trình duyệt tự quyết định lúc nào nên vẽ.
 
-Nhưng làm thế nào để biết điều đó trong JavaScript? Có một đặc tả [Animation timing](https://www.w3.org/TR/animation-timing/) cung cấp hàm `requestAnimationFrame`. Nó giải quyết tất cả những vấn đề này và cả hơn thế.
+Cách đó nằm trong đặc tả [Animation timing](https://www.w3.org/TR/animation-timing/), vốn cung cấp hàm `requestAnimationFrame`. Nó lo hết các chuyện trên, còn cả những việc khác nữa.
 
 Cú pháp:
 
@@ -130,22 +136,22 @@ Cú pháp:
 let requestId = requestAnimationFrame(callback)
 ```
 
-Điều đó lên lịch chạy hàm `callback` vào thời điểm gần nhất mà trình duyệt muốn thực hiện animation.
+Dòng này nghĩa là: "Trình duyệt ơi, sắp vẽ thì gọi giúp mình hàm `callback`." Tức là callback được xếp chạy vào đúng lúc trình duyệt chuẩn bị vẽ animation.
 
-Nếu chúng ta thực hiện các thay đổi element trong `callback`, chúng sẽ được nhóm lại với các `requestAnimationFrame` callbacks khác và với các CSS animation. Vì vậy sẽ chỉ có một lần tính toán hình học và vẽ lại thay vì nhiều lần.
+Mọi thay đổi element trong `callback` sẽ được gộp chung với các callback `requestAnimationFrame` khác và với CSS animation. Kết quả: chỉ tính toán hình học và vẽ lại một lần, thay vì nhiều lần.
 
-Giá trị trả về `requestId` có thể dùng để hủy lời gọi:
+Hàm trả về một `requestId`. Muốn hủy lần chạy đã xếp lịch, dùng nó:
 
 ```
 // cancel the scheduled execution of callback
 cancelAnimationFrame(requestId);
 ```
 
-`callback` nhận một đối số – thời gian trôi qua kể từ đầu tải trang tính bằng mili-giây. Thời gian này cũng có thể lấy bằng cách gọi [performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now).
+Khi chạy, `callback` nhận một đối số: số mili-giây trôi qua kể từ lúc trang bắt đầu tải. Con số này cũng lấy được bằng cách gọi [performance.now()](https://developer.mozilla.org/en-US/docs/Web/API/Performance/now).
 
-Thường thì `callback` được chạy rất nhanh, trừ khi CPU quá tải, hoặc pin laptop sắp hết, hoặc có lý do khác.
+Thường `callback` chạy rất nhanh. Chỉ khi CPU quá tải, pin laptop sắp cạn, hoặc vì lý do khác, nó mới bị trì hoãn.
 
-Mã bên dưới hiển thị thời gian giữa 10 lần chạy đầu tiên của `requestAnimationFrame`. Thường thì nó là 10-20ms:
+Đoạn mã dưới đây in ra khoảng cách giữa 10 lần chạy đầu của `requestAnimationFrame`. Thường rơi vào khoảng 10-20ms:
 
 ```
 <script>
@@ -161,9 +167,11 @@ Mã bên dưới hiển thị thời gian giữa 10 lần chạy đầu tiên c�
 </script>
 ```
 
+> **Tóm gọn 1 câu:** `requestAnimationFrame` xếp callback chạy đúng lúc trình duyệt chuẩn bị vẽ, gom các lần vẽ lại làm một — nên mượt hơn, đỡ CPU hơn.
+
 ## [Animation có cấu trúc](#structured-animation)
 
-Giờ chúng ta có thể tạo một hàm animation phổ quát hơn dựa trên `requestAnimationFrame`:
+Giờ ta gói `requestAnimationFrame` lại thành một hàm animation dùng được cho mọi trường hợp:
 
 ```
 function animate({timing, draw, duration}) {
@@ -188,15 +196,15 @@ function animate({timing, draw, duration}) {
 }
 ```
 
-Hàm `animate` nhận 3 tham số mô tả bản chất của animation:
+Hàm `animate` nhận 3 tham số, mỗi tham số lo một việc — như một ban tổ chức có ba nhân sự:
 
 `duration`
-:   Tổng thời gian của animation. Ví dụ: `1000`.
+:   Animation kéo dài bao lâu. Ví dụ: `1000` (tức 1 giây).
 
 `timing(timeFraction)`
-:   Timing function, giống thuộc tính CSS `transition-timing-function` nhận phần thời gian đã trôi qua (`0` ở đầu, `1` ở cuối) và trả về mức hoàn thành của animation (giống `y` trên đường cong Bézier).
+:   Timing function — "nghệ sĩ điều tốc" của animation, giống thuộc tính CSS `transition-timing-function`. Nó nhận phần thời gian đã trôi qua (`0` lúc đầu, `1` lúc cuối) và trả về mức hoàn thành của animation (giống tọa độ `y` trên đường cong Bézier). Hãy nghĩ như một vận động viên: báo "đã chạy được nửa thời gian", hàm trả lời "đã về đích được bao nhiêu phần trăm".
 
-    Ví dụ, một hàm tuyến tính nghĩa là animation diễn ra đều với cùng tốc độ:
+    Ví dụ, hàm tuyến tính nghĩa là animation chạy đều, không nhanh không chậm:
 
     ```
     function linear(timeFraction) {
@@ -207,14 +215,14 @@ Hàm `animate` nhận 3 tham số mô tả bản chất của animation:
     Đồ thị của nó:
     ![](/article/js-animation/linear.svg)
 
-    Giống hệt `transition-timing-function: linear`. Có nhiều biến thể thú vị hơn được hiển thị bên dưới.
+    Giống hệt CSS `transition-timing-function: linear`. Bên dưới còn nhiều biến thể thú vị hơn.
 
 `draw(progress)`
-:   Hàm nhận trạng thái hoàn thành của animation và vẽ nó. Giá trị `progress=0` chỉ trạng thái bắt đầu của animation, và `progress=1` – trạng thái kết thúc.
+:   Hàm "họa sĩ": nhận mức hoàn thành của animation rồi vẽ ra màn hình. `progress=0` là trạng thái bắt đầu, `progress=1` là trạng thái kết thúc.
 
-    Đây là hàm thực sự vẽ ra animation.
+    Đây là nơi thật sự vẽ animation ra.
 
-    Nó có thể di chuyển element:
+    Nó có thể nhích element đi:
 
     ```
     function draw(progress) {
@@ -222,9 +230,9 @@ Hàm `animate` nhận 3 tham số mô tả bản chất của animation:
     }
     ```
 
-    …Hoặc làm bất kỳ điều gì khác, chúng ta có thể animate bất kỳ thứ gì, theo bất kỳ cách nào.
+    …Hoặc làm bất cứ việc gì khác. Muốn animate gì cũng được, cách nào cũng được.
 
-Hãy animate thuộc tính `width` của element từ `0` đến `100%` bằng hàm của chúng ta.
+Hãy animate thuộc tính `width` của element từ `0` đến `100%` bằng hàm vừa viết.
 
 Nhấp vào element để xem demo:
 
@@ -306,19 +314,23 @@ animate({
 });
 ```
 
-Khác với CSS animation, chúng ta có thể tạo bất kỳ timing function nào và bất kỳ hàm vẽ nào ở đây. Timing function không bị giới hạn bởi đường cong Bézier. Và `draw` có thể vượt ra ngoài các thuộc tính, tạo các element mới như animation pháo hoa hoặc thứ gì đó.
+Khác với CSS animation, ở đây ta tự tạo bất kỳ timing function nào, bất kỳ hàm vẽ nào. Timing function không bị khống chế bởi đường cong Bézier. Còn `draw` thoải mái vượt ra ngoài thuộc tính: có thể tạo element mới kiểu pháo hoa, hoặc bất cứ gì.
+
+> **Tóm gọn 1 câu:** Hàm `animate` tách animation thành 3 vai — `duration`, `timing` (điều tốc), `draw` (vẽ) — nên tái dùng được cho mọi tình huống.
 
 ## [Timing functions](#timing-functions)
 
-Chúng ta đã thấy timing function tuyến tính đơn giản nhất ở trên.
+Mục này sưu tầm các timing function hay dùng. Xem chúng sẽ giúp bạn chọn đúng "tốc độ" cho animation của mình.
 
-Hãy xem thêm một số. Chúng ta sẽ thử các animation di chuyển với các timing function khác nhau để xem chúng hoạt động như thế nào.
+Ở trên ta đã thấy timing function đơn giản nhất: hàm tuyến tính.
+
+Giờ thử thêm một số hàm khác. Ta sẽ cho các element di chuyển với timing function khác nhau để soi cách chúng hoạt động.
 
 ### [Lũy thừa n](#power-of-n)
 
-Nếu chúng ta muốn tăng tốc animation, chúng ta có thể dùng `progress` với lũy thừa `n`.
+Muốn animation tăng tốc dần, ta lấy `progress` lũy thừa bậc `n`. Lũy thừa càng cao, element càng "phi" như xe máy tăng ga.
 
-Ví dụ, đường cong parabolic:
+Ví dụ, đường cong parabolic (đường cong bậc hai, như quỹ đạo ném bóng):
 
 ```
 function quad(timeFraction) {
@@ -332,7 +344,7 @@ function quad(timeFraction) {
 
 Xem trong thực tế (nhấp để kích hoạt):
 
-…Hoặc đường cong bậc ba hoặc `n` lớn hơn. Tăng lũy thừa khiến nó tăng tốc nhanh hơn.
+…Hoặc đường cong bậc ba hoặc bậc `n` lớn hơn. Lũy thừa càng cao, animation tăng tốc càng dữ.
 
 Đây là đồ thị cho `progress` với lũy thừa `5`:
 
@@ -340,7 +352,11 @@ Xem trong thực tế (nhấp để kích hoạt):
 
 Trong thực tế:
 
+> **Tóm gọn 1 câu:** Đưa `progress` lên lũy thừa `n` là cách đơn giản nhất để animation tăng tốc dần; `n` càng lớn, lúc cuối càng phi nhanh.
+
 ### [Cung tròn](#the-arc)
+
+Tiếp theo là hàm "cung tròn": animation chạy nhanh ở giữa, chậm dần ở hai đầu — như xe chạy qua đỉnh cầu vậy.
 
 Hàm:
 
@@ -354,11 +370,13 @@ function circ(timeFraction) {
 
 ![](/article/js-animation/circ.svg)
 
+> **Tóm gọn 1 câu:** Hàm `circ` cho chuyển động nhanh ở giữa chừng rồi chậm dần về đích, như xe leo đỉnh cầu vậy.
+
 ### [Back: bắn cung](#back-bow-shooting)
 
-Hàm này thực hiện "bắn cung". Trước tiên chúng ta "kéo dây cung", rồi "bắn".
+Hàm này mô phỏng "bắn cung": trước hết "kéo dây cung" lùi lại một chút, rồi "phóng" vọt về trước.
 
-Khác với các hàm trước, nó phụ thuộc vào một tham số bổ sung `x`, "hệ số đàn hồi". Khoảng cách "kéo dây cung" được xác định bởi nó.
+Khác các hàm trước, nó nhận thêm tham số `x` — "hệ số đàn hồi". Tham số này quyết định khoảng "kéo dây cung" lùi lại bao xa.
 
 Mã:
 
@@ -372,13 +390,17 @@ function back(x, timeFraction) {
 
 ![](/article/js-animation/back.svg)
 
-Để animate chúng ta dùng nó với một giá trị cụ thể của `x`. Ví dụ với `x = 1.5`:
+Để animate, ta gọi hàm với một giá trị `x` cụ thể. Ví dụ với `x = 1.5`:
+
+> **Tóm gọn 1 câu:** Hàm `back` cho element "giật lùi" như kéo cung rồi phóng tới; tham số `x` chỉnh mức giật lùi.
 
 ### [Bounce](#bounce)
 
-Hãy tưởng tượng chúng ta đang thả một quả bóng. Nó rơi xuống, rồi nảy lại vài lần rồi dừng.
+Mục này giới thiệu hàm `bounce` — mô phỏng quả bóng nảy. Rất hợp cho các hiệu ứng "đáp xuống đất".
 
-Hàm `bounce` làm tương tự, nhưng theo thứ tự ngược: "nảy" bắt đầu ngay lập tức. Nó dùng một vài hệ số đặc biệt cho điều đó:
+Hãy tưởng tượng ta thả một quả bóng. Nó rơi xuống, nảy vài cái rồi nằm yên.
+
+Hàm `bounce` làm y vậy, nhưng ngược thứ tự: "nảy" xảy ra ngay từ đầu. Công thức dùng vài hệ số đặc biệt để tính từng cú nảy:
 
 ```
 function bounce(timeFraction) {
@@ -392,9 +414,11 @@ function bounce(timeFraction) {
 
 Trong thực tế:
 
+> **Tóm gọn 1 câu:** Hàm `bounce` tái hiện các cú nảy của quả bóng ngay từ đầu animation, sẵn dùng làm timing function.
+
 ### [Animation đàn hồi](#elastic-animation)
 
-Một hàm "đàn hồi" khác nhận thêm tham số `x` cho "phạm vi ban đầu".
+Cuối cùng là hàm "đàn hồi" — element rung như sợi dây cao su rồi mới ổn định. Nó nhận thêm tham số `x` để chỉnh "phạm vi rung ban đầu".
 
 ```
 function elastic(x, timeFraction) {
@@ -407,21 +431,27 @@ function elastic(x, timeFraction) {
 
 Trong thực tế với `x=1.5`:
 
+> **Tóm gọn 1 câu:** Hàm `elastic` làm element rung lắc như dây cao su trước khi đứng yên; tham số `x` chỉnh biên độ rung.
+
 ## [Đảo ngược: ease*](#reversal-ease)
 
-Vậy chúng ta có một bộ timing functions. Việc áp dụng trực tiếp của chúng được gọi là "easeIn".
+Mục này chỉ cách "lật ngược" một timing function bất kỳ, để hiệu ứng xảy ra ở cuối animation thay vì đầu.
 
-Đôi khi chúng ta cần hiển thị animation theo thứ tự ngược lại. Điều đó được thực hiện bằng biến đổi "easeOut".
+Hiện ta có sẵn một bộ timing functions. Dùng thẳng chúng thì gọi là "easeIn".
+
+Thỉnh thoảng ta cần hiệu ứng ngược lại: xảy ra ở cuối thay vì ở đầu. Cách làm gọi là biến đổi "easeOut".
 
 ### [easeOut](#easeout)
 
-Trong chế độ "easeOut", hàm `timing` được đặt trong một wrapper `timingEaseOut`:
+Ở chế độ "easeOut", hàm `timing` được bọc trong một lớp vỏ gọi là `timingEaseOut`:
 
 ```
 timingEaseOut(timeFraction) = 1 - timing(1 - timeFraction)
 ```
 
-Nói cách khác, chúng ta có một hàm "biến đổi" `makeEaseOut` nhận một timing function "thông thường" và trả về wrapper của nó:
+Hiểu đơn giản: lấy thời gian "còn lại" (1 - timeFraction) chạy qua timing function gốc, rồi lật ngược kết quả.
+
+Nói cách khác, ta có hàm "biến hình" `makeEaseOut`: đưa cho nó một timing function thường, nó trả lại bản đã lật ngược:
 
 ```
 // accepts a timing function, returns the transformed variant
@@ -432,13 +462,13 @@ function makeEaseOut(timing) {
 }
 ```
 
-Ví dụ, chúng ta có thể lấy hàm `bounce` được mô tả ở trên và áp dụng nó:
+Ví dụ, lấy hàm `bounce` ở trên đưa vào `makeEaseOut`:
 
 ```
 let bounceEaseOut = makeEaseOut(bounce);
 ```
 
-Rồi bounce sẽ không nằm ở đầu, mà ở cuối của animation. Trông còn tốt hơn:
+Rồi cú nảy không còn nằm ở đầu mà chuyển xuống cuối animation. Nhìn tự nhiên hơn nhiều:
 
 Result
 
@@ -511,7 +541,7 @@ index.html
 </html>
 ```
 
-Ở đây chúng ta có thể thấy cách biến đổi thay đổi hành vi của hàm:
+Ở đây ta thấy rõ biến đổi đã thay đổi hành vi của hàm thế nào:
 
 ![](/article/js-animation/bounce-inout.svg)
 
@@ -522,11 +552,13 @@ Trong đồ thị ở trên, bounce thường có màu đỏ, và bounce easeOut
 - Bounce thường – object nảy ở phía dưới, rồi ở cuối nhảy vọt lên phía trên.
 - Sau `easeOut` – nó trước tiên nhảy lên phía trên, rồi nảy ở đó.
 
+> **Tóm gọn 1 câu:** `makeEaseOut` bọc timing function gốc để dời hiệu ứng từ đầu xuống cuối animation.
+
 ### [easeInOut](#easeinout)
 
-Chúng ta cũng có thể hiển thị hiệu ứng cả ở đầu và cuối của animation. Biến đổi được gọi là "easeInOut".
+Còn "easeInOut" là biến thể "hai đầu": hiệu ứng xuất hiện cả ở đầu lẫn cuối animation.
 
-Với timing function cho trước, chúng ta tính trạng thái animation như sau:
+Với timing function cho trước, ta tính trạng thái animation như sau:
 
 ```
 if (timeFraction <= 0.5) { // first half of the animation
@@ -536,7 +568,7 @@ if (timeFraction <= 0.5) { // first half of the animation
 }
 ```
 
-Mã wrapper:
+Mã wrapper — tức "lớp vỏ bọc" timing function gốc:
 
 ```
 function makeEaseInOut(timing) {
@@ -627,23 +659,25 @@ index.html
 </html>
 ```
 
-Biến đổi "easeInOut" nối hai đồ thị thành một: `easeIn` (thường) cho nửa đầu của animation và `easeOut` (đảo ngược) – cho phần thứ hai.
+Biến đổi "easeInOut" ghép hai đồ thị thành một: `easeIn` (bản thường) cho nửa đầu animation, và `easeOut` (bản đảo ngược) cho nửa sau.
 
-Hiệu ứng rõ ràng khi so sánh các đồ thị của `easeIn`, `easeOut` và `easeInOut` của timing function `circ`:
+So sánh ba đồ thị của timing function `circ` là thấy rõ nhất:
 
 ![](/article/js-animation/circ-ease.svg)
 
-- Màu đỏ là biến thể thường của `circ` (`easeIn`).
+- Màu đỏ là bản thường của `circ` (`easeIn`).
 - Xanh lá – `easeOut`.
 - Xanh dương – `easeInOut`.
 
-Như chúng ta có thể thấy, đồ thị của nửa đầu animation là `easeIn` thu nhỏ, và nửa sau là `easeOut` thu nhỏ. Kết quả là, animation bắt đầu và kết thúc với cùng một hiệu ứng.
+Nhìn đồ thị sẽ thấy: nửa đầu là `easeIn` thu nhỏ, nửa sau là `easeOut` thu nhỏ. Vì vậy animation mở màn và kết thúc bằng cùng một kiểu hiệu ứng.
+
+> **Tóm gọn 1 câu:** `makeEaseInOut` ghép easeIn cho nửa đầu và easeOut cho nửa sau, nên animation có hiệu ứng ở cả hai đầu.
 
 ## ["draw" thú vị hơn](#more-interesting-draw)
 
-Thay vì di chuyển element, chúng ta có thể làm những thứ khác. Tất cả những gì chúng ta cần là viết `draw` phù hợp.
+Mục này cho thấy `draw` không chỉ biết di chuyển element — viết `draw` khác là có hiệu ứng khác.
 
-Đây là ví dụ gõ chữ "nảy" có animation:
+Ví dụ, đây là hiệu ứng gõ chữ "nảy" có animation:
 
 Result
 
@@ -714,13 +748,17 @@ And stood awhile in thought.
 </html>
 ```
 
+> **Tóm gọn 1 câu:** `draw` quyết định "vẽ cái gì" — đổi một hàm `draw` là có hiệu ứng hoàn toàn mới, từ di chuyển đến gõ chữ.
+
 ## [Tóm tắt](#summary)
 
-Đối với các animation mà CSS không xử lý tốt, hoặc những thứ cần kiểm soát chặt chẽ, JavaScript có thể giúp. JavaScript animation nên được triển khai bằng `requestAnimationFrame`. Phương thức tích hợp đó cho phép đặt một callback function để chạy khi trình duyệt chuẩn bị vẽ lại. Thường thì đó là rất nhanh, nhưng thời gian chính xác phụ thuộc vào trình duyệt.
+Có những animation mà CSS chịu không nổi, hoặc những thứ cần điều khiển sát từng chi tiết. Lúc đó JavaScript vào việc.
 
-Khi trang đang ở nền, không có vẽ lại nào cả, vì vậy callback sẽ không chạy: animation sẽ bị tạm dừng và không tiêu tốn tài nguyên. Điều đó rất tốt.
+Công cụ chuẩn là `requestAnimationFrame`. Ta dùng nó để hẹn một callback chạy mỗi khi trình duyệt chuẩn bị vẽ lại. Thường là rất nhanh, nhưng chính xác lúc nào thì do trình duyệt quyết.
 
-Dưới đây là hàm hỗ trợ `animate` để thiết lập hầu hết các animation:
+Khi tab đang nằm ở nền, trình duyệt không vẽ lại gì cả. Callback vì thế cũng không chạy: animation tự tạm dừng, không ngốn tài nguyên. Đúng là tiện.
+
+Dưới đây là hàm hỗ trợ `animate` dùng được cho hầu hết các animation:
 
 ```
 function animate({timing, draw, duration}) {
@@ -745,17 +783,19 @@ function animate({timing, draw, duration}) {
 }
 ```
 
-Các tùy chọn:
+Các tùy chọn — nhớ ba vai chính:
 
-- `duration` – tổng thời gian animation tính bằng ms.
-- `timing` – hàm tính tiến độ của animation. Nhận phần thời gian từ 0 đến 1, trả về tiến độ của animation, thường từ 0 đến 1.
+- `duration` – tổng thời gian animation, tính bằng ms.
+- `timing` – hàm tính tiến độ. Nhận phần thời gian từ 0 đến 1, trả về mức hoàn thành, thường từ 0 đến 1.
 - `draw` – hàm vẽ animation.
 
-Tất nhiên chúng ta có thể cải thiện nó, thêm nhiều tính năng hơn, nhưng JavaScript animation không được áp dụng hàng ngày. Chúng được dùng để làm những thứ thú vị và không chuẩn. Vì vậy bạn sẽ muốn thêm các tính năng cần thiết khi cần.
+Tất nhiên ta có thể nâng cấp hàm này, thêm đủ thứ tính năng. Nhưng JavaScript animation vốn không phải dùng hằng ngày. Nó dành cho mấy việc vui và khác thường. Nên cứ cần gì thì thêm lúc đó.
 
-JavaScript animation có thể dùng bất kỳ timing function nào. Chúng ta đã xem qua nhiều ví dụ và các biến đổi để làm chúng linh hoạt hơn. Khác với CSS, chúng ta không bị giới hạn bởi đường cong Bézier ở đây.
+JavaScript animation cho phép dùng bất kỳ timing function nào. Ta đã đi qua nhiều ví dụ và các biến đổi để làm chúng linh hoạt hơn. Khác CSS, ở đây không bị chặn bởi đường cong Bézier.
 
-Điều tương tự cũng đúng với `draw`: chúng ta có thể animate bất kỳ thứ gì, không chỉ các thuộc tính CSS.
+`draw` cũng vậy: animate được mọi thứ, không chỉ các thuộc tính CSS.
+
+> **Tóm gọn 1 câu:** Animation bằng JavaScript dùng `requestAnimationFrame` cộng hàm `animate` ba vai `duration`/`timing`/`draw` — tự do hơn CSS cả về tốc độ lẫn thứ được vẽ.
 
 ---
 
@@ -769,19 +809,19 @@ JavaScript animation có thể dùng bất kỳ timing function nào. Chúng ta 
 
 importance: 5
 
-Tạo một quả bóng nảy. Nhấp để xem nó nên trông như thế nào:
+Bài này tập làm quả bóng nảy. Nhấp để xem kết quả cần đạt:
 
 [Mở sandbox cho bài tập.](https://plnkr.co/edit/nw27ZhXcuriGDSno?p=preview)
 
 solution
 
-Để nảy, chúng ta có thể dùng thuộc tính CSS `top` và `position:absolute` cho quả bóng bên trong ô có `position:relative`.
+Muốn bóng nảy theo chiều dọc, dùng thuộc tính CSS `top` với `position:absolute` cho quả bóng, đặt bên trong ô có `position:relative`.
 
-Tọa độ dưới cùng của ô là `field.clientHeight`. Thuộc tính CSS `top` tham chiếu đến cạnh trên của quả bóng. Vì vậy nó nên đi từ `0` đến `field.clientHeight - ball.clientHeight`, đó là vị trí thấp nhất cuối cùng của cạnh trên quả bóng.
+Cạnh dưới của ô là `field.clientHeight`. Nhưng `top` tính từ cạnh trên của quả bóng. Nên `top` chạy từ `0` đến `field.clientHeight - ball.clientHeight` — đó là chỗ thấp nhất mà cạnh trên bóng chạm được.
 
-Để có hiệu ứng "nảy", chúng ta có thể dùng timing function `bounce` ở chế độ `easeOut`.
+Còn hiệu ứng "nảy" thì nhờ timing function `bounce` ở chế độ `easeOut`.
 
-Dưới đây là mã cuối cùng cho animation:
+Mã cuối cùng cho animation:
 
 ```
 let to = field.clientHeight - ball.clientHeight;
@@ -797,11 +837,13 @@ animate({
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/gB6N1nIPQ2kzEf9m?p=preview)
 
+> **Tóm gọn 1 câu:** Dùng `top` kết hợp `makeEaseOut(bounce)` là có quả bóng nảy xuống và nảy lên tự nhiên.
+
 ### [Animate quả bóng nảy sang phải](#animate-the-ball-bouncing-to-the-right)
 
 importance: 5
 
-Làm cho quả bóng nảy sang phải. Như thế này:
+Giờ làm bóng nảy chéo sang phải. Đích đến trông như thế này:
 
 Viết mã animation. Khoảng cách sang trái là `100px`.
 
@@ -809,13 +851,13 @@ Lấy lời giải của bài tập trước [Animate quả bóng nảy](/task/a
 
 solution
 
-Trong bài tập [Animate quả bóng nảy](/task/animate-ball) chúng ta chỉ có một thuộc tính để animate. Giờ chúng ta cần thêm một: `elem.style.left`.
+Trong bài tập [Animate quả bóng nảy](/task/animate-ball) ta mới animate một thuộc tính. Giờ cần thêm một thuộc tính nữa: `elem.style.left`.
 
-Tọa độ ngang thay đổi theo quy luật khác: nó không "nảy", mà tăng dần dịch chuyển quả bóng sang phải.
+Chiều ngang đi theo luật khác: không "nảy", mà dịch đều dần sang phải.
 
-Chúng ta có thể viết thêm một `animate` cho nó.
+Vậy ta viết thêm một `animate` riêng cho nó.
 
-Với hàm thời gian chúng ta có thể dùng `linear`, nhưng thứ gì đó như `makeEaseOut(quad)` trông tốt hơn nhiều.
+Hàm thời gian dùng `linear` cũng được, nhưng `makeEaseOut(quad)` thì nhìn mượt hơn hẳn.
 
 Mã:
 
@@ -843,3 +885,5 @@ animate({
 ```
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/VugcOOgDCJVnGr8p?p=preview)
+
+> **Tóm gọn 1 câu:** Chạy hai animation song song — chiều dọc dùng `makeEaseOut(bounce)`, chiều ngang dùng `makeEaseOut(quad)` — là bóng nảy chéo đúng ý.

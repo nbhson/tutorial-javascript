@@ -47,7 +47,11 @@ The `signal` option is covered in [Fetch: Abort](/fetch-abort).
 
 Now let’s explore the remaining capabilities.
 
+> **One-line summary:** `fetch` has a dozen options, most of them rarely needed — this chapter is a guided tour you can skip now and return to when a specific need appears.
+
 ## [referrer, referrerPolicy](#referrer-referrerpolicy)
+
+This section covers the `Referer` header — read it to learn what the receiving site learns about your page URL, and how to trim or hide it.
 
 These options govern how `fetch` sets the HTTP `Referer` header.
 
@@ -107,6 +111,8 @@ Here’s a table with all combinations:
 | `"strict-origin-when-cross-origin"` or `""` (default) | full | origin | - |
 | `"unsafe-url"` | full | full | full |
 
+> **How to read this table:** each row is one policy value; the three data columns show what gets sent (`full` URL, just the `origin`, or nothing `-`) for each request type. Find your privacy need in a column, then read the row to get the value.
+
 Let’s say we have an admin zone with a URL structure that shouldn’t be known from outside of the site.
 
 If we send a `fetch`, then by default it always sends the `Referer` header with the full url of our page (except when we request from HTTPS to HTTP, then no `Referer`).
@@ -132,7 +138,11 @@ Referrer policy, described in the [specification](https://w3c.github.io/webappse
 
 In particular, it’s possible to set the default policy for the whole page using the `Referrer-Policy` HTTP header, or per-link, with `<a rel="noreferrer">`.
 
+> **One-line summary:** `referrer` sets the exact header, `referrerPolicy` sets the rulebook per request type — the default keeps full URLs for same-origin and only the origin for cross-origin.
+
 ## [mode](#mode)
+
+This section covers the `mode` option — read it to learn the "power off switch" for cross-origin requests.
 
 The `mode` option is a safe-guard that prevents occasional cross-origin requests:
 
@@ -144,13 +154,19 @@ This option may be useful when the URL for `fetch` comes from a 3rd-party, and w
 
 ## [credentials](#credentials)
 
+This section covers the `credentials` option — read it to learn when cookies and auth headers travel with a request and when they don't.
+
 The `credentials` option specifies whether `fetch` should send cookies and HTTP-Authorization headers with the request.
 
 - **`"same-origin"`** – the default, don’t send for cross-origin requests,
 - **`"include"`** – always send, requires `Access-Control-Allow-Credentials` from cross-origin server in order for JavaScript to access the response, that was covered in the chapter [Fetch: Cross-Origin Requests](/fetch-crossorigin),
 - **`"omit"`** – never send, even for same-origin requests.
 
+> **One-line summary:** `credentials` decides who travels with the request — `"same-origin"` (default) keeps cookies local, `"include"` sends them everywhere (with CORS permission), `"omit"` sends none.
+
 ## [cache](#cache)
+
+This section covers the `cache` option — read it to learn how to bypass or fine-tune the browser's HTTP cache per request.
 
 By default, `fetch` requests make use of standard HTTP-caching. That is, it respects the `Expires` and `Cache-Control` headers, sends `If-Modified-Since` and so on. Just like regular HTTP-requests do.
 
@@ -163,7 +179,11 @@ The `cache` options allows to ignore HTTP-cache or fine-tune its usage:
 - **`"force-cache"`** – use a response from HTTP-cache, even if it’s stale. If there’s no response in HTTP-cache, make a regular HTTP-request, behave normally,
 - **`"only-if-cached"`** – use a response from HTTP-cache, even if it’s stale. If there’s no response in HTTP-cache, then error. Only works when `mode` is `"same-origin"`.
 
+> **One-line summary:** The `cache` option is the steering wheel for HTTP caching: `"default"` follows the rules, `"no-store"` ignores them, `"force-cache"` trusts even stale copies.
+
 ## [redirect](#redirect)
+
+This section covers the `redirect` option — read it to learn how to follow, reject, or take manual control of HTTP redirects.
 
 Normally, `fetch` transparently follows HTTP-redirects, like 301, 302 etc.
 
@@ -175,7 +195,11 @@ The `redirect` option allows to change that:
 
 ## [integrity](#integrity)
 
+This section covers the `integrity` option — read it to learn how `fetch` can verify a download against a known checksum before trusting it.
+
 The `integrity` option allows to check if the response matches the known-ahead checksum.
+
+Think of it as the tamper-evident seal on a medicine bottle: if the checksum doesn't match what you expected, `fetch` throws an error instead of handing you a possibly altered payload.
 
 As described in the [specification](https://w3c.github.io/webappsec-subresource-integrity/), supported hash-functions are SHA-256, SHA-384, and SHA-512, there might be others depending on the browser.
 
@@ -192,6 +216,8 @@ fetch('http://site.com/file', {
 Then `fetch` will calculate SHA-256 on its own and compare it with our string. In case of a mismatch, an error is triggered.
 
 ## [keepalive](#keepalive)
+
+This section covers the `keepalive` option — read it to learn how a request can survive the page being closed, and its 64KB limit.
 
 The `keepalive` option indicates that the request may “outlive” the webpage that initiated it.
 
@@ -220,3 +246,5 @@ It has a few limitations:
   - This limit applies to all `keepalive` requests together. In other words, we can perform multiple `keepalive` requests in parallel, but the sum of their body lengths should not exceed 64KB.
 - We can’t handle the server response if the document is unloaded. So in our example `fetch` will succeed due to `keepalive`, but subsequent functions won’t work.
   - In most cases, such as sending out statistics, it’s not a problem, as the server just accepts the data and usually sends an empty response to such requests.
+
+> **One-line summary:** `keepalive: true` lets a request finish its errand even after the visitor leaves the page — as long as the package is under 64KB and you don't expect an answer.

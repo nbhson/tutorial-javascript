@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Let’s say we have a complex object, and we’d like to convert it into a string, to send it over a network, or just to output it for logging purposes.
+Imagine you have a complex object. You want to turn it into a string. Maybe to send it over a network, or just to print it for logging.
 
-Naturally, such a string should include all important properties.
+Naturally, that string should keep all the important properties.
 
-We could implement the conversion like this:
+Here is one way we could do it by hand:
 
 ```
 let user = {
@@ -23,15 +23,17 @@ let user = {
 alert(user); // {name: "John", age: 30}
 ```
 
-…But in the process of development, new properties are added, old properties are renamed and removed. Updating such `toString` every time can become a pain. We could try to loop over properties in it, but what if the object is complex and has nested objects in properties? We’d need to implement their conversion as well.
+…But real projects change all the time. New properties get added. Old ones get renamed or removed. Updating `toString` by hand every time is a pain. You could loop over properties instead. But what if the object is complex and has nested objects inside? Then you would have to convert those by hand too.
 
-Luckily, there’s no need to write the code to handle all this. The task has been solved already.
+Good news: you don’t have to write any of that code. The problem has already been solved for you.
+
+> **One-line summary:** Turning objects into strings by hand breaks easily; JSON does this job for you.
 
 ## [JSON.stringify](#json-stringify)
 
-The [JSON](https://en.wikipedia.org/wiki/JSON) (JavaScript Object Notation) is a general format to represent values and objects. It is described as in [RFC 4627](https://tools.ietf.org/html/rfc4627) standard. Initially it was made for JavaScript, but many other languages have libraries to handle it as well. So it’s easy to use JSON for data exchange when the client uses JavaScript and the server is written on Ruby/PHP/Java/Whatever.
+What is JSON? Think of it as a standard cardboard box for data. You pack your object in, and any language — Ruby, PHP, Java, whatever — can open the same box. The [JSON](https://en.wikipedia.org/wiki/JSON) (JavaScript Object Notation) is a general format to represent values and objects. It is described in the [RFC 4627](https://tools.ietf.org/html/rfc4627) standard. It started as a JavaScript thing. But now most languages have libraries for it. So it’s easy to exchange data when the client uses JavaScript and the server is written in Ruby/PHP/Java/Whatever.
 
-JavaScript provides methods:
+JavaScript gives you two methods:
 
 - `JSON.stringify` to convert objects into JSON.
 - `JSON.parse` to convert JSON back into an object.
@@ -63,16 +65,16 @@ alert(json);
 */
 ```
 
-The method `JSON.stringify(student)` takes the object and converts it into a string.
+The method `JSON.stringify(student)` takes the object and converts it into a string. Think of it as a snapshot of your object, flattened into plain text.
 
-The resulting `json` string is called a *JSON-encoded* or *serialized* or *stringified* or *marshalled* object. We are ready to send it over the wire or put into a plain data store.
+The resulting `json` string is called a *JSON-encoded* or *serialized* or *stringified* or *marshalled* object. Different words, same idea. It’s now ready to send over the wire or store as plain text.
 
-Please note that a JSON-encoded object has several important differences from the object literal:
+A JSON-encoded object looks different from the object literal in code. Two important differences:
 
 - Strings use double quotes. No single quotes or backticks in JSON. So `'John'` becomes `"John"`.
-- Object property names are double-quoted also. That’s obligatory. So `age:30` becomes `"age":30`.
+- Object property names are double-quoted too. That’s obligatory. So `age:30` becomes `"age":30`.
 
-`JSON.stringify` can be applied to primitives as well.
+`JSON.stringify` works on primitives as well.
 
 JSON supports following data types:
 
@@ -98,7 +100,7 @@ alert( JSON.stringify(true) ); // true
 alert( JSON.stringify([1, 2, 3]) ); // [1,2,3]
 ```
 
-JSON is data-only language-independent specification, so some JavaScript-specific object properties are skipped by `JSON.stringify`.
+JSON only stores plain data. It’s a data-only, language-independent specification. So some JavaScript-specific object properties are skipped by `JSON.stringify`.
 
 Namely:
 
@@ -118,9 +120,9 @@ let user = {
 alert( JSON.stringify(user) ); // {} (empty object)
 ```
 
-Usually that’s fine. If that’s not what we want, then soon we’ll see how to customize the process.
+Usually that’s fine — methods are not data anyway. If it’s not what we want, we’ll see soon how to customize the process.
 
-The great thing is that nested objects are supported and converted automatically.
+Here’s a nice bonus: nested objects are supported and converted automatically. You don’t have to do anything extra.
 
 For instance:
 
@@ -142,7 +144,9 @@ alert( JSON.stringify(meetup) );
 */
 ```
 
-The important limitation: there must be no circular references.
+One important limitation: there must be no circular references.
+
+What is a circular reference? It’s like two people each saying “I’ll speak after you” — nobody ever starts. Here, one object points to a second one, and the second points back to the first.
 
 For instance:
 
@@ -162,11 +166,15 @@ room.occupiedBy = meetup; // room references meetup
 JSON.stringify(meetup); // Error: Converting circular structure to JSON
 ```
 
-Here, the conversion fails, because of circular reference: `room.occupiedBy` references `meetup`, and `meetup.place` references `room`:
+Here, the conversion fails because of the circular reference: `room.occupiedBy` references `meetup`, and `meetup.place` references `room`. JSON would loop forever, so it just gives up with an error.
 
 ![](/article/json/json-meetup.svg)
 
+> **One-line summary:** `JSON.stringify` packs objects (and nested ones) into a JSON string, but it skips methods, symbols, and `undefined`, and it fails on circular references.
+
 ## [Excluding and transforming: replacer](#excluding-and-transforming-replacer)
+
+Sometimes plain stringify is not enough. This section shows how to filter or change values while converting, using the second argument called `replacer`.
 
 The full syntax of `JSON.stringify` is:
 
@@ -183,9 +191,9 @@ replacer
 space
 :   Amount of space to use for formatting
 
-Most of the time, `JSON.stringify` is used with the first argument only. But if we need to fine-tune the replacement process, like to filter out circular references, we can use the second argument of `JSON.stringify`.
+Most of the time, `JSON.stringify` is used with the first argument only. But if we need to fine-tune the process — for example, to filter out circular references — we can use the second argument.
 
-If we pass an array of properties to it, only these properties will be encoded.
+If we pass an array of property names, only those properties will be encoded. Everything else is dropped.
 
 For instance:
 
@@ -206,9 +214,9 @@ alert( JSON.stringify(meetup, ['title', 'participants']) );
 // {"title":"Conference","participants":[{},{}]}
 ```
 
-Here we are probably too strict. The property list is applied to the whole object structure. So the objects in `participants` are empty, because `name` is not in the list.
+Here we are probably too strict. The property list applies to the whole object structure, all the way down. The objects in `participants` come out empty, because `name` is not in the list.
 
-Let’s include in the list every property except `room.occupiedBy` that would cause the circular reference:
+Let’s include every property in the list, except `room.occupiedBy` — the one that would cause the circular reference:
 
 ```
 let room = {
@@ -237,7 +245,10 @@ Now everything except `occupiedBy` is serialized. But the list of properties is 
 
 Fortunately, we can use a function instead of an array as the `replacer`.
 
-The function will be called for every `(key, value)` pair and should return the “replaced” value, which will be used instead of the original one. Or `undefined` if the value is to be skipped.
+Think of the function as a guard at the door. It checks every `(key, value)` pair going through, and decides what happens:
+
+- return the “replaced” value — it will be used instead of the original one;
+- return `undefined` — the property is skipped.
 
 In our case, we can return `value` “as is” for everything except `occupiedBy`. To ignore `occupiedBy`, the code below returns `undefined`:
 
@@ -273,17 +284,21 @@ occupiedBy: [object Object]
 */
 ```
 
-Please note that `replacer` function gets every key/value pair including nested objects and array items. It is applied recursively. The value of `this` inside `replacer` is the object that contains the current property.
+Please note that the `replacer` function gets every key/value pair, including nested objects and array items. It is applied recursively. Inside `replacer`, `this` is the object that contains the current property.
 
 The first call is special. It is made using a special “wrapper object”: `{"": meetup}`. In other words, the first `(key, value)` pair has an empty key, and the value is the target object as a whole. That’s why the first line is `":[object Object]"` in the example above.
 
-The idea is to provide as much power for `replacer` as possible: it has a chance to analyze and replace/skip even the whole object if necessary.
+The idea is to give `replacer` as much power as possible: it can analyze and even replace or skip the whole object if needed.
+
+> **One-line summary:** Pass an array or a function as `replacer` to decide exactly which values get encoded and how.
 
 ## [Formatting: space](#formatting-space)
 
+By default, the JSON string comes out as one long line. Hard to read for humans. This section shows how to make it pretty, using the third argument.
+
 The third argument of `JSON.stringify(value, replacer, space)` is the number of spaces to use for pretty formatting.
 
-Previously, all stringified objects had no indents and extra spaces. That’s fine if we want to send an object over a network. The `space` argument is used exclusively for a nice output.
+Previously, all stringified objects had no indents and no extra spaces. That’s fine when we send an object over a network. The `space` argument is used exclusively for nice output.
 
 Here `space = 2` tells JavaScript to show nested objects on multiple lines, with indentation of 2 spaces inside an object:
 
@@ -321,13 +336,17 @@ alert(JSON.stringify(user, null, 2));
 */
 ```
 
-The third argument can also be a string. In this case, the string is used for indentation instead of a number of spaces.
+The third argument can also be a string. In that case, the string is used for indentation instead of a number of spaces.
 
-The `space` parameter is used solely for logging and nice-output purposes.
+Remember: the `space` parameter is used solely for logging and nice output. It doesn’t change the data itself.
+
+> **One-line summary:** The third argument `space` only makes the JSON string prettier for humans to read.
 
 ## [Custom “toJSON”](#custom-tojson)
 
-Like `toString` for string conversion, an object may provide method `toJSON` for to-JSON conversion. `JSON.stringify` automatically calls it if available.
+Some objects want to control their own JSON look. This section shows how, with a `toJSON` method.
+
+Like `toString` for string conversion, an object may provide a `toJSON` method for to-JSON conversion. It’s like the object carrying its own business card: whenever `JSON.stringify` meets it, the card is used automatically.
 
 For instance:
 
@@ -352,7 +371,7 @@ alert( JSON.stringify(meetup) );
 */
 ```
 
-Here we can see that `date` `(1)` became a string. That’s because all dates have a built-in `toJSON` method which returns such kind of string.
+Here we can see that `date` `(1)` became a string. That’s because all dates have a built-in `toJSON` method which returns such a string.
 
 Now let’s add a custom `toJSON` for our object `room` `(2)`:
 
@@ -380,11 +399,13 @@ alert( JSON.stringify(meetup) );
 */
 ```
 
-As we can see, `toJSON` is used both for the direct call `JSON.stringify(room)` and when `room` is nested in another encoded object.
+As we can see, `toJSON` is used both for the direct call `JSON.stringify(room)` and when `room` is nested inside another encoded object. One method, everywhere.
+
+> **One-line summary:** If an object has `toJSON`, `JSON.stringify` calls it automatically, both at top level and when nested.
 
 ## [JSON.parse](#json-parse)
 
-To decode a JSON-string, we need another method named [JSON.parse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse).
+We can pack objects into JSON. Now we need the way back. This section covers decoding, with [JSON.parse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse).
 
 The syntax:
 
@@ -419,7 +440,7 @@ let user = JSON.parse(userData);
 alert( user.friends[1] ); // 1
 ```
 
-The JSON may be as complex as necessary, objects and arrays can include other objects and arrays. But they must obey the same JSON format.
+The JSON may be as complex as necessary. Objects and arrays can include other objects and arrays. But everything must obey the same JSON format.
 
 Here are typical mistakes in hand-written JSON (sometimes we have to write it for debugging purposes):
 
@@ -433,13 +454,17 @@ let json = `{
 }`;
 ```
 
-Besides, JSON does not support comments. Adding a comment to JSON makes it invalid.
+One more quirk: JSON does not support comments. Adding a comment to JSON makes it invalid. Strict, but fair.
 
 There’s another format named [JSON5](https://json5.org/), which allows unquoted keys, comments etc. But this is a standalone library, not in the specification of the language.
 
-The regular JSON is that strict not because its developers are lazy, but to allow easy, reliable and very fast implementations of the parsing algorithm.
+The regular JSON is that strict for a reason. Not because its developers are lazy, but to allow easy, reliable and very fast implementations of the parsing algorithm.
+
+> **One-line summary:** `JSON.parse` turns a JSON string back into a value, but the string must follow the strict JSON format — double quotes, no comments.
 
 ## [Using reviver](#using-reviver)
+
+Here’s a real-world problem. Data comes back from the server as a JSON string. But some values — like dates — arrive as plain strings, not objects. This section fixes that with a “reviver” function.
 
 Imagine, we got a stringified `meetup` object from the server.
 
@@ -450,7 +475,7 @@ It looks like this:
 let str = '{"title":"Conference","date":"2017-11-30T12:00:00.000Z"}';
 ```
 
-…And now we need to *deserialize* it, to turn back into JavaScript object.
+…And now we need to *deserialize* it, to turn it back into a JavaScript object.
 
 Let’s do it by calling `JSON.parse`:
 
@@ -464,9 +489,9 @@ alert( meetup.date.getDate() ); // Error!
 
 Whoops! An error!
 
-The value of `meetup.date` is a string, not a `Date` object. How could `JSON.parse` know that it should transform that string into a `Date`?
+The value of `meetup.date` is a string, not a `Date` object. JSON has no memory of what the value used to be. How could `JSON.parse` know that it should transform that string into a `Date`? It can’t guess — unless we tell it.
 
-Let’s pass to `JSON.parse` the reviving function as the second argument, that returns all values “as is”, but `date` will become a `Date`:
+Let’s pass to `JSON.parse` a reviving function as the second argument. It returns all values “as is”, but `date` becomes a `Date`:
 
 ```
 let str = '{"title":"Conference","date":"2017-11-30T12:00:00.000Z"}';
@@ -479,7 +504,7 @@ let meetup = JSON.parse(str, function(key, value) {
 alert( meetup.date.getDate() ); // now works!
 ```
 
-By the way, that works for nested objects as well:
+By the way, that works for nested objects as well. The reviver runs on every pair, at any depth:
 
 ```
 let schedule = `{
@@ -497,13 +522,17 @@ schedule = JSON.parse(schedule, function(key, value) {
 alert( schedule.meetups[1].date.getDate() ); // works!
 ```
 
+> **One-line summary:** Pass a reviver function as the second argument of `JSON.parse` to turn plain strings (like dates) back into real objects.
+
 ## [Summary](#summary)
 
-- JSON is a data format that has its own independent standard and libraries for most programming languages.
+- JSON is a data format with its own independent standard, plus libraries for most programming languages.
 - JSON supports plain objects, arrays, strings, numbers, booleans, and `null`.
-- JavaScript provides methods [JSON.stringify](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) to serialize into JSON and [JSON.parse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) to read from JSON.
+- JavaScript provides [JSON.stringify](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/stringify) to serialize into JSON and [JSON.parse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) to read from JSON.
 - Both methods support transformer functions for smart reading/writing.
 - If an object has `toJSON`, then it is called by `JSON.stringify`.
+
+> **One-line summary:** `JSON.stringify` and `JSON.parse` are the two-way bridge between JavaScript objects and the universal JSON data format.
 
 ---
 
@@ -517,7 +546,7 @@ alert( schedule.meetups[1].date.getDate() ); // works!
 
 importance: 5
 
-Turn the `user` into JSON and then read it back into another variable.
+Turn the `user` into a JSON string, and then read it back into another variable.
 
 ```
 let user = {
@@ -537,15 +566,17 @@ let user = {
 let user2 = JSON.parse(JSON.stringify(user));
 ```
 
+> **One-line summary:** `JSON.parse(JSON.stringify(user))` makes a copy of the object by round-tripping it through JSON.
+
 ### [Exclude backreferences](#exclude-backreferences)
 
 importance: 5
 
-In simple cases of circular references, we can exclude an offending property from serialization by its name.
+In simple cases of circular references, we can drop an offending property from serialization by its name.
 
-But sometimes we can’t just use the name, as it may be used both in circular references and normal properties. So we can check the property by its value.
+But sometimes we can’t just use the name, because it may point both to circular references and to normal properties. Then we should check the property by its value instead.
 
-Write `replacer` function to stringify everything, but remove properties that reference `meetup`:
+Write a `replacer` function that stringifies everything, but removes properties that reference `meetup`:
 
 ```
 let room = {
@@ -604,4 +635,6 @@ alert( JSON.stringify(meetup, function replacer(key, value) {
 */
 ```
 
-Here we also need to test `key==""` to exclude the first call where it is normal that `value` is `meetup`.
+Here we also need to test `key==""` to exclude the first call, where it is normal that `value` is `meetup`.
+
+> **One-line summary:** In the replacer, return `undefined` for any value that equals `meetup` — that cuts off all circular references.

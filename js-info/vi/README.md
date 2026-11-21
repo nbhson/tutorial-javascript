@@ -6,11 +6,18 @@
 > Toàn bộ 175 bài leaf (không tính trang section) đã được fetch và chuyển sang Markdown, giữ nguyên ví dụ, hình ảnh, tasks & solutions.
 
 ## Cách đọc
-Mỗi thư mục `js/XX_.../` tương ứng 1 chương của javascript.info. Mỗi file `.md` có header `> Source: https://javascript.info/<slug>` và `<!-- fetched: YYYY-MM-DD -->`.
+
+Mục này hướng dẫn bạn bám cấu trúc mirror trong một nốt nhạc. Đọc để biết quy ước đặt tên thư mục/file và cách chạy thử ví dụ.
+
+Mỗi thư mục `js/XX_.../` tương ứng 1 chương của javascript.info. Mỗi file `.md` có header `> Source: https://javascript.info/<slug>` và `<!-- fetched: YYYY-MM-DD -->` — như tem nguồn hàng: nhìn tem là biết bài này "xuất xứ" ở đâu và được chép về ngày nào.
 
 Chạy ví dụ: mở file, copy code block và chạy `node` hoặc trong browser console.
 
+> **Tóm gọn 1 câu:** `js-info/` là tủ sách tham khảo 1:1 của javascript.info — cần tra gì thì vào đúng thư mục chương tương ứng, mỗi file có tem nguồn ngay đầu.
+
 ## Tổng quan 3 phần
+
+Mục này chụp toàn cảnh 3 phần và 28 chương của bản mirror. Đọc để biết mỗi chương nằm ở Part nào và có bao nhiêu bài.
 
 ### Part 1 — The JavaScript Language (14 chương, 76 bài)
 | Thư mục | Chương javascript.info | Số bài | Slugs |
@@ -53,7 +60,11 @@ Chạy ví dụ: mở file, copy code block và chạy `node` hoặc trong brows
 
 **Tổng cộng: 175 bài leaf + 27 trang section = 202 URLs tutorial (không tính tasks/about).**
 
+> **Cách đọc bảng này:** mỗi dòng là một thư mục chương; cột "Số bài" cho khối lượng, cột "Slugs" liệt kê các bài trong đó (slug chính là phần cuối của URL javascript.info). Đọc theo hướng: chọn chương muốn học ở cột Thư mục, rồi dò slug tương ứng để mở đúng file.
+
 ## Chi tiết từng bài (đã review 2026-09-14)
+
+Mục này là biên bản kiểm tra chất lượng mirror. Đọc để yên tâm rằng nội dung đã được đối chiếu với bản gốc, không thiếu không thừa.
 
 Tất cả 175 file đã được kiểm tra:
 - Giữ nguyên tiêu đề, anchors, code blocks, hình ảnh (`/article/...` giữ đường dẫn gốc)
@@ -72,9 +83,12 @@ Tất cả 175 file đã được kiểm tra:
 - Giữ nguyên cấu trúc song song với roadmap.sh (`00_…` → `21_…`) — `js/` là mirror javascript.info, không xung đột
 
 ## Tham khảo
+
 - javascript.info: https://javascript.info/
 - MDN: https://developer.mozilla.org/en-US/docs/Web/JavaScript
 - Roadmap: https://roadmap.sh/javascript
+
+> **Tóm gọn 1 câu:** `js-info/` là bản mirror 175 bài javascript.info đã kiểm tra đầy đủ — dùng làm tra cứu tham khảo, còn lộ trình chính của khóa vẫn nằm ở các thư mục đánh số bên ngoài.
 
 ---
 *Generated: 2026-09-14 — 175/175 articles mirrored, verified via tutorial/map + curl spot-checks*

@@ -6,6 +6,8 @@
 
 Trong phát triển web, chúng ta thường gặp dữ liệu nhị phân chủ yếu khi làm việc với tệp (tạo, tải lên, tải xuống). Một trường hợp sử dụng phổ biến khác là xử lý hình ảnh.
 
+Hãy tưởng tượng dữ liệu nhị phân như một thùng hàng toàn giấy vụn. Bạn không đọc được gì. Nhưng máy thì đọc được.
+
 Tất cả những điều này đều có thể thực hiện được trong JavaScript, và các phép toán nhị phân có hiệu suất cao.
 
 Tuy nhiên, có một chút nhầm lẫn vì có nhiều lớp đối tượng. Hãy điểm qua vài cái:
@@ -15,6 +17,8 @@ Tuy nhiên, có một chút nhầm lẫn vì có nhiều lớp đối tượng. 
 Dữ liệu nhị phân trong JavaScript được triển khai theo cách không tiêu chuẩn, so với các ngôn ngữ khác. Nhưng khi chúng ta nắm rõ mọi thứ, mọi thứ trở nên khá đơn giản.
 
 **Đối tượng nhị phân cơ bản là `ArrayBuffer` – một tham chiếu đến một vùng bộ nhớ liên tục có độ dài cố định.**
+
+Hãy nghĩ `ArrayBuffer` như một kho hàng đã chia sẵn ô. Kho có số ô cố định. Mỗi ô đúng một byte.
 
 Chúng ta tạo nó như sau:
 
@@ -37,7 +41,7 @@ Hãy loại bỏ một nguồn nhầm lẫn có thể. `ArrayBuffer` không có 
 
 **Để thao tác với `ArrayBuffer`, chúng ta cần sử dụng đối tượng "view".**
 
-Một đối tượng view không lưu trữ gì riêng biệt. Nó là "kính mát" đưa ra cách diễn giải các byte được lưu trữ trong `ArrayBuffer`.
+Một đối tượng view không lưu trữ gì riêng biệt. Nó là "kính mát" đưa ra cách diễn giải các byte được lưu trữ trong `ArrayBuffer`. Đeo kính xanh thì thấy xanh. Kính đỏ thì thấy đỏ. Byte vẫn nguyên, chỉ cách nhìn khác nhau.
 
 Ví dụ:
 
@@ -53,6 +57,8 @@ Vì vậy, dữ liệu nhị phân trong một `ArrayBuffer` 16 byte có thể �
 `ArrayBuffer` là đối tượng cốt lõi, là gốc rễ của mọi thứ, là dữ liệu nhị phân thô.
 
 Nhưng nếu chúng ta muốn ghi vào đó, hoặc lặp qua nó, về cơ bản là cho hầu hết mọi thao tác – chúng ta phải sử dụng view, ví dụ:
+
+> **Tóm gọn 1 câu:** `ArrayBuffer` chỉ là kho byte thô có kích thước cố định; muốn đọc hay ghi thì phải đeo "kính" (view) lên trước.
 
 ```
 let buffer = new ArrayBuffer(16); // tạo buffer có độ dài 16
@@ -75,6 +81,8 @@ for(let num of view) {
 
 ## [TypedArray](#typedarray)
 
+Mục này giới thiệu cả họ công cụ đọc-ghi buffer theo kiểu số. Bạn cần nó vì mọi thao tác thực tế đều đi qua một view như vậy.
+
 Thuật ngữ chung cho tất cả các view này (`Uint8Array`, `Uint32Array`, v.v.) là [TypedArray](https://tc39.github.io/ecma262/#sec-typedarray-objects). Chúng chia sẻ cùng một tập hợp các phương thức và thuộc tính.
 
 Xin lưu ý, không có constructor tên là `TypedArray`, đó chỉ là thuật ngữ "bao trùm" chung để đại diện cho một trong các view trên `ArrayBuffer`: `Int8Array`, `Uint8Array` và cứ thế, danh sách đầy đủ sẽ theo sau.
@@ -83,7 +91,7 @@ Khi bạn thấy thứ gì đó như `new TypedArray`, nó có nghĩa là bất 
 
 Các mảng kiểu (typed arrays) hoạt động giống như mảng thông thường: có chỉ mục và có thể lặp qua.
 
-Constructor của mảng kiểu (dù là `Int8Array` hay `Float64Array`) hoạt động khác nhau tùy thuộc vào kiểu đối số.
+Constructor của mảng kiểu (dù là `Int8Array` hay `Float64Array`) hoạt động khác nhau tùy thuộc vào kiểu đối số. Nó như một máy pha cà phê đa năng. Đổ vào gì thì ra nấy.
 
 Có 5 biến thể của đối số:
 
@@ -131,6 +139,8 @@ Chúng ta có thể tạo `TypedArray` trực tiếp, mà không đề cập đ�
 - `buffer` – tham chiếu đến `ArrayBuffer`.
 - `byteLength` – độ dài của `ArrayBuffer`.
 
+Hai thuộc tính này giống như nhãn trên thùng hàng. Nhãn cho biết thùng gốc ở đâu và thùng nặng bao nhiêu.
+
 Vì vậy, chúng ta luôn có thể di chuyển từ view này sang view khác:
 
 ```
@@ -153,9 +163,15 @@ Xin lưu ý, bất chấp các tên như `Int8Array`, không có kiểu đơn gi
 
 Điều đó là hợp lý, vì `Int8Array` không phải là mảng của các giá trị riêng lẻ này, mà là một view trên `ArrayBuffer`.
 
+> **Tóm gọn 1 câu:** `TypedArray` chỉ là tên gọi chung, không phải constructor; mỗi kiểu view đọc buffer theo cỡ số khác nhau (8/16/32 bit, có dấu hay không).
+
 ### [Hành vi vượt giới hạn](#out-of-bounds-behavior)
 
+Mục này trả lời câu hỏi: ghi số quá lớn vào view thì sao? Bạn cần biết để tránh kết quả "ma" không báo lỗi.
+
 Sao nếu chúng ta cố gắng ghi một giá trị vượt giới hạn vào mảng kiểu? Sẽ không có lỗi. Nhưng các bit thừa sẽ bị cắt bỏ.
+
+Giống như bình đựng đúng 1 lít nước. Rót 1,2 lít thì phần thừa tràn mất, bình vẫn chỉ còn 1 lít.
 
 Ví dụ, hãy thử đặt 256 vào `Uint8Array`. Ở dạng nhị phân, 256 là `100000000` (9 bit), nhưng `Uint8Array` chỉ cung cấp 8 bit cho mỗi giá trị, phạm vi có sẵn là từ 0 đến 255.
 
@@ -188,7 +204,11 @@ alert(uint8array[1]); // 1
 
 `Uint8ClampedArray` đặc biệt trong khía cạnh này, hành vi của nó khác biệt. Nó lưu 255 cho bất kỳ số nào lớn hơn 255, và 0 cho bất kỳ số âm nào. Hành vi đó hữu ích cho xử lý hình ảnh.
 
+> **Tóm gọn 1 câu:** Ghi số vượt phạm vi vào mảng kiểu thì bit thừa bị cắt âm thầm; chỉ `Uint8ClampedArray` mới "kẹp" về 255/0.
+
 ## [Phương thức TypedArray](#typedarray-methods)
+
+Mục này nói về các công cụ đi kèm mảng kiểu: cái nào dùng được, cái nào mất. Bạn cần nó để không gọi hàm "ma" trong code thật.
 
 `TypedArray` có các phương thức `Array` thông thường, với vài ngoại lệ đáng chú ý.
 
@@ -206,7 +226,11 @@ Có hai phương thức bổ sung:
 
 Các phương thức này cho phép chúng ta sao chép mảng kiểu, trộn chúng, tạo mảng mới từ các mảng hiện có, và cứ thế.
 
+> **Tóm gọn 1 câu:** Mảng kiểu dùng được gần như mọi hàm của `Array`, nhưng mất `splice`/`concat` và đổi lại có thêm `set` với `subarray`.
+
 ## [DataView](#dataview)
+
+Mục này giới thiệu loại view "đa năng" nhất. Bạn cần nó khi buffer chứa nhiều kiểu dữ liệu trộn lẫn nhau.
 
 [DataView](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/DataView) là một "untyped" view đặc biệt siêu linh hoạt trên `ArrayBuffer`. Nó cho phép truy cập dữ liệu ở bất kỳ offset nào với bất kỳ định dạng nào.
 
@@ -245,7 +269,13 @@ dataView.setUint32(0, 0); // đặt số 4 byte bằng 0, do đó đặt tất c
 
 `DataView` rất tuyệt khi chúng ta lưu trữ dữ liệu hỗn hợp định dạng trong cùng một buffer. Ví dụ, khi chúng ta lưu trữ một dãy các cặp (số nguyên 16-bit, số thập phân 32-bit), `DataView` cho phép truy cập chúng một cách dễ dàng.
 
+So sánh nhanh: TypedArray là đồng phục cả lớp — ai cũng mặc một kiểu. DataView là tủ đồ hỗn hợp — mỗi lần lấy ra một kiểu.
+
+> **Tóm gọn 1 câu:** `DataView` chọn định dạng lúc gọi phương thức (`.getUint16(i)`...), nên cực hợp khi buffer chứa dữ liệu nhiều kiểu trộn nhau.
+
 ## [Tóm tắt](#summary)
+
+Phần này gói lại toàn bài thành một bản đồ nhớ. Hãy giữ nó làm tờ ghi chú nhanh.
 
 `ArrayBuffer` là đối tượng cốt lõi, một tham chiếu đến vùng bộ nhớ liên tục có độ dài cố định.
 
@@ -267,6 +297,8 @@ Có hai thuật ngữ bổ sung nữa, được sử dụng trong mô tả các 
 
 Chúng ta sẽ thấy các thuật ngữ này trong các chương tiếp theo. `BufferSource` là một trong những thuật ngữ phổ biến nhất, vì nó có nghĩa là "bất kỳ loại dữ liệu nhị phân nào" – một `ArrayBuffer` hoặc view trên nó.
 
+> **Tóm gọn 1 câu:** `ArrayBuffer` là kho byte thô, TypedArray/DataView là kính để nhìn kho byte đó, và `BufferSource` là từ chung cho cả hai.
+
 Đây là bảng tra cứu nhanh:
 
 ![](/article/arraybuffer-binary-arrays/arraybuffer-view-buffersource.svg)
@@ -280,6 +312,8 @@ Chúng ta sẽ thấy các thuật ngữ này trong các chương tiếp theo. `
 ## [Bài tập](#tasks)
 
 ### [Ghép các mảng kiểu](#concatenate-typed-arrays)
+
+Mục này là bài thực hành ghép nhiều mảng kiểu thành một. Làm xong bạn sẽ thuộc `set` và cách đo tổng độ dài.
 
 Cho một mảng các `Uint8Array`, viết hàm `concat(arrays)` trả về kết quả ghép các mảng đó thành một mảng duy nhất.
 

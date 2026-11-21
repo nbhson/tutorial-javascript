@@ -6,7 +6,7 @@
 
 Word boundary `\b` là một phép thử, giống như `^` và `$`.
 
-Khi bộ máy regexp (module chương trình thực hiện tìm kiếm cho regexp) gặp `\b`, nó kiểm tra xem vị trí trong string có phải là word boundary không.
+Khi bộ máy regexp (module chương trình thực hiện tìm kiếm cho regexp) gặp `\b`, nó kiểm tra xem vị trí trong string có phải là word boundary không. Ví von: `\b` là "vạch sơn" đánh dấu ranh giới giữa từ và không-phải-từ — nó không phải ký tự, chỉ là vạch để bộ máy đứng vào soi xem hai bên có khác nhóm không.
 
 Có ba vị trí khác nhau được xem là word boundary:
 
@@ -40,7 +40,7 @@ alert( "Hello, Java!".match(/\bHell\b/) );  // null (không match)
 alert( "Hello, Java!".match(/\bJava!\b/) ); // null (không match)
 ```
 
-Chúng ta có thể dùng `\b` không chỉ với từ mà còn với chữ số.
+Chúng ta có thể dùng `\b` không chỉ với từ mà còn với chữ số — "ranh giới từ" hoạt động với mọi thứ thuộc nhóm `\w`, kể cả số.
 
 Ví dụ, pattern `\b\d\d\b` tìm các số có 2 chữ số độc lập. Nói cách khác, nó tìm các số 2 chữ số được bao quanh bởi các ký tự khác với `\w`, chẳng hạn như khoảng trắng hay dấu câu (hoặc đầu/cuối văn bản).
 
@@ -80,3 +80,5 @@ P.P.S. Regexp không được match `123:456`.
 ```
 alert( "Breakfast at 09:00 in the room 123:456.".match( /\b\d\d:\d\d\b/ ) ); // 09:00
 ```
+
+> **Tóm gọn 1 câu:** `\b` là "vạch sơn ranh giới từ" — dùng để bao quanh pattern nhằm bắt đúng từ/số nguyên vẹn, không dính mảnh ghép từ từ lớn hơn.

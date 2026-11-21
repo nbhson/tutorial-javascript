@@ -4,11 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Một đối tượng `Proxy` bọc một đối tượng khác và chặn các thao tác, như đọc/ghi thuộc tính và các thao tác khác, tùy chọn xử lý chúng một cách độc lập, hoặc cho phép đối tượng xử lý chúng một cách trong suốt.
+Hãy hình dung `Proxy` như một "người gác cổng": nó đứng trước một đối tượng khác, mọi thao tác đọc/ghi thuộc tính đều phải đi qua nó. Người gác cổng có thể tự xử lý, hoặc để yên cho đối tượng bên trong tự lo.
 
-Proxies được sử dụng trong nhiều thư viện và một số framework trình duyệt. Chúng ta sẽ thấy nhiều ứng dụng thực tế trong bài viết này.
+Proxies được dùng nhiều trong các thư viện và framework trình duyệt. Bài này sẽ chỉ ra từng ứng dụng thực tế một.
 
 ## [Proxy](#proxy)
+
+Mục này giải thích `Proxy` hoạt động ra sao và cách "bắt" các thao tác trên nó. Hiểu được cái này thì mọi ví dụ sau mới dễ vào.
+
+Giống như bọc một món quà bằng lớp giấy — người nhận vẫn cầm được món quà, nhưng lớp giấy có thể làm thêm gì đó trên đường đi.
 
 Cú pháp:
 
@@ -16,10 +20,10 @@ Cú pháp:
 let proxy = new Proxy(target, handler)
 ```
 
-- `target` – là đối tượng để bọc, có thể là bất cứ thứ gì, bao gồm cả hàm.
-- `handler` – cấu hình proxy: một đối tượng với "traps", các phương thức chặn các thao tác. – ví dụ trap `get` để đọc một thuộc tính của `target`, trap `set` để ghi thuộc tính vào `target`, và vân vân.
+- `target` – đối tượng muốn bọc. Bất cứ thứ gì cũng được, kể cả hàm.
+- `handler` – bộ cài đặt cho proxy. Nó là một đối tượng chứa các "traps" — những hàm chặn thao tác. Ví dụ: trap `get` bắt việc đọc thuộc tính, trap `set` bắt việc ghi thuộc tính, v.v.
 
-Đối với các thao tác trên `proxy`, nếu có trap tương ứng trong `handler`, thì nó sẽ chạy, và proxy có cơ hội xử lý nó, nếu không thì thao tác được thực hiện trên `target`.
+"Trap" nghĩa là "bẫy". Mỗi thao tác trên `proxy` đi qua các bẫy này. Có bẫy tương ứng thì nó chạy và proxy được quyền xử lý. Không có thì thao tác được chuyển thẳng sang `target`, như thể proxy không tồn tại.
 
 Như một ví dụ khởi đầu, hãy tạo một proxy không có trap nào:
 
@@ -35,27 +39,27 @@ alert(proxy.test); // 5, chúng ta có thể đọc nó từ proxy (2)
 for(let key in proxy) alert(key); // test, iteration hoạt động (3)
 ```
 
-Vì không có trap nào, tất cả các thao tác trên `proxy` được chuyển tiếp đến `target`.
+Vì không có trap nào, mọi thao tác trên `proxy` được chuyển thẳng đến `target`.
 
-1. Thao tác ghi `proxy.test=` đặt giá trị lên `target`.
-2. Thao tác đọc `proxy.test` trả về giá trị từ `target`.
-3. Iteration qua `proxy` trả về giá trị từ `target`.
+1. Ghi `proxy.test=` thì giá trị nằm trên `target`.
+2. Đọc `proxy.test` thì lấy giá trị từ `target`.
+3. Duyệt qua `proxy` cũng lấy từ `target`.
 
-Như chúng ta có thể thấy, không có trap nào, `proxy` là một wrapper trong suốt xung quanh `target`.
+Không có trap nào thì `proxy` chỉ là một lớp bọc trong suốt quanh `target`.
 
 ![](/article/proxy/proxy.svg)
 
-`Proxy` là một đối tượng "exotic" đặc biệt. Nó không có thuộc tính riêng. Với `handler` trống, nó chuyển tiếp các thao tác một cách trong suốt đến `target`.
+`Proxy` là một đối tượng "exotic" đặc biệt. Nó không có thuộc tính riêng. Với `handler` trống, nó chuyển tiếp mọi thao tác trong suốt đến `target`.
 
-Để kích hoạt nhiều khả năng hơn, hãy thêm traps.
+Để mở nhiều khả năng hơn, hãy thêm traps vào.
 
 Chúng ta có thể chặn những gì?
 
-Đối với hầu hết các thao tác trên đối tượng, có một "phương thức nội bộ" trong đặc tả JavaScript mô tả cách nó hoạt động ở mức thấp nhất. Ví dụ `[[Get]]`, phương thức nội bộ để đọc thuộc tính, `[[Set]]`, phương thức nội bộ để ghi thuộc tính, và vân vân. Các phương thức này chỉ được sử dụng trong đặc tả, chúng ta không thể gọi chúng trực tiếp bằng tên.
+Hầu hết mọi thao tác trên đối tượng đều có một "phương thức nội bộ" trong đặc tả JavaScript, mô tả cách nó chạy ở mức thấp nhất. Ví dụ: `[[Get]]` để đọc thuộc tính, `[[Set]]` để ghi thuộc tính, v.v. Các phương thức này chỉ có trong đặc tả. Chúng ta không thể gọi chúng trực tiếp.
 
-Proxy traps chặn các lời gọi của các phương thức này. Chúng được liệt kê trong [đặc tả Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) và trong bảng dưới đây.
+Hãy tưởng tượng đặc tả là "sơ đồ dây điện" của JavaScript. Proxy traps chính là chỗ ta được phép cắm vào dây. Chúng được liệt kê trong [đặc tả Proxy](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots) và trong bảng dưới đây.
 
-Đối với mỗi phương thức nội bộ, có một trap trong bảng này: tên của phương thức mà chúng ta có thể thêm vào tham số `handler` của `new Proxy` để chặn thao tác:
+Mỗi phương thức nội bộ có một trap tương ứng. Đó là tên phương thức ta thêm vào tham số `handler` của `new Proxy` để chặn thao tác:
 
 | Phương thức nội bộ | Phương thức Handler | Kích hoạt khi… |
 | --- | --- | --- |
@@ -73,43 +77,49 @@ Proxy traps chặn các lời gọi của các phương thức này. Chúng đư
 | `[[GetOwnProperty]]` | `getOwnPropertyDescriptor` | [Object.getOwnPropertyDescriptor](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyDescriptor), `for..in`, `Object.keys/values/entries` |
 | `[[OwnPropertyKeys]]` | `ownKeys` | [Object.getOwnPropertyNames](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertyNames), [Object.getOwnPropertySymbols](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/getOwnPropertySymbols), `for..in`, `Object.keys/values/entries` |
 
+> **Cách đọc bảng này:** cột 1 là tên "phương thức nội bộ" trong đặc tả (đặt trong `[[...]]`), cột 2 là tên trap ta đặt trong `handler`, cột 3 là thao tác nào trên code sẽ kích hoạt trap đó. Ví dụ: muốn bắt mọi lần đọc thuộc tính, thêm trap `get` vào handler.
+
 Các bất biến (Invariants)
 
-JavaScript thực thi một số bất biến – các điều kiện phải được thỏa mãn bởi các phương thức nội bộ và traps.
+JavaScript thực thi một số bất biến – tức những quy tắc mà phương thức nội bộ và traps bắt buộc phải tuân theo.
 
-Hầu hết trong số chúng là cho các giá trị trả về:
+Phần lớn liên quan đến giá trị trả về:
 
-- `[[Set]]` phải trả về `true` nếu giá trị được ghi thành công, nếu không thì `false`.
-- `[[Delete]]` phải trả về `true` nếu giá trị bị xóa thành công, nếu không thì `false`.
-- …và tương tự, chúng ta sẽ thấy thêm trong các ví dụ dưới đây.
+- `[[Set]]` phải trả về `true` nếu ghi thành công, nếu không thì `false`.
+- `[[Delete]]` phải trả về `true` nếu xóa thành công, nếu không thì `false`.
+- …và tương tự, ta sẽ thấy thêm trong các ví dụ dưới đây.
 
-Có một số bất biến khác, như:
+Một số bất biến khác, như:
 
-- `[[GetPrototypeOf]]`, áp dụng cho đối tượng proxy phải trả về cùng giá trị như `[[GetPrototypeOf]]` áp dụng cho đối tượng target của proxy. Nói cách khác, đọc prototype của proxy phải luôn trả về prototype của đối tượng target.
+- `[[GetPrototypeOf]]` áp dụng cho proxy phải trả về cùng giá trị như khi áp dụng cho target. Nói đơn giản: đọc prototype của proxy thì luôn ra prototype của đối tượng target.
 
-Traps có thể chặn các thao tác này, nhưng chúng phải tuân theo các quy tắc này.
+Traps có thể chặn các thao tác này, nhưng phải tuân theo các quy tắc trên.
 
-Các bất biến đảm bảo hành vi đúng và nhất quán của các tính năng ngôn ngữ. Danh sách đầy đủ các bất biến có trong [đặc tả](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots). Bạn sẽ không vi phạm chúng nếu bạn không làm điều gì đó kỳ lạ.
+Các bất biến giúp ngôn ngữ chạy đúng và nhất quán. Danh sách đầy đủ nằm trong [đặc tả](https://tc39.es/ecma262/#sec-proxy-object-internal-methods-and-internal-slots). Bạn chỉ vi phạm chúng nếu làm điều gì đó kỳ lạ.
 
 Hãy xem cách nó hoạt động trong các ví dụ thực tế.
 
+> **Tóm gọn 1 câu:** Proxy bọc một đối tượng và chặn các thao tác qua "traps" trong handler — không có trap thì thao tác được chuyển thẳng sang đối tượng gốc, có trap thì phải tuân theo các bất biến của đặc tả.
+
 ## [Giá trị mặc định với trap "get"](#default-value-with-get-trap)
+
+Mục này cho thấy cách dùng trap `get` để gán giá trị dự phòng khi dữ liệu không tồn tại — một trong những cách dùng Proxy phổ biến nhất.
 
 Các trap phổ biến nhất là để đọc/ghi thuộc tính.
 
-Để chặn đọc, `handler` nên có phương thức `get(target, property, receiver)`.
+Để chặn việc đọc, `handler` cần có phương thức `get(target, property, receiver)`.
 
-Nó kích hoạt khi một thuộc tính được đọc, với các đối số sau:
+Nó chạy mỗi khi một thuộc tính được đọc, với các đối số:
 
-- `target` – là đối tượng target, đối tượng được truyền làm đối số đầu tiên cho `new Proxy`,
+- `target` – đối tượng gốc, được truyền làm đối số đầu tiên cho `new Proxy`,
 - `property` – tên thuộc tính,
-- `receiver` – nếu thuộc tính target là getter, thì `receiver` là đối tượng sẽ được sử dụng làm `this` trong lời gọi của nó. Thường thì đó là đối tượng `proxy` chính nó (hoặc đối tượng kế thừa từ nó, nếu chúng ta kế thừa từ proxy). Hiện tại chúng ta không cần đối số này, vì vậy nó sẽ được giải thích chi tiết hơn sau.
+- `receiver` – nếu thuộc tính của target là getter, thì `receiver` là đối tượng dùng làm `this` khi getter chạy. Thường là chính đối tượng `proxy` (hoặc đối tượng kế thừa từ nó). Hiện tại chưa cần bận tâm đến nó, chi tiết sẽ có sau.
 
-Hãy sử dụng `get` để triển khai các giá trị mặc định cho một đối tượng.
+Hãy dùng `get` để làm "giá trị mặc định" cho một đối tượng.
 
-Chúng ta sẽ tạo một mảng số trả về `0` cho các giá trị không tồn tại.
+Ví dụ đời thường: tủ lạnh hết trứng thì vẫn báo "còn 0 quả" thay vì "không có kệ trứng". Ta sẽ tạo một mảng số trả về `0` cho các vị trí không tồn tại.
 
-Thông thường khi ai đó cố gắng lấy một mục mảng không tồn tại, họ nhận được `undefined`, nhưng chúng ta sẽ bọc một mảng thông thường vào proxy chặn đọc và trả về `0` nếu không có thuộc tính đó:
+Bình thường, lấy một phần tử mảng không tồn tại sẽ ra `undefined`. Ta bọc mảng vào proxy chặn việc đọc, và trả về `0` nếu không có phần tử đó:
 
 ```
 let numbers = [0, 1, 2];
@@ -128,11 +138,11 @@ alert( numbers[1] ); // 1
 alert( numbers[123] ); // 0 (không có mục đó)
 ```
 
-Như chúng ta có thể thấy, điều đó khá dễ dàng với trap `get`.
+Như vậy, làm điều này với trap `get` khá dễ.
 
-Chúng ta có thể sử dụng `Proxy` để triển khai bất kỳ logic nào cho các "giá trị mặc định".
+Với `Proxy`, ta có thể cài bất kỳ logic "giá trị mặc định" nào.
 
-Hãy tưởng tượng chúng ta có một từ điển, với các cụm từ và bản dịch của chúng:
+Hãy tưởng tượng một từ điển, chứa các cụm từ và bản dịch của chúng:
 
 ```
 let dictionary = {
@@ -144,9 +154,9 @@ alert( dictionary['Hello'] ); // Hola
 alert( dictionary['Welcome'] ); // undefined
 ```
 
-Hiện tại, nếu không có cụm từ, đọc từ `dictionary` trả về `undefined`. Nhưng trong thực tế, để lại một cụm từ không dịch thường tốt hơn `undefined`. Vì vậy hãy làm cho nó trả về cụm từ chưa dịch trong trường hợp đó thay vì `undefined`.
+Hiện tại, tra cụm từ không có trong từ điển sẽ ra `undefined`. Nhưng thực tế, trả về cụm từ chưa dịch thường tốt hơn `undefined`. Vậy hãy làm cho nó trả về chính cụm từ đó thay vì `undefined`.
 
-Để đạt được điều đó, chúng ta sẽ bọc `dictionary` trong một proxy chặn các thao tác đọc:
+Muốn vậy, ta bọc `dictionary` vào một proxy chặn mọi thao tác đọc:
 
 ```
 let dictionary = {
@@ -179,24 +189,28 @@ Xin lưu ý cách proxy ghi đè biến:
 dictionary = new Proxy(dictionary, ...);
 ```
 
-Proxy nên thay thế hoàn toàn đối tượng target ở mọi nơi. Không ai nên tham chiếu đến đối tượng target sau khi nó đã được proxy. Nếu không thì dễ gây nhầm lẫn.
+Proxy nên thay thế hoàn toàn đối tượng target ở mọi nơi. Không ai nên còn giữ tham chiếu đến đối tượng target chưa được proxy. Nếu không thì rất dễ gây nhầm lẫn.
+
+> **Tóm gọn 1 câu:** Trap `get` cho phép ta quyết định trả về gì khi đọc thuộc tính — dùng nó để làm giá trị mặc định, và nhớ ghi đè luôn biến gốc bằng proxy.
 
 ## [Xác thực với trap "set"](#validation-with-set-trap)
 
-Hãy nói chúng ta muốn một mảng chỉ dành cho số. Nếu một giá trị loại khác được thêm vào, sẽ có lỗi.
+Mục này chỉ cách dùng trap `set` để chặn dữ liệu bẩn — như bảo vệ cổng, không cho thứ lạ lọt vào.
 
-Trap `set` kích hoạt khi một thuộc tính được ghi.
+Giả sử ta muốn một mảng chỉ chấp nhận số. Ai cố thêm kiểu dữ liệu khác thì phải báo lỗi.
+
+Trap `set` chạy mỗi khi một thuộc tính được ghi.
 
 `set(target, property, value, receiver)`:
 
-- `target` – là đối tượng target, đối tượng được truyền làm đối số đầu tiên cho `new Proxy`,
+- `target` – đối tượng gốc, được truyền làm đối số đầu tiên cho `new Proxy`,
 - `property` – tên thuộc tính,
-- `value` – giá trị thuộc tính,
-- `receiver` – giống như trap `get`, chỉ quan trọng đối với các thuộc tính setter.
+- `value` – giá trị đang được ghi,
+- `receiver` – giống trap `get`, chỉ quan trọng với các thuộc tính setter.
 
-Trap `set` nên trả về `true` nếu việc ghi thành công, và `false` nếu không (kích hoạt `TypeError`).
+Trap `set` phải trả về `true` nếu ghi thành công, và `false` nếu không (khi đó sẽ có `TypeError`).
 
-Hãy sử dụng nó để xác thực các giá trị mới:
+Dùng nó để kiểm tra giá trị mới như sau:
 
 ```
 let numbers = [];
@@ -221,34 +235,38 @@ numbers.push("test"); // TypeError ('set' on proxy returned false)
 alert("This line is never reached (error in the line above)");
 ```
 
-Xin lưu ý: functionality tích hợp sẵn của arrays vẫn đang hoạt động! Giá trị được thêm bởi `push`. Thuộc tính `length` tự động tăng khi các giá trị được thêm. Proxy của chúng ta không phá vỡ bất kỳ thứ gì.
+Xin lưu ý: chức năng tích hợp sẵn của array vẫn chạy bình thường! `push` vẫn thêm giá trị. Thuộc tính `length` vẫn tự tăng khi thêm phần tử. Proxy không phá vỡ bất cứ thứ gì.
 
-Chúng ta không phải ghi đè các phương thức thêm giá trị của mảng như `push` và `unshift`, và vân vân, để thêm kiểm tra vào đó, vì nội bộ chúng sử dụng thao tác `[[Set]]` được proxy chặn.
+Ta không cần ghi đè các phương thức thêm phần tử như `push`, `unshift`… để thêm kiểm tra. Vì bên trong chúng dùng thao tác `[[Set]]`, và thao tác đó đã bị proxy chặn từ trước.
 
-Vì vậy mã sạch và gọn gàng.
+Vậy nên mã rất sạch và gọn.
 
 Đừng quên trả về `true`
 
 Như đã nói ở trên, có các bất biến cần tuân thủ.
 
-Đối với `set`, nó phải trả về `true` cho việc ghi thành công.
+Với `set`, phải trả về `true` khi ghi thành công.
 
-Nếu chúng ta quên làm vậy hoặc trả về bất kỳ giá trị falsy nào, thao tác sẽ kích hoạt `TypeError`.
+Quên làm vậy, hoặc trả về giá trị falsy nào đó, thì thao tác sẽ ném `TypeError`.
+
+> **Tóm gọn 1 câu:** Trap `set` là trạm kiểm soát khi ghi dữ liệu: trả về `true` nếu hợp lệ, `false` nếu muốn từ chối — và đừng quên trả về `true`.
 
 ## [Iteration với "ownKeys" và "getOwnPropertyDescriptor"](#iteration-with-ownkeys-and-getownpropertydescriptor)
 
-`Object.keys`, vòng lặp `for..in` và hầu hết các phương thức khác lặp qua các thuộc tính đối tượng sử dụng phương thức nội bộ `[[OwnPropertyKeys]]` (được chặn bởi trap `ownKeys`) để nhận danh sách các thuộc tính.
+Mục này giải thích cách chặn việc "liệt kê" thuộc tính — tức kiểm soát danh sách key mà `for..in` hay `Object.keys` nhìn thấy.
+
+`Object.keys`, vòng lặp `for..in` và hầu hết các phương thức lặp qua thuộc tính đều dùng phương thức nội bộ `[[OwnPropertyKeys]]` (bị chặn bởi trap `ownKeys`) để lấy danh sách thuộc tính.
 
 Các phương thức này khác nhau ở chi tiết:
 
 - `Object.getOwnPropertyNames(obj)` trả về các key không-symbol.
 - `Object.getOwnPropertySymbols(obj)` trả về các key symbol.
 - `Object.keys/values()` trả về các key/value không-symbol với cờ `enumerable` (các cờ thuộc tính được giải thích trong bài viết [Cờ và mô tả thuộc tính](/property-descriptors)).
-- `for..in` lặp qua các key không-symbol với cờ `enumerable`, và cũng bao gồm các key prototype.
+- `for..in` lặp qua các key không-symbol với cờ `enumerable`, và cả các key prototype nữa.
 
-…Nhưng tất cả chúng đều bắt đầu với danh sách đó.
+…Nhưng tất cả đều xuất phát từ danh sách đó.
 
-Trong ví dụ dưới đây chúng ta sử dụng trap `ownKeys` để làm cho vòng lặp `for..in` qua `user`, và cũng `Object.keys` và `Object.values`, bỏ qua các thuộc tính bắt đầu bằng dấu gạch dưới `_`:
+Ví dụ dưới đây dùng trap `ownKeys` để làm cho `for..in` qua `user`, cùng `Object.keys` và `Object.values`, bỏ qua các thuộc tính bắt đầu bằng dấu gạch dưới `_`:
 
 ```
 let user = {
@@ -271,9 +289,9 @@ alert( Object.keys(user) ); // name,age
 alert( Object.values(user) ); // John,30
 ```
 
-Cho đến nay, nó hoạt động.
+Cho đến nay, nó chạy ổn.
 
-Mặc dù, nếu chúng ta trả về một key không tồn tại trong đối tượng, `Object.keys` sẽ không liệt kê nó:
+Nhưng nếu ta trả về một key không tồn tại trong đối tượng, `Object.keys` sẽ không liệt kê nó:
 
 ```
 let user = { };
@@ -287,11 +305,11 @@ user = new Proxy(user, {
 alert( Object.keys(user) ); // <empty>
 ```
 
-Tại sao? Lý do đơn giản: `Object.keys` chỉ trả về các thuộc tính với cờ `enumerable`. Để kiểm tra nó, nó gọi phương thức nội bộ `[[GetOwnProperty]]` cho mọi thuộc tính để nhận [mô tả của nó](/property-descriptors). Và ở đây, vì không có thuộc tính, mô tả của nó trống, không có cờ `enumerable`, vì vậy nó bị bỏ qua.
+Tại sao? Lý do đơn giản: `Object.keys` chỉ trả về thuộc tính có cờ `enumerable`. Để kiểm tra, nó gọi phương thức nội bộ `[[GetOwnProperty]]` cho từng thuộc tính để lấy [mô tả của nó](/property-descriptors). Ở đây không có thuộc tính nào, nên mô tả trống, không có cờ `enumerable`, và nó bị bỏ qua.
 
-Để `Object.keys` trả về một thuộc tính, chúng ta cần nó tồn tại trong đối tượng, với cờ `enumerable`, hoặc chúng ta có thể chặn các lời gọi đến `[[GetOwnProperty]]` (trap `getOwnPropertyDescriptor` làm điều đó), và trả về một mô tả với `enumerable: true`.
+Muốn `Object.keys` trả về một thuộc tính, nó phải tồn tại thật trong đối tượng với cờ `enumerable`. Hoặc ta chặn luôn `[[GetOwnProperty]]` (trap `getOwnPropertyDescriptor` làm việc đó) và trả về một mô tả với `enumerable: true`.
 
-Đây là một ví dụ về điều đó:
+Đây là ví dụ:
 
 ```
 let user = { };
@@ -314,13 +332,17 @@ user = new Proxy(user, {
 alert( Object.keys(user) ); // a, b, c
 ```
 
-Hãy ghi nhớ một lần nữa: chúng ta chỉ cần chặn `[[GetOwnProperty]]` nếu thuộc tính không có trong đối tượng.
+Hãy ghi nhớ lần nữa: chỉ cần chặn `[[GetOwnProperty]]` khi thuộc tính không có sẵn trong đối tượng.
+
+> **Tóm gọn 1 câu:** Trap `ownKeys` kiểm soát danh sách key được liệt kê, nhưng key "ảo" chỉ hiện ra nếu trap `getOwnPropertyDescriptor` trả về mô tả có `enumerable: true`.
 
 ## [Thuộc tính được bảo vệ với "deleteProperty" và các trap khác](#protected-properties-with-deleteproperty-and-other-traps)
 
-Có một quy ước phổ biến rằng các thuộc tính và phương thức có tiền tố là dấu gạch dưới `_` là thuộc tính nội bộ. Chúng không nên được truy cập từ bên ngoài đối tượng.
+Mục này cho thấy cách dùng nhiều trap cùng lúc để "khoá cửa" các thuộc tính nhạy cảm.
 
-Về mặt kỹ thuật điều đó có thể:
+Có một quy ước phổ biến: thuộc tính và phương thức có tiền tố `_` là thuộc tính nội bộ. Chúng không nên bị truy cập từ bên ngoài.
+
+Về mặt kỹ thuật, vẫn truy cập được:
 
 ```
 let user = {
@@ -331,14 +353,14 @@ let user = {
 alert(user._password); // secret
 ```
 
-Hãy sử dụng proxies để ngăn chặn bất kỳ truy cập nào vào các thuộc tính bắt đầu với `_`.
+Hãy dùng proxies để chặn mọi truy cập vào thuộc tính bắt đầu bằng `_`.
 
-Chúng ta sẽ cần các traps:
+Ta cần các traps sau:
 
-- `get` để ném lỗi khi đọc thuộc tính như vậy,
+- `get` để ném lỗi khi đọc,
 - `set` để ném lỗi khi ghi,
 - `deleteProperty` để ném lỗi khi xóa,
-- `ownKeys` để loại bỏ các thuộc tính bắt đầu với `_` khỏi `for..in` và các phương thức như `Object.keys`.
+- `ownKeys` để loại các thuộc tính `_` khỏi `for..in` và các phương thức như `Object.keys`.
 
 Đây là mã:
 
@@ -406,9 +428,9 @@ get(target, prop) {
 }
 ```
 
-Tại sao chúng ta cần một hàm để gọi `value.bind(target)`?
+Tại sao cần gọi `value.bind(target)`?
 
-Lý do là các phương thức đối tượng, chẳng hạn như `user.checkPassword()`, phải có thể truy cập `_password`:
+Lý do: các phương thức đối tượng, chẳng hạn `user.checkPassword()`, vẫn phải đọc được `_password`:
 
 ```
 user = {
@@ -420,27 +442,31 @@ user = {
 }
 ```
 
-Một lời gọi đến `user.checkPassword()` nhận proxied `user` làm `this` (đối tượng trước dấu chấm trở thành `this`), vì vậy khi nó cố gắng truy cập `this._password`, trap `get` kích hoạt (nó kích hoạt khi bất kỳ thuộc tính nào được đọc) và ném lỗi.
+Khi gọi `user.checkPassword()`, `this` là đối tượng `user` đã được proxy (đối tượng trước dấu chấm trở thành `this`). Vậy khi nó đọc `this._password`, trap `get` kích hoạt (nó kích hoạt với mọi lần đọc thuộc tính) và ném lỗi.
 
-Vì vậy chúng ta bind ngữ cảnh của các phương thức đối tượng với đối tượng gốc, `target`, ở dòng `(*)`. Sau đó các cuộc gọi tiếp theo sẽ sử dụng `target` làm `this`, không có trap nào.
+Vì vậy ở dòng `(*)`, ta bind ngữ cảnh của các phương thức về đối tượng gốc `target`. Các lần gọi sau sẽ dùng `target` làm `this`, đi ngang qua mọi trap.
 
-Giải pháp đó thường hoạt động, nhưng không lý tưởng, vì một phương thức có thể chuyển đối tượng không được bọc đi đâu đó, và sau đó chúng ta sẽ bị rối: đâu là đối tượng gốc, và đâu là đối tượng đã được proxy?
+Giải pháp này thường chạy ổn, nhưng không hoàn hảo: một phương thức có thể đẩy đối tượng chưa bọc đi đâu đó, và lúc đó ta bị rối — đâu là bản gốc, đâu là bản đã proxy?
 
-Bên cạnh đó, một đối tượng có thể được proxy nhiều lần (nhiều proxy có thể thêm các "tinh chỉnh" khác nhau vào đối tượng), và nếu chúng ta chuyển một đối tượng chưa được bọc đến một phương thức, có thể có hậu quả không mong muốn.
+Hơn nữa, một đối tượng có thể được proxy nhiều lần (nhiều proxy thêm các "tinh chỉnh" khác nhau). Nếu ta chuyển đối tượng chưa bọc vào một phương thức, hậu quả khó lường.
 
-Vì vậy, proxy như vậy không nên được sử dụng ở mọi nơi.
+Vậy proxy kiểu này không nên dùng tràn lan.
 
 Thuộc tính riêng của class
 
-Các engine JavaScript hiện đại hỗ trợ native các thuộc tính riêng trong classes, có tiền tố `#`. Chúng được mô tả trong bài viết [Thuộc tính và phương thức riêng và được bảo vệ](/private-protected-properties-methods). Không cần proxy.
+Các engine JavaScript hiện đại hỗ trợ sẵn thuộc tính riêng trong class, với tiền tố `#`. Chúng được mô tả trong bài viết [Thuộc tính và phương thức riêng và được bảo vệ](/private-protected-properties-methods). Không cần proxy.
 
-Những thuộc tính đó có các vấn đề riêng của chúng. Cụ thể, chúng không được kế thừa.
+Nhưng những thuộc tính đó cũng có vấn đề riêng: chúng không được kế thừa.
+
+> **Tóm gọn 1 câu:** Kết hợp `get`, `set`, `deleteProperty` và `ownKeys` để chặn mọi đường tiếp cận thuộc tính `_`, nhớ bind phương thức về target để phương thức nội bộ vẫn đọc được dữ liệu riêng.
 
 ## ["Có trong khoảng" với trap "has"](#in-range-with-has-trap)
 
-Hãy xem thêm các ví dụ.
+Mục này minh họa trap `has` — biến toán tử `in` thành một phép kiểm tra theo ý muốn của ta.
 
-Chúng ta có một đối tượng range:
+Xem thêm một ví dụ nữa.
+
+Ta có một đối tượng range:
 
 ```
 let range = {
@@ -449,14 +475,14 @@ let range = {
 };
 ```
 
-Chúng ta muốn sử dụng toán tử `in` để kiểm tra rằng một số nằm trong `range`.
+Ta muốn dùng toán tử `in` để kiểm tra một số có nằm trong `range` hay không.
 
-Trap `has` chặn các cuộc gọi `in`.
+Trap `has` chặn các phép gọi `in`.
 
 `has(target, property)`
 
-- `target` – là đối tượng target, được truyền làm đối số đầu tiên cho `new Proxy`,
-- `property` – tên thuộc tính
+- `target` – đối tượng gốc, được truyền làm đối số đầu tiên cho `new Proxy`,
+- `property` – tên thuộc tính.
 
 Đây là bản demo:
 
@@ -476,23 +502,27 @@ alert(5 in range); // true
 alert(50 in range); // false
 ```
 
-Sugar cú pháp đẹp, phải không? Và rất dễ triển khai.
+Cú pháp "ngọt" như đường, phải không? Và làm cũng rất dễ.
+
+> **Tóm gọn 1 câu:** Trap `has` chặn toán tử `in`, cho phép định nghĩa lại ý nghĩa của "có trong…" — ví dụ kiểm tra một số có nằm trong khoảng hay không.
 
 ## [Bọc hàm: "apply"](#proxy-apply)
 
-Chúng ta có thể bọc một proxy xung quanh một hàm.
+Mục này chỉ cách bọc một hàm bằng proxy — và vì sao nó hơn hẳn cách viết hàm wrapper thủ công.
 
-Trap `apply(target, thisArg, args)` xử lý việc gọi một proxy như một hàm:
+Ta có thể bọc proxy quanh một hàm.
 
-- `target` là đối tượng target (hàm là một đối tượng trong JavaScript),
-- `thisArg` là giá trị của `this`.
-- `args` là danh sách các đối số.
+Trap `apply(target, thisArg, args)` xử lý việc gọi proxy như một hàm:
 
-Ví dụ, hãy nhớ lại decorator `delay(f, ms)`, mà chúng ta đã làm trong bài viết [Decorators và forwarding, call/apply](/call-apply-decorators).
+- `target` là đối tượng target (hàm cũng là đối tượng trong JavaScript),
+- `thisArg` là giá trị của `this`,
+- `args` là danh sách đối số.
 
-Trong bài viết đó chúng ta làm mà không có proxies. Một cuộc gọi đến `delay(f, ms)` trả về một hàm chuyển tiếp tất cả các cuộc gọi đến `f` sau `ms` milliseconds.
+Ví dụ, hãy nhớ lại decorator `delay(f, ms)` trong bài viết [Decorators và forwarding, call/apply](/call-apply-decorators).
 
-Đây là implementation dựa trên hàm trước đó:
+Bài đó ta làm không dùng proxies. Lời gọi `delay(f, ms)` trả về một hàm chờ `ms` milliseconds rồi mới gọi tiếp `f`.
+
+Đây là bản cài dựa trên hàm trước đó:
 
 ```
 function delay(f, ms) {
@@ -512,9 +542,9 @@ sayHi = delay(sayHi, 3000);
 sayHi("John"); // Hello, John! (sau 3 giây)
 ```
 
-Như chúng ta đã thấy, điều đó chủ yếu hoạt động. Hàm wrapper `(*)` thực hiện cuộc gọi sau timeout.
+Như đã thấy, về cơ bản nó chạy. Hàm wrapper `(*)` gọi hàm sau timeout.
 
-Nhưng hàm wrapper không chuyển tiếp các thao tác đọc/ghi thuộc tính hoặc bất kỳ thứ gì khác. Sau khi wrapping, quyền truy cập vào các thuộc tính của hàm gốc bị mất, chẳng hạn như `name`, `length` và các thuộc tính khác:
+Nhưng hàm wrapper không chuyển tiếp các thao tác đọc/ghi thuộc tính hay bất cứ thứ gì khác. Sau khi bọc, truy cập vào thuộc tính của hàm gốc bị mất, ví dụ `name`, `length` và các thuộc tính khác:
 
 ```
 function delay(f, ms) {
@@ -534,9 +564,9 @@ sayHi = delay(sayHi, 3000);
 alert(sayHi.length); // 0 (trong khai báo wrapper, có không có đối số)
 ```
 
-`Proxy` mạnh mẽ hơn nhiều, vì nó chuyển tiếp mọi thứ đến đối tượng target.
+`Proxy` mạnh hơn nhiều, vì nó chuyển tiếp mọi thứ đến đối tượng target.
 
-Hãy sử dụng `Proxy` thay vì hàm wrapper:
+Hãy dùng `Proxy` thay cho hàm wrapper:
 
 ```
 function delay(f, ms) {
@@ -558,21 +588,25 @@ alert(sayHi.length); // 1 (*) proxy chuyển tiếp thao tác "get length" đế
 sayHi("John"); // Hello, John! (sau 3 giây)
 ```
 
-Kết quả giống nhau, nhưng giờ không chỉ các cuộc gọi, mà tất cả các thao tác trên proxy được chuyển tiếp đến hàm gốc. Vì vậy `sayHi.length` được trả về chính xác sau khi wrapping ở dòng `(*)`.
+Kết quả như cũ, nhưng giờ không chỉ các lời gọi, mà mọi thao tác trên proxy đều được chuyển tiếp đến hàm gốc. Vậy nên `sayHi.length` trả về đúng ngay cả sau khi bọc, ở dòng `(*)`.
 
-Chúng ta có một "wrapper" phong phú hơn.
+Ta có một "wrapper" đầy đủ hơn.
 
-Các trap khác tồn tại: danh sách đầy đủ có ở đầu bài viết này. Mẫu sử dụng của chúng tương tự như ở trên.
+Các trap khác cũng tồn tại: danh sách đầy đủ có ở đầu bài. Cách dùng tương tự như trên.
+
+> **Tóm gọn 1 câu:** Trap `apply` chặn việc gọi hàm qua proxy, và vì proxy chuyển tiếp mọi thứ về target nên các thuộc tính như `name`, `length` không bị mất như khi viết hàm wrapper thủ công.
 
 ## [Reflect](#reflect)
 
-`Reflect` là một object tích hợp sẵn giúp tạo `Proxy`.
+Mục này giới thiệu `Reflect` — người bạn đồng hành của `Proxy`, giúp chuyển tiếp thao tác về đối tượng gốc một cách an toàn.
 
-Đã nói trước đó rằng các phương thức nội bộ, chẳng hạn như `[[Get]]`, `[[Set]]` và các phương thức khác chỉ dành cho đặc tả, chúng không thể được gọi trực tiếp.
+`Reflect` là một object tích hợp sẵn, sinh ra để phục vụ việc tạo `Proxy`.
 
-Đối tượng `Reflect` làm cho điều đó có phần khả thi. Các phương thức của nó là các wrapper tối thiểu xung quanh các phương thức nội bộ.
+Trước đó đã nói: các phương thức nội bộ như `[[Get]]`, `[[Set]]`… chỉ có trong đặc tả, không gọi trực tiếp được.
 
-Dưới đây là các ví dụ về các thao tác và lời gọi `Reflect` làm cùng một điều:
+`Reflect` làm điều đó thành khả thi. Các phương thức của nó là lớp bọc mỏng nhất quanh các phương thức nội bộ. Giống như bạn không tự sửa dây điện, mà dùng công cụ chuẩn để chuyển tiếp tín hiệu.
+
+Dưới đây là các cặp thao tác và lời gọi `Reflect` làm cùng một việc:
 
 | Thao tác | Lời gọi `Reflect` | Phương thức nội bộ |
 | --- | --- | --- |
@@ -581,6 +615,8 @@ Dưới đây là các ví dụ về các thao tác và lời gọi `Reflect` l�
 | `delete obj[prop]` | `Reflect.deleteProperty(obj, prop)` | `[[Delete]]` |
 | `new F(value)` | `Reflect.construct(F, value)` | `[[Construct]]` |
 | … | … | … |
+
+> **Cách đọc bảng này:** cột 1 là phép toán viết tay bình thường, cột 2 là cách thực hiện cùng phép toán đó qua `Reflect`, cột 3 là phương thức nội bộ đứng đằng sau. Ba cột là ba cách gọi một việc.
 
 Ví dụ:
 
@@ -592,13 +628,13 @@ Reflect.set(user, 'name', 'John');
 alert(user.name); // John
 ```
 
-Đặc biệt, `Reflect` cho phép chúng ta gọi các toán tử (`new`, `delete`…) dưới dạng các hàm (`Reflect.construct`, `Reflect.deleteProperty`, …). Đó là một khả năng thú vị, nhưng ở đây một thứ khác quan trọng.
+Đặc biệt, `Reflect` cho phép gọi các toán tử (`new`, `delete`…) như những hàm thông thường (`Reflect.construct`, `Reflect.deleteProperty`, …). Thú vị đấy, nhưng có một điểm còn quan trọng hơn.
 
-**Đối với mỗi phương thức nội bộ, có thể bị chặn bởi `Proxy`, có một phương thức tương ứng trong `Reflect`, với cùng tên và đối số như trap `Proxy`.**
+**Mỗi phương thức nội bộ có thể bị `Proxy` chặn đều có một phương thức tương ứng trong `Reflect`, cùng tên và cùng đối số với trap `Proxy`.**
 
-Vì vậy chúng ta có thể sử dụng `Reflect` để chuyển tiếp một thao tác đến đối tượng gốc.
+Vì vậy có thể dùng `Reflect` để chuyển tiếp thao tác về đối tượng gốc.
 
-Trong ví dụ này, cả hai trap `get` và `set` chuyển tiếp các thao tác đọc/ghi một cách trong suốt (như thể chúng không tồn tại) đến đối tượng, hiển thị thông báo:
+Trong ví dụ này, cả trap `get` lẫn `set` đều chuyển tiếp thao tác đọc/ghi trong suốt (như thể trap không tồn tại) đến đối tượng, kèm thông báo:
 
 ```
 let user = {
@@ -623,19 +659,21 @@ user.name = "Pete"; // hiển thị "SET name=Pete"
 Ở đây:
 
 - `Reflect.get` đọc một thuộc tính đối tượng.
-- `Reflect.set` ghi một thuộc tính đối tượng và trả về `true` nếu thành công, `false` nếu không.
+- `Reflect.set` ghi một thuộc tính đối tượng, trả về `true` nếu thành công, `false` nếu không.
 
-Nghĩa là, mọi thứ đơn giản: nếu một trap muốn chuyển tiếp cuộc gọi đến đối tượng, chỉ cần gọi `Reflect.<method>` với các đối số tương tự.
+Nghĩa là mọi thứ rất đơn giản: trap muốn chuyển tiếp cuộc gọi về đối tượng thì cứ gọi `Reflect.<method>` với đúng các đối số đó.
 
-Trong hầu hết các trường hợp chúng ta có thể làm điều tương tự mà không có `Reflect`, ví dụ đọc thuộc tính `Reflect.get(target, prop, receiver)` có thể được thay thế bằng `target[prop]`. Tuy nhiên có các sắc thái quan trọng.
+Hầu hết các trường hợp có thể làm tương tự mà không cần `Reflect`, ví dụ `Reflect.get(target, prop, receiver)` thay được bằng `target[prop]`. Nhưng có những sắc thái quan trọng.
 
 ### [Proxying một getter](#proxying-a-getter)
 
-Hãy xem một ví dụ minh họa tại sao `Reflect.get` tốt hơn. Và chúng ta cũng sẽ thấy tại sao `get/set` có đối số thứ ba `receiver`, mà chúng ta chưa sử dụng trước đây.
+Mục này giải thích vì sao `Reflect.get` đáng tin hơn `target[prop]`, và cả vai trò của đối số thứ ba `receiver` vốn chưa được dùng.
 
-Chúng ta có một đối tượng `user` với thuộc tính `_name` và một getter cho nó.
+Hãy xem một ví dụ minh họa.
 
-Đây là một proxy xung quanh nó:
+Ta có đối tượng `user` với thuộc tính `_name` và một getter cho nó.
+
+Đây là một proxy bọc quanh nó:
 
 ```
 let user = {
@@ -654,11 +692,11 @@ let userProxy = new Proxy(user, {
 alert(userProxy.name); // Guest
 ```
 
-Trap `get` là "trong suốt" ở đây, nó trả về thuộc tính gốc, và không làm gì khác. Điều đó đủ cho ví dụ của chúng ta.
+Trap `get` ở đây "trong suốt", chỉ trả về thuộc tính gốc và không làm gì thêm. Với ví dụ hiện tại là đủ.
 
-Mọi thứ có vẻ ổn. Nhưng hãy làm cho ví dụ phức tạp hơn một chút.
+Mọi thứ có vẻ ổn. Nhưng hãy làm phức tạp thêm một chút.
 
-Sau khi kế thừa một đối tượng khác `admin` từ `user`, chúng ta có thể quan sát hành vi không chính xác:
+Kế thừa một đối tượng `admin` từ `user`, ta thấy hành vi sai:
 
 ```
 let user = {
@@ -683,27 +721,27 @@ let admin = {
 alert(admin.name); // outputs: Guest (?!?)
 ```
 
-Đọc `admin.name` nên trả về `"Admin"`, không phải `"Guest"`!
+Đọc `admin.name` đáng lẽ phải trả về `"Admin"`, không phải `"Guest"`!
 
-Vấn đề là gì? Có lẽ chúng ta đã làm sai điều gì đó với kế thừa?
+Vấn đề ở đâu? Có lẽ kế thừa bị làm sai?
 
-Nhưng nếu chúng ta bỏ proxy đi, thì mọi thứ sẽ hoạt động như mong đợi.
+Nhưng bỏ proxy đi thì mọi thứ chạy đúng như mong đợi.
 
-Vấn đề thực sự nằm ở proxy, ở dòng `(*)`.
+Vấn đề thật sự nằm ở proxy, ở dòng `(*)`.
 
-1. Khi chúng ta đọc `admin.name`, vì đối tượng `admin` không có thuộc tính riêng như vậy, tìm kiếm đi đến prototype của nó.
+1. Đọc `admin.name`, đối tượng `admin` không có thuộc tính này, nên việc tìm kiếm đi lên prototype.
 2. Prototype là `userProxy`.
-3. Khi đọc thuộc tính `name` từ proxy, trap `get` của nó kích hoạt và trả về nó từ đối tượng gốc là `target[prop]` ở dòng `(*)`.
+3. Đọc thuộc tính `name` từ proxy, trap `get` kích hoạt và trả về từ đối tượng gốc `target[prop]` ở dòng `(*)`.
 
-   Một cuộc gọi đến `target[prop]`, khi `prop` là một getter, chạy mã của nó trong ngữ cảnh `this=target`. Vì vậy kết quả là `this._name` từ đối tượng gốc `target`, tức là: từ `user`.
+   Lời gọi `target[prop]`, khi `prop` là một getter, chạy mã của getter với `this=target`. Kết quả là `this._name` lấy từ `target`, tức là từ `user`.
 
-Để sửa các tình huống như vậy, chúng ta cần `receiver`, đối số thứ ba của trap `get`. Nó giữ `this` đúng để chuyển đến getter. Trong trường hợp này là `admin`.
+Muốn sửa, ta cần `receiver` — đối số thứ ba của trap `get`. Nó giữ `this` đúng để đưa vào getter. Trong trường hợp này là `admin`.
 
-Làm thế nào để chuyển ngữ cảnh cho một getter? Đối với một hàm thông thường chúng ta có thể sử dụng `call/apply`, nhưng đó là một getter, nó không được "gọi", chỉ được truy cập.
+Làm sao chuyển ngữ cảnh cho một getter? Với hàm thường, dùng `call/apply` được. Nhưng getter thì không được "gọi", chỉ được truy cập.
 
-`Reflect.get` có thể làm điều đó. Mọi thứ sẽ hoạt động đúng nếu chúng ta sử dụng nó.
+`Reflect.get` xử lý được việc đó. Dùng nó thì mọi thứ chạy đúng.
 
-Đây là biến thể được sửa chữa:
+Đây là bản sửa:
 
 ```
 let user = {
@@ -727,9 +765,9 @@ let admin = {
 alert(admin.name); // Admin
 ```
 
-Giờ `receiver` giữ tham chiếu đến `this` đúng (tức là `admin`), được chuyển đến getter bằng `Reflect.get` ở dòng `(*)`.
+Giờ `receiver` giữ tham chiếu đến `this` đúng (tức là `admin`), được chuyển vào getter qua `Reflect.get` ở dòng `(*)`.
 
-Chúng ta có thể viết lại trap ngắn gọn hơn nữa:
+Có thể viết trap gọn hơn nữa:
 
 ```
 get(target, prop, receiver) {
@@ -737,23 +775,31 @@ get(target, prop, receiver) {
 }
 ```
 
-Các lời gọi `Reflect` được đặt tên chính xác giống như các trap và chấp nhận các đối số tương tự. Chúng được thiết kế đặc biệt như vậy.
+Các lời gọi `Reflect` được đặt tên đúng giống trap và nhận cùng các đối số. Chúng được thiết kế đúng như vậy.
 
-Vì vậy, `return Reflect...` cung cấp một cách an toàn để chuyển tiếp thao tác và đảm bảo chúng ta không quên bất kỳ thứ gì liên quan đến nó.
+Vậy nên `return Reflect...` là cách an toàn để chuyển tiếp thao tác, và không bỏ sót thứ gì của nó.
+
+> **Tóm gọn 1 câu:** Khi trap gặp getter hoặc kế thừa, hãy chuyển tiếp bằng `Reflect.get(...arguments)` để `this` đúng và không sót đối số nào.
 
 ## [Giới hạn của Proxy](#proxy-limitations)
 
-Proxies cung cấp một cách duy nhất để thay đổi hoặc tinh chỉnh hành vi của các đối tượng hiện có ở mức thấp nhất. Vẫn còn đó, nó không hoàn hảo. Có các giới hạn.
+Mục này nói về mặt trái: proxy mạnh nhưng không phải quyền năng, và bạn cần biết nó "đau" ở đâu.
+
+Proxies cung cấp một cách duy nhất để thay đổi hoặc tinh chỉnh hành vi của đối tượng hiện có ở mức thấp nhất. Nhưng nó không hoàn hảo. Có các giới hạn.
+
+> **Tóm gọn 1 câu:** Proxy không phải phép màu — nó có ba điểm yếu chính: internal slots, trường riêng và phép so sánh `===`.
 
 ### [Các đối tượng tích hợp sẵn: Internal slots](#built-in-objects-internal-slots)
 
-Nhiều đối tượng tích hợp sẵn, chẳng hạn như `Map`, `Set`, `Date`, `Promise` và các đối tượng khác sử dụng những gì được gọi là "internal slots".
+Mục này giải thích vì sao proxy một `Map`, `Set`, `Date`… có thể làm hỏng các phương thức của nó.
 
-Đây giống như các thuộc tính, nhưng được dành riêng cho các mục đích nội bộ, chỉ dành cho đặc tả. Ví dụ, `Map` lưu trữ các mục trong internal slot `[[MapData]]`. Các phương thức tích hợp sẵn truy cập chúng trực tiếp, không thông qua các phương thức nội bộ `[[Get]]/[[Set]]`. Vì vậy `Proxy` không thể chặn được.
+Nhiều đối tượng tích hợp sẵn, như `Map`, `Set`, `Date`, `Promise`… dùng thứ gọi là "internal slots".
 
-Tại sao phải quan tâm? Chúng là internal anyway!
+Internal slot giống một ngăn kéo bí mật trong đối tượng: giống thuộc tính, nhưng chỉ dành cho mục đích nội bộ của đặc tả. Ví dụ `Map` lưu dữ liệu trong slot `[[MapData]]`. Các phương thức tích hợp sẵn truy cập trực tiếp vào đó, không đi qua `[[Get]]/[[Set]]`. Nên `Proxy` không chặn được.
 
-Chà, đây là vấn đề. Sau khi một đối tượng tích hợp sẵn như vậy được proxy, proxy không có các internal slots này, vì vậy các phương thức tích hợp sẵn sẽ thất bại.
+Tại sao phải quan tâm? Đằng nào cũng là nội bộ mà!
+
+Vấn đề ở đây: sau khi bọc một đối tượng tích hợp sẵn vào proxy, proxy không có các internal slot này, nên các phương thức tích hợp sẵn sẽ hỏng.
 
 Ví dụ:
 
@@ -765,7 +811,7 @@ let proxy = new Proxy(map, {});
 proxy.set('test', 1); // Error
 ```
 
-Nội bộ, một `Map` lưu trữ tất cả dữ liệu trong internal slot `[[MapData]]` của nó. Proxy không có slot như vậy. Phương thức tích hợp sẵn [Map.prototype.set](https://tc39.es/ecma262/#sec-map.prototype.set) cố gắng truy cập thuộc tính nội bộ `this.[[MapData]]`, nhưng vì `this=proxy`, không tìm thấy nó trong `proxy` và просто thất bại.
+Nội bộ, `Map` lưu toàn bộ dữ liệu trong internal slot `[[MapData]]`. Proxy không có slot này. Phương thức [Map.prototype.set](https://tc39.es/ecma262/#sec-map.prototype.set) cố truy cập `this.[[MapData]]`, nhưng `this=proxy`, không tìm thấy trong `proxy`, nên thất bại.
 
 May mắn thay, có một cách để sửa nó:
 
@@ -783,21 +829,25 @@ proxy.set('test', 1);
 alert(proxy.get('test')); // 1 (works!)
 ```
 
-Giờ nó hoạt động tốt, vì trap `get` bind các thuộc tính hàm, chẳng hạn như `map.set`, đến đối tượng target (`map`) chính nó.
+Giờ chạy tốt rồi, vì trap `get` bind các thuộc tính là hàm, như `map.set`, về chính đối tượng target (`map`).
 
-Khác với ví dụ trước đó, giá trị của `this` bên trong `proxy.set(...)` sẽ không phải là `proxy`, mà là `map` gốc. Vì vậy khi implementation nội bộ của `set` cố gắng truy cập internal slot `this.[[MapData]]`, nó thành công.
+Khác ví dụ trước, giá trị `this` bên trong `proxy.set(...)` không còn là `proxy` mà là `map` gốc. Nên khi phần cài đặt nội bộ của `set` truy cập `this.[[MapData]]`, nó thành công.
 
 `Array` không có internal slots
 
-Một ngoại lệ đáng chú ý: `Array` tích hợp sẵn không sử dụng internal slots. Đó là vì lý do lịch sử, vì nó xuất hiện từ rất lâu.
+Một ngoại lệ đáng chú ý: `Array` tích hợp sẵn không dùng internal slots. Lý do là lịch sử — nó xuất hiện từ rất sớm.
 
-Vì vậy không có vấn đề như vậy khi proxy một mảng.
+Vì vậy proxy một mảng không gặp vấn đề này.
+
+> **Tóm gọn 1 câu:** Đối tượng tích hợp sẵn giữ dữ liệu trong internal slot mà proxy không có — bind các phương thức hàm về target trong trap `get` là cách khắc phục.
 
 ### [Các trường riêng](#private-fields)
 
+Mục này cho thấy lỗi tương tự xảy ra với các trường riêng `#name` của class, và cách khắc phục.
+
 Một thứ tương tự xảy ra với các trường class riêng.
 
-Ví dụ, phương thức `getName()` truy cập thuộc tính riêng `#name` và bị lỗi sau khi proxy:
+Ví dụ, phương thức `getName()` truy cập thuộc tính riêng `#name` và lỗi sau khi proxy:
 
 ```
 class User {
@@ -815,11 +865,11 @@ user = new Proxy(user, {});
 alert(user.getName()); // Error
 ```
 
-Lý do là các trường riêng được implement bằng các internal slots. JavaScript không sử dụng `[[Get]]/[[Set]]` khi truy cập chúng.
+Lý do: các trường riêng được cài bằng internal slots. JavaScript không dùng `[[Get]]/[[Set]]` khi truy cập chúng.
 
-Trong cuộc gọi `getName()` giá trị của `this` là `user` đã proxy, và nó không có slot với các trường riêng.
+Trong lời gọi `getName()`, giá trị `this` là `user` đã proxy, và nó không có slot chứa trường riêng.
 
-Một lần nữa, giải pháp với việc bind phương thức làm cho nó hoạt động:
+Một lần nữa, bind phương thức làm cho nó chạy được:
 
 ```
 class User {
@@ -842,13 +892,17 @@ user = new Proxy(user, {
 alert(user.getName()); // Guest
 ```
 
-Tuy nhiên, giải pháp có các nhược điểm, như đã giải thích trước đây: nó tiếp xúc đối tượng gốc cho phương thức, có khả năng cho phép nó được chuyển tiếp và phá vỡ các functionality proxy khác.
+Tuy nhiên, giải pháp này có nhược điểm như đã nói trước đó: nó để lộ đối tượng gốc cho phương thức, có nguy cơ bị truyền đi đâu đó và phá vỡ các chức năng khác của proxy.
+
+> **Tóm gọn 1 câu:** Trường riêng `#` dùng internal slots nên proxy chặn không được — bind phương thức về target trong trap `get` là cách chạy quanh, nhưng kèm rủi ro.
 
 ### [Proxy != target](#proxy-target)
 
-Proxy và đối tượng gốc là các đối tượng khác nhau. Điều đó tự nhiên, phải không?
+Mục này nhắc một điều hiển nhiên nhưng dễ quên: proxy và đối tượng gốc là hai đối tượng khác nhau trong mắt JavaScript.
 
-Vì vậy nếu chúng ta sử dụng đối tượng gốc làm key, và sau đó proxy nó, thì proxy không thể tìm thấy:
+Proxy và đối tượng gốc là hai đối tượng khác nhau. Điều đó tự nhiên, phải không?
+
+Vì vậy nếu ta dùng đối tượng gốc làm key, rồi proxy nó, thì proxy không tìm thấy:
 
 ```
 let allUsers = new Set();
@@ -869,31 +923,35 @@ user = new Proxy(user, {});
 alert(allUsers.has(user)); // false
 ```
 
-Như chúng ta có thể thấy, sau khi proxy chúng ta không thể tìm thấy `user` trong set `allUsers`, vì proxy là một đối tượng khác.
+Như vậy, sau khi proxy, ta không thể tìm thấy `user` trong set `allUsers`, vì proxy là một đối tượng khác.
 
 Proxies không thể chặn phép kiểm tra equality nghiêm ngặt `===`
 
-Proxies có thể chặn nhiều toán tử, chẳng hạn như `new` (với `construct`), `in` (với `has`), `delete` (với `deleteProperty`) và vân vân.
+Proxies có thể chặn nhiều toán tử, như `new` (trap `construct`), `in` (trap `has`), `delete` (trap `deleteProperty`) v.v.
 
-Nhưng không có cách nào để chặn phép kiểm tra equality nghiêm ngặt cho các đối tượng. Một đối tượng chỉ bằng chính nó, và không có giá trị nào khác.
+Nhưng không có cách nào chặn phép so sánh bằng nghiêm ngặt giữa các đối tượng. Một đối tượng chỉ bằng chính nó, không hơn.
 
-Vì vậy tất cả các thao tác và các class tích hợp sẵn so sánh các đối tượng cho equality sẽ phân biệt giữa đối tượng và proxy. Không có thay thế trong suốt ở đây.
+Vì vậy mọi thao tác và class tích hợp sẵn có so sánh đối tượng đều phân biệt đối tượng gốc với proxy. Không có cách thay thế trong suốt nào ở đây.
+
+> **Tóm gọn 1 câu:** Proxy là một đối tượng mới tách biệt với bản gốc, và phép so sánh `===` không thể bị chặn nên hai bên luôn khác nhau.
 
 ## [Proxies có thể thu hồi](#revocable-proxies)
 
-Một *proxy có thể thu hồi* là một proxy có thể bị vô hiệu hóa.
+Mục này giới thiệu loại proxy đặc biệt: bật/tắt được như công tắc điện, dùng để khoá quyền truy cập bất cứ lúc nào.
 
-Hãy nói chúng ta có một resource, và muốn đóng quyền truy cập vào nó bất cứ lúc nào.
+Một *proxy có thể thu hồi* là proxy có thể bị vô hiệu hóa.
 
-Chúng ta có thể làm là bọc nó vào một proxy có thể thu hồi, không có trap nào. Proxy như vậy sẽ chuyển tiếp các thao tác đến đối tượng, và chúng ta có thể vô hiệu hóa nó bất cứ lúc nào.
+Giả sử ta có một resource, và muốn đóng cửa truy cập vào nó bất cứ lúc nào.
 
-Cú pháp là:
+Cách làm: bọc nó vào một proxy có thể thu hồi, không có trap. Proxy như vậy chuyển tiếp các thao tác đến đối tượng, và ta có thể vô hiệu hóa nó bất cứ lúc nào.
+
+Cú pháp:
 
 ```
 let {proxy, revoke} = Proxy.revocable(target, handler)
 ```
 
-Lời gọi trả về một đối tượng với hàm `proxy` và `revoke` để vô hiệu hóa nó.
+Lời gọi trả về một đối tượng chứa `proxy` và hàm `revoke` để vô hiệu hóa nó.
 
 Đây là một ví dụ:
 
@@ -914,13 +972,13 @@ revoke();
 alert(proxy.data); // Error
 ```
 
-Một cuộc gọi đến `revoke()` xóa tất cả các tham chiếu nội bộ đến đối tượng target từ proxy, vì vậy chúng không còn kết nối với nhau nữa.
+Lời gọi `revoke()` xóa mọi tham chiếu nội bộ từ proxy đến đối tượng target, nên hai bên không còn liên hệ gì với nhau.
 
-Ban đầu, `revoke` tách biệt với `proxy`, vì vậy chúng ta có thể chuyển `proxy` đi trong khi để `revoke` trong scope hiện tại.
+Ban đầu, `revoke` tách rời khỏi `proxy`, nên ta có thể chuyển `proxy` đi xa trong khi giữ `revoke` tại chỗ.
 
-Chúng ta cũng có thể bind phương thức `revoke` đến proxy bằng cách đặt `proxy.revoke = revoke`.
+Cũng có thể gắn `revoke` vào proxy bằng `proxy.revoke = revoke`.
 
-Một tùy chọn khác là tạo một `WeakMap` có `proxy` làm key và `revoke` tương ứng làm value, cho phép tìm `revoke` dễ dàng cho một proxy:
+Một lựa chọn khác: tạo một `WeakMap` với `proxy` làm key và `revoke` làm value, để tìm lại `revoke` từ proxy dễ dàng:
 
 ```
 let revokes = new WeakMap();
@@ -940,7 +998,9 @@ revoke();
 alert(proxy.data); // Error (revoked)
 ```
 
-Chúng ta sử dụng `WeakMap` thay vì `Map` ở đây vì nó không chặn garbage collection. Nếu một đối tượng proxy trở nên "không thể truy cập" (ví dụ: không có biến nào tham chiếu đến nó nữa), `WeakMap` cho phép nó bị xóa khỏi bộ nhớ cùng với `revoke` mà chúng ta không cần nữa.
+Ta dùng `WeakMap` thay vì `Map` vì nó không chặn garbage collection. Nếu proxy trở nên "không thể truy cập" (không còn biến nào giữ nó), `WeakMap` cho phép nó bị dọn khỏi bộ nhớ cùng `revoke` mà ta không cần nữa.
+
+> **Tóm gọn 1 câu:** `Proxy.revocable` trả về cặp proxy + hàm revoke — gọi revoke là proxy tắt ngóm, truy cập sau đó sẽ báo lỗi.
 
 ## [Tham khảo](#references)
 
@@ -949,11 +1009,11 @@ Chúng ta sử dụng `WeakMap` thay vì `Map` ở đây vì nó không chặn g
 
 ## [Tóm tắt](#summary)
 
-`Proxy` là một wrapper xung quanh một đối tượng, chuyển tiếp các thao tác trên nó đến đối tượng, tùy chọn chặn một số trong số chúng.
+`Proxy` là một lớp bọc quanh đối tượng, chuyển tiếp các thao tác trên nó đến đối tượng, tùy chọn chặn một số thao tác.
 
-Nó có thể bọc bất kỳ loại đối tượng nào, bao gồm cả classes và functions.
+Nó bọc được bất kỳ loại đối tượng nào, kể cả class và function.
 
-Cú pháp là:
+Cú pháp:
 
 ```
 let proxy = new Proxy(target, {
@@ -961,27 +1021,29 @@ let proxy = new Proxy(target, {
 });
 ```
 
-…Sau đó chúng ta nên sử dụng `proxy` ở mọi nơi thay vì `target`. Một proxy không có thuộc tính hoặc phương thức riêng. Nó chặn một thao tác nếu trap được cung cấp, nếu không thì chuyển tiếp nó đến đối tượng `target`.
+…Sau đó nên dùng `proxy` ở mọi nơi thay cho `target`. Proxy không có thuộc tính hay phương thức riêng. Có trap thì nó chặn thao tác, không có thì chuyển tiếp về đối tượng `target`.
 
-Chúng ta có thể chặn:
+Ta có thể chặn:
 
-- Đọc (`get`), ghi (`set`), xóa (`deleteProperty`) một thuộc tính (ngay cả khi không tồn tại).
-- Gọi một hàm (`apply` trap).
-- Toán tử `new` (`construct` trap).
-- Nhiều thao tác khác (danh sách đầy đủ có ở đầu bài viết và trong [tài liệu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)).
+- Đọc (`get`), ghi (`set`), xóa (`deleteProperty`) một thuộc tính (kể cả khi chưa tồn tại).
+- Gọi hàm (trap `apply`).
+- Toán tử `new` (trap `construct`).
+- Nhiều thao tác khác (danh sách đầy đủ ở đầu bài và trong [tài liệu](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy)).
 
-Điều đó cho phép chúng ta tạo các thuộc tính và phương thức "virtual", triển khai giá trị mặc định, các đối tượng observable, function decorators và nhiều hơn nữa.
+Nhờ vậy ta có thể tạo thuộc tính/phương thức "ảo", giá trị mặc định, đối tượng observable, function decorator và nhiều hơn nữa.
 
-Chúng ta cũng có thể bọc một đối tượng nhiều lần trong các proxy khác nhau, trang trí nó với các khía cạnh khác nhau của functionality.
+Ta cũng có thể bọc một đối tượng nhiều lần trong các proxy khác nhau, mỗi lớp thêm một chức năng.
 
-API [Reflect](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect) được thiết kế để bổ sung [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy). Đối với mọi trap `Proxy`, có một lời gọi `Reflect` với cùng các đối số. Chúng ta nên sử dụng những thứ đó để chuyển tiếp các cuộc gọi đến các đối tượng target.
+API [Reflect](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Reflect) sinh ra để đi cặp với [Proxy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Proxy). Mỗi trap `Proxy` đều có một lời gọi `Reflect` cùng các đối số. Hãy dùng chúng để chuyển tiếp các cuộc gọi về đối tượng target.
 
 Proxies có một số giới hạn:
 
-- Các đối tượng tích hợp sẵn có "internal slots", quyền truy cập vào những slots đó không thể được proxy. Xem workaround ở trên.
-- Tương tự cũng đúng cho các trường class riêng, vì chúng được implement nội bộ bằng slots. Vì vậy các cuộc gọi phương thức proxy phải có đối tượng target làm `this` để truy cập chúng.
-- Phép kiểm tra equality của đối tượng `===` không thể bị chặn.
-- Hiệu suất: benchmarks phụ thuộc vào engine, nhưng nhìn chung truy cập một thuộc tính bằng proxy đơn giản nhất mất nhiều thời gian hơn vài lần. Trong thực tế điều đó chỉ quan trọng đối với một số đối tượng "bottleneck".
+- Đối tượng tích hợp sẵn có "internal slots", không thể proxy quyền truy cập vào đó. Xem cách chạy vòng ở trên.
+- Tương tự với các trường class riêng, vì chúng cũng cài nội bộ bằng slots. Nên phương thức của proxy phải có đối tượng target làm `this` để truy cập được.
+- Phép so sánh `===` giữa các đối tượng không thể bị chặn.
+- Hiệu suất: benchmarks tùy engine, nhưng nhìn chung truy cập thuộc tính qua proxy đơn giản nhất chậm hơn vài lần. Trong thực tế chỉ đáng lo với vài đối tượng "nút cổ chai".
+
+> **Tóm gọn 1 câu:** Proxy là lớp bọc có thể chặn mọi thao tác qua traps, dùng cùng Reflect để chuyển tiếp, nhưng lưu ý giới hạn về internal slots, trường riêng, `===` và hiệu năng.
 
 ---
 
@@ -993,15 +1055,17 @@ Proxies có một số giới hạn:
 
 ### [Lỗi khi đọc thuộc tính không tồn tại](#error-on-reading-non-existent-property)
 
-Thông thường, một nỗ lực đọc thuộc tính không tồn tại trả về `undefined`.
+Mục tiêu bài tập: luyện trap `get` — biến việc đọc nhầm thuộc tính không tồn tại thành lỗi báo sớm thay vì âm thầm trả `undefined`.
 
-Tạo một proxy ném lỗi cho một nỗ lực đọc thuộc tính không tồn tại thay thế.
+Bình thường, đọc một thuộc tính không tồn tại trả về `undefined`.
 
-Điều đó có thể giúp phát hiện lỗi lập trình sớm.
+Hãy tạo một proxy ném lỗi thay vì trả `undefined` khi đọc thuộc tính không tồn tại.
 
-Viết một hàm `wrap(target)` nhận một đối tượng `target` và trả về một proxy thêm functionality aspect đó.
+Nó giúp phát hiện lỗi lập trình sớm.
 
-Nó nên hoạt động như sau:
+Viết một hàm `wrap(target)` nhận một đối tượng `target` và trả về proxy với chức năng đó.
+
+Nó nên chạy như sau:
 
 ```
 let user = {
@@ -1045,9 +1109,13 @@ alert(user.name); // John
 alert(user.age); // ReferenceError: Property doesn't exist: "age"
 ```
 
+> **Tóm gọn 1 câu:** Chỉ cần một trap `get`: có thuộc tính thì chuyển tiếp qua `Reflect.get`, không có thì ném `ReferenceError`.
+
 ### [Truy cập array[-1]](#accessing-array-1)
 
-Trong một số ngôn ngữ lập trình, chúng ta có thể truy cập các phần tử mảng bằng cách sử dụng các chỉ số âm, đếm từ cuối.
+Mục tiêu bài tập: luyện trap `get` với chỉ số âm — truy cập mảng đếm ngược từ cuối.
+
+Một số ngôn ngữ lập trình cho phép truy cập phần tử mảng bằng chỉ số âm, đếm từ cuối.
 
 Như thế này:
 
@@ -1059,11 +1127,11 @@ array[-2]; // 2, một bước từ cuối
 array[-3]; // 1, hai bước từ cuối
 ```
 
-Nói cách khác, `array[-N]` giống như `array[array.length - N]`.
+Nói cách khác, `array[-N]` giống `array[array.length - N]`.
 
-Tạo một proxy để triển khai hành vi đó.
+Tạo một proxy để cài hành vi đó.
 
-Nó nên hoạt động như sau:
+Nó nên chạy như sau:
 
 ```
 let array = [1, 2, 3];
@@ -1098,11 +1166,15 @@ alert(array[-1]); // 3
 alert(array[-2]); // 2
 ```
 
+> **Tóm gọn 1 câu:** Trap `get` nhận chỉ số âm thì cộng thêm `target.length`, rồi chuyển tiếp bình thường qua `Reflect.get`.
+
 ### [Observable](#observable)
 
-Tạo một hàm `makeObservable(target)` mà "làm cho đối tượng observable" bằng cách trả về một proxy.
+Mục tiêu bài tập: tổng hợp trap `set` và một chỗ lưu handler — tạo đối tượng "báo tin" mỗi khi thuộc tính bị ghi.
 
-Đây là cách nó nên hoạt động:
+Tạo một hàm `makeObservable(target)` "làm cho đối tượng observable" bằng cách trả về một proxy.
+
+Đây là cách nó nên chạy:
 
 ```
 function makeObservable(target) {
@@ -1119,18 +1191,18 @@ user.observe((key, value) => {
 user.name = "John"; // alerts: SET name=John
 ```
 
-Nói cách khác, một đối tượng được trả về bởi `makeObservable` giống như đối tượng gốc, nhưng cũng có phương thức `observe(handler)` thiết lập hàm `handler` để được gọi khi bất kỳ thuộc tính nào thay đổi.
+Nói cách khác, đối tượng trả về từ `makeObservable` giống hệt đối tượng gốc, nhưng có thêm phương thức `observe(handler)` để đăng ký hàm `handler`, sẽ được gọi mỗi khi một thuộc tính thay đổi.
 
-Bất cứ khi nào một thuộc tính thay đổi, `handler(key, value)` được gọi với tên và giá trị của thuộc tính.
+Mỗi khi một thuộc tính đổi, `handler(key, value)` được gọi với tên và giá trị của thuộc tính.
 
-P.S. Trong bài tập này, xin chỉ chăm sóc việc ghi vào thuộc tính. Các thao tác khác có thể được triển khai theo cách tương tự.
+P.S. Trong bài tập này, chỉ cần lo việc ghi vào thuộc tính. Các thao tác khác cài tương tự.
 
 lời giải
 
 Lời giải gồm hai phần:
 
-1. Bất cứ khi nào `.observe(handler)` được gọi, chúng ta cần nhớ handler ở đâu đó, để có thể gọi nó sau. Chúng ta có thể lưu trữ handlers ngay trong đối tượng, bằng cách sử dụng symbol của chúng ta làm property key.
-2. Chúng ta cần một proxy với trap `set` để gọi handlers trong trường hợp có bất kỳ thay đổi nào.
+1. Mỗi lần `.observe(handler)` được gọi, cần nhớ handler ở đâu đó để gọi sau. Có thể lưu ngay trong đối tượng, dùng symbol của ta làm property key.
+2. Cần một proxy với trap `set` để gọi các handler mỗi khi có thay đổi.
 
 ```
 let handlers = Symbol('handlers');
@@ -1167,3 +1239,5 @@ user.observe((key, value) => {
 
 user.name = "John";
 ```
+
+> **Tóm gọn 1 câu:** Lưu handlers trong đối tượng bằng một symbol, rồi để trap `set` gọi tất cả handlers mỗi khi thuộc tính được ghi thành công.

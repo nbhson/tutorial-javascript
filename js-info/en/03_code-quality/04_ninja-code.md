@@ -16,6 +16,8 @@ Novice developers sometimes use them even better than programmer ninjas.
 
 Read them carefully and find out who you are – a ninja, a novice, or maybe a code reviewer?
 
+Think of this chapter as a museum of traps: every exhibit is a real technique that once made someone’s code unreadable. You’re visiting not to copy the traps, but to recognize them — and never step into one yourself.
+
 Irony detected
 
 Many try to follow ninja paths. Few succeed.
@@ -37,6 +39,8 @@ Cool, right? If you write like that, a developer who comes across this line and 
 
 Tell them that shorter is always better. Initiate them into the paths of ninja.
 
+> **One-line summary:** “Ninja” advice: cram everything into one cryptic line — in real life, that’s how you make a reader beg for mercy.
+
 ## [One-letter variables](#one-letter-variables)
 
 > The Dao hides in wordlessness. Only the Dao is well begun and well
@@ -52,6 +56,8 @@ A short variable disappears in the code like a real ninja in the forest. No one 
 
 An exotic variable as a loop counter is especially cool if the loop body takes 1-2 pages (make it longer if you can). Then if someone looks deep inside the loop, they won’t be able to quickly figure out that the variable named `x` is the loop counter.
 
+> **One-line summary:** “Ninja” advice: hide variables behind one-letter names — unreadable in practice, hilarious in code review.
+
 ## [Use abbreviations](#use-abbreviations)
 
 If the team rules forbid the use of one-letter and vague names – shorten them, make abbreviations.
@@ -64,6 +70,8 @@ Like this:
 - …etc
 
 Only the one with truly good intuition will be able to understand such names. Try to shorten everything. Only a worthy person should be able to uphold the development of your code.
+
+> **One-line summary:** “Ninja” advice: abbreviate everything (`lst`, `ua`, `brsr`) so only the “chosen ones” can read your code.
 
 ## [Soar high. Be abstract.](#soar-high-be-abstract)
 
@@ -90,6 +98,8 @@ While choosing a name try to use the most abstract word. Like `obj`, `data`, `va
   There’s just no way to figure out without a good meditation!
 - **…But what if there are no more such names?** Just add a number: `data1, item2, elem5`…
 
+> **One-line summary:** “Ninja” advice: name everything `data`, `value`, `item` — names that say nothing are the ultimate camouflage.
+
 ## [Attention test](#attention-test)
 
 Only a truly attentive programmer should be able to understand your code. But how to check that?
@@ -99,6 +109,8 @@ Only a truly attentive programmer should be able to understand your code. But ho
 Mix them where you can.
 
 A quick read of such code becomes impossible. And when there’s a typo… Ummm… We’re stuck for long, time to drink tea.
+
+> **One-line summary:** “Ninja” advice: plant twins like `date`/`data` and let the typos do the rest.
 
 ## [Smart synonyms](#smart-synonyms)
 
@@ -119,6 +131,8 @@ Make a pact with fellow ninjas of the team: if John starts “showing” functio
 For two functions with important differences – use the same prefix!
 
 For instance, the function `printPage(page)` will use a printer. And the function `printText(text)` will put the text on-screen. Let an unfamiliar reader think well over similarly named function `printMessage`: “Where does it put the message? To a printer or on the screen?”. To make it really shine, `printMessage(message)` should output it in the new window!
+
+> **One-line summary:** “Ninja” advice: same action, different prefixes; different actions, same prefix — a naming casino with no winning strategy.
 
 ## [Reuse names](#reuse-names)
 
@@ -155,6 +169,8 @@ A fellow programmer who wants to work with `elem` in the second half of the func
 
 Seen in code regularly. Deadly effective even against an experienced ninja.
 
+> **One-line summary:** “Ninja” advice: recycle one variable for many jobs, and quietly swap its value mid-function — a booby trap for future readers.
+
 ## [Underscores for fun](#underscores-for-fun)
 
 Put underscores `_` and `__` before variable names. Like `_name` or `__value`. It would be great if only you knew their meaning. Or, better, add them just for fun, without particular meaning at all. Or different meanings in different places.
@@ -163,11 +179,15 @@ You kill two rabbits with one shot. First, the code becomes longer and less read
 
 A smart ninja puts underscores at one spot of code and evades them at other places. That makes the code even more fragile and increases the probability of future errors.
 
+> **One-line summary:** “Ninja” advice: sprinkle `_` and `__` with secret (or no) meaning — decoration that only breeds confusion.
+
 ## [Show your love](#show-your-love)
 
 Let everyone see how magnificent your entities are! Names like `superElement`, `megaFrame` and `niceItem` will definitely enlighten a reader.
 
 Indeed, from one hand, something is written: `super..`, `mega..`, `nice..` But from the other hand – that brings no details. A reader may decide to look for a hidden meaning and meditate for an hour or two of their paid working time.
+
+> **One-line summary:** “Ninja” advice: add `super`/`mega`/`nice` to names — sounds impressive, explains nothing.
 
 ## [Overlap outer variables](#overlap-outer-variables)
 
@@ -195,6 +215,8 @@ A programmer who jumps inside the `render` will probably fail to notice that the
 
 Then they’ll try to work with `user` assuming that it’s the external variable, the result of `authenticateUser()`… The trap is sprung! Hello, debugger…
 
+> **One-line summary:** “Ninja” advice: shadow outer variables with same-named locals — the reader thinks they know which `user` they’re holding.
+
 ## [Side-effects everywhere!](#side-effects-everywhere)
 
 There are functions that look like they don’t change anything. Like `isReady()`, `checkPermission()`, `findTags()`… They are assumed to carry out calculations, find and return the data, without changing anything outside of them. In other words, without “side-effects”.
@@ -208,6 +230,8 @@ An expression of dazed surprise on the face of your colleague when they see a fu
 Show your original thinking! Let the call of `checkPermission` return not `true/false`, but a complex object with the results of the check.
 
 Those developers who try to write `if (checkPermission(..))`, will wonder why it doesn’t work. Tell them: “Read the docs!”. And give this article.
+
+> **One-line summary:** “Ninja” advice: make “innocent” `is..`/`check..`/`find..` functions secretly modify things or return surprises — the name lies, the code snickers.
 
 ## [Powerful functions!](#powerful-functions)
 
@@ -226,10 +250,16 @@ Additional actions should not be obvious from the function name. A true ninja co
 
 Imagine, another developer wants only to check the email, and not output any message. Your function `validateEmail(email)` that does both will not suit them. So they won’t break your meditation by asking anything about it.
 
+> **One-line summary:** “Ninja” advice: one function, many hidden jobs — a Swiss Army knife nobody asked for.
+
 ## [Summary](#summary)
+
+This section closes the joke and turns it into the real moral: all of these “tricks” were found in production code.
 
 All “pieces of advice” above are from the real code… Sometimes, written by experienced developers. Maybe even more experienced than you are ;)
 
 - Follow some of them, and your code will become full of surprises.
 - Follow many of them, and your code will become truly yours, no one would want to change it.
 - Follow all, and your code will become a valuable lesson for young developers looking for enlightenment.
+
+> **One-line summary:** Ninja code is an inside joke with a serious point: every “trick” above is a real anti-pattern — recognize them, laugh at them, and never write them.

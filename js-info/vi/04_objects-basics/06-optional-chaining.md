@@ -4,22 +4,26 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Một tính năng mới gần đây
+Mục này dạy về optional chaining `?.` — một "tấm đệm an toàn" khi bạn truy cập property của object mà không chắc property giữa đường có tồn tại hay không. Thay vì code đổ vỡ, nó lặng lẽ trả về `undefined`.
 
-Đây là một tính năng mới được thêm vào ngôn ngữ.
+**Một tính năng mới gần đây**
+
+Đây là tính năng mới được thêm vào ngôn ngữ.
 Các trình duyệt cũ có thể cần [polyfills](https://javascript.info/polyfills).
 
-Optional chaining `?.` là một cách an toàn để access các nested object properties, ngay cả khi một intermediate property không tồn tại.
+Optional chaining `?.` là cách an toàn để truy cập các property lồng nhau (nested) của object, ngay cả khi một property trung gian không tồn tại.
 
 ## [Problem "non-existing property"](#the-non-existing-property-problem)
 
-Nếu bạn mới bắt đầu đọc tutorial và học JavaScript, có lẽ problem chưa chạm đến bạn, nhưng nó khá phổ biến.
+Mục này mô tả vấn đề mà `?.` sinh ra để giải quyết: đọc property của "cái không có" thì code văng lỗi. Hiểu được vấn đề, bạn sẽ hiểu vì sao `?.` đáng giá.
 
-Như mộtví dụví dụ, hãy nói chúng ta có các objects `user` lưu trữ thông tin về users của chúng ta.
+Nếu bạn mới bắt đầu học JavaScript, có lẽ vấn đề này chưa từng chạm tới bạn, nhưng nó rất phổ biến.
 
-Hầu hết các users của chúng ta có addresses trong property `user.address`, với street `user.address.street`, nhưng một số không cung cấp chúng.
+Ví dụ, hãy nói chúng ta có các object `user` lưu thông tin về người dùng.
 
-Trong trường hợp như vậy, khi chúng ta cố gắng get `user.address.street`, và user tình cờ là không có address, chúng ta nhận được error:
+Hầu hết người dùng có địa chỉ trong property `user.address`, với đường phố ở `user.address.street`, nhưng một số người thì không cung cấp.
+
+Trong trường hợp đó, khi ta cố đọc `user.address.street` mà user tình cờ không có địa chỉ, ta nhận được lỗi:
 
 ```
 let user = {}; // a user without "address" property
@@ -27,22 +31,22 @@ let user = {}; // a user without "address" property
 alert(user.address.street); // Error!
 ```
 
-Đó là result expected. JavaScript làm việc như thế này. Vì `user.address` là `undefined`, một attempt để get `user.address.street` fail với error.
+Đó là kết quả "đúng thiết kế" — JavaScript hoạt động như thế này. Vì `user.address` là `undefined`, việc đọc tiếp `user.address.street` (như mò vào phòng của một căn nhà không tồn tại) sẽ văng lỗi.
 
-Trong nhiều practical cases, chúng ta sẽ prefer get `undefined` thay vì error ở đây (có nghĩa là "no street").
+Trong nhiều trường hợp thực tế, ta sẽ muốn nhận `undefined` thay vì lỗi (với ý nghĩa "không có đường phố").
 
-…Và mộtví dụví dụ khác. Trong Web development, chúng ta có thể get một object tương ứng với một web page element bằng cách sử dụng một special method call, như `document.querySelector('.elem')`, và nó return `null` khi không có element như vậy.
+…Và một ví dụ khác. Trong web development, ta có thể lấy object tương ứng với một phần tử trang web bằng cách gọi method đặc biệt, như `document.querySelector('.elem')`, và nó trả về `null` khi không có phần tử đó.
 
 ```
 // document.querySelector('.elem') là null nếu không có element
 let html = document.querySelector('.elem').innerHTML; // error nếu nó là null
 ```
 
-Một lần nữa, nếu element không tồn tại, chúng ta sẽ nhận được error accessing `.innerHTML` property của `null`. Và trong một số cases, khi absence của element là bình thường, chúng ta muốn tránh error và chỉ accept `html = null` như là result.
+Một lần nữa, nếu element không tồn tại, ta sẽ nhận lỗi khi đọc `.innerHTML` của `null`. Và trong một số trường hợp, việc element vắng mặt là chuyện bình thường — ta muốn tránh lỗi và chấp nhận `html = null` làm kết quả.
 
-Làm thế nào chúng ta có thể làm điều đó?
+Làm thế nào để làm điều đó?
 
-Solution obvious sẽ là check giá trị bằng cách sử dụng `if` hoặc conditional operator `?`, trước khi accessing property của nó, như thế này:
+Giải pháp "hiển nhiên" là kiểm tra giá trị bằng `if` hoặc toán tử điều kiện `?`, trước khi đọc property, như thế này:
 
 ```
 let user = {};
@@ -50,19 +54,19 @@ let user = {};
 alert(user.address ? user.address.street : undefined);
 ```
 
-Nó hoạt động, không có error… Nhưng nó quite inelegant. Như bạn có thể thấy, `"user.address"` xuất hiện hai lần trong code.
+Nó chạy được, không có lỗi… Nhưng khá xấu xí. Như bạn thấy, `"user.address"` xuất hiện hai lần trong code.
 
-Ở đây là những gì giống nhau sẽ trông như thế nào cho `document.querySelector`:
+Tương tự với `document.querySelector`:
 
 ```
 let html = document.querySelector('.elem') ? document.querySelector('.elem').innerHTML : null;
 ```
 
-Chúng ta có thể thấy rằng element search `document.querySelector('.elem')` thực sự được gọi hai lần ở đây. Không tốt.
+Ta thấy rằng việc tìm element `document.querySelector('.elem')` thực sự được gọi hai lần. Không tốt.
 
-Đối với các deeply nested properties, nó trở nên even uglier hơn, vì nhiều repetitions được required.
+Với các property lồng sâu hơn, nó còn xấu hơn nữa, vì phải lặp lại nhiều lần.
 
-Ví dụ, hãy get `user.address.street.name` theo cách tương tự.
+Ví dụ, hãy lấy `user.address.street.name` theo cách tương tự.
 
 ```
 let user = {}; // user không có address
@@ -70,9 +74,9 @@ let user = {}; // user không có address
 alert(user.address ? user.address.street ? user.address.street.name : null : null);
 ```
 
-Đó là just awful, một người thậm chí có thể có problems hiểu such code.
+Quá tệ — nhìn phát là chóng mặt, nhiều người thậm chí không hiểu nổi code như thế.
 
-Có một little better way để viết nó, bằng cách sử dụng toán tử `&&`:
+Có một cách viết tạm ổn hơn, dùng toán tử `&&`:
 
 ```
 let user = {}; // user không có address
@@ -80,24 +84,28 @@ let user = {}; // user không có address
 alert( user.address && user.address.street && user.address.street.name ); // undefined (không error)
 ```
 
-AND'ing toàn bộ path đến property đảm bảo rằng tất cả các components tồn tại (nếu không, evaluation stops), nhưng cũng không ideal.
+Viết AND (&&) cho toàn bộ đường dẫn đảm bảo mọi chặng đều tồn tại (nếu không, việc đánh giá dừng lại), nhưng vẫn chưa lý tưởng.
 
-Như bạn có thể thấy, property names vẫn bị duplicated trong code. Ví dụ, trong code ở trên, `user.address` xuất hiện ba lần.
+Như bạn thấy, tên các property vẫn bị lặp lại. Trong code trên, `user.address` xuất hiện ba lần.
 
-Đó là lý do tại sao optional chaining `?.` được thêm vào ngôn ngữ. Để giải quyết problem này một lần cho tất cả!
+Đó là lý do optional chaining `?.` được thêm vào ngôn ngữ — để giải quyết vấn đề này một lần cho tất cả!
+
+> **Tóm gọn 1 câu:** Đọc property của cái không tồn tại thì văng lỗi; các cách vá tay (if ternary, `&&`) đều rườm rà và lặp code — đó chính là chỗ `?.` ra trận.
 
 ## [Optional chaining](#optional-chaining)
 
-Optional chaining `?.` dừng evaluation nếu giá trị trước `?.` là `undefined` hoặc `null` và return `undefined`.
+Mục này giới thiệu chính thức nhân vật chính: `?.` hoạt động ra sao và dùng thế nào cho đúng chỗ.
 
-**Sau đó trong bài viết này, để ngắn gọn, chúng ta sẽ nói rằng cái gì đó "tồn tại" nếu nó không phải là `null` và không phải là `undefined`.**
+Optional chaining `?.` dừng việc đánh giá nếu giá trị trước `?.` là `undefined` hoặc `null` và trả về `undefined`.
+
+**Sau đó trong bài này, để ngắn gọn, ta sẽ nói một cái gì đó "tồn tại" nếu nó không phải `null` và không phải `undefined`.**
 
 Nói cách khác, `value?.prop`:
 
 - hoạt động như `value.prop`, nếu `value` tồn tại,
-- ngược lại (khi `value` là `undefined/null`) nó return `undefined`.
+- ngược lại (khi `value` là `undefined/null`) nó trả về `undefined`.
 
-Ở đây là cách an toàn để access `user.address.street` bằng cách sử dụng `?.`:
+Đây là cách an toàn để truy cập `user.address.street` bằng `?.`:
 
 ```
 let user = {}; // user không có address
@@ -105,15 +113,15 @@ let user = {}; // user không có address
 alert( user?.address?.street ); // undefined (không error)
 ```
 
-Code là short và clean, không có duplication ở tất cả.
+Code ngắn gọn, sạch sẽ, không có lặp lại nào cả.
 
-Ở đây là mộtví dụví dụ với `document.querySelector`:
+Và đây là ví dụ với `document.querySelector`:
 
 ```
 let html = document.querySelector('.elem')?.innerHTML; // sẽ là undefined, nếu không có element
 ```
 
-Reading address với `user?.address` hoạt động ngay cả khi `user` object không tồn tại:
+Đọc địa chỉ bằng `user?.address` chạy được ngay cả khi `user` object không tồn tại:
 
 ```
 let user = null;
@@ -122,34 +130,38 @@ alert( user?.address ); // undefined
 alert( user?.address.street ); // undefined
 ```
 
-Xin lưu ý: syntax `?.` làm optional giá trị trước nó, nhưng không phải bất kỳ further nào.
+Xin lưu ý: cú pháp `?.` chỉ làm cho giá trị **ngay trước nó** trở thành tùy chọn (optional), không áp dụng cho những gì phía sau.
 
-Ví dụ, trong `user?.address.street.name` `?.` cho phép `user` được safe là `null/undefined` (và return `undefined` trong trường hợp đó), nhưng đó chỉ là cho `user`. Các properties further được access theo cách regular. Nếu chúng ta muốn một số trong số chúng là optional, sau đó chúng ta sẽ cần thay thế thêm `.` với `?.`.
+Ví dụ, trong `user?.address.street.name`, `?.` cho phép `user` an toàn là `null/undefined` (và trả về `undefined` trong trường hợp đó), nhưng đó chỉ là cho `user`. Các property phía sau vẫn được truy cập theo kiểu thường. Nếu muốn một trong số chúng cũng "tùy chọn", ta phải thay thêm `.` bằng `?.`.
 
-Không overuse optional chaining
+**Không nên lạm dụng optional chaining**
 
-Chúng ta nên sử dụng `?.` chỉ ở nơi mà nó ok nếu có gì đó không tồn tại.
+Ta chỉ nên dùng `?.` ở những nơi mà việc "không tồn tại" là chấp nhận được.
 
-Ví dụ, nếu theo code logic của chúng ta `user` object phải tồn tại, nhưng `address` là optional, sau đó chúng ta nên viết `user.address?.street`, chứ không phải `user?.address?.street`.
+Ví dụ, nếu theo logic của code, `user` bắt buộc phải tồn tại, còn `address` là tùy chọn, thì nên viết `user.address?.street`, chứ không phải `user?.address?.street`.
 
-Sau đó, nếu `user` tình cờ là undefined, chúng ta sẽ thấy một programming error về nó và fix nó. Ngược lại, nếu chúng ta overuse `?.`, coding errors có thể bị silenced ở nơi không appropriate, và trở nên more difficult để debug.
+Như vậy, nếu `user` tình cờ là undefined, ta sẽ thấy lỗi lập trình và sửa nó. Ngược lại, nếu lạm dụng `?.`, lỗi lập trình có thể bị "im lặng" ở những chỗ không nên, và trở nên khó debug hơn nhiều. Hãy hình dung `?.` như thuốc giảm đau: uống đúng lúc thì tốt, nhưng uống vô tội vạ thì che giấu bệnh thật.
 
-Variable trước `?.` phải được declare
+**Biến trước `?.` phải được khai báo**
 
-Nếu không có variable `user` ở tất cả, thì `user?.anything` trigger một error:
+Nếu hoàn toàn không có biến `user`, thì `user?.anything` vẫn văng lỗi:
 
 ```
 // ReferenceError: user is not defined
 user?.address;
 ```
 
-Variable phải được declared (víví dụ `let/const/var user` hoặc như là một function parameter). Optional chaining chỉ hoạt động cho các declared variables.
+Biến phải được khai báo (ví dụ `let/const/var user` hoặc là tham số của hàm). Optional chaining chỉ hoạt động với các biến đã được khai báo.
+
+> **Tóm gọn 1 câu:** `?.` đọc an toàn property: nếu giá trị trước nó là null/undefined thì trả về `undefined` — nhưng đừng lạm dụng, và biến trước nó phải được khai báo.
 
 ## [Short-circuiting](#short-circuiting)
 
-Như đã nói trước đó, `?.` ngay lập tức dừng ("short-circuits") evaluation nếu phần left không tồn tại.
+Mục này nói về "tắt điện nhanh" (short-circuit): khi `?.` thấy phía trước không tồn tại, mọi thứ phía sau bị bỏ qua hoàn toàn — kể cả lời gọi hàm.
 
-Vì vậy, nếu có bất kỳ further function calls hoặc operations nào ở right của `?.`, chúng sẽ không được thực hiện.
+Như đã nói trước đó, `?.` ngay lập tức dừng ("short-circuit") việc đánh giá nếu phần bên trái không tồn tại.
+
+Vì vậy, nếu có bất kỳ lời gọi hàm hay phép tính nào ở phía bên phải của `?.`, chúng sẽ không được thực hiện.
 
 Ví dụ:
 
@@ -162,13 +174,17 @@ user?.sayHi(x++); // không có "user", vì vậy execution không đạt đến
 alert(x); // 0, value not incremented
 ```
 
+> **Tóm gọn 1 câu:** Nếu phần trái của `?.` không tồn tại, toàn bộ phần bên phải (kể cả gọi hàm, tăng biến) bị bỏ qua.
+
 ## [Các variants khác: ?.(), ?.[]](#other-variants)
 
-Optional chaining `?.` không phải là một operator, nhưng là một special syntax construct, cũng hoạt động với functions và square brackets.
+Mục này giới thiệu hai "biến thể" của `?.` ngoài dạng chấm quen thuộc: gọi hàm an toàn `?.()` và truy cập bằng ngoặc vuông `?.[]`.
 
-Ví dụ, `?.()` được sử dụng để gọi một function có thể không tồn tại.
+Optional chaining `?.` không phải là một toán tử, mà là một cấu trúc cú pháp đặc biệt, cũng hoạt động với hàm và dấu ngoặc vuông.
 
-Trong code bên dưới, một số users của chúng ta có method `admin`, và một số không:
+Ví dụ, `?.()` được dùng để gọi một hàm có thể không tồn tại.
+
+Trong code dưới đây, một số người dùng có method `admin`, một số thì không:
 
 ```
 let userAdmin = {
@@ -184,11 +200,11 @@ userAdmin.admin?.(); // Tôi là admin
 userGuest.admin?.(); // không có gì xảy ra (không có method như vậy)
 ```
 
-Ở đây, trong cả hai dòng chúng ta trước tiên sử dụng dot (`userAdmin.admin`) để get property `admin`, vì chúng ta giả định rằng `user` object tồn tại, vì vậy nó safe để đọc từ nó.
+Ở đây, cả hai dòng đều trước tiên dùng dấu chấm (`userAdmin.admin`) để lấy property `admin`, vì ta giả định `user` object tồn tại nên đọc từ nó là an toàn.
 
-Sau đó `?.()` checks phần left: nếu function `admin` tồn tại, sau đó nó chạy (đó là trường hợp cho `userAdmin`). Ngược lại (cho `userGuest`) evaluation stops mà không có errors.
+Sau đó `?.()` kiểm tra phần bên trái: nếu hàm `admin` tồn tại, nó chạy (trường hợp `userAdmin`). Ngược lại (với `userGuest`), việc đánh giá dừng lại mà không có lỗi.
 
-Syntax `?.[]` cũng hoạt động, nếu chúng ta muốn sử dụng brackets `[]` để access properties thay vì dot `.`. Tương tự như các cases trước, nó cho phép safe read một property từ một object có thể không tồn tại.
+Cú pháp `?.[]` cũng hoạt động, khi ta muốn dùng ngoặc vuông `[]` để truy cập property thay vì dấu chấm `.`. Tương tự các trường hợp trước, nó cho phép đọc an toàn property từ một object có thể không tồn tại.
 
 ```
 let key = "firstName";
@@ -203,15 +219,15 @@ alert( user1?.[key] ); // John
 alert( user2?.[key] ); // undefined
 ```
 
-Cũng chúng ta có thể sử dụng `?.` với `delete`:
+Ta cũng có thể dùng `?.` với `delete`:
 
 ```
 delete user?.name; // delete user.name nếu user tồn tại
 ```
 
-Chúng ta có thể sử dụng `?.` cho safe reading và deleting, nhưng không writing
+**Có thể dùng `?.` để đọc và xóa an toàn, nhưng không thể để ghi**
 
-Optional chaining `?.` không có use ở left side của một assignment.
+Optional chaining `?.` không có tác dụng ở vế trái của một phép gán.
 
 Ví dụ:
 
@@ -222,16 +238,22 @@ user?.name = "John"; // Error, không hoạt động
 // vì nó evaluates to: undefined = "John"
 ```
 
+> **Tóm gọn 1 câu:** Ba dạng `?.`: đọc chấm `obj?.prop`, đọc ngoặc `obj?.[prop]`, gọi hàm `obj.method?.()` — chỉ dùng để đọc/xóa, không gán được.
+
 ## [Tổng kết](#summary)
 
-Syntax optional chaining `?.` có ba forms:
+Mục này chốt lại toàn bộ chương trong vài dòng — dùng như "tờ nhớ" khi cần tra nhanh.
 
-1. `obj?.prop` – return `obj.prop` nếu `obj` tồn tại, ngược lại `undefined`.
-2. `obj?.[prop]` – return `obj[prop]` nếu `obj` tồn tại, ngược lại `undefined`.
-3. `obj.method?.()` – call `obj.method()` nếu `obj.method` tồn tại, ngược lại return `undefined`.
+Cú pháp optional chaining `?.` có ba dạng:
 
-Như chúng ta có thể thấy, tất cả chúng là straightforward và simple để sử dụng. `?.` checks phần left cho `null/undefined` và cho phép evaluation proceed nếu nó không phải vậy.
+1. `obj?.prop` – trả về `obj.prop` nếu `obj` tồn tại, ngược lại `undefined`.
+2. `obj?.[prop]` – trả về `obj[prop]` nếu `obj` tồn tại, ngược lại `undefined`.
+3. `obj.method?.()` – gọi `obj.method()` nếu `obj.method` tồn tại, ngược lại trả về `undefined`.
 
-Một chain của `?.` cho phép safe access các nested properties.
+Như ta thấy, cả ba đều đơn giản, dễ dùng. `?.` kiểm tra phần bên trái có `null/undefined` hay không và cho phép việc đánh giá tiếp tục nếu không phải vậy.
 
-Tuy nhiên, chúng ta nên apply `?.` carefully, chỉ ở nơi mà nó acceptable, theo code logic của chúng ta, rằng phần left không tồn tại. Vì vậy nó sẽ không hide programming errors từ chúng ta, nếu chúng xảy ra.
+Một chuỗi `?.` cho phép truy cập an toàn các property lồng nhau.
+
+Tuy nhiên, ta nên dùng `?.` cẩn thận, chỉ ở những nơi mà theo logic của code, phần bên trái được phép không tồn tại. Như vậy nó sẽ không che giấu các lỗi lập trình nếu chúng xảy ra.
+
+> **Tóm gọn 1 câu:** `?.` = tấm đệm an toàn khi đọc property lồng nhau: có thì đọc tiếp, không có thì lặng lẽ trả `undefined` — nhớ dùng đúng chỗ, đừng lạm dụng.

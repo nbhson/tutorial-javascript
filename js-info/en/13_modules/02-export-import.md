@@ -6,11 +6,17 @@
 
 Export and import directives have several syntax variants.
 
+Think of a module like a lunchbox. `export` is you putting food into the box. `import` is someone opening the box and taking food out. There are many ways to pack and unpack — this article walks through them all.
+
 In the previous article we saw a simple use, now let’s explore more examples.
 
 ## [Export before declarations](#export-before-declarations)
 
+This section shows the simplest packing style: label a declaration as exported right where you write it.
+
 We can label any declaration as exported by placing `export` before it, be it a variable, function or a class.
+
+How? Stick the word `export` right in front of the thing. Variable, function, class — all work. It’s like taping a “for sale” sticker on an item the moment you buy it.
 
 For instance, here all exports are valid:
 
@@ -31,6 +37,8 @@ export class User {
 
 No semicolons after export class/function
 
+> **One-line summary:** Putting `export` before a declaration is the quickest way to share it with other files.
+
 Please note that `export` before a class or a function does not make it a [function expression](/function-expressions). It’s still a function declaration, albeit exported.
 
 Most JavaScript style guides don’t recommend semicolons after function and class declarations.
@@ -43,7 +51,11 @@ export function sayHi(user) {
 }  // no ; at the end
 ```
 
+> **One-line summary:** `export class`/`export function` keep their original form, so no semicolon is needed at the end.
+
 ## [Export apart from declarations](#export-apart-from-declarations)
+
+Next: you don’t have to export at the moment of writing. You can declare first and pack later.
 
 Also, we can put `export` separately.
 
@@ -64,7 +76,11 @@ export {sayHi, sayBye}; // a list of exported variables
 
 …Or, technically we could put `export` above functions as well.
 
+> **One-line summary:** You can declare everything first, then pack selected items with `export {…}` in one line.
+
 ## [Import \*](#import)
+
+This section is about unpacking: how to bring exports from another file into yours.
 
 Usually, we put a list of what to import in curly braces `import {...}`, like this:
 
@@ -77,6 +93,8 @@ sayBye('John'); // Bye, John!
 ```
 
 But if there’s a lot to import, we can import everything as an object using `import * as <obj>`, for instance:
+
+It’s like grabbing the whole lunchbox instead of picking items one by one. Everything lands inside one named bag, say `say`, and you reach in as `say.sayHi`.
 
 ```
 // 📁 main.js
@@ -99,7 +117,11 @@ Modern build tools, such as [webpack](https://webpack.js.org/) and others, bundl
 
 For instance, if you `import * as library` from a huge code library, and then use only few methods, then unused ones [will not be included](https://github.com/webpack/webpack/tree/main/examples/harmony-unused#examplejs) into the optimized bundle.
 
+> **One-line summary:** `import * as obj` grabs everything at once, but listing imports explicitly gives shorter names and a clearer code structure.
+
 ## [Import “as”](#import-as)
+
+Sometimes the original name is long or clashes with another name. `as` lets you rename on arrival.
 
 We can also use `as` to import under different names.
 
@@ -113,7 +135,11 @@ hi('John'); // Hello, John!
 bye('John'); // Bye, John!
 ```
 
+> **One-line summary:** `import {sayHi as hi}` renames an import on the fly, like giving a nickname.
+
 ## [Export “as”](#export-as)
+
+The same renaming trick works on the packing side too.
 
 The similar syntax exists for `export`.
 
@@ -135,7 +161,11 @@ say.hi('John'); // Hello, John!
 say.bye('John'); // Bye, John!
 ```
 
+> **One-line summary:** `export {sayHi as hi}` gives the exported item a public name, like a product label.
+
 ## [Export default](#export-default)
+
+This section covers the second packing style: one module, one main item. Think of a gift box built around a single present.
 
 In practice, there are mainly two kinds of modules.
 
@@ -163,6 +193,8 @@ There may be only one `export default` per file.
 
 …And then import it without curly braces:
 
+Think of it like this: named exports are parcels in a shelf, so you point at which one you want (`{User}`). A default export is the single item in the box, so the name is obvious — no pointing needed.
+
 ```
 // 📁 main.js
 import User from './user.js'; // not {User}, just User
@@ -176,6 +208,8 @@ Imports without curly braces look nicer. A common mistake when starting to use m
 | --- | --- |
 | `export class User {...}` | `export default class User {...}` |
 | `import {User} from ...` | `import User from ...` |
+
+> **How to read it:** each column shows one style side by side. The top row is how you export, the bottom row is how you import that same export.
 
 Technically, we may have both default and named exports in a single module, but in practice people usually don’t mix them. A module has either named exports or the default one.
 
@@ -210,7 +244,11 @@ export class { // Error! (non-default export needs a name)
 }
 ```
 
+> **One-line summary:** A default export may skip its name entirely — the file has only one, so imports always know what they get.
+
 ### [The “default” name](#the-default-name)
+
+This short section explains when the word `default` itself appears in code.
 
 In some situations the `default` keyword is used to reference the default export.
 
@@ -259,7 +297,11 @@ let User = user.default; // the default export
 new User('John');
 ```
 
+> **One-line summary:** `default` is just the reserved name for “the one main item” of a module.
+
 ### [A word against default exports](#a-word-against-default-exports)
+
+Now a caveat: default exports have one real downside. This section explains why some teams avoid them.
 
 Named exports are explicit. They exactly name what they import, so we have that information from them; that’s a good thing.
 
@@ -293,7 +335,11 @@ Still, some teams consider it a serious drawback of default exports. So they pre
 
 That also makes re-export (see below) a little bit easier.
 
+> **One-line summary:** Default exports let each person pick their own name, which can split a codebase — that’s why some teams use only named exports.
+
 ## [Re-export](#re-export)
+
+This section is about being a middleman: take goods from one module and pass them on, without using them yourself.
 
 “Re-export” syntax `export ... from ...` allows to import things and immediately export them (possibly under another name), like this:
 
@@ -336,6 +382,8 @@ The “main file”, `auth/index.js` exports all the functionality that we’d l
 
 The idea is that outsiders, other programmers who use our package, should not meddle with its internal structure, search for files inside our package folder. We export only what’s necessary in `auth/index.js` and keep the rest hidden from prying eyes.
 
+It’s like a shop with one checkout counter. Customers don’t wander into the storeroom; they just come to the counter.
+
 As the actual exported functionality is scattered among the package, we can import it into `auth/index.js` and export from it:
 
 ```
@@ -367,7 +415,11 @@ export {default as User} from './user.js';
 
 The notable difference of `export ... from` compared to `import/export` is that re-exported modules aren’t available in the current file. So inside the above example of `auth/index.js` we can’t use re-exported `login/logout` functions.
 
+> **One-line summary:** Re-export is a pass-through counter: goods flow through your module to others, but your own file can’t touch them.
+
 ### [Re-exporting the default export](#re-exporting-the-default-export)
+
+Default exports need special care when re-exported. This section shows the two traps.
 
 The default export needs separate handling when re-exporting.
 
@@ -396,7 +448,11 @@ We can come across two problems with it:
 
 Such oddities of re-exporting a default export are one of the reasons why some developers don’t like default exports and prefer named ones.
 
+> **One-line summary:** Re-exporting a default needs the wordy `export {default as User}` form, and `export *` silently skips it.
+
 ## [Summary](#summary)
+
+This final section is a cheat sheet of every `export`/`import` form from the two articles.
 
 Here are all types of `export` that we covered in this and previous articles.
 
@@ -450,3 +506,5 @@ if (something) {
 …But what if we really need to import something conditionally? Or at the right time? Like, load a module upon request, when it’s really needed?
 
 We’ll see dynamic imports in the next article.
+
+> **One-line summary:** `import`/`export` are top-level only — they can sit anywhere in the file, but never inside a block like `if {…}`.

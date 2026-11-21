@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-`element.classList` là **DOMTokenList** — một collection-like object chứa danh sách class tokens của element, với các phương thức tiện ích để thao tác an toàn. Khác với `className` (string), `classList` tránh được lỗi duplicate class và parse sai.
+Mục này giới thiệu `classList` — bộ điều khiển class an toàn — đọc để biết vì sao nên bỏ thói quen nối chuỗi `className +=`.
+
+`element.classList` là **DOMTokenList** — một collection-like object chứa danh sách class tokens của element, với các phương thức tiện ích để thao tác an toàn. Hãy ví von: `className` là cả tấm thẻ tên viết tay — muốn sửa phải chép lại toàn bộ, dễ nhòe (duplicate), còn `classList` là hộp thẻ tên có ngăn kéo — thêm/bỏ từng thẻ sạch sẽ, không sót. Khác với `className` (string), `classList` tránh được lỗi duplicate class và parse sai.
 
 ### Bảng phương thức classList
 
@@ -16,75 +18,31 @@
 | `.item(index)` | Lấy class tại index | string hoặc null |
 | `.toString()` | Chuyển thành string | string (giống className) |
 
+> **Cách đọc bảng này:** mỗi dòng là một method, xếp theo tần suất dùng; cột "Trả về" cho biết nhận lại gì — `toggle`/`contains`/`replace` trả boolean nên dùng được trực tiếp trong if, còn `add`/`remove` chỉ làm và không trả gì.
+
 ### classList vs className — so sánh
-```js
-const el = document.querySelector('.box');
+> 📄 **Code ví dụ:** [`examples/01-classlist-vs-classname-so-sanh.js`](examples/01-classlist-vs-classname-so-sanh.js)
 
-// className — string, manual manipulation
-el.className += ' active';        // ⚠️ có thể duplicate: "box active active"
-el.className = el.className.replace(/\bactive\b/g, ''); // ⚠️ phức tạp
-
-// classList — safe, clean
-el.classList.add('active');       // ✅ không duplicate
-el.classList.remove('active');    // ✅ an toàn
-el.classList.toggle('active');    // ✅ bật/tắt
-el.classList.contains('active');  // ✅ check
-```
+> **Tóm gọn 1 câu:** `classList` là hộp thẻ tên có ngăn kéo — thêm, bỏ, bật/tắt từng class mà không sợ duplicate.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho từng method — đọc để thấy toggle, force và dark mode pattern chạy ra sao.
+
 ### Toggle class cơ bản
-```js
-const btn = document.querySelector("button");
-btn.addEventListener("click", () => {
-  btn.classList.toggle("active");
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-toggle-class-co-ban.js`](examples/02-toggle-class-co-ban.js)
 
 ### Toggle có force parameter
-```js
-function setOpen(isOpen) {
-  panel.classList.toggle("open", isOpen); // true = add, false = remove
-  toggleBtn.setAttribute("aria-expanded", String(isOpen));
-}
-setOpen(true);   // thêm class "open"
-setOpen(false);  // xóa class "open"
-```
+> 📄 **Code ví dụ:** [`examples/03-toggle-co-force-parameter.js`](examples/03-toggle-co-force-parameter.js)
 
 ### Multiple classes và kiểm tra
-```js
-const box = document.querySelector(".box");
-box.classList.add("red", "large", "shadow"); // thêm nhiều class cùng lúc
-console.log(box.classList.contains("red"));   // true
-console.log(box.classList.contains("green")); // false
-box.classList.replace("red", "blue");          // đổi red → blue
-```
+> 📄 **Code ví dụ:** [`examples/04-multiple-classes-va-kiem-tra.js`](examples/04-multiple-classes-va-kiem-tra.js)
 
 ### Dark mode toggle pattern
-```js
-const themeBtn = document.getElementById("theme-toggle");
-themeBtn.addEventListener("click", () => {
-  document.body.classList.toggle("dark-mode");
-  const isDark = document.body.classList.contains("dark-mode");
-  themeBtn.textContent = isDark ? "Light" : "Dark";
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
-// Restore on load
-if (localStorage.getItem("theme") === "dark") {
-  document.body.classList.add("dark-mode");
-}
-```
+> 📄 **Code ví dụ:** [`examples/05-dark-mode-toggle-pattern.js`](examples/05-dark-mode-toggle-pattern.js)
 
 ### Duyệt tất cả classes
-```js
-const el = document.querySelector('.box');
-// NodeList-like iteration
-[...el.classList].forEach(cls => console.log(cls));
-// Hoặc
-for (const cls of el.classList) {
-  console.log(cls);
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-duyet-tat-ca-classes.js`](examples/06-duyet-tat-ca-classes.js)
 
 ## ✅ Điểm mạnh
 
@@ -118,101 +76,28 @@ for (const cls of el.classList) {
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Toggle class cơ bản
-```js
-const btn = document.querySelector("button");
-btn.addEventListener("click", () => {
-  btn.classList.toggle("active");
-  // equivalent to:
-  // if (btn.classList.contains("active")) {
-  //   btn.classList.remove("active");
-  // } else {
-  //   btn.classList.add("active");
-  // }
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-toggle-class-co-ban.js`](examples/07-vi-du-1-toggle-class-co-ban.js)
 
 ### Ví dụ 2: Toggle có force parameter
-```js
-function setOpen(isOpen) {
-  panel.classList.toggle("open", isOpen);
-  toggleBtn.setAttribute("aria-expanded", String(isOpen));
-}
-// isOpen = true → thêm "open"
-// isOpen = false → xóa "open"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-toggle-co-force-parameter.js`](examples/08-vi-du-2-toggle-co-force-parameter.js)
 
 ### Ví dụ 3: Multiple classes và kiểm tra
-```js
-const box = document.querySelector(".box");
-box.classList.add("red", "large", "shadow");
-console.log(box.classList.contains("red"));    // true
-console.log(box.classList.contains("green"));  // false
-box.classList.replace("red", "blue");
-console.log(box.className); // "box large shadow blue"
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-multiple-classes-va-kiem-tra.js`](examples/09-vi-du-3-multiple-classes-va-kiem-tra.js)
 
 ### Ví dụ 4: Dark mode toggle hoàn chỉnh
-```js
-const themeBtn = document.getElementById("theme-toggle");
-themeBtn.addEventListener("click", () => {
-  document.body.classList.toggle("dark-mode");
-  const isDark = document.body.classList.contains("dark-mode");
-  themeBtn.textContent = isDark ? "☀️ Light" : "🌙 Dark";
-  localStorage.setItem("theme", isDark ? "dark" : "light");
-});
-
-// Restore on page load
-(function() {
-  const saved = localStorage.getItem("theme");
-  if (saved === "dark") document.body.classList.add("dark-mode");
-})();
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-dark-mode-toggle-hoan-chinh.js`](examples/10-vi-du-4-dark-mode-toggle-hoan-chinh.js)
 
 ### Ví dụ 5: Form validation with classList
-```js
-const input = document.querySelector('#email');
-input.addEventListener('blur', () => {
-  const isValid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.value);
-  input.classList.toggle('error', !isValid);
-  input.classList.toggle('success', isValid);
-});
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-form-validation-with-classlist.js`](examples/11-vi-du-5-form-validation-with-classlist.js)
 
 ### Ví dụ 6: Accordion pattern
-```js
-document.querySelectorAll('.accordion-header').forEach(header => {
-  header.addEventListener('click', () => {
-    const panel = header.nextElementSibling;
-    const isOpen = header.classList.toggle('opened');
-    panel.classList.toggle('open', isOpen);
-    // Close other panels
-    document.querySelectorAll('.accordion-header').forEach(other => {
-      if (other !== header) {
-        other.classList.remove('opened');
-        other.nextElementSibling.classList.remove('open');
-      }
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-accordion-pattern.js`](examples/12-vi-du-6-accordion-pattern.js)
 
 ### Ví dụ 7: Reading all classes
-```js
-const el = document.querySelector('.box');
-console.log([...el.classList]); // ['box', 'active', 'large']
-console.log(el.classList.length); // 3
-console.log(el.classList.item(0)); // "box"
-console.log(el.classList.toString()); // "box active large"
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-reading-all-classes.js`](examples/13-vi-du-7-reading-all-classes.js)
 
 ### Ví dụ 8: Conditional class based on data
-```js
-function updateStatus(element, status) {
-  element.classList.remove('status-pending', 'status-success', 'status-error');
-  element.classList.add(`status-${status}`);
-}
-updateStatus(el, 'success'); // adds "status-success"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-8-conditional-class-based-on-data.js`](examples/14-vi-du-8-conditional-class-based-on-data.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -223,7 +108,11 @@ updateStatus(el, 'success'); // adds "status-success"
 | **className = ...** | ✅ Control | ✅ Full replace | — | ✅ Tất cả |
 | **setAttribute('class',..)** | ✅ Có | ✅ | — | ✅ Tất cả |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách quản lý class; cột "Duplicate safe?" là tiêu chí an toàn hàng đầu — dòng nào ❌ thì dùng phải tự check trùng, còn "Return value?" cho biết có dùng được trong if không.
+
 ## 📊 Performance & Best Practices
+
+Mục này là thói quen quản lý class sạch sẽ — đọc để code UI state gọn gàng.
 
 - **Prefer classList over className manipulation** — safer, cleaner, no duplicate risk.
 - **Batch class changes** — `.add('a', 'b', 'c')` một lần thay vì 3 lần gọi riêng.
@@ -232,6 +121,8 @@ updateStatus(el, 'success'); // adds "status-success"
 - **Avoid className string ops** — regex replace trên className dễ lỗi edge cases.
 - **classList is iterable** — `[...el.classList]` để convert sang array khi cần.
 - **CSS class preference** — để browser optimize rendering khi đổi class (thay vì inline style).
+
+> **Tóm gọn 1 câu:** `classList.toggle(name, force)` là con dao đa năng của UI state — bật/tắt, ép giá trị, và trả boolean cho bạn quyết định tiếp.
 
 ## 🔗 Liên kết chéo
 

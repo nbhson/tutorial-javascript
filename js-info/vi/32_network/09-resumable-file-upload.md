@@ -6,11 +6,13 @@
 
 With `fetch` method it’s fairly easy to upload a file.
 
-How to resume the upload after lost connection? There’s no built-in option for that, but we have the pieces to implement it.
+How to resume the upload after lost connection? There’s no built-in option for that, but we have the pieces to implement it. Hãy hình dung như tải một bộ phim về nhà: mạng chợt đứt giữa chừng thì tiếc gì phải tải lại từ đầu — ta chỉ muốn nối tiếp từ giây phút bị ngắt.
 
 Resumable uploads should come with upload progress indication, as we expect big files (if we may need to resume). So, as `fetch` doesn’t allow to track upload progress, we’ll use [XMLHttpRequest](/xmlhttprequest).
 
 ## [Not-so-useful progress event](#not-so-useful-progress-event)
+
+Mục này giải thích vì sao sự kiện tiến trình sẵn có lại không giúp được việc resume — biết điều này mới hiểu vì sao thuật toán bên dưới cần hỏi server.
 
 To resume upload, we need to know how much was uploaded till the connection was lost.
 
@@ -18,13 +20,17 @@ There’s `xhr.upload.onprogress` to track upload progress.
 
 Unfortunately, it won’t help us to resume the upload here, as it triggers when the data is *sent*, but was it received by the server? The browser doesn’t know.
 
-Maybe it was buffered by a local network proxy, or maybe the remote server process just died and couldn’t process them, or it was just lost in the middle and didn’t reach the receiver.
+Maybe it was buffered by a local network proxy, or maybe the remote server process just died and couldn’t process them, or it was just lost in the middle and didn’t reach the receiver. Ví von: bạn đã gửi thư ra bưu cục, nhưng thư có đến tay người nhận hay không thì bạn không biết.
 
 That’s why this event is only useful to show a nice progress bar.
 
 To resume upload, we need to know *exactly* the number of bytes received by the server. And only the server can tell that, so we’ll make an additional request.
 
+> **Tóm gọn 1 câu:** `upload.onprogress` chỉ biết "đã gửi", không biết "server đã nhận" — nên nó chỉ dùng để vẽ thanh tiến trình, không dùng để resume.
+
 ## [Algorithm](#algorithm)
+
+Mục này là trái tim của bài: ba bước giúp upload nối tiếp được sau khi đứt mạng.
 
 1. First, create a file id, to uniquely identify the file we’re going to upload:
 
@@ -70,7 +76,7 @@ To resume upload, we need to know *exactly* the number of bytes received by the 
    xhr.send(file.slice(startByte));
    ```
 
-   Here we send the server both file id as `X-File-Id`, so it knows which file we’re uploading, and the starting byte as `X-Start-Byte`, so it knows we’re not uploading it initially, but resuming.
+   Here we send the server both file id as `X-File-Id`, so it knows which file we’re uploading, and the starting byte as `X-Start-Byte`, so it knows we’re not uploading it initially, but resuming. `file.slice(startByte)` nghĩa là "cắt file từ byte này trở đi" — như cắt bỏ phần đã đọc của một cuốn sách và chỉ gửi phần còn lại.
 
    The server should check its records, and if there was an upload of that file, and the current uploaded size is exactly `X-Start-Byte`, then append the data to it.
 
@@ -342,3 +348,5 @@ class Uploader {
 As we can see, modern networking methods are close to file managers in their capabilities – control over headers, progress indicator, sending file parts, etc.
 
 We can implement resumable upload and much more.
+
+> **Tóm gọn 1 câu:** Ba bước "đặt tên file → hỏi server đã nhận bao nhiêu → gửi nốt phần còn lại" là đủ để upload sống sót qua mọi cơn đứt mạng.

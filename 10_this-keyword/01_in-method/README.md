@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Khi một hàm được gọi **dưới dạng method** của một object — tức cú pháp `objectName.methodName()` — JavaScript áp dụng quy tắc **implicit binding**: `this` bên trong hàm chính là **object đang gọi method đó**. Đây là quy tắc cơ bản nhất và là nền tảng cho mọi khái niệm `this` sau này.
+Khi một hàm được gọi **dưới dạng method** của một object — tức cú pháp `objectName.methodName()` — JavaScript áp dụng quy tắc **implicit binding**: `this` bên trong hàm chính là **object đang gọi method đó**. Đây là quy tắc cơ bản nhất và là nền tảng cho mọi khái niệm `this` sau này. Ví von: giống như chủ ngữ trong câu tiếng Việt — "Hùng nấu cơm" thì người nấu là Hùng. Trong `obj.method()`, object đứng ngay trước dấu chấm chính là "chủ ngữ", và `this` chính là chủ ngữ đó.
 
 Cơ chế hoạt động: khi engine gặp `obj.method()`, nó đọc toán hạng trái của dấu chấm (`obj`) và gán nó làm `this` cho execution context của `method`. Điều này xảy ra **tại thời điểm gọi** (runtime), không phải tại thời điểm khai báo. Vì vậy cùng một method, gọi từ object khác nhau sẽ cho `this` khác nhau.
 
@@ -12,7 +12,11 @@ Một điểm quan trọng: với **nested object** (object lồng nhau), `this`
 obj.inner.method()  →  this = obj.inner  (không phải obj)
 ```
 
+> **Tóm gọn 1 câu:** `this` trong method là "chủ ngữ đứng ngay trước dấu chấm" — ai gọi method thì `this` là người đó, xác định lúc gọi chứ không phải lúc khai báo.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này tổng hợp các cú pháp gọi method và hành vi `this` tương ứng — đọc để biết cách gọi nào giữ được "chủ ngữ".
 
 ### Cú pháp gọi method
 
@@ -23,22 +27,17 @@ obj.inner.method()  →  this = obj.inner  (không phải obj)
 | `(obj.method)()` | Tách ra biến rồi gọi | ❌ default binding (không phải `obj`) |
 | `obj["method"]()` | Gọi qua key string | `obj` |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách gọi method; hai cột đầu cho thấy cú pháp, cột **`this`** trả lời "chủ ngữ của câu gọi là ai". Chú ý dòng `(obj.method)()` — tách khỏi object là mất `this`.
+
 ### So sánh implicit vs explicit
 
-```js
-// Implicit: this = obj
-const person = {
-  name: "Lan",
-  greet() { return `Hello, ${this.name}`; }
-};
-person.greet(); // "Hello, Lan"
+> 📄 **Code ví dụ:** [`examples/01-so-sanh-implicit-vs-explicit.js`](examples/01-so-sanh-implicit-vs-explicit.js)
 
-// Nếu gán ra biến riêng — mất implicit binding
-const fn = person.greet;
-fn(); // "Hello, undefined" — this = window/undefined
-```
+> **Tóm gọn 1 câu:** Implicit binding là "chủ ngữ tự nhiên": gọi qua dấu chấm thì `this` tự nhận object đứng trước chấm — muốn ép chủ ngữ bằng tay thì dùng `call`/`apply`/`bind`.
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này tóm lại vì sao quy tắc implicit binding hữu ích — nó là nền móng của phong cách lập trình hướng object trong JS.
 
 1. **Code hướng object tự nhiên** — method truy cập trực tiếp dữ liệu của object chứa nó.
 2. **Cùng method, khác object** — method `getInfo()` hoạt động đúng với bất kỳ object nào gọi nó.
@@ -49,60 +48,37 @@ fn(); // "Hello, undefined" — this = window/undefined
 7. **Debug dễ** — `console.log(this)` trong method cho thấy đúng object đang gọi.
 8. **Tương thích với nhiều pattern** — function constructor, object literal, class đều dùng chung cơ chế.
 
+> **Tóm gọn 1 câu:** Implicit binding giúp method "tự biết mình làm việc cho ai" — cùng một công thức, mỗi object gọi là dùng đúng dữ liệu của object đó.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" của `this` trong method — đọc để biết những tình huống nào làm "chủ ngữ" rời khỏi dấu chấm.
 
 ### Bẫy 1: Tách method ra biến — mất `this`
 
-```js
-const phone = { brand: "iPhone", info() { return this.brand; } };
-const getInfo = phone.info;
-getInfo();  // undefined — this không còn là phone
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-tach-method-ra-bien-mat-this.js`](examples/02-bay-1-tach-method-ra-bien-mat-this.js)
 
 ### Bẫy 2: Nested object — `this` là object trực tiếp, không phải object ngoài
 
-```js
-const company = {
-  name: "FPT",
-  dept: {
-    name: "JS Team",
-    label() { return `${this.name} @ ${company.name}`; }
-  }
-};
-company.dept.label();  // "JS Team @ FPT" — this = dept, NOT company
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-nested-object-this-la-object-truc.js`](examples/03-bay-2-nested-object-this-la-object-truc.js)
 
 ### Bẫy 3: Arrow function làm method — `this` sai
 
-```js
-const obj = {
-  value: 42,
-  getValue: () => this.value  // undefined — arrow kế thừa global this
-};
-obj.getValue();  // undefined, không phải 42
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-function-lam-method-this-sai.js`](examples/04-bay-3-arrow-function-lam-method-this-sai.js)
 
 ### Bẫy 4: Callback trong method mất context
 
-```js
-const scheduler = {
-  name: " Scheduler",
-  delay(fn) {
-    setTimeout(fn, 10);  // fn chạy với default binding
-  }
-};
-scheduler.delay(function() { console.log(this.name); }); // undefined
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-callback-trong-method-mat-context.js`](examples/05-bay-4-callback-trong-method-mat-context.js)
 
 ### Bẫy 5: Phương thức gọi qua prototype chain
 
-```js
-const parent = { who() { return "parent"; } };
-const child = Object.create(parent);
-child.who();  // "parent" — this = child, method tìm trên prototype
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-phuong-thuc-goi-qua-prototype-chain.js`](examples/06-bay-5-phuong-thuc-goi-qua-prototype-chain.js)
+
+> **Tóm gọn 1 câu:** Quy tắc vàng: `this` là object đứng ngay trước dấu chấm **tại thời điểm gọi** — tách biến, bọc `()`, hay dùng arrow đều làm rớt "chủ ngữ" đó.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là thực đơn tình huống — nơi implicit binding phát huy tác dụng trong code thật, từ model đến API client.
 
 1. **Tạo object model** — `const user = { name, role, whoAmI() {...} }` — mỗi user có hành vi riêng.
 2. **Form validation** — method `validate()` đọc `this.inputs` để kiểm tra.
@@ -111,100 +87,37 @@ child.who();  // "parent" — this = child, method tìm trên prototype
 5. **Component pattern (trước React)** — object đại diện component, method render DOM.
 6. **Utility module** — object chứa các helper function dùng chung `this.config`.
 
+> **Tóm gọn 1 câu:** Dù bạn có bao nhiêu object "chung khuôn", chỉ cần gọi qua dấu chấm là method tự biết lấy dữ liệu của đúng chủ nhân nó.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này gồm 5 ví dụ đi từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được cả phần "đúng" lẫn phần "mất context".
 
 ### Ví dụ 1: Method cơ bản
 
-```js
-const phone = {
-  name: "iPhone 15",
-  color: "pink",
-  take() {
-    // this === phone — object đang gọi method
-    console.log("this là:", this);
-    console.log("Tên máy:", this.name);  // "iPhone 15"
-    console.log("Màu:", this.color);     // "pink"
-  }
-};
-phone.take();
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-method-co-ban.js`](examples/07-vi-du-1-method-co-ban.js)
 
 ### Ví dụ 2: Nested object — `this` đúng object trực tiếp
 
-```js
-const iPhone7 = {
-  name: "iPhone 7",
-  color: "pink",
-  take() {
-    console.log(this.name);   // "iPhone 7"
-  },
-  objChild: {
-    name: "child-object",
-    methodChild() {
-      console.log(this.name); // "child-object" — this = objChild
-    }
-  }
-};
-iPhone7.take();              // "iPhone 7"
-iPhone7.objChild.methodChild(); // "child-object"
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-nested-object-this-ung-object.js`](examples/08-vi-du-2-nested-object-this-ung-object.js)
 
 ### Ví dụ 3: Same method, different objects
 
-```js
-function describe() {
-  return `Tên: ${this.name}, Giá: ${this.price} VNĐ`;
-}
-
-const course1 = { name: "HTML", price: 0 };
-const course2 = { name: "React", price: 500000 };
-
-course1.describe = describe;
-course2.describe = describe;
-
-console.log(course1.describe()); // "Tên: HTML, Giá: 0 VNĐ"
-console.log(course2.describe()); // "Tên: React, Giá: 500000 VNĐ"
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-same-method-different-objects.js`](examples/09-vi-du-3-same-method-different-objects.js)
 
 ### Ví dụ 4: Method trên prototype (hiểu sâu hơn)
 
-```js
-function Course(name, price) {
-  this.name = name;
-  this.price = price;
-}
-// Method đặt trên prototype — tất cả instance dùng chung
-Course.prototype.getInfo = function () {
-  return `${this.name} — ${this.price}$`;
-};
-
-const js = new Course("JavaScript", 100);
-const py = new Course("Python", 80);
-console.log(js.getInfo()); // "JavaScript — 100$"
-console.log(py.getInfo()); // "Python — 80$"
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-method-tren-prototype-hieu-sau.js`](examples/10-vi-du-4-method-tren-prototype-hieu-sau.js)
 
 ### Ví dụ 5: Mất context — bài tập tự sửa
 
-```js
-const blog = {
-  title: "JS Basics",
-  printTitle() {
-    console.log(this.title);
-  }
-};
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-mat-context-bai-tap-tu.js`](examples/11-vi-du-5-mat-context-bai-tap-tu.js)
 
-blog.printTitle();           // ✅ "JS Basics"
-const fn = blog.printTitle;
-fn();                        // ❌ undefined — this bị mất
-// Sửa bằng bind:
-fn.bind(blog)();             // ✅ "JS Basics"
-// Sửa bằng arrow wrapper:
-const safeFn = () => blog.printTitle();
-safeFn();                    // ✅ "JS Basics"
-```
+> **Tóm gọn 1 câu:** Từ method cơ bản đến bài tập sửa mất context — mỗi ví dụ là một lần "soi chủ ngữ trước dấu chấm".
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt implicit binding cạnh các cách kiểm soát `this` khác — đọc để biết lúc nào nên ép `this` bằng tay.
 
 | Cách tiếp cận | Ưu điểm | Nhược điểm |
 |---------------|---------|------------|
@@ -213,12 +126,18 @@ safeFn();                    // ✅ "JS Basics"
 | Arrow function method | Không bao giờ mất context | Không thể dùng làm method đúng nghĩa |
 | `.bind(obj)` | Giữ context khi truyền callback | Tạo hàm mới, overhead nhẹ |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách kiểm soát `this`; cột **Ưu điểm / Nhược điểm** cân nhắc giúp bạn. Implicit binding là mặc định, các dòng còn lại là "phao cứu sinh" khi context bị rớt.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về bộ nhớ và thói quen viết tốt — đọc để method của bạn vừa đúng `this` vừa không tốn bộ nhớ thừa.
 
 - **Method trong object literal** được tạo lại mỗi lần khởi tạo object — nếu object tạo nhiều lần, method được copy nhiều lần. prefers prototype.
 - **Method trên prototype** — chỉ tồn tại 1 bản, tất cả instance chia sẻ → tiết kiệm bộ nhớ.
 - Luôn dùng **strict mode** để phát hiện sớm lỗi `this` mất context (trả về `undefined` thay vì `window`).
 - Không bao giờ dùng arrow function làm method của object nếu cần `this` trỏ object.
+
+> **Tóm gọn 1 câu:** Gọi qua dấu chấm là cách giữ `this` đơn giản nhất — còn method dùng chung cho nhiều instance thì chuyển lên prototype để chỉ có một bản.
 
 ## 🔗 Liên kết chéo
 

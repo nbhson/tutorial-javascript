@@ -6,20 +6,24 @@
 
 Forms and control elements, such as `<input>` have a lot of special properties and events.
 
+Think of a form as a cabinet with many labeled drawers. This chapter is the drawer map: it shows how to reach any control directly instead of searching the whole page.
+
 Working with forms will be much more convenient when we learn them.
 
 ## [Navigation: form and elements](#navigation-form-and-elements)
 
+This section is your map for moving around a form: from the document to a form, then from the form to any control inside it.
+
 Document forms are members of the special collection `document.forms`.
 
-That’s a so-called *“named collection”*: it’s both named and ordered. We can use both the name or the number in the document to get the form.
+That’s a so-called *“named collection”*: it’s both named and ordered — like a phone book you can search by name or by position. We can use both the name or the number in the document to get the form.
 
 ```
 document.forms.my; // the form with name="my"
 document.forms[0]; // the first form in the document
 ```
 
-When we have a form, then any element is available in the named collection `form.elements`.
+When we have a form, then any element is available in the named collection `form.elements`. Treat it as the form's drawer: pull out any control by its name.
 
 For instance:
 
@@ -40,7 +44,7 @@ For instance:
 </script>
 ```
 
-There may be multiple elements with the same name. This is typical with radio buttons and checkboxes.
+There may be multiple elements with the same name. This is typical with radio buttons and checkboxes — like siblings sharing one family name: call the name, you get the whole group.
 
 In that case, `form.elements[name]` is a *collection*. For instance:
 
@@ -119,9 +123,13 @@ That’s easy to see in an example:
 
 That’s usually not a problem, however, because we rarely change names of form elements.
 
+> **One-line summary:** Get a form via `document.forms[name/index]` and any control via `form.elements[name]` — no matter how deeply it's nested.
+
 ## [Backreference: element.form](#backreference-element-form)
 
-For any element, the form is available as `element.form`. So a form references all elements, and elements reference the form.
+Now the road back: from any control up to its parent form.
+
+For any element, the form is available as `element.form`. So a form references all elements, and elements reference the form — like children remembering their parent's address.
 
 Here’s the picture:
 
@@ -143,13 +151,19 @@ For instance:
 </script>
 ```
 
+> **One-line summary:** It's a two-way street: `form.elements` goes down to controls, `element.form` comes back up.
+
 ## [Form elements](#form-elements)
 
 Let’s talk about form controls.
 
+> **One-line summary:** The main characters are `input`/`textarea`, `select`/`option`, and the quick `new Option` constructor.
+
 ### [input and textarea](#input-and-textarea)
 
-We can access their value as `input.value` (string) or `input.checked` (boolean) for checkboxes and radio buttons.
+This is about reading and writing the value of a field — the thing you'll do most with forms.
+
+We can access their value as `input.value` (string) or `input.checked` (boolean) for checkboxes and radio buttons. In plain words: `.value` is "what's typed in the box", `.checked` is "is the box ticked".
 
 Like this:
 
@@ -166,7 +180,11 @@ Please note that even though `<textarea>...</textarea>` holds its value as neste
 
 It stores only the HTML that was initially on the page, not the current value.
 
+> **One-line summary:** Always use `.value` on a textarea — `.innerHTML` remembers only the page's initial HTML.
+
 ### [select and option](#select-and-option)
+
+This section covers the dropdown menu: reading the current choice and three ways to set a new one.
 
 A `<select>` element has 3 important properties:
 
@@ -223,7 +241,11 @@ Here’s an example of how to get selected values from a multi-select:
 
 The full specification of the `<select>` element is available in the specification <https://html.spec.whatwg.org/multipage/forms.html#the-select-element>.
 
+> **One-line summary:** Set a select by `select.value` when you can; for multi-selects, toggle `option.selected` and filter the chosen ones out.
+
 ### [new Option](#new-option)
+
+Here's a shortcut for creating a new choice in one line instead of `createElement` step by step.
 
 In the [specification](https://html.spec.whatwg.org/multipage/forms.html#the-option-element) there’s a nice short syntax to create an `<option>` element:
 
@@ -266,16 +288,22 @@ Option elements have properties:
 `option.text`
 :   Text content of the option (seen by the visitor).
 
+> **One-line summary:** `new Option(text, value)` builds an option in one line — pass two `true`s when it must be preselected.
+
 ## [References](#references)
 
 - Specification: <https://html.spec.whatwg.org/multipage/forms.html>.
 
+> **One-line summary:** The full form spec lives in the HTML standard — look there for rare edge cases.
+
 ## [Summary](#summary)
+
+Here's everything worth remembering, packed for daily use.
 
 Form navigation:
 
 `document.forms`
-:   A form is available as `document.forms[name/index]`.
+:   A form is available as `document.forms[name/index]` — by name or by number, like a phone book.
 
 `form.elements`
 :   Form elements are available as `form.elements[name/index]`, or can use just `form[name/index]`. The `elements` property also works for `<fieldset>`.
@@ -291,6 +319,8 @@ These are the basics to start working with forms. We’ll meet many examples fur
 
 In the next chapter we’ll cover `focus` and `blur` events that may occur on any element, but are mostly handled on forms.
 
+> **One-line summary:** Remember three roads: `document.forms` → `form.elements` → `element.form`, and values live in `.value` / `.checked`.
+
 ---
 
 ---
@@ -302,6 +332,8 @@ In the next chapter we’ll cover `focus` and `blur` events that may occur on an
 ### [Add an option to select](#add-an-option-to-select)
 
 importance: 5
+
+A small hands-on task: add a new choice to an existing dropdown using JavaScript.
 
 There’s a `<select>`:
 
@@ -343,3 +375,5 @@ The solution, step by step:
   newOption.selected = true;
 </script>
 ```
+
+> **One-line summary:** Read the current option via `selectedIndex`, append with `new Option`, then set `selected = true`.

@@ -6,6 +6,8 @@
 
 The flag `y` allows to perform the search at the given position in the source string.
 
+This section covers the flag `y` — searching at an *exact* position. Read it to learn the lexical-analysis use case, and why `y` beats `g` both in correctness and in speed.
+
 To grasp the use case of `y` flag, and better understand the ways of regexps, let’s explore a practical example.
 
 One of common tasks for regexps is “lexical analysis”: we get a text, e.g. in a programming language, and need to find its structural elements. For instance, HTML has tags and attributes, JavaScript code has functions, variables, and so on.
@@ -28,6 +30,8 @@ For a `regexp` without flags `g` and `y`, this method looks only for the first m
 …But if there’s flag `g`, then it performs the search in `str`, starting from position stored in the `regexp.lastIndex` property. And, if it finds a match, then sets `regexp.lastIndex` to the index immediately after the match.
 
 In other words, `regexp.lastIndex` serves as a starting point for the search, that each `regexp.exec(str)` call resets to the new value (“after the last match”). That’s only if there’s `g` flag, of course.
+
+With flag `g`, `lastIndex` works like a bookmark that says "start reading somewhere *from* here". As we'll see in a moment, flag `y` turns it into a much stricter instruction: "the answer must be exactly *on* this line".
 
 So, successive calls to `regexp.exec(str)` return matches one after another.
 
@@ -135,3 +139,5 @@ Not only that’s what we need, there’s an important performance gain when usi
 Imagine, we have a long text, and there are no matches in it, at all. Then a search with flag `g` will go till the end of the text and find nothing, and this will take significantly more time than the search with flag `y`, that checks only the exact position.
 
 In tasks like lexical analysis, there are usually many searches at an exact position, to check what we have there. Using flag `y` is the key for correct implementations and a good performance.
+
+> **One-line summary:** Flag `y` makes `lastIndex` a hard checkpoint instead of a "search from here" bookmark — the match must be exactly at that position, which is both what lexical analysis needs and much faster.

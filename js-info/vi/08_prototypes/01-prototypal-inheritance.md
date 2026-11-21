@@ -4,23 +4,25 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Trong lập trình, chúng ta thường muốn lấy một thứ gì đó và mở rộng nó.
+Trong lập trình, chuyện ta hay muốn làm là: lấy sẵn một thứ, rồi thêm thắt cho nó.
 
-Ví dụ, chúng ta có một đối tượng `user` với các thuộc tính và phương thức của nó, và muốn tạo `admin` và `guest` như các biến thể hơi sửa đổi của nó. Chúng ta muốn tái sử dụng những gì có trong `user`, không sao chép/triển khai lại các phương thức của nó, chỉ cần xây dựng một đối tượng mới dựa trên nó.
+Ví dụ: bạn có đối tượng `user` sẵn các thuộc tính và phương thức. Giờ bạn muốn tạo `admin` và `guest` — giống `user` nhưng chỉnh chút ít. Tái sử dụng những gì `user` có sẵn, đừng viết lại phương thức, chỉ cần dựng đối tượng mới trên nền nó.
 
-*Kế thừa nguyên mẫu* là một tính năng ngôn ngữ giúp ích trong việc đó.
+*Kế thừa nguyên mẫu* là tính năng ngôn ngữ làm đúng việc đó. Hãy tưởng tượng như con học theo cha mẹ: con không viết lại sách giáo khoa, chỉ "mượn" kiến thức của cha mẹ thêm vào của mình.
 
 ## [[[Prototype]]](#prototype)
 
-Trong JavaScript, các đối tượng có một thuộc tính ẩn đặc biệt `[[Prototype]]` (như được đặt tên trong đặc tả), giá trị là `null` hoặc tham chiếu đến một đối tượng khác. Đối tượng đó được gọi là "nguyên mẫu":
+Mục này giải thích nguyên mẫu là gì và JavaScript "mượn" thuộc tính ở đâu. Đây là nền móng cho cả chương, nên đọc kỹ.
+
+Trong JavaScript, mỗi đối tượng có một thuộc tính ẩn đặc biệt tên `[[Prototype]]` (tên theo đặc tả). Giá trị của nó là `null` hoặc tham chiếu tới một đối tượng khác. Đối tượng được trỏ tới đó gọi là "nguyên mẫu". Hiểu đơn giản: nguyên mẫu giống như "sổ liên lạc khẩn cấp" của đối tượng — khi nó thiếu thứ gì, nó sẽ gọi lên trên hỏi mượn:
 
 ![](/article/prototype-inheritance/object-prototype-empty.svg)
 
-Khi chúng ta đọc một thuộc tính từ `object`, và nó bị thiếu, JavaScript tự động lấy nó từ nguyên mẫu. Trong lập trình, điều này được gọi là "kế thừa nguyên mẫu". Và sớm thôi chúng ta sẽ nghiên cứu nhiều ví dụ về kế thừa như vậy, cũng như các tính năng ngôn ngữ tuyệt vời hơn được xây dựng dựa trên nó.
+Khi ta đọc một thuộc tính từ `object` mà nó không có, JavaScript tự động lấy từ nguyên mẫu. Người ta gọi cách làm này là "kế thừa nguyên mẫu". Rất nhiều ví dụ kiểu này sắp tới sẽ xuất hiện, cùng những tính năng hay hơn nữa được xây trên nền nó.
 
-Thuộc tính `[[Prototype]]` là nội bộ và ẩn, nhưng có nhiều cách để đặt nó.
+Thuộc tính `[[Prototype]]` là nội bộ và ẩn. Nhưng có nhiều cách để đặt nó.
 
-Một trong số đó là sử dụng tên đặc biệt `__proto__`, như thế này:
+Cách quen thuộc nhất là dùng tên đặc biệt `__proto__`, như thế này:
 
 ```
 let animal = {
@@ -33,7 +35,7 @@ let rabbit = {
 rabbit.__proto__ = animal; // sets rabbit.[[Prototype]] = animal
 ```
 
-Giờ nếu chúng ta đọc một thuộc tính từ `rabbit`, và nó bị thiếu, JavaScript sẽ tự động lấy nó từ `animal`.
+Giờ nếu ta đọc một thuộc tính từ `rabbit` mà nó không có, JavaScript sẽ tự động sang `animal` tìm.
 
 Ví dụ:
 
@@ -54,15 +56,15 @@ alert( rabbit.jumps ); // true
 
 Ở đây dòng `(*)` đặt `animal` làm nguyên mẫu của `rabbit`.
 
-Sau đó, khi `alert` cố gắng đọc thuộc tính `rabbit.eats` `(**)`, nó không có trong `rabbit`, vì vậy JavaScript đi theo tham chiếu `[[Prototype]]` và tìm thấy nó trong `animal` (nhìn từ dưới lên):
+Sau đó khi `alert` đọc `rabbit.eats` tại dòng `(**)`, thuộc tính này không có trong `rabbit`. JavaScript bèn đi theo tham chiếu `[[Prototype]]` và tìm thấy nó trong `animal` (tìm từ dưới lên):
 
 ![](/article/prototype-inheritance/proto-animal-rabbit.svg)
 
-Ở đây chúng ta có thể nói rằng "`animal` là nguyên mẫu của `rabbit`" hoặc "`rabbit` kế thừa nguyên mẫu từ `animal`".
+Ở đây ta nói "`animal` là nguyên mẫu của `rabbit`", hoặc "`rabbit` kế thừa nguyên mẫu từ `animal`".
 
-Vì vậy, nếu `animal` có nhiều thuộc tính và phương thức hữu ích, thì chúng tự động có sẵn trong `rabbit`. Các thuộc tính như vậy được gọi là "kế thừa".
+Vì thế, nếu `animal` có nhiều thuộc tính và phương thức hữu ích, thì `rabbit` dùng được ngay tất cả. Những thuộc tính kiểu này gọi là "kế thừa".
 
-Nếu chúng ta có một phương thức trong `animal`, nó có thể được gọi trên `rabbit`:
+Nếu `animal` có một phương thức, `rabbit` vẫn gọi được như của mình:
 
 ```
 let animal = {
@@ -81,11 +83,11 @@ let rabbit = {
 rabbit.walk(); // Animal walk
 ```
 
-Phương thức tự động được lấy từ nguyên mẫu, như thế này:
+Phương thức được tự động lấy từ nguyên mẫu, như hình dưới:
 
 ![](/article/prototype-inheritance/proto-animal-rabbit-walk.svg)
 
-Chuỗi nguyên mẫu có thể dài hơn:
+Chuỗi nguyên mẫu còn có thể dài hơn nữa. Tưởng tượng như cầu thang nối nhiều tầng: thiếu gì thì leo lên tầng trên tìm:
 
 ```
 let animal = {
@@ -112,34 +114,38 @@ alert(longEar.jumps); // true (from rabbit)
 
 ![](/article/prototype-inheritance/proto-animal-rabbit-chain.svg)
 
-Giờ nếu chúng ta đọc thứ gì đó từ `longEar`, và nó bị thiếu, JavaScript sẽ tìm kiếm nó trong `rabbit`, sau đó trong `animal`.
+Giờ nếu ta đọc gì đó từ `longEar` mà nó thiếu, JavaScript tìm trong `rabbit` trước, rồi mới tới `animal`.
 
-Có hai giới hạn duy nhất:
+Còn đây là hai giới hạn duy nhất:
 
-1. Các tham chiếu không thể vòng tròn. JavaScript sẽ ném lỗi nếu chúng ta cố gắng gán `__proto__` theo vòng tròn.
-2. Giá trị của `__proto__` có thể là đối tượng hoặc `null`. Các kiểu khác bị bỏ qua.
+1. Tham chiếu không được vòng tròn. Gán `__proto__` tạo vòng lặp là JavaScript ném lỗi ngay.
+2. `__proto__` chỉ nhận đối tượng hoặc `null`. Kiểu khác bị bỏ qua.
 
-Nó cũng có thể hiển nhiên, nhưng vẫn: chỉ có một `[[Prototype]]`. Một đối tượng không thể kế thừa từ hai đối tượng khác.
+Việc này cũng dễ hiểu thôi, nhưng vẫn nhắc lại: mỗi đối tượng chỉ có một `[[Prototype]]`. Không đối tượng nào có thể kế thừa từ hai đối tượng khác cùng lúc — giống mỗi đứa trẻ chỉ có một cặp sinh ra để "mượn" gốc, không thể nhận hai người làm cha mẹ cùng lúc.
 
 `__proto__` là getter/setter lịch sử cho `[[Prototype]]`
 
-Một sai lầm phổ biến của các nhà phát triển mới không biết sự khác biệt giữa hai thứ này.
+Một sai lầm phổ biến của người mới: nhầm lẫn giữa hai thứ này.
 
-Xin lưu ý rằng `__proto__` *không phải là* thuộc tính `[[Prototype]]` nội bộ. Nó là một getter/setter cho `[[Prototype]]`. Sau này chúng ta sẽ thấy các tình huống nơi nó quan trọng, cho đến lúc đó hãy cứ ghi nhớ nó khi chúng ta xây dựng hiểu biết về ngôn ngữ JavaScript.
+Lưu ý nhé: `__proto__` *không phải* thuộc tính `[[Prototype]]` nội bộ. Nó chỉ là getter/setter cho `[[Prototype]]` — như ổ khóa và cánh cửa: `__proto__` là ổ khóa để mở, `[[Prototype]]` mới là căn phòng thật sự. Sau này ta sẽ gặp tình huống phân biệt này quan trọng đấy. Cứ ghi nhớ từ bây giờ.
 
-Thuộc tính `__proto__` hơi lỗi thời. Nó tồn tại vì lý do lịch sử, JavaScript hiện đại gợi ý rằng chúng ta nên sử dụng các hàm `Object.getPrototypeOf/Object.setPrototypeOf` thay thế để get/set nguyên mẫu. Chúng ta cũng sẽ đề cập đến các hàm này sau.
+`__proto__` hơi lỗi thời. Nó tồn tại vì lý do lịch sử. JavaScript hiện đại khuyên dùng `Object.getPrototypeOf/Object.setPrototypeOf` để get/set nguyên mẫu. Ta cũng sẽ nhắc tới các hàm này sau.
 
-Theo đặc tả, `__proto__` chỉ phải được hỗ trợ bởi các trình duyệt. Trên thực tế, tất cả các môi trường bao gồm cả server-side đều hỗ trợ `__proto__`, vì vậy chúng ta khá an toàn khi sử dụng nó.
+Theo đặc tả, chỉ trình duyệt mới bắt buộc phải hỗ trợ `__proto__`. Nhưng thực tế mọi môi trường, kể cả server-side, đều hỗ trợ. Nên cứ yên tâm dùng.
 
-Vì ký hiệu `__proto__` trực quan hơn, chúng ta sử dụng nó trong các ví dụ.
+Vì ký hiệu `__proto__` trực quan hơn, ta dùng nó trong các ví dụ.
+
+> **Tóm gọn 1 câu:** mỗi đối tượng có một thuộc tính ẩn `[[Prototype]]` trỏ tới "nguyên mẫu"; thiếu thuộc tính gì thì JavaScript tự động leo lên nguyên mẫu tìm.
 
 ## [Ghi không sử dụng nguyên mẫu](#writing-doesn't-use-prototype)
 
-Nguyên mẫu chỉ được sử dụng cho việc đọc thuộc tính.
+Mục này trả lời câu hỏi: ghi và xóa thuộc tính thì có ảnh hưởng tới nguyên mẫu không? Câu trả lời là không, và đây là điều bạn cần biết để tránh ngỡ ngàng sau này.
 
-Các thao tác ghi/xóa hoạt động trực tiếp với đối tượng.
+Nguyên mẫu chỉ dùng cho việc **đọc** thuộc tính.
 
-Trong ví dụ dưới đây, chúng ta gán phương thức `walk` riêng của nó vào `rabbit`:
+Còn ghi và xóa thì tác động thẳng vào đối tượng, không động tới nguyên mẫu.
+
+Trong ví dụ dưới đây, ta gán phương thức `walk` riêng của nó vào `rabbit`:
 
 ```
 let animal = {
@@ -160,13 +166,13 @@ rabbit.walk = function() {
 rabbit.walk(); // Rabbit! Bounce-bounce!
 ```
 
-Từ giờ trở đi, cuộc gọi `rabbit.walk()` tìm thấy phương thức ngay lập tức trong đối tượng và thực thi nó, mà không sử dụng nguyên mẫu:
+Từ giờ trở đi, mỗi lần gọi `rabbit.walk()` sẽ tìm thấy phương thức ngay trong `rabbit` và chạy nó, không cần tới nguyên mẫu:
 
 ![](/article/prototype-inheritance/proto-animal-rabbit-walk-2.svg)
 
-Các thuộc tính accessor là trường hợp ngoại lệ, vì việc gán được xử lý bởi một hàm setter. Vì vậy, ghi vào thuộc tính như vậy thực sự giống như gọi một hàm.
+Thuộc tính accessor là trường hợp ngoại lệ. Vì việc gán được xử lý bởi hàm setter, nên ghi vào thuộc tính như vậy thực chất là gọi một hàm.
 
-Bởi lý do đó `admin.fullName` hoạt động chính xác trong mã dưới đây:
+Nhờ vậy mà `admin.fullName` hoạt động đúng trong mã dưới đây:
 
 ```
 let user = {
@@ -196,23 +202,27 @@ alert(admin.fullName); // Alice Cooper, state of admin modified
 alert(user.fullName); // John Smith, state of user protected
 ```
 
-Ở đây trong dòng `(*)`, thuộc tính `admin.fullName` có một getter trong nguyên mẫu `user`, vì vậy nó được gọi. Và trong dòng `(**)` thuộc tính có một setter trong nguyên mẫu, vì vậy nó được gọi.
+Ở dòng `(*)`, `admin.fullName` có getter trong nguyên mẫu `user`, nên getter được gọi. Ở dòng `(**)`, thuộc tính có setter trong nguyên mẫu, nên setter được gọi.
+
+> **Tóm gọn 1 câu:** ghi/xóa thuộc tính luôn tác động thẳng vào đối tượng, chỉ riêng đọc mới leo lên nguyên mẫu tìm (trừ thuộc tính có setter).
 
 ## [Giá trị của "this"](#the-value-of-this)
 
-Một câu hỏi thú vị có thể nảy sinh trong ví dụ trên: giá trị của `this` bên trong `set fullName(value)` là gì? Các thuộc tính `this.name` và `this.surname` được ghi vào đâu: vào `user` hay `admin`?
+Mục này làm rõ một điểm dễ nhầm nhất của kế thừa nguyên mẫu: khi phương thức mượn từ nguyên mẫu chạy, `this` là ai?
 
-Câu trả lời đơn giản: `this` không bị ảnh hưởng bởi nguyên mẫu chút nào.
+Một câu hỏi hay nảy sinh từ ví dụ trên: `this` bên trong `set fullName(value)` là gì? `this.name` và `this.surname` được ghi vào `user` hay `admin`?
 
-**Bất kể phương thức được tìm thấy ở đâu: trong đối tượng hay nguyên mẫu của nó. Trong một cuộc gọi phương thức, `this` luôn là đối tượng trước dấu chấm.**
+Câu trả lời gọn lè: `this` chẳng bị nguyên mẫu chi phối tí nào.
 
-Vì vậy, cuộc gọi setter `admin.fullName=` sử dụng `admin` làm `this`, không phải `user`.
+**Bất kể tìm thấy phương thức ở đâu — trong đối tượng hay nguyên mẫu — trong một lời gọi phương thức, `this` luôn là đối tượng đứng trước dấu chấm.**
 
-Điều này thực sự rất quan trọng, vì chúng ta có thể có một đối tượng lớn với nhiều phương thức, và có các đối tượng kế thừa từ nó. Và khi các đối tượng kế thừa chạy các phương thức kế thừa, chúng sẽ chỉ sửa đổi trạng thái của riêng chúng, không phải trạng thái của đối tượng lớn.
+Vậy khi gọi setter `admin.fullName=`, `this` là `admin`, không phải `user`.
 
-Ví dụ, ở đây `animal` đại diện cho một "kho phương thức", và `rabbit` sử dụng nó.
+Điều này rất quan trọng. Ta có thể có một đối tượng lớn chứa nhiều phương thức, và nhiều đối tượng nhỏ kế thừa nó. Khi các đối tượng nhỏ chạy phương thức kế thừa, chúng chỉ sửa dữ liệu của riêng mình, không đụng vào dữ liệu của đối tượng lớn. Giống như nhiều người cùng dùng chung một cuốn nấu ăn: ai nấu món của người đó, nguyên liệu để ở nồi của người đó.
 
-Cuộc gọi `rabbit.sleep()` đặt `this.isSleeping` trên đối tượng `rabbit`:
+Ví dụ, ở đây `animal` đóng vai "kho phương thức", còn `rabbit` mượn dùng.
+
+Lời gọi `rabbit.sleep()` đặt `this.isSleeping` lên chính đối tượng `rabbit`:
 
 ```
 // animal has methods
@@ -239,17 +249,21 @@ alert(rabbit.isSleeping); // true
 alert(animal.isSleeping); // undefined (no such property in the prototype)
 ```
 
-Bức tranh kết quả:
+Bức tranh kết quả trông như sau:
 
 ![](/article/prototype-inheritance/proto-animal-rabbit-walk-3.svg)
 
-Nếu chúng ta có các đối tượng khác, như `bird`, `snake`, v.v., kế thừa từ `animal`, chúng cũng sẽ có quyền truy cập vào các phương thức của `animal`. Nhưng `this` trong mỗi cuộc gọi phương thức sẽ là đối tượng tương ứng, được đánh giá tại thời điểm gọi (trước dấu chấm), không phải `animal`. Vì vậy, khi chúng ta ghi dữ liệu vào `this`, nó được lưu vào các đối tượng đó.
+Nếu có thêm các đối tượng khác như `bird`, `snake`... cùng kế thừa từ `animal`, chúng cũng dùng được các phương thức của `animal`. Nhưng `this` trong mỗi lời gọi là đối tượng đứng trước dấu chấm tại thời điểm gọi, không phải `animal`. Nên dữ liệu ghi vào `this` sẽ nằm ngay trong các đối tượng đó.
 
-Kết quả là, các phương thức được chia sẻ, nhưng trạng thái đối tượng thì không.
+Kết quả: phương thức thì dùng chung, còn dữ liệu thì mỗi đối tượng giữ của riêng mình.
+
+> **Tóm gọn 1 câu:** dù phương thức được mượn từ đâu, `this` vẫn là đối tượng trước dấu chấm — nên phương thức dùng chung được mà dữ liệu vẫn tách riêng.
 
 ## [Vòng lặp for…in](#for-in-loop)
 
-Vòng lặp `for..in` lặp qua cả các thuộc tính kế thừa.
+Mục này cho biết `for..in` duyệt tới đâu — và có một điều bất ngờ nhỏ chờ bạn ở cuối.
+
+Vòng lặp `for..in` duyệt qua cả các thuộc tính kế thừa.
 
 Ví dụ:
 
@@ -270,9 +284,9 @@ alert(Object.keys(rabbit)); // jumps
 for(let prop in rabbit) alert(prop); // jumps, then eats
 ```
 
-Nếu đó không phải là những gì chúng ta muốn, và chúng ta muốn loại bỏ các thuộc tính kế thừa, có một phương thức tích hợp sẵn [obj.hasOwnProperty(key)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwnProperty): nó trả về `true` nếu `obj` có thuộc tính riêng (không kế thừa) tên là `key`.
+Nếu đó không phải điều bạn muốn, và bạn muốn bỏ qua thuộc tính kế thừa, hãy dùng phương thức tích hợp sẵn [obj.hasOwnProperty(key)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/hasOwnProperty): nó trả về `true` nếu `obj` có thuộc tính *riêng* (không kế thừa) tên là `key`.
 
-Vì vậy, chúng ta có thể lọc bỏ các thuộc tính kế thừa (hoặc làm điều gì đó khác với chúng):
+Vậy ta có thể lọc bỏ thuộc tính kế thừa (hoặc làm gì đó khác với chúng):
 
 ```
 let animal = {
@@ -295,31 +309,35 @@ for(let prop in rabbit) {
 }
 ```
 
-Ở đây chúng ta có chuỗi kế thừa sau: `rabbit` kế thừa từ `animal`, kế thừa từ `Object.prototype` (vì `animal` là một literal object `{...}`, vì vậy nó là mặc định), và sau đó là `null` ở trên:
+Ở đây ta có chuỗi kế thừa: `rabbit` kế thừa từ `animal`, `animal` kế thừa từ `Object.prototype` (vì `animal` là object literal `{...}`, nên đó là mặc định), rồi kết thúc bằng `null` ở trên:
 
 ![](/article/prototype-inheritance/rabbit-animal-object.svg)
 
-Lưu ý, có một điều hài hước. Phương thức `rabbit.hasOwnProperty` đến từ đâu? Chúng ta không định nghĩa nó. Nhìn vào chuỗi chúng ta có thể thấy phương thức được cung cấp bởi `Object.prototype.hasOwnProperty`. Nói cách khác, nó là kế thừa.
+Lưu ý một điều vui nhé: phương thức `rabbit.hasOwnProperty` từ đâu ra? Ta có định nghĩa nó đâu. Nhìn chuỗi trên thì thấy nó do `Object.prototype.hasOwnProperty` cung cấp. Nói cách khác, nó cũng là kế thừa.
 
-…Nhưng tại sao `hasOwnProperty` không xuất hiện trong vòng lặp `for..in` giống như `eats` và `jumps`, nếu `for..in` liệt kê các thuộc tính kế thừa?
+…Nhưng tại sao `hasOwnProperty` lại không xuất hiện trong vòng lặp `for..in`, trong khi `eats` và `jumps` thì có, dù `for..in` duyệt cả thuộc tính kế thừa?
 
-Câu trả lời đơn giản: nó không liệt kê được. Giống như tất cả các thuộc tính khác của `Object.prototype`, nó có cờ `enumerable:false`. Và `for..in` chỉ liệt kê các thuộc tính liệt kê được. Đó là lý do tại sao nó và phần còn lại của các thuộc tính `Object.prototype` không được liệt kê.
+Câu trả lời gọn: nó không thể bị liệt kê. Giống mọi thuộc tính khác của `Object.prototype`, nó mang cờ `enumerable:false`. Mà `for..in` chỉ liệt kê thuộc tính "được liệt kê". Nên nó và toàn bộ thuộc tính `Object.prototype` đều lọt sàng.
 
 Hầu hết các phương thức lấy key/value khác bỏ qua các thuộc tính kế thừa
 
-Hầu hết các phương thức lấy key/value khác, như `Object.keys`, `Object.values` và tương tự, bỏ qua các thuộc tính kế thừa.
+Các phương thức khác như `Object.keys`, `Object.values`... đều bỏ qua thuộc tính kế thừa.
 
-Chúng chỉ hoạt động trên đối tượng chính nó. Các thuộc tính từ nguyên mẫu *không* được tính đến.
+Chúng chỉ làm việc trên chính đối tượng đó. Thuộc tính ở nguyên mẫu *không* được tính.
+
+> **Tóm gọn 1 câu:** `for..in` duyệt cả thuộc tính riêng lẫn kế thừa (trừ các thuộc tính bị ẩn), còn `Object.keys/values` chỉ tính thuộc tính riêng.
 
 ## [Tóm tắt](#summary)
 
-- Trong JavaScript, tất cả các đối tượng có một thuộc tính ẩn `[[Prototype]]` giá trị là một đối tượng khác hoặc `null`.
-- Chúng ta có thể sử dụng `obj.__proto__` để truy cập nó (một getter/setter lịch sử, có các cách khác, sẽ được đề cập sớm).
-- Đối tượng được tham chiếu bởi `[[Prototype]]` được gọi là "nguyên mẫu".
-- Nếu chúng ta muốn đọc một thuộc tính của `obj` hoặc gọi một phương thức, và nó không tồn tại, thì JavaScript cố gắng tìm nó trong nguyên mẫu.
-- Các thao tác ghi/xóa hành xử trực tiếp trên đối tượng, chúng không sử dụng nguyên mẫu (giả sử nó là thuộc tính dữ liệu, không phải setter).
-- Nếu chúng ta gọi `obj.method()`, và `method` được lấy từ nguyên mẫu, `this` vẫn tham chiếu đến `obj`. Vì vậy, các phương thức luôn hoạt động với đối tượng hiện tại ngay cả khi chúng được kế thừa.
-- Vòng lặp `for..in` lặp qua cả thuộc tính riêng và kế thừa của nó. Tất cả các phương thức lấy key/value khác chỉ hoạt động trên đối tượng chính nó.
+- Trong JavaScript, mọi đối tượng đều có thuộc tính ẩn `[[Prototype]]`, giá trị là một đối tượng khác hoặc `null`.
+- Ta dùng `obj.__proto__` để truy cập nó (getter/setter lịch sử, còn cách khác sẽ nói tới sớm).
+- Đối tượng được `[[Prototype]]` trỏ tới gọi là "nguyên mẫu".
+- Đọc thuộc tính hay gọi phương thức mà không có, JavaScript sẽ leo lên nguyên mẫu tìm.
+- Ghi/xóa thì tác động thẳng vào đối tượng, không qua nguyên mẫu (nếu là thuộc tính dữ liệu, không phải setter).
+- Gọi `obj.method()` mà `method` lấy từ nguyên mẫu, thì `this` vẫn là `obj`. Nên phương thức kế thừa vẫn làm việc với chính đối tượng hiện tại.
+- `for..in` duyệt cả thuộc tính riêng lẫn kế thừa. Các phương thức lấy key/value khác chỉ nhìn thuộc tính riêng.
+
+> **Tóm gọn 1 câu:** kế thừa nguyên mẫu = đọc gì thiếu thì leo chuỗi nguyên mẫu lên tìm, còn ghi thì luôn ghi vào chính đối tượng đó.
 
 ---
 
@@ -333,9 +351,9 @@ Chúng chỉ hoạt động trên đối tượng chính nó. Các thuộc tính
 
 quan trọng: 5
 
-Đây là mã tạo ra một cặp đối tượng, sau đó sửa đổi chúng.
+Bài này cho bạn một cặp đối tượng, rồi lần lượt sửa chúng.
 
-Các giá trị nào được hiển thị trong quá trình?
+Hỏi: các giá trị nào sẽ được hiển thị trong quá trình?
 
 ```
 let animal = {
@@ -365,13 +383,15 @@ lời giải
 2. `null`, lấy từ `animal`.
 3. `undefined`, không còn thuộc tính đó nữa.
 
+> **Tóm gọn 1 câu:** đọc thuộc tính thiếu thì leo lên nguyên mẫu tìm; xóa tới đâu, tìm tới đó, hết đường thì ra `undefined`.
+
 ### [Thuật toán tìm kiếm](#searching-algorithm)
 
 quan trọng: 5
 
-Bài tập có hai phần.
+Bài tập này gồm hai phần.
 
-Cho các đối tượng sau:
+Cho trước các đối tượng sau:
 
 ```
 let head = {
@@ -392,12 +412,12 @@ let pockets = {
 };
 ```
 
-1. Sử dụng `__proto__` để gán nguyên mẫu theo cách mà mọi tra cứu thuộc tính sẽ đi theo đường dẫn: `pockets` → `bed` → `table` → `head`. Ví dụ, `pockets.pen` sẽ là `3` (tìm thấy trong `table`), và `bed.glasses` sẽ là `1` (tìm thấy trong `head`).
-2. Trả lời câu hỏi: có nhanh hơn không khi lấy `glasses` là `pockets.glasses` hay `head.glasses`? Benchmark nếu cần.
+1. Dùng `__proto__` để gán nguyên mẫu sao cho mọi lần tra cứu đi theo đường: `pockets` → `bed` → `table` → `head`. Ví dụ, `pockets.pen` ra `3` (tìm thấy trong `table`), và `bed.glasses` ra `1` (tìm thấy trong `head`).
+2. Trả lời: lấy `glasses` bằng `pockets.glasses` hay `head.glasses` nhanh hơn? Cần thì benchmark thử.
 
 lời giải
 
-1. Hãy thêm `__proto__`:
+1. Thêm `__proto__` vào như sau:
 
    ```
    let head = {
@@ -424,17 +444,19 @@ lời giải
    alert( bed.glasses ); // 1
    alert( table.money ); // undefined
    ```
-2. Trong các engine hiện đại, về hiệu suất, không có sự khác biệt về việc lấy thuộc tính từ một đối tượng hay nguyên mẫu của nó. Chúng nhớ nơi tìm thấy thuộc tính và tái sử dụng nó trong yêu cầu tiếp theo.
+2. Với các engine hiện đại, về tốc độ thì lấy thuộc tính từ đối tượng hay từ nguyên mẫu chẳng khác gì nhau. Engine nhớ chỗ đã tìm thấy thuộc tính và dùng lại cho lần sau.
 
-   Ví dụ, đối với `pockets.glasses`, chúng nhớ nơi chúng tìm thấy `glasses` (trong `head`), và lần sau sẽ tìm ngay tại đó. Chúng cũng đủ thông minh để cập nhật các bộ nhớ đệm nội bộ nếu có gì thay đổi, vì vậy tối ưu hóa này an toàn.
+   Ví dụ với `pockets.glasses`, engine nhớ đã tìm thấy `glasses` ở đâu (trong `head`), lần sau hỏi lại là tìm ngay. Engine cũng đủ tinh tế để cập nhật bộ nhớ đệm nội bộ nếu có gì thay đổi, nên tối ưu này an toàn.
+
+> **Tóm gọn 1 câu:** nối chuỗi nguyên mẫu theo ý muốn bằng `__proto__`, còn tốc độ tra cứu thì engine đã tự tối ưu nên gần như như nhau.
 
 ### [Ghi vào đâu?](#where-does-it-write)
 
 quan trọng: 5
 
-Chúng ta có `rabbit` kế thừa từ `animal`.
+Ta có `rabbit` kế thừa từ `animal`.
 
-Nếu chúng ta gọi `rabbit.eat()`, đối tượng nào nhận thuộc tính `full`: `animal` hay `rabbit`?
+Nếu gọi `rabbit.eat()`, đối tượng nào nhận thuộc tính `full`: `animal` hay `rabbit`?
 
 ```
 let animal = {
@@ -454,19 +476,21 @@ lời giải
 
 **Câu trả lời: `rabbit`.**
 
-Bởi vì `this` là đối tượng trước dấu chấm, vì vậy `rabbit.eat()` sửa đổi `rabbit`.
+Vì `this` là đối tượng đứng trước dấu chấm, nên `rabbit.eat()` sửa `rabbit`.
 
-Tra cứu thuộc tính và thực thi là hai thứ khác nhau.
+Tra cứu thuộc tính và thực thi là hai chuyện khác nhau.
 
-Phương thức `rabbit.eat` trước tiên được tìm thấy trong nguyên mẫu, sau đó được thực thi với `this=rabbit`.
+Phương thức `rabbit.eat` được tìm thấy trong nguyên mẫu trước, rồi mới được thực thi với `this=rabbit`.
+
+> **Tóm gọn 1 câu:** tìm phương thức ở nguyên mẫu, nhưng `this` vẫn là đối tượng trước dấu chấm — nên dữ liệu ghi vào `rabbit`.
 
 ### [Tại sao cả hai hamster đều no?](#why-are-both-hamsters-full)
 
 quan trọng: 5
 
-Chúng ta có hai con hamster: `speedy` và `lazy` kế thừa từ đối tượng `hamster` chung.
+Ta có hai chú hamster: `speedy` và `lazy`, cùng kế thừa từ đối tượng `hamster` chung.
 
-Khi chúng ta cho một con ăn, con kia cũng no. Tại sao? Làm thế nào để sửa nó?
+Cho con này ăn thì con kia cũng... no. Tại sao? Và sửa thế nào?
 
 ```
 let hamster = {
@@ -495,18 +519,18 @@ alert( lazy.stomach ); // apple
 
 lời giải
 
-Hãy nhìn kỹ những gì đang xảy ra trong cuộc gọi `speedy.eat("apple")`.
+Cùng soi kỹ chuyện gì xảy ra trong lời gọi `speedy.eat("apple")`.
 
-1. Phương thức `speedy.eat` được tìm thấy trong nguyên mẫu (=hamster), sau đó được thực thi với `this=speedy` (đối tượng trước dấu chấm).
-2. Sau đó `this.stomach.push()` cần tìm thuộc tính `stomach` và gọi `push` trên nó. Nó tìm `stomach` trong `this` (=speedy), nhưng không tìm thấy.
-3. Sau đó nó đi theo chuỗi nguyên mẫu và tìm thấy `stomach` trong `hamster`.
-4. Sau đó nó gọi `push` trên nó, thêm thức ăn vào *dạ dày của nguyên mẫu*.
+1. Phương thức `speedy.eat` được tìm thấy trong nguyên mẫu (=hamster), rồi chạy với `this=speedy` (đối tượng trước dấu chấm).
+2. Tiếp theo, `this.stomach.push()` cần tìm thuộc tính `stomach` rồi gọi `push` trên nó. Nó tìm `stomach` trong `this` (=speedy) nhưng không thấy.
+3. Nó bèn đi theo chuỗi nguyên mẫu và tìm thấy `stomach` trong `hamster`.
+4. Rồi gọi `push` trên đó, tức là bỏ thức ăn vào *dạ dày của nguyên mẫu*.
 
-Vì vậy tất cả hamster chia sẻ một dạ dày duy nhất!
+Tức là cả họ hamster đang dùng chung một cái dạ dày!
 
-Cả `lazy.stomach.push(...)` và `speedy.stomach.push()`, thuộc tính `stomach` được tìm thấy trong nguyên mẫu (vì nó không có trong đối tượng chính nó), sau đó dữ liệu mới được push vào đó.
+Cả `lazy.stomach.push(...)` lẫn `speedy.stomach.push()` đều tìm thấy `stomach` ở nguyên mẫu (vì trong đối tượng chính nó không có), rồi đẩy dữ liệu mới vào đó.
 
-Xin lưu ý rằng điều đó không xảy ra trong trường hợp gán đơn giản `this.stomach=`:
+Lưu ý: chuyện này không xảy ra với phép gán đơn giản `this.stomach=`:
 
 ```
 let hamster = {
@@ -534,9 +558,9 @@ alert( speedy.stomach ); // apple
 alert( lazy.stomach ); // <nothing>
 ```
 
-Giờ mọi thứ hoạt động tốt, vì `this.stomach=` không thực hiện tra cứu `stomach`. Giá trị được ghi trực tiếp vào đối tượng `this`.
+Giờ mọi thứ chạy đúng, vì `this.stomach=` không đi tìm `stomach`. Giá trị được ghi thẳng vào chính đối tượng `this`.
 
-Ngoài ra, chúng ta có thể hoàn toàn tránh vấn đề bằng cách đảm bảo rằng mỗi hamster có dạ dày riêng:
+Ngoài ra, ta còn có thể né hẳn vấn đề bằng cách cho mỗi hamster một dạ dày riêng:
 
 ```
 let hamster = {
@@ -565,4 +589,6 @@ alert( speedy.stomach ); // apple
 alert( lazy.stomach ); // <nothing>
 ```
 
-Như một giải pháp chung, tất cả các thuộc tính mô tả trạng thái của một đối tượng cụ thể, như `stomach` ở trên, nên được ghi vào đối tượng đó. Điều đó ngăn chặn các vấn đề như vậy.
+Còn đây là giải pháp chung: mọi thuộc tính mô tả trạng thái riêng của một đối tượng cụ thể, như `stomach` ở trên, nên được ghi vào chính đối tượng đó. Làm vậy là hết lo các rắc rối kiểu này.
+
+> **Tóm gọn 1 câu:** dạ dày dùng chung do `stomach` nằm ở nguyên mẫu; hãy để mỗi đối tượng giữ trạng thái riêng của nó.

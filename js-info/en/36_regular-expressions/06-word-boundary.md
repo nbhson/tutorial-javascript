@@ -8,6 +8,8 @@ A word boundary `\b` is a test, just like `^` and `$`.
 
 When the regexp engine (program module that implements searching for regexps) comes across `\b`, it checks that the position in the string is a word boundary.
 
+Picture it as standing on a doorstep: one foot inside the word (`\w`), the other foot outside. That's all `\b` checks — nothing is "consumed" by the match, just like `^` and `$`.
+
 There are three different positions that qualify as word boundaries:
 
 - At string start, if the first string character is a word character `\w`.
@@ -40,6 +42,8 @@ alert( "Hello, Java!".match(/\bHell\b/) );  // null (no match)
 alert( "Hello, Java!".match(/\bJava!\b/) ); // null (no match)
 ```
 
+This section covers using `\b` with digits instead of words. Read it to learn how to find "standalone" numbers that aren't glued to other characters.
+
 We can use `\b` not only with words, but with digits as well.
 
 For example, the pattern `\b\d\d\b` looks for standalone 2-digit numbers. In other words, it looks for 2-digit numbers that are surrounded by characters different from `\w`, such as spaces or punctuation (or text start/end).
@@ -54,6 +58,8 @@ Word boundary `\b` doesn’t work for non-latin alphabets
 The word boundary test `\b` checks that there should be `\w` on the one side from the position and “not `\w`” – on the other side.
 
 But `\w` means a latin letter `a-z` (or a digit or an underscore), so the test doesn’t work for other characters, e.g. cyrillic letters or hieroglyphs.
+
+> **One-line summary:** `\b` is a doorstep check — it matches only where a word character stands next to a non-word character (or the string edge), which lets you grab whole words like `Java` without ever catching `JavaScript`.
 
 ---
 

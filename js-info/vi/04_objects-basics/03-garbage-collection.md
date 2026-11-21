@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Quản lý bộ nhớ trong JavaScript được thực hiện tự động và vô hình đối với chúng ta. Chúng ta tạo primitives, objects, functions… Tất cả những thứ đó chiếm bộ nhớ.
+Quản lý bộ nhớ trong JavaScript được thực hiện tự động và vô hình đối với chúng ta — như một đội lau dọn làm việc ban đêm: bạn không thấy, nhưng họ luôn ở đó. Chúng ta tạo primitives, objects, functions… Tất cả những thứ đó chiếm bộ nhớ.
 
-Những gì xảy ra khi thứ gì đó không còn cần thiết nữa? Làm thế nào để động cơ JavaScript phát hiện ra và dọn dẹp nó?
+Những gì xảy ra khi thứ gì đó không còn cần thiết nữa? Làm thế nào để động cơ JavaScript phát hiện ra và dọn dẹp nó? Mục này trả lời đúng câu hỏi đó.
 
 ## [Reachability](#reachability)
 
+Mục này nói về khái niệm cốt lõi *reachability* — tiêu chí để quyết định một giá trị "còn được cần" hay không. Đọc để hiểu vì sao một object bị xóa, một object khác lại được giữ.
+
 Khái niệm chính của quản lý bộ nhớ trong JavaScript là *reachability*.
 
-Nói một cách đơn giản, các giá trị "reachable" là những giá trị có thể truy cập được hoặc usable theo cách nào đó. Chúng được đảm bảo sẽ được lưu trữ trong bộ nhớ.
+Nói một cách đơn giản, các giá trị "reachable" là những giá trị có thể truy cập được hoặc usable theo cách nào đó. Chúng được đảm bảo sẽ được lưu trữ trong bộ nhớ. Hãy hình dung: một giá trị reachable là món đồ còn có dây xích nối với bạn — còn nối là còn giữ.
 
 1. Có một tập hợp cơ bản các giá trị inherently reachable, không thể bị xóa vì những lý do hiển nhiên.
 
@@ -27,13 +29,17 @@ Nói một cách đơn giản, các giá trị "reachable" là những giá tr�
 
 2. Bất kỳ giá trị nào khác được coi là reachable nếu nó reachable từ một root bằng một tham chiếu hoặc bằng một chain của các tham chiếu.
 
-   Ví dụ, nếu có một object trong một global variable, và object đó có một property tham chiếu đến một object khác, *object đó* được coi là reachable. Và những object mà nó tham chiếu đến cũng reachable. Cácví dụví dụ chi tiết sẽ theo sau.
+   Ví dụ, nếu có một object trong một global variable, và object đó có một property tham chiếu đến một object khác, *object đó* được coi là reachable. Và những object mà nó tham chiếu đến cũng reachable. Các ví dụ chi tiết sẽ theo sau.
 
 Có một quá trình background trong động cơ JavaScript được gọi là [garbage collector](https://en.wikipedia.org/wiki/Garbage_collection_(computer_science)). Nó giám sát tất cả các object và xóa những object đã trở nên unreachable.
 
-## [Mộtví dụví dụ đơn giản](#a-simple-example)
+> **Tóm gọn 1 câu:** Giá trị nào còn "có dây" nối về roots (global, biến cục bộ hàm đang chạy...) thì sống; dây đứt hết là garbage collector đến dọn.
 
-Đây làví dụví dụ đơn giản nhất:
+## [Một ví dụ đơn giản](#a-simple-example)
+
+Mục này đi từng bước qua ví dụ nhỏ nhất: một biến tham chiếu đến một object, rồi bỏ tham chiếu đó đi — xem chuyện gì xảy ra với bộ nhớ.
+
+Đây là ví dụ đơn giản nhất:
 
 ```
 // user có một tham chiếu đến object
@@ -56,9 +62,13 @@ user = null;
 
 Bây giờ John trở nên unreachable. Không có cách nào để truy cập nó, không có tham chiếu nào đến nó. Garbage collector sẽ junk the data và giải phóng bộ nhớ.
 
+> **Tóm gọn 1 câu:** Ghi đè biến cuối cùng đang giữ tham chiếu (`user = null`) là rút dây — object rơi ra khỏi vùng reachable và sẽ bị dọn.
+
 ## [Hai references](#two-references)
 
-Giờ hãy tưởng tượng chúng ta sao chép reference từ `user` sang `admin`:
+Mục này cho thấy vì sao "đường thoát hiểm thứ hai" quan trọng: một object chỉ biến mất khi *tất cả* các tham chiếu đến nó bị cắt.
+
+Giờ hãy tưởng tượng chúng ta sao chép reference từ `user` sang `admin` — giống như cho hai người cùng cầm chìa khóa một căn phòng: một người bỏ chìa khóa thì phòng vẫn chưa bị khóa vĩnh viễn.
 
 ```
 // user có một tham chiếu đến object
@@ -81,7 +91,9 @@ user = null;
 
 ## [Interlinked objects](#interlinked-objects)
 
-Giờ mộtví dụví dụ phức tạp hơn. Family:
+Mục này nâng độ khó: các object tham chiếu lẫn nhau. Đọc để hiểu vì sao liên kết giữa hai object với nhau *không đủ* để giữ chúng sống — chỉ đường nối về phía roots mới tính.
+
+Giờ một ví dụ phức tạp hơn. Family:
 
 ```
 function marry(man, woman) {
@@ -130,7 +142,11 @@ Sau garbage collection:
 
 ![](/article/garbage-collection/family-no-father-2.svg)
 
+> **Tóm gọn 1 câu:** Chỉ *incoming references* (đường đi vào từ roots) giữ object sống — hai object nắm tay nhau trong chân trời chết cũng vẫn bị dọn.
+
 ## [Unreachable island](#unreachable-island)
+
+Mục này nói về trường hợp cả "hòn đảo" object liên kết với nhau bị dọn sạch cùng lúc — minh họa mạnh nhất tầm quan trọng của reachability.
 
 Có thể một whole island của interlinked objects trở nên unreachable và bị xóa khỏi bộ nhớ.
 
@@ -150,7 +166,11 @@ Rõ ràng là John và Ann vẫn được liên kết, cả hai đều có incom
 
 Object `"family"` trước đó đã bị unlink khỏi root, không có reference nào đến nó nữa, vì vậy cả island trở nên unreachable và sẽ bị xóa.
 
+> **Tóm gọn 1 câu:** Cắt một sợi dây nối island với roots là cả hòn đảo chìm — bên trong họ gắn bó mấy cũng không cứu được.
+
 ## [Internal algorithms](#internal-algorithms)
+
+Mục này mở nắp xe để xem garbage collector làm việc thế nào: thuật toán "mark-and-sweep" và các tối ưu hóa của engine.
 
 Thuật toán garbage collection cơ bản được gọi là "mark-and-sweep".
 
@@ -198,11 +218,15 @@ Có các optimizations và flavours khác của các thuật toán garbage colle
 
 ## [Tổng kết](#summary)
 
+Mục này chốt lại ba điều cần nhớ về garbage collection và gợi ý tài liệu cho ai muốn đào sâu.
+
 Những điều chính cần biết:
 
 - Garbage collection được thực hiện tự động. Chúng ta không thể force hoặc prevent it.
 - Objects được retained trong bộ nhớ trong khi chúng reachable.
-- Being referenced không giống như being reachable (từ một root): một pack của interlinked objects có thể trở nên unreachable như một whole, như chúng ta đã thấy trongví dụví dụ ở trên.
+- Being referenced không giống như being reachable (từ một root): một pack của interlinked objects có thể trở nên unreachable như một whole, như chúng ta đã thấy trong ví dụ ở trên.
+
+> **Tóm gọn 1 câu:** Dọn rác là việc của engine, nhưng nguyên tắc bạn phải nhớ: giữ được gì là do đường nối về roots, chứ không phải do các object tự nắm tay nhau.
 
 Các engines hiện đại triển khai các algorithms garbage collection advanced.
 

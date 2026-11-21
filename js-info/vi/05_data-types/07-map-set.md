@@ -4,28 +4,32 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Cho đến giờ, chúng ta đã learn về following complex data structures:
+Phần này giới thiệu hai cấu trúc dữ liệu mới: `Map` và `Set`. Bạn cần chúng vì object và array không gánh hết được mọi bài toán lưu trữ.
 
-- Objects được used để store keyed collections.
-- Arrays được used để store ordered collections.
+Cho đến giờ, chúng ta đã học về hai cấu trúc dữ liệu phức tạp:
 
-Nhưng điều đó không đủ cho thực life. Đó là lý do tại sao `Map` và `Set` cũng tồn tại.
+- Object dùng để lưu tập hợp theo key, như sổ liên lạc: mỗi tên ghi kèm một thông tin.
+- Array dùng để lưu tập hợp có thứ tự, như dãy tủ đánh số thứ tự.
+
+Nhưng đời thực phức tạp hơn vậy. Đó là lý do `Map` và `Set` ra đời.
 
 ## [Map](#map)
 
-[Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) là một collection của keyed data items, giống như một `Object`. Nhưng main difference là `Map` allows keys của bất kỳ type nào.
+[Map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) là một tập hợp các cặp key–value, giống object. Điểm khác lớn nhất: `Map` cho phép key thuộc kiểu nào cũng được.
 
-Methods và properties là:
+Hãy hình dung `Map` như tủ gửi đồ ở siêu thị. Vé gửi đồ có thể là tờ giấy, thẻ nhựa hay mã QR — tủ vẫn nhận. Còn object thì chỉ nhận "vé dạng chữ" (string/symbol).
 
-- [`new Map()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/Map) – creates map.
-- [`map.set(key, value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set) – stores value bởi key.
-- [`map.get(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get) – returns value bởi key, `undefined` nếu `key` không exist trong map.
-- [`map.has(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has) – trả về `true` nếu `key` tồn tại, `false` ngược lại.
-- [`map.delete(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete) – removes element (key/value pair) bởi key.
-- [`map.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/clear) – removes everything từ map.
-- [`map.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/size) – returns current element count.
+Các methods và properties:
 
-Ví例:
+- [`new Map()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/Map) – tạo một map mới.
+- [`map.set(key, value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set) – lưu `value` theo `key`.
+- [`map.get(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get) – lấy `value` theo `key`; trả về `undefined` nếu `key` không có trong map.
+- [`map.has(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has) – trả về `true` nếu `key` tồn tại, `false` nếu ngược lại.
+- [`map.delete(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete) – xóa phần tử (cặp key/value) theo `key`.
+- [`map.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/clear) – xóa sạch mọi thứ trong map.
+- [`map.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/size) – trả về số phần tử hiện có.
+
+Ví dụ:
 
 ```
 let map = new Map();
@@ -42,17 +46,17 @@ alert( map.get('1') ); // 'str1'
 alert( map.size ); // 3
 ```
 
-Như chúng ta có thể see, khác với objects, keys không được converted đến strings. Bất kỳ type của key là possible.
+Như bạn thấy, khác với object, key không bị đổi thành string. Key kiểu gì cũng dùng được.
 
-`map[key]` không phải là right way để sử dụng một `Map`
+`map[key]` không phải cách đúng để dùng `Map`
 
-Mặc dù `map[key]` cũng work, ví例 chúng ta có thể set `map[key] = 2`, điều này treat `map` như một plain JavaScript object, vì vậy nó imply tất cả corresponding limitations (chỉ string/symbol keys và vân vân).
+Dù `map[key]` cũng chạy được — ví dụ `map[key] = 2` — thì nó lại coi `map` như một object thường. Tức là chịu mọi giới hạn của object: key chỉ là string/symbol.
 
-Vì vậy chúng ta nên sử dụng `map` methods: `set`, `get` và vân vân.
+Vì vậy, hãy dùng các method của map: `set`, `get` và các method khác.
 
-**Map cũng có thể sử dụng objects như keys.**
+**Map cũng có thể dùng object làm key.**
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John" };
@@ -66,7 +70,7 @@ visitsCountMap.set(john, 123);
 alert( visitsCountMap.get(john) ); // 123
 ```
 
-Sử dụng objects như keys là một trong những most notable và important `Map` features. Same không tính cho `Object`. String như một key trong `Object` là fine, nhưng chúng ta không thể sử dụng another `Object` như một key trong `Object`.
+Dùng object làm key là một tính năng nổi bật và quan trọng nhất của `Map`. `Object` thì không làm được. Object có thể dùng string làm key, nhưng không thể dùng một object khác làm key.
 
 Hãy thử:
 
@@ -83,17 +87,17 @@ visitsCountObj[john] = 123; // try để sử dụng john object như key, ben o
 alert( visitsCountObj["[object Object]"] ); // 123
 ```
 
-Như `visitsCountObj` là object, nó converts tất cả `Object` keys, như `john` và `ben` ở trên, đến cùng string `"[object Object]"`. Definitely không phải những gì chúng ta muốn.
+Vì `visitsCountObj` là object, nó đổi mọi object key như `john` và `ben` thành cùng một string `"[object Object]"`. Chắc chắn không phải điều ta muốn. Kiểu này giống như gửi hai bức thư khác nhau mà bưu điện gắn chung một nhãn, thế là thư sau đè thư trước.
 
 How `Map` compares keys
 
-Để test keys cho equivalence, `Map` sử dụng algorithm [SameValueZero](https://tc39.github.io/ecma262/#sec-samevaluezero). Nó roughly same như strict equality `===`, nhưng difference là `NaN` được considered equal với `NaN`. Vì vậy `NaN` có thể được sử dụng như key cũng.
+Để so keys có bằng nhau hay không, `Map` dùng thuật toán [SameValueZero](https://tc39.github.io/ecma262/#sec-samevaluezero). Nó gần giống so sánh chặt `===`. Khác biệt duy nhất: `NaN` được coi là bằng `NaN`. Nên `NaN` cũng dùng làm key được.
 
-Algorithm này không thể được changed hoặc customized.
+Thuật toán này không thể thay đổi hay tùy chỉnh.
 
 Chaining
 
-Mỗi `map.set` call trả về map本身, vì vậy chúng ta có thể "chain" các calls:
+Mỗi lần gọi `map.set` trả về chính map đó. Nên ta có thể "xích" các lời gọi liên tiếp:
 
 ```
 map.set('1', 'str1')
@@ -101,15 +105,19 @@ map.set('1', 'str1')
   .set(true, 'bool1');
 ```
 
+> **Tóm gọn 1 câu:** Map là "object nâng cấp" — key kiểu gì cũng nhận, từ số, boolean đến cả object.
+
 ## [Iteration qua Map](#iteration-over-map)
 
-Cho looping qua một `map`, có 3 methods:
+Mục này nói về ba cách duyệt qua một map: keys, values và entries. Biết cách duyệt giúp bạn lấy dữ liệu ra để xử lý hoặc hiển thị.
+
+Để lặp qua một `map`, có 3 methods:
 
 - [`map.keys()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/keys) – trả về một iterable cho keys,
 - [`map.values()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/values) – trả về một iterable cho values,
-- [`map.entries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/entries) – trả về một iterable cho entries `[key, value]`, nó được used bởi default trong `for..of`.
+- [`map.entries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/entries) – trả về một iterable cho các cặp `[key, value]`, được dùng mặc định trong `for..of`.
 
-Ví例:
+Ví dụ:
 
 ```
 let recipeMap = new Map([
@@ -136,9 +144,9 @@ for (let entry of recipeMap) { // same như of recipeMap.entries()
 
 Insertion order được used
 
-Iteration goes trong same order như values được inserted. `Map` preserves order đó, khác với một regular `Object`.
+Duyệt theo đúng thứ tự bạn đã thêm dữ liệu vào. `Map` giữ nguyên thứ tự đó — khác với object thường. Hãy nghĩ như xếp hàng: ai đến trước được phục vụ trước.
 
-Bên cạnh đó, `Map` có một built-in `forEach` method, tương tự như `Array`:
+Bên cạnh đó, `Map` có sẵn method `forEach`, giống hệt `Array`:
 
 ```
 // runs function cho mỗi (key, value) pair
@@ -147,9 +155,13 @@ recipeMap.forEach( (value, key, map) => {
 });
 ```
 
+> **Tóm gọn 1 câu:** Map có ba cách duyệt — `keys()`, `values()`, `entries()` — và luôn đi theo đúng thứ tự thêm vào.
+
 ## [Object.entries: Map từ Object](#object-entries-map-from-object)
 
-Khi một `Map` được created, chúng ta có thể pass một array (hoặc另一个 iterable) với key/value pairs cho initialization, như thế này:
+Phần này chỉ cách biến một object thường thành `Map`. Bạn cần nó khi muốn nâng dữ liệu object lên để dùng key kiểu bất kỳ.
+
+Khi tạo một `Map`, ta có thể truyền vào một array (hoặc iterable khác) chứa các cặp key/value để khởi tạo, như thế này:
 
 ```
 // array của [key, value] pairs
@@ -162,9 +174,9 @@ let map = new Map([
 alert( map.get('1') ); // str1
 ```
 
-Nếu chúng ta có một plain object, và chúng ta muốn tạo một `Map` từ nó, sau đó chúng ta có thể sử dụng built-in method [Object.entries(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries) mà trả về một array của key/value pairs cho object exactly trong format đó.
+Nếu có sẵn một object thường và muốn tạo `Map` từ nó, hãy dùng method có sẵn [Object.entries(obj)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/entries). Nó trả về một array các cặp key/value, đúng format mà `Map` cần.
 
-Vì vậy chúng ta có thể tạo một map từ một object như thế này:
+Vậy ta tạo map từ object như sau:
 
 ```
 let obj = {
@@ -177,13 +189,17 @@ let map = new Map(Object.entries(obj));
 alert( map.get('name') ); // John
 ```
 
-Ở đây, `Object.entries` trả về array của key/value pairs: `[ ["name","John"], ["age", 30] ]`. Đó là những gì `Map` cần.
+Ở đây, `Object.entries` trả về array các cặp key/value: `[ ["name","John"], ["age", 30] ]`. Đúng thứ `Map` cần.
+
+> **Tóm gọn 1 câu:** `Object.entries(obj)` bọc object thành array các cặp `[key, value]`, sẵn sàng nạp vào `new Map()`.
 
 ## [Object.fromEntries: Object từ Map](#object-fromentries-object-from-map)
 
-Chúng ta vừa thấy làm thế nào để tạo `Map` từ một plain object với `Object.entries(obj)`.
+Phần này làm ngược lại: biến `Map` (hoặc array cặp key/value) thành object thường. Cần nó khi code bên ngoài chỉ nhận object.
 
-Có `Object.fromEntries` method mà làm reverse: cho một array của `[key, value]` pairs, nó creates một object từ chúng:
+Vừa rồi ta đã tạo `Map` từ object thường bằng `Object.entries(obj)`.
+
+Method `Object.fromEntries` làm chiều ngược lại: cho một array các cặp `[key, value]`, nó tạo ra object:
 
 ```
 let prices = Object.fromEntries([
@@ -197,11 +213,11 @@ let prices = Object.fromEntries([
 alert(prices.orange); // 2
 ```
 
-Chúng ta có thể sử dụng `Object.fromEntries` để get một plain object từ `Map`.
+Ta có thể dùng `Object.fromEntries` để lấy object thường từ `Map`.
 
-Ví例, chúng ta store data trong một `Map`, nhưng chúng ta cần để pass nó đến một 3rd-party code mà expects một plain object.
+Ví dụ: dữ liệu nằm trong `Map`, nhưng code bên thứ ba lại muốn nhận một object thường.
 
-Đây chúng ta đi:
+Đây là cách làm:
 
 ```
 let map = new Map();
@@ -217,34 +233,38 @@ let obj = Object.fromEntries(map.entries()); // make một plain object (*)
 alert(obj.orange); // 2
 ```
 
-Một call đến `map.entries()` trả về một iterable của key/value pairs, exactly trong right format cho `Object.fromEntries`.
+Một lời gọi `map.entries()` trả về iterable các cặp key/value, đúng format cho `Object.fromEntries`.
 
-Chúng ta cũng có thể make dòng `(*)` ngắn hơn:
+Có thể viết gọn dòng `(*)` hơn:
 
 ```
 let obj = Object.fromEntries(map); // omit .entries()
 ```
 
-Đó là same, vì `Object.fromEntries` expects một iterable object như argument. Không nhất thiết phải là array. Và standard iteration cho `map` trả về same key/value pairs như `map.entries()`. Vì vậy chúng ta get một plain object với same key/values như `map`.
+Kết quả giống nhau. Vì `Object.fromEntries` nhận một iterable object làm đối số, không nhất thiết là array. Mà duyệt map mặc định cũng trả về đúng các cặp key/value như `map.entries()`. Nên ta thu được object với cùng key/value như map.
+
+> **Tóm gọn 1 câu:** `Object.fromEntries(map)` đổi Map thành object thường — thậm chí không cần gọi `.entries()`.
 
 ## [Set](#set)
 
-Một [`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) là một special type collection – "set của values" (không có keys), nơi mỗi value có thể occur only once.
+Mục này giới thiệu `Set` — nơi lưu giá trị không trùng lặp. Bạn cần nó mỗi khi phải loại bỏ phần tử lặp.
 
-Main methods của nó là:
+Một [`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) là một dạng tập hợp đặc biệt — "tập các giá trị" (không có key), nơi mỗi giá trị chỉ xuất hiện một lần.
 
-- [`new Set([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/Set) – creates set, và nếu một `iterable` object được provided (thường là array), copies values từ nó vào set.
-- [`set.add(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add) – adds một value, trả về set本身.
-- [`set.delete(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete) – removes value, trả về `true` nếu `value` existed tại moment của call, ngược lại `false`.
-- [`set.has(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has) – trả về `true` nếu value tồn tại trong set, ngược lại `false`.
-- [`set.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/clear) – removes alles từ set.
-- [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – là elements count.
+Các methods chính:
 
-Main feature là repeated calls của `set.add(value)` với cùng value không làm gì. Đó là lý do tại sao mỗi value xuất hiện trong một `Set` chỉ một lần.
+- [`new Set([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/Set) – tạo set; nếu có `iterable` (thường là array) được truyền vào, copies values từ nó vào set.
+- [`set.add(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add) – thêm một value, trả về chính set đó.
+- [`set.delete(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete) – xóa value, trả về `true` nếu value có tồn tại lúc gọi, ngược lại `false`.
+- [`set.has(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has) – trả về `true` nếu value có trong set, ngược lại `false`.
+- [`set.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/clear) – xóa sạch mọi thứ trong set.
+- [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – là số phần tử.
 
-Ví例, chúng ta có visitors coming, và chúng ta muốn remember everyone. Nhưng repeated visits không nên lead đến duplicates. Một visitor must được "counted" chỉ một lần.
+Tính năng chính: gọi `set.add(value)` nhiều lần với cùng value cũng chẳng có gì thay đổi. Đó là lý do mỗi value chỉ xuất hiện một lần trong `Set`. Giống như danh sách khách mời: tên ai có rồi thì không ghi thêm lần nữa.
 
-`Set` là exactly right thing cho điều đó:
+Ví dụ: khách đến thăm, ta muốn nhớ hết mọi người. Nhưng khách quay lại nhiều lần thì không được tính trùng. Mỗi khách chỉ được "đếm" một lần.
+
+`Set` đúng là thứ cần cho việc đó:
 
 ```
 let set = new Set();
@@ -268,11 +288,15 @@ for (let user of set) {
 }
 ```
 
-Alternative cho `Set` có thể là một array của users, và code để check cho duplicates trên mỗi insertion sử dụng [arr.find](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find). Nhưng performance sẽ much worse, vì method này walks qua toàn bộ array checking mọi element. `Set` là much better optimized internally cho uniqueness checks.
+Cách thay thế cho `Set` là dùng array các user, kèm code kiểm tra trùng lặp mỗi lần thêm bằng [arr.find](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find). Nhưng hiệu năng sẽ tệ hơn nhiều, vì method này phải đi qua toàn bộ array để kiểm tra từng phần tử. `Set` được tối ưu sẵn bên trong cho việc kiểm tra tính duy nhất.
+
+> **Tóm gọn 1 câu:** Set là "danh sách khách mời" — giá trị trùng vào được lần nào, nên mỗi giá trị chỉ giữ một bản.
 
 ## [Iteration qua Set](#iteration-over-set)
 
-Chúng ta có thể loop qua một set either với `for..of` hoặc sử dụng `forEach`:
+Phần này cho biết cách duyệt qua một set. Rất giống array: dùng `for..of` hoặc `forEach`.
+
+Ta có thể lặp qua set bằng `for..of` hoặc dùng `forEach`:
 
 ```
 let set = new Set(["oranges", "apples", "bananas"]);
@@ -285,47 +309,53 @@ set.forEach((value, valueAgain, set) => {
 });
 ```
 
-Note funny thing. Callback function passed trong `forEach` có 3 arguments: một `value`, sau đó *cùng value* `valueAgain`, và sau đó target object. Thật vậy, cùng value xuất hiện trong arguments hai lần.
+Chú ý một điều vui. Callback truyền vào `forEach` có 3 đối số: một `value`, rồi *chính value đó* `valueAgain`, rồi target object. Nghĩa là cùng một giá trị xuất hiện hai lần trong đối số.
 
-Đó là cho compatibility với `Map` nơi callback passed `forEach` có three arguments. Looks a bit strange, chắc chắn. Nhưng điều đó có thể help để replace `Map` với `Set` trong certain cases với ease, và ngược lại.
+Vì sao vậy? Để tương thích với `Map`, nơi callback của `forEach` nhận ba đối số. Trông hơi lạ, đúng vậy. Nhưng nó giúp thay `Map` bằng `Set` dễ dàng khi cần, và ngược lại.
 
-Các same methods `Map` có cho iterators cũng được supported:
+Các method duyệt của `Map` thì `Set` cũng có:
 
 - [`set.keys()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/keys) – trả về một iterable object cho values,
 - [`set.values()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/values) – same như `set.keys()`, cho compatibility với `Map`,
-- [`set.entries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/entries) – trả về một iterable object cho entries `[value, value]`, tồn tại cho compatibility với `Map`.
+- [`set.entries()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/entries) – trả về một iterable object cho các cặp `[value, value]`, tồn tại để tương thích với `Map`.
+
+> **Tóm gọn 1 câu:** Duyệt Set y như duyệt array: `for..of` hoặc `forEach`, theo đúng thứ tự thêm vào.
 
 ## [Tổng kết](#summary)
 
-[`Map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) – là một collection của keyed values.
+Phần này chốt lại những điểm chính của `Map` và `Set` để bạn dễ nhớ.
 
-Methods và properties:
+[`Map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) – là một tập hợp các giá trị có key.
 
-- [`new Map([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/Map) – creates map, với optional `iterable` (ví例 array) của `[key,value]` pairs cho initialization.
-- [`map.set(key, value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set) – stores value bởi key, trả về map本身.
-- [`map.get(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get) – trả về value bởi key, `undefined` nếu `key` không exist trong map.
-- [`map.has(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has) – trả về `true` nếu `key` tồn tại, `false` ngược lại.
-- [`map.delete(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete) – removes element bởi key, trả về `true` nếu `key` existed tại moment của call, ngược lại `false`.
-- [`map.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/clear) – removes alles từ map.
-- [`map.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/size) – trả về current element count.
+Các methods và properties:
 
-Differences từ một regular `Object`:
+- [`new Map([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/Map) – tạo map, nhận thêm `iterable` (ví dụ array) các cặp `[key,value]` để khởi tạo.
+- [`map.set(key, value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/set) – lưu `value` theo `key`, trả về chính map đó.
+- [`map.get(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/get) – trả về `value` theo `key`; `undefined` nếu `key` không có trong map.
+- [`map.has(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/has) – trả về `true` nếu `key` tồn tại, `false` nếu ngược lại.
+- [`map.delete(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/delete) – xóa phần tử theo `key`, trả về `true` nếu `key` có tồn tại lúc gọi, ngược lại `false`.
+- [`map.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/clear) – xóa sạch mọi thứ trong map.
+- [`map.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map/size) – trả về số phần tử hiện có.
 
-- Bất kỳ keys, objects có thể là keys.
-- Additional convenient methods, `size` property.
+Khác với object thường:
 
-[`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) – là một collection của unique values.
+- Key kiểu gì cũng được, kể cả object.
+- Có thêm nhiều method tiện dụng và property `size`.
 
-Methods và properties:
+[`Set`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set) – là một tập hợp các giá trị không trùng lặp.
 
-- [`new Set([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/Set) – creates set, với optional `iterable` (ví例 array) của values cho initialization.
-- [`set.add(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add) – adds một value (không làm gì nếu `value` exists), trả về set本身.
-- [`set.delete(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete) – removes value, trả về `true` nếu `value` existed tại moment của call, ngược lại `false`.
-- [`set.has(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has) – trả về `true` nếu value tồn tại trong set, ngược lại `false`.
-- [`set.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/clear) – removes alles từ set.
-- [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – là elements count.
+Các methods và properties:
 
-Iteration qua `Map` và `Set` luôn luôn trong insertion order, vì vậy chúng ta không thể nói rằng这些 collections là unordered, nhưng chúng ta không thể reorder elements hoặc trực tiếp get một element bởi number của nó.
+- [`new Set([iterable])`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/Set) – tạo set, nhận thêm `iterable` (ví dụ array) các giá trị để khởi tạo.
+- [`set.add(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/add) – thêm một value (nếu value đã có thì không làm gì), trả về chính set đó.
+- [`set.delete(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/delete) – xóa value, trả về `true` nếu value có tồn tại lúc gọi, ngược lại `false`.
+- [`set.has(value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/has) – trả về `true` nếu value có trong set, ngược lại `false`.
+- [`set.clear()`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/clear) – xóa sạch mọi thứ trong set.
+- [`set.size`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set/size) – là số phần tử.
+
+Duyệt `Map` và `Set` luôn theo đúng thứ tự thêm vào. Nên không thể nói chúng "vô trật tự", nhưng cũng không thể xáo lại thứ tự hay lấy phần tử theo số thứ tự trực tiếp.
+
+> **Tóm gọn 1 câu:** Map = key kiểu gì cũng nhận, Set = giá trị không trùng, cả hai đều duyệt theo thứ tự thêm vào.
 
 ---
 
@@ -339,11 +369,11 @@ Iteration qua `Map` và `Set` luôn luôn trong insertion order, vì vậy chún
 
 mức độ quan trọng: 5
 
-Hãy `arr` là một array.
+Giả sử `arr` là một array.
 
-Tạo function `unique(arr)` mà nên trả về một array với unique items của `arr`.
+Hãy tạo function `unique(arr)` trả về một array chỉ chứa các phần tử duy nhất của `arr`.
 
-Ví例:
+Ví dụ:
 
 ```
 function unique(arr) {
@@ -357,9 +387,9 @@ let values = ["Hare", "Krishna", "Hare", "Krishna",
 alert( unique(values) ); // Hare, Krishna, :-O
 ```
 
-P.S. Ở đây strings được sử dụng, nhưng có thể là values của bất kỳ type nào.
+P.S. Ở đây dùng strings, nhưng value kiểu nào cũng được.
 
-P.P.S. Sử dụng `Set` để store unique values.
+P.P.S. Hãy dùng `Set` để lưu các giá trị duy nhất.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/MUauvXz2IM0FwzVK?p=preview)
 
@@ -373,13 +403,15 @@ function unique(arr) {
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/DleyXtQPkKBcDyzX?p=preview)
 
+> **Tóm gọn 1 câu:** Bọc array bằng `new Set()` là tự loại phần tử trùng, rồi `Array.from` để trả về array.
+
 ### [Filter anagrams](#filter-anagrams)
 
 mức độ quan trọng: 4
 
-[Anagrams](https://en.wikipedia.org/wiki/Anagram) là words mà có cùng number của same letters, nhưng trong different order.
+[Anagrams](https://en.wikipedia.org/wiki/Anagram) là các từ có cùng bộ chữ, chỉ khác thứ tự sắp xếp. Ví dụ "nap" và "pan" là một cặp như vậy.
 
-Ví例:
+Ví dụ:
 
 ```
 nap - pan
@@ -387,9 +419,9 @@ ear - are - era
 cheaters - hectares - teachers
 ```
 
-Viết function `aclean(arr)` mà trả về một array cleaned từ anagrams.
+Viết function `aclean(arr)` trả về một array đã loại bỏ anagram trùng.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = ["nap", "teachers", "cheaters", "PAN", "ear", "era", "hectares"];
@@ -397,15 +429,15 @@ let arr = ["nap", "teachers", "cheaters", "PAN", "ear", "era", "hectares"];
 alert( aclean(arr) ); // "nap,teachers,ear" hoặc "PAN,cheaters,era"
 ```
 
-Từ every anagram group nên remain chỉ một word, không quan trọng哪一个.
+Từ mỗi nhóm anagram, chỉ giữ lại một từ, từ nào cũng được.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/y8aLGlW40KzD1dMr?p=preview)
 
 lời giải
 
-Để tìm tất cả anagrams, hãy split mọi word thành letters và sort chúng. Khi letter-sorted, tất cả anagrams là same.
+Cách hiểu bài: tách mỗi từ thành các chữ cái rồi sắp xếp lại. Khi đã sắp chữ, mọi anagram sẽ giống hệt nhau.
 
-Ví例:
+Ví dụ:
 
 ```
 nap, pan -> anp
@@ -414,7 +446,7 @@ cheaters, hectares, teachers -> aceehrst
 ...
 ```
 
-Chúng ta sẽ sử dụng letter-sorted variants như map keys để store chỉ một value per mỗi key:
+Ta dùng dạng đã-sắp-chữ làm key của map, để mỗi key chỉ giữ một từ:
 
 ```
 function aclean(arr) {
@@ -434,9 +466,9 @@ let arr = ["nap", "teachers", "cheaters", "PAN", "ear", "era", "hectares"];
 alert( aclean(arr) );
 ```
 
-Letter-sorting được done bởi chain của calls trong dòng `(*)`.
+Việc sắp chữ được làm bằng một chuỗi lời gọi trong dòng `(*)`.
 
-Cho convenience hãy split nó vào multiple lines:
+Để dễ đọc, tách nó ra nhiều dòng:
 
 ```
 let sorted = word // PAN
@@ -446,21 +478,21 @@ let sorted = word // PAN
   .join(''); // anp
 ```
 
-Hai different words `'PAN'` và `'nap'` nhận được cùng letter-sorted form `'anp'`.
+Hai từ khác nhau `'PAN'` và `'nap'` cho ra cùng dạng đã sắp chữ `'anp'`.
 
-Next line put word vào map:
+Dòng tiếp theo đưa từ vào map:
 
 ```
 map.set(sorted, word);
 ```
 
-Nếu chúng ta ever meet một word cùng letter-sorted form một lần nữa, sau đó nó sẽ overwrite previous value với cùng key trong map. Vì vậy chúng ta sẽ luôn có maximum một word per letter-form.
+Nếu ta gặp một từ có cùng dạng đã sắp chữ lần nữa, nó sẽ đè lên giá trị cũ cùng key trong map. Nên mỗi dạng chữ sẽ chỉ còn tối đa một từ.
 
-Tại cuối `Array.from(map.values())` takes một iterable qua map values (chúng ta không cần keys trong result) và trả về một array của chúng.
+Cuối cùng, `Array.from(map.values())` nhận một iterable qua các value của map (ta không cần keys trong kết quả) và trả về một array.
 
-Ở đây chúng ta cũng có thể sử dụng một plain object thay vì `Map`, vì keys là strings.
+Ở đây cũng có thể dùng object thường thay cho `Map`, vì keys là strings.
 
-Đó là cách solution có thể看起来:
+Solution sẽ trông như thế này:
 
 ```
 function aclean(arr) {
@@ -481,13 +513,15 @@ alert( aclean(arr) );
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/tWiX38HZvDfrwGnC?p=preview)
 
+> **Tóm gọn 1 câu:** Sắp chữ mỗi từ để anagram thành cùng một key, rồi dùng Map/Set chỉ giữ một từ cho mỗi key.
+
 ### [Iterable keys](#iterable-keys)
 
 mức độ quan trọng: 5
 
-Chúng ta muốn get một array của `map.keys()` trong một variable và sau đó áp dụng array-specific methods lên nó, ví例 `.push`.
+Ta muốn lấy `map.keys()` bỏ vào một biến, rồi dùng các method riêng của array trên nó, ví dụ `.push`.
 
-Nhưng điều đó không work:
+Nhưng code sau không chạy:
 
 ```
 let map = new Map();
@@ -500,13 +534,13 @@ let keys = map.keys();
 keys.push("more");
 ```
 
-Tại sao? Làm thế nào để fix code để làm `keys.push` work?
+Tại sao? Làm sao sửa code để `keys.push` chạy được?
 
 lời giải
 
-Đó là vì `map.keys()` trả về một iterable, nhưng không phải là một array.
+Vì `map.keys()` trả về một iterable, chứ không phải một array. Iterable giống danh sách đọc tuần tự, còn array mới là "tủ" đủ đầy các method.
 
-Chúng ta có thể convert nó vào một array sử dụng `Array.from`:
+Ta có thể đổi nó thành array bằng `Array.from`:
 
 ```
 let map = new Map();
@@ -519,3 +553,5 @@ keys.push("more");
 
 alert(keys); // name, more
 ```
+
+> **Tóm gọn 1 câu:** `map.keys()` chỉ là iterable chứ không phải array — bọc bằng `Array.from` là dùng được `.push`.

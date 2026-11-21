@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Ví dụ này là một **to-do list thuần JavaScript** (`app.js` + `index.html` + `style.css`), tận dụng *các sự kiện vòng đời của trang* và DOM Manipulation để vận hành:
+Mục này giới thiệu một app to-do list hoàn chỉnh bằng vanilla JS, xoay quanh **các sự kiện vòng đời của trang**. Đọc nó để biết app "thức dậy" và "đi ngủ" ở những thời điểm nào.
+
+Ví dụ này là một **to-do list thuần JavaScript** (`app.js` + `index.html` + `style.css`), tận dụng *các sự kiện vòng đời của trang* và DOM Manipulation để vận hành. Ví von: trang web cũng như con người — có lúc thức dậy (DOM ready), lúc làm việc (tương tác), và lúc ra đi (rời trang) — mỗi lúc đó browser bắn một sự kiện để bạn kịp "chào".
 
 ### Các sự kiện vòng đời trang
 
@@ -15,69 +17,29 @@ Ví dụ này là một **to-do list thuần JavaScript** (`app.js` + `index.htm
 | `hashchange` | Phần `#...` của URL đổi | SPA router kiểu hash-based |
 | `resize` | Cửa sổ đổi kích thước | Responsive layout update |
 
+> **Cách đọc bảng này:** mỗi dòng là một sự kiện vòng đời; đọc cột **Khi nào fire** để hình dung thời điểm, cột **Dùng cho** để biết việc gì nên gắn vào đúng lúc đó. `DOMContentLoaded` và `load` là hai dòng quan trọng nhất khi mới học.
+
 ### Tại sao `DOMContentLoaded` quan trọng?
 Đây là thời điểm **đúng nhất** để gắn handler vào các phần tử — bảo đảm `getElementById` tìm được nút như `taskInput`, `addTaskBtn`, `taskList`. Nếu chạy sớm hơn (trước DOM parse xong), query sẽ trả `null`.
 
 ### Cơ chế core của to-do list
-Mỗi lần bấm **Add task**, app `createElement('li')`, set `textContent`, gắn listener riêng để `remove()` khi click vào task. Vòng lặp DOM + events như vậy là nền tảng của mọi ứng dụng động.
+Mỗi lần bấm **Add task**, app `createElement('li')`, set `textContent`, gắn listener riêng để `remove()` khi click vào task. Vòng lặp DOM + events như vậy là nền tảng của mọi ứng dụng động — giống như tiếp nhận khách vào danh sách, gọi tên khi cần, và xóa tên khi khách rời đi.
+
+> **Tóm gọn 1 câu:** App này là "vòng đời thu nhỏ": bám đúng thời điểm DOM ready để gắn sự kiện, rồi tạo/xóa node theo từng cú click.
 
 ## 📐 Cấu trúc / Cú pháp
 
-### Basic to-do list
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const taskInput = document.getElementById('taskInput');
-  const addTaskBtn = document.getElementById('addTaskBtn');
-  const taskList = document.getElementById('taskList');
+Mục này dẫn tới hai file ví dụ: bản to-do list cơ bản và bản dùng sự kiện vòng đời đầy đủ.
 
-  addTaskBtn.addEventListener('click', function () {
-    const text = taskInput.value.trim();
-    if (text !== '') {
-      const li = document.createElement('li');
-      li.textContent = text;
-      li.addEventListener('click', () => li.remove());
-      taskList.appendChild(li);
-      taskInput.value = '';
-    }
-  });
-});
-```
+### Basic to-do list
+> 📄 **Code ví dụ:** [`examples/01-basic-to-do-list.js`](examples/01-basic-to-do-list.js)
 
 ### Lifecycle events
-```js
-// DOM ready — attach handlers
-document.addEventListener('DOMContentLoaded', function () {
-  console.log('DOM ready — safe to query elements');
-});
-
-// All resources loaded
-window.addEventListener('load', function () {
-  console.log('All resources loaded');
-});
-
-// Before unload — warn unsaved changes
-window.addEventListener('beforeunload', (event) => {
-  if (hasUnsavedChanges) {
-    event.returnValue = ''; // modern browsers show confirm dialog
-  }
-});
-
-// Hash change — SPA routing
-window.addEventListener('hashchange', () => {
-  console.log('Hash changed to:', window.location.hash);
-});
-
-// Resize — responsive adjustments
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    console.log('Window resized to:', window.innerWidth, 'x', window.innerHeight);
-  }, 150);
-});
-```
+> 📄 **Code ví dụ:** [`examples/02-lifecycle-events.js`](examples/02-lifecycle-events.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lý do mẫu to-do list này đáng học: tối giản, vanilla, và bao trùm các sự kiện vòng đời hay gặp.
 
 1. **Thao tác DOM tối giản nhưng đủ** — tạo element, gắn text, thêm vào list, xóa bằng chính sự kiện click.
 2. **Sự kiện vòng đời bao phủ đủ tình huống** load/tải/rời trang — một bộ kiến thức hay gặp khi làm SPA.
@@ -88,13 +50,19 @@ window.addEventListener('resize', () => {
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này liệt kê những chỗ dễ sảy chân khi làm việc với sự kiện vòng đời — đặc biệt là tin tưởng `unload` quá mức.
+
 1. **`DOMContentLoaded` ≠ `load`** — gắn handler vào `load` sau khi DOM xong khiến trang **phản ứng chậm** hơn với user.
 2. **`unload`/`beforeunload` không đáng tin để lưu state quan trọng** — có thể bị cancel, chạy không đủ hoàn tất — nên lưu qua `pagehide`/`visibilitychange`.
 3. **Listener remove gắn trực tiếp vào từng `<li>`** — list nhiều thêm sẽ nhiều listener; nên dùng **event delegation** (gắn một listener ở `taskList`) khi scale.
 4. **`resize`/`hashchange` thường xuyên kích hoạt** — nếu callback nặng nên **debounce/throttle**.
 5. **Closure trong listener giữ reference** — mỗi `<li>` listener giữ closure scope → memory overhead khi list dài.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Bẫy số một: `DOMContentLoaded` ≠ `load` — gắn handler "thức dậy" sớm để trang phản ứng nhanh, đừng đợi mọi tài nguyên về đủ.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra các tình huống thật sẽ dùng tới sự kiện vòng đời: gắn handler, cảnh báo rời trang, SPA hash router.
 
 1. **Gắn handlers sau khi DOM parse xong** — chuẩn của mọi trang dùng JS.
 2. **Xác nhận rời trang có dữ liệu chưa lưu** — `beforeunload` event.
@@ -105,128 +73,25 @@ window.addEventListener('resize', () => {
 
 ## 🎯 Ví dụ minh họa
 
-### Ví dụ 1: To-do list cơ bản
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const taskInput = document.getElementById('taskInput');
-  const addTaskBtn = document.getElementById('addTaskBtn');
-  const taskList = document.getElementById('taskList');
+Mục này mở rộng dần mẫu to-do list: delegation, localStorage, phím Enter — mỗi ví dụ một bước tiến.
 
-  addTaskBtn.addEventListener('click', function () {
-    const text = taskInput.value.trim();
-    if (text !== '') {
-      const li = document.createElement('li');
-      li.textContent = text;
-      li.addEventListener('click', () => li.remove());
-      taskList.appendChild(li);
-      taskInput.value = '';
-    }
-  });
-});
-```
+### Ví dụ 1: To-do list cơ bản
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-to-do-list-co-ban.js`](examples/03-vi-du-1-to-do-list-co-ban.js)
 
 ### Ví dụ 2: Event delegation version (better for scale)
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const taskInput = document.getElementById('taskInput');
-  const addTaskBtn = document.getElementById('addTaskBtn');
-  const taskList = document.getElementById('taskList');
-
-  addTaskBtn.addEventListener('click', function () {
-    const text = taskInput.value.trim();
-    if (text !== '') {
-      const li = document.createElement('li');
-      li.textContent = text;
-      taskList.appendChild(li);
-      taskInput.value = '';
-    }
-  });
-
-  // 1 listener ở parent lo được mọi click trên child
-  taskList.addEventListener('click', function (e) {
-    if (e.target.tagName === 'LI') {
-      e.target.remove();
-    }
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-event-delegation-version-better-for.js`](examples/04-vi-du-2-event-delegation-version-better-for.js)
 
 ### Ví dụ 3: Lifecycle events đầy đủ
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  console.log('DOM ready');
-  initApp();
-});
-
-window.addEventListener('load', function () {
-  console.log('All resources loaded');
-  initLazyLoading();
-});
-
-window.addEventListener('beforeunload', (event) => {
-  if (hasUnsavedChanges()) {
-    event.returnValue = '';
-  }
-});
-
-window.addEventListener('hashchange', () => {
-  console.log('Hash changed to:', location.hash);
-  routeTo(location.hash);
-});
-
-let resizeTimer;
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    adjustLayout();
-  }, 150);
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-lifecycle-events-ay-u.js`](examples/05-vi-du-3-lifecycle-events-ay-u.js)
 
 ### Ví dụ 4: Add "Clear All" button
-```js
-const clearBtn = document.getElementById('clearAllBtn');
-clearBtn.addEventListener('click', () => {
-  taskList.innerHTML = ''; // clear all tasks
-});
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-add-clear-all-button.js`](examples/06-vi-du-4-add-clear-all-button.js)
 
 ### Ví dụ 5: Enter key to add task
-```js
-taskInput.addEventListener('keydown', (e) => {
-  if (e.key === 'Enter') {
-    addTaskBtn.click(); // trigger add
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-enter-key-to-add-task.js`](examples/07-vi-du-5-enter-key-to-add-task.js)
 
 ### Ví dụ 6: Persist tasks to localStorage
-```js
-// Save on every change
-function saveTasks() {
-  const tasks = [...taskList.querySelectorAll('li')].map(li => li.textContent);
-  localStorage.setItem('tasks', JSON.stringify(tasks));
-}
-
-// Load on startup
-function loadTasks() {
-  const tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
-  tasks.forEach(text => {
-    const li = document.createElement('li');
-    li.textContent = text;
-    taskList.appendChild(li);
-  });
-}
-
-// Hook into add/remove
-addTaskBtn.addEventListener('click', () => { saveTasks(); });
-taskList.addEventListener('click', (e) => {
-  if (e.target.tagName === 'LI') {
-    e.target.remove();
-    saveTasks();
-  }
-});
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-6-persist-tasks-to-localstorage.js`](examples/08-vi-du-6-persist-tasks-to-localstorage.js)
 
 ## 🔗 Liên kết chéo
 

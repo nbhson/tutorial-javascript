@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Before we get into JavaScript’s ways of dealing with styles and classes – here’s an important rule. Hopefully it’s obvious enough, but we still have to mention it.
+Here's an important rule before we touch JavaScript's ways with styles and classes. It sounds obvious, but people break it all the time.
 
 There are generally two ways to style an element:
 
@@ -13,9 +13,9 @@ There are generally two ways to style an element:
 
 JavaScript can modify both classes and `style` properties.
 
-We should always prefer CSS classes to `style`. The latter should only be used if classes “can’t handle it”.
+Always prefer CSS classes over `style`. Treat `style` as a backup, used only when classes "can't handle it" — like keeping tools in a toolbox instead of scattering them around the house.
 
-For example, `style` is acceptable if we calculate coordinates of an element dynamically and want to set them from JavaScript, like this:
+For example, `style` is fine when we calculate an element's coordinates on the fly and set them from JavaScript, like this:
 
 ```
 let top = /* complex calculations */;
@@ -25,15 +25,17 @@ elem.style.left = left; // e.g '123px', calculated at run-time
 elem.style.top = top; // e.g '456px'
 ```
 
-For other cases, like making the text red, adding a background icon – describe that in CSS and then add the class (JavaScript can do that). That’s more flexible and easier to support.
+For other cases — making text red, adding a background icon — describe it in CSS, then add the class (JavaScript can do that). It's more flexible and easier to maintain.
+
+> **One-line summary:** style with CSS classes by default; reach for `elem.style` only when values must be computed at runtime.
 
 ## [className and classList](#classname-and-classlist)
 
-Changing a class is one of the most often used actions in scripts.
+Changing a class is one of the most common actions in scripts. This section shows the two tools for it.
 
-In the ancient time, there was a limitation in JavaScript: a reserved word like `"class"` could not be an object property. That limitation does not exist now, but at that time it was impossible to have a `"class"` property, like `elem.class`.
+In the ancient time, JavaScript had a limitation: a reserved word like `"class"` could not be an object property. That's gone now, but back then `elem.class` was impossible.
 
-So for classes the similar-looking property `"className"` was introduced: the `elem.className` corresponds to the `"class"` attribute.
+So a similar-looking property was introduced: `"className"`. `elem.className` maps to the `"class"` attribute.
 
 For instance:
 
@@ -45,11 +47,11 @@ For instance:
 </body>
 ```
 
-If we assign something to `elem.className`, it replaces the whole string of classes. Sometimes that’s what we need, but often we want to add/remove a single class.
+Assigning to `elem.className` replaces the whole string of classes. Sometimes that's what we need. Often we just want to add or remove a single class — like inviting one more guest without clearing the whole table.
 
-There’s another property for that: `elem.classList`.
+Another property handles that: `elem.classList`.
 
-The `elem.classList` is a special object with methods to `add/remove/toggle` a single class.
+`elem.classList` is a special object with methods to `add/remove/toggle` a single class.
 
 For instance:
 
@@ -64,12 +66,12 @@ For instance:
 </body>
 ```
 
-So we can operate both on the full class string using `className` or on individual classes using `classList`. What we choose depends on our needs.
+So we can work with the full class string via `className`, or with single classes via `classList`. Pick by need.
 
 Methods of `classList`:
 
 - `elem.classList.add/remove("class")` – adds/removes the class.
-- `elem.classList.toggle("class")` – adds the class if it doesn’t exist, otherwise removes it.
+- `elem.classList.toggle("class")` – adds the class if missing, removes it otherwise. Like a light switch.
 - `elem.classList.contains("class")` – checks for the given class, returns `true/false`.
 
 Besides, `classList` is iterable, so we can list all classes with `for..of`, like this:
@@ -84,11 +86,15 @@ Besides, `classList` is iterable, so we can list all classes with `for..of`, lik
 </body>
 ```
 
+> **One-line summary:** `className` replaces the whole class string; `classList` adds/removes/toggles single classes.
+
 ## [Element style](#element-style)
 
-The property `elem.style` is an object that corresponds to what’s written in the `"style"` attribute. Setting `elem.style.width="100px"` works the same as if we had in the attribute `style` a string `width:100px`.
+This section is about reading and writing inline styles — you'll use it whenever you tweak styles from JS.
 
-For multi-word property the camelCase is used:
+The property `elem.style` is an object that mirrors the `"style"` attribute. Setting `elem.style.width="100px"` works the same as writing `width:100px` into the attribute.
+
+Multi-word properties use camelCase:
 
 ```
 background-color  => elem.style.backgroundColor
@@ -102,9 +108,7 @@ For instance:
 document.body.style.backgroundColor = prompt('background color?', 'green');
 ```
 
-Prefixed properties
-
-Browser-prefixed properties like `-moz-border-radius`, `-webkit-border-radius` also follow the same rule: a dash means upper case.
+Browser-prefixed properties like `-moz-border-radius`, `-webkit-border-radius` follow the same rule: a dash means upper case.
 
 For instance:
 
@@ -113,13 +117,15 @@ button.style.MozBorderRadius = '5px';
 button.style.WebkitBorderRadius = '5px';
 ```
 
+> **One-line summary:** `elem.style` mirrors the `style` attribute; CSS dashes become camelCase.
+
 ## [Resetting the style property](#resetting-the-style-property)
 
-Sometimes we want to assign a style property, and later remove it.
+Sometimes we set a style property, then want to remove it later.
 
-For instance, to hide an element, we can set `elem.style.display = "none"`.
+For instance, to hide an element: `elem.style.display = "none"`.
 
-Then later we may want to remove the `style.display` as if it were not set. Instead of `delete elem.style.display` we should assign an empty string to it: `elem.style.display = ""`.
+Later we may want `style.display` gone, as if it were never set. Don't use `delete elem.style.display`. Assign an empty string instead: `elem.style.display = ""`.
 
 ```
 // if we run this code, the <body> will blink
@@ -128,9 +134,9 @@ document.body.style.display = "none"; // hide
 setTimeout(() => document.body.style.display = "", 1000); // back to normal
 ```
 
-If we set `style.display` to an empty string, then the browser applies CSS classes and its built-in styles normally, as if there were no such `style.display` property at all.
+With `style.display` set to an empty string, the browser applies CSS classes and built-in styles normally — as if `style.display` never existed.
 
-Also there is a special method for that, `elem.style.removeProperty('style property')`. So, We can remove a property like this:
+There's also a dedicated method, `elem.style.removeProperty('style property')`. We can remove a property like this:
 
 ```
 document.body.style.background = 'red'; //set background to red
@@ -140,9 +146,9 @@ setTimeout(() => document.body.style.removeProperty('background'), 1000); // rem
 
 Full rewrite with `style.cssText`
 
-Normally, we use `style.*` to assign individual style properties. We can’t set the full style like `div.style="color: red; width: 100px"`, because `div.style` is an object, and it’s read-only.
+Normally we assign style properties one by one with `style.*`. We can't do `div.style="color: red; width: 100px"`, because `div.style` is an object, and it's read-only.
 
-To set the full style as a string, there’s a special property `style.cssText`:
+To set the whole style as one string, there's a special property `style.cssText`:
 
 ```
 <div id="div">Button</div>
@@ -159,15 +165,17 @@ To set the full style as a string, there’s a special property `style.cssText`:
 </script>
 ```
 
-This property is rarely used, because such assignment removes all existing styles: it does not add, but replaces them. May occasionally delete something needed. But we can safely use it for new elements, when we know we won’t delete an existing style.
+This property is rarely used. Assigning it wipes all existing styles: it replaces, it doesn't add. It may delete something you needed. But it's safe for new elements, when no existing style is at risk.
 
-The same can be accomplished by setting an attribute: `div.setAttribute('style', 'color: red...')`.
+The same result via an attribute: `div.setAttribute('style', 'color: red...')`.
+
+> **One-line summary:** reset a style with `""` or `removeProperty()`; `cssText` replaces the whole style string — handle with care.
 
 ## [Mind the units](#mind-the-units)
 
-Don’t forget to add CSS units to values.
+Don't forget CSS units. Without them the assignment is silently ignored — like mailing a letter with no address.
 
-For instance, we should not set `elem.style.top` to `10`, but rather to `10px`. Otherwise it wouldn’t work:
+For instance, don't set `elem.style.top` to `10`. Set it to `10px`. Otherwise nothing happens:
 
 ```
 <body>
@@ -186,19 +194,21 @@ For instance, we should not set `elem.style.top` to `10`, but rather to `10px`. 
 </body>
 ```
 
-Please note: the browser “unpacks” the property `style.margin` in the last lines and infers `style.marginLeft` and `style.marginTop` from it.
+Note: in the last lines the browser "unpacks" `style.margin` and infers `style.marginLeft` and `style.marginTop` from it.
+
+> **One-line summary:** always add units (`'20px'`) when assigning to `elem.style`, or the value is ignored.
 
 ## [Computed styles: getComputedStyle](#computed-styles-getcomputedstyle)
 
-So, modifying a style is easy. But how to *read* it?
+Modifying a style is easy. But how do you *read* it?
 
-For instance, we want to know the size, margins, the color of an element. How to do it?
+Say we want an element's size, margins, or color. Where do we get them?
 
-**The `style` property operates only on the value of the `"style"` attribute, without any CSS cascade.**
+**The `style` property only reflects the value of the `"style"` attribute — no CSS cascade.**
 
-So we can’t read anything that comes from CSS classes using `elem.style`.
+So `elem.style` can't read anything coming from CSS classes. It only reads the note stuck on the door, not the blueprint of the house.
 
-For instance, here `style` doesn’t see the margin:
+For instance, here `style` doesn't see the margin:
 
 ```
 <head>
@@ -214,9 +224,9 @@ For instance, here `style` doesn’t see the margin:
 </body>
 ```
 
-…But what if we need, say, to increase the margin by `20px`? We would want the current value of it.
+…But what if we need to grow the margin by `20px`? Then we need its current value first.
 
-There’s another method for that: `getComputedStyle`.
+There's another method for that: `getComputedStyle`.
 
 The syntax is:
 
@@ -230,7 +240,7 @@ element
 pseudo
 :   A pseudo-element if required, for instance `::before`. An empty string or no argument means the element itself.
 
-The result is an object with styles, like `elem.style`, but now with respect to all CSS classes.
+The result is an object with styles, like `elem.style`, but now counting all CSS classes.
 
 For instance:
 
@@ -254,44 +264,50 @@ For instance:
 
 Computed and resolved values
 
-There are two concepts in [CSS](https://drafts.csswg.org/cssom/#resolved-values):
+Two concepts exist in [CSS](https://drafts.csswg.org/cssom/#resolved-values):
 
-1. A *computed* style value is the value after all CSS rules and CSS inheritance is applied, as the result of the CSS cascade. It can look like `height:1em` or `font-size:125%`.
-2. A *resolved* style value is the one finally applied to the element. Values like `1em` or `125%` are relative. The browser takes the computed value and makes all units fixed and absolute, for instance: `height:20px` or `font-size:16px`. For geometry properties resolved values may have a floating point, like `width:50.5px`.
+1. A *computed* style value is the value after all CSS rules and inheritance are applied through the cascade. It can look like `height:1em` or `font-size:125%` — units still "raw".
+2. A *resolved* style value is the one finally applied to the element. Values like `1em` or `125%` are relative. The browser takes the computed value and turns all units fixed and absolute: `height:20px` or `font-size:16px`. For geometry, resolved values may be fractional, like `width:50.5px`.
 
-A long time ago `getComputedStyle` was created to get computed values, but it turned out that resolved values are much more convenient, and the standard changed.
+Long ago, `getComputedStyle` was built to return computed values. But resolved values turned out far more handy, so the standard changed.
 
-So nowadays `getComputedStyle` actually returns the resolved value of the property, usually in `px` for geometry.
+Nowadays `getComputedStyle` returns the resolved value, usually in `px` for geometry.
 
 `getComputedStyle` requires the full property name
 
-We should always ask for the exact property that we want, like `paddingLeft` or `marginTop` or `borderTopWidth`. Otherwise the correct result is not guaranteed.
+Always ask for the exact property you want: `paddingLeft`, `marginTop`, `borderTopWidth`. Anything less and the result is not guaranteed.
 
-For instance, if there are properties `paddingLeft/paddingTop`, then what should we get for `getComputedStyle(elem).padding`? Nothing, or maybe a “generated” value from known paddings? There’s no standard rule here.
+For instance, given `paddingLeft/paddingTop`, what should `getComputedStyle(elem).padding` return? Nothing, or a "generated" value from the known paddings? The spec says nothing here.
 
 Styles applied to `:visited` links are hidden!
 
-Visited links may be colored using `:visited` CSS pseudoclass.
+Visited links can be colored with the `:visited` CSS pseudoclass.
 
-But `getComputedStyle` does not give access to that color, because otherwise an arbitrary page could find out whether the user visited a link by creating it on the page and checking the styles.
+But `getComputedStyle` can't read that color. Otherwise any page could plant a link, check the styles, and learn which sites you visited — a privacy hole.
 
-JavaScript may not see the styles applied by `:visited`. And also, there’s a limitation in CSS that forbids applying geometry-changing styles in `:visited`. That’s to guarantee that there’s no side way for an evil page to test if a link was visited and hence to break the privacy.
+JavaScript can't see `:visited` styles at all. CSS also forbids geometry-changing styles in `:visited`, closing the side door. It's a privacy fence, and a good one.
+
+> **One-line summary:** `getComputedStyle` returns the final resolved styles from all CSS, except `:visited` styles which stay hidden.
 
 ## [Summary](#summary)
 
+Let's pack it all up.
+
 To manage classes, there are two DOM properties:
 
-- `className` – the string value, good to manage the whole set of classes.
+- `className` – the string value, good for managing the whole set of classes.
 - `classList` – the object with methods `add/remove/toggle/contains`, good for individual classes.
 
 To change the styles:
 
-- The `style` property is an object with camelCased styles. Reading and writing to it has the same meaning as modifying individual properties in the `"style"` attribute. To see how to apply `important` and other rare stuff – there’s a list of methods at [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration).
-- The `style.cssText` property corresponds to the whole `"style"` attribute, the full string of styles.
+- The `style` property is an object with camelCased styles. Reading and writing it means modifying individual properties in the `"style"` attribute. For `important` and other rare stuff, see the method list at [MDN](https://developer.mozilla.org/en-US/docs/Web/API/CSSStyleDeclaration).
+- The `style.cssText` property corresponds to the whole `"style"` attribute — the full string of styles.
 
-To read the resolved styles (with respect to all classes, after all CSS is applied and final values are calculated):
+To read the resolved styles (counting all classes, after all CSS is applied and values finalized):
 
-- The `getComputedStyle(elem, [pseudo])` returns the style-like object with them. Read-only.
+- `getComputedStyle(elem, [pseudo])` returns a style-like object with them. Read-only.
+
+> **One-line summary:** `className`/`classList` manage classes, `style`/`cssText` write styles, `getComputedStyle` reads final styles.
 
 ---
 
@@ -305,7 +321,7 @@ To read the resolved styles (with respect to all classes, after all CSS is appli
 
 importance: 5
 
-Write a function `showNotification(options)` that creates a notification: `<div class="notification">` with the given content. The notification should automatically disappear after 1.5 seconds.
+Write a function `showNotification(options)` that creates a notification: `<div class="notification">` with the given content. The notification must disappear on its own after 1.5 seconds.
 
 The options are:
 
@@ -321,10 +337,12 @@ showNotification({
 
 [Demo in new window](https://en.js.cx/task/create-notification/solution/)
 
-Use CSS positioning to show the element at given top/right coordinates. The source document has the necessary styles.
+Use CSS positioning to place the element at the given top/right coordinates. The source document already has the necessary styles.
 
 [Open a sandbox for the task.](https://plnkr.co/edit/TYrJoVr9FomtsmT4?p=preview)
 
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/Qo5nJ3qMmbNMvej2?p=preview)
+
+> **One-line summary:** create the div, position it with top/right styles, then remove it after a 1.5s `setTimeout`.

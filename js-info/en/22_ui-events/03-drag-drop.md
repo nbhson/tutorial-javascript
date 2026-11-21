@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Drag’n’Drop is a great interface solution. Taking something and dragging and dropping it is a clear and simple way to do many things, from copying and moving documents (as in file managers) to ordering (dropping items into a cart).
+Drag’n’Drop means grabbing an item with the mouse, moving it, and dropping it where you want. Think of moving files on your desktop, or dropping clothes into an online shopping cart.
 
 In the modern HTML standard there’s a [section about Drag and Drop](https://html.spec.whatwg.org/multipage/interaction.html#dnd) with special events such as `dragstart`, `dragend`, and so on.
 
@@ -15,6 +15,8 @@ But native Drag Events also have limitations. For instance, we can’t prevent d
 So here we’ll see how to implement Drag’n’Drop using mouse events.
 
 ## [Drag’n’Drop algorithm](#drag-n-drop-algorithm)
+
+This section shows the three-step recipe behind every drag’n’drop. Learn it first, because everything later in the chapter builds on it.
 
 The basic Drag’n’Drop algorithm looks like this:
 
@@ -67,7 +69,7 @@ Here’s an example in action:
 
 Try to drag’n’drop with the mouse and you’ll see such behavior.
 
-That’s because the browser has its own drag’n’drop support for images and some other elements. It runs automatically and conflicts with ours.
+Why does the ball split in two? The browser has its own built-in drag’n’drop for images and some other elements. It runs automatically and fights with our code. It is like two people both trying to carry the same suitcase.
 
 To disable it:
 
@@ -83,11 +85,15 @@ In action:
 
 Another important aspect – we track `mousemove` on `document`, not on `ball`. From the first sight it may seem that the mouse is always over the ball, and we can put `mousemove` on it.
 
-But as we remember, `mousemove` triggers often, but not for every pixel. So after swift move the pointer can jump from the ball somewhere in the middle of document (or even outside of the window).
+But as we remember, `mousemove` triggers often, but not for every pixel. So after swift move the pointer can jump from the ball somewhere in the middle of document (or even outside of the window). The ball simply misses the report, like a guard who blinks at the wrong moment.
 
 So we should listen on `document` to catch it.
 
+> **One-line summary:** Track `mousedown` on the ball, `mousemove` on the document, `mouseup` on the ball — and cancel the browser’s native `ondragstart` so it doesn’t interfere.
+
 ## [Correct positioning](#correct-positioning)
+
+Now let’s fix one annoyance: the ball should not jump under the pointer when we grab it. Keeping the natural grab point makes the drag feel smooth.
 
 In the examples above the ball is always moved so that its center is under the pointer:
 
@@ -100,7 +106,7 @@ Not bad, but there’s a side effect. To initiate the drag’n’drop, we can `m
 
 It would be better if we keep the initial shift of the element relative to the pointer.
 
-For instance, if we start dragging by the edge of the ball, then the pointer should remain over the edge while dragging.
+For instance, if we start dragging by the edge of the ball, then the pointer should remain over the edge while dragging. Just like carrying a mug by its handle: your hand stays on the handle, not on the center of the mug.
 
 ![](/article/mouse-drag-and-drop/ball_shift.svg)
 
@@ -169,7 +175,11 @@ In action (inside `<iframe>`):
 
 The difference is especially noticeable if we drag the ball by its right-bottom corner. In the previous example the ball “jumps” under the pointer. Now it fluently follows the pointer from the current position.
 
+> **One-line summary:** Remember the pointer’s offset from the ball’s corner (`shiftX/shiftY`) at `mousedown`, and keep applying that offset while dragging so the ball never jumps.
+
 ## [Potential drop targets (droppables)](#potential-drop-targets-droppables)
+
+This section solves the “where am I dropping?” question. We need it because a real drop usually means putting one element onto another, like a file into a folder.
 
 In previous examples the ball could be dropped just “anywhere” to stay. In real-life we usually take one element and drop it onto another. For instance, a “file” into a “folder” or something else.
 
@@ -186,7 +196,7 @@ What may be the first idea? Probably to set `mouseover/mouseup` handlers on pote
 
 But that doesn’t work.
 
-The problem is that, while we’re dragging, the draggable element is always above other elements. And mouse events only happen on the top element, not on those below it.
+The problem is that, while we’re dragging, the draggable element is always above other elements. And mouse events only happen on the top element, not on those below it. It is like a thick blanket on a bed: you cannot touch the sheet under it.
 
 For instance, below are two `<div>` elements, red one on top of the blue one (fully covers). There’s no way to catch an event on the blue one, because the red is on top:
 
@@ -209,7 +219,7 @@ That’s why the initial idea to put handlers on potential droppables doesn’t 
 
 So, what to do?
 
-There’s a method called `document.elementFromPoint(clientX, clientY)`. It returns the most nested element on given window-relative coordinates (or `null` if given coordinates are out of the window). If there are multiple overlapping elements on the same coordinates, then the topmost one is returned.
+There’s a method called `document.elementFromPoint(clientX, clientY)`. Think of it as a finger pointing at the screen: it tells you which element sits at that exact spot. It returns the most nested element on given window-relative coordinates (or `null` if given coordinates are out of the window). If there are multiple overlapping elements on the same coordinates, then the topmost one is returned.
 
 We can use it in any of our mouse event handlers to detect the potential droppable under the pointer, like this:
 
@@ -375,7 +385,11 @@ index.html
 
 Now we have the current “drop target”, that we’re flying over, in the variable `currentDroppable` during the whole process and can use it to highlight or any other stuff.
 
+> **One-line summary:** Hide the dragged ball, ask `document.elementFromPoint` what is under the pointer, and track entering/leaving droppables via `currentDroppable`.
+
 ## [Summary](#summary)
+
+Let’s recap the whole recipe. It is short, and every piece has a clear job.
 
 We considered a basic Drag’n’Drop algorithm.
 
@@ -395,6 +409,8 @@ We can lay a lot on this foundation.
 
 There are frameworks that build architecture over it: `DragZone`, `Droppable`, `Draggable` and other classes. Most of them do the similar stuff to what’s described above, so it should be easy to understand them now. Or roll your own, as you can see that that’s easy enough to do, sometimes easier than adapting a third-party solution.
 
+> **One-line summary:** Basic drag’n’drop = three mouse events plus a remembered shift, and `elementFromPoint` to find the drop target.
+
 ---
 
 ---
@@ -406,6 +422,8 @@ There are frameworks that build architecture over it: `DragZone`, `Droppable`, `
 ### [Slider](#slider)
 
 importance: 5
+
+This task asks you to build a slider. It is a great practice: a slider is just a drag’n’drop locked to one line.
 
 Create a slider:
 
@@ -428,11 +446,13 @@ Then we implement horizontal-only Drag’n’Drop with limitation by width.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/pVpnPtdObbEODNyb?p=preview)
 
+> **One-line summary:** The slider is drag’n’drop on rails: same algorithm, but only the horizontal coordinate changes and the width is the limit.
+
 ### [Drag superheroes around the field](#drag-superheroes-around-the-field)
 
 importance: 5
 
-This task can help you to check understanding of several aspects of Drag’n’Drop and DOM.
+This task mixes many skills: dragging, delegation, and scrolling. It is a solid test of what this chapter taught.
 
 Make all elements with class `draggable` – draggable. Like a ball in the chapter.
 
@@ -458,3 +478,5 @@ When coordinates are at window top/bottom, we use `window.scrollTo` to scroll it
 More details in the code, in comments.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/reabnpVkO85VIx7T?p=preview)
+
+> **One-line summary:** Use `position:fixed` for simple window coordinates, `window.scrollTo` for auto-scroll, and never let the element leave the window.

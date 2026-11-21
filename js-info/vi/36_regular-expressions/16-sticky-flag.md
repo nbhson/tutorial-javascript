@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Flag `y` cho phép thực hiện tìm kiếm tại vị trí được chỉ định trong chuỗi nguồn.
+Flag `y` cho phép thực hiện tìm kiếm tại vị trí được chỉ định trong chuỗi nguồn. Ví von: nếu flag `g` là "đi dọc tuyến tìm hết", thì flag `y` là "đứng đúng điểm hẹn, chỉ soi ngay tại chỗ đó".
 
 Để nắm rõ trường hợp sử dụng của flag `y` và hiểu tốt hơn các cách thức của regexp, hãy khám phá một ví dụ thực tế.
+
+Mục này đi qua bài toán "phân tích từ vựng" để cho thấy tại sao cần tìm kiếm đúng vị trí. Đọc để hiểu khác biệt giữa flag `g` và flag `y` khi ghép với `regexp.exec`.
 
 Một trong những bài toán thông dụng cho regexp là “phân tích từ vựng”: ta nhận được một văn bản, ví dụ bằng một ngôn ngữ lập trình, và cần tìm các thành phần cấu trúc của nó. Ví dụ, HTML có các tag và thuộc tính, mã JavaScript có các hàm, biến, v.v.
 
@@ -29,7 +31,7 @@ Với một `regexp` không có flag `g` và `y`, phương thức này chỉ tì
 
 Nói cách khác, `regexp.lastIndex` đóng vai trò là điểm khởi đầu cho việc tìm kiếm, và mỗi lời gọi `regexp.exec(str)` đặt lại nó về giá trị mới (“sau kết quả khớp cuối cùng”). Tất nhiên chỉ khi có flag `g`.
 
-Vậy, các lời gọi `regexp.exec(str)` liên tiếp trả về các kết quả khớp lần lượt.
+Vậy, các lời gọi `regexp.exec(str)` liên tiếp trả về các kết quả khớp lần lượt. Hãy hình dung `lastIndex` như thẻ đánh dấu trang: mỗi lần `exec` tìm được, nó tự chuyển thẻ sang trang sau cho lần đọc tiếp theo.
 
 Đây là ví dụ về các lời gọi như vậy:
 
@@ -112,7 +114,7 @@ alert(word.index); // 4
 
 Với một số bài toán, bao gồm cả phân tích từ vựng, điều đó đơn giản là sai. Ta cần tìm một kết quả khớp chính xác tại vị trí được chỉ định trong văn bản, chứ không phải ở đâu đó phía sau. Và đó chính là mục đích của flag `y`.
 
-**Flag `y` làm cho `regexp.exec` tìm kiếm chính xác tại vị trí `lastIndex`, chứ không phải “bắt đầu từ” nó.**
+**Flag `y` làm cho `regexp.exec` tìm kiếm chính xác tại vị trí `lastIndex`, chứ không phải “bắt đầu từ” nó.** Khác biệt tinh tế nhưng quyết định: flag `g` là "xuất phát từ đây rồi đi tiếp", còn `y` là "phải có ngay tại đây, không thì về tay trắng".
 
 Đây là cùng một cuộc tìm kiếm với flag `y`:
 
@@ -135,3 +137,5 @@ Không chỉ đó là thứ ta cần, mà còn có một lợi ích hiệu năng
 Hãy tưởng tượng, ta có một văn bản dài, và hoàn toàn không có kết quả khớp nào trong đó. Khi đó, việc tìm kiếm với flag `g` sẽ đi đến hết văn bản và không tìm thấy gì, và điều này sẽ mất đáng kể nhiều thời gian hơn so với việc tìm kiếm bằng flag `y`, thứ chỉ kiểm tra đúng vị trí đó.
 
 Trong các bài toán như phân tích từ vựng, thường có rất nhiều lần tìm kiếm tại một vị trí chính xác, để kiểm tra xem tại đó có gì. Sử dụng flag `y` là chìa khóa cho các cài đặt chính xác và hiệu năng tốt.
+
+> **Tóm gọn 1 câu:** Flag `y` ép regexp "soi đúng điểm hẹn" tại `lastIndex` — chính xác tuyệt đối và nhanh hơn, vì không phải dò lan ra phía sau như flag `g`.

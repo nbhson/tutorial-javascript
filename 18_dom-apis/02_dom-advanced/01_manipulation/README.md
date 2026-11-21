@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**DOM Manipulation** (hay *JS DOM Manipulation*) là **quá trình thay đổi cấu trúc, nội dung và kiểu dáng của trang web** bằng cách tương tác trực tiếp với cây DOM qua JavaScript. Không qua framework, không qua lớp trung gian ảo — bạn gọi API của trình duyệt để:
+Mục này trả lời câu hỏi "DOM manipulation là gì và làm được những gì". Đọc nó để nắm bộ công cụ thao tác trực tiếp với cây DOM trước khi xem ví dụ.
+
+**DOM Manipulation** (hay *JS DOM Manipulation*) là **quá trình thay đổi cấu trúc, nội dung và kiểu dáng của trang web** bằng cách tương tác trực tiếp với cây DOM qua JavaScript. Hãy hình dung trang web như một **bộ LEGO đã lắp xong**: DOM manipulation là bạn canh tay tháo, ghép, sơn lại từng viên gạch — không qua framework, không qua lớp trung gian ảo — bạn gọi API của trình duyệt để:
 
 - **Tìm phần tử**: `document.getElementById`, `querySelector`, `querySelectorAll`.
 - **Sửa nội dung**: `textContent`, `innerText`, `innerHTML`, `appendChild`, `remove`.
@@ -25,67 +27,30 @@
 | Set nội dung | `el.textContent = '...'` | `el.textContent = 'Hello'` |
 | Set HTML | `el.innerHTML = '...'` | `el.innerHTML = '<b>Bold</b>'` |
 
+> **Cách đọc bảng này:** mỗi dòng là một thao tác với 3 cột — **Thao tác** (bạn muốn làm gì), **Method** (lệnh dùng), **Ví dụ** (câu lệnh thật). Đọc theo cột Thao tác để tra nhanh đúng method cần dùng.
+
 Thư mục này có 2 ví dụ:
 - `example-1/` — nút "Click me": khi click sẽ cập nhật `innerText`, đổi `setAttribute("style", ...)` và thay luôn `outerHTML` thành một `<image>`.
 - `example-2/` — **to-do list** thuần JS: `DOMContentLoaded`, `createElement('li')`, gắn sự kiện click để `remove()` task.
 
+> **Tóm gọn 1 câu:** DOM manipulation là "tay nghề trực tiếp với bộ LEGO trang web": linh hoạt tức thì, nhưng mỗi lần tháo-lắp đều khiến trình duyệt phải tính lại — gộp thao tác thì mượt.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn tới ba file ví dụ chia theo nhóm thao tác: node, nội dung, và class/style.
+
 ### Node manipulation methods
-```js
-const parent = document.querySelector('#parent');
-const child = document.createElement('div');
-
-// Append (add to end)
-parent.appendChild(child);
-
-// Insert before reference node
-const ref = parent.firstElementChild;
-parent.insertBefore(child, ref);
-
-// Replace
-parent.replaceChild(child, ref);
-
-// Remove
-parent.removeChild(child);
-// hoặc modern:
-child.remove();
-
-// Clone
-const clone = child.cloneNode(true); // true = deep clone (cả children)
-const shallow = child.cloneNode(false); // false = chỉ node itself
-```
+> 📄 **Code ví dụ:** [`examples/01-node-manipulation-methods.js`](examples/01-node-manipulation-methods.js)
 
 ### Content manipulation
-```js
-const el = document.querySelector('.box');
-
-// Text content (safe, no HTML parse)
-el.textContent = 'Hello World';
-
-// Inner HTML (parses HTML string)
-el.innerHTML = '<p>Hello <strong>World</strong></p>';
-
-// Insert adjacent (preserves existing listeners)
-el.insertAdjacentHTML('beforeend', '<span>New</span>');
-el.insertAdjacentElement('afterbegin', newElement);
-
-// Outer HTML (replace the element itself)
-el.outerHTML = '<span>Replaced</span>';
-```
+> 📄 **Code ví dụ:** [`examples/02-content-manipulation.js`](examples/02-content-manipulation.js)
 
 ### Class and style manipulation
-```js
-el.classList.add('active', 'highlight');
-el.classList.remove('inactive');
-el.classList.toggle('open', isVisible);
-
-el.style.color = 'red';
-el.style.fontSize = '16px';
-Object.assign(el.style, { color: 'blue', fontSize: '20px' });
-```
+> 📄 **Code ví dụ:** [`examples/03-class-and-style-manipulation.js`](examples/03-class-and-style-manipulation.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm ưu điểm của cách thao tác DOM trực tiếp — từ độ linh hoạt đến chi phí bằng 0.
 
 1. **Độ linh hoạt cao** — đóng/mở, thêm/sửa/xóa bất kỳ phần nào của trang không cần reload.
 2. **Phản hồi nhanh, trực tiếp** — thao tác tức thì, không phải chờ change detection của framework.
@@ -100,6 +65,8 @@ Object.assign(el.style, { color: 'blue', fontSize: '20px' });
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là mặt trái của "tự tay làm mọi thứ": hiệu năng, bảo trì và bảo mật — đọc để biết lúc nào nên nhờ framework.
+
 1. **Hiệu suất** — nhiều lần thay đổi trong vòng lặp / quá nhiều listener → reflow, render lại, giật.
 2. **Bảo trì khó khi to** — cây DOM lớn, ít cấu trúc — việc quản lý code thao tác tay trở nên phức tạp.
 3. **Rò rỉ bộ nhớ** — quên `removeEventListener`, giữ ref tới node đã gỡ → detached DOM, memory leak.
@@ -109,7 +76,11 @@ Object.assign(el.style, { color: 'blue', fontSize: '20px' });
 7. **Tight coupling** — DOM logic trộn với business logic, khó test unit.
 8. **Scalability limit** — app lớn với nhiều DOM interactions khó maintain hơn so với declarative approach.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Sức mạnh của thao tác trực tiếp chính là điểm yếu của nó: tự do tối đa nhưng mọi thứ — hiệu năng, state, cleanup — đều tự bạn gánh.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ ra lúc nào thao tác DOM trực tiếp là lựa chọn đúng: app nhỏ, widget nhét vào, hoặc chỗ cần kiểm soát từng frame.
 
 1. **Ứng dụng nhỏ / prototype** — thao tác trực tiếp đơn giản, linh hoạt.
 2. **Thay đổi DOM tức thời** khi sự kiện xảy ra (đổi màu, hiện/ẩn, filter phía client).
@@ -123,163 +94,32 @@ Object.assign(el.style, { color: 'blue', fontSize: '20px' });
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: DOM Manipulation cơ bản (example-1 pattern)
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const btn = document.getElementById('btnClickMe');
-  btn.addEventListener('click', function () {
-    btn.innerText = "What's up";                       // đổi text
-    btn.setAttribute('style', 'color:red; padding:4px'); // đổi inline style
-    // Có thể thay luôn outerHTML bằng ảnh đại diện
-    // btn.outerHTML = '<img src="..." alt="replaced">';
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-1-dom-manipulation-co-ban-example.js`](examples/04-vi-du-1-dom-manipulation-co-ban-example.js)
 
 ### Ví dụ 2: To-do list CRUD (example-2 pattern)
-```js
-document.addEventListener('DOMContentLoaded', function () {
-  const taskInput = document.getElementById('taskInput');
-  const addTaskBtn = document.getElementById('addTaskBtn');
-  const taskList = document.getElementById('taskList');
-
-  addTaskBtn.addEventListener('click', function () {
-    const text = taskInput.value.trim();
-    if (text !== '') {
-      const li = document.createElement('li');
-      li.textContent = text;
-      li.addEventListener('click', () => li.remove()); // xóa khi click
-      taskList.appendChild(li);
-      taskInput.value = '';
-    }
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-2-to-do-list-crud-example.js`](examples/05-vi-du-2-to-do-list-crud-example.js)
 
 ### Ví dụ 3: Event delegation — scalable to-do
-```js
-const taskList = document.getElementById('taskList');
-
-taskList.addEventListener('click', (e) => {
-  const li = e.target.closest('li');
-  if (!li) return;
-  
-  if (e.target.classList.contains('delete')) {
-    li.remove();
-  } else if (e.target.tagName === 'LI') {
-    li.classList.toggle('completed');
-  }
-});
-// 1 listener ở ul lo được mọi action — thêm/xóa task tùy ý
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-3-event-delegation-scalable-to-do.js`](examples/06-vi-du-3-event-delegation-scalable-to-do.js)
 
 ### Ví dụ 4: Dynamic list rendering
-```js
-function renderList(items, containerId) {
-  const container = document.getElementById(containerId);
-  container.innerHTML = items.map(item => `
-    <div class="item" data-id="${item.id}">
-      <span class="name">${escapeHtml(item.name)}</span>
-      <span class="status">${item.active ? '✅' : '❌'}</span>
-    </div>
-  `).join('');
-}
-
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-4-dynamic-list-rendering.js`](examples/07-vi-du-4-dynamic-list-rendering.js)
 
 ### Ví dụ 5: Batch DOM changes — DocumentFragment
-```js
-function appendMany(parentSelector, items) {
-  const parent = document.querySelector(parentSelector);
-  const fragment = document.createDocumentFragment();
-  
-  items.forEach(text => {
-    const li = document.createElement('li');
-    li.textContent = text;
-    fragment.appendChild(li);
-  });
-  
-  parent.appendChild(fragment); // 1 reflow thay vì N reflows
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-5-batch-dom-changes-documentfragment.js`](examples/08-vi-du-5-batch-dom-changes-documentfragment.js)
 
 ### Ví dụ 6: Accordion pattern
-```js
-document.querySelectorAll('.accordion-header').forEach(header => {
-  header.addEventListener('click', () => {
-    const panel = header.nextElementSibling;
-    const isOpen = header.classList.toggle('opened');
-    panel.style.maxHeight = isOpen ? panel.scrollHeight + 'px' : '0';
-    
-    // Close others
-    document.querySelectorAll('.accordion-header').forEach(other => {
-      if (other !== header) {
-        other.classList.remove('opened');
-        other.nextElementSibling.style.maxHeight = '0';
-      }
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-6-accordion-pattern.js`](examples/09-vi-du-6-accordion-pattern.js)
 
 ### Ví dụ 7: Modal with lifecycle events
-```js
-const modal = document.querySelector('.modal');
-const overlay = document.querySelector('.modal-overlay');
-
-function openModal() {
-  modal.classList.add('visible');
-  overlay.addEventListener('click', closeModal);
-  document.addEventListener('keydown', handleKey);
-}
-
-function closeModal() {
-  modal.classList.remove('visible');
-  overlay.removeEventListener('click', closeModal);
-  document.removeEventListener('keydown', handleKey);
-}
-
-function handleKey(e) {
-  if (e.key === 'Escape') closeModal();
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-7-modal-with-lifecycle-events.js`](examples/10-vi-du-7-modal-with-lifecycle-events.js)
 
 ### Ví dụ 8: Infinite scroll pattern
-```js
-let page = 1;
-let isLoading = false;
-
-function loadMore() {
-  if (isLoading) return;
-  isLoading = true;
-  
-  fetch(`/api/items?page=${page}`)
-    .then(res => res.json())
-    .then(data => {
-      const fragment = document.createDocumentFragment();
-      data.items.forEach(item => {
-        const div = document.createElement('div');
-        div.textContent = item.name;
-        fragment.appendChild(div);
-      });
-      document.getElementById('list').appendChild(fragment);
-      page++;
-      isLoading = false;
-    });
-}
-
-window.addEventListener('scroll', () => {
-  if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
-    loadMore();
-  }
-}, { passive: true });
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-8-infinite-scroll-pattern.js`](examples/11-vi-du-8-infinite-scroll-pattern.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt thao tác DOM trực tiếp cạnh jQuery, React, Vue để bạn thấy đánh đổi giữa flexibility và maintainability.
 
 | Approach | Flexibility | Performance | Maintainability | Bundle Size |
 |---|---|---|---|---|
@@ -289,7 +129,11 @@ window.addEventListener('scroll', () => {
 | **Vue Reactivity** | ⭐⭐⭐ Declarative | ⭐⭐ Medium | ⭐⭐⭐ High | ~30-50KB |
 | **Vanilla + Template Strings** | ⭐⭐ Medium | ⭐⭐⭐ Fast | ⭐⭐ Medium | 0KB |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách làm; nhìn theo cột thì **Maintainability** là cột quyết định khi app lớn, **Performance** quyết định khi cần mượt từng frame. Vanilla mạnh nhất về tốc độ và kích thước, nhưng mất điểm ở bảo trì.
+
 ## 📊 Performance & Best Practices
+
+Mục này là cẩm nang "chạm DOM ít mà đạt nhiều": gộp thao tác, delegate sự kiện, dọn listener.
 
 - **Batch DOM mutations**: dùng `DocumentFragment` hoặc `innerHTML` batch thay vì append từng node.
 - **Avoid reflow in loop**: đọc `offsetWidth`/`offsetHeight` trong loop gây layout thrashing — batch reads trước, writes sau.
@@ -299,6 +143,8 @@ window.addEventListener('scroll', () => {
 - **Use `requestAnimationFrame`**: cho animation DOM changes — sync với browser paint cycle.
 - **textContent > innerHTML for user data**: tránh XSS, faster (không parse HTML).
 - **Clean up listeners**: `removeEventListener` khi component unmount — tránh memory leak.
+
+> **Tóm gọn 1 câu:** Nguyên tắc vàng của DOM performance: đọc gộp trước, ghi gộp sau, sự kiện delegate về parent — càng ít lần chạm DOM, trang càng mượt.
 
 ## 🔗 Liên kết chéo
 

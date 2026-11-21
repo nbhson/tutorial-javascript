@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Non-blocking I/O** là cơ chế *không chặn* luồng xử lý khi chờ thao tác nhập/xuất (I/O). Nghĩa là: khi chương trình đang chờ dữ liệu (đọc file, gọi API, nhập liệu), nó **vẫn tiếp tục chạy các công việc khác** thay vì đứng yên chờ.
+**Non-blocking I/O** là cơ chế *không chặn* luồng xử lý khi chờ thao tác nhập/xuất (I/O). Nghĩa là: khi chương trình đang chờ dữ liệu (đọc file, gọi API, nhập liệu), nó **vẫn tiếp tục chạy các công việc khác** thay vì đứng yên chờ. Ví von: người phục vụ quán cà phê giỏi không đứng chờ một ly pha xong mới đi tiếp — ghi đơn xong thì đi bàn khác, ly nào xong thì bưng ly đó lên.
 
 Hai khái niệm đối lập:
 
@@ -11,6 +11,8 @@ Hai khái niệm đối lập:
 | Hành vi | Đợi thao tác xong rồi mới chạy tiếp | Bắt đầu thao tác, quay lại khi có kết quả |
 | Hệ quả | Lãng phí thời gian chờ | Tận dụng thời gian để làm việc khác |
 | Nhiều việc cùng lúc | Không (đơn luồng, tuần tự) | "Đa nhiệm" trên cùng một luồng |
+
+> **Cách đọc bảng này:** mỗi cột là một chế độ xử lý I/O; đọc ngang từng dòng để thấy sự đối lập — từ hành vi, hệ quả cho đến khả năng đa nhiệm.
 
 Tác giả liên hệ trực quan: hệ điều hành Windows xử lý "đa luồng" vì bạn có thể vừa copy, vừa xóa, vừa chạy nhiều chương trình dù thao tác trước chưa xong. Ngược lại, JavaScript là ngôn ngữ **đơn luồng** — một main thread xử lý mọi việc. Vì vậy JS dùng cơ chế **bất đồng bộ và sự kiện** (async + event loop) để không bị "đứng hình" khi gặp thao tác I/O chậm.
 
@@ -21,7 +23,11 @@ Tác giả liên hệ trực quan: hệ điều hành Windows xử lý "đa lu�
 
 **Sự thật quan trọng**: thư mục này **không có file code** — chỉ có README lý thuyết. Bạn cần tự chạy các ví dụ trong console để cảm nhận behavior.
 
+> **Tóm gọn 1 câu:** Non-blocking I/O là "nghề phục vụ quán đông": một luồng duy nhất nhưng không đứng chờ ai — xong việc nào quay lại việc đó nhờ event loop.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này vẽ sơ đồ event loop và đưa pattern async phổ biến — đọc để hiểu "ai xếp hàng, ai được phục vụ trước" trong JavaScript.
 
 ### Event Loop cơ bản
 ```
@@ -48,45 +54,16 @@ Tác giả liên hệ trực quan: hệ điều hành Windows xử lý "đa lu�
 ```
 
 ### Async patterns
-```js
-// 1. Callback
-setTimeout(() => console.log("callback done"), 1000);
-
-// 2. Promise
-fetch("/api/data")
-  .then(response => response.json())
-  .then(data => console.log(data))
-  .catch(err => console.error(err));
-
-// 3. Async/Await
-async function loadData() {
-  try {
-    const response = await fetch("/api/data");
-    const data = await response.json();
-    console.log(data);
-  } catch (err) {
-    console.error(err);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-async-patterns.js`](examples/01-async-patterns.js)
 
 ### Microtask vs Macrotask
-```js
-console.log("1. sync");
+> 📄 **Code ví dụ:** [`examples/02-microtask-vs-macrotask.js`](examples/02-microtask-vs-macrotask.js)
 
-setTimeout(() => console.log("2. macrotask (setTimeout)"), 0);
-
-Promise.resolve().then(() => console.log("3. microtask (promise)"));
-
-queueMicrotask(() => console.log("4. microtask (queueMicrotask)"));
-
-console.log("5. sync");
-
-// Thứ tự: 1 → 5 → 3 → 4 → 2
-// Microtasks (Promise) chạy TRƯỚC macrotasks (setTimeout)
-```
+> **Tóm gọn 1 câu:** Event loop là "người điều phối": stack rỗng thì kéo callback từ hàng đợi vào — microtask được ưu tiên trước macrotask.
 
 ## ✅ Điểm mạnh
+
+Mục này tóm lại vì sao mô hình non-blocking là "vũ khí" của JavaScript và Node.js — một luồng nhưng phục vụ được hàng nghìn kết nối.
 
 1. **Không lãng phí thời gian chờ**: một luồng vẫn phục vụ được rất nhiều tác vụ I/O — hiệu quả tài nguyên cao.
 2. **Hiệu năng phục vụ đồng thời tốt** (đặc biệt Node.js cho Web server: nhiều request cùng lúc) — single-threaded nhưng high throughput.
@@ -99,90 +76,35 @@ console.log("5. sync");
 9. **Coroutine-like behavior**: async/await gives sequential appearance to async code — easier to reason about.
 10. **Event emitter pattern**: publish/subscribe decoupled architecture — loose coupling between components.
 
+> **Tóm gọn 1 câu:** Non-blocking cho phép "một nhân viên phục vụ cả quán đông": không lãng phí thời gian chờ, không cần thêm luồng.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Đơn luồng + không chặn nghĩa là một tác vụ nặng** (tính toán lớn, vòng lặp dài) **sẽ "chiếm" luồng** và làm mọi thứ khác đứng hình — phải chia nhỏ hoặc dùng Worker.
-   ```js
-   // ❌ Chặn event loop — UI đơ trong lúc tính
-   for (let i = 0; i < 1e9; i++) {} // CPU-bound, blocks everything
+Mục này là "bản đồ mìn" của async — đọc để biết việc gì làm "đứng hình" cả luồng và lỗi nào dễ rơi khi code bất đồng bộ.
 
-   // ✅ Chia nhỏ với setTimeout — yield control back to event loop
-   function chunkedWork(chunk, total, callback, index = 0) {
-     const end = Math.min(index + chunk, total);
-     for (let i = index; i < end; i++) {
-       // do work...
-     }
-     if (end < total) {
-       setTimeout(() => chunkedWork(chunk, total, callback, end), 0);
-     } else {
-       callback();
-     }
-   }
-   ```
+1. **Đơn luồng + không chặn nghĩa là một tác vụ nặng** (tính toán lớn, vòng lặp dài) **sẽ "chiếm" luồng** và làm mọi thứ khác đứng hình — phải chia nhỏ hoặc dùng Worker.
+   > 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
 
 2. **Tư duy bất đồng bộ khó hơn** — dễ viết gián đoạn logic, thiếu await, quên xử lý lỗi.
-   ```js
-   // ❌ Quên await — result là Promise, không phải value
-   const data = fetch("/api/data");
-   console.log(data.name); // undefined — data là Promise object
-
-   // ✅ Đúng
-   const response = await fetch("/api/data");
-   const data = await response.json();
-   console.log(data.name); // actual data
-   ```
+   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
 
 3. **Thứ tự thực thi không theo thứ tự viết code** — cần hiểu event loop để predict behavior.
-   ```js
-   console.log("A");
-   setTimeout(() => console.log("B"), 0);
-   console.log("C");
-   // Kết quả: A → C → B (không phải A → B → C!)
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 4. **Không phải "đa luồng thật sự"** như C++/Java — song song CPU-bound không tốt, cần Web Worker hoặc child_process.
-   ```js
-   // JavaScript single-threaded — không parallel CPU work
-   // ✅ Dùng Web Worker cho CPU-heavy task
-   const worker = new Worker("heavy-task.js");
-   worker.postMessage(data);
-   worker.onmessage = (e) => console.log(e.data);
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 5. **Callback sâu gây callback hell** nếu không dùng Promise/async — code khó đọc, khó error handle.
-   ```js
-   // ❌ Callback hell
-   step1(function(a) {
-     step2(a, function(b) {
-       step3(b, function(c) {
-         step4(c, function(d) {
-           // ... deep nesting
-         });
-       });
-     });
-   });
-
-   // ✅ Async/await — flat structure
-   async function flow() {
-     const a = await step1();
-     const b = await step2(a);
-     const c = await step3(b);
-     const d = await step4(c);
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 6. **Unhandled promise rejection** — lỗi không bắt gây crash trong Node.js, warning trong browser.
-   ```js
-   // ❌ Unhandled rejection
-   Promise.reject(new Error("oops"));
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
-   // ✅ Handle mọi path
-   Promise.reject(new Error("oops")).catch(err => console.error(err));
-   // hoặc global handler
-   process.on("unhandledRejection", err => console.error(err));
-   ```
+> **Tóm gọn 1 câu:** Bẫy số một là "quên rằng chỉ có một luồng": việc nặng chặn cả quán, còn promise không catch là khách giận bỏ về — luôn chia nhỏ và luôn `.catch()`.
 
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống — mọi thao tác "phải chờ bên ngoài" (mạng, file, người dùng) đều thuộc danh sách này.
 
 1. **Gọi API / `fetch`** — UI cần phản hồi ngay dù mạng chậm — não-blocking keep UI responsive.
 2. **Đọc/ghi file trong Node.js** (không chặn server) — `fs.readFile`, `fs.writeFile` async versions.
@@ -193,219 +115,47 @@ console.log("5. sync");
 7. **Server-side rendering** — Node.js serve nhiều requests simultaneously without blocking.
 8. **Real-time applications** — chat, live updates, multiplayer games — event-driven architecture.
 
+> **Tóm gọn 1 câu:** Mọi việc phải "chờ thế giới bên ngoài" đều nên chạy non-blocking — đây là lý do JavaScript tồn tại đúng chỗ này.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ setTimeout đến chunking CPU-bound.
+
 ### Ví dụ 1: setTimeout non-blocking demonstration
-```js
-console.log("1. bắt đầu");
-
-setTimeout(() => console.log("3. timer xong (bất đồng bộ)"), 0);
-
-console.log("2. chạy tiếp ngay — không bị chặn");
-
-// Kết quả in ra: 1. bắt đầu → 2. chạy tiếp → 3. timer xong
-// Dù timeout = 0, nó vẫn chạy SAU các câu lệnh đồng bộ
-// Vì setTimeout callback đẩy vào macrotask queue, chỉ chạy khi call stack rỗng
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-settimeout-non-blocking-demonstration.js`](examples/09-vi-du-1-settimeout-non-blocking-demonstration.js)
 
 ### Ví dụ 2: Promise chain — sequential async
-```js
-console.log("1. start");
-
-fetch("/api/users")
-  .then(response => {
-    console.log("2. response received");
-    return response.json();
-  })
-  .then(users => {
-    console.log("3. users:", users.length);
-    return fetch(`/api/posts?userId=${users[0].id}`);
-  })
-  .then(response => response.json())
-  .then(posts => {
-    console.log("4. posts:", posts.length);
-  })
-  .catch(err => console.error("Error:", err));
-
-console.log("5. fire and forget — không chặn");
-// Kết quả: 1 → 5 → 2 → 3 → 4 (hoặc 5 → 2 → 3 → 4 tùy timing)
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-promise-chain-sequential-async.js`](examples/10-vi-du-2-promise-chain-sequential-async.js)
 
 ### Ví dụ 3: Async/await — sequential, looks synchronous
-```js
-async function loadDashboard() {
-  console.log("1. start loading");
-
-  const [users, posts, settings] = await Promise.all([
-    fetch("/api/users").then(r => r.json()),
-    fetch("/api/posts").then(r => r.json()),
-    fetch("/api/settings").then(r => r.json())
-  ]);
-
-  console.log("2. all data loaded");
-  console.log("Users:", users.length);
-  console.log("Posts:", posts.length);
-  console.log("Settings:", settings);
-}
-// Promise.all — parallel fetch, waits for ALL to complete
-// Looks synchronous but actually non-blocking
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-3-async-await-sequential-looks-synchronous.js`](examples/11-vi-du-3-async-await-sequential-looks-synchronous.js)
 
 ### Ví dụ 4: Event loop order — microtask vs macrotask
-```js
-console.log("1. sync start");
-
-setTimeout(() => console.log("2. macrotask"), 0);
-
-Promise.resolve().then(() => console.log("3. microtask 1"));
-Promise.resolve().then(() => console.log("4. microtask 2"));
-
-queueMicrotask(() => console.log("5. queueMicrotask"));
-
-console.log("6. sync end");
-
-// Kết quả: 1 → 6 → 3 → 4 → 5 → 2
-// Microtasks (Promise, queueMicrotask) luôn chạy TRƯỚC macrotasks (setTimeout)
-// Và microtasks chạy hết mới đến macrotasks
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-4-event-loop-order-microtask-vs.js`](examples/12-vi-du-4-event-loop-order-microtask-vs.js)
 
 ### Ví dụ 5: Error handling in async — try/catch với await
-```js
-async function safeFetch(url) {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error(`Fetch failed for ${url}:`, error.message);
-    return null; // graceful fallback
-  }
-}
-
-// Usage
-const userData = await safeFetch("/api/users/1");
-if (userData) {
-  console.log("User:", userData.name);
-} else {
-  console.log("Using fallback data");
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-5-error-handling-in-async-try.js`](examples/13-vi-du-5-error-handling-in-async-try.js)
 
 ### Ví dụ 6: Parallel vs Sequential — performance comparison
-```js
-// ❌ Sequential — slow, each wait for previous
-async function sequential() {
-  const t0 = Date.now();
-  await fetch("/api/a"); // 500ms
-  await fetch("/api/b"); // 500ms
-  await fetch("/api/c"); // 500ms
-  console.log(`Sequential: ${Date.now() - t0}ms`); // ~1500ms
-}
-
-// ✅ Parallel — fast, all fetch simultaneously
-async function parallel() {
-  const t0 = Date.now();
-  await Promise.all([
-    fetch("/api/a"),
-    fetch("/api/b"),
-    fetch("/api/c")
-  ]);
-  console.log(`Parallel: ${Date.now() - t0}ms`); // ~500ms
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-6-parallel-vs-sequential-performance-comparison.js`](examples/14-vi-du-6-parallel-vs-sequential-performance-comparison.js)
 
 ### Ví dụ 7: Retry with exponential backoff
-```js
-async function fetchWithRetry(url, retries = 3, delay = 1000) {
-  for (let i = 0; i < retries; i++) {
-    try {
-      const response = await fetch(url);
-      if (response.ok) return await response.json();
-      throw new Error(`HTTP ${response.status}`);
-    } catch (error) {
-      if (i === retries - 1) throw error; // last try — rethrow
-      const waitTime = delay * Math.pow(2, i); // exponential: 1s, 2s, 4s
-      console.log(`Retry ${i + 1}/${retries} in ${waitTime}ms...`);
-      await new Promise(r => setTimeout(r, waitTime));
-    }
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-7-retry-with-exponential-backoff.js`](examples/15-vi-du-7-retry-with-exponential-backoff.js)
 
 ### Ví dụ 8: Async iterator — stream processing
-```js
-async function* generateNumbers(limit) {
-  for (let i = 0; i < limit; i++) {
-    await new Promise(r => setTimeout(r, 100)); // non-blocking delay
-    yield i;
-  }
-}
-
-// Consume async iterator
-(async () => {
-  for await (const num of generateNumbers(5)) {
-    console.log(num); // 0, 1, 2, 3, 4 — mỗi số sau 100ms
-  }
-})();
-// Non-blocking: event loop không bị chiếm bởi setTimeout
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-8-async-iterator-stream-processing.js`](examples/16-vi-du-8-async-iterator-stream-processing.js)
 
 ### Ví dụ 9: Debounce — non-blocking user input
-```js
-function debounce(fn, delay) {
-  let timerId;
-  return function(...args) {
-    clearTimeout(timerId); // hủy timer cũ
-    timerId = setTimeout(() => {
-      fn.apply(this, args); // chạy sau delay ms
-    }, delay);
-  };
-}
-
-// Usage: search input — chỉ fetch sau khi ngưng gõ 300ms
-const searchInput = document.getElementById("search");
-const debouncedSearch = debounce(async (query) => {
-  const response = await fetch(`/api/search?q=${query}`);
-  const results = await response.json();
-  renderResults(results);
-}, 300);
-
-searchInput.addEventListener("input", (e) => debouncedSearch(e.target.value));
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-9-debounce-non-blocking-user-input.js`](examples/17-vi-du-9-debounce-non-blocking-user-input.js)
 
 ### Ví dụ 10: CPU-bound work — chunking to avoid blocking
-```js
-// Problem: heavy computation blocks event loop
-function heavyComputation() {
-  let result = 0;
-  for (let i = 0; i < 1e9; i++) {
-    result += i;
-  }
-  return result;
-}
-// ⬇️ Chặn event loop ~100-500ms — UI đơ!
+> 📄 **Code ví dụ:** [`examples/18-vi-du-10-cpu-bound-work-chunking-to.js`](examples/18-vi-du-10-cpu-bound-work-chunking-to.js)
 
-// Solution: chunk work với setTimeout
-function chunkedComputation(total, chunkSize = 1000000, callback, index = 0) {
-  const end = Math.min(index + chunkSize, total);
-  let result = 0;
-  for (let i = index; i < end; i++) {
-    result += i;
-  }
-  if (end < total) {
-    setTimeout(() => chunkedComputation(total, chunkSize, callback, end), 0);
-  } else {
-    callback(result);
-  }
-}
-// ✅ UI vẫn responsive vì event loop không bị chiếm dài
-chunkedComputation(1e9, 1e7, (result) => console.log("Done:", result));
-```
+> **Tóm gọn 1 câu:** Từ setTimeout đến chunking — 10 ví dụ là 10 bài học "đừng chặn quán": việc chờ thì giao đi, việc nặng thì chia nhỏ.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt các pattern async cạnh nhau — đọc để chọn đúng công cụ cho từng loại luồng công việc bất đồng bộ.
 
 | Pattern | Ưu điểm | Nhược điểm | Phù hợp khi |
 |---|---|---|---|
@@ -417,7 +167,11 @@ chunkedComputation(1e9, 1e7, (result) => console.log("Done:", result));
 | **Web Worker** | True parallel CPU | Complex communication | CPU-heavy background tasks |
 | **Generator** | Custom iteration control | Lower-level, manual resume | Custom async control flow |
 
+> **Cách đọc bảng này:** mỗi dòng là một pattern xử lý async; cột **Ưu điểm / Nhược điểm** cân nhắc giúp bạn, cột **Phù hợp khi** trả lời trực tiếp "dùng dòng này lúc nào". Dòng async/await là lựa chọn mặc định cho code hiện đại.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về cách event loop phân phối việc và thói quen viết tốt — đọc để code async không tự bẫy performance.
 
 **Event Loop Performance**:
 - Macrotask queue (setTimeout, setInterval): processed one per event loop tick.
@@ -444,6 +198,8 @@ chunkedComputation(1e9, 1e7, (result) => console.log("Done:", result));
 - ❌ Không nên quên `.catch()` trên promise — unhandled rejection crash.
 - ❌ Không nên CPU-bound operation trên main thread — dùng Worker.
 - ❌ Không nên nested async callbacks — flatten với async/await.
+
+> **Tóm gọn 1 câu:** async/await + try/catch cho việc tuần tự, Promise.all cho việc song song, Worker cho việc nặng — đủ ba là event loop của bạn "thở" khỏe.
 
 ## 🔗 Liên kết chéo
 

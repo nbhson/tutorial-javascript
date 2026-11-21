@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Các built-in classes như Array, Map và các classes khác cũng có thể được extend.
+Các built-in classes như Array, Map và các classes khác cũng có thể được extend. Mục này cho bạn thấy chuyện gì xảy ra khi `extends` một class có sẵn của JavaScript — và một điểm rất tinh tế về kết quả trả về của `map`/`filter`.
 
 Ví dụ, ở đây `PowerArray` kế thừa từ native `Array`:
 
@@ -64,11 +64,17 @@ alert(filteredArr.isEmpty()); // Error: filteredArr.isEmpty is not a function
 
 Như bạn có thể thấy, bây giờ `.filter` trả về `Array`. Vì vậy extended functionality không được truyền xa hơn.
 
+> **Tóm gọn 1 câu:** Chỉnh `Symbol.species` là chỉnh "khuôn đúc" của kết quả built-in methods — muốn kết quả là `Array` thường hay `PowerArray` đều tùy bạn.
+
+> **Tóm gọn 1 câu:** Sửa built-in prototype chỉ "hợp pháp" khi là polyfill theo spec; còn `Symbol.species` là chiếc van điều chỉnh — quyết định method built-in trả về kiểu gì.
+
 Các collections khác hoạt động tương tự
 
 Các collections khác, như `Map` và `Set`, hoạt động giống hệt. Chúng cũng sử dụng `Symbol.species`.
 
 ## [Không có static inheritance trong built-ins](#khong-co-static-inheritance-trong-built-ins)
+
+Mục này nói về một ngoại lệ bất ngờ: built-in classes kế thừa instance methods cho nhau, nhưng *không* kế thừa static methods.
 
 Các built-in objects có các phương thức static riêng, ví dụ `Object.keys`, `Array.isArray` v.v.
 
@@ -87,3 +93,5 @@ Ví dụ, cả `Array` và `Date` kế thừa từ `Object`, vì vậy các inst
 Như bạn có thể thấy, không có liên kết giữa `Date` và `Object`. Chúng độc lập, chỉ `Date.prototype` kế thừa từ `Object.prototype`.
 
 Đó là một sự khác biệt quan trọng của inheritance giữa các built-in objects so với những gì chúng ta nhận được với `extends`.
+
+> **Tóm gọn 1 câu:** Kế thừa built-in class vẫn giữ "đúng giống" khi dùng `map`/`filter` (điều chỉnh được qua `Symbol.species`), nhưng static methods thì không truyền xuống — `Array.keys()` không tồn tại dù `Array extends Object`.

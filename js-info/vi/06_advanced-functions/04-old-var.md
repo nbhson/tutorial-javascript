@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Bài viết này giúp hiểu các script cũ
+Bài viết này giúp hiểu các script cũ — giống học cách đọc chữ viết tay của người xưa: không viết nữa, nhưng gặp phải thì phải đọc được.
 
 Thông tin trong bài viết này hữu ích để hiểu các script cũ.
 
@@ -29,9 +29,15 @@ Nếu bạn không có kế hoạch gặp các script như vậy, bạn thậm c
 
 Mặt khác, điều quan trọng là phải hiểu sự khác biệt khi di chuyển script cũ từ `var` sang `let`, để tránh các lỗi kỳ lạ.
 
+> **Tóm gọn 1 câu:** `var` là "ngôn ngữ của thế hệ trước" — code mới không dùng, nhưng phải hiểu để đọc và nâng cấp code cũ không bị lỗi lạ.
+
 ## ["var" không có phạm vi khối](#var-has-no-block-scope)
 
-Các biến được khai báo với `var` có phạm vi theo hàm hoặc toàn cục. Chúng xuất hiện qua các khối.
+Mục này chỉ ra khác biệt đầu tiên và lớn nhất: `var` không tôn trọng ranh giới khối `{...}` như `let`. Hiểu được điều này, bạn sẽ hiểu vì sao code cũ hay "rò rỉ" biến.
+
+Trước hết, "phạm vi" (scope) là vùng mà biến còn sống sót, còn được nhìn thấy. Phạm vi khối nghĩa là biến chỉ sống trong cặp `{}` sinh ra nó — như thuốc nằm trong vỉ, ra khỏi vỉ là hết hiệu lực với bên ngoài.
+
+Các biến được khai báo với `var` có phạm vi theo hàm hoặc toàn cục. Chúng xuất hiện qua các khối. Hãy nghĩ `var` như người không biết gõ cửa: bỏ qua vách ngăn `{}`, cứ thế bước thẳng ra phòng lớn (hàm hoặc toàn cục).
 
 Ví dụ:
 
@@ -84,7 +90,11 @@ alert(phrase); // ReferenceError: phrase is not defined
 
 Như chúng ta có thể thấy, `var` xuyên qua `if`, `for` hoặc các khối mã khác. Đó là vì từ rất lâu trong JavaScript, các khối không có Lexical Environments, và `var` là di tích của thời đó.
 
+> **Tóm gọn 1 câu:** `var` chỉ biết hàm và toàn cục, bỏ qua mọi khối `{}` — khác hẳn `let` vốn sống chết trong đúng khối của nó.
+
 ## ["var" dung nạp việc khai báo lại](#var-tolerates-redeclarations)
+
+Mục này nói về khác biệt thứ hai: khai báo trùng biến, `let` gào lên báo lỗi còn `var` lặng lẽ bỏ qua. Tính "dễ dãi" này của `var` từng che giấu rất nhiều bug.
 
 Nếu chúng ta khai báo cùng một biến với `let` hai lần trong cùng một phạm vi, đó là lỗi:
 
@@ -104,7 +114,11 @@ var user = "John"; // "var" này không làm gì (đã được khai báo)
 alert(user); // John
 ```
 
+> **Tóm gọn 1 câu:** `let` cấm khai báo trùng và báo lỗi ngay, còn `var` nuốt trôi mọi lần khai báo lại — tiện chút nhưng dễ che bug.
+
 ## [Biến "var" có thể được khai báo sau khi sử dụng](#var-variables-can-be-declared-below-their-use)
+
+Mục này giải thích hành vi lạ nhất của `var`: dùng biến trước rồi khai báo sau vẫn chạy. Cái gọi là "hoisting" chính là nhân vật chính ở đây.
 
 Các khai báo `var` được xử lý khi hàm bắt đầu (hoặc script bắt đầu đối với biến toàn cục).
 
@@ -192,11 +206,15 @@ Vì tất cả các khai báo `var` được xử lý ở đầu hàm, chúng ta
 
 Trong cả hai ví dụ trên, `alert` chạy mà không có lỗi, vì biến `phrase` tồn tại. Nhưng giá trị của nó chưa được gán, nên nó hiển thị `undefined`.
 
+> **Tóm gọn 1 câu:** `var` được "nâng" khai báo lên đầu hàm (hoisting) nhưng phép gán thì ở nguyên chỗ — nên dùng biến trước khai báo vẫn chạy, chỉ là nhận `undefined`.
+
 ## [IIFE](#iife)
 
-Trong quá khứ, vì chỉ có `var` và nó không có phạm vi cấp khối, lập trình viên đã tìm ra một cách để mô phỏng nó. Những gì họ làm được gọi là "immediately-invoked function expressions" (viết tắt là IIFE).
+Mục này giới thiệu IIFE — "chiêu cũ" mà lập trình viên từng dùng để mô phỏng phạm vi khối khi `var` còn là vua. Gặp trong script cũ thì cần nhận ra nó.
 
-Đây không phải là thứ chúng ta nên dùng nowadays, nhưng bạn có thể tìm thấy chúng trong các script cũ.
+Trong quá khứ, vì chỉ có `var` và nó không có phạm vi cấp khối, lập trình viên đã tìm ra một cách để mô phỏng nó. Những gì họ làm được gọi là "immediately-invoked function expressions" (viết tắt là IIFE). IIFE giống việc dựng một túi lưới tạm bọc quanh đám đồ: mọi biến nằm trong túi, không lọt ra ngoài; xong việc là túi được vứt đi luôn.
+
+Đây không phải là thứ chúng ta nên dùng hiện nay, nhưng bạn có thể tìm thấy chúng trong các script cũ.
 
 Một IIFE trông như thế này:
 
@@ -258,9 +276,13 @@ Có các cách khác ngoài dấu ngoặc đơn để cho JavaScript biết rằ
 }();
 ```
 
-Trong tất cả các trường hợp trên, chúng ta khai báo một Function Expression và chạy nó ngay lập tức. Một lần nữa lưu ý: nowadays không có lý do gì để viết mã như vậy.
+Trong tất cả các trường hợp trên, chúng ta khai báo một Function Expression và chạy nó ngay lập tức. Một lần nữa lưu ý: hiện nay không có lý do gì để viết mã như vậy.
+
+> **Tóm gọn 1 câu:** IIFE = hàm tạo ra và chạy ngay tức khắc để tạo "phòng kín" cho biến — mẹo thời chưa có `let`, giờ chỉ để nhận diện trong code cũ.
 
 ## [Tóm tắt](#summary)
+
+Mục này chốt lại toàn bộ bài: `var` khác `let/const` ở những điểm nào, và vì sao code mới nên dùng `let/const`.
 
 Có hai khác biệt chính của `var` so với `let/const`:
 
@@ -270,3 +292,5 @@ Có hai khác biệt chính của `var` so với `let/const`:
 Có một khác biệt rất nhỏ nữa liên quan đến đối tượng toàn cục, mà chúng ta sẽ.cover ở chương tới.
 
 Những khác biệt này khiến `var` kém hơn `let` phần lớn thời gian. Biến cấp khối là một điều tuyệt vời. Đó là lý do `let` đã được đưa vào tiêu chuẩn từ lâu, và hiện là cách chính (cùng với `const`) để khai báo một biến.
+
+> **Tóm gọn 1 câu:** `var` khác `let` ở 2 điểm chính: phạm vi theo hàm (bỏ qua khối) và hoisting khai báo — code mới cứ dùng `let/const` là đúng.

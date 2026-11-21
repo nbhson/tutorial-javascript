@@ -2,9 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Toán tử một ngôi** (unary operator) là toán tử chỉ cần **một toán hạng duy nhất** để tạo ra giá trị. Khác với binary operator (`+`, `-`, `===`) cần 2 operand, unary operator chỉ hoạt động trên một giá trị.
+**Toán tử một ngôi** (unary operator) là toán tử chỉ cần **một toán hạng duy nhất** để tạo ra giá trị. Hãy hình dung một chiếc gương: chỉ cần một người đứng trước là phản chiếu được. Khác với binary operator (`+`, `-`, `===`) cần đủ 2 operand mới "tính chuyện" được — như chiếc cân phải có hai bên đĩa — unary chỉ làm việc với một giá trị.
 
-Nhóm này đặc biệt quan trọng vì chứa những phép **"kiểm tra và biến đổi"** sử dụng hằng ngày trong JavaScript:
+Vậy nhóm này quan trọng ở đâu? Nó chứa những phép **"kiểm tra và biến đổi"** bạn sẽ dùng hằng ngày trong JavaScript:
 
 | Toán tử | Công dụng | Ví dụ | Kết quả |
 |---|---|---|---|
@@ -18,187 +18,98 @@ Nhóm này đặc biệt quan trọng vì chứa những phép **"kiểm tra và
 | `~` | Đảo bit (bitwise NOT) | `~5` | `-6` |
 | `++` / `--` | Tăng/giảm 1 | `++n` / `n--` | n+1 / n-1 |
 
+> **Cách đọc bảng này:** mỗi dòng là một toán tử một ngôi; cột **Công dụng** cho biết nó làm gì, cột **Ví dụ → Kết quả** cho thấy hành vi cụ thể. Đọc từ trên xuống là đi từ phép quen thuộc (`typeof`) đến phép ít gặp hơn (`~`).
+
 **Điểm thú vị** trong `app.js` (file mẫu của thư mục):
 
-```js
-console.log(typeof 123, typeof null); // "number" "object"  ← typeof null là "object" (lỗi lịch sử của JS!)
-console.log(void 0, void (1 + 1));    // undefined undefined
-let o = { a: 1, b: 2 };
-delete o.a;
-console.log(o);                       // { b: 2 }
-console.log(+"42", -"42", !0, !!1);   // 42 -42 true true
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 **Lưu ý quan trọng**: `typeof null === "object"` là một **lỗi lịch sử** (bug từ phiên bản đầu của JavaScript) — null KHÔNG PHẢI là object. Đây là một trong những câu hỏi phỏng vấn kinh điển.
 
+> **Tóm gọn 1 câu:** Toán tử một ngôi là "phép một tay" — chỉ cần một giá trị để kiểm tra kiểu, ép kiểu, phủ định hay xóa thuộc tính.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi lần lượt qua từng toán tử một ngôi kèm code mẫu — đọc để nắm cú pháp chính xác của từng phép trước khi sang phần bẫy phía dưới.
+
 ### `typeof` — Kiểm tra kiểu
-```js
-typeof 42           // "number"
-typeof "hello"      // "string"
-typeof true         // "boolean"
-typeof undefined    // "undefined"
-typeof null         // "object" ← BUG LỊCH SỬ!
-typeof {}           // "object"
-typeof []           // "object" ← array cũng là object!
-typeof (() => {})   // "function"
-typeof Symbol()     // "symbol"
-typeof BigInt(1)    // "bigint"
-```
+> 📄 **Code ví dụ:** [`examples/02-typeof-kiem-tra-kieu.js`](examples/02-typeof-kiem-tra-kieu.js)
 
 ### `void` — Ép thành undefined
-```js
-void 0                 // undefined
-void (1 + 1)           // undefined
-void console.log("hi") // undefined (log "hi", return undefined)
-void function() {}     // undefined
-```
+> 📄 **Code ví dụ:** [`examples/03-void-ep-thanh-undefined.js`](examples/03-void-ep-thanh-undefined.js)
 `void` hữu ích khi bạn muốn **bỏ qua giá trị trả về** của một expression — đảm bảo kết quả là `undefined`.
 
 ### `delete` — Xóa property
-```js
-const obj = { a: 1, b: 2 };
-delete obj.a;           // true — xóa thành công
-console.log(obj);       // { b: 2 }
-
-delete obj.b;           // true
-delete obj.c;           // true — không lỗi dù key không tồn tại
-console.log('c' in obj); // false
-
-// ❌ Không xóa được biến khai báo bằng let/const/var
-let x = 1;
-delete x;               // false (non-strict) / TypeError (strict mode)
-```
+> 📄 **Code ví dụ:** [`examples/04-delete-xoa-property.js`](examples/04-delete-xoa-property.js)
 
 ### Unary `+` và `-` — Ép kiểu
-```js
-+"42"       // 42  — string → number
--"42"       // -42 — string → number, đổi dấu
-+true       // 1   — boolean → number
-+false      // 0
-+null       // 0
-+undefined  // NaN
-+""         // 0
-+[]         // 0
-+[1, 2]     // NaN
-```
+> 📄 **Code ví dụ:** [`examples/05-unary-va-ep-kieu.js`](examples/05-unary-va-ep-kieu.js)
 
 ### `!` và `!!` — Phép phủ định
-```js
-!0       // true   — 0 là falsy → !0 = true
-!5       // false  — 5 là truthy → !5 = false
-!"hello" // false
-!""      // true
-
-!!0      // false  — ép thành boolean
-!!5      // true
-!!""     // false
-!!"hi"   // true
-```
+> 📄 **Code ví dụ:** [`examples/06-va-phep-phu-inh.js`](examples/06-va-phep-phu-inh.js)
 `!!` là cách **ép bất kỳ giá trị nào thành boolean** — rất tiện khi cần rõ ràng `true`/`false`.
 
 ### `~` — Bitwise NOT (xem thêm `02_bitwise/`)
-```js
-~5    // -6  (đảo tất cả bit của 5)
-~-6   // 5
-~0    // -1
-~-1   // 0
-```
-`~x = -(x + 1)` — công thức nhớ nhanh.
+> 📄 **Code ví dụ:** [`examples/07-bitwise-not-xem-them-02-bitwise.js`](examples/07-bitwise-not-xem-them-02-bitwise.js)
+`~x = -(x + 1)` — công thức nhớ nhanh. Ví von: `~` giống như đảo dấu mọi thứ trong một chiếc hộp kín — khác hẳn `!` vốn chỉ trả lời đúng/sai.
+
+> **Tóm gọn 1 câu:** Mỗi unary operator là một "công cụ một tay": `typeof` soi kiểu, `+` ép số, `!` lật ngược đúng/sai, `delete` dọn property.
 
 ## ✅ Điểm mạnh
 
+Mục này liệt kê lý do nên dùng nhóm toán tử này — đọc nhanh để nắm "điểm cộng" trước khi xem phần bẫy.
+
 1. **`typeof` kiểm tra kiểu an toàn** — không cần biết biến có tồn tại hay không, không throw ReferenceError.
-   ```js
-   typeof undeclaredVar; // "undefined" — KHÔNG lỗi!
-   undeclaredVar;        // ReferenceError
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-iem-manh.js`](examples/08-iem-manh.js)
 
 2. **`+`/"-" ép sang Number cực gọn** — thay thế `Number()` với cú pháp ngắn hơn.
-   ```js
-   +"3.14"    // 3.14
-   +"0xFF"    // 255
-   +"\t\n42"  // 42  — whitespace ignored
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-iem-manh.js`](examples/09-iem-manh.js)
 
 3. **`! và !!` ép bất cứ giá trị nào thành boolean** — rõ ràng intent, không ambiguity.
-   ```js
-   const isActive = !!(user && user.status === "active");
-   // Rõ ràng hơn: const isActive = Boolean(user && user.status === "active");
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-iem-manh.js`](examples/10-iem-manh.js)
 
 4. **`void 0` — cách viết an toàn lấy `undefined`** — không sợ bị gán đè (trong code non-strict, `undefined` có thể bị override).
-   ```js
-   // Thay vì:
-   let x = undefined;
-   // Dùng:
-   let y = void 0; // luôn là undefined, bất kể biến toàn cục
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-iem-manh.js`](examples/11-iem-manh.js)
 
 5. **`delete` xóa thuộc tính object** — hữu ích khi dọn dữ liệu trước khi gửi API.
-   ```js
-   const payload = { id: 1, password: "secret", name: "Sơn" };
-   delete payload.password; // dọn sebelum send
-   fetch("/api/update", { body: JSON.stringify(payload) });
-   ```
+   > 📄 **Code ví dụ:** [`examples/12-iem-manh.js`](examples/12-iem-manh.js)
 
 6. **Viết tay dễ, không cần thư viện** — tất cả đều là built-in operators.
 7. **`typeof` hoạt động với mọi giá trị** — kể cả `null`, `undefined`, symbol, bigint.
 8. **`void` guarantee undefined** — tuyệt vời cho `href="javascript:void(0)"` trong HTML.
 
+> **Tóm gọn 1 câu:** Điểm mạnh của nhóm này là gọn và có sẵn: không cần thư viện, một ký tự là xong việc kiểm tra kiểu, ép số hay ép boolean.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" — đọc để biết chỗ nào dễ sảy chân, đặc biệt là vụ `typeof null` kinh điển.
+
 1. **`typeof null` trả về `"object"`** — một "bug lịch sử" của JavaScript, đừng dùng nó để kiểm tra null.
-   ```js
-   typeof null === "object"; // true ← sai! null không phải object
-   null === null;            // true ← dùng cái này để check null
-   ```
+   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
 
 2. **`typeof [] === "object"`** — mảng cũng là object trong JS.
-   ```js
-   typeof [];        // "object"
-   Array.isArray([]); // true ← dùng cái này để check array
-   ```
+   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
 
 3. **`delete` chỉ xóa thuộc tính của object** — không dùng để xóa biến, và không ảnh hưởng đến biến local.
-   ```js
-   const obj = { a: 1 };
-   delete obj.a; // true
-
-   let x = 1;
-   delete x;     // false (non-strict) / TypeError (strict)
-   ```
+   > 📄 **Code ví dụ:** [`examples/15-bay-thuong-gap-han-che.js`](examples/15-bay-thuong-gap-han-che.js)
 
 4. **`+""` → `0`, `+[]` → `0`, `+null` → `0`** — ép với giá trị "rỗng" dễ ra số 0 không ngờ.
-   ```js
-   console.log(+"");     // 0
-   console.log(+[]);     // 0
-   console.log(+null);   // 0
-   console.log(+undefined); // NaN ← khác biệt!
-   ```
+   > 📄 **Code ví dụ:** [`examples/16-bay-thuong-gap-han-che.js`](examples/16-bay-thuong-gap-han-che.js)
 
 5. **`++`/`--` có sự khác nhau prefix (trả giá trị mới) và postfix (trả giá trị cũ)** — xem chi tiết `01_operators/6_toan-tu-prefix-postfix.js`.
-   ```js
-   let a = 5;
-   let b = a++; // b = 5 (cũ), a = 6
-   let c = ++a; // a = 7, c = 7 (mới)
-   ```
+   > 📄 **Code ví dụ:** [`examples/17-bay-thuong-gap-han-che.js`](examples/17-bay-thuong-gap-han-che.js)
 
 6. **`~` là đảo bit, đừng nhầm với phủ định logic `!`** — `~5 = -6`, `!5 = false`.
-   ```js
-   console.log(~5);   // -6  ← bitwise NOT
-   console.log(!5);   // false ← logical NOT
-   ```
+   > 📄 **Code ví dụ:** [`examples/18-bay-thuong-gap-han-che.js`](examples/18-bay-thuong-gap-han-che.js)
 
 7. **Unary `+` với object/array phức tạp** — có thể ra kết quả không mong đợi.
-   ```js
-   +{}       // NaN
-   +["5"]    // 5
-   +["5", "6"] // NaN
-   ```
+   > 📄 **Code ví dụ:** [`examples/19-bay-thuong-gap-han-che.js`](examples/19-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất nằm ở việc ép kiểu "âm thầm": `typeof null`, mảng là object, `+[]` ra 0 — đừng tin mù quáng vào kết quả.
 
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn gợi ý theo tình huống — khi gặp việc tương tự, quay lại đây chọn đúng phép.
 
 1. **Kiểm tra kiểu giá trị trước khi xử lý**: `typeof value === "number"` — guard clause phổ biến.
 2. **Ép chuỗi kết quả API/form về số**: `+"123"` rồi cộng trừ — nhanh hơn `Number()`.
@@ -209,172 +120,47 @@ delete x;               // false (non-strict) / TypeError (strict mode)
 7. **Guaranteed undefined**: `void 0` trong callback, event handler (`href="javascript:void(0)"`).
 8. **Debug type**: `console.log(typeof input)` để nhanh chóng xác định kiểu dữ liệu.
 
+> **Tóm gọn 1 câu:** Dùng unary khi cần "nhìn nhanh và biến đổi nhanh": check kiểu, ép số, ép boolean, dọn object — mỗi việc một phép.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: typeof — kiểm tra kiểu (file `app.js`)
-```js
-// Nội dung app.js trong thư mục
-console.log(typeof 123, typeof null); // "number" "object"
-// ⚠️ typeof null === "object" là bug lịch sử! Dùng null === null để check null.
+Mục này là 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code mẫu theo thứ tự là thấy được lộ trình học.
 
-console.log(typeof "hello"); // "string"
-console.log(typeof true);    // "boolean"
-console.log(typeof undefined); // "undefined"
-console.log(typeof []);      // "object" ← array là object!
-console.log(typeof {});      // "object"
-console.log(typeof (() => {})); // "function"
-console.log(typeof Symbol());   // "symbol"
-console.log(typeof BigInt(1));  // "bigint"
-```
+### Ví dụ 1: typeof — kiểm tra kiểu (file `app.js`)
+> 📄 **Code ví dụ:** [`examples/20-vi-du-1-typeof-kiem-tra-kieu-file.js`](examples/20-vi-du-1-typeof-kiem-tra-kieu-file.js)
 
 ### Ví dụ 2: void — ép thành undefined
-```js
-// Nội dung app.js trong thư mục
-console.log(void 0, void (1 + 1)); // undefined undefined
-
-// Ứng dụng: đảm bảo undefined tuyệt đối
-let undefined = "not really undefined"; // override biến toàn cục (non-strict)
-console.log(undefined); // "not really undefined"
-console.log(void 0);    // undefined ← vẫn đúng!
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-2-void-ep-thanh-undefined.js`](examples/21-vi-du-2-void-ep-thanh-undefined.js)
 
 ### Ví dụ 3: delete — xóa property
-```js
-// Nội dung app.js trong thư mục
-let o = { a: 1, b: 2 };
-delete o.a;
-console.log(o);                       // { b: 2 }
-console.log("a" in o);               // false
-
-// Xóa property không tồn tại — không lỗi
-delete o.c;                          // true (không có lỗi)
-console.log(o);                       // { b: 2 }
-
-// ❌ Không xóa được biến
-let x = 1;
-delete x;                            // false (non-strict)
-console.log(x);                      // 1 — vẫn tồn tại
-```
+> 📄 **Code ví dụ:** [`examples/22-vi-du-3-delete-xoa-property.js`](examples/22-vi-du-3-delete-xoa-property.js)
 
 ### Ví dụ 4: Unary + và - — ép kiểu
-```js
-// Nội dung app.js trong thư mục
-console.log(+"42", -"42", !0, !!1); // 42 -42 true true
-
-// Ép nhiều kiểu khác nhau
-console.log(+"");     // 0
-console.log(+null);   // 0
-console.log(+true);   // 1
-console.log(+false);  // 0
-console.log(+undefined); // NaN
-console.log(+"abc");  // NaN
-```
+> 📄 **Code ví dụ:** [`examples/23-vi-du-4-unary-va-ep-kieu.js`](examples/23-vi-du-4-unary-va-ep-kieu.js)
 
 ### Ví dụ 5: ! và !! — ép boolean
-```js
-console.log(!0);     // true   — 0 là falsy
-console.log(!5);     // false  — 5 là truthy
-console.log(!"");    // true   — "" là falsy
-console.log(!"hi");  // false  — "hi" là truthy
-
-console.log(!!0);    // false
-console.log(!!5);    // true
-console.log(!!"");   // false
-console.log(!!null); // false
-console.log(!!undefined); // false
-console.log(!!{});   // true   — object luôn truthy
-console.log(!![]);   // true   — array luôn truthy
-```
+> 📄 **Code ví dụ:** [`examples/24-vi-du-5-va-ep-boolean.js`](examples/24-vi-du-5-va-ep-boolean.js)
 
 ### Ví dụ 6: typeof với biến chưa khai báo — an toàn
-```js
-// ✅ Không lỗi — undefined
-console.log(typeof undeclaredVariable); // "undefined"
-
-// ❌ Lỗi — ReferenceError
-console.log(undeclaredVariable); // ReferenceError: undeclaredVariable is not defined
-
-// Ứng dụng: safe check
-if (typeof window !== "undefined") {
-  // code chỉ chạy trong browser
-}
-```
+> 📄 **Code ví dụ:** [`examples/25-vi-du-6-typeof-voi-bien-chua-khai.js`](examples/25-vi-du-6-typeof-voi-bien-chua-khai.js)
 
 ### Ví dụ 7: Delete trong object cleanup before API
-```js
-function sanitizeUser(user) {
-  const sanitized = { ...user };
-  delete sanitized.password;    // xóa password before send
-  delete sanitized.__v;         // xóa version field
-  delete sanitized.createdAt;   // xóa timestamp
-  return sanitized;
-}
-
-const rawUser = {
-  id: 1,
-  name: "Sơn",
-  password: "secret123",
-  __v: 1,
-  createdAt: "2024-01-01"
-};
-console.log(sanitizeUser(rawUser));
-// { id: 1, name: "Sơn" }
-```
+> 📄 **Code ví dụ:** [`examples/26-vi-du-7-delete-trong-object-cleanup-before.js`](examples/26-vi-du-7-delete-trong-object-cleanup-before.js)
 
 ### Ví dụ 8: Void trong HTML attribute
-```js
-// Trong HTML:
-// <a href="javascript:void(0)" onclick="doSomething()">Click</a>
-// void(0) đảm bảo không navigate đi đâu cả
-
-// Trong JS thuần:
-const noop = () => void console.log("this logs but returns undefined");
-noop(); // in "this logs but returns undefined" rồi return undefined
-```
+> 📄 **Code ví dụ:** [`examples/27-vi-du-8-void-trong-html-attribute.js`](examples/27-vi-du-8-void-trong-html-attribute.js)
 
 ### Ví dụ 9: Combine typeof + !! — safe type check
-```js
-function getTypeSafe(value) {
-  const type = typeof value;
-  if (type === "object") {
-    if (value === null) return "null";
-    if (Array.isArray(value)) return "array";
-    return "object";
-  }
-  return type;
-}
-
-console.log(getTypeSafe(null));     // "null"
-console.log(getTypeSafe([]));       // "array"
-console.log(getTypeSafe({}));       // "object"
-console.log(getTypeSafe(42));       // "number"
-console.log(getTypeSafe("hi"));     // "string"
-```
+> 📄 **Code ví dụ:** [`examples/28-vi-du-9-combine-typeof-safe-type-check.js`](examples/28-vi-du-9-combine-typeof-safe-type-check.js)
 
 ### Ví dụ 10: Unary operators trong real-world pattern
-```js
-// Pattern 1: Safe Number conversion
-function toNumber(val) {
-  const num = +val;
-  if (isNaN(num)) throw new TypeError(`Cannot convert ${val} to number`);
-  return num;
-}
+> 📄 **Code ví dụ:** [`examples/29-vi-du-10-unary-operators-trong-real-world.js`](examples/29-vi-du-10-unary-operators-trong-real-world.js)
 
-// Pattern 2: Boolean coercion
-const isEnabled = !!(config && config.features && config.features.enable);
-
-// Pattern 3: Unique ID with void
-function createCounter() {
-  let count = 0;
-  return {
-    inc: () => ++count,
-    get: () => count,
-    reset: () => (count = 0, void 0) // return undefined after reset
-  };
-}
-```
+> **Tóm gọn 1 câu:** 10 ví dụ như 10 buổi tập gym: từ bài đơn cử `typeof` đến bài tổng hợp real-world.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt từng toán tử cạnh phương án thay thế — đọc để chọn đúng công cụ cho từng tình huống thay vì dùng một kiểu cho mọi việc.
 
 | Toán tử | Alternative | Khi nào dùng alternative |
 |---|---|---|
@@ -384,6 +170,8 @@ function createCounter() {
 | `!!x` | `Boolean(x)` | Tương đương — `!!` ngắn hơn, `Boolean()` rõ hơn |
 | `delete obj.prop` | `obj.prop = undefined` | `delete` xóa property thật sự, `= undefined` chỉ set value |
 | `typeof null === "object"` | `value === null` | Luôn dùng `=== null` để check null |
+
+> **Cách đọc bảng này:** cột **Toán tử** là cách bạn đang viết, cột **Alternative** là phương án thay thế, cột cuối trả lời "khi nào nên đổi". Dòng cuối (`=== null`) là quy tắc đáng nhớ nhất.
 
 ## 📊 Performance & Best Practices
 
@@ -405,6 +193,8 @@ function createCounter() {
 - ❌ Không nên dùng `typeof null === "object"` để check null.
 - ❌ Không nên lạm dụng `delete` — dùng spread/copy thay thế.
 - ❌ Không nên dùng `+` với object/array phức tạp — kết quả không dự đoán được.
+
+> **Tóm gọn 1 câu:** Unary operators chạy rất nhanh vì là phép gốc của engine — chỉ cần nhớ: check null bằng `=== null`, check mảng bằng `Array.isArray`, hạn chế `delete`.
 
 ## 🔗 Liên kết chéo
 

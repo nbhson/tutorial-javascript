@@ -4,43 +4,51 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Long polling is the simplest way of having persistent connection with server, that doesn’t use any specific protocol like WebSocket or Server Sent Events.
+Mục này trả lời câu hỏi: làm sao để server chủ động "báo tin" cho trình duyệt mà không cần công nghệ đặc biệt nào?
 
-Being very easy to implement, it’s also good enough in a lot of cases.
+Long polling là cách đơn giản nhất để giữ kết nối liên tục với server, mà không cần giao thức riêng như WebSocket hay Server Sent Events.
+
+Cách này rất dễ cài đặt, và trong nhiều trường hợp là đủ dùng.
 
 ## [Regular Polling](#regular-polling)
 
-The simplest way to get new information from the server is periodic polling. That is, regular requests to the server: “Hello, I’m here, do you have any information for me?”. For example, once every 10 seconds.
+Mục này trình bày cách "hỏi thăm" server theo kiểu cũ, để thấy vì sao cần cách tốt hơn.
 
-In response, the server first takes a notice to itself that the client is online, and second – sends a packet of messages it got till that moment.
+Cách đơn giản nhất để nhận tin mới từ server là hỏi định kỳ — "polling". Nghĩa là cứ đều đặn gửi request lên server: "Tôi đây, có tin gì cho tôi không?". Ví dụ, mỗi 10 giây một lần.
 
-That works, but there are downsides:
+Server trả lời hai việc: ghi nhớ là client đang online, rồi gửi gói tin nhắn tích lũy được đến lúc đó.
 
-1. Messages are passed with a delay up to 10 seconds (between requests).
-2. Even if there are no messages, the server is bombed with requests every 10 seconds, even if the user switched somewhere else or is asleep. That’s quite a load to handle, speaking performance-wise.
+Cách này chạy được, nhưng có hai nhược điểm:
 
-So, if we’re talking about a very small service, the approach may be viable, but generally, it needs an improvement.
+1. Tin nhắn đến trễ tối đa 10 giây (khoảng cách giữa các lần hỏi). Giống như bạn cứ 10 phút mới xuống hòm thư một lần — thư có sớm cũng phải chờ.
+2. Dù không có tin, server vẫn bị "dội bom" request mỗi 10 giây, kể cả khi người dùng đã chuyển đi chỗ khác hoặc ngủ mất. Về hiệu năng, đây là gánh nặng không nhỏ.
+
+Với dịch vụ rất nhỏ thì cách này còn chấp nhận được, nhưng nhìn chung cần cải tiến.
+
+> **Tóm gọn 1 câu:** Polling thông thường là cứ định kỳ hỏi server — dễ làm nhưng tin đến trễ và server phải gánh vô số request thừa.
 
 ## [Long polling](#long-polling)
 
-So-called “long polling” is a much better way to poll the server.
+Mục này giới thiệu cách làm tốt hơn: hỏi một lần, rồi chờ server trả lời khi có tin.
 
-It’s also very easy to implement, and delivers messages without delays.
+"Long polling" là cách hỏi server hiệu quả hơn nhiều.
 
-The flow:
+Nó cũng rất dễ cài đặt, và đưa tin nhắn đến tức thì.
 
-1. A request is sent to the server.
-2. The server doesn’t close the connection until it has a message to send.
-3. When a message appears – the server responds to the request with it.
-4. The browser makes a new request immediately.
+Luồng hoạt động:
 
-This situation, where the browser has sent a request and keeps a pending connection with the server, is standard for this method. Only when a message is delivered, the connection is closed and reestablished.
+1. Trình duyệt gửi một request lên server.
+2. Server không đóng kết nối cho đến khi có tin nhắn để gửi.
+3. Khi tin nhắn xuất hiện – server trả lời request bằng tin nhắn đó.
+4. Trình duyệt lập tức gửi một request mới.
+
+Tình huống "trình duyệt đã gửi request và giữ một kết nối đang chờ với server" là trạng thái chuẩn của cách này. Chỉ khi tin nhắn được giao, kết nối mới đóng và thiết lập lại.
 
 ![](/article/long-polling/long-polling.svg)
 
-If the connection is lost, because of, say, a network error, the browser immediately sends a new request.
+Nếu kết nối đứt, ví dụ do lỗi mạng, trình duyệt lập tức gửi request mới.
 
-A sketch of client-side `subscribe` function that makes long requests:
+Đây là bản phác thảo hàm `subscribe` phía client, dùng cho các request "dài":
 
 ```
 async function subscribe() {
@@ -70,23 +78,29 @@ async function subscribe() {
 subscribe();
 ```
 
-As you can see, `subscribe` function makes a fetch, then waits for the response, handles it and calls itself again.
+Như bạn thấy, hàm `subscribe` gọi fetch, chờ phản hồi, xử lý nó rồi tự gọi lại chính mình.
 
-Server should be ok with many pending connections
+**Server phải chịu nổi nhiều kết nối đang chờ**
 
-The server architecture must be able to work with many pending connections.
+Phần này nói về điều kiện cần ở phía server.
 
-Certain server architectures run one process per connection, resulting in there being as many processes as there are connections, while each process consumes quite a bit of memory. So, too many connections will just consume it all.
+Kiến trúc server phải làm việc tốt với nhiều kết nối đang chờ.
 
-That’s often the case for backends written in languages like PHP and Ruby.
+Một số kiến trúc server chạy một process cho mỗi kết nối, tức là bao nhiêu kết nối thì bấy nhiêu process, mà mỗi process ngốn khá nhiều bộ nhớ. Quá nhiều kết nối sẽ ngốn cạn bộ nhớ.
 
-Servers written using Node.js usually don’t have such problems.
+Điều này hay gặp ở backend viết bằng PHP hay Ruby.
 
-That said, it isn’t a programming language issue. Most modern languages, including PHP and Ruby allow to implement a proper backend. Just please make sure that your server architecture works fine with many simultaneous connections.
+Server viết bằng Node.js thường không vướng chuyện này.
+
+Nói thêm: đó không phải lỗi của ngôn ngữ. Hầu hết ngôn ngữ hiện đại, kể cả PHP và Ruby, đều viết được backend chuẩn. Chỉ cần chắc chắn kiến trúc server của bạn chịu nổi nhiều kết nối đồng thời.
+
+> **Tóm gọn 1 câu:** Long polling là "gọi điện để máy ngoài ấy nhấc máy khi có tin" — gửi một request, giữ kết nối chờ, nhận tin xong gọi lại ngay.
 
 ## [Demo: a chat](#demo-a-chat)
 
-Here’s a demo chat, you can also download it and run locally (if you’re familiar with Node.js and can install modules):
+Mục này là một demo hoàn chỉnh: chat nhiều người bằng long polling, bạn tải về chạy thử được.
+
+Đây là một chat demo; bạn cũng có thể tải về chạy tại máy (nếu quen Node.js và biết cài module):
 
 Result
 
@@ -264,14 +278,20 @@ All visitors of this page will see messages of each other.
 </script>
 ```
 
-Browser code is in `browser.js`.
+Phần trình duyệt nằm trong `browser.js`.
+
+> **Tóm gọn 1 câu:** Demo chat gồm ba phần: gửi tin bằng POST, nhận tin bằng long polling, và một trang HTML nhỏ — đủ để chạy thử ngay.
 
 ## [Area of usage](#area-of-usage)
 
-Long polling works great in situations when messages are rare.
+Mục này cho biết long polling hợp với tình huống nào, và khi nào nên chuyển sang công cụ khác.
 
-If messages come very often, then the chart of requesting-receiving messages, painted above, becomes saw-like.
+Long polling phát huy tốt nhất khi tin nhắn hiếm hoi.
 
-Every message is a separate request, supplied with headers, authentication overhead, and so on.
+Nếu tin nhắn đến dồn dập, biểu đồ request–phản hồi ở trên sẽ trở nên răng cưa như cưa gỗ.
 
-So, in this case, another method is preferred, such as [Websocket](/websocket) or [Server Sent Events](/server-sent-events).
+Mỗi tin nhắn là một request riêng, kèm headers, chi phí xác thực, v.v. — giống như gửi từng tờ giấy nhớ bằng mỗi chuyến taxi một lần, tốn kém vô cùng.
+
+Trong trường hợp đó, nên chọn cách khác, ví dụ [Websocket](/websocket) hoặc [Server Sent Events](/server-sent-events).
+
+> **Tóm gọn 1 câu:** Dùng long polling khi tin nhắn ít và thưa; tin nhắn dồn dập thì chuyển sang WebSocket hoặc Server Sent Events.

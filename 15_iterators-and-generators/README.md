@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu cặp bài trương Iterator + Generator — đọc để phân biệt hai tầng trừu tượng và hiểu "lười biếng" (lazy) là một đức tính, không phải tính nhác.
+
+Hãy hình dung xử lý dữ liệu theo hai cách: **cách chăm chỉ** — nấu sẵn cả nồi lẩu rồi mới mời ăn (tính sẵn toàn bộ vào array), và **cách lười thông minh** — khách muốn miếng nào, múc miếng đó (lazy). Iterator và Generator chính là "thìa múc" của cách lười: không nấu nồi nào cho đến khi có người gọi `next()`.
+
 Trong JavaScript, **Iterator** và **Generator** là hai cơ chế nền tảng cho phép duyệt dữ liệu một cách **lazy (lười biếng)** — tức là giá trị chỉ được tính toán khi thực sự cần, chứ không phải tính sẵn cả tập hợp. Đây là kỹ thuật giúp JavaScript xử lý được các chuỗi vô hạn mà không bao giờ làm đầy bộ nhớ.
 
 **Iterator** (bậc thấp) là một object thỏa mãn **Iterator Protocol**: phải có phương thức `next()` trả về object `{ value, done }`. `value` là phần tử hiện tại, `done` là boolean cho biết đã hết phần tử hay chưa. Bất kỳ object nào có property `Symbol.iterator` (ký hiệu biểu tượng của ngôn ngữ) trả về một iterator thì được gọi là **Iterable** — và từ đó có thể dùng được trong `for...of`, spread `...`, `Array.from()`, destructuring, v.v.
@@ -10,29 +14,19 @@ Trong JavaScript, **Iterator** và **Generator** là hai cơ chế nền tảng 
 
 Mối quan hệ then chốt: generator **tự động cung cấp** iterator chuẩn, nên bạn hầu như không bao giờ cần tự viết object iterator thủ công nữa. Nhưng hiểu rõ iterator protocol vẫn quan trọng khi bạn muốn custom một class có khả năng `for...of`.
 
+> **Tóm gọn 1 câu:** Iterator là hợp đồng duyệt cấp thấp, generator là cách "ký hợp đồng" nhanh nhất — hiểu protocol để custom, dùng generator để khỏi tay chân.
+
 Trong repo này:
 - `01_generators/app.js` — ví dụ generator `idCreator()` tạo chuỗi số nguyên vô hạn.
 - `02_iterators/app.js` — ví dụ object tự định nghĩa `[Symbol.iterator]()` dùng generator shorthand.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này có hai bảng tra nhanh: thành phần của Iterator Protocol và thành phần của Generator Syntax — đọc như "từ điển" khi viết code.
+
 ### Iterator Protocol (thuật ngữ chuẩn ECMAScript)
 
-```js
-const iterator = {
-  [Symbol.iterator]() {
-    let step = 0;
-    return {
-      next() {
-        step++;
-        return step <= 3
-          ? { value: step, done: false }
-          : { value: undefined, done: true };
-      }
-    };
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/01-iterator-protocol-thuat-ngu-chuan-ecmascript.js`](examples/01-iterator-protocol-thuat-ngu-chuan-ecmascript.js)
 
 | Thành phần | Mô tả |
 |---|---|
@@ -42,21 +36,11 @@ const iterator = {
 | `done: true` | Đã hết phần tử; `value` thường là `undefined` |
 | Return value của `[Symbol.iterator]` | Phải là một iterator object (có `next()`) |
 
+> **Cách đọc bảng này:** bảng này là "hợp đồng" 5 điều khoản — object của bạn cam kết đủ 5 dòng là được coi là iterable, thiếu dòng nào là `for...of` từ chối ký.
+
 ### Generator Syntax
 
-```js
-// Khai báo generator
-function* gen() {
-  yield 1;       // Nhả giá trị 1, tạm dừng
-  yield 2;       // Nhả giá trị 2, tạm dừng
-  return 3;      // Nhả giá trị 3 và kết thúc (done: true)
-}
-
-const g = gen();   // ⚠️ chưa chạy! Chỉ tạo iterator
-console.log(g.next()); // { value: 1, done: false }
-console.log(g.next()); // { value: 2, done: false }
-console.log(g.next()); // { value: 3, done: true  }
-```
+> 📄 **Code ví dụ:** [`examples/02-generator-syntax.js`](examples/02-generator-syntax.js)
 
 | Thành phần | Mô tả |
 |---|---|
@@ -67,9 +51,13 @@ console.log(g.next()); // { value: 3, done: true  }
 | `gen.next(value)` | Tiếp tục chạy, gửi `value` vào trong generator |
 | `async function*` | Generator bất đồng bộ, kết hợp `await` + `yield` |
 
+> **Cách đọc bảng này:** đọc cột Mô tả theo cặp — `yield` là "nhả rồi dừng", `return` là "nhả rồi kết thúc hẳn", `next(value)` là "vừa nhả vừa nhận" — ba động từ này phủ toàn bộ generator.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
-1. **Tiết kiệm bộ nhớ cực lớn** — dữ liệu sinh ra theo demand, không lưu cả tập hợp vào RAM. Phù hợp với chuỗi vô hạn (Fibonacci vô tận, stream file lớn).
+Mục này tổng hợp 10 lợi ích — đọc để thấy iterator/generator giải được bài nào mà array "xịt".
+
+1. **Tiết kiệm bộ nhớ cực lớn** — dữ liệu sinh ra theo demand, không lưu cả tập hợp vào RAM. Phù hợp với chuỗi vô hạn (Fibonacci vô tận, stream file lớn). Tưởng như mở vòi lấy từng ly thay vì chảy đầy cả hồ rồi mới uống.
 2. **Code tuần tự, dễ đọc** — `function*` + `yield` diễn tả logic tuần tự giống như viết vòng lặp thường, thay vì callback lồng nhau hay promise chaining rối rắm.
 3. **Tương thích ngôn ngữ** — iterable chạy được ngay với `for...of`, spread `[...it]`, `Array.from()`, destructuring `const [a,b] = it`.
 4. **Giữ trạng thái ngầm** — generator "nhớ" vị trí dừng và mọi biến cục bộ giữa các lần `next()`, không cần dùng closure thủ công.
@@ -80,68 +68,38 @@ console.log(g.next()); // { value: 3, done: true  }
 9. **Tách biệt producer-consumer** — một bên `yield`, một bên `next()` — mô hình publish/subscribe đơn giản.
 10. **Không cần thư viện bên ngoài** — built-in của ngôn ngữ, không phụ thuộc jQuery/Lodash.
 
+> **Tóm gọn 1 câu:** Iterator/generator là "thìa múc lười thông minh": RAM nhẹ, code tuần tự dễ đọc, và không cần thư viện nào cả.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" — 7 bẫy, trong đó "duyệt một lần" là bản chất thiết kế chứ không phải lỗi.
+
 ### Bẫy 1: Quên gọi `next()` đầu tiên
-```js
-function* gen() { yield 1; }
-const g = gen();
-// g chưa chạy — phải gọi g.next() lần đầu mới bắt đầu
-console.log(g.next().value); // 1
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-1-quen-goi-next-au-tien.js`](examples/03-bay-1-quen-goi-next-au-tien.js)
 
 ### Bẫy 2: Iterator dùng một lần — không duyệt lại được
-```js
-const arr = [1, 2, 3];
-const it = arr[Symbol.iterator]();
-console.log([...it]); // [1, 2, 3]
-console.log([...it]); // []  ← đã hết, phải lấy iterator mới
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-2-iterator-dung-mot-lan-khong-duyet.js`](examples/04-bay-2-iterator-dung-mot-lan-khong-duyet.js)
 
 ### Bẫy 3: Generator không thể quay ngược (backward)
-```js
-function* gen() { yield 1; yield 2; yield 3; }
-const g = gen();
-g.next(); g.next();
-// Không có cách nào để "quay lại" yield 1 — chỉ tiếp diễn về phía trước
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-3-generator-khong-the-quay-nguoc-backward.js`](examples/05-bay-3-generator-khong-the-quay-nguoc-backward.js)
 
 ### Bẫy 4: `yield` chỉ hợp lệ trong `function*`
-```js
-const fn = () => { yield 1; }; // ❌ SyntaxError
-const gen = function*() { yield 1; }; // ✅
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-4-yield-chi-hop-le-trong-function.js`](examples/06-bay-4-yield-chi-hop-le-trong-function.js)
 
 ### Bẫy 5: `yield*` cần iterable, không phải iterator thô
-```js
-function* outer() {
-  yield* [1, 2, 3]; // ✅ delegate sang array
-  yield* "abc";     // ✅ delegate sang string (iterable)
-  // yield* 42;     // ❌ TypeError: 42 is not iterable
-}
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-5-yield-can-iterable-khong-phai-iterator.js`](examples/07-bay-5-yield-can-iterable-khong-phai-iterator.js)
 
 ### Bẫy 6: Gửi giá trị vào generator qua `next(data)`
-```js
-function* gen() {
-  const x = yield 1;  // lần next() thứ 2 gửi giá trị vào x
-  console.log('received:', x);
-  yield 2;
-}
-const g = gen();
-g.next();           // { value: 1, done: false }
-g.next('hello');    // received: hello → { value: 2, done: false }
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-6-gui-gia-tri-vao-generator-qua.js`](examples/08-bay-6-gui-gia-tri-vao-generator-qua.js)
 
 ### Bẫy 7: Infinite loop nếu không check `done`
-```js
-function* infinite() { while (true) yield Math.random(); }
-const it = infinite();
-// for...of sẽ loop vô hạn — phải break chủ động
-for (const v of it) { if (v > 0.9) break; }
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-7-infinite-loop-neu-khong-check-done.js`](examples/09-bay-7-infinite-loop-neu-khong-check-done.js)
+
+> **Tóm gọn 1 câu:** Iterator là "thìa một chiều": dùng xong là hết, quên check `done` là vòm trời vô hạn nuốt luôn vòng lặp của bạn.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê 8 tình huống — hầu hết xoay quanh hai chữ: "vô hạn" và "lười hóa".
 
 1. **Tạo ID tự tăng vô hạn** — thay vì pre-generate mảng, dùng generator `function* uid() { let i = 0; while (true) yield ++i; }`.
 2. **Xử lý stream dữ liệu lớn** — đọc từng dòng file, từng trang API, không tải toàn bộ vào RAM.
@@ -152,133 +110,35 @@ for (const v of it) { if (v > 0.9) break; }
 7. **Tạo observable đơn giản** — kết hợp `yield*` với event listener để stream sự kiện DOM.
 8. **Virtual scrolling / infinite scroll** — chỉ render N items tại thời điểm yêu cầu.
 
+> **Tóm gọn 1 câu:** Cái gì "không biết bao giờ hết" — ID, stream, phân trang, event — thì iterator/generator là câu trả lời tự nhiên nhất.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Generator tạo chuỗi Fibonacci vô hạn
-```js
-function* fibonacci() {
-  let a = 0, b = 1;
-  while (true) {
-    yield a;           // nhả giá trị hiện tại
-    [a, b] = [b, a + b]; // cập nhật cho bước tiếp
-  }
-}
+Mục này là "phòng tập" 8 ví dụ — từ Fibonacci vô hạn đến finite state machine và async generator.
 
-// Dùng: lấy 10 số đầu
-const fib = fibonacci();
-for (let i = 0; i < 10; i++) {
-  console.log(fib.next().value); // 0, 1, 1, 2, 3, 5, 8, 13, 21, 34
-}
-```
+### Ví dụ 1: Generator tạo chuỗi Fibonacci vô hạn
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-generator-tao-chuoi-fibonacci-vo.js`](examples/10-vi-du-1-generator-tao-chuoi-fibonacci-vo.js)
 
 ### Ví dụ 2: Object tự định nghĩa Iterator (không dùng generator)
-```js
-const range = {
-  start: 1,
-  end: 5,
-  *[Symbol.iterator]() {
-    for (let i = this.start; i <= this.end; i++) {
-      yield i;
-    }
-  }
-};
-
-console.log([...range]); // [1, 2, 3, 4, 5]
-for (const n of range) console.log(n);
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-object-tu-inh-nghia-iterator.js`](examples/11-vi-du-2-object-tu-inh-nghia-iterator.js)
 
 ### Ví dụ 3: Generator với `yield*` delegate
-```js
-function* letters() {
-  yield* 'abc';   // delegate string → 'a', 'b', 'c'
-  yield 'x';
-  yield* [1, 2];  // delegate array → 1, 2
-}
-console.log([...letters()]); // ['a', 'b', 'c', 'x', 1, 2]
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-generator-voi-yield-delegate.js`](examples/12-vi-du-3-generator-voi-yield-delegate.js)
 
 ### Ví dụ 4: Gửi dữ liệu vào generator (hai chiều)
-```js
-function* conversation() {
-  const name = yield 'Xin chào, bạn tên gì?';
-  console.log('Tên bạn là:', name);
-  const age = yield 'Bạn bao nhiêu tuổi?';
-  console.log('Tuổi:', age);
-  yield 'Hẹn gặp lại!';
-}
-
-const chat = conversation();
-console.log(chat.next().value);         // 'Xin chào, bạn tên gì?'
-console.log(chat.next('Sơn Nguyên').value); // 'Bạn tên là: Sơn Nguyên' → 'Bạn bao nhiêu tuổi?'
-console.log(chat.next('25').value);     // 'Tuổi: 25' → 'Hẹn gặp lại!'
-chat.next();                            // done: true
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-gui-du-lieu-vao-generator.js`](examples/13-vi-du-4-gui-du-lieu-vao-generator.js)
 
 ### Ví dụ 5: Async generator — đọc dữ liệu phân trang
-```js
-async function* fetchPages(baseUrl) {
-  let url = baseUrl;
-  while (url) {
-    const res = await fetch(url);
-    const json = await res.json();
-    yield json.items;        // nhả dữ liệu trang hiện tại
-    url = json.nextUrl || null;
-  }
-}
-
-// Sử dụng
-for await (const page of fetchPages('https://api.example.com/items')) {
-  console.log('Nhận được', page.length, 'items');
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-async-generator-oc-du-lieu.js`](examples/14-vi-du-5-async-generator-oc-du-lieu.js)
 
 ### Ví dụ 6: Duyệt cây DOM bằng generator đệ quy
-```js
-function* traverseTree(node) {
-  yield node;                          // Xử lý node hiện tại (pre-order)
-  for (const child of node.childNodes) {
-    if (child.nodeType === Node.ELEMENT_NODE) {
-      yield* traverseTree(child);      // Delegate đệ quy cho từng con
-    }
-  }
-  // Post-order: xử lý sau khi con xong
-}
-
-// Dùng: thu thập tất cả <a> tags
-const links = [...traverseTree(document.body)]
-  .filter(n => n.tagName === 'A');
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-duyet-cay-dom-bang-generator.js`](examples/15-vi-du-6-duyet-cay-dom-bang-generator.js)
 
 ### Ví dụ 7: Finite State Machine với generator
-```js
-function* trafficLight() {
-  while (true) {
-    yield { color: 'đỏ',    msg: 'Dừng' };
-    yield { color: 'vàng',  msg: 'Cẩn thận' };
-    yield { color: 'xanh',  msg: 'Đi' };
-  }
-}
-
-const light = trafficLight();
-console.log(light.next().value); // { color: 'đỏ', msg: 'Dừng' }
-console.log(light.next().value); // { color: 'vàng', msg: 'Cẩn thận' }
-console.log(light.next().value); // { color: 'xanh', msg: 'Đi' }
-console.log(light.next().value); // { color: 'đỏ', msg: 'Dừng' } — cycle
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-finite-state-machine-voi-generator.js`](examples/16-vi-du-7-finite-state-machine-voi-generator.js)
 
 ### Ví dụ 8: Chunk dữ liệu (chia mảng thành khối)
-```js
-function* chunk(arr, size) {
-  for (let i = 0; i < arr.length; i += size) {
-    yield arr.slice(i, i + size);
-  }
-}
-
-const data = Array.from({ length: 10 }, (_, i) => i + 1);
-for (const c of chunk(data, 3)) {
-  console.log(c); // [1,2,3] [4,5,6] [7,8,9] [10]
-}
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-8-chunk-du-lieu-chia-mang.js`](examples/17-vi-du-8-chunk-du-lieu-chia-mang.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -291,7 +151,11 @@ for (const c of chunk(data, 3)) {
 | **RxJS Observable** | Powerful operators (map/switchMap) | Thư viện nặng, learning curve | App phức tạp cần reactive pipeline |
 | **Promise chain** | Async rõ ràng | Callback hell khi nhiều bước | Chỉ 1-2 bước async đơn giản |
 
+> **Cách đọc bảng này:** bảng xếp theo "mức lười hóa" tăng dần — Array là chăm chỉ nhất (nấu cả nồi), Generator là cân bằng, RxJS là chuyên gia reactive; cột cuối giúp chọn theo bài toán.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" dùng iterator/generator hiệu quả.
 
 - **Generator overhead nhỏ**: mỗi `yield` có chi phí context switch, nhưng thường nhỏ hơn nhiều so với lợi ích lazy evaluation.
 - **Không dùng generator cho hot path siêu tốc**: nếu cần performance cực cao (game loop, WebGL), prefer array pre-allocation hoặc typed arrays.
@@ -300,6 +164,8 @@ for (const c of chunk(data, 3)) {
 - **Memory**: generator object tự gc khi hết reference — không cần `close()` thủ công trong JS thuần.
 - **Avoid deep nesting**: generator đệ quy sâu có thể gây stack overflow; cân nhắc dùng iterative approach cho cây rất sâu.
 - **Browser support**: IE không hỗ trợ generator — cần transpile (Babel) nếu target legacy.
+
+> **Tóm gọn 1 câu:** Dùng `for...of` thay `while` + `next()`, luôn check `done`, và tránh generator cho hot path — ba dòng này là cả nghệ thuật dùng generator an toàn.
 
 ## 🔗 Liên kết chéo
 
@@ -310,6 +176,8 @@ for (const c of chunk(data, 3)) {
 - Xem thêm: `17_memory-management/` — generator object bị GC như thế nào khi không còn reference.
 
 ## 🆕 ES2025 — Iterator Helpers (Baseline 2025)
+
+Mục này giới thiệu bộ method lazy mới trên Iterator — đọc để thấy protocol giờ "đủ đồ nghề" như array methods mà vẫn giữ tinh thần lazy.
 
 ES2025 chuẩn hóa các method functional **lazy** trên `Iterator.prototype` — không cần spread ra mảng trung gian, hoạt động an toàn với chuỗi vô hạn. Đã đạt **Baseline Newly available** (31/03/2025): Chrome 122+, Firefox 131+, Safari 18.4+, Node 22+.
 
@@ -329,55 +197,22 @@ ES2025 chuẩn hóa các method functional **lazy** trên `Iterator.prototype` �
 | `find(fn)` | Tìm giá trị đầu tiên thỏa | dừng khi thấy |
 | `Iterator.from(iterable)` | Bọc iterable thành Iterator object | ✅ |
 
+> **Cách đọc bảng này:** so cột Lazy — các method có dấu ✅ chỉ tính khi được kéo tiếp, còn `reduce`/`toArray`/`forEach` là "bóp cò" buộc generator chạy hết; dùng đúng loại là giữ được ưu thế lazy.
+
 ### Ví dụ minh họa
 
-```js
-// Chuỗi vô hạn — trước ES2025 phải break thủ công
-function* naturalNumbers() {
-  let n = 0;
-  while (true) yield n;
-}
-
-// ✅ ES2025: pipeline lazy — không bao giờ tràn bộ nhớ
-const squares = naturalNumbers()
-  .filter(n => n % 2 === 0)
-  .map(n => n * n)
-  .take(5)
-  .toArray();
-console.log(squares); // [0, 4, 16, 36, 64]
-
-// some/every/find — dừng sớm trên chuỗi vô hạn
-console.log(naturalNumbers().some(n => n > 3)); // true (dừng tại 4)
-console.log(naturalNumbers().find(n => n > 100)); // 101
-
-// drop + reduce
-const total = [1, 2, 3, 4, 5].values().drop(2).reduce((s, x) => s + x, 0);
-console.log(total); // 12
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-minh-hoa.js`](examples/18-vi-du-minh-hoa.js)
 
 ### So sánh với Array methods
 
-```js
-// Array: EAGER — mỗi bước tạo mảng trung gian
-[1, 2, 3, 4].map(x => x * 2).filter(x => x > 2); // 2 mảng tạm
-
-// Iterator: LAZY — 0 mảng trung gian, một thao tác mỗi phần tử
-[1, 2, 3, 4].values().map(x => x * 2).filter(x => x > 2).toArray();
-```
+> 📄 **Code ví dụ:** [`examples/19-so-sanh-voi-array-methods.js`](examples/19-so-sanh-voi-array-methods.js)
 
 ### Bẫy
 
-```js
-// One-shot — dùng lại iterator sẽ rỗng
-const it = [1, 2, 3].values().map(x => x);
-[...it]; // [1, 2, 3]
-[...it]; // [] ❌ — phải tạo pipeline mới
-
-// Chỉ có trên Iterator object, không phải iterable thô
-[1, 2, 3].map(x => x);          // Array#map (eager)
-[1, 2, 3].values().map(x => x); // Iterator#map (lazy)
-```
+> 📄 **Code ví dụ:** [`examples/20-bay.js`](examples/20-bay.js)
 
 > 📖 MDN: [Iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator) · [map()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/map) · [filter()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/filter) · [take()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/take) · [drop()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/drop) · [flatMap()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/flatMap) · [reduce()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/reduce) · [toArray()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator/toArray)
 >
 > Tổng hợp đầy đủ ES2025: `22_es2025-features/README.md`
+
+> **Tóm gọn 1 câu:** Iterator Helpers 2025 đem map/filter/take lên thẳng Iterator — như trang bị cho "thìa múc" một bộ dao kéo riêng, vẫn lười như thường.

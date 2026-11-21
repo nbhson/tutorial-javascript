@@ -4,11 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The regular `{...}` syntax allows us to create one object. But often we need to create many similar objects, like multiple users or menu items and so on.
+The regular `{...}` syntax allows us to create one object. But often we need to create many similar objects, like multiple users or menu items and so on. Copying an object literal by hand each time is as tiring as copying an address book page by page. This article shows how to build a "mold" that stamps out objects of the same shape.
 
 That can be done using constructor functions and the `"new"` operator.
 
 ## [Constructor function](#constructor-function)
+
+This section covers constructor functions — the "mold" for casting many objects with the same structure.
 
 Constructor functions technically are regular functions. There are two conventions though:
 
@@ -29,7 +31,7 @@ alert(user.name); // Jack
 alert(user.isAdmin); // false
 ```
 
-When a function is executed with `new`, it does the following steps:
+When a function is executed with `new`, it does the following steps — like a bakery taking an order: get an empty box, put the goods in, hand the box over:
 
 1. A new empty object is created and assigned to `this`.
 2. The function body executes. Usually it modifies `this`, adds new properties to it.
@@ -60,9 +62,9 @@ let user = {
 
 Now if we want to create other users, we can call `new User("Ann")`, `new User("Alice")` and so on. Much shorter than using literals every time, and also easy to read.
 
-That’s the main purpose of constructors – to implement reusable object creation code.
+That's the main purpose of constructors – to implement reusable object creation code. One mold, many castings.
 
-Let’s note once again – technically, any function (except arrow functions, as they don’t have `this`) can be used as a constructor. It can be run with `new`, and it will execute the algorithm above. The “capital letter first” is a common agreement, to make it clear that a function is to be run with `new`.
+Let's note once again – technically, any function (except arrow functions, as they don't have `this`) can be used as a constructor. It can be run with `new`, and it will execute the algorithm above. The "capital letter first" is a common agreement, like always capitalizing proper names — it tells the reader "this function is meant to be run with `new`".
 
 new function() { … }
 
@@ -80,9 +82,13 @@ let user = new function() {
 };
 ```
 
-This constructor can’t be called again, because it is not saved anywhere, just created and called. So this trick aims to encapsulate the code that constructs the single object, without future reuse.
+This constructor can't be called again, because it is not saved anywhere, just created and called. Like casting something in a one-time mold and then discarding the mold: the object exists, the mold doesn't. So this trick aims to encapsulate the code that constructs the single object, without future reuse.
+
+> **One-line summary:** `new User(...)` creates an empty object, fills it via `this`, and returns it — write the constructor once, reuse it for every object of that kind.
 
 ## [Constructor mode test: new.target](#constructor-mode-test-new-target)
+
+This section covers `new.target`, a way for a function to know "was I called with `new` or not?" — rarely needed, but good to know.
 
 Advanced stuff
 
@@ -123,16 +129,20 @@ alert(john.name); // John
 
 This approach is sometimes used in libraries to make the syntax more flexible. So that people may call the function with or without `new`, and it still works.
 
-Probably not a good thing to use everywhere though, because omitting `new` makes it a bit less obvious what’s going on. With `new` we all know that the new object is being created.
+Probably not a good thing to use everywhere though, because omitting `new` makes it a bit less obvious what's going on. With `new` we all know that the new object is being created.
+
+> **One-line summary:** `new.target` tells a function whether it was called with `new`, and can even auto-fix a caller who forgot it.
 
 ## [Return from constructors](#return-from-constructors)
 
-Usually, constructors do not have a `return` statement. Their task is to write all necessary stuff into `this`, and it automatically becomes the result.
+This section covers what happens when a constructor has a `return` statement — a rare case, but worth understanding.
+
+Usually, constructors do not have a `return` statement. Their task is to write all necessary stuff into `this`, and it automatically becomes the result — like the baker handing over the box that was already prepared.
 
 But if there is a `return` statement, then the rule is simple:
 
-- If `return` is called with an object, then the object is returned instead of `this`.
-- If `return` is called with a primitive, it’s ignored.
+- If `return` is called with an object, then the object is returned instead of `this` — like a customer bringing their own box and demanding that one gets delivered.
+- If `return` is called with a primitive, it's ignored.
 
 In other words, `return` with an object returns that object, in all other cases `this` is returned.
 
@@ -174,13 +184,17 @@ let user = new User; // <-- no parentheses
 let user = new User();
 ```
 
-Omitting parentheses here is not considered a “good style”, but the syntax is permitted by specification.
+Omitting parentheses here is not considered a "good style", but the syntax is permitted by specification. It's allowed — still, write the parentheses for clarity.
+
+> **One-line summary:** Whatever object a constructor `return`s replaces `this`; otherwise `this` is always returned — and it's safest not to `return` at all.
 
 ## [Methods in constructor](#methods-in-constructor)
 
+This section shows that a constructor can attach not only data but also actions to an object.
+
 Using constructor functions to create objects gives a great deal of flexibility. The constructor function may have parameters that define how to construct the object, and what to put in it.
 
-Of course, we can add to `this` not only properties, but methods as well.
+Of course, we can add to `this` not only properties, but methods as well — giving the object both "information" and "abilities", like a new hire getting both a file and permissions.
 
 For instance, `new User(name)` below creates an object with the given `name` and the method `sayHi`:
 
@@ -205,18 +219,22 @@ john = {
 */
 ```
 
-To create complex objects, there’s a more advanced syntax, [classes](/classes), that we’ll cover later.
+To create complex objects, there's a more advanced syntax, [classes](/classes), that we'll cover later.
+
+> **One-line summary:** A constructor attaches both properties and methods to the object via `this`, producing an object that holds data and knows how to act on it.
 
 ## [Summary](#summary)
 
-- Constructor functions or, briefly, constructors, are regular functions, but there’s a common agreement to name them with capital letter first.
+- Constructor functions or, briefly, constructors, are regular functions, but there's a common agreement to name them with capital letter first.
 - Constructor functions should only be called using `new`. Such a call implies a creation of empty `this` at the start and returning the populated one at the end.
 
 We can use constructor functions to make multiple similar objects.
 
 JavaScript provides constructor functions for many built-in language objects: like `Date` for dates, `Set` for sets and others that we plan to study.
 
-Objects, we’ll be back!
+> **One-line summary:** Constructor functions start with a capital letter, are always called with `new`, and are the standard way to create many objects of the same kind.
+
+Objects, we'll be back!
 
 In this chapter we only cover the basics about objects and constructors. They are essential for learning more about data types and functions in the next chapters.
 
@@ -250,11 +268,11 @@ If it is, then provide an example of their code.
 
 solution
 
-Yes, it’s possible.
+Yes, it's possible.
 
-If a function returns an object then `new` returns it instead of `this`.
+Recall the return rule: if a function returns an object, `new` returns that object instead of `this`.
 
-So they can, for instance, return the same externally defined object `obj`:
+So `A` and `B` can both return the same externally defined object `obj`:
 
 ```
 let obj = {};
@@ -264,6 +282,8 @@ function B() { return obj; }
 
 alert( new A() == new B() ); // true
 ```
+
+> **One-line summary:** Yes — when a constructor returns an object, `new` returns that object instead of `this`, so both can return the same object.
 
 ### [Create new Calculator](#create-new-calculator)
 
@@ -317,6 +337,8 @@ alert( "Mul=" + calculator.mul() );
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/7mXTSwXLzswVByuQ?p=preview)
 
+> **One-line summary:** The `Calculator` constructor attaches 3 methods to `this`; each works with `this.a` and `this.b` of its own object.
+
 ### [Create new Accumulator](#create-new-accumulator)
 
 importance: 5
@@ -325,10 +347,10 @@ Create a constructor function `Accumulator(startingValue)`.
 
 Object that it creates should:
 
-- Store the “current value” in the property `value`. The starting value is set to the argument of the constructor `startingValue`.
+- Store the "current value" in the property `value`. The starting value is set to the argument of the constructor `startingValue`.
 - The `read()` method should use `prompt` to read a new number and add it to `value`.
 
-In other words, the `value` property is the sum of all user-entered values with the initial value `startingValue`.
+In other words, the `value` property is the sum of all user-entered values with the initial value `startingValue`. Think of a piggy bank: it starts with some coins, and every deposit grows the total.
 
 Here’s the demo of the code:
 
@@ -364,3 +386,5 @@ alert(accumulator.value);
 ```
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/QpnKj8aVbW4EOnpR?p=preview)
+
+> **One-line summary:** `Accumulator` initializes `this.value` from the argument, and `read()` keeps adding the user-entered number to that property.

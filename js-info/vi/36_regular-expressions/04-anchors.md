@@ -6,7 +6,7 @@
 
 Ký tự dấu `^` và `$` có ý nghĩa đặc biệt trong regexp. Chúng được gọi là “anchor”.
 
-Dấu `^` match ở đầu văn bản, và `$` – ở cuối.
+Dấu `^` match ở đầu văn bản, và `$` – ở cuối. Ví von: đây là hai "tram kiểm tra" đặt ở hai đầu đường — chúng không phải ký tự trên đường, chỉ là mốc để hỏi "đã tới đầu/cuối chưa".
 
 Ví dụ, hãy kiểm tra xem văn bản có bắt đầu bằng `Mary` không:
 
@@ -28,7 +28,9 @@ Trong những trường hợp cụ thể này, chúng ta có thể dùng các me
 
 ## [Kiểm tra match toàn bộ](#testing-for-a-full-match)
 
-Cả hai anchor kết hợp `^...$` thường được dùng để kiểm tra xem string có match hoàn toàn với pattern hay không. Ví dụ, để kiểm tra xem đầu vào của người dùng có đúng định dạng không.
+Mục này nói về cách ghép hai anchor lại thành "khung kẹp" `^...$` để ép toàn bộ string phải khớp pattern. Đọc để biết cách kiểm tra định dạng đầu vào — nhu cầu thực tế nhất của anchor.
+
+Cả hai anchor kết hợp `^...$` thường được dùng để kiểm tra xem string có match hoàn toàn với pattern hay không. Ví dụ, để kiểm tra xem đầu vào của người dùng có đúng định dạng không — giống như soát vé từ đầu đến cuối chuyến, chứ không chỉ soát lối vào.
 
 Hãy kiểm tra xem một string có phải là thời gian ở định dạng `12:34` không. Tức là: hai chữ số, rồi một dấu hai chấm, rồi hai chữ số nữa.
 
@@ -74,3 +76,5 @@ String rỗng là match duy nhất: nó bắt đầu và kết thúc ngay lập 
 Bài tập này một lần nữa cho thấy anchor không phải là ký tự, mà là các phép thử.
 
 String là rỗng `""`. Bộ máy trước tiên match `^` (đầu input), có, rồi ngay lập tức đến cuối `$`, cũng có. Vậy nên có match.
+
+> **Tóm gọn 1 câu:** `^` và `$` là hai "tram kiểm tra" ở đầu/cuối string — không tiêu thụ ký tự, chỉ chốt điều kiện, và ghép lại `^...$` là cách ép string phải khớp nguyên vẹn.

@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Trong bài này ta sẽ đi sâu vào các phương thức khác nhau làm việc với regexp.
+Bài này đi sâu vào các phương thức làm việc với regexp — nếu bạn từng thắc mắc "tìm chuỗi trong chuỗi kiểu gì cho gọn", thì đây chính là các dụng cụ cho việc đó.
 
 ## [str.match(regexp)](#str-match-regexp)
 
-Phương thức `str.match(regexp)` tìm các kết quả khớp của `regexp` trong chuỗi `str`.
+Mục này nói về `str.match` — công cụ tìm đầu tiên và quen thuộc nhất. Phương thức `str.match(regexp)` tìm các kết quả khớp của `regexp` trong chuỗi `str`.
 
 Nó có 3 chế độ:
 
@@ -39,7 +39,7 @@ Nó có 3 chế độ:
    ```
 3. Nếu không có kết quả khớp, bất kể có flag `g` hay không, trả về `null`.
 
-   Đó là một chi tiết quan trọng. Nếu không có kết quả khớp, ta không nhận được mảng rỗng, mà là `null`. Rất dễ mắc lỗi khi quên điều này, ví dụ:
+   Đó là một chi tiết quan trọng. Nếu không có kết quả khớp, ta không nhận được mảng rỗng, mà là `null` — như đọc biên bản mà "không có gì" lại ghi là "không có biên bản". Rất dễ quên chi tiết này và mắc lỗi, ví dụ:
 
    ```
    let str = "I love JavaScript";
@@ -50,28 +50,32 @@ Nó có 3 chế độ:
    alert(result.length); // Error: Cannot read property 'length' of null
    ```
 
-   Nếu ta muốn kết quả là một mảng, ta có thể viết như thế này:
+   Nếu ta muốn kết quả luôn là một mảng, ta có thể viết như thế này:
 
    ```
    let result = str.match(regexp) || [];
    ```
 
+> **Tóm gọn 1 câu:** `str.match` trả về kết quả khớp đầu (kèm groups) khi không có flag `g`, mọi kết quả khi có flag `g`, và `null` — không phải mảng rỗng — khi không khớp.
+
 ## [str.matchAll(regexp)](#str-matchall-regexp)
+
+Mục này giới thiệu phiên bản "nâng cấp" của `match` cho việc lấy tất cả kết quả cùng lúc. Xem nhanh trước khi dùng nhé.
 
 Được thêm vào gần đây
 
 Đây là tính năng mới được thêm vào ngôn ngữ.
 Các trình duyệt cũ có thể cần [polyfills](https://javascript.info/polyfills).
 
-Phương thức `str.matchAll(regexp)` là biến thể “mới hơn, cải tiến hơn” của `str.match`.
+Phương thức `str.matchAll(regexp)` là biến thể "mới hơn, cải tiến hơn" của `str.match`.
 
 Nó chủ yếu được dùng để tìm tất cả kết quả khớp cùng với mọi group.
 
 Có 3 điểm khác biệt so với `match`:
 
-1. Nó trả về một đối tượng iterable chứa các kết quả khớp thay vì mảng. Ta có thể tạo một mảng thường từ nó bằng `Array.from`.
+1. Nó trả về một đối tượng iterable chứa các kết quả khớp thay vì mảng. "Iterable" là thứ duyệt được bằng `for..of` — như một hàng ghế bạn lần lượt ngồi qua, chứ chưa phải danh sách xếp sẵn. Muốn mảng thường thì bọc bằng `Array.from`.
 2. Mỗi kết quả khớp được trả về như một mảng với các capturing group (cùng định dạng như `str.match` không có flag `g`).
-3. Nếu không có kết quả, nó trả về một đối tượng iterable rỗng thay vì `null`.
+3. Nếu không có kết quả, nó trả về một đối tượng iterable rỗng thay vì `null` — đỡ phải xử lý ca "không có gì" riêng.
 
 Ví dụ sử dụng:
 
@@ -94,9 +98,11 @@ alert( firstMatch.input );  // <h1>Hello, world!</h1>
 
 Nếu ta dùng `for..of` để lặp qua các kết quả khớp của `matchAll`, thì không cần `Array.from` nữa.
 
+> **Tóm gọn 1 câu:** `str.matchAll` trả về một iterable chứa mọi kết quả khớp kèm groups, và trả về iterable rỗng thay vì `null` khi không khớp.
+
 ## [str.split(regexp|substr, limit)](#str-split-regexp-substr-limit)
 
-Tách chuỗi bằng regexp (hoặc một con chuỗi) làm ký tự phân tách.
+Mục này nói về `split` — "cái kéo" cắt chuỗi thành nhiều mảnh. Ta tách chuỗi bằng regexp (hoặc một con chuỗi) làm ký tự phân tách.
 
 Ta có thể dùng `split` với chuỗi, như thế này:
 
@@ -110,9 +116,11 @@ Nhưng ta cũng có thể tách bằng một regular expression, theo cách tư�
 alert('12, 34, 56'.split(/,\s*/)) // array of ['12', '34', '56']
 ```
 
+> **Tóm gọn 1 câu:** `split` cắt chuỗi tại mỗi dấu phân tách, và dấu phân tách có thể là chuỗi thường hoặc regexp.
+
 ## [str.search(regexp)](#str-search-regexp)
 
-Phương thức `str.search(regexp)` trả về vị trí của kết quả khớp đầu tiên hoặc `-1` nếu không tìm thấy:
+Mục này nói về `search` — khi bạn chỉ cần biết "nó nằm ở đâu" chứ không cần nội dung khớp. Phương thức `str.search(regexp)` trả về vị trí của kết quả khớp đầu tiên hoặc `-1` nếu không tìm thấy:
 
 ```
 let str = "A drop of ink may make a million think";
@@ -124,9 +132,11 @@ alert( str.search( /ink/i ) ); // 10 (first match position)
 
 Nếu ta cần vị trí của các kết quả khớp tiếp theo, ta nên dùng các phương tiện khác, như tìm tất cả chúng bằng `str.matchAll(regexp)`.
 
+> **Tóm gọn 1 câu:** `str.search` chỉ trả về vị trí của kết quả khớp đầu tiên (hoặc `-1`), không nhiều hơn.
+
 ## [str.replace(str|regexp, str|func)](#str-replace-str-regexp-str-func)
 
-Đây là một phương thức tổng quát cho việc tìm kiếm và thay thế, một trong những phương thức hữu ích nhất. Con dao Thụy Sĩ cho việc tìm kiếm và thay thế.
+Mục này nói về `replace` — phương thức hữu ích nhất trong họ này, một "con dao Thụy Sĩ" cho việc tìm kiếm và thay thế: một công cụ làm được gần như mọi việc.
 
 Ta có thể dùng nó không cần regexp, để tìm kiếm và thay thế một con chuỗi:
 
@@ -141,7 +151,7 @@ Tuy nhiên, có một bẫy.
 
 Bạn có thể thấy điều đó trong ví dụ trên: chỉ dấu `"-"` đầu tiên được thay bằng `":"`.
 
-Để tìm tất cả các gạch ngang, ta cần dùng không phải chuỗi `"-"`, mà regexp `/-/g`, với flag `g` bắt buộc:
+Để tìm tất cả các gạch ngang, ta cần dùng không phải chuỗi `"-"`, mà regexp `/-/g`, với flag `g` bắt buộc — nhớ như nhớ "bật công tắc" vậy.
 
 ```
 // replace all dashes by a colon
@@ -159,6 +169,8 @@ alert( '12-34-56'.replace( /-/g, ":" ) )  // 12:34:56
 | `$<name>` | inserts the contents of the parentheses with the given `name`, for details see [Capturing groups](/regexp-groups) |
 | `$$` | inserts character `$` |
 
+> **Cách đọc bảng này:** Cột "Symbols" liệt kê các ký tự đặc biệt bạn gõ vào chuỗi thay thế; cột phải cho biết mỗi ký tự sẽ được thay bằng gì khi chạy. Ví dụ `$&` nghĩa là "chèn nguyên phần khớp vào đây".
+
 Ví dụ:
 
 ```
@@ -168,9 +180,9 @@ let str = "John Smith";
 alert(str.replace(/(john) (smith)/i, '$2, $1')) // Smith, John
 ```
 
-**Với các tình huống đòi hỏi thay thế “thông minh”, đối số thứ hai có thể là một hàm.**
+**Với các tình huống đòi hỏi thay thế "thông minh", đối số thứ hai có thể là một hàm.**
 
-Hàm đó sẽ được gọi cho mỗi kết quả khớp, và giá trị trả về sẽ được chèn vào làm thay thế.
+Nghĩ như thuê thợ làm từng món thay vì mua đồ đóng sẵn: thợ được gọi cho mỗi kết quả khớp, và cái thợ "bàn giao" (giá trị trả về) sẽ được chèn vào làm thay thế.
 
 Hàm được gọi với các đối số `func(match, p1, p2, ..., pn, offset, input, groups)`:
 
@@ -234,7 +246,11 @@ alert(result); // Smith, John
 
 Dùng một hàm mang lại cho ta quyền năng thay thế tối thượng, vì nó nhận được mọi thông tin về kết quả khớp, truy cập được các biến bên ngoài và có thể làm mọi thứ.
 
+> **Tóm gọn 1 câu:** `replace` thay chuỗi/regexp tìm thấy, chuỗi thường chỉ thay khớp đầu tiên, và truyền hàm vào thì có thể thay thế theo cách tùy ý.
+
 ## [str.replaceAll(str|regexp, str|func)](#str-replaceall-str-regexp-str-func)
+
+Mục này nói về `replaceAll` — bản "cày tất cả" của `replace`, thay hết mọi lần xuất hiện trong một phát.
 
 Phương thức này về cơ bản giống `str.replace`, với hai điểm khác biệt chính:
 
@@ -250,7 +266,11 @@ Như thế này:
 alert('12-34-56'.replaceAll("-", ":")) // 12:34:56
 ```
 
+> **Tóm gọn 1 câu:** `replaceAll` giống `replace` nhưng thay mọi lần xuất hiện, và bắt buộc regexp phải có flag `g`.
+
 ## [regexp.exec(str)](#regexp-exec-str)
+
+Mục này nói về `exec` — phương thức "ngược phía" với các phương thức trên: gọi trên regexp thay vì trên chuỗi, và có thể tìm tiếp từng kết quả qua nhiều lần gọi.
 
 Phương thức `regexp.exec(str)` trả về một kết quả khớp của `regexp` trong chuỗi `str`. Khác với các phương thức trước, nó được gọi trên một regexp, chứ không phải trên một chuỗi.
 
@@ -265,7 +285,7 @@ Nhưng nếu có flag `g`, thì:
 - …Và cứ thế tiếp.
 - Nếu không có kết quả khớp, `regexp.exec` trả về `null` và đặt lại `regexp.lastIndex` về `0`.
 
-Vậy, các lời gọi lặp lại trả về tất cả kết quả khớp lần lượt, sử dụng thuộc tính `regexp.lastIndex` để theo dõi vị trí tìm kiếm hiện tại.
+Vậy, các lời gọi lặp lại trả về tất cả kết quả khớp lần lượt, sử dụng thuộc tính `regexp.lastIndex` để theo dõi vị trí tìm kiếm hiện tại. Hãy tưởng tượng việc đọc một cuốn sách mà bạn kẹp giấy đánh dấu trang: mỗi lần mở lại là đọc tiếp từ chỗ kẹp giấy (`lastIndex`).
 
 Trước đây, trước khi phương thức `str.matchAll` được thêm vào JavaScript, các lời gọi `regexp.exec` được dùng trong vòng lặp để lấy tất cả kết quả khớp với groups:
 
@@ -310,11 +330,13 @@ regexp.lastIndex = 5; // search exactly at position 5
 alert( regexp.exec(str) ); // null
 ```
 
-Điều đó tiện lợi cho những tình huống ta cần “đọc” thứ gì đó từ chuỗi bằng regexp tại đúng vị trí, chứ không phải ở đâu đó xa hơn.
+Điều đó tiện lợi cho những tình huống ta cần "đọc" thứ gì đó từ chuỗi bằng regexp tại đúng vị trí, chứ không phải ở đâu đó xa hơn.
+
+> **Tóm gọn 1 câu:** `regexp.exec` trả về kết quả khớp từng lần một (dựa vào `lastIndex` khi có flag `g`), và trả về `null` khi hết kết quả.
 
 ## [regexp.test(str)](#regexp-test-str)
 
-Phương thức `regexp.test(str)` tìm một kết quả khớp và trả về `true/false` tùy thuộc vào việc nó có tồn tại hay không.
+Mục này nói về `test` — câu hỏi có/không đơn giản nhất: "chuỗi này có khớp không?". Phương thức `regexp.test(str)` tìm một kết quả khớp và trả về `true/false` tùy thuộc vào việc nó có tồn tại hay không.
 
 Ví dụ:
 
@@ -351,7 +373,7 @@ alert( regexp.test(str) ); // false (no match)
 
 Cùng một regexp global được thử lặp lại trên các nguồn khác nhau có thể thất bại
 
-Nếu ta áp dụng cùng một regexp global lên các đầu vào khác nhau, có thể dẫn đến kết quả sai, vì lời gọi `regexp.test` làm cho thuộc tính `regexp.lastIndex` tiến lên, nên việc tìm kiếm trong chuỗi khác có thể bắt đầu từ vị trí khác 0.
+Nếu ta áp dụng cùng một regexp global lên các đầu vào khác nhau, có thể dẫn đến kết quả sai, vì lời gọi `regexp.test` làm cho thuộc tính `regexp.lastIndex` tiến lên, nên việc tìm kiếm trong chuỗi khác có thể bắt đầu từ vị trí khác 0. Giống như kẹp giấy đánh dấu trang còn kẹp trong sách, rồi bạn đọc một quyển khác từ giữa truyện.
 
 Ví dụ, ở đây ta gọi `regexp.test` hai lần trên cùng một văn bản, và lần thứ hai thất bại:
 
@@ -365,3 +387,5 @@ alert( regexp.test("javascript") ); // false
 Chính xác là vì `regexp.lastIndex` khác 0 trong phép thử thứ hai.
 
 Để khắc phục, ta có thể đặt `regexp.lastIndex = 0` trước mỗi lần tìm kiếm. Hoặc thay vì gọi phương thức trên regexp, dùng các phương thức chuỗi `str.match/search/...`, chúng không dùng `lastIndex`.
+
+> **Tóm gọn 1 câu:** `regexp.test` chỉ trả lời "có khớp không", nhưng với flag `g` nó cũng kéo theo `lastIndex` — hãy reset `lastIndex = 0` hoặc dùng phương thức chuỗi để tránh kết quả sai.

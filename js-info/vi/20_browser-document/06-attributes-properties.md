@@ -10,9 +10,15 @@ Ví dụ, nếu tag là `<body id="page">`, thì DOM object có `body.id="page"`
 
 Nhưng attribute-property mapping không phải one-to-one! Trong chương này chúng ta sẽ chú ý tách biệt hai khái niệm này, để xem cách làm việc với chúng, khi nào chúng giống nhau, và khi nào khác nhau.
 
+Hãy hình dung thế này: attribute là dòng chữ bạn viết trên giấy (HTML), còn property là bản ghi mà trình duyệt lưu vào sổ (DOM object). Giấy ghi gì, sổ thường chép y vậy — nhưng hai thứ vẫn là hai bản khác nhau.
+
+> **Tóm gọn 1 câu:** Attribute là thứ viết trong HTML, property là thứ nằm trong DOM object — chương này dạy bạn phân biệt và dùng đúng lúc.
+
 ## [DOM properties]( #dom-properties)
 
-Chúng ta đã thấy built-in DOM properties. Có rất nhiều. Nhưng về mặt kỹ thuật không ai limit chúng ta, và nếu không đủ, chúng ta có thể thêm自己的.
+Mục này cho thấy property của DOM node chỉ là property của một object JavaScript bình thường — nên ta có thể thoải mái thêm sửa.
+
+Chúng ta đã thấy built-in DOM properties. Có rất nhiều. Nhưng về mặt kỹ thuật không ai limit chúng ta, và nếu không đủ, chúng ta có thể thêm của mình.
 
 DOM nodes là regular JavaScript objects. Chúng ta có thể alter chúng.
 
@@ -53,7 +59,13 @@ Vì vậy, DOM properties và methods hoạt động giống như của regular 
 - Chúng có thể có bất kỳ value nào.
 - Chúng case-sensitive (viết `elem.nodeType`, không phải `elem.NoDeTyPe`).
 
+Giống như bạn thêm ghi chú vào sổ tay của mình: muốn ghi gì cũng được, viết hoa viết thường đều được tính khác nhau.
+
+> **Tóm gọn 1 câu:** DOM node là object thường, nên bạn gán property hay method mới vào nó thoải mái như thêm ghi chú vào sổ tay.
+
 ## [HTML attributes]( #html-attributes)
+
+Mục này giải thích browser ghép attribute trong HTML vào property như thế nào, và khi nào nó không ghép.
 
 Trong HTML, tags có thể có attributes. Khi browser parse HTML để tạo DOM objects cho tags, nó nhận diện *standard* attributes và tạo DOM properties từ chúng.
 
@@ -95,6 +107,8 @@ Chắc chắn. Tất cả attributes đều accessible bằng các methods sau:
 - `elem.removeAttribute(name)` – remove attribute.
 
 Các methods này operate chính xác với những gì được viết trong HTML.
+
+Cứ hiểu `getAttribute` như việc bạn đọc lại đúng dòng chữ gốc trên giấy, dù sổ (DOM) đã ghi khác đi.
 
 Cũng có thể đọc tất cả attributes bằng `elem.attributes`: một collection của objects thuộc built-in [Attr](https://dom.spec.whatwg.org/#attr) class, với properties `name` và `value`.
 
@@ -140,9 +154,15 @@ Xin lưu ý:
 3. Tất cả attributes bao gồm những gì chúng ta set đều visible trong `outerHTML`.
 4. Collection `attributes` là iterable và có tất cả attributes của element (standard và non-standard) như objects với properties `name` và `value`.
 
+> **Tóm gọn 1 câu:** Muốn đọc đúng chữ đã viết trong HTML (kể cả attribute lạ), dùng `getAttribute`/`setAttribute` — chúng làm việc với attribute, không phải property.
+
 ## [Property-attribute synchronization]( #property-attribute-synchronization)
 
+Mục này nói về chuyện hai bản ghi (attribute và property) có "đồng bộ" với nhau hay không.
+
 Khi standard attribute thay đổi, corresponding property tự động update, và (với một vài exceptions) ngược lại cũng đúng.
+
+Giống như hai tờ giấy photo của nhau: sửa tờ này thì tờ kia thường được photo lại theo — trừ vài trường hợp đặc biệt.
 
 Trong ví dụ dưới đây `id` được modify như attribute, và chúng ta thấy property cũng thay đổi. Và sau đó ngược lại:
 
@@ -187,7 +207,13 @@ Trong ví dụ trên:
 
 "Feature" đó thực sự có thể tiện lợi, vì user actions có thể dẫn đến `value` changes, và sau đó, nếu chúng ta muốn recover "original" value từ HTML, nó nằm trong attribute.
 
+Hãy nghĩ attribute như bản gốc giữ trong két, còn property là bản user đang dùng. Bản dùng có đổi, bản gốc trong két vẫn nguyên.
+
+> **Tóm gọn 1 câu:** Attribute và property thường cập nhật cho nhau, nhưng `input.value` chỉ chảy một chiều — attribute giữ nguyên giá trị gốc.
+
 ## [DOM properties are typed]( #dom-properties-are-typed)
+
+Mục này nhắc rằng property có kiểu dữ liệu riêng, không phải lúc nào cũng là chuỗi.
 
 DOM properties không phải lúc nào cũng là strings. Ví dụ, property `input.checked` (cho checkboxes) là boolean:
 
@@ -234,7 +260,11 @@ Khá hiếm, ngay cả khi DOM property type là string, nó có thể khác v�
 
 Nếu chúng ta cần value của `href` hoặc attribute nào khác exactly as written trong HTML, chúng ta có thể dùng `getAttribute`.
 
+> **Tóm gọn 1 câu:** Attribute luôn là chuỗi "viết sao đọc vậy", còn property có kiểu riêng (boolean, object…) và có thể được browser xử lý lại như `href` thành URL đầy đủ.
+
 ## [Non-standard attributes, dataset]( #non-standard-attributes-dataset)
+
+Mục này trả lời câu hỏi: muốn gắn dữ liệu riêng của mình vào HTML thì làm sao cho an toàn?
 
 Khi viết HTML, chúng ta dùng nhiều standard attributes. Nhưng non-standard, custom ones thì sao? Trước hết, hãy xem chúng có hữu ích hay không? Cho gì?
 
@@ -356,7 +386,11 @@ Multiword attributes như `data-order-state` trở thành camel-cased: `dataset.
 
 Sử dụng `data-*` attributes là cách valid, safe để pass custom data.
 
+Hãy xem `data-` như "khu đất dành riêng cho bạn" trong HTML: đặt gì vào đó cũng không sợ ai chiếm.
+
 Xin lưu ý rằng chúng ta không chỉ read, mà còn modify data-attributes. Sau đó CSS update view accordingly: trong ví dụ trên dòng cuối cùng `(*)` thay đổi color thành blue.
+
+> **Tóm gọn 1 câu:** Dùng `data-*` và `elem.dataset` để gắn dữ liệu riêng vào HTML — an toàn, không đụng attribute của chuẩn, và CSS đọc được luôn.
 
 ## [Summary]( #summary)
 
@@ -369,6 +403,8 @@ Một so sánh nhỏ:
 | --- | --- | --- |
 | Type | Any value, standard properties có types described in the spec | A string |
 | Name | Name là case-sensitive | Name không case-sensitive |
+
+> **Cách đọc bảng này:** Mỗi dòng là một điểm khác biệt; cột giữa nói về property (trong DOM), cột phải nói về attribute (trong HTML).
 
 Methods để làm việc với attributes là:
 
@@ -383,6 +419,8 @@ Methods để làm việc với attributes là:
 - Chúng ta cần non-standard attribute. Nhưng nếu nó bắt đầu bằng `data-`, thì chúng ta nên dùng `dataset`.
 - Chúng ta muốn đọc value "as written" trong HTML. Giá trị của DOM property có thể khác, ví dụ property `href` luôn là full URL, và chúng ta có thể muốn lấy "original" value.
 
+> **Tóm gọn 1 câu:** Mặc định dùng property; chỉ quay sang attribute khi cần giá gốc trong HTML hoặc attribute không chuẩn (với `data-` thì dùng `dataset`).
+
 ---
 
 ---
@@ -390,6 +428,10 @@ Methods để làm việc với attributes là:
 ## Bài tập
 
 ## [Các bài tập](#tasks)
+
+Phần này là bài luyện tập kèm lời giải.
+
+> **Tóm gọn 1 câu:** Làm thử hai bài dưới đây để quen với `getAttribute` và `dataset`.
 
 ### [Get the attribute]( #get-the-attribute)
 
@@ -432,6 +474,8 @@ solution
 </body>
 </html>
 ```
+
+> **Tóm gọn 1 câu:** Chọn element bằng selector `[data-widget-name]`, rồi đọc giá trị qua `dataset.widgetName` hoặc `getAttribute('data-widget-name')`.
 
 ### [Make external links orange]( #make-external-links-orange)
 
@@ -493,6 +537,8 @@ for (let link of links) {
 
 Xin lưu ý: chúng ta dùng `link.getAttribute('href')`. Không phải `link.href`, vì chúng ta cần value từ HTML.
 
+Cách một như việc bạn tự soát từng tên trong danh sách khách mời; hơi dài nhưng dễ hiểu từng bước.
+
 …Cách khác, đơn giản hơn là add checks vào CSS selector:
 
 ```
@@ -505,3 +551,5 @@ links.forEach(link => link.style.color = 'orange');
 ```
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/rWNJkuV9eAtLnyBL?p=preview)
+
+> **Tóm gọn 1 câu:** Cách gọn nhất là để CSS selector lọc giúp: chọn link có `://` trong `href` nhưng không bắt đầu bằng `http://internal.com`.

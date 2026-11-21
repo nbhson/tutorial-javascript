@@ -4,13 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Regular expression là các pattern cung cấp cách mạnh mẽ để tìm kiếm và thay thế trong văn bản.
+Regular expression là các pattern cung cấp cách mạnh mẽ để tìm kiếm và thay thế trong văn bản. Hãy hình dung regexp như một "máy lọc chữ": bạn nạp vào một khuôn (pattern), máy sẽ rà toàn bộ văn bản và nhặt ra đúng những mảnh khớp với khuôn đó.
 
 Trong JavaScript, chúng có sẵn thông qua object [RegExp](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/RegExp), đồng thời được tích hợp trong các method của string.
 
 ## [Regular Expressions](#regular-expressions)
 
-Một regular expression (còn gọi là “regexp”, hay chỉ đơn giản là “reg”) gồm một *pattern* và các *flag* tùy chọn.
+Mục này nói về cách tạo ra một regular expression. Đọc để biết hai cú pháp khai báo regexp và nên chọn cú pháp nào cho từng tình huống.
+
+Một regular expression (còn gọi là “regexp”, hay chỉ đơn giản là “reg”) gồm một *pattern* và các *flag* tùy chọn — giống như một khuôn đúc kèm vài "chỉnh cấu hình" quyết định máy lọc chạy thế nào.
 
 Có hai cú pháp để tạo object regular expression.
 
@@ -33,7 +35,7 @@ Trong cả hai trường hợp, `regexp` đều là instance của class `RegExp
 
 Sự khác nhau chính giữa hai cú pháp này là pattern dùng dấu gạch chéo `/.../` không cho phép chèn các biểu thức (giống như string template literal với `${...}`). Chúng hoàn toàn tĩnh.
 
-Dấu gạch chéo được dùng khi chúng ta đã biết regular expression tại thời điểm viết code – và đây là trường hợp phổ biến nhất. Trong khi đó, `new RegExp` thường được dùng khi cần tạo regexp “trực tiếp” từ một string sinh ra động. Ví dụ:
+Dấu gạch chéo được dùng khi chúng ta đã biết regular expression tại thời điểm viết code – và đây là trường hợp phổ biến nhất. Trong khi đó, `new RegExp` thường được dùng khi cần tạo regexp “trực tiếp” từ một string sinh ra động. Ví von: `/pattern/` là khuôn đúc sẵn trong nhà máy, còn `new RegExp` là khuôn bạn nặn ngay tại chỗ từ nguyên liệu vừa nhận được. Ví dụ:
 
 ```
 let tag = prompt("What tag do you want to find?", "h2");
@@ -43,7 +45,9 @@ let regexp = new RegExp(`<${tag}>`); // giống /<h2>/ nếu trả lời "h2" �
 
 ## [Flags](#flags)
 
-Regular expression có thể có các flag ảnh hưởng đến việc tìm kiếm.
+Mục này nói về các flag — những "công tắc" thay đổi cách regexp tìm kiếm. Đọc để biết 6 flag có sẵn và mỗi flag bật chế độ gì.
+
+Regular expression có thể có các flag ảnh hưởng đến việc tìm kiếm. Ví von: pattern là tuyến đường, còn flag là chế độ lái — chạy chậm phân biệt hoa thường, chạy hết tuyến lấy hết kết quả, hay dừng đúng điểm hẹn.
 
 Trong JavaScript chỉ có 6 flag:
 
@@ -75,11 +79,13 @@ Từ đây trở đi, quy tắc màu như sau:
 
 ## [Tìm kiếm: str.match](#searching-str-match)
 
+Mục này nói về method tìm kiếm quen thuộc nhất, `str.match`. Đọc để nắm 3 chế độ trả kết quả của nó — và cái bẫy `null` mà người mới hay dính.
+
 Như đã đề cập ở trên, regular expression được tích hợp với các method của string.
 
 Method `str.match(regexp)` tìm tất cả các match của `regexp` trong string `str`.
 
-Nó có 3 chế độ hoạt động:
+Nó có 3 chế độ hoạt động, tùy vào việc bạn có gắn flag `g` hay không — như một máy dò có thể báo hết mọi vị trí, chỉ báo điểm đầu tiên, hoặc báo "không có gì" nếu tìm hoài chẳng thấy:
 
 1. Nếu regular expression có flag `g`, nó trả về một mảng gồm tất cả các match:
 
@@ -130,7 +136,11 @@ Nó có 3 chế độ hoạt động:
 
 ## [Thay thế: str.replace](#replacing-str-replace)
 
+Mục này nói về việc dùng regexp để tìm-và-thay. Đọc để biết cách thay theo flag `g` và các ký hiệu đặc biệt chèn được vào chuỗi thay thế.
+
 Method `str.replace(regexp, replacement)` thay các match tìm thấy bằng `regexp` trong string `str` bằng `replacement` (thay tất cả nếu có flag `g`, nếu không thì chỉ thay match đầu tiên).
+
+Ví von: nếu `match` là máy dò thì `replace` là thợ sơn — với flag `g` thì sơn lại hết mọi vết tìm thấy, không có flag thì chỉ sơn vết đầu tiên rồi dừng.
 
 Ví dụ:
 
@@ -153,6 +163,8 @@ Thủ nguyên thứ hai là string `replacement`. Chúng ta có thể dùng các
 | `$<name>` | chèn nội dung cặp ngoặc có `name` đã cho, xem thêm trong bài viết [Capturing groups](/regexp-groups) |
 | `$$` | chèn ký tự `$` |
 
+> **Cách đọc bảng này:** cột "Kí hiệu" là các tổ hợp ký tự viết vào chuỗi thay thế, cột bên phải là phần nội dung chúng sẽ được chèn vào chỗ match. Đọc từng dòng theo hướng "khi tôi viết X vào replacement thì Y được chèn vào kết quả".
+
 Ví dụ với `$&`:
 
 ```
@@ -161,7 +173,9 @@ alert( "I love HTML".replace(/HTML/, "$& and JavaScript") ); // I love HTML and 
 
 ## [Kiểm tra: regexp.test](#testing-regexp-test)
 
-Method `regexp.test(str)` tìm ít nhất một match, nếu tìm thấy thì trả về `true`, nếu không thì `false`.
+Mục này nói về method đơn giản nhất: chỉ cần trả lời "có hay không", đúng kiểu kiểm tra vé tại cửa.
+
+Method `regexp.test(str)` tìm ít nhất một match, nếu tìm thấy thì trả về `true`, nếu không thì `false`. Giống như gác cổng chỉ liếc xem vé có hợp lệ, chẳng quan tâm vé đó ngồi hàng ghế nào.
 
 ```
 let str = "I love JavaScript";
@@ -181,3 +195,5 @@ Thông tin đầy đủ về các method được nêu trong bài viết [Các m
 - Method `str.match(regexp)` tìm các match: tất cả nếu có flag `g`, nếu không thì chỉ match đầu tiên.
 - Method `str.replace(regexp, replacement)` thay các match tìm thấy bằng `regexp` bằng `replacement`: tất cả nếu có flag `g`, nếu không thì chỉ match đầu tiên.
 - Method `regexp.test(str)` trả về `true` nếu có ít nhất một match, nếu không thì trả về `false`.
+
+> **Tóm gọn 1 câu:** Regexp là "máy lọc chữ" gồm pattern + flag, dùng qua ba method chính — `match` để tìm, `replace` để thay, `test` để hỏi có/không.

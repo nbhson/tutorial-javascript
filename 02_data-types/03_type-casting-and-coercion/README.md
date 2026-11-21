@@ -2,26 +2,21 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của biến được xác định tại runtime, và cùng một biến có thể đổi kiểu. Hệ quả tất yếu: JavaScript **tự động chuyển đổi kiểu dữ liệu** khi cần, gọi chung là **type conversion**. Có hai "hình thức":
+JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của biến được xác định tại runtime, và cùng một biến có thể đổi kiểu. Ví von: JS như một hũ đựng chung — đổ gì vào cũng nhận, nhưng đổ "5" với 3 thì đôi lúc ra thứ bạn không gọi. Hệ quả tất yếu: JavaScript **tự động chuyển đổi kiểu dữ liệu** khi cần, gọi chung là **type conversion**. Có hai "hình thức":
 
 1. **Conversion (explicit — tường minh):** lập trình viên **chủ động** gọi `String()`, `Number()`, `Boolean()`... để quy đổi kiểu:
-   ```js
-   String(123);  // "123"
-   Number("42"); // 42
-   Boolean(0);   // false
-   ```
+   > 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 2. **Coercion (implicit — ngầm định):** **engine tự ép kiểu** trong các phép toán/bối cảnh mà không ai chủ động chuyển:
-   ```js
-   "5" + 3;         // "53"  — ưu tiên nối chuỗi
-   "5" - 3;         // 2     — ưu tiên số học
-   null == undefined; // true — loose equality tự "thả"
-   if ("") { /* falsy */ }
-   ```
+   > 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.js`](examples/02-khai-niem-cot-loi.js)
+
+> **Tóm gọn 1 câu:** Conversion là bạn chủ động đổi kiểu, coercion là engine tự đổi kiểu sau lưng bạn — toàn bộ chủ đề này xoay quanh phân biệt và chế ngự "cánh tay phải" của JS.
 
 **Tại sao phải nắm vững?** `"5" + 3` cho `"53"` còn `"5" - 3` cho `2` — cùng toán hạng, kết quả khác hoàn toàn tùy theo toán tử. Nắm vững quy tắc này tránh vô số bug "khó hiểu" nhất của JavaScript.
 
 ### General về truthy/falsy (dùng trong `if`, `&&`, `||`, `!`)
+
+Mục này chuẩn bị cho bạn "thực đơn 8 món falsy" — nền để đọc mọi câu điều kiện JS.
 
 - **Falsy (đúng 8 giá trị):** `false`, `0`, `-0`, `0n`, `""` (chuỗi rỗng), `null`, `undefined`, `NaN`.
 - **Truthy:** mọi thứ còn lại — bao gồm `[]`, `{}`, `"0"`, `"false"`, `Infinity`, `Symbol()`, `function(){}`.
@@ -40,6 +35,8 @@ JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của 
 
 ## ✅ Điểm mạnh — Tại sao nên học topic này
 
+Mục này trả lời "học ép kiểu để làm gì": 4 lợi ích, hai cái nằm ở tốc độ code, hai cái nằm ở tư duy thiết kế.
+
 | # | Lợi ích | Lý do |
 |---|---------|-------|
 | 1 | **Code gọn, linh hoạt** | Không cần khai báo kiểu, dữ liệu "tự thích nghi" theo ngữ cảnh |
@@ -47,7 +44,13 @@ JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của 
 | 3 | **Duck typing** | Chỉ cần đối tượng "đi như vịt" thì dùng được — flexible API design |
 | 4 | **Rapid prototyping** | Không bị ràng buộc kiểu ở giai đoạn đầu — phát triển nhanh |
 
+> **Cách đọc bảng này:** bảng ngắn 4 dòng, đọc liền mạch từ trên xuống — điểm chung là "linh hoạt nhanh, đổi bằng sự an toàn kiểu".
+
+> **Tóm gọn 1 câu:** Dynamic typing + coercion cho bạn tốc độ giai đoạn đầu — nhưng chỉ khi bạn nắm luật, otherwise tốc độ biến thành tốc độ sinh bug.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "sổ tay tai nạn giao thông" của kiểu động: 6 vụ va chạm kinh điển — điều kiện, NaN, và `==`.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -58,7 +61,13 @@ JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của 
 | 5 | **Dùng `==` dễ sai** | `"5" == 5`, `0 == false`, `"" == 0` — tất cả true | Luôn dùng `===` trừ khi chủ đích dùng `==` |
 | 6 | **JSON serialization mất data** | `undefined`, `function` → bị bỏ qua | Chuyển kiểu trước khi `JSON.stringify` |
 
+> **Cách đọc bảng này:** bẫy 2–3 là "lỗi im lặng" (chạy không báo lỗi nhưng sai kết quả), bẫy 4–5 là nhóm `==` — nếu chỉ nhớ một điều từ bảng, hãy nhớ "đổi `==` thành `===`".
+
+> **Tóm gọn 1 câu:** Bẫy của kiểu động không nằm ở việc nó sai, mà ở việc nó *im lặng sai* — NaN và `==` là hai "hung thủ" chính.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "sổ tay công việc": 6 tình huống thật bạn sẽ xử lý kiểu dữ liệu mỗi ngày.
 
 1. **Đọc input từ form/API (luôn là string) và cần tính toán** → `Number(input.value)`.
 2. **Gửi dữ liệu lên server** → chuyển object về chuỗi JSON, số về string: `JSON.stringify(data)`.
@@ -69,117 +78,31 @@ JavaScript là ngôn ngữ **kiểu động (dynamic typing)** — kiểu của 
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+5 ví dụ đi từ phân biệt hai "hình thức" ép kiểu tới case study validate form thật.
+
 ### Ví dụ 1: Explicit vs Implicit — khác nhau ở "ai quyết định"
 
-```js
-// ── Explicit Conversion — bạn chủ động gọi hàm ──
-console.log(String(123));      // "123" — number → string
-console.log(Number("42"));     // 42 — string → number
-console.log(Boolean(0));       // false — number → boolean
-console.log(Boolean(""));      // false — empty string → false
-console.log(Boolean([]));      // true — array rỗng vẫn truthy!
-
-// ── Implicit Coercion — engine tự ép kiểu ──
-console.log("5" + 3);          // "53"  — + có string → nối chuỗi
-console.log("5" - 3);          // 2     — - luôn ép number
-console.log("5" * 2);          // 10    — * luôn ép number
-console.log(null == undefined); // true  — == loosely compare
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-explicit-vs-implicit-khac-nhau.js`](examples/03-vi-du-1-explicit-vs-implicit-khac-nhau.js)
 
 ### Ví dụ 2: Toán tử quyết định hướng ép kiểu
 
-```js
-// + quyết định theo sự hiện diện của string
-console.log(1 + "2");        // "12"  — có string → nối chuỗi
-console.log("1" + 2 + 3);    // "123" — left-to-right: "1"+2="12", then "12"+3="123"
-
-// Các toán tử số học LUÔN ép sang number
-console.log("5" - 3);        // 2
-console.log("5" * 2);        // 10
-console.log("10" / 2);       // 5
-console.log("10" % 3);       // 1
-
-// Boolean context → truthy/falsy check
-console.log(Boolean("hello")); // true — string không rỗng là truthy
-console.log(Boolean(0));       // false
-console.log(Boolean([]));      // true — array rỗng vẫn truthy!
-console.log(Boolean({}));      // true — object rỗng vẫn truthy!
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-toan-tu-quyet-inh-huong.js`](examples/04-vi-du-2-toan-tu-quyet-inh-huong.js)
 
 ### Ví dụ 3: Bẫy kinh điển — kết quả không đoán trước
 
-```js
-console.log([] + []);         // ""     — both coerce to "" and concat
-console.log({} + []);         // 0      — {} parsed as empty block, then +[] → 0
-console.log([] + {});         // "[object Object]"
-console.log({} + {});         // "[object Object]" — parse {} as block
-console.log("9" > "10");      // true   — string comparison by character: '9' > '1'
-
-// Loophole: == bắt cả null và undefined
-const val = null;
-if (val == null) console.log("null or undefined"); // "null or undefined"
-
-// NaN propagation
-console.log(NaN + 1);         // NaN
-console.log("abc" - 1);       // NaN
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-bay-kinh-ien-ket-qua.js`](examples/05-vi-du-3-bay-kinh-ien-ket-qua.js)
 
 ### Ví dụ 4: Thực hành thực tế — validate form input
 
-```js
-function processUserInput(rawInput) {
-  // Bước 1: Kiểm tra truthiness (implicit coercion trong if)
-  if (!rawInput) {
-    return { error: "Input cannot be empty" };
-  }
-
-  // Bước 2: Explicit conversion — trim và chuyển thành number
-  const trimmed = String(rawInput).trim();
-  const numeric = Number(trimmed);
-
-  // Bước 3: Kiểm tra valid number
-  if (Number.isNaN(numeric)) {
-    return { error: "Input must be a valid number" };
-  }
-
-  // Bước 4: Validate range
-  if (!Number.isFinite(numeric)) {
-    return { error: "Input must be a finite number" };
-  }
-
-  return { value: numeric, raw: trimmed };
-}
-
-console.log(processUserInput("  42  "));
-// { value: 42, raw: "42" }
-
-console.log(processUserInput("abc"));
-// { error: "Input must be a valid number" }
-
-console.log(processUserInput(""));
-// { error: "Input cannot be empty" }
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-thuc-hanh-thuc-te-validate.js`](examples/06-vi-du-4-thuc-hanh-thuc-te-validate.js)
 
 ### Ví dụ 5: Coercion với đối tượng — valueOf vs toString
 
-```js
-const obj = {
-  valueOf() { return 42; },
-  toString() { return "42"; },
-};
-
-// Arithmetic → prefer valueOf
-console.log(obj + 1);         // 43 — obj.valueOf() = 42, then 42 + 1
-
-// String context → prefer toString
-console.log("Result: " + obj); // "Result: 42" — obj.toString() = "42"
-
-// Object without proper conversion
-const plainObj = { x: 1 };
-console.log(plainObj + 1);    // "1[object Object]" — toString() called
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-coercion-voi-oi-tuong-valueof.js`](examples/07-vi-du-5-coercion-voi-oi-tuong-valueof.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này mở rộng khung nhìn: ngoài explicit/implicit, còn 3 cách "gác kiểu" khác — từ TypeScript cho tới schema validation.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -189,7 +112,13 @@ console.log(plainObj + 1);    // "1[object Object]" — toString() called
 | **JSONSchema validation** | Schema-driven, self-documenting | Heavy setup for simple cases |
 | **Manual type checking** (`typeof`, `instanceof`) | Control exactly what types accepted | Verbose, must check every input |
 
+> **Cách đọc bảng này:** 5 dòng xếp từ "nhẹ nhất" xuống "nặng nhất" về công cụ — dự án càng nhiều người/lớn, càng nên đi xuống dưới.
+
+> **Tóm gọn 1 câu:** Bắt đầu với explicit conversion, lớn dần thì nâng cấp lên TypeScript/schema — dynamic typing không mâu thuẫn với việc kiểm soát kiểu.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "luật phòng cháy" 8 điều — áp dụng từ ngày đầu dự án sẽ tiết kiệm hàng chục giờ debug sau này.
 
 - **Production: ưu tiên explicit conversion** — `Number(value)` thay vì đinh ninh `+value` luôn đúng ý bạn.
 - **Luôn dùng `===`** trừ khi chủ định dùng `==` để bắt cả null và undefined (`value != null`).

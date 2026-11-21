@@ -6,9 +6,13 @@
 
 Our code must be as clean and easy to read as possible.
 
+Think of writing a letter: same content, but messy handwriting puts readers off. Code is the same — keep it tidy so others (and you in three months) can understand it.
+
 That is actually the art of programming – to take a complex task and code it in a way that is both correct and human-readable. A good code style greatly assists in that.
 
 ## [Syntax](#syntax)
+
+This section is the rulebook for "writing pretty code" — small rules that make code easier to read and harder to break.
 
 Here is a cheat sheet with some suggested rules (see below for more details):
 
@@ -21,6 +25,8 @@ There are no “you must” rules
 Nothing is set in stone here. These are style preferences, not religious dogmas.
 
 ### [Curly Braces](#curly-braces)
+
+This section answers: where should the `{` go, and when do we need braces at all.
 
 In most JavaScript projects curly braces are written in “Egyptian” style with the opening brace on the same line as the corresponding keyword – not on a new line. There should also be a space before the opening bracket, like this:
 
@@ -62,7 +68,11 @@ Here are the annotated variants so you can judge their readability for yourself:
 
 For a very brief code, one line is allowed, e.g. `if (cond) return null`. But a code block (the last variant) is usually more readable.
 
+> **One-line summary:** Always use "Egyptian style" braces (`{` on the same line), except when the statement is very short.
+
 ### [Line Length](#line-length)
+
+This section covers breaking long lines — nobody likes scrolling sideways to read code.
 
 No one likes to read a long horizontal line of code. It’s best practice to split them.
 
@@ -91,7 +101,11 @@ if (
 
 The maximum line length should be agreed upon at the team-level. It’s usually 80 or 120 characters.
 
+> **One-line summary:** Break long lines into short ones; teams usually agree on 80 or 120 characters as the limit.
+
 ### [Indents](#indents)
+
+This section explains two kinds of indentation: horizontal (leading spaces) and vertical (blank lines). Good indents let your eyes see the structure instantly.
 
 There are two types of indents:
 
@@ -131,7 +145,13 @@ There are two types of indents:
 
   Insert an extra newline where it helps to make the code more readable. There should not be more than nine lines of code without a vertical indentation.
 
+  Imagine code as a page of a book: a page with no paragraphs (blank lines) tires your eyes immediately.
+
+> **One-line summary:** Indent 2 (or 4) spaces horizontally for structure, and add blank lines vertically to split code into visible blocks.
+
 ### [Semicolons](#semicolons)
+
+This section settles the classic debate: should you end every line with a semicolon `;`.
 
 A semicolon should be present after each statement, even if it could possibly be skipped.
 
@@ -139,7 +159,11 @@ There are languages where a semicolon is truly optional and it is rarely used. I
 
 If you’re an experienced JavaScript programmer, you may choose a no-semicolon code style like [StandardJS](https://standardjs.com/). Otherwise, it’s best to use semicolons to avoid possible pitfalls. The majority of developers put semicolons.
 
+> **One-line summary:** Beginners should always write semicolons — they're cheap insurance against JavaScript's automatic line-break guessing.
+
 ### [Nesting Levels](#nesting-levels)
+
+This section shows how to avoid "nesting dolls" code — the deeper it goes, the harder it is to follow.
 
 Try to avoid nesting code too many levels deep.
 
@@ -207,7 +231,13 @@ function pow(x, n) {
 
 The second one is more readable because the “special case” of `n < 0` is handled early on. Once the check is done we can move on to the “main” code flow without the need for additional nesting.
 
+This trick is called "early return": deal with the odd case first and exit, so the main part of the code stays flat instead of being buried inside an `else`.
+
+> **One-line summary:** Reduce nesting by handling special cases first with an early `return`/`continue`, keeping the main flow flat and readable.
+
 ## [Function Placement](#function-placement)
+
+This section answers: where should helper functions live — before or after the code that uses them.
 
 If you are writing several “helper” functions and the code that uses them, there are three ways to organize the functions.
 
@@ -259,7 +289,11 @@ Most of time, the second variant is preferred.
 
 That’s because when reading code, we first want to know *what it does*. If the code goes first, then it becomes clear from the start. Then, maybe we won’t need to read the functions at all, especially if their names are descriptive of what they actually do.
 
+> **One-line summary:** Put the main code first and helper functions below — readers learn "what" before "how".
+
 ## [Style Guides](#style-guides)
+
+This section introduces style guides — a shared rulebook for writing code, like the house rules everyone in a flat agrees on.
 
 A style guide contains general rules about “how to write” code, e.g. which quotes to use, how many spaces to indent, the maximal line length, etc. A lot of minor things.
 
@@ -277,7 +311,11 @@ Some popular choices:
 
 If you’re a novice developer, start with the cheat sheet at the beginning of this chapter. Then you can browse other style guides to pick up more ideas and decide which one you like best.
 
+> **One-line summary:** A shared style guide makes the whole team's code look like one person wrote it; pick an existing famous guide instead of inventing one.
+
 ## [Automated Linters](#automated-linters)
+
+This section introduces linters — tools that automatically check code style and typos, like a spell-checker for code.
 
 Linters are tools that can automatically check the style of your code and make improving suggestions.
 
@@ -323,13 +361,19 @@ It is also possible to download style rule sets from the web and extend them ins
 
 Also certain IDEs have built-in linting, which is convenient but not as customizable as ESLint.
 
+> **One-line summary:** A linter automatically checks style and even typos in names; ESLint is the most popular choice.
+
 ## [Summary](#summary)
+
+This section nails down the spirit of the chapter: every rule exists to serve the reader of the code.
 
 All syntax rules described in this chapter (and in the style guides referenced) aim to increase the readability of your code. All of them are debatable.
 
 When we think about writing “better” code, the questions we should ask ourselves are: “What makes the code more readable and easier to understand?” and “What can help us avoid errors?” These are the main things to keep in mind when choosing and debating code styles.
 
 Reading popular style guides will allow you to keep up to date with the latest ideas about code style trends and best practices.
+
+> **One-line summary:** Every style rule serves one goal: code that's easier to read and harder to break.
 
 ---
 
@@ -342,6 +386,8 @@ Reading popular style guides will allow you to keep up to date with the latest i
 ### [Bad style](#bad-style)
 
 importance: 4
+
+Practice spotting style mistakes: find what's wrong with the code below, then clean it up.
 
 What’s wrong with the code style below?
 
@@ -415,3 +461,5 @@ if (n <= 0) {
   alert( pow(x, n) );
 }
 ```
+
+> **One-line summary:** The main sins: missing spaces, `{` on its own line, and missing semicolons — the fixed version applies the chapter's rules.

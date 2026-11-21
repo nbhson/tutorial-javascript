@@ -4,17 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-*Iterable* objects are a generalization of arrays. That’s a concept that allows us to make any object useable in a `for..of` loop.
+*Iterable* objects are a generalization of arrays. Think of an iterable like a vending machine: you press the button (`for..of`) and it hands you one item at a time. Any object can become iterable, so any object can be used in a `for..of` loop.
 
-Of course, Arrays are iterable. But there are many other built-in objects, that are iterable as well. For instance, strings are also iterable.
+Arrays are iterable, of course. But many other built-in objects are iterable too. Strings, for example.
 
-If an object isn’t technically an array, but represents a collection (list, set) of something, then `for..of` is a great syntax to loop over it, so let’s see how to make it work.
+If an object isn't technically an array, but represents a collection (a list, a set) of something, `for..of` is a great syntax to loop over it. Let's see how to make it work.
 
 ## [Symbol.iterator](#symbol-iterator)
 
-We can easily grasp the concept of iterables by making one of our own.
+This section shows how to build our own iterable, step by step. It matters because once you build one, the whole idea "clicks".
 
-For instance, we have an object that is not an array, but looks suitable for `for..of`.
+Imagine we have an object that is not an array, but looks like a good fit for `for..of`.
 
 Like a `range` object that represents an interval of numbers:
 
@@ -28,14 +28,16 @@ let range = {
 // for(let num of range) ... num=1,2,3,4,5
 ```
 
-To make the `range` object iterable (and thus let `for..of` work) we need to add a method to the object named `Symbol.iterator` (a special built-in symbol just for that).
+To make the `range` object iterable (and let `for..of` work), we add a method named `Symbol.iterator` to it. That's a special built-in symbol made just for this job.
+
+The contract is simple, like a handshake between the loop and the object:
 
 1. When `for..of` starts, it calls that method once (or errors if not found). The method must return an *iterator* – an object with the method `next`.
 2. Onward, `for..of` works *only with that returned object*.
 3. When `for..of` wants the next value, it calls `next()` on that object.
-4. The result of `next()` must have the form `{done: Boolean, value: any}`, where `done=true` means that the loop is finished, otherwise `value` is the next value.
+4. The result of `next()` must have the form `{done: Boolean, value: any}`, where `done=true` means the loop is finished, otherwise `value` is the next value.
 
-Here’s the full implementation for `range` with remarks:
+Here's the full implementation for `range` with remarks:
 
 ```
 let range = {
@@ -70,14 +72,16 @@ for (let num of range) {
 }
 ```
 
-Please note the core feature of iterables: separation of concerns.
+> **One-line summary:** Adding a `Symbol.iterator` method that returns an object with `next()` is all it takes to make any object work with `for..of`.
+
+Please note the core feature of iterables: separation of concerns. Think of it like a book and a bookmark being two different things.
 
 - The `range` itself does not have the `next()` method.
-- Instead, another object, a so-called “iterator” is created by the call to `range[Symbol.iterator]()`, and its `next()` generates values for the iteration.
+- Instead, another object, a so-called "iterator", is created by the call to `range[Symbol.iterator]()`, and its `next()` generates values for the iteration.
 
 So, the iterator object is separate from the object it iterates over.
 
-Technically, we may merge them and use `range` itself as the iterator to make the code simpler.
+Technically, we may merge them and use `range` itself as the iterator. That makes the code simpler.
 
 Like this:
 
@@ -105,21 +109,25 @@ for (let num of range) {
 }
 ```
 
-Now `range[Symbol.iterator]()` returns the `range` object itself: it has the necessary `next()` method and remembers the current iteration progress in `this.current`. Shorter? Yes. And sometimes that’s fine too.
+Now `range[Symbol.iterator]()` returns the `range` object itself: it has the necessary `next()` method and remembers the current iteration progress in `this.current`. Shorter? Yes. And sometimes that's fine too.
 
-The downside is that now it’s impossible to have two `for..of` loops running over the object simultaneously: they’ll share the iteration state, because there’s only one iterator – the object itself. But two parallel for-ofs is a rare thing, even in async scenarios.
+The downside: you can't have two `for..of` loops running over the object at the same time. They'd share the same iteration state, because there's only one iterator – the object itself. Two parallel for-ofs are rare, though, even in async scenarios.
 
 Infinite iterators
 
-Infinite iterators are also possible. For instance, the `range` becomes infinite for `range.to = Infinity`. Or we can make an iterable object that generates an infinite sequence of pseudorandom numbers. Also can be useful.
+Infinite iterators are also possible. For instance, `range` becomes infinite for `range.to = Infinity`. We can also make an iterable that generates an infinite sequence of pseudorandom numbers. That can be useful too.
 
-There are no limitations on `next`, it can return more and more values, that’s normal.
+There are no limitations on `next`: it can return more and more values, that's normal.
 
-Of course, the `for..of` loop over such an iterable would be endless. But we can always stop it using `break`.
+Of course, a `for..of` loop over such an iterable would be endless. But we can always stop it using `break` — like hanging up a phone call when we've heard enough.
+
+> **One-line summary:** An iterator may produce values forever; `break` is how you step off the ride.
 
 ## [String is iterable](#string-is-iterable)
 
-Arrays and strings are most widely used built-in iterables.
+This section shows the two iterables you'll meet most often. Strings behave like a row of letters you can walk through one by one.
+
+Arrays and strings are the most widely used built-in iterables.
 
 For a string, `for..of` loops over its characters:
 
@@ -130,7 +138,7 @@ for (let char of "test") {
 }
 ```
 
-And it works correctly with surrogate pairs!
+And it works correctly with surrogate pairs! (Those are rare symbols like emoji, stored as two internal "half characters" — the loop still treats them as one.)
 
 ```
 let str = '𝒳😂';
@@ -139,11 +147,13 @@ for (let char of str) {
 }
 ```
 
+> **One-line summary:** Strings are iterable, and `for..of` even handles emoji and other surrogate pairs correctly.
+
 ## [Calling an iterator explicitly](#calling-an-iterator-explicitly)
 
-For deeper understanding, let’s see how to use an iterator explicitly.
+This section shows how to drive an iterator by hand. Do it once and the loop magic stops being magic.
 
-We’ll iterate over a string in exactly the same way as `for..of`, but with direct calls. This code creates a string iterator and gets values from it “manually”:
+We'll iterate over a string exactly the same way `for..of` does, but with direct calls. This code creates a string iterator and gets values from it "manually":
 
 ```
 let str = "Hello";
@@ -160,24 +170,26 @@ while (true) {
 }
 ```
 
-That is rarely needed, but gives us more control over the process than `for..of`. For instance, we can split the iteration process: iterate a bit, then stop, do something else, and then resume later.
+You rarely need this, but it gives more control than `for..of`. For instance, you can split the iteration: iterate a bit, stop, do something else, then resume later — like pausing a movie.
+
+> **One-line summary:** Calling `next()` by hand reproduces `for..of`, but lets you pause and resume whenever you like.
 
 ## [Iterables and array-likes](#array-like)
 
-Two official terms look similar, but are very different. Please make sure you understand them well to avoid the confusion.
+This section separates two look-alike terms. Mixing them up causes real bugs, so it's worth two minutes.
 
 - *Iterables* are objects that implement the `Symbol.iterator` method, as described above.
-- *Array-likes* are objects that have indexes and `length`, so they look like arrays.
+- *Array-likes* are objects that have indexes and `length`, so they look like arrays — like a photocopy of an array: same shape, no moving parts.
 
-When we use JavaScript for practical tasks in a browser or any other environment, we may meet objects that are iterables or array-likes, or both.
+In day-to-day JavaScript, we meet objects that are iterables or array-likes, or both.
 
 For instance, strings are both iterable (`for..of` works on them) and array-like (they have numeric indexes and `length`).
 
-But an iterable may not be array-like. And vice versa an array-like may not be iterable.
+But an iterable may not be array-like. And vice versa, an array-like may not be iterable.
 
-For example, the `range` in the example above is iterable, but not array-like, because it does not have indexed properties and `length`.
+For example, the `range` above is iterable but not array-like: it has no indexed properties and no `length`.
 
-And here’s the object that is array-like, but not iterable:
+Here's an object that is array-like but not iterable:
 
 ```
 let arrayLike = { // has indexes and length => array-like
@@ -190,11 +202,15 @@ let arrayLike = { // has indexes and length => array-like
 for (let item of arrayLike) {}
 ```
 
-Both iterables and array-likes are usually *not arrays*, they don’t have `push`, `pop` etc. That’s rather inconvenient if we have such an object and want to work with it as with an array. E.g. we would like to work with `range` using array methods. How to achieve that?
+Both iterables and array-likes are usually *not arrays*: they lack `push`, `pop` and friends. That's inconvenient if we want to treat such an object as an array. Say we want to use array methods on `range` — how?
+
+> **One-line summary:** "Iterable" means `for..of` works; "array-like" means it has indexes and `length` — and an object can be either, both, or neither.
 
 ## [Array.from](#array-from)
 
-There’s a universal method [Array.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from) that takes an iterable or array-like value and makes a “real” `Array` from it. Then we can call array methods on it.
+This section introduces the bridge between those objects and real arrays. It's the tool you'll reach for most often here.
+
+There's a universal method, [Array.from](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/from), that takes an iterable or array-like value and makes a "real" `Array` from it — like pouring loose candy into a proper box. Then array methods work on it.
 
 For instance:
 
@@ -209,7 +225,7 @@ let arr = Array.from(arrayLike); // (*)
 alert(arr.pop()); // World (method works)
 ```
 
-`Array.from` at the line `(*)` takes the object, examines it for being an iterable or array-like, then makes a new array and copies all items to it.
+At the line `(*)`, `Array.from` takes the object, checks whether it's an iterable or array-like, makes a new array, and copies all items over.
 
 The same happens for an iterable:
 
@@ -219,13 +235,13 @@ let arr = Array.from(range);
 alert(arr); // 1,2,3,4,5 (array toString conversion works)
 ```
 
-The full syntax for `Array.from` also allows us to provide an optional “mapping” function:
+The full syntax for `Array.from` also allows an optional "mapping" function:
 
 ```
 Array.from(obj[, mapFn, thisArg])
 ```
 
-The optional second argument `mapFn` can be a function that will be applied to each element before adding it to the array, and `thisArg` allows us to set `this` for it.
+The optional second argument `mapFn` is a function applied to each element before it goes into the array, and `thisArg` sets `this` for it. It's like having a helper stamp each item as it enters the box.
 
 For instance:
 
@@ -251,9 +267,9 @@ alert(chars[1]); // 😂
 alert(chars.length); // 2
 ```
 
-Unlike `str.split`, it relies on the iterable nature of the string and so, just like `for..of`, correctly works with surrogate pairs.
+Unlike `str.split`, it relies on the iterable nature of the string — so, just like `for..of`, it handles surrogate pairs correctly.
 
-Technically here it does the same as:
+Technically it does the same as:
 
 ```
 let str = '𝒳😂';
@@ -268,7 +284,7 @@ alert(chars);
 
 …But it is shorter.
 
-We can even build surrogate-aware `slice` on it:
+We can even build a surrogate-aware `slice` on it:
 
 ```
 function slice(str, start, end) {
@@ -283,6 +299,8 @@ alert( slice(str, 1, 3) ); // 😂𩷶
 alert( str.slice(1, 3) ); // garbage (two pieces from different surrogate pairs)
 ```
 
+> **One-line summary:** `Array.from` converts any iterable or array-like into a real array, with an optional per-item mapping function.
+
 ## [Summary](#summary)
 
 Objects that can be used in `for..of` are called *iterable*.
@@ -296,6 +314,8 @@ Objects that can be used in `for..of` are called *iterable*.
 
 Objects that have indexed properties and `length` are called *array-like*. Such objects may also have other properties and methods, but lack the built-in methods of arrays.
 
-If we look inside the specification – we’ll see that most built-in methods assume that they work with iterables or array-likes instead of “real” arrays, because that’s more abstract.
+If we look inside the specification, most built-in methods assume they work with iterables or array-likes instead of "real" arrays, because that's more abstract.
 
 `Array.from(obj[, mapFn, thisArg])` makes a real `Array` from an iterable or array-like `obj`, and we can then use array methods on it. The optional arguments `mapFn` and `thisArg` allow us to apply a function to each item.
+
+> **One-line summary:** Iterable = works with `for..of`; array-like = has indexes and `length`; `Array.from` turns either one into a real array.

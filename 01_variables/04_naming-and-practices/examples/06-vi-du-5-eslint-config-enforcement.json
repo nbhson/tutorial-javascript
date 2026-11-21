@@ -1,0 +1,10 @@
+// .eslintrc.json
+{
+  "rules": {
+    "camelcase": ["error", { "properties": "always" }],
+    "prefer-const": "error",
+    "no-var": "error",
+    "no-undef": "error",
+    "no-shadow": "warn"
+  }
+}

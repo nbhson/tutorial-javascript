@@ -18,9 +18,15 @@ Nhưng cuối cùng scripts trở nên phức tạp hơn, vì vậy community đ
 
 Bây giờ tất cả chúng dần trở thành một phần của lịch sử, nhưng chúng ta vẫn có thể tìm thấy chúng trong các scripts cũ.
 
+Hãy hình dung modules như các ngăn kéo tủ: mỗi ngăn đựng một nhóm đồ riêng (một class, một bộ hàm), muốn dùng đồ ở ngăn khác thì phải "mượn" rõ ràng qua `import`.
+
 Hệ thống module cấp ngôn ngữ xuất hiện trong standard vào năm 2015, dần dần phát triển kể từ đó, và bây giờ được hỗ trợ bởi tất cả các trình duyệt chính và trong Node.js. Vì vậy chúng ta sẽ nghiên cứu các module JavaScript hiện đại từ bây giờ.
 
+> **Tóm gọn 1 câu:** Ứng dụng lớn cần chia thành nhiều file (modules), và JavaScript hiện đại có sẵn cú pháp `import/export` cho việc đó.
+
 ## [Module là gì?](#what-is-a-module)
+
+Mục này trả lời câu hỏi cơ bản nhất: module là cái gì và dùng với nhau ra sao.
 
 Một module chỉ là một file. Một script là một module. Đơn giản như vậy.
 
@@ -83,15 +89,27 @@ Modules chỉ hoạt động qua HTTP(s), không hoạt động local
 
 Nếu bạn cố mở một web-page local, qua protocol `file://`, bạn sẽ thấy rằng các directive `import/export` không hoạt động. Hãy sử dụng một local web-server, chẳng hạn như [static-server](https://www.npmjs.com/package/static-server#getting-started) hoặc sử dụng capability "live server" của editor của bạn, chẳng hạn như VS Code [Live Server Extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) để test modules.
 
+Tưởng tượng như việc chỉ giao hàng qua bưu điện: module chỉ được giao khi có "đường bưu điện" (HTTP). Mở file thẳng từ ổ đĩa thì không có đường đó.
+
+> **Tóm gọn 1 câu:** Module = một file, dùng `export` để cho mượn và `import` để mượn; cần `<script type="module">` và phải chạy qua web server.
+
 ## [Các tính năng cốt lõi của module](#core-module-features)
+
+Mục này liệt kê những khác biệt quan trọng giữa module và script thường.
 
 Có gì khác biệt trong modules, so với các script "thông thường"?
 
 Có các core features, hợp lệ cho cả browser và server-side JavaScript.
 
+> **Tóm gọn 1 câu:** Module khác script thường ở vài điểm cốt lõi: strict mode, scope riêng, chạy một lần — xem từng mục dưới đây.
+
 ### [Luôn luôn "use strict"]( #always-use-strict)
 
+Mục này nói về rule đầu tiên: module luôn chạy ở chế độ nghiêm ngặt.
+
 Modules luôn hoạt động trong strict mode. Ví dụ, gán cho một undeclared variable sẽ gây lỗi.
+
+Strict mode giống việc dọn nhà theo quy tắc khắt khe: quên khai báo biến là bị "la" ngay, thay vì âm thầm tạo biến global.
 
 ```
 <script type="module">
@@ -99,9 +117,15 @@ Modules luôn hoạt động trong strict mode. Ví dụ, gán cho một undecla
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Trong module, strict mode luôn bật — quên khai báo biến là lỗi ngay.
+
 ### [Scope cấp module](#module-level-scope)
 
+Mục này cho thấy mỗi module có "vùng riêng" cho biến của mình.
+
 Mỗi module có scope top-level riêng. Nói cách khác, các variables và functions top-level từ một module không được thấy trong các scripts khác.
+
+Giống như mỗi căn hộ có chìa khóa riêng: đồ trong nhà này, nhà kia không tự nhìn thấy được.
 
 Trong ví dụ dưới đây, hai scripts được import, và `hello.js` cố gắng sử dụng variable `user` được khai báo trong `user.js`. Nó thất bại, vì đó là một module riêng biệt (bạn sẽ thấy lỗi trong console):
 
@@ -182,9 +206,15 @@ Sau đó tất cả scripts sẽ thấy nó, cả với `type="module"` và khô
 
 Tuy nhiên, việc tạo các global variables như vậy bị coi là không nên. Xin hãy cố tránh chúng.
 
+> **Tóm gọn 1 câu:** Mỗi module có scope riêng; muốn chia sẻ thì phải `export`/`import`, đừng lạm dụng biến global.
+
 ### [Mã module chỉ được evaluate lần đầu tiên khi được import](#a-module-code-is-evaluated-only-the-first-time-when-imported)
 
+Mục này nói về rule "chạy một lần": module chỉ được thực thi một lần dù nhiều nơi import.
+
 Nếu cùng một module được import vào nhiều module khác, mã của nó được thực thi chỉ một lần, trong lần import đầu tiên. Sau đó các exports của nó được chuyển đến tất cả các importers tiếp theo.
+
+Giống như một bài thuyết trình chỉ trình chiếu một lần rồi phát bản sao: người đến sau xem bản chụp, không diễn lại từ đầu.
 
 Việc evaluate một lần có các hậu quả quan trọng, mà chúng ta nên nhận thức.
 
@@ -285,6 +315,8 @@ import {sayHi} from './admin.js';
 sayHi(); // Sẵn sàng phục vụ, Pete!
 ```
 
+> **Tóm gọn 1 câu:** Module chỉ chạy một lần dù import bao nhiêu lần — mọi nơi đều dùng chung một bản exports, nên ta có thể "cấu hình" module từ ngoài.
+
 ### [import.meta](#import-meta)
 
 Đối tượng `import.meta` chứa thông tin về module hiện tại.
@@ -297,6 +329,8 @@ Nội dung của nó phụ thuộc vào environment. Trong trình duyệt, nó c
   // cho một inline script - URL của trang HTML hiện tại
 </script>
 ```
+
+> **Tóm gọn 1 câu:** `import.meta` là "thẻ căn cước" của module — trong browser nó cho biết module này ở URL nào.
 
 ### [Trong một module, "this" là undefined](#in-a-module-this-is-undefined)
 
@@ -316,11 +350,15 @@ So sánh nó với các script không phải module, nơi `this` là global obje
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Top-level `this` trong module là `undefined`, khác với script thường nơi `this` là `window`.
+
 ## [Tính năng riêng của browser](#browser-specific-features)
 
 Cũng có một số differences browser-specific của các script với `type="module"` so với các script thông thường.
 
 Bạn có thể bỏ qua phần này bây giờ nếu bạn đọc lần đầu, hoặc nếu bạn không sử dụng JavaScript trong một browser.
+
+> **Tóm gọn 1 câu:** Phần này nói về vài hành vi đặc biệt của module trong browser — có thể đọc sau nếu chưa cần.
 
 ### [Module scripts được deferred](#module-scripts-are-deferred)
 
@@ -358,6 +396,8 @@ Xin lưu ý: script thứ hai thực sự chạy trước script đầu tiên! V
 
 Khi sử dụng modules, chúng ta nên nhận thức rằng trang HTML xuất hiện khi nó load, và JavaScript modules chạy sau đó, vì vậy user có thể thấy trang trước khi JavaScript application sẵn sàng. Một số functionality có thể không hoạt động noch. Chúng ta nên đặt "loading indicators", hoặc đảm bảo rằng visitor sẽ không bị nhầm lẫn bởi điều đó.
 
+> **Tóm gọn 1 câu:** Module script luôn chờ HTML load xong mới chạy, nên nó "nhìn thấy" được cả trang — nhưng user có thể thấy trang trước khi JS sẵn sàng.
+
 ### [Async works trên inline scripts](#async-works-on-inline-scripts)
 
 Đối với non-module scripts, attribute `async` chỉ hoạt động trên các external scripts. Async scripts chạy ngay lập tức khi sẵn sàng, độc lập với các scripts khác hoặc document HTML.
@@ -380,6 +420,8 @@ Nó thực hiện import (fetch `./analytics.js`) và chạy khi sẵn sàng, ng
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Với module, `async` dùng được cả trên inline script — chạy ngay khi sẵn sàng, không chờ ai, hợp với counter hay quảng cáo.
+
 ### [External scripts](#external-scripts)
 
 Các external scripts có `type="module"` khác biệt ở hai aspects:
@@ -401,6 +443,8 @@ Các external scripts có `type="module"` khác biệt ở hai aspects:
 
    Điều đó đảm bảo security tốt hơn theo mặc định.
 
+> **Tóm gọn 1 câu:** External module script cùng `src` chỉ chạy một lần, và lấy script từ site khác thì server đó phải cho phép qua CORS.
+
 ### [Không cho phép "bare" modules](#no-bare-modules-allowed)
 
 Trong trình duyệt, `import` phải nhận được một URL tương đối hoặc tuyệt đối. Các modules không có bất kỳ path nào được gọi là "bare" modules. Các modules như vậy không được phép trong `import`.
@@ -413,6 +457,8 @@ import {sayHi} from 'sayHi'; // Error, "bare" module
 ```
 
 Một số environments, như Node.js hoặc bundle tools cho phép bare modules, không có path nào, vì chúng có cách riêng để tìm modules và hooks để fine-tune chúng. Nhưng browsers chưa hỗ trợ bare modules.
+
+> **Tóm gọn 1 câu:** Trong browser, `import` phải kèm đường dẫn rõ ràng (`'./sayHi.js'`) — không được import tên trơ trọi như `'sayHi'`.
 
 ### [Compatibility, "nomodule"](#compatibility-nomodule)
 
@@ -428,6 +474,8 @@ Các trình duyệt cũ không hiểu `type="module"`. Các scripts của một 
   alert("Old browsers bỏ qua script với type=module không xác định, nhưng thực thi cái này.");
 </script>
 ```
+
+> **Tóm gọn 1 câu:** Browser cũ không hiểu `type="module"`; dùng `nomodule` để đưa cho chúng bản script dự phòng.
 
 ## [Công cụ build](#build-tools)
 
@@ -456,6 +504,8 @@ Nếu chúng ta sử dụng bundle tools, thì vì scripts được bundle toget
 
 Tuy nhiên, native modules cũng có thể sử dụng được. Vì vậy chúng ta sẽ không sử dụng Webpack ở đây: bạn có thể cấu hình nó sau này.
 
+> **Tóm gọn 1 câu:** Thực tế người ta dùng bundler (Webpack...) gộp modules thành một file sẵn sàng cho production, còn browser chỉ cần hiểu `import/export` thuần.
+
 ## [Tóm tắt](#summary)
 
 Để tóm tắt, các concepts core là:
@@ -474,3 +524,5 @@ Khi chúng ta sử dụng modules, mỗi module implement functionality và expo
 Trong production, mọi người thường sử dụng các bundlers như [Webpack](https://webpack.js.org) để bundle các modules together vì performance và các lý do khác.
 
 Ở chương tiếp theo chúng ta sẽ xem thêm các ví dụ về modules, và làm thế nào các thứ có thể được export/import.
+
+> **Tóm gọn 1 câu:** Module là file có scope riêng, luôn strict, chạy một lần và trao đổi qua `import/export` — trong production thường được gộp bằng bundler.

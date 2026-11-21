@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Cookies là những chuỗi dữ liệu nhỏ được lưu trữ trực tiếp trong trình duyệt. Chúng là một phần của giao thức HTTP, được định nghĩa bởi đặc tả [RFC 6265](https://tools.ietf.org/html/rfc6265).
+Cookies là những mẩu dữ liệu nhỏ lưu ngay trong trình duyệt. Hãy tưởng tượng chúng như thẻ quà tặng đựng trong túi bạn: đi đến đâu, bạn mang theo đến đó.
 
-Cookies thường được đặt bởi máy chủ web qua HTTP header `Set-Cookie` trong phản hồi. Sau đó, trình duyệt tự động thêm chúng vào (gần như) mọi request tới cùng domain bằng HTTP header `Cookie`.
+Chúng là một phần của giao thức HTTP, được định nghĩa bởi đặc tả [RFC 6265](https://tools.ietf.org/html/rfc6265).
+
+Cookies thường được đặt bởi máy chủ web qua HTTP header `Set-Cookie` trong phản hồi. Sau đó, trình duyệt tự động thêm chúng vào (gần như) mọi request tới cùng domain bằng HTTP header `Cookie`. Nghĩa là bạn không cần "rước" thẻ quà tặng — nó tự hiện ra mỗi lần ghé cửa hàng quen.
 
 Một trong những trường hợp sử dụng phổ biến nhất là xác thực:
 
@@ -20,6 +22,8 @@ Có nhiều điều đáng chú ý về cookies và các thuộc tính của ch�
 
 ## [Đọc từ document.cookie](#reading-from-document-cookie)
 
+Mục này cho biết cách xem các cookie đang có. Đây là bước đầu để làm quen với `document.cookie`.
+
 Trình duyệt của bạn có lưu trữ cookie nào từ trang web này không? Hãy cùng xem:
 
 ```
@@ -28,15 +32,19 @@ Trình duyệt của bạn có lưu trữ cookie nào từ trang web này không
 alert( document.cookie ); // cookie1=value1; cookie2=value2;...
 ```
 
-Giá trị của `document.cookie` gồm các cặp `name=value`, ngăn cách bằng `;`. Mỗi cặp là một cookie riêng biệt.
+Giá trị của `document.cookie` gồm các cặp `name=value`, ngăn cách bằng `;`. Mỗi cặp là một cookie riêng biệt. Nó giống một chuỗi khóa treo tường: "tên" gắn với "móc khóa" bằng dấu `=`.
 
 Để tìm một cookie cụ thể, chúng ta có thể tách `document.cookie` bằng `;`, sau đó tìm đúng tên. Chúng ta có thể dùng biểu thức chính quy hoặc các phương thức mảng để làm điều đó.
 
 Chúng ta để lại việc này như một bài tập cho người đọc. Ngoài ra, ở cuối chương, bạn sẽ tìm thấy các hàm tiện ích để thao tác với cookies.
 
+> **Tóm gọn 1 câu:** `document.cookie` là một chuỗi gồm nhiều cặp `name=value` nối bằng dấu `;` — tách chuỗi ra là tìm được cookie cần.
+
 ## [Viết vào document.cookie](#writing-to-document-cookie)
 
-Chúng ta có thể viết vào `document.cookie`. Nhưng nó không phải là thuộc tính dữ liệu, mà là [accessor (getter/setter)](/property-accessors). Việc gán giá trị cho nó được xử lý đặc biệt.
+Mục này nói về cách đặt cookie. Điểm cần nhớ: thao tác viết không xóa các cookie khác.
+
+Chúng ta có thể viết vào `document.cookie`. Nhưng nó không phải là thuộc tính dữ liệu, mà là [accessor (getter/setter)](/property-accessors). Việc gán giá trị cho nó được xử lý đặc biệt. Hãy hình dung: thay vì mở hòm thư lấy đồ ra, bạn "gọi cửa" và người đưa thư tự xử lý giúp bạn.
 
 **Thao tác viết vào `document.cookie` chỉ cập nhật cookie được nêu trong nó và không đụng chạm đến các cookie khác.**
 
@@ -49,7 +57,7 @@ alert(document.cookie); // show all cookies
 
 Nếu bạn chạy, bạn có thể thấy nhiều cookie. Đó là vì thao tác `document.cookie=` không ghi đè toàn bộ cookies. Nó chỉ đặt cookie `user` được nêu.
 
-Về mặt kỹ thuật, tên và giá trị có thể chứa bất kỳ ký tự nào. Để giữ định dạng hợp lệ, chúng nên được escape bằng hàm `encodeURIComponent` có sẵn:
+Về mặt kỹ thuật, tên và giá trị có thể chứa bất kỳ ký tự nào. Để giữ định dạng hợp lệ, chúng nên được escape bằng hàm `encodeURIComponent` có sẵn. Nó giống việc "gói đồ lễ kính cẩn" trước khi gửi, để ký tự đặc biệt không làm vỡ định dạng.
 
 ```
 // special characters (spaces) need encoding
@@ -70,6 +78,8 @@ Có một vài hạn chế:
 - Cặp `name=value`, sau `encodeURIComponent`, không nên vượt quá 4KB. Vì vậy chúng ta không thể lưu bất kỳ thứ gì quá lớn trong cookie.
 - Tổng số cookie trên mỗi domain bị giới hạn ở khoảng 20+, giới hạn cụ thể phụ thuộc vào trình duyệt.
 
+> **Tóm gọn 1 câu:** Cookie nhỏ là vậy: viết từng cái một, mỗi cặp tối đa 4KB, mỗi domain khoảng 20+ cookie.
+
 Cookies có nhiều thuộc tính, nhiều trong số đó quan trọng và nên được đặt.
 
 Các thuộc tính được liệt kê sau `key=value`, ngăn cách bằng `;`, như sau:
@@ -78,11 +88,15 @@ Các thuộc tính được liệt kê sau `key=value`, ngăn cách bằng `;`, 
 document.cookie = "user=John; path=/; expires=Tue, 19 Jan 2038 03:14:07 GMT"
 ```
 
+> **Tóm gọn 1 câu:** Thuộc tính cookie là "cấu hình" gắn kèm sau giá trị, mỗi cái ngăn bởi dấu `;`.
+
 ## [domain](#domain)
+
+Mục này giới hạn cookie truy cập được từ đâu. Thuộc tính đầu tiên và quan trọng nhất: địa chỉ "nhà" của cookie.
 
 - **`domain=site.com`**
 
-Domain định nghĩa nơi cookie có thể được truy cập. Tuy nhiên, trên thực tế có những hạn chế. Chúng ta không thể đặt bất kỳ domain nào.
+Domain định nghĩa nơi cookie có thể được truy cập. Tuy nhiên, trên thực tế có những hạn chế. Chúng ta không thể đặt bất kỳ domain nào — giống như bạn không thể tự ấn định thẻ quà tặng dùng được ở cửa hàng đối thủ.
 
 **Không có cách nào để cookie có thể được truy cập từ domain cấp 2 khác, vì vậy `other.com` sẽ không bao giờ nhận được cookie được đặt tại `site.com`.**
 
@@ -123,17 +137,25 @@ Về mặt lịch sử, `domain=.site.com` (với dấu chấm trước `site.co
 
 Tóm lại, thuộc tính `domain` cho phép cookie được truy cập tại các subdomain.
 
+> **Tóm gọn 1 câu:** Cookie mặc định chỉ thấy tại domain đặt nó — muốn subdomain cũng thấy, hãy đặt rõ `domain=site.com`.
+
 ## [path](#path)
+
+Mục này hẹp hơn nữa: giới hạn theo thư mục trên trang web. Nếu `domain` là "nhà", thì `path` là "căn phòng".
 
 - **`path=/mypath`**
 
 Tiền tố path trong URL phải là tuyệt đối. Nó khiến cookie có thể được truy cập cho các trang dưới path đó. Mặc định, đó là path hiện tại.
 
-Nếu cookie được đặt với `path=/admin`, nó hiển thị trên các trang `/admin` và `/admin/something`, nhưng không phải tại `/home`, `/home/admin` hoặc `/`.
+Nếu cookie được đặt với `path=/admin`, nó hiển thị trên các trang `/admin` và `/admin/something`, nhưng không phải tại `/home`, `/home/admin` hoặc `/`. Giống chìa khóa chỉ mở phòng họp, không mở phòng khách.
 
 Thông thường, chúng ta nên đặt `path` thành gốc: `path=/` để cookie có thể được truy cập từ tất cả trang của website. Nếu thuộc tính này không được đặt, giá trị mặc định được tính bằng [phương pháp này](https://developer.mozilla.org/en-US/docs/Web/HTTP/Cookies#path_default_value).
 
+> **Tóm gọn 1 câu:** `path` giới hạn cookie theo "thư mục" trên site — dùng `path=/` để cookie hiện ở mọi trang.
+
 ## [expires, max-age](#expires-max-age)
+
+Mục này quyết định cookie "sống" bao lâu. Không đặt gì, cookie chết khi đóng trình duyệt — như vé xem phim hết giá trị sau suất chiếu.
 
 Mặc định, nếu cookie không có một trong các thuộc tính này, nó sẽ biến mất khi trình duyệt/cửa sổ tab đóng lại. Những cookie như vậy được gọi là "session cookies".
 
@@ -152,7 +174,7 @@ date = date.toUTCString();
 document.cookie = "user=John; expires=" + date;
 ```
 
-Nếu chúng ta đặt `expires` thành ngày trong quá khứ, cookie sẽ bị xóa.
+Nếu chúng ta đặt `expires` thành ngày trong quá khứ, cookie sẽ bị xóa. Đây chính là "chiêu" xóa cookie: đóng dấu hết hạn vào quá khứ.
 
 - **`max-age=3600`**
 
@@ -168,7 +190,11 @@ document.cookie = "user=John; max-age=3600";
 document.cookie = "user=John; max-age=0";
 ```
 
+> **Tóm gọn 1 câu:** Muốn cookie sống qua nhiều lần mở trình duyệt, hãy đặt `expires` hoặc `max-age`; ngược lại nó là "cookie phiên" chết ngay khi đóng tab.
+
 ## [secure](#secure)
+
+Mục này thêm khóa bảo mật đầu tiên: chỉ gửi qua HTTPS. Nếu cookie chứa thông tin nhạy cảm, đây là thuộc tính nên có.
 
 - **`secure`**
 
@@ -186,7 +212,11 @@ Với thuộc tính này, nếu cookie được đặt bởi `https://site.com`,
 document.cookie = "user=John; secure";
 ```
 
+> **Tóm gọn 1 câu:** Cờ `secure` buộc cookie chỉ đi trên đường HTTPS "có mái che", không bao giờ đi đường HTTP trần trụi.
+
 ## [samesite](#samesite)
+
+Mục này nói về thuộc tính bảo mật quan trọng nhất của cookie hiện đại. Nó chặn một kiểu tấn công lừa đảo tên XSRF.
 
 Đây là thuộc tính bảo mật khác `samesite`. Nó được thiết kế để bảo vệ khỏi các cuộc tấn công XSRF (cross-site request forgery).
 
@@ -194,11 +224,13 @@ document.cookie = "user=John; secure";
 
 ### [Tấn công XSRF](#xsrf-attack)
 
-Hãy tưởng tượng bạn đã đăng nhập vào trang web `bank.com`. Nghĩa là: bạn có cookie xác thực từ trang đó. Trình duyệt của bạn gửi nó đến `bank.com` với mỗi request để nó nhận diện bạn và thực hiện tất cả các giao dịch tài chính nhạy cảm.
+Phần này kể một "trò gian lận" điển hình. Hiểu trò này rồi, bạn sẽ hiểu vì sao cần `samesite`.
+
+Hãy tưởng tượng bạn đã đăng nhập vào trang web `bank.com`. Nghĩa là: bạn có cookie xác thực từ trang đó. Trình duyệt của bạn gửi nó đến `bank.com` với mỗi request để nó nhận diện bạn và thực hiện tất cả các giao dịch tài chính nhạy cảm. Cookie ở đây giống thẻ nhân viên: cứ đưa ra là được tin.
 
 Giờ đây, khi đang duyệt web trong một cửa sổ khác, bạn vô tình đến trang web khác `evil.com`. Trang đó có mã JavaScript gửi một form `<form action="https://bank.com/pay">` đến `bank.com` với các trường khởi tạo giao dịch chuyển tiền vào tài khoản của hacker.
 
-Trình duyệt gửi cookies mỗi khi bạn truy cập trang `bank.com`, kể cả khi form được gửi từ `evil.com`. Vì vậy, ngân hàng nhận diện bạn và thực hiện thanh toán.
+Trình duyệt gửi cookies mỗi khi bạn truy cập trang `bank.com`, kể cả khi form được gửi từ `evil.com`. Vì vậy, ngân hàng nhận diện bạn và thực hiện thanh toán. Ẩn ý của trò lừa: kẻ xấu mượn tay bạn quẹt thẻ.
 
 ![](/article/cookie/cookie-xsrf.svg)
 
@@ -208,7 +240,11 @@ Các ngân hàng thực tế đương nhiên được bảo vệ khỏi điều 
 
 Tuy nhiên, việc bảo vệ như vậy mất thời gian để triển khai. Chúng ta cần đảm bảo rằng mọi form đều có trường token yêu cầu, và cũng phải kiểm tra tất cả các request.
 
+> **Tóm gọn 1 câu:** XSRF là trò "mượn tay" người dùng gửi yêu cầu xấu — kẻ tấn công không cần trộm cookie, chỉ cần trình duyệt tự mang cookie đi hộ.
+
 ### [Sử dụng thuộc tính samesite của cookie](#use-cookie-samesite-attribute)
+
+Phần này giới thiệu "vệ sĩ" `samesite` với hai chế độ. Mỗi chế độ cân bằng giữa an toàn và tiện dụng khác nhau.
 
 Thuộc tính `samesite` của cookie cung cấp một cách khác để bảo vệ khỏi các cuộc tấn công như vậy, mà (về mặt lý thuyết) không nên yêu cầu "token bảo vệ xsrf".
 
@@ -216,7 +252,7 @@ Nó có hai giá trị có thể:
 
 - **`samesite=strict`**
 
-Cookie với `samesite=strict` không bao giờ được gửi nếu người dùng đến từ bên ngoài cùng trang web.
+Cookie với `samesite=strict` không bao giờ được gửi nếu người dùng đến từ bên ngoài cùng trang web. Nghiêm ngặt như bảo vệ tòa nhà: đi từ bên ngoài vào thì không mặc cả, thẻ không được quẹt.
 
 Nói cách khác, bất kể người dùng theo dõi link từ email của họ, gửi form từ `evil.com`, hoặc thực hiện bất kỳ thao tác nào có nguồn gốc từ domain khác, cookie sẽ không được gửi.
 
@@ -232,7 +268,7 @@ Chúng ta có thể khắc phục bằng cách sử dụng hai cookies: một ch
 
 - **`samesite=lax` (tương đương `samesite` không có giá trị)**
 
-Cách tiếp cận linh hoạt hơn, cũng bảo vệ khỏi XSRF và không phá vỡ trải nghiệm người dùng.
+Cách tiếp cận linh hoạt hơn, cũng bảo vệ khỏi XSRF và không phá vỡ trải nghiệm người dùng. Lax như bảo vệ "dễ chịu": khách đi bộ vào vẫn được chào, nhưng ai mang hàng hóa phức tạp thì bị giữ lại.
 
 Chế độ Lax, giống như `strict`, cấm trình duyệt gửi cookies khi đến từ bên ngoài trang web, nhưng thêm một ngoại lệ.
 
@@ -253,6 +289,8 @@ Nếu điều đó ổn với bạn, thì thêm `samesite=lax` có thể sẽ kh
 
 Nhìn chung, `samesite` là thuộc tính tuyệt vời.
 
+> **Tóm gọn 1 câu:** `samesite` chặn cookie khi request đến từ ngoài site — `strict` nghiêm ngặt, `lax` dễ chịu hơn nhưng vẫn chặn XSRF.
+
 Có một nhược điểm:
 
 - `samesite` bị bỏ qua (không được hỗ trợ) bởi các trình duyệt rất cũ, khoảng năm 2017.
@@ -263,11 +301,13 @@ Nhưng chúng ta có thể dùng `samesite` cùng với các biện pháp bảo 
 
 ## [httpOnly](#httponly)
 
+Mục này nói về thuộc tính mà JavaScript không nhìn thấy được. Nghe nghịch lý, nhưng chính điều đó làm cookie an toàn hơn.
+
 Thuộc tính này không liên quan gì đến JavaScript, nhưng chúng ta phải đề cập để hoàn chỉnh.
 
 Máy chủ web sử dụng header `Set-Cookie` để đặt cookie. Ngoài ra, nó cũng có thể đặt thuộc tính `httpOnly`.
 
-Thuộc tính này cấm bất kỳ truy cập JavaScript nào đến cookie. Chúng ta không thể thấy cookie như vậy hay thao tác với nó bằng `document.cookie`.
+Thuộc tính này cấm bất kỳ truy cập JavaScript nào đến cookie. Chúng ta không thể thấy cookie như vậy hay thao tác với nó bằng `document.cookie`. Hãy hình dung nó như két sắt trong nhà: bạn ở trong nhà nhưng không có chìa khóa mở két.
 
 Điều này được dùng như một biện pháp phòng ngừa, để bảo vệ khỏi một số cuộc tấn công khi hacker tiêm mã JavaScript của riêng anh ta vào trang và chờ người dùng truy cập trang đó. Theo lý thuyết, điều đó không nên có thể xảy ra, hacker không nên có thể tiêm mã của họ vào trang web của chúng ta, nhưng có thể có lỗi cho phép họ làm vậy.
 
@@ -275,13 +315,19 @@ Thông thường, nếu điều đó xảy ra, và người dùng truy cập tra
 
 Nhưng nếu cookie là `httpOnly`, thì `document.cookie` không thấy nó, vì vậy nó được bảo vệ.
 
+> **Tóm gọn 1 câu:** `httpOnly` giấu cookie khỏi JavaScript hoàn toàn — kể cả khi hacker chèn được mã vào trang, họ cũng không với tới cookie.
+
 ## [Phụ lục: Các hàm cookie](#appendix-cookie-functions)
+
+Phần này tặng bạn bộ ba hàm tiện dụng. Dùng chúng thay vì viết tay từng phép gán `document.cookie`.
 
 Đây là một bộ hàm nhỏ để làm việc với cookies, tiện lợi hơn việc chỉnh sửa thủ công `document.cookie`.
 
 Có nhiều thư viện cookie cho mục đích đó, vì vậy đây chỉ mang tính minh họa. Hoàn toàn hoạt động được.
 
 ### [getCookie(name)](#getcookie-name)
+
+Hàm đầu tiên: đọc cookie theo tên. Dựa trên biểu thức chính quy — như một "tấm lưới" lọc đúng mục cần.
 
 Cách ngắn nhất để truy cập cookie là sử dụng [biểu thức chính quy](/regular-expressions).
 
@@ -300,9 +346,11 @@ function getCookie(name) {
 
 Ở đây `new RegExp` được tạo động, để khớp với `; name=<value>`.
 
-Vui lòng lưu ý rằng giá trị cookie được mã hóa, vì vậy `getCookie` sử dụng hàm `decodeURIComponent` có sẵn để giải mã.
+Vui lòng lưu ý rằng giá trị cookie được mã hóa, vì vậy `getCookie` sử dụng hàm `decodeURIComponent` có sẵn để giải mã. Hãy nhớ: encode khi ghi, decode khi đọc — như gói và mở quà.
 
 ### [setCookie(name, value, attributes)](#setcookie-name-value-attributes)
+
+Hàm thứ hai: ghi cookie kèm thuộc tính. Nó tự lo việc encode và nối thuộc tính giúp bạn.
 
 Đặt `name` của cookie thành `value` được cho, mặc định là `path=/` (có thể chỉnh sửa để thêm các giá trị mặc định khác):
 
@@ -338,6 +386,8 @@ setCookie('user', 'John', {secure: true, 'max-age': 3600});
 
 ### [deleteCookie(name)](#deletecookie-name)
 
+Hàm cuối: xóa cookie. Mẹo ở đây là "đóng dấu hết hạn vào quá khứ".
+
 Để xóa cookie, chúng ta có thể gọi nó với ngày hết hạn âm:
 
 ```
@@ -350,13 +400,17 @@ function deleteCookie(name) {
 
 Cập nhật hoặc xóa phải sử dụng cùng path và domain
 
-Vui lòng lưu ý: khi chúng ta cập nhật hoặc xóa cookie, chúng ta nên sử dụng chính xác cùng thuộc tính path và domain như khi đặt nó.
+Vui lòng lưu ý: khi chúng ta cập nhật hoặc xóa cookie, chúng ta nên sử dụng chính xác cùng thuộc tính path và domain như khi đặt nó. Gọi nhầm "địa chỉ" thì cookie cũ vẫn nằm nguyên đó.
+
+> **Tóm gọn 1 câu:** Ba hàm get/set/delete đủ dùng cho mọi việc với cookie — nhớ encode khi ghi, và giữ đúng path/domain khi sửa hay xóa.
 
 Gộp lại: [cookie.js](/article/cookie/cookie.js).
 
 ## [Phụ lục: Cookies bên thứ ba](#appendix-third-party-cookies)
 
-Cookie được gọi là "bên thứ ba" nếu nó được đặt bởi domain khác với trang mà người dùng đang truy cập.
+Phần này giải thích "cookie của người lạ". Nó liên quan đến quyền riêng tư và việc bị theo dõi.
+
+Cookie được gọi là "bên thứ ba" nếu nó được đặt bởi domain khác với trang mà người dùng đang truy cập. Ví dụ: bạn vào nhà hàng A, nhưng nhân viên cửa hàng quà tặng B chạy theo chào hàng và ghi sổ tên bạn.
 
 Ví dụ:
 
@@ -384,9 +438,13 @@ Vui lòng lưu ý:
 
 Nếu chúng ta tải script từ domain bên thứ ba, như `<script src="https://google-analytics.com/analytics.js">`, và script đó sử dụng `document.cookie` để đặt cookie, thì cookie đó không phải bên thứ ba.
 
-Nếu một script đặt cookie, thì bất kể script đến từ đâu – cookie thuộc về domain của trang web hiện tại.
+Nếu một script đặt cookie, thì bất kể script đến từ đâu – cookie thuộc về domain của trang web hiện tại. Quy tắc đơn giản: xét "ai mời", không xét "ai gói quà".
+
+> **Tóm gọn 1 câu:** Cookie bên thứ ba đến từ domain khác trang đang xem và thường dùng để theo dõi — nhiều trình duyệt đang chặn dần chúng.
 
 ## [Phụ lục: GDPR](#appendix-gdpr)
+
+Phần này không phải code, mà là luật pháp. Nó quyết định khi nào bạn được phép đặt cookie theo dõi.
 
 Chủ đề này không liên quan gì đến JavaScript, nó chỉ là điều cần ghi nhớ khi đặt cookies.
 
@@ -409,7 +467,11 @@ Các trang web thường có hai phương án tuân thủ GDPR. Có thể bạn 
 
 GDPR không chỉ về cookies, mà còn về các vấn đề liên quan đến quyền riêng tư khác, nhưng điều đó nằm ngoài phạm vi của chúng ta.
 
+> **Tóm gọn 1 câu:** GDPR: cookie chỉ lưu thông tin thì thoải mái, còn cookie theo dõi/xác thực thì phải xin phép người dùng trước.
+
 ## [Tóm tắt](#summary)
+
+Chương này khá dài, nên đây là bản "ghi chép tóm tắt" để tra nhanh.
 
 `document.cookie` cung cấp truy cập đến cookies.
 
@@ -429,3 +491,5 @@ Ngoài ra:
 
 - Trình duyệt có thể cấm cookies bên thứ ba, ví dụ: Safari làm điều đó mặc định. Cũng có công việc đang triển khai để thực hiện điều này trong Chrome.
 - Khi đặt cookie theo dõi cho công dân EU, GDPR yêu cầu phải xin phép.
+
+> **Tóm gọn 1 câu:** `document.cookie` đơn giản nhưng nhiều quy tắc: nhớ encode, giới hạn 4KB/20 cookie, và đặt các thuộc tính path/domain/expires/secure/samesite cho đúng mục đích.

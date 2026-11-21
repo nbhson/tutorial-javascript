@@ -2,7 +2,7 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Callback** là một hàm được **truyền vào như đối số của hàm khác** và được hàm đó **gọi lại** từ bên trong. Ba tính chất để nhận diện (ghi rõ trong `1_call-back.js`):
+**Callback** là một hàm được **truyền vào như đối số của hàm khác** và được hàm đó **gọi lại** từ bên trong. Ví von quen thuộc: bạn gửi xe đi sửa và để lại số điện thoại — "xong thì gọi lại cho tôi nhé". Callback cũng vậy: bạn đưa hàm vào và dặn "xong việc thì chạy hàm này giúp tôi". Ba tính chất để nhận diện (ghi rõ trong `1_call-back.js`):
 
 1. Nó **là một hàm**.
 2. Nó **là một đối số** khi gọi hàm khác.
@@ -10,17 +10,7 @@
 
 Ví dụ gốc trong `1_call-back.js`:
 
-```js
-function myFunction(param) {
-  if (typeof param === "function") {
-    param("Sơn Nguyễn");      // gọi callback
-  }
-}
-function myCallback(value) {
-  console.log("Value: ", value);
-}
-myFunction(myCallback);        // Value: Sơn Nguyễn
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 Sáu file trong thư mục đi từ **hiểu callback** đến **tự tái tạo các phương thức mảng**:
 
@@ -33,78 +23,36 @@ Sáu file trong thư mục đi từ **hiểu callback** đến **tự tái tạo
 | `5_every.js` | `every2` | `true` nếu **tất cả** phần tử thỏa điều kiện |
 | `6_map.js` | `map2` | biến đổi và trả về mảng mới |
 
+> **Cách đọc bảng này:** mỗi dòng là một file trong thư mục; cột **Phương thức tái tạo** cho biết bạn sẽ tự viết lại hàm nào, cột **Ý nghĩa** tóm tắt hành vi của nó. Đọc từ trên xuống là đi từ định nghĩa cơ bản đến tự tay dựng đủ bộ phương thức mảng.
+
 **Callback signature chuẩn** của array methods: `callback(currentValue, index, array)`.
+
+> **Tóm gọn 1 câu:** Callback là "số điện thoại bạn để lại": đưa hàm của mình vào hàm khác để nó gọi lại khi đến lượt.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi từ callback cơ bản đến tự viết lại `forEach2`/`filter2`/`map2` — đọc code theo thứ tự là thấy được cách các phương thức mảng "vận hành bên trong".
+
 ### Callback cơ bản
-```js
-function myFunction(param) {
-  if (typeof param === "function") {
-    param("Sơn Nguyễn");
-  }
-}
-function myCallback(value) {
-  console.log("Value:", value);
-}
-myFunction(myCallback);
-```
+> 📄 **Code ví dụ:** [`examples/02-callback-co-ban.js`](examples/02-callback-co-ban.js)
 
 ### Tự viết forEach2
-```js
-Array.prototype.forEach2 = function(callBack) {
-  for (let key in this) {
-    if (this.hasOwnProperty(key)) {
-      callBack(this[key], key, this);
-    }
-  }
-};
-```
+> 📄 **Code ví dụ:** [`examples/03-tu-viet-foreach2.js`](examples/03-tu-viet-foreach2.js)
 
 ### Tự viết filter2
-```js
-Array.prototype.filter2 = function(callBack) {
-  var result = [];
-  for (let i = 0; i < this.length; i++) {
-    if (callBack(this[i], i, this)) {
-      result.push(this[i]);
-    }
-  }
-  return result;
-};
-```
+> 📄 **Code ví dụ:** [`examples/04-tu-viet-filter2.js`](examples/04-tu-viet-filter2.js)
 
 ### Tự viết map2
-```js
-Array.prototype.map2 = function(callBack) {
-  var result = [];
-  for (let i = 0; i < this.length; i++) {
-    result.push(callBack(this[i], i, this));
-  }
-  return result;
-};
-```
+> 📄 **Code ví dụ:** [`examples/05-tu-viet-map2.js`](examples/05-tu-viet-map2.js)
 
 ### Some vs Every
-```js
-// some: return true nếu CÓ ít nhất 1 phần tử thỏa
-Array.prototype.some2 = function(callBack) {
-  for (let i = 0; i < this.length; i++) {
-    if (callBack(this[i], i, this)) return true; // early exit
-  }
-  return false;
-};
+> 📄 **Code ví dụ:** [`examples/06-some-vs-every.js`](examples/06-some-vs-every.js)
 
-// every: return true nếu TẤT CẢ phần tử thỏa
-Array.prototype.every2 = function(callBack) {
-  for (let i = 0; i < this.length; i++) {
-    if (!callBack(this[i], i, this)) return false; // early exit
-  }
-  return true;
-};
-```
+> **Tóm gọn 1 câu:** Callback chuẩn nhận 3 đối số `(giá trị, index, mảng)` — tự viết lại `forEach2`/`filter2`/`map2` là cách hiểu sâu nhất về các phương thức này.
 
 ## ✅ Điểm mạnh
+
+Mục này cho thấy cách học "tự tái tạo phương thức mảng" mang lại gì — đọc để hiểu vì sao bài tập này đáng làm bằng tay.
 
 1. **Cách học "tự viết lại map/filter"** giúp hiểu gốc rễ các phương thức mảng phổ biến — không chỉ dùng "thuộc lòng".
 2. **Callback trong `forEach`/`map`/`filter` được gọi với 3 đối số** `(giá trị, index, mảng)` — các file tái tạo thể hiện rõ điều này.
@@ -117,79 +65,38 @@ Array.prototype.every2 = function(callBack) {
 9. **Callback as first-class citizen** — truyền hàm như dữ liệu, trả về hàm, lưu trong biến.
 10. **Early exit pattern** (`some`/`every`) — optimization quan trọng cho large arrays.
 
+> **Tóm gọn 1 câu:** Hiểu callback là hiểu "truyền hành vi như dữ liệu" — cánh cửa vào functional programming và cả hệ sinh thái event/async của JavaScript.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "bản đồ mìn" của callback — đọc để biết chỗ nào dễ sảy chân, từ prototype đến callback hell.
+
 1. **Khi tự viết phương thức bằng `for...in`**, phải dùng `hasOwnProperty` để **không duyệt cả thuộc tính prototype** — `this` của callback không đảm bảo (với arrow sẽ dùng `this` ngoài).
-   ```js
-   // ❌ Thiếu hasOwnProperty — duyệt cả prototype methods
-   for (let key in this) {
-     callBack(this[key], key, this);
-   }
-   // ✅ Đúng — chỉ own properties
-   for (let key in this) {
-     if (this.hasOwnProperty(key)) {
-       callBack(this[key], key, this);
-     }
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 2. **`some` dừng ngay khi gặp phần tử thỏa mãn**; `every` dừng ngay khi gặp phần tử không thỏa — đừng nhầm ý nghĩa trả về.
-   ```js
-   [1, 2, 3].some(x => x > 5); // false — không có phần tử > 5
-   [1, 2, 3].every(x => x > 0); // true — tất cả > 0
-   [1, 2, 3].every(x => x > 0); // true (early exit tại x=1? không, check all)
-   ```
+   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
 3. **`map` luôn trả mảng cùng độ dài**; `filter` có thể trả mảng ngắn hơn.
-   ```js
-   [1, 2, 3].map(x => x * 2);      // [2, 4, 6] — cùng length
-   [1, 2, 3].filter(x => x > 1);   // [2, 3] — ngắn hơn
-   ```
+   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
 
 4. **Callback không phải là hàm** → gọi sẽ lỗi `TypeError`; nên kiểm tra `typeof callback === "function"` (cách làm đúng trong `1_call-back.js`).
-   ```js
-   function safeCall(fn) {
-     if (typeof fn !== "function") throw new TypeError("Expected a function");
-     return fn();
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
 
 5. **Lạm dụng callback lồng sâu** sẽ rơi vào "callback hell" — gợi ý dùng Promise/async sau này.
-   ```js
-   // ❌ Callback hell
-   step1(function(a) {
-     step2(a, function(b) {
-       step3(b, function(c) {
-         step4(c, function(d) { ... });
-       });
-     });
-   });
-   ```
+   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
 
 6. **`for...in` trên array với ô trống** — chỉ lặp qua ô có giá trị thực.
-   ```js
-   const arr = [1, 2];
-   arr.length = 5;
-   for (let key in arr) console.log(key); // "0", "1" — bỏ qua empty slots
-   ```
+   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
 
 7. **Callback receive wrong `this`** — nếu dùng function method thay arrow, `this` có thể không như mong đợi.
-   ```js
-   const obj = {
-     values: [1, 2, 3],
-     printAll() {
-       this.values.forEach(function(v) {
-         console.log(this); // window/global, not obj!
-       });
-     }
-   };
-   // ✅ Sửa: dùng arrow hoặc bind
-   printAll() {
-     this.values.forEach((v) => console.log(this));
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Hai bẫy lớn nhất: callback lồng sâu thành "callback hell", và `for...in` duyệt nhầm prototype — nhớ `hasOwnProperty` và biết lúc nên chuyển sang Promise.
 
 ## 💡 Khi nào dùng
+
+Mục này là thực đơn tình huống thực tế — từ duyệt mảng đến event, timer và API async đều nằm trong danh sách dưới đây.
 
 1. **Duyệt và biến đổi mảng**: `map` (đổi giá trị), `filter` (lọc), `forEach` (chạy tác động phụ).
 2. **Kiểm tra sự tồn tại**: `some` (có bất kỳ), `every` (tất cả) — với early exit optimization.
@@ -200,166 +107,47 @@ Array.prototype.every2 = function(callBack) {
 7. **Higher-order components** trong React — nhận callback để trigger parent state update.
 8. **Middleware pattern** — Express.js, Koa đều dựa trên callback chain.
 
+> **Tóm gọn 1 câu:** Bất cứ khi nào bạn cần "giao việc và dặn gọi lại khi xong" — duyệt mảng, bắt sự kiện, gọi API — callback là cơ chế gốc.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
-```js
-function myFunction(param) {
-  if (typeof param === "function") {
-    param("Sơn Nguyễn"); // gọi callback với argument
-  }
-}
-function myCallback(value) {
-  console.log("Value:", value);
-}
-myFunction(myCallback); // "Value: Sơn Nguyễn"
+Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ callback đơn giản đến pipeline pattern.
 
-// Arrow callback version
-myFunction((value) => console.log("Arrow:", value));
-```
+### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
+> 📄 **Code ví dụ:** [`examples/14-vi-du-1-callback-co-ban-file-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js)
 
 ### Ví dụ 2: Tự viết forEach2 (file `2_foreach.js`)
-```js
-var courses = ["HTML", "CSS", "JS"];
-Array.prototype.forEach2 = function(callBack) {
-  for (let key in this) {
-    if (this.hasOwnProperty(key)) {
-      callBack(this[key], key, this);
-    }
-  }
-};
-courses.forEach2(function(course, index, rootArray) {
-  console.log(course, index, rootArray);
-});
-// HTML 0 ["HTML","CSS","JS"]
-// CSS 1 ["HTML","CSS","JS"]
-// JS 2 ["HTML","CSS","JS"]
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-2-tu-viet-foreach2-file-2.js`](examples/15-vi-du-2-tu-viet-foreach2-file-2.js)
 
 ### Ví dụ 3: Tự viết filter2 (file `3_filter.js`)
-```js
-var courses = [
-  { name: "HTML", coin: 0 },
-  { name: "CSS", coin: 0 },
-  { name: "JS", coin: 100 },
-  { name: "PHP", coin: 200 }
-];
-Array.prototype.filter2 = function(callBack) {
-  var result = [];
-  for (let i = 0; i < this.length; i++) {
-    if (callBack(this[i], i, this)) {
-      result.push(this[i]);
-    }
-  }
-  return result;
-};
-const freeCourses = courses.filter2(c => c.coin === 0);
-console.log(freeCourses); // [{name:"HTML",coin:0}, {name:"CSS",coin:0}]
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-3-tu-viet-filter2-file-3.js`](examples/16-vi-du-3-tu-viet-filter2-file-3.js)
 
 ### Ví dụ 4: Tự viết some2 (file `4_some.js`)
-```js
-Array.prototype.some2 = function(callBack) {
-  for (let i = 0; i < this.length; i++) {
-    if (callBack(this[i], i, this)) return true; // early exit
-  }
-  return false;
-};
-const hasFree = courses.some2(c => c.coin === 0);
-console.log(hasFree); // true
-const hasExpensive = courses.some2(c => c.coin > 500);
-console.log(hasExpensive); // false
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-4-tu-viet-some2-file-4.js`](examples/17-vi-du-4-tu-viet-some2-file-4.js)
 
 ### Ví dụ 5: Tự viết every2 (file `5_every.js`)
-```js
-Array.prototype.every2 = function(callBack) {
-  for (let i = 0; i < this.length; i++) {
-    if (!callBack(this[i], i, this)) return false; // early exit
-  }
-  return true;
-};
-const allFree = courses.every2(c => c.coin === 0);
-console.log(allFree); // false
-const allHaveName = courses.every2(c => typeof c.name === "string");
-console.log(allHaveName); // true
-```
+> 📄 **Code ví dụ:** [`examples/18-vi-du-5-tu-viet-every2-file-5.js`](examples/18-vi-du-5-tu-viet-every2-file-5.js)
 
 ### Ví dụ 6: Tự viết map2 (file `6_map.js`)
-```js
-var courses = ["HTML", "CSS", "JS", "PHP"];
-Array.prototype.map2 = function(callBack) {
-  var result = [];
-  for (let i = 0; i < this.length; i++) {
-    result.push(callBack(this[i], i, this));
-  }
-  return result;
-};
-console.log(courses.map2((c, i) => c + " (free)"));
-// ["HTML (free)", "CSS (free)", "JS (free)", "PHP (free)"]
-
-// So sánh với native map
-console.log(courses.map(c => c + " (free)")); // same result
-```
+> 📄 **Code ví dụ:** [`examples/19-vi-du-6-tu-viet-map2-file-6.js`](examples/19-vi-du-6-tu-viet-map2-file-6.js)
 
 ### Ví dụ 7: Callback với 3 arguments — value, index, array
-```js
-const numbers = [10, 20, 30];
-numbers.forEach(function(value, index, array) {
-  console.log(`index ${index}: ${value} (of ${array.length} items)`);
-});
-// index 0: 10 (of 3 items)
-// index 1: 20 (of 3 items)
-// index 2: 30 (of 3 items)
-```
+> 📄 **Code ví dụ:** [`examples/20-vi-du-7-callback-voi-3-arguments-value.js`](examples/20-vi-du-7-callback-voi-3-arguments-value.js)
 
 ### Ví dụ 8: Callback pattern trong custom utility
-```js
-function fetchData(url, onSuccess, onError) {
-  // giả lập async
-  setTimeout(() => {
-    if (url === "/api/users") {
-      onSuccess([{ name: "Sơn" }, { name: "An" }]);
-    } else {
-      onError(new Error("Not found"));
-    }
-  }, 100);
-}
-
-fetchData("/api/users",
-  (users) => console.log("Success:", users),
-  (err) => console.error("Error:", err.message)
-);
-// Success: [ { name: 'Sơn' }, { name: 'An' } ]
-```
+> 📄 **Code ví dụ:** [`examples/21-vi-du-8-callback-pattern-trong-custom-utility.js`](examples/21-vi-du-8-callback-pattern-trong-custom-utility.js)
 
 ### Ví dụ 9: Early exit optimization — find first match
-```js
-function findFirst(arr, predicate) {
-  for (let i = 0; i < arr.length; i++) {
-    if (predicate(arr[i])) return arr[i]; // early exit — không duyệt hết
-  }
-  return undefined;
-}
-const scores = [55, 72, 91, 48, 85];
-console.log(findFirst(scores, s => s >= 90)); // 91 — dừng ngay, không check 48, 85
-```
+> 📄 **Code ví dụ:** [`examples/22-vi-du-9-early-exit-optimization-find-first.js`](examples/22-vi-du-9-early-exit-optimization-find-first.js)
 
 ### Ví dụ 10: Callback chaining — pipeline pattern
-```js
-function pipe(value, ...fns) {
-  return fns.reduce((acc, fn) => fn(acc), value);
-}
-const result = pipe(
-  [1, 2, 3, 4, 5],
-  arr => arr.filter(x => x > 2),  // [3, 4, 5]
-  arr => arr.map(x => x * 2),      // [6, 8, 10]
-  arr => arr.reduce((a, b) => a + b, 0) // 24
-);
-console.log(result); // 24
-```
+> 📄 **Code ví dụ:** [`examples/23-vi-du-10-callback-chaining-pipeline-pattern.js`](examples/23-vi-du-10-callback-chaining-pipeline-pattern.js)
+
+> **Tóm gọn 1 câu:** Từ callback đơn lẻ đến chuỗi pipeline — mỗi ví dụ là một nấc thang giúp bạn đi từ "gọi lại" đến "dây chuyền gọi lại".
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt callback cạnh các phương án xử lý async hiện đại hơn — đọc để biết callback đứng ở đâu và nên "lên cấp" lúc nào.
 
 | Phương án | Ưu điểm | Nhược điểm | Phù hợp khi |
 |---|---|---|---|
@@ -369,7 +157,11 @@ console.log(result); // 24
 | Observable | Streaming, multiple values |RxJS heavy, overkill for simple cases | Real-time data, complex streams |
 | Event emitter | Decoupled, pub/sub | Manual management | Complex event systems |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách xử lý async/event; cột **Ưu điểm / Nhược điểm** cân nhắc giúp bạn, cột **Phù hợp khi** trả lời trực tiếp "dùng dòng này lúc nào". Dòng callback là điểm khởi đầu, các dòng dưới là bước "lên cấp" khi code phức tạp.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về tốc độ và thói quen viết tốt — đọc để dùng callback không bẫy performance và không tự đào "callback hell".
 
 **Performance**:
 - Callback invocation có overhead nhỏ (~10-20% so với inline code) — acceptable trong 99% cases.
@@ -393,6 +185,8 @@ console.log(result); // 24
 - ❌ Không nên nested callback >3 levels.
 - ❌ Không nên mutate array trong callback.
 - ❌ Không nên tạo callback mới trong vòng lặp tight.
+
+> **Tóm gọn 1 câu:** Callback đúng chuẩn là callback "có kiểm soát": check typeof trước khi gọi, early exit khi đủ kết quả, và chuyển sang Promise trước khi lồng quá 3 tầng.
 
 ## 🔗 Liên kết chéo
 

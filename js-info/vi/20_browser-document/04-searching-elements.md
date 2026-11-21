@@ -4,13 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Các thuộc tính điều hướng DOM rất tuyệt khi các phần tử ở gần nhau. Nhưng nếu chúng không gần thì sao? Làm thế nào để lấy một phần tử tùy ý của trang?
+Hãy hình dung DOM như một cây gia phả lớn. Các thuộc tính điều hướng giống như bước từ phòng này sang phòng kế bên. Chúng chỉ tiện khi các phần tử là hàng xóm. Còn nếu phần tử bạn cần nằm ở đầu bên kia ngôi nhà thì sao? Bạn cần cách gọi tên nó và nhảy thẳng đến chỗ nó.
 
 Có các phương thức tìm kiếm bổ sung cho mục đích đó.
 
 ## [document.getElementById hoặc chỉ id](#document-getelementbyid-or-just-id)
 
-Nếu một phần tử có thuộc tính `id`, chúng ta có thể lấy phần tử bằng phương thức `document.getElementById(id)`, bất kể nó ở đâu.
+Thuộc tính `id` giống như cái thẻ tên đeo trên ngực: mỗi phần tử có thể đeo một cái. Với `document.getElementById(id)`, bạn gọi tên đó và trình duyệt đưa phần tử cho bạn — bất kể nó trốn sâu thế nào trong trang.
 
 Ví dụ:
 
@@ -28,7 +28,7 @@ Ví dụ:
 </script>
 ```
 
-Ngoài ra, có một biến toàn cục được đặt tên theo `id` tham chiếu đến phần tử:
+Có một đường tắt: trình duyệt còn tự tạo biến toàn cục trùng tên với mỗi `id`. Biến đó trỏ thẳng tới phần tử:
 
 ```
 <div id="elem">
@@ -44,7 +44,7 @@ Ngoài ra, có một biến toàn cục được đặt tên theo `id` tham chi�
 </script>
 ```
 
-…Trừ khi chúng ta khai báo một biến JavaScript có cùng tên, thì nó sẽ ưu tiên hơn:
+…Trừ khi bạn tự khai báo một biến JavaScript trùng tên. Biến của bạn thắng, và biến tự động phải nhường bước:
 
 ```
 <div id="elem"></div>
@@ -57,27 +57,29 @@ Ngoài ra, có một biến toàn cục được đặt tên theo `id` tham chi�
 
 Xin đừng sử dụng biến toàn cục đặt tên theo id để truy cập phần tử
 
-Hành vi này được mô tả [trong đặc tả](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object), nhưng nó chủ yếu được hỗ trợ để tương thích.
+Hành vi này được mô tả [trong đặc tả](https://html.spec.whatwg.org/multipage/window-object.html#named-access-on-the-window-object), nhưng trình duyệt giữ nó chủ yếu để tương thích với mã cũ.
 
-Trình duyệt cố gắng giúp chúng ta bằng cách trộn không gian tên của JS và DOM. Điều đó ổn đối với các tập lệnh đơn giản, được nhúng vào HTML, nhưng nhìn chung không phải là điều tốt. Có thể có xung đột tên. Ngoài ra, khi ai đó đọc mã JS và không có HTML trong tầm nhìn, thì không rõ biến đến từ đâu.
+Hãy tưởng tượng một người hàng xóm tốt bụng tự nhiên bước vào nhà bạn để "giúp việc". Lời mời không có, rủi ro thì nhiều. Trình duyệt trộn không gian tên của JS và DOM, nên tên có thể va chạm. Và khi ai đó đọc biến `elem` trong mã, không nhìn thấy HTML, sẽ không biết nó từ đâu ra.
 
-Trong hướng dẫn này, chúng ta sử dụng `id` để tham chiếu trực tiếp đến một phần tử cho ngắn gọn, khi rõ ràng phần tử đến từ đâu.
+Trong hướng dẫn này, chúng ta dùng `id` để tham chiếu trực tiếp đến phần tử cho ngắn gọn, khi rõ ràng phần tử đến từ đâu.
 
 Trong thực tế, `document.getElementById` là phương thức được ưu tiên.
 
 `id` phải duy nhất
 
-`id` phải duy nhất. Chỉ có thể có một phần tử trong tài liệu với `id` đã cho.
+`id` phải duy nhất. Chỉ một phần tử trong tài liệu được mang một `id` nào đó.
 
-Nếu có nhiều phần tử có cùng `id`, thì hành vi của các phương thức sử dụng nó sẽ không dự đoán được, ví dụ `document.getElementById` có thể trả về bất kỳ phần tử nào trong số đó một cách ngẫu nhiên. Vì vậy, xin vui lòng tuân thủ quy tắc và giữ `id` duy nhất.
+Hai phần tử cùng `id` sẽ làm trình duyệt bối rối. Giống như hai ngôi nhà trên cùng một con phố dùng chung một địa chỉ — thư đưa đi đâu cũng được. Các phương thức như `document.getElementById` có thể trả về phần tử bất kỳ trong số đó một cách ngẫu nhiên. Vì vậy, hãy giữ mọi `id` duy nhất.
 
 Chỉ `document.getElementById`, không phải `anyElem.getElementById`
 
-Phương thức `getElementById` chỉ có thể được gọi trên đối tượng `document`. Nó tìm `id` đã cho trong toàn bộ tài liệu.
+Phương thức `getElementById` chỉ chạy trên đối tượng `document`. Nó tìm trong toàn bộ tài liệu, không tìm trong một nhánh nhỏ.
+
+> **Tóm gọn 1 câu:** `getElementById` lấy đúng một phần tử theo `id` duy nhất, còn biến toàn cục trùng tên `id` là đường tắt tiện nhưng rủi ro.
 
 ## [querySelectorAll](#querySelectorAll)
 
-Cho đến nay, phương thức đa dụng nhất, `elem.querySelectorAll(css)` trả về tất cả các phần tử bên trong `elem` khớp với bộ chọn CSS đã cho.
+Đây là công cụ đa dụng nhất: `elem.querySelectorAll(css)` nhận bất kỳ bộ chọn CSS nào và trả về tất cả phần tử khớp bên trong `elem` — giống như nhờ thủ thư lấy hết mọi cuốn sách có bìa đỏ.
 
 Ở đây chúng ta tìm tất cả các phần tử `<li>` là con cuối cùng:
 
@@ -99,25 +101,29 @@ Cho đến nay, phương thức đa dụng nhất, `elem.querySelectorAll(css)` 
 </script>
 ```
 
-Phương thức này thực sự mạnh mẽ, vì bất kỳ bộ chọn CSS nào cũng có thể được sử dụng.
+Phương thức này mạnh vì mọi bộ chọn CSS đều dùng được.
 
 Có thể sử dụng pseudo-classes
 
-Các pseudo-class trong bộ chọn CSS như `:hover` và `:active` cũng được hỗ trợ. Ví dụ, `document.querySelectorAll(':hover')` sẽ trả về bộ sưu tập với các phần tử mà con trỏ đang nằm trên đó (theo thứ tự lồng nhau: từ `<html>` ngoài cùng đến phần tử lồng sâu nhất).
+Pseudo-class là các "gia vị" của bộ chọn CSS như `:hover`, `:active`, và chúng cũng dùng được ở đây. Ví dụ, `document.querySelectorAll(':hover')` trả về các phần tử mà con trỏ đang nằm trên (theo thứ tự lồng nhau: từ `<html>` ngoài cùng đến phần tử lồng sâu nhất).
+
+> **Tóm gọn 1 câu:** `querySelectorAll` gom về mọi phần tử khớp với bộ chọn CSS bạn đưa ra.
 
 ## [querySelector](#querySelector)
 
 Lời gọi `elem.querySelector(css)` trả về phần tử đầu tiên khớp với bộ chọn CSS đã cho.
 
-Nói cách khác, kết quả giống như `elem.querySelectorAll(css)[0]`, nhưng cái sau tìm kiếm *tất cả* các phần tử và chọn một, trong khi `elem.querySelector` chỉ tìm một. Vì vậy, nó nhanh hơn và cũng ngắn hơn để viết.
+Nói cách khác, kết quả giống `elem.querySelectorAll(css)[0]`. Khác biệt nằm ở công sức: `querySelectorAll` gom *tất cả* rồi bạn chọn một, còn `querySelector` dừng ngay ở phần tử đầu tiên. Nó nhanh hơn, và viết cũng ngắn hơn.
+
+> **Tóm gọn 1 câu:** `querySelector` chỉ lấy phần tử đầu tiên khớp, thay vì gom cả đám.
 
 ## [matches](#matches)
 
-Các phương thức trước đó đang tìm kiếm DOM.
+Các phương thức trước đó đi tìm kiếm trong DOM.
 
-[elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) không tìm kiếm gì, nó chỉ kiểm tra xem `elem` có khớp với bộ chọn CSS đã cho hay không. Nó trả về `true` hoặc `false`.
+[elem.matches(css)](https://dom.spec.whatwg.org/#dom-element-matches) không tìm gì cả. Nó chỉ kiểm tra xem `elem` có vừa với bộ chọn CSS đã cho hay không — giống như thử chiếc chìa khóa vào ổ khóa. Kết quả là `true` hoặc `false`.
 
-Phương thức rất hữu ích khi chúng ta đang lặp qua các phần tử (như trong một mảng hoặc thứ gì đó) và cố gắng lọc ra những phần tử quan tâm đến chúng ta.
+Phương thức này tiện khi bạn duyệt qua một đống phần tử và muốn lọc ra những cái mình cần.
 
 Ví dụ:
 
@@ -135,13 +141,13 @@ Ví dụ:
 </script>
 ```
 
+> **Tóm gọn 1 câu:** `matches` không đi tìm — nó chỉ trả lời có hoặc không khi bạn thử một phần tử với bộ chọn.
+
 ## [closest](#closest)
 
-*Các tổ tiên* của một phần tử là: cha, cha của cha, tổ phụ của cha và v.v. Các tổ tiên cùng nhau hình thành chuỗi cha từ phần tử lên trên cùng.
+*Tổ tiên* của một phần tử là cha, cha của cha, và tiếp tục lên trên. Chúng tạo thành chuỗi bậ tiền bối từ phần tử lên đỉnh — giống như dòng họ của một người.
 
-Phương thức `elem.closest(css)` tìm tổ tiên gần nhất khớp với bộ chọn CSS. Bản thân `elem` cũng được bao gồm trong tìm kiếm.
-
-Nói cách khác, phương thức `closest` di chuyển lên từ phần tử và kiểm tra từng phần tử cha. Nếu nó khớp với bộ chọn, thì tìm kiếm dừng lại, và tổ tiên được trả về.
+`elem.closest(css)` đi men theo chuỗi này và trả về tổ tiên đầu tiên vừa với bộ chọn CSS. Nó hỏi lần lượt từng bậc: "Phải bạn không?". Bản thân `elem` cũng được kiểm tra trước. Gặp phần tử khớp thì việc tìm kiếm dừng lại.
 
 Ví dụ:
 
@@ -165,17 +171,17 @@ Ví dụ:
 </script>
 ```
 
+> **Tóm gọn 1 câu:** `closest` men theo chuỗi tổ tiên và trả về phần tử đầu tiên (kể cả chính nó) vừa với bộ chọn.
+
 ## [getElementsBy\*](#getelementsby)
 
-Cũng có các phương thức khác để tìm các nút theo thẻ, lớp, v.v.
+Còn có các phương thức cũ tìm theo thẻ, lớp, hoặc tên.
 
-Ngày nay, chúng chủ yếu là lịch sử, vì `querySelector` mạnh mẽ hơn và ngắn hơn để viết.
+Ngày nay chúng gần như là lịch sử, vì `querySelector` mạnh hơn và viết ngắn hơn. Tuy vậy, bạn sẽ gặp chúng trong các tập lệnh cũ, nên đây là phần giới thiệu nhanh:
 
-Vì vậy, ở đây chúng ta chỉ đề cập đến chúng để đầy đủ, trong khi bạn vẫn có thể tìm thấy chúng trong các tập lệnh cũ.
-
-- `elem.getElementsByTagName(tag)` tìm kiếm các phần tử có thẻ đã cho và trả về bộ sưu tập của chúng. Tham số `tag` cũng có thể là dấu sao `"*"` cho "bất kỳ thẻ nào".
-- `elem.getElementsByClassName(className)` trả về các phần tử có lớp CSS đã cho.
-- `document.getElementsByName(name)` trả về các phần tử có thuộc tính `name` đã cho, trong toàn bộ tài liệu. Rất hiếm khi sử dụng.
+- `elem.getElementsByTagName(tag)` gom các phần tử theo thẻ đã cho. Tham số `tag` cũng có thể là dấu sao `"*"` nghĩa là "bất kỳ thẻ nào".
+- `elem.getElementsByClassName(className)` gom các phần tử có lớp CSS đã cho.
+- `document.getElementsByName(name)` gom các phần tử có thuộc tính `name` đã cho, trong toàn bộ tài liệu. Rất hiếm khi dùng.
 
 Ví dụ:
 
@@ -216,22 +222,22 @@ Hãy tìm tất cả thẻ `input` bên trong bảng:
 
 Đừng quên chữ `"s"`!
 
-Nhà phát triển nghiệp dư đôi khi quên chữ cái `"s"`. Đó là, họ cố gọi `getElementByTagName` thay vì `getElementsByTagName`.
+Người mới học đôi khi đánh rơi chữ `"s"`: họ gọi `getElementByTagName` thay vì `getElementsByTagName`.
 
-Chữ cái `"s"` không có trong `getElementById`, vì nó trả về một phần tử duy nhất. Nhưng `getElementsByTagName` trả về một bộ sưu tập các phần tử, vì vậy có `"s"` ở bên trong.
+Mẹo nhớ đơn giản: `getElementById` trả về một phần tử duy nhất, nên không có `"s"`. `getElementsByTagName` trả về cả một đám phần tử, nên có `"s"` bên trong.
 
 Nó trả về một bộ sưu tập, không phải một phần tử!
 
-Một lỗi phổ biến khác của nhà phát triển nghiệp dư là viết:
+Một lỗi kinh điển khác của người mới học là viết:
 
 ```
 // không hoạt động
 document.getElementsByTagName('input').value = 5;
 ```
 
-Điều đó sẽ không hoạt động, vì nó lấy một *bộ sưu tập* các input và gán giá trị cho bộ sưu tập thay vì các phần tử bên trong nó.
+Điều đó sẽ không chạy, vì nó gán giá trị cho *bộ sưu tập* thay vì các phần tử bên trong. Giống như cố đưa một ly nước cho cả đám đông thay vì cho một người.
 
-Chúng ta nên lặp qua bộ sưu tập hoặc lấy một phần tử theo chỉ mục của nó, sau đó gán, như thế này:
+Chúng ta nên lặp qua bộ sưu tập, hoặc chọn một phần tử theo chỉ mục trước, rồi mới gán:
 
 ```
 // nên hoạt động (nếu có input)
@@ -256,13 +262,15 @@ Tìm kiếm các phần tử `.article`:
 </script>
 ```
 
+> **Tóm gọn 1 câu:** họ nhà `getElementsBy*` tìm theo thẻ, lớp hoặc tên — nhớ chữ `"s"` và nhớ rằng bạn nhận về một bộ sưu tập, không phải một phần tử.
+
 ## [Bộ sưu tập sống](#live-collections)
 
-Tất cả các phương thức `"getElementsBy*"` trả về một *bộ sưu tập sống*. Những bộ sưu tập này luôn phản ánh trạng thái hiện tại của tài liệu và "tự động cập nhật" khi nó thay đổi.
+Tất cả các phương thức `"getElementsBy*"` trả về một *bộ sưu tập sống*. Nó hoạt động như tấm gương soi tài liệu: tài liệu đổi, bộ sưu tập tự đổi theo.
 
 Trong ví dụ dưới đây, có hai tập lệnh.
 
-1. Tập lệnh đầu tiên tạo một tham chiếu đến bộ sưu tập `<div>`. Tính đến nay, độ dài của nó là `1`.
+1. Tập lệnh đầu tiên lưu tham chiếu đến bộ sưu tập `<div>`. Tại thời điểm đó, độ dài của nó là `1`.
 2. Tập lệnh thứ hai chạy sau khi trình duyệt gặp thêm một `<div>` nữa, vì vậy độ dài của nó là `2`.
 
 ```
@@ -280,7 +288,7 @@ Trong ví dụ dưới đây, có hai tập lệnh.
 </script>
 ```
 
-Ngược lại, `querySelectorAll` trả về một *bộ sưu tập tĩnh*. Nó giống như một mảng cố định các phần tử.
+Ngược lại, `querySelectorAll` trả về một *bộ sưu tập tĩnh*. Nó giống một bức ảnh: chụp một lần, mãi mãi thế.
 
 Nếu chúng ta sử dụng nó thay thế, thì cả hai tập lệnh đều xuất `1`:
 
@@ -299,7 +307,9 @@ Nếu chúng ta sử dụng nó thay thế, thì cả hai tập lệnh đều xu
 </script>
 ```
 
-Bây giờ chúng ta có thể dễ dàng thấy sự khác biệt. Bộ sưu tập tĩnh không tăng sau khi xuất hiện một `div` mới trong tài liệu.
+Bây giờ sự khác biệt hiện ra rõ mùi mè. Bộ sưu tập tĩnh không hề lớn lên sau khi `div` mới xuất hiện trong tài liệu.
+
+> **Tóm gọn 1 câu:** bộ sưu tập sống tự cập nhật theo tài liệu, còn `querySelectorAll` trả về một bản "chụp đứng thời gian".
 
 ## [Tóm tắt](#summary)
 
@@ -314,16 +324,20 @@ Có 6 phương thức chính để tìm kiếm nút trong DOM:
 | `getElementsByTagName` | thẻ hoặc `'*'` | ✔ | ✔ |
 | `getElementsByClassName` | class | ✔ | ✔ |
 
-Cho đến nay, `querySelector` và `querySelectorAll` được sử dụng nhiều nhất, nhưng `getElement(s)By*` có thể hữu ích tình cờ hoặc tìm thấy trong các tập lệnh cũ.
+> **Cách đọc bảng này:** mỗi dòng là một phương thức tìm kiếm. Cột thứ hai cho biết nó tìm theo gì, cột thứ ba cho biết có gọi được trên mọi phần tử (không chỉ `document`) hay không, và cột cuối cho biết kết quả có tự cập nhật hay không.
+
+Cho đến nay, `querySelector` và `querySelectorAll` được dùng nhiều nhất, nhưng `getElement(s)By*` vẫn hữu ích đôi lúc, và bạn sẽ gặp chúng trong các tập lệnh cũ.
 
 Ngoài ra:
 
-- Có `elem.matches(css)` để kiểm tra xem `elem` có khớp với bộ chọn CSS đã cho không.
-- Có `elem.closest(css)` để tìm tổ tiên gần nhất khớp với bộ chọn CSS đã cho. Bản thân `elem` cũng được kiểm tra.
+- Có `elem.matches(css)` để kiểm tra xem `elem` có vừa với bộ chọn CSS đã cho không.
+- Có `elem.closest(css)` để tìm tổ tiên gần nhất vừa với bộ chọn CSS đã cho. Bản thân `elem` cũng được kiểm tra.
 
-Và hãy đề cập đến một phương thức nữa để kiểm tra mối quan hệ cha-con, vì nó đôi khi hữu ích:
+Còn một phương thức kiểm tra quan hệ cha-con, đôi khi rất có ích:
 
 - `elemA.contains(elemB)` trả về true nếu `elemB` nằm bên trong `elemA` (hậu duệ của `elemA`) hoặc khi `elemA==elemB`.
+
+> **Tóm gọn 1 câu:** việc hàng ngày thuộc về `querySelector`/`querySelectorAll`, còn `matches`, `closest`, `contains` là những món đồ bổ trợ trong túi đồ nghề.
 
 ---
 
@@ -387,3 +401,5 @@ form.querySelector('input')
 let inputs = form.querySelectorAll('input') // tìm tất cả input
 inputs[inputs.length-1] // lấy cái cuối cùng
 ```
+
+> **Tóm gọn 1 câu:** mọi phần tử đều với tới được bằng cách kết hợp `getElementById`, `querySelector*` và `getElementsBy*` — chọn cách nào đọc dễ thì dùng.

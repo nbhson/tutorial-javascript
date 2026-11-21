@@ -6,13 +6,15 @@
 
 We use browser methods in examples here
 
+A quick heads-up before we dive in: this article uses a few browser methods for its examples. If you've never met them, don't worry — they're simple and explained as we go.
+
 To demonstrate the use of callbacks, promises and other abstract concepts, we’ll be using some browser methods: specifically, loading scripts and performing simple document manipulations.
 
 If you’re not familiar with these methods, and their usage in the examples is confusing, you may want to read a few chapters from the [next part](/document) of the tutorial.
 
 Although, we’ll try to make things clear anyway. There won’t be anything really complex browser-wise.
 
-Many functions are provided by JavaScript host environments that allow you to schedule *asynchronous* actions. In other words, actions that we initiate now, but they finish later.
+Many functions are provided by JavaScript host environments that allow you to schedule *asynchronous* actions. "Asynchronous" sounds fancy, but it just means: **you start the job now, the result comes later** — like dropping laundry at the dry cleaner in the morning and picking it up in the afternoon. While you wait, you can do other things.
 
 For instance, one such function is the `setTimeout` function.
 
@@ -62,7 +64,9 @@ newFunction(); // no such function!
 
 Naturally, the browser probably didn’t have time to load the script. As of now, the `loadScript` function doesn’t provide a way to track the load completion. The script loads and eventually runs, that’s all. But we’d like to know when it happens, to use new functions and variables from that script.
 
-Let’s add a `callback` function as a second argument to `loadScript` that should execute when the script loads:
+It's like ordering a package online from a shop that never calls to say it was delivered — you know it "will arrive", but not when, so you can't catch it at the door.
+
+Let’s add a `callback` function as a second argument to `loadScript` that should execute when the script loads. A **callback** is simply a function you hand to another function, with the instruction "when the job is done, call this" — like telling a coworker "ring me when the client answers".
 
 ```
 function loadScript(src, callback) {
@@ -107,9 +111,13 @@ loadScript('https://cdnjs.cloudflare.com/ajax/libs/lodash.js/3.2.0/lodash.js', s
 
 That’s called a “callback-based” style of asynchronous programming. A function that does something asynchronously should provide a `callback` argument where we put the function to run after it’s complete.
 
-Here we did it in `loadScript`, but of course it’s a general approach.
+Here we did it in `loadScript`, but of course it’s a general approach — the same "hand over the task plus a call-me-when-done note" recipe works for every kind of job, not just script loading.
+
+> **One-line summary:** A callback is a function you hand over with the note "call me when done" — JavaScript's way of dealing with jobs that can't wait around.
 
 ## [Callback in callback](#callback-in-callback)
+
+This section answers the first practical question: how do you run task B only after async task A finishes?
 
 How can we load two scripts sequentially: the first one, and then the second one after it?
 
@@ -127,7 +135,7 @@ loadScript('/my/script.js', function(script) {
 });
 ```
 
-After the outer `loadScript` is complete, the callback initiates the inner one.
+After the outer `loadScript` is complete, the callback initiates the inner one — like "clean the house first, then let the painters in": the next job only starts once the previous one is done.
 
 What if we want one more script…?
 
@@ -147,7 +155,11 @@ loadScript('/my/script.js', function(script) {
 
 So, every new action is inside a callback. That’s fine for few actions, but not good for many, so we’ll see other variants soon.
 
+> **One-line summary:** Nest callbacks to run things in order — fine for two or three levels, but it starts stacking into a tower fast.
+
 ## [Handling errors](#handling-errors)
+
+So far our examples ignored failure. This section upgrades `loadScript` so the callback knows when the job went wrong.
 
 In the above examples we didn’t consider errors. What if the script loading fails? Our callback should be able to react on that.
 
@@ -165,7 +177,7 @@ function loadScript(src, callback) {
 }
 ```
 
-It calls `callback(null, script)` for successful load and `callback(error)` otherwise.
+It calls `callback(null, script)` for successful load and `callback(error)` otherwise. In plain terms: on failure, report the error to the counter first; on success, hand over the goods with a clean slip.
 
 The usage:
 
@@ -188,7 +200,11 @@ The convention is:
 
 So the single `callback` function is used both for reporting errors and passing back results.
 
+> **One-line summary:** "Error-first callback": the first argument is reserved for the error (`null` when all is well), the rest carry the result.
+
 ## [Pyramid of Doom](#pyramid-of-doom)
+
+This section shows the dark side of nesting callbacks — the name "pyramid of doom" is a warning, not a joke.
 
 At first glance, it looks like a viable approach to asynchronous coding. And indeed it is. For one or maybe two nested calls it looks fine.
 
@@ -226,7 +242,7 @@ In the code above:
 2. We load `2.js`, then if there’s no error…
 3. We load `3.js`, then if there’s no error – do something else `(*)`.
 
-As calls become more nested, the code becomes deeper and increasingly more difficult to manage, especially if we have real code instead of `...` that may include more loops, conditional statements and so on.
+As calls become more nested, the code becomes deeper and increasingly more difficult to manage, especially if we have real code instead of `...` that may include more loops, conditional statements and so on. It's like a conversation phrased as "if… then inside that if… then inside that if…" — nobody remembers which floor they're on.
 
 That’s sometimes called “callback hell” or “pyramid of doom.”
 
@@ -277,3 +293,5 @@ Also, the functions named `step*` are all of single use, they are created only t
 We’d like to have something better.
 
 Luckily, there are other ways to avoid such pyramids. One of the best ways is to use “promises”, described in the next chapter.
+
+> **One-line summary:** Deep nesting builds a pyramid, splitting into functions flattens it but shreds the code across the page — the real fix (promises) comes in the next chapter.

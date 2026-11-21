@@ -4,11 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
+Bài này liệt kê đầy đủ các biến thể cú pháp của `export` và `import`. Nắm được chúng, bạn sẽ đọc hiểu được gần như mọi file module ngoài kia.
+
 Export và import directives có nhiều biến thể cú pháp.
 
 Trong bài viết trước chúng ta đã thấy một sử dụng đơn giản, bây giờ hãy khám phá thêm các ví dụ.
 
 ## [Export trước declarations](#export-before-declarations)
+
+Cách đơn giản nhất: đặt chữ `export` phía trước thứ bạn muốn "bán ra ngoài". Giống như dán nhãn "đang bán" lên món hàng trước khi bày ra quầy.
 
 Chúng ta có thể đánh dấu bất kỳ declaration nào là exported bằng cách đặt `export` trước nó, cho dù đó là một variable, function hoặc class.
 
@@ -43,7 +47,11 @@ export function sayHi(user) {
 }  // không có ; ở cuối
 ```
 
+> **Tóm gọn 1 câu:** Đặt `export` trước khai báo là cách export nhanh nhất, và không cần dấu chấm phẩy sau `export class`/`export function`.
+
 ## [Export riêng biệt với declarations](#export-apart-from-declarations)
+
+Ngoài cách dán nhãn trực tiếp, ta còn cách thứ hai: khai báo trước, export sau. Hữu ích khi bạn muốn export nhiều thứ cùng lúc bằng một dòng.
 
 Cũng vậy, chúng ta có thể đặt `export` riêng biệt.
 
@@ -64,7 +72,11 @@ export {sayHi, sayBye}; // một danh sách các exported variables
 
 …Về mặt kỹ thuật, chúng ta cũng có thể đặt `export` trên các hàm.
 
+> **Tóm gọn 1 câu:** Có thể khai báo hàm/biến trước rồi export sau bằng `export {a, b}` — gom nhiều thứ vào một dòng export duy nhất.
+
 ## [Import \*](#import)
+
+Mục này trả lời: làm sao import khi module có rất nhiều thứ? Có hai cách — liệt kê từng cái, hoặc lấy cả "gói" một lần.
 
 Thông thường, chúng ta đặt một danh sách những gì để import trong curly braces `import {...}`, như thế này:
 
@@ -99,7 +111,11 @@ Các build tools hiện đại, chẳng hạn như [webpack](https://webpack.js.
 
 Ví dụ, nếu bạn `import * as library` từ một library code lớn, và sau đó chỉ sử dụng một vài methods, thì những cái không sử dụng [sẽ không được include](https://github.com/webpack/webpack/tree/main/examples/harmony-unused#examplejs) vào bundle được optimize.
 
+> **Tóm gọn 1 câu:** `import * as obj` lấy cả module vào một đối tượng, nhưng thường nên liệt kê rõ từng cái để tên ngắn gọn và code dễ đọc hơn.
+
 ## [Import "as"]( #import-as)
+
+Đôi khi tên gốc quá dài hoặc trùng với tên sẵn có. `as` cho phép đổi tên ngay lúc import, như đổi tên liên lạc trong danh bạ điện thoại.
 
 Chúng ta cũng có thể sử dụng `as` để import dưới các tên khác nhau.
 
@@ -113,7 +129,11 @@ hi('John'); // Xin chào, John!
 bye('John'); // Tạm biệt, John!
 ```
 
+> **Tóm gọn 1 câu:** `import {tên_gốc as tên_mới}` cho phép gọi module theo tên bạn thích, không cần sửa file gốc.
+
 ## [Export "as"]( #export-as)
+
+Phía export cũng có cùng "chiếc áo khoác đổi tên" này. Hữu ích khi muốn đổi tên chính thức của thứ được bán ra.
 
 Cú pháp tương tự tồn tại cho `export`.
 
@@ -135,14 +155,18 @@ say.hi('John'); // Xin chào, John!
 say.bye('John'); // Tạm biệt, John!
 ```
 
+> **Tóm gọn 1 câu:** `export {x as y}` đổi tên chính thức của thứ được export, và tên đó là tên "bên ngoài" mà người import sẽ dùng.
+
 ## [Export default](#export-default)
+
+Mục này nói về `export default` — kiểu export phổ biến nhất khi một module chỉ có một "món chính". Hầu hết code thực tế đều dùng theo cách này.
 
 Trong thực tế, chủ yếu có hai loại modules.
 
 1. Modules chứa một library, pack của các functions, như `say.js` ở trên.
 2. Modules khai báo một entity đơn lẻ, ví dụ một module `user.js` export chỉ `class User`.
 
-Phần lớn, cách tiếp cận thứ hai được ưa chuộng, vì vậy mọi "thing" cư trú trong module của riêng nó.
+Phần lớn, cách tiếp cận thứ hai được ưa chuộng, vì vậy mọi "thing" cư trú trong module của riêng nó. Hãy tưởng tượng mỗi ngăn tủ chỉ để đúng một món đồ — tìm kiếm sẽ nhanh hơn nhiều.
 
 Tất nhiên, điều đó yêu cầu nhiều files, vì mọi thứ muốn có module riêng, nhưng đó không phải là vấn đề gì cả. Thực tế, việc điều hướng code trở nên dễ dàng hơn nếu các files được đặt tên tốt và được cấu trúc thành các folders.
 
@@ -159,7 +183,7 @@ export default class User { // chỉ thêm "default"
 }
 ```
 
-Có thể có duy nhất một `export default` per file.
+Có thể có duy nhất một `export default` per file. Như mỗi căn nhà chỉ có một cửa chính.
 
 …Và sau đó import nó mà không có curly braces:
 
@@ -177,7 +201,9 @@ Các imports không có curly braces trông đẹp hơn. Một lỗi phổ biế
 | `export class User {...}` | `export default class User {...}` |
 | `import {User} from ...` | `import User from ...` |
 
-Về mặt kỹ thuật, chúng ta có thể có cả default và named exports trong một module đơn, nhưng trong thực tế mọi người thường không trộn chúng. Một module có要么 named exports hoặc default export.
+> **Cách đọc bảng này:** Mỗi dòng là một cặp cú pháp tương ứng: cột trái dành cho named export, cột phải dành cho default export. Điểm cần nhớ nhất nằm ở dòng cuối — named export phải bọc trong `{}`, còn default export thì không.
+
+Về mặt kỹ thuật, chúng ta có thể có cả default và named exports trong một module đơn, nhưng trong thực tế mọi người thường không trộn chúng. Một module có hoặc toàn named exports, hoặc một default export.
 
 Vì có thể có tối đa một default export per file, entity được export có thể không có tên.
 
@@ -210,7 +236,11 @@ export class { // Error! (non-default export cần một tên)
 }
 ```
 
+> **Tóm gọn 1 câu:** `export default` cho phép export không cần tên (vì mỗi file chỉ có một default), và khi import thì không cần dấu `{}`.
+
 ### [Tên "default"]( #the-default-name)
+
+Đôi khi ta cần nhắc đến default export mà không đứng ngay trước nó. Khi đó chữ `default` được dùng như một cái tên đặc biệt, giống như gọi "ông chủ" thay vì gọi tên riêng.
 
 Trong một số tình huống từ khóa `default` được sử dụng để tham chiếu đến default export.
 
@@ -259,7 +289,11 @@ let User = user.default; // default export
 new User('John');
 ```
 
+> **Tóm gọn 1 câu:** Chữ `default` hoạt động như một cái tên: có thể export qua `export {x as default}` và import qua `{default as x}` hoặc `obj.default`.
+
 ### [Lời phản đối về default exports](#a-word-against-default-exports)
+
+Mục này đưa ra góc nhìn phản biện: default export tiện nhưng có một nhược điểm thật sự. Biết điều này giúp bạn chọn phong cách cho team mình.
 
 Named exports là explicit. Chúng đúng tên những gì chúng import, vì vậy chúng ta có thông tin đó từ chúng; đó là một điều tốt.
 
@@ -293,7 +327,11 @@ Vẫn còn, một số team coi đó là một nhược điểm nghiêm trọng 
 
 Điều đó cũng làm cho re-export (xem bên dưới) dễ dàng hơn một chút.
 
+> **Tóm gọn 1 câu:** Default export cho phép mỗi người đặt tên riêng khi import — tiện nhưng dễ sinh lệch tên, nên nhiều team chỉ dùng named exports.
+
 ## [Re-export](#re-export)
+
+Mục này giới thiệu `export ... from`: vừa "nhập" vừa "xuất lại" trong một câu. Cần nó khi bạn gói nhiều module thành một cửa hàng có một cửa chính duy nhất.
 
 Cú pháp "re-export" `export ... from ...` cho phép import các thứ và ngay lập tức export chúng (có thể dưới một tên khác), như thế này:
 
@@ -365,9 +403,13 @@ export {default as User} from './user.js';
 ...
 ```
 
-Sự khác biệt đáng chú ý của `export ... from` so với `import/export` là các module được re-export không có sẵn trong file hiện tại. Vì vậy bên trong ví dụ trên của `auth/index.js` chúng ta không thể sử dụng các functions `login/logout` đã re-export.
+Sự khác biệt đáng chú ý của `export ... from` so với `import/export` là các module được re-export không có sẵn trong file hiện tại. Vì vậy bên trong ví dụ trên của `auth/index.js` chúng ta không thể sử dụng các functions `login/logout` đã re-export. Nó giống như người bán buôn: hàng đi qua tay chứ không nằm lại kho của mình.
+
+> **Tóm gọn 1 câu:** `export ... from` chuyển hàng "qua cửa" mà không giữ lại — file re-export không dùng được chính những thứ mà nó vừa chuyển tiếp.
 
 ### [Re-exporting default export](#re-exporting-the-default-export)
+
+Default export có cách xử lý riêng khi re-export, và nó hơi "kén cá chọn canh". Biết mấy quy tắc này sẽ giúp bạn đỡ gặp syntax error.
 
 Default export cần xử lý riêng khi re-exporting.
 
@@ -396,7 +438,11 @@ Chúng ta có thể gặp hai vấn đề với nó:
 
 Các oddities của re-exporting một default export là một trong những lý do tại sao một số nhà phát triển không thích default exports và thích named ones.
 
+> **Tóm gọn 1 câu:** Re-export default phải viết `export {default as User}`; còn `export *` bỏ qua default, nên muốn lấy cả hai thì cần hai câu lệnh.
+
 ## [Tóm tắt](#summary)
+
+Phần cuối này gom toàn bộ cú pháp đã học thành một danh sách để tra nhanh. Hãy đọc qua và tự kiểm tra xem mình còn nhớ không.
 
 Dưới đây là tất cả các loại `export` mà chúng ta đã đề cập trong các bài viết này.
 
@@ -450,3 +496,5 @@ if (something) {
 …Nhưng điều gì nếu chúng ta thực sự cần import một thứ gì đó một cách conditional? Hoặc vào thời điểm đúng? Ví dụ, load một module khi được request, khi nó thực sự cần?
 
 Chúng ta sẽ thấy dynamic imports trong bài viết tiếp theo.
+
+> **Tóm gọn 1 câu:** Import/export có thể đặt ở đâu trong file cũng được, nhưng bắt buộc phải nằm ở top level — không được bọc trong `if` hay `{}`.

@@ -6,12 +6,16 @@
 
 Các tính năng "ẩn" của ngôn ngữ
 
-Bài viết này đề cập đến một chủ đề rất tập trung, mà hầu hết các nhà phát triển hiếm khi gặp phải trong thực tế (và có thể không even biết về sự tồn tại của nó).
+Bài viết này đề cập đến một chủ đề rất hẹp, mà hầu hết các nhà phát triển hiếm khi gặp phải trong thực tế (và thậm chí có thể không biết nó tồn tại).
 
 Chúng tôi khuyên bạn bỏ qua chương này nếu bạn mới bắt đầu học JavaScript.
 
+Phần mở đầu này nhắc lại khái niệm "reference" (tham chiếu) — vì toàn bộ bài viết xoay quanh việc giữ hay không giữ đối tượng trong bộ nhớ.
+
 Nhớ lại khái niệm cơ bản của *nguyên lý reachability* từ chương [Garbage collection](/garbage-collection),
 chúng ta có thể nhận thấy rằng engine JavaScript được đảm bảo giữ các giá trị trong bộ nhớ có thể truy cập hoặc đang sử dụng.
+
+Hãy tưởng tượng bộ nhớ như một bãi đỗ xe: đối tượng là xe, còn reference là người đang giữ chìa khóa. Còn ai giữ chìa khóa thì xe không bị kéo đi.
 
 Ví dụ:
 
@@ -46,7 +50,11 @@ Trong JavaScript, có một khái niệm được gọi là `WeakRef`, hoạt đ
 
 Các thuật ngữ: "Strong reference", "Weak reference"
 
+Trước tiên, cần phân biệt hai loại tham chiếu. Đây là nền tảng để hiểu `WeakRef` phía sau.
+
 **Strong reference** – là một reference đến một đối tượng hoặc giá trị, ngăn chúng bị xóa bởi garbage collector. Nhờ đó, giữ đối tượng hoặc giá trị trong bộ nhớ, nơi nó trỏ đến.
+
+Hãy nghĩ như nắm tay bạn mình: bạn còn nắm thì bạn ấy không đi đâu được.
 
 Điều đó có nghĩa là, đối tượng hoặc giá trị vẫn ở trong bộ nhớ và không được garbage collector thu thập cho đến khi có active strong references đến nó.
 
@@ -60,13 +68,21 @@ let user = { name: "John" };
 **Weak reference** – là một reference đến một đối tượng hoặc giá trị, không *ngăn* chúng bị xóa bởi garbage collector.
 Một đối tượng hoặc giá trị có thể bị xóa bởi garbage collector nếu, các reference còn lại đến chúng chỉ là weak references.
 
+Weak reference giống như dán tờ giấy nhớ ghi tên bạn: tờ giấy vẫn cho bạn biết bạn ấy là ai, nhưng không giữ chân bạn ấy ở lại.
+
+> **Tóm gọn 1 câu:** Strong reference giữ đối tượng sống trong bộ nhớ như nắm tay không buông, còn weak reference chỉ "chạm nhẹ" — đối tượng vẫn có thể bị dọn bất cứ lúc nào.
+
 ## [WeakRef](#weakref)
 
 Lưu ý thận trọng
 
 Trước khi chúng ta đi sâu vào nó, đáng chú ý rằng việc sử dụng đúng các cấu trúc được thảo luận trong bài viết này đòi hỏi suy nghĩ rất cẩn thận, và chúng tốt nhất nên tránh nếu có thể.
 
+Phần này giới thiệu bản thân `WeakRef` — công cụ tạo weak reference trong JavaScript.
+
 `WeakRef` – là một đối tượng, chứa một weak reference đến một đối tượng khác, được gọi là `target` hoặc `referent`.
+
+Hãy hình dung `WeakRef` như tờ giấy nhớ ghi địa chỉ một người: tờ giấy không giữ người đó ở nhà, nhưng khi còn cần, bạn tra tờ giấy là biết họ ở đâu.
 
 Đặc tính của `WeakRef` là nó không ngăn garbage collector xóa đối tượng referent của nó. Nói cách khác, một đối tượng `WeakRef` không giữ đối tượng `referent` sống.
 
@@ -115,7 +131,13 @@ if (ref) {
 }
 ```
 
+Nói đơn giản: `deref()` như gõ cửa xem chủ nhà còn ở không — còn ở thì vào việc, không thì thôi.
+
+> **Tóm gọn 1 câu:** `WeakRef` bọc một đối tượng bằng weak reference; gọi `deref()` để lấy đối tượng — còn sống thì trả về, đã bị dọn thì trả `undefined`.
+
 ## [Các trường hợp sử dụng WeakRef](#weakref-use-cases)
+
+Phần này trả lời câu hỏi thực tế nhất: `WeakRef` dùng để làm gì, và khi nào nó đáng dùng?
 
 `WeakRef` thường được sử dụng để tạo caches hoặc [associative arrays](https://en.wikipedia.org/wiki/Associative_array) lưu trữ các đối tượng tốn nhiều tài nguyên.
 Điều đó cho phép tránh ngăn cản các đối tượng này bị thu thập bởi garbage collector chỉ dựa trên sự hiện diện của chúng trong cache hoặc associative array.
@@ -136,9 +158,11 @@ Nếu nó đã bị garbage collected, chúng ta sẽ re-generate hoặc re-down
 
 Bằng cách đó, ít bộ nhớ được sử dụng trong một số tình huống.
 
+> **Tóm gọn 1 câu:** `WeakRef` phù hợp cho cache chứa các đối tượng lớn: có thì dùng lại, đã bị dọn thì tải lại — không ôm đồm bộ nhớ.
+
 ## [Ví dụ №1: sử dụng WeakRef cho caching](#example-1-using-weakref-for-caching)
 
-Dưới đây là một đoạn mã demonstrata kỹ thuật sử dụng `WeakRef`.
+Dưới đây là một đoạn mã minh họa kỹ thuật sử dụng `WeakRef`.
 
 Nói ngắn gọn, chúng ta sử dụng một `Map` với các key string và các đối tượng `WeakRef` làm values của chúng.
 Nếu đối tượng `WeakRef` chưa bị garbage collector thu thập, chúng ta nhận nó từ cache.
@@ -195,9 +219,13 @@ Nhưng, implementation này có các nhược điểm của nó: theo thời gia
 Một cách để xử lý vấn đề này – là dọn dẹp cache định kỳ và xóa các entries "chết".
 Một cách khác – là sử dụng các finalizers, mà chúng ta sẽ khám phá tiếp theo.
 
+Cache kiểu này giống tủ đựng đồ với nhiều ngăn trống rỗng: đồ đã mất nhưng nhãn vẫn dán. Phần sau sẽ chỉ cách dọn các nhãn đó.
+
+> **Tóm gọn 1 câu:** Ví dụ này dùng `Map` + `WeakRef` làm cache ảnh: ảnh còn sống thì lấy từ cache, đã bị dọn thì tải lại — nhưng để lại các entry "chết" cần dọn sau.
+
 ## [Ví dụ №2: Sử dụng WeakRef để theo dõi các đối tượng DOM](#example-2-using-weakref-to-track-dom-objects)
 
-Một trường hợp sử dụng khác cho `WeakRef` – là theo dõi các đối tượng DOM.
+Một trường hợp sử dụng khác cho `WeakRef` – là theo dõi các đối tượng DOM. Ví dụ này cho thấy cách một logger tự dừng khi phần tử nó ghi vào bị xóa.
 
 Hãy tưởng tượng một tình huống khi một số mã hoặc thư viện của bên thứ ba tương tác với các phần tử trên trang của chúng ta miễn là chúng tồn tại trong DOM.
 Chẳng hạn, đó có thể là một utility bên ngoài để giám sát và thông báo về trạng thái của hệ thống (thường được gọi là "logger" – một chương trình gửi các thông tin được gọi là "logs").
@@ -350,11 +378,17 @@ Giờ hãy xem xét kỹ hơn source code (*tab `index.js`*):
        
    Functionality này được hỗ trợ trong hầu hết các trình duyệt hiện đại. Sau khi các hành động được thực hiện, `alert` sẽ kích hoạt ngay lập tức.
 
+> **Tóm gọn 1 câu:** Bọc DOM-element trong `WeakRef` để logger tự nhận biết phần tử còn tồn tại hay không — phần tử bị xóa thì logger dừng, không cần ai báo tay.
+
 ## [FinalizationRegistry](#finalizationregistry)
+
+Phần này giới thiệu `FinalizationRegistry` — công cụ để chạy một hàm "dọn dẹp" khi đối tượng bị xóa khỏi bộ nhớ.
 
 Giờ đã đến lúc nói về các finalizers. Trước khi chúng ta chuyển sang tiếp, hãy làm rõ thuật ngữ:
 
 **Cleanup callback (finalizer)** – là một hàm được thực thi, khi một đối tượng, được đăng ký trong `FinalizationRegistry`, bị xóa khỏi bộ nhớ bởi garbage collector.
+
+Hãy nghĩ như hợp đồng dọn nhà: khi đồ đạc bị vứt, đội dọn dẹp được gọi đến. Bạn không cần gọi tay — việc đó tự chạy.
 
 Mục đích của nó – là cung cấp khả năng thực hiện các thao tác bổ sung, liên quan đến đối tượng, sau khi nó đã bị xóa cuối cùng khỏi bộ nhớ.
 
@@ -423,7 +457,11 @@ Ví dụ:
 - Khi instance `FinalizationRegistry` bản thân không còn reachable đến mã JavaScript.
   Nếu đối tượng tạo instance `FinalizationRegistry` đi ra khỏi scope hoặc bị xóa, các cleanup callbacks được đăng ký trong registry đó cũng có thể không được invoke.
 
+> **Tóm gọn 1 câu:** `FinalizationRegistry` cho phép đăng ký một hàm dọn dẹp tự chạy khi đối tượng bị garbage collector xóa — nhưng không hứa chắc nó sẽ chạy.
+
 ## [Caching với FinalizationRegistry](#caching-with-finalizationregistry)
+
+Phần này vá nhược điểm còn lại của cache ở ví dụ №1: dọn các entry "chết" tự động.
 
 Quay lại ví dụ cache *weak* của chúng ta, chúng ta có thể nhận thấy điều sau:
 
@@ -486,11 +524,13 @@ Tương tự, khi tìm kiếm một key trong cache, có khả năng value đã 
 
 Các tình huống như vậy đòi hỏi sự chú ý đặc biệt nếu bạn đang làm việc với `FinalizationRegistry`.
 
+> **Tóm gọn 1 câu:** Đăng ký ảnh với `FinalizationRegistry` giúp cache tự xóa entry "chết" — nhưng luôn phải kiểm tra trước khi xóa, vì đối tượng có thể đã được dùng lại.
+
 ## [Sử dụng WeakRef và FinalizationRegistry trong thực tế](#using-weakref-and-finalizationregistry-in-practice)
 
 Chuyển từ lý thuyết sang thực tế, hãy tưởng tượng một kịch bản thực tế, nơi một user đồng bộ hóa các bức ảnh của họ trên thiết bị di động với một số dịch vụ cloud
 (chẳng hạn như [iCloud](https://en.wikipedia.org/wiki/ICloud) hoặc [Google Photos](https://en.wikipedia.org/wiki/Google_Photos)),
-và muốn xem chúng từ các thiết bị khác. Ngoài functionality cơ bản của việc xem ảnh, các dịch vụ như vậy cung cấp rất nhiều tính năng bổ sung, chẳng hạn:
+và muốn xem chúng từ các thiết bị khác. Phần này ghép `WeakRef` + `FinalizationRegistry` vào một app ảnh thật. Ngoài functionality cơ bản của việc xem ảnh, các dịch vụ như vậy cung cấp rất nhiều tính năng bổ sung, chẳng hạn:
 
 - Chỉnh sửa ảnh và video effects.
 - Tạo "memories" và albums.
@@ -568,13 +608,15 @@ Sự giảm tải network khoảng 75%. Ấn tượng, phải không?
 
 Tất nhiên, quan trọng là phải nhớ, rằng hành vi như vậy không được đảm bảo, và phụ thuộc vào implementation cụ thể và operation của garbage collector.
 
-Dựa trên điều đó, một câu hỏi hoàn toàn logic ngay lập tức arises: tại sao chúng ta không sử dụng một cache thông thường, nơi chúng ta có thể quản lý các entities của riêng mình, thay vì dựa vào garbage collector?
+Dựa trên điều đó, một câu hỏi hoàn toàn logic ngay lập tức xuất hiện: tại sao chúng ta không sử dụng một cache thông thường, nơi chúng ta có thể quản lý các entities của riêng mình, thay vì dựa vào garbage collector?
 Đúng vậy, trong phần lớn các trường hợp không có nhu cầu sử dụng `WeakRef` và `FinalizationRegistry`.
 
 Ở đây, chúng ta đơn giản đã demonstrata một implementation alternative của functionality tương tự, bằng cách sử dụng một approach không tầm thường với các tính năng ngôn ngữ thú vị.
 Vẫn còn, chúng ta không thể dựa vào ví dụ này, nếu chúng ta cần một kết quả constant và predictable.
 
 Bạn có thể [mở ví dụ này trong sandbox](https://plnkr.co/edit/tFgkfPkNPQhGOTYu?p=preview).
+
+> **Tóm gọn 1 câu:** Weak cache giúp giảm tải mạng khi tạo collage (3 trên 4 ảnh lấy từ cache), nhưng kết quả không đảm bảo vì phụ thuộc garbage collector.
 
 ## [Tóm tắt](#summary)
 
@@ -583,3 +625,5 @@ Bạn có thể [mở ví dụ này trong sandbox](https://plnkr.co/edit/tFgkfPk
 
 `FinalizationRegistry` – là một công cụ để đăng ký các callbacks, được thực thi khi các đối tượng không còn được reference mạnh, bị hủy.
 Điều đó cho phép giải phóng các tài nguyên liên kết với đối tượng hoặc thực hiện các thao tác cần thiết khác trước khi xóa đối tượng khỏi bộ nhớ.
+
+> **Tóm gọn 1 câu:** `WeakRef` tạo tham chiếu "chạm nhẹ" không giữ đối tượng sống, còn `FinalizationRegistry` chạy hàm dọn dẹp khi đối tượng bị xóa — dùng cẩn thận, không đảm bảo thời điểm chạy.

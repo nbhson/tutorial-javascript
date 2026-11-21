@@ -1,0 +1,1 @@
+{ "type": "module" }  // Tất cả .js trong project này là ESM

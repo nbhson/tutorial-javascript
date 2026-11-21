@@ -8,6 +8,8 @@ As we’ve seen, a backslash `\` is used to denote character classes, e.g. `\d`.
 
 There are other special characters as well, that have special meaning in a regexp, such as `[ ] { } ( ) \ ^ $ . | ? * +`. They are used to do more powerful searches.
 
+Think of these special characters as actors who always play their famous role: `.` always plays "any character", `?` always plays "optional". A backslash is the director's whisper — "just be an ordinary passerby in this scene".
+
 Don’t try to remember the list – soon we’ll deal with each of them, and you’ll know them by heart automatically.
 
 ## [Escaping](#escaping)
@@ -37,6 +39,8 @@ If we’re looking for a backslash `\`, it’s a special character in both regul
 alert( "1\\2".match(/\\/) ); // '\'
 ```
 
+This section covers the slash `/` — not special on its own, but special in JavaScript. Read it to learn when it needs escaping and when it doesn't.
+
 ## [A slash](#a-slash)
 
 A slash symbol `'/'` is not a special character, but in JavaScript it is used to open and close the regexp: `/...pattern.../`, so we should escape it too.
@@ -52,6 +56,8 @@ On the other hand, if we’re not using `/.../`, but create a regexp using `new 
 ```
 alert( "/".match(new RegExp("/")) ); // finds /
 ```
+
+This section covers a classic pitfall: creating a regexp from a string with `new RegExp`. Read it to learn why backslashes must be doubled there.
 
 ## [new RegExp](#new-regexp)
 
@@ -99,3 +105,5 @@ alert( "Chapter 5.1".match(regexp) ); // 5.1
 - To search for special characters `[ \ ^ $ . | ? * + ( )` literally, we need to prepend them with a backslash `\` (“escape them”).
 - We also need to escape `/` if we’re inside `/.../` (but not inside `new RegExp`).
 - When passing a string to `new RegExp`, we need to double backslashes `\\`, cause string quotes consume one of them.
+
+> **One-line summary:** A backslash turns an "actor with a special role" back into an ordinary character — and inside `new RegExp` you pay the toll twice, because the string eats one backslash first.

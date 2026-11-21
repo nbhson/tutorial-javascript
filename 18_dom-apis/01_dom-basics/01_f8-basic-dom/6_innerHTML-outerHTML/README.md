@@ -2,11 +2,15 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu ba công cụ chèn HTML động — đọc để biết chỗ nào thay thế nguyên khối, chỗ nào chỉ "chèn thêm" mà không đụng tới cái cũ. Ví von: `innerHTML` là đổi nguyên nội dung cái hộp, `outerHTML` là thay cả cái hộp, còn `insertAdjacentHTML` là kẹp thêm tờ giấy vào các mặt của hộp mà không đụng tới đồ bên trong.
+
 | Thuộc tính | Mô tả |
 |---|---|
 | `innerHTML` | Đọc/giá trị HTML **bên trong** element (children) |
 | `outerHTML` | Đọc/giá trị HTML **bao gồm cả chính element đó** |
 | `insertAdjacentHTML(pos, html)` | Chèn HTML tại vị trí relative với element |
+
+> **Cách đọc bảng này:** mỗi dòng là một thuộc tính, xếp từ "thay đổi ít" (innerHTML) tới "thay đổi nhiều nhất" (outerHTML); cột "Mô tả" cho biết vùng ảnh hưởng của từng cái.
 
 ### insertAdjacentHTML positions
 | Position | Ý nghĩa | Ví dụ |
@@ -16,74 +20,29 @@
 | `"beforeend"` | Bên trong, sau child cuối cùng | `...<div>Sau</div></original>` |
 | `"afterend"` | Sau element (sibling sau) | `<original/><div>Sau</div>` |
 
+> **Cách đọc bảng này:** bốn vị trí đọc theo cặp — `beforebegin`/`afterend` nằm **ngoài** element (làm sibling), `afterbegin`/`beforeend` nằm **bên trong** (làm child); cột "Ví dụ" vẽ trực quan vị trí chèn.
+
 ### innerHTML vs insertAdjacentHTML — điểm khác biệt then chốt
 - **`innerHTML` thay thế toàn bộ children** → mất hết event listeners trên children.
 - **`insertAdjacentHTML` chèn thêm mà không destroy children** → giữ nguyên event listeners cũ.
 
+> **Tóm gọn 1 câu:** `innerHTML` là "xóa hết vẽ lại" (mất listener), `insertAdjacentHTML` là "chèn thêm giữ nguyên" — và với dữ liệu người dùng, luôn nghĩ tới XSS trước khi gán.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này đi kèm code ví dụ cho từng công cụ — đọc để thấy cách chèn HTML chạy ra sao trong thực tế.
+
 ### innerHTML cơ bản
-```js
-const container = document.querySelector("#list");
-
-// Ghi — thay thế toàn bộ children
-container.innerHTML = `
-  <li>Apple</li>
-  <li>Banana</li>
-  <li>Cherry</li>
-`;
-
-// Đọc — trả về HTML string của children
-console.log(container.innerHTML);
-// "<li>Apple</li><li>Banana</li><li>Cherry</li>"
-```
+> 📄 **Code ví dụ:** [`examples/01-innerhtml-co-ban.js`](examples/01-innerhtml-co-ban.js)
 
 ### outerHTML — bao gồm cả element
-```js
-const box = document.querySelector("#box");
-
-// Đọc
-console.log(box.outerHTML);
-// "<div id=\"box\" class=\"red\">Content</div>"
-
-// Ghi — thay thế chính element bằng HTML mới
-box.outerHTML = '<span id="box">Replaced!</span>';
-// element #box gốc bị thay bằng <span> mới
-// reference `box` vẫn trỏ đến element CŨ (bây giờ detached)
-```
+> 📄 **Code ví dụ:** [`examples/02-outerhtml-bao-gom-ca-element.js`](examples/02-outerhtml-bao-gom-ca-element.js)
 
 ### insertAdjacentHTML — 4 vị trí
-```js
-const card = document.querySelector(".card");
-
-// Trước element
-card.insertAdjacentHTML("beforebegin", '<div class="before">Trước</div>');
-
-// Bên trong, trước child đầu
-card.insertAdjacentHTML("afterbegin", '<span class="inner-before">Trong-trước</span>');
-
-// Bên trong, sau child cuối
-card.insertAdjacentHTML("beforeend", '<span class="inner-after">Trong-sau</span>');
-
-// Sau element
-card.insertAdjacentHTML("afterend", '<div class="after">Sau</div>');
-```
+> 📄 **Code ví dụ:** [`examples/03-insertadjacenthtml-4-vi-tri.js`](examples/03-insertadjacenthtml-4-vi-tri.js)
 
 ### render danh sách động
-```js
-function renderUsers(users) {
-  const ul = document.querySelector("#user-list");
-  ul.innerHTML = users.map(u => `
-    <li>${escapeHtml(u.name)} — ${escapeHtml(u.email)}</li>
-  `).join("");
-}
-
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-render-danh-sach-ong.js`](examples/04-render-danh-sach-ong.js)
 
 ## ✅ Điểm mạnh
 
@@ -98,61 +57,19 @@ function escapeHtml(str) {
 ## ⚠️ Bẫy thường gặp & Hạn chế — QUAN TRỌNG
 
 ### Bẫy 1: XSS Vulnerability — NGUY HIỂM NHẤT
-```js
-const userInput = '<script>alert(1)</script>';
-
-// ❌ NGUY HIỂM — parse và execute HTML từ user input
-el.innerHTML = userInput;
-
-// ✅ AN TOÀN — escape trước
-el.innerHTML = escapeHtml(userInput);
-
-// ✅ AN TOÀN hơn — dùng textContent thay innerHTML
-el.textContent = userInput;
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-1-xss-vulnerability-nguy-hiem-nhat.js`](examples/05-bay-1-xss-vulnerability-nguy-hiem-nhat.js)
 
 ### Bẫy 2: innerHTML thay thế toàn bộ children → mất event listeners
-```js
-const list = document.querySelector('#list');
-list.innerHTML = '<li>New item</li>';
-// Tất cả <li> cũ và event listeners trên chúng bị destroy!
-// Fix: dùng insertAdjacentHTML('beforeend', ...) thay vì innerHTML
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-2-innerhtml-thay-the-toan-bo-children.js`](examples/06-bay-2-innerhtml-thay-the-toan-bo-children.js)
 
 ### Bẫy 3: outerHTML thay thế chính element → DOM reference biến mất
-```js
-const box = document.querySelector('#box');
-box.outerHTML = '<span>replaced</span>';
-// box vẫn trỏ đến <div> CŨ (bây giờ detached từ DOM)
-// querySelector('#box') giờ trả về <span> mới
-console.log(box.tagName); // "DIV" — old element
-console.log(document.querySelector('#box').tagName); // "SPAN" — new element
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-3-outerhtml-thay-the-chinh-element-dom.js`](examples/07-bay-3-outerhtml-thay-the-chinh-element-dom.js)
 
 ### Bẫy 4: innerHTML không self-closing cho SVG/MathML
-```js
-// ❌ Có thể gây vấn đề trong SVG context
-svgContainer.innerHTML = '<circle cx="50" cy="50" r="40"/>';
-// ✅ Nên dùng createElementNS cho SVG
-const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-4-innerhtml-khong-self-closing-cho-svg.js`](examples/08-bay-4-innerhtml-khong-self-closing-cho-svg.js)
 
 ### Bẫy 5: Performance — innerHTML parse HTML string tốn CPU
-```js
-// ❌ Trong loop — chậm vì parse HTML mỗi iteration
-for (let i = 0; i < 1000; i++) {
-  el.innerHTML += `<li>Item ${i}</li>`; // DOM parse + reflow mỗi lần
-}
-
-// ✅ Tốt hơn — DocumentFragment
-const fragment = document.createDocumentFragment();
-for (let i = 0; i < 1000; i++) {
-  const li = document.createElement('li');
-  li.textContent = `Item ${i}`;
-  fragment.appendChild(li);
-}
-el.appendChild(fragment); // 1 reflow
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-5-performance-innerhtml-parse-html-string-ton.js`](examples/09-bay-5-performance-innerhtml-parse-html-string-ton.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -166,115 +83,25 @@ el.appendChild(fragment); // 1 reflow
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: innerHTML cơ bản
-```js
-const container = document.querySelector("#list");
-container.innerHTML = `
-  <li>Apple</li>
-  <li>Banana</li>
-  <li>Cherry</li>
-`;
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-innerhtml-co-ban.js`](examples/10-vi-du-1-innerhtml-co-ban.js)
 
 ### Ví dụ 2: insertAdjacentHTML — giữ event listener
-```js
-const card = document.querySelector(".card");
-
-// Thêm vào cuối children (giữ event listener cũ)
-card.insertAdjacentHTML("beforeend", '<span class="badge">New</span>');
-
-// Thêm trước element (không làm hỏng child)
-card.insertAdjacentHTML("beforebegin", '<div class="before">Trước</div>');
-
-// Sau element
-card.insertAdjacentHTML("afterend", '<div class="after">Sau</div>');
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-insertadjacenthtml-giu-event-listener.js`](examples/11-vi-du-2-insertadjacenthtml-giu-event-listener.js)
 
 ### Ví dụ 3: Render danh sách động an toàn
-```js
-function escapeHtml(str) {
-  const div = document.createElement("div");
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-function renderUsers(users) {
-  const ul = document.querySelector("#user-list");
-  ul.innerHTML = users.map(u => `
-    <li>${escapeHtml(u.name)} — ${escapeHtml(u.email)}</li>
-  `).join("");
-}
-
-renderUsers([
-  { name: 'Nguyễn Văn A', email: 'a@example.com' },
-  { name: 'Trần Thị B', email: 'b@example.com' }
-]);
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-render-danh-sach-ong-an.js`](examples/12-vi-du-3-render-danh-sach-ong-an.js)
 
 ### Ví dụ 4: outerHTML thay thế element
-```js
-const box = document.querySelector("#box");
-// Thay thế div#box bằng span mới
-box.outerHTML = '<span id="box" class="replaced">Nội dung mới</span>';
-// box reference vẫn trỏ old div (detached)
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-outerhtml-thay-the-element.js`](examples/13-vi-du-4-outerhtml-thay-the-element.js)
 
 ### Ví dụ 5: Loading state pattern
-```js
-async function loadData(url) {
-  const container = document.querySelector('#content');
-  
-  // Loading state
-  container.innerHTML = '<p class="loading">Đang tải...</p>';
-  
-  try {
-    const res = await fetch(url);
-    const data = await res.json();
-    
-    // Render data
-    container.innerHTML = data.items.map(item => `
-      <div class="item">
-        <h3>${escapeHtml(item.title)}</h3>
-        <p>${escapeHtml(item.description)}</p>
-      </div>
-    `).join('');
-  } catch (err) {
-    container.innerHTML = '<p class="error">Tải thất bại, vui lòng thử lại.</p>';
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-loading-state-pattern.js`](examples/14-vi-du-5-loading-state-pattern.js)
 
 ### Ví dụ 6: Avoid innerHTML in loop — use DocumentFragment
-```js
-// ❌ BAD — innerHTML trong loop
-const ul = document.querySelector('ul');
-for (let i = 0; i < 1000; i++) {
-  ul.innerHTML += `<li>Item ${i}</li>`; // 1000 lần parse + reflow
-}
-
-// ✅ GOOD — DocumentFragment
-const ul = document.querySelector('ul');
-const fragment = document.createDocumentFragment();
-for (let i = 0; i < 1000; i++) {
-  const li = document.createElement('li');
-  li.textContent = `Item ${i}`;
-  fragment.appendChild(li);
-}
-ul.appendChild(fragment); // 1 lần reflow
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-avoid-innerhtml-in-loop-use.js`](examples/15-vi-du-6-avoid-innerhtml-in-loop-use.js)
 
 ### Ví dụ 7: Template literal với data binding
-```js
-function renderProduct(product) {
-  return `
-    <article class="product-card">
-      <img src="${escapeHtml(product.image)}" alt="${escapeHtml(product.name)}">
-      <h3>${escapeHtml(product.name)}</h3>
-      <p class="price">${product.price.toLocaleString('vi-VN')}₫</p>
-      <button data-id="${product.id}">Thêm vào giỏ</button>
-    </article>
-  `;
-}
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-template-literal-voi-data-binding.js`](examples/16-vi-du-7-template-literal-voi-data-binding.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -287,7 +114,11 @@ function renderProduct(product) {
 | **DocumentFragment** | ❌ Không | ✅ Giữ listeners | ✅ An toàn | Nhanh (batch) |
 | **textContent** | ❌ Không | ✅ Giữ listeners | ✅ An toàn | Nhanh nhất |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách đưa nội dung vào DOM; đọc cột "XSS Risk?" trước để loại phương pháp nguy hiểm với user input, rồi mới so "Keeps listeners?" và "Speed" giữa các dòng an toàn.
+
 ## 📊 Performance & Best Practices
+
+Mục này là quy tắc an toàn + hiệu năng khi chèn HTML — đọc kỹ vì sai ở đây vừa chậm vừa dễ bị tấn công.
 
 - **Escape user input luôn** — hàm `escapeHtml()` với `createElement+textContent` pattern.
 - **Prefer `insertAdjacentHTML` over `innerHTML`** khi muốn giữ existing children/listeners.
@@ -296,6 +127,8 @@ function renderProduct(product) {
 - **SVG/MathML**: dùng `createElementNS` thay vì innerHTML — browser handling khác.
 - **Read innerHTML sparingly** — đọc innerHTML trigger style recalculation trong một số browser.
 - **Use template `<template>` element** — `<template>` chứa HTML fragment, cloneNode(true) để insert — efficient + safe.
+
+> **Tóm gọn 1 câu:** innerHTML nhanh gọn nhưng là "cửa sau" cho XSS — dữ liệu người dùng luôn đi đường `textContent`, còn template cố định thì `insertAdjacentHTML` là lựa chọn vừa nhanh vừa giữ listener.
 
 ## 🔗 Liên kết chéo
 

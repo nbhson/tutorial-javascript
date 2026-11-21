@@ -2,41 +2,41 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript quản lý bộ nhớ **tự động** thông qua cơ chế **Garbage Collection (GC)**. Khi bạn tạo biến, object, hàm — dữ liệu được đặt lên bộ nhớ (heap). Khi không còn dùng nữa, engine tự động dọn bằng thuật toán **Mark & Sweep**. Tuy nhiên, developer vẫn có thể vô tình tạo **memory leak** nếu giữ tham chiếu không cần thiết, khiến GC không thể thu hồi.
+Mục này cho bạn bức tranh tổng quan về cách JavaScript quản lý bộ nhớ — đọc để hiểu vì sao bạn không phải "dọn rác" tay như C/C++, nhưng vẫn có thể tự gây rò rỉ bộ nhớ mà không hay biết.
+
+Vậy bộ nhớ trong JavaScript được quản lý thế nào? Tin vui: **tự động**, nhờ cơ chế **Garbage Collection (GC)**. Hãy hình dung GC như đội vệ sinh hầm chung cư: bạn tạo biến, object, hàm — đồ đạc được khiêng lên kho (heap); khi thứ gì đó không còn ai dùng nữa, đội vệ sinh tự động khiêng đi bằng thuật toán **Mark & Sweep**. Tuy nhiên, developer vẫn có thể vô tình tạo **memory leak** nếu cứ giữ tham chiếu không cần thiết — như khóa cái thùng rác lại, đội vệ sinh muốn dọn cũng không dọn được.
 
 Các mảng kiến thức trọng tâm:
 
 ### Stack vs Heap
-- **Stack**: lưu giá trị nguyên thủy (number, string, boolean, null, undefined, symbol, bigint) và **tham chiếu** (reference) đến object. Kích thước cố định, truy cập nhanh.
-- **Heap**: lưu object, array, function. Cấp phát động, kích thước thay đổi, được GC quản lý. Biến chứa object chỉ giữ "địa chỉ" trỏ vào heap, không phải bản sao dữ liệu.
+Bộ nhớ chia làm hai "khu vực" — đọc mục này để biết cái gì nằm ở đâu và vì sao điều đó quan trọng:
 
-```js
-let a = 42;           // 42 nằm trên stack (nguyên thủy)
-let b = { x: 10 };    // { x: 10 } nằm trên heap, b giữ reference (địa chỉ)
-let c = b;            // c cũng trỏ cùng địa chỉ trên heap — không copy object
-b.x = 20;
-console.log(c.x);     // 20 — vì b và c trỏ cùng object
-```
+- **Stack**: lưu giá trị nguyên thủy (number, string, boolean, null, undefined, symbol, bigint) và **tham chiếu** (reference) đến object. Kích thước cố định, truy cập nhanh. Hãy ví von như đống tài liệu đặt ngay trên bàn làm việc — lấy ra cực nhanh, nhưng diện tích có hạn.
+- **Heap**: lưu object, array, function. Cấp phát động, kích thước thay đổi, được GC quản lý. Giống kho lớn phía sau: chở được nhiều đồ, nhưng muốn lấy thì phải tra "địa chỉ kệ". Biến chứa object chỉ giữ "địa chỉ" trỏ vào heap, không phải bản sao dữ liệu.
+
+> 📄 **Code ví dụ:** [`examples/01-stack-vs-heap.js`](examples/01-stack-vs-heap.js)
 
 ### Vòng đời bộ nhớ
-Mọi chương trình đều trải qua 3 bước:
+Mọi chương trình đều trải qua 3 bước — giống mượn sách ở thư viện: mượn, đọc, trả:
 1. **Allocate (cấp phát)**: biến, object, hàm được cấp vùng nhớ khi khai báo/tạo.
 2. **Use (sử dụng)**: đọc, ghi, truy cập dữ liệu.
 3. **Release (giải phóng)**: trả vùng nhớ về hệ thống khi không dùng nữa — do GC làm.
 
 ### GC — Mark & Sweep
-Engine xuất phát từ các **root** (biến toàn cục, call stack, DOM hiển thị, module exports...) rồi **đánh dấu (mark)** mọi object reachable. Phần không reachable bị **quét sạch (sweep)**. Khác với reference counting (đếm tham chiếu — bó tay với circular reference), mark & sweep loại bỏ cả vòng tròn tham chiếu.
+Đọc mục này để hiểu "đội vệ sinh" làm việc theo quy trình nào. Engine xuất phát từ các **root** (biến toàn cục, call stack, DOM hiển thị, module exports...) rồi **đánh dấu (mark)** mọi object reachable — giống nhân viên kiểm kê đi từng kệ, dán nhãn "còn dùng" lên đồ có người nhận. Phần không reachable bị **quét sạch (sweep)**. Khác với reference counting (đếm tham chiếu — bó tay với circular reference), mark & sweep loại bỏ cả vòng tròn tham chiếu.
 
 ### V8 Engine Pipeline
-V8 (Chrome/Node) chạy theo pipeline: **Parser → Ignition (bytecode) → TurboFan (JIT machine code)**. Với **hidden class** (class ẩn) và **inline caching** — truy cập property gần ngang ngôn ngữ tĩnh.
+Đọc mục này để hiểu engine "sơ chế" code của bạn ra sao trước khi CPU chạy. V8 (Chrome/Node) chạy theo pipeline: **Parser → Ignition (bytecode) → TurboFan (JIT machine code)** — như dây chuyền chế biến: nguyên liệu thô → sơ chế → tinh chế. Với **hidden class** (class ẩn) và **inline caching** — truy cập property gần ngang ngôn ngữ tĩnh.
 
 ### Metaprogramming
-`Proxy` và `Reflect` cho phép can thiệp hành vi object (validation, log, computed property, reactivity...) — kỹ thuật nâng cao thường đi kèm các bài toán về hiệu năng/động.
+`Proxy` và `Reflect` cho phép can thiệp hành vi object (validation, log, computed property, reactivity...) — như gắn camera và người gác cổng trước cửa object, ai vào ra đều bị ghi nhận — kỹ thuật nâng cao thường đi kèm các bài toán về hiệu năng/động.
 
 Cấu trúc thư mục:
 - `01_memory-lifecycle-gc/` — vòng đời bộ nhớ, GC, các loại memory leak.
 - `03_v8-engine/` — cách V8 thực thi tối ưu JavaScript.
 - `04_meta-programming/` — Proxy / Reflect.
+
+> **Tóm gọn 1 câu:** JavaScript tự dọn bộ nhớ bằng GC, nhưng bạn vẫn phải "không khóa thùng rác" — tức là đừng giữ tham chiếu thừa.
 
 ## ✅ Điểm mạnh
 
@@ -71,95 +71,32 @@ Cấu trúc thư mục:
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Leak qua global variable (quên let/const)
-```js
-function leak() {
-  globalArr = new Array(1e6).fill(0); // ❌ thiếu var/let/const → biến global
-}
-leak();
-// globalArr tồn tại mãi, GC không thể dọn
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-leak-qua-global-variable-quen.js`](examples/02-vi-du-1-leak-qua-global-variable-quen.js)
 
 ### Ví dụ 2: GC dọn được circular reference
-```js
-const a = {}, b = {};
-a.ref = b;
-b.ref = a;
-// Khi không còn tham chiếu từ root:
-a = null;
-b = null;
-// Mark & Sweep: cả a và b đều unreachable → GC thu hồi
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-2-gc-don-uoc-circular-reference.js`](examples/03-vi-du-2-gc-don-uoc-circular-reference.js)
 
 ### Ví dụ 3: WeakMap — cache an toàn
-```js
-const cache = new WeakMap();
-let key = { id: 1 };
-cache.set(key, "cached value");
-key = null; // key hết reference → entry trong WeakMap sẵn sàng bị GC thu hồi
-// Không giống Map — Map giữ key mạnh, WeakMap giữ key yếu
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-3-weakmap-cache-an-toan.js`](examples/04-vi-du-3-weakmap-cache-an-toan.js)
 
 ### Ví dụ 4: Event listener leak
-```js
-const btn = document.getElementById('btn');
-const handler = () => console.log('click');
-btn.addEventListener('click', handler);
-// Quên removeEventListener khi component unmount → handler + closure giữ mãi
-btn.removeEventListener('click', handler); // ✅ phải gọi khi không cần
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-4-event-listener-leak.js`](examples/05-vi-du-4-event-listener-leak.js)
 
 ### Ví dụ 5: Closure giữ data lớn
-```js
-function create() {
-  const bigData = new Array(1e6).fill('x'); // dữ liệu lớn
-  return function() {
-    console.log('sum', bigData.length);      // closure giữ bigData
-  };
-}
-const cb = create();  // bigData được giữ mãi theo cb — dù create() đã return
-// Fix: nếu cb không cần bigData sau khi init, null nó trong closure
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-5-closure-giu-data-lon.js`](examples/06-vi-du-5-closure-giu-data-lon.js)
 
 ### Ví dụ 6: Timer leak
-```js
-const id = setInterval(() => {
-  console.log('tick');
-}, 1000);
-// Quên clearInterval → tick mãi, callback + closure giữ mọi thứ
-clearInterval(id); // ✅ gọi khi component unmount
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-6-timer-leak.js`](examples/07-vi-du-6-timer-leak.js)
 
 ### Ví dụ 7: Hidden class pattern (V8 optimization)
-```js
-// Tạo object đồng dạng → cùng hidden class → access nhanh
-function Person(name, age) {
-  this.name = name;  // offset 0
-  this.age = age;    // offset 1
-}
-const p1 = new Person('Alice', 30);
-const p2 = new Person('Bob', 25);
-// p1 và p2 cùng shape → V8 tái sử dụng hidden class
-
-// Hỏng: thêm property khác thứ tự
-const p3 = new Person('Carol', 28);
-p3.city = 'Hanoi'; // tạo hidden class mới cho p3 → deopt
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-7-hidden-class-pattern-v8-optimization.js`](examples/08-vi-du-7-hidden-class-pattern-v8-optimization.js)
 
 ### Ví dụ 8: Proxy reactivity cơ bản
-```js
-const state = { count: 0 };
-const proxy = new Proxy(state, {
-  set(target, key, value) {
-    console.log(`set ${key} = ${value}`);
-    target[key] = value;
-    updateUI(); // tự động cập nhật UI
-    return true;
-  }
-});
-proxy.count++; // set count = 1 → UI tự cập nhật
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-8-proxy-reactivity-co-ban.js`](examples/09-vi-du-8-proxy-reactivity-co-ban.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này xếp các chiến lược quản lý bộ nhớ cạnh nhau — đọc để chọn hướng phù hợp với bài toán của bạn.
 
 | Cách tiếp cận | Ưu điểm | Nhược điểm | Khi nào chọn |
 |---|---|---|---|
@@ -169,7 +106,11 @@ proxy.count++; // set count = 1 → UI tự cập nhật
 | **Objec pool** | Tái sử dụng, giảm allocate | Phức tạp, phải quản lý | Performance-critical path |
 | **Disposable pattern** | Rõ ràng, testable | Boilerplate thêm | Framework, library |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận, đọc từ trái sang phải theo trật tự "ưu → nhược → hoàn cảnh phù hợp"; chốt chọn bằng cột "Khi nào chọn" — khớp hoàn cảnh của bạn là chọn được.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom các nguyên tắc "vàng" khi làm việc với bộ nhớ — đọc để có checklist trước khi tối ưu.
 
 - **Đo trước khi sửa**: luôn có baseline từ heap snapshot hoặc `performance.memory` trước khi optimize.
 - **Avoid allocations in hot loops**: tạo object mới trong vòng lặp dày → GC pressure → jank.
@@ -179,6 +120,8 @@ proxy.count++; // set count = 1 → UI tự cập nhật
 - **Batch DOM mutations**: dùng `DocumentFragment` hoặc `innerHTML` batch thay vì append từng node.
 - **Monitor trong dev**: DevTools Memory tab — take snapshot trước/sau action, so sánh retained size.
 - **Production tip**: `performance.getEntriesByType('memory')` đọc heap stats trên Chrome.
+
+> **Tóm gọn 1 câu:** Đo trước, sửa sau — cắt tham chiếu thừa đúng lúc là 80% công cuộc chống leak.
 
 ## 🔗 Liên kết chéo
 

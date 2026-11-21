@@ -6,7 +6,7 @@
 
 A value in JavaScript is always of a certain type. For example, a string or a number.
 
-There are eight basic data types in JavaScript. Here, we’ll cover them in general and in the next chapters we’ll talk about each of them in detail.
+There are eight basic data types in JavaScript. Here, we’ll cover them in general and in the next chapters we’ll talk about each of them in detail. Think of them as eight kinds of boxes in a storeroom — each box is made for one kind of stuff.
 
 We can put any type in a variable. For example, a variable can at one moment be a string and then store a number:
 
@@ -16,16 +16,18 @@ let message = "hello";
 message = 123456;
 ```
 
-Programming languages that allow such things, such as JavaScript, are called “dynamically typed”, meaning that there exist data types, but variables are not bound to any of them.
+Programming languages that allow such things, such as JavaScript, are called “dynamically typed”, meaning that there exist data types, but variables are not bound to any of them. The box (the variable) is fixed, but what you put inside can change freely.
 
 ## [Number](#number)
+
+This section covers the `number` type — the one you’ll use most when doing math. It holds both whole numbers and decimals in a single type.
 
 ```
 let n = 123;
 n = 12.345;
 ```
 
-The *number* type represents both integer and floating point numbers.
+The *number* type represents both integer and floating point numbers. “Floating point” just means a number with a decimal part, like 12.345 on your electricity bill.
 
 There are many operations for numbers, e.g. multiplication `*`, division `/`, addition `+`, subtraction `-`, and so on.
 
@@ -50,7 +52,7 @@ Besides regular numbers, there are so-called “special numeric values” which 
   alert( "not a number" / 2 ); // NaN, such division is erroneous
   ```
 
-  `NaN` is sticky. Any further mathematical operation on `NaN` returns `NaN`:
+  `NaN` is sticky. Any further mathematical operation on `NaN` returns `NaN` — like an ink stain that smears onto everything it touches:
 
   ```
   alert( NaN + 1 ); // NaN
@@ -70,9 +72,13 @@ Special numeric values formally belong to the “number” type. Of course they 
 
 We’ll see more about working with numbers in the chapter [Numbers](/number).
 
+> **One-line summary:** `number` covers integers, decimals, `Infinity` and `NaN`; math in JS is always safe — worst case you get `NaN`.
+
 ## [BigInt](#bigint-type)
 
-In JavaScript, the “number” type cannot safely represent integer values larger than `(253-1)` (that’s `9007199254740991`), or less than `-(253-1)` for negatives.
+This section introduces `BigInt` — a type for integers too big for `number`. You rarely need it, but you should know it exists.
+
+In JavaScript, the “number” type cannot safely represent integer values larger than `(253-1)` (that’s `9007199254740991`), or less than `-(253-1)` for negatives. Think of that limit as a truck’s maximum load — overload it and cargo goes missing.
 
 To be really precise, the “number” type can store larger integers (up to `1.7976931348623157 * 10308`), but outside of the safe integer range `±(253-1)` there’ll be a precision error, because not all digits fit into the fixed 64-bit storage. So an “approximate” value may be stored.
 
@@ -98,7 +104,11 @@ const bigInt = 1234567890123456789012345678901234567890n;
 
 As `BigInt` numbers are rarely needed, we don’t cover them here, but devoted them a separate chapter [BigInt](/bigint). Read it when you need such big numbers.
 
+> **One-line summary:** `BigInt` stores integers of any length — just append `n` to the number, though you’ll seldom need it.
+
 ## [String](#string)
+
+This section covers strings — the type that holds text. Names, email addresses, message content: all strings.
 
 A string in JavaScript must be surrounded by quotes.
 
@@ -116,7 +126,7 @@ In JavaScript, there are 3 types of quotes.
 
 Double and single quotes are “simple” quotes. There’s practically no difference between them in JavaScript.
 
-Backticks are “extended functionality” quotes. They allow us to embed variables and expressions into a string by wrapping them in `${…}`, for example:
+Backticks are “extended functionality” quotes. They allow us to embed variables and expressions into a string by wrapping them in `${…}`, for example: think of `${…}` as a blank slot on a form — whatever you write there, JS fills in the value for you.
 
 ```
 let name = "John";
@@ -144,7 +154,11 @@ In some languages, there is a special “character” type for a single characte
 
 In JavaScript, there is no such type. There’s only one type: `string`. A string may consist of zero characters (be empty), one character or many of them.
 
+> **One-line summary:** Strings live in quotes; only backticks embed values via `${…}`, and JS has no separate single-character type.
+
 ## [Boolean (logical type)](#boolean-logical-type)
+
+This section covers boolean — a type with exactly two values, yes or no. Like a light switch: on or off, nothing in between.
 
 The boolean type has only two values: `true` and `false`.
 
@@ -167,7 +181,11 @@ alert( isGreater ); // true (the comparison result is "yes")
 
 We’ll cover booleans more deeply in the chapter [Logical operators](/logical-operators).
 
+> **One-line summary:** Boolean holds `true`/`false` — perfect for yes/no answers and comparison results.
+
 ## [The “null” value](#the-null-value)
+
+This section covers `null` — the value meaning “deliberately empty”. Use it when you want to say: this variable has nothing, on purpose.
 
 The special `null` value does not belong to any of the types described above.
 
@@ -183,11 +201,15 @@ It’s just a special value which represents “nothing”, “empty” or “va
 
 The code above states that `age` is unknown.
 
+> **One-line summary:** `null` is an intentional “empty” value — you assign it to say a variable holds nothing yet.
+
 ## [The “undefined” value](#the-undefined-value)
+
+This section covers `undefined` — “not assigned yet”. Unlike `null`, you don’t set it on purpose; JavaScript sets it for you.
 
 The special value `undefined` also stands apart. It makes a type of its own, just like `null`.
 
-The meaning of `undefined` is “value is not assigned”.
+The meaning of `undefined` is “value is not assigned”. A good analogy: `null` is a “sold out” sign you hang on the shelf yourself; `undefined` is a brand-new shelf nobody has labeled yet.
 
 If a variable is declared, but not assigned, then its value is `undefined`:
 
@@ -210,17 +232,25 @@ alert(age); // "undefined"
 
 …But we don’t recommend doing that. Normally, one uses `null` to assign an “empty” or “unknown” value to a variable, while `undefined` is reserved as a default initial value for unassigned things.
 
+> **One-line summary:** `undefined` means “nothing assigned” — leave it to JavaScript; use `null` when you empty a variable on purpose.
+
 ## [Objects and Symbols](#objects-and-symbols)
+
+This section introduces the last two types: `object` and `symbol`. An object is the roomiest type — it can hold many things at once.
 
 The `object` type is special.
 
-All other types are called “primitive” because their values can contain only a single thing (be it a string or a number or whatever). In contrast, objects are used to store collections of data and more complex entities.
+All other types are called “primitive” because their values can contain only a single thing (be it a string or a number or whatever). Picture primitives as individual items, while an object is a cabinet with many drawers — one item per drawer. In contrast, objects are used to store collections of data and more complex entities.
 
 Being that important, objects deserve a special treatment. We’ll deal with them later in the chapter [Objects](/object), after we learn more about primitives.
 
 The `symbol` type is used to create unique identifiers for objects. We have to mention it here for the sake of completeness, but also postpone the details till we know objects.
 
+> **One-line summary:** Seven primitives each hold a single value; only `object` holds collections — `symbol` makes unique identifiers.
+
 ## [The typeof operator](#type-typeof)
+
+This section covers `typeof` — the tool for asking “what type is this?”. Handy when you need a quick check on a value from elsewhere.
 
 The `typeof` operator returns the type of the operand. It’s useful when we want to process values of different types differently or just want to do a quick check.
 
@@ -256,13 +286,17 @@ The `typeof(x)` syntax
 
 You may also come across another syntax: `typeof(x)`. It’s the same as `typeof x`.
 
-To put it clear: `typeof` is an operator, not a function. The parentheses here aren’t a part of `typeof`. It’s the kind of parentheses used for mathematical grouping.
+To put it clear: `typeof` is an operator, not a function. The parentheses here aren’t a part of `typeof`. It’s the kind of parentheses used for mathematical grouping — the same as in `(2 + 2)`.
 
 Usually, such parentheses contain a mathematical expression, such as `(2 + 2)`, but here they contain only one argument `(x)`. Syntactically, they allow to avoid a space between the `typeof` operator and its argument, and some people like it.
 
 Some people prefer `typeof(x)`, although the `typeof x` syntax is much more common.
 
+> **One-line summary:** `typeof` tells you a value’s type; remember the two quirks — `typeof null` gives `"object"` (a historic bug) and functions give `"function"`.
+
 ## [Summary](#summary)
+
+This section packs the whole article into one short list. If you read only one part, read this list.
 
 There are 8 basic data types in JavaScript.
 
@@ -285,11 +319,15 @@ The `typeof` operator allows us to see which type is stored in a variable.
 
 In the next chapters, we’ll concentrate on primitive values and once we’re familiar with them, we’ll move on to objects.
 
+> **One-line summary:** JS has 7 primitive types plus `object`, and `typeof` checks types — just remember `typeof null` returning `"object"` is a historic bug.
+
 ---
 
 ---
 
 ## Tasks
+
+This section has a practice task with a solution. Try it yourself first, then peek at the answer.
 
 ## [Tasks](#tasks)
 
@@ -311,7 +349,7 @@ alert( `hello ${name}` ); // ?
 
 solution
 
-Backticks embed the expression inside `${...}` into the string.
+Backticks embed the expression inside `${...}` into the string. Remember the rule: numbers stay as-is, quoted strings print with quotes, variables are replaced by their value.
 
 ```
 let name = "Ilya";

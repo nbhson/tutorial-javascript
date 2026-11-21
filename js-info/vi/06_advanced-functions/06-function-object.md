@@ -10,9 +10,11 @@ Mọi giá trị trong JavaScript đều có kiểu. Hàm thuộc kiểu gì?
 
 Trong JavaScript, hàm là các đối tượng.
 
-Một cách tốt để hình dung về hàm là các "action object" có thể gọi được. Chúng ta không chỉ có thể gọi chúng, mà còn có thể xử lý chúng như các đối tượng: thêm/xóa thuộc tính, truyền theo tham chiếu, v.v.
+Hãy hình dung hàm như một "công nhân đa năng" mang theo túi đồ. Bạn không chỉ gọi nó đi làm, mà còn có thể gắn thêm đồ vào túi: thêm/xóa thuộc tính, truyền nó đi khắp nơi, v.v.
 
 ## [Thuộc tính "name"](#the-name-property)
+
+Mục này giới thiệu thuộc tính `name` — chiếc thẻ tên đeo ngực của hàm. Biết nó giúp bạn debug và log dễ hơn.
 
 Các hàm đối tượng chứa một số thuộc tính có ích.
 
@@ -26,7 +28,7 @@ function sayHi() {
 alert(sayHi.name); // sayHi
 ```
 
-Điều khá vui là logic gán tên rất thông minh. Nó cũng gán đúng tên cho một hàm ngay cả khi nó được tạo ra mà không có tên, sau đó ngay lập tức được gán:
+Điều khá vui là logic gán tên rất thông minh. Giống như cô giáo gọi tên học sinh mới chuyển trường: chưa kịp khai báo mà tên vẫn đúng. Nó gán đúng tên cho hàm ngay cả khi hàm được tạo mà không có tên, sau đó ngay lập tức được gán:
 
 ```
 let sayHi = function() {
@@ -67,7 +69,7 @@ alert(user.sayHi.name); // sayHi
 alert(user.sayBye.name); // sayBye
 ```
 
-Tuy nhiên không có bí ẩn nào ở đây. Có những trường hợp không thể xác định được tên đúng. Trong trường hợp đó, thuộc tính name là rỗng, như ở đây:
+Tuy nhiên không có bí ẩn nào ở đây. Có những trường hợp không thể xác định được tên đúng. Khi đó, thuộc tính name là rỗng — như một người lạ chưa kịp tự giới thiệu:
 
 ```
 // hàm được tạo bên trong mảng
@@ -79,7 +81,11 @@ alert( arr[0].name ); // <chuỗi rỗng>
 
 Tuy nhiên, trong thực tế, hầu hết các hàm đều có tên.
 
+> **Tóm gọn 1 câu:** Mỗi hàm có thẻ tên `name`, và JavaScript thông minh đoán tên từ ngữ cảnh khi ta quên đặt tên.
+
 ## [Thuộc tính "length"](#the-length-property)
+
+Mục này giới thiệu thuộc tính `length` — bộ đếm tham số in trên danh thiếp của hàm. Bạn cần nó khi viết hàm xử lý các hàm khác.
 
 Có một thuộc tính tích hợp khác là "length", trả về số lượng tham số của hàm, ví dụ:
 
@@ -127,9 +133,13 @@ function ask(question, ...handlers) {
 ask("Question?", () => alert('You said yes'), result => alert(result));
 ```
 
-Đây là một trường hợp đặc biệt của những gì được gọi là [đa hình](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) – xử lý các tham số khác nhau tùy thuộc vào kiểu của chúng, hoặc trong trường hợp của chúng ta, tùy thuộc vào `length`. Ý tưởng này thực sự có ứng dụng trong các thư viện JavaScript.
+Đây là một trường hợp đặc biệt của những gì được gọi là [đa hình](https://en.wikipedia.org/wiki/Polymorphism_(computer_science)) – xử lý các tham số khác nhau tùy thuộc vào kiểu của chúng, hoặc trong trường hợp của chúng ta, tùy thuộc vào `length`. Giống như quán ăn phục vụ khác nhau cho khách gọi ít hay gọi nhiều. Ý tưởng này thực sự có ứng dụng trong các thư viện JavaScript.
+
+> **Tóm gọn 1 câu:** `f.length` đếm tham số khai báo (bỏ qua rest), và ta dùng nó để nhận biết "loại" handler được truyền vào.
 
 ## [Thuộc tính tùy chỉnh](#custom-properties)
+
+Mục này cho thấy ta có thể gắn thuộc tính riêng vào hàm, như gắn thêm đồ vào túi của công nhân đa năng. Hữu ích khi cần lưu trạng thái ngay trên hàm.
 
 Chúng ta cũng có thể thêm các thuộc tính của riêng mình.
 
@@ -152,7 +162,7 @@ alert( `Called ${sayHi.counter} times` ); // Called 2 times
 
 Một thuộc tính không phải là một biến
 
-Một thuộc tính được gán cho một hàm như `sayHi.counter = 0` không *định nghĩa* một biến địa phương `counter` bên trong nó. Nói cách khác, thuộc tính `counter` và biến `let counter` là hai thứ không liên quan.
+Một thuộc tính gắn vào hàm như `sayHi.counter = 0` không *định nghĩa* biến địa phương `counter` bên trong nó. Thuộc tính `counter` và biến `let counter` là hai người dưng, chẳng liên quan gì nhau.
 
 Chúng ta có thể xử lý một hàm như một đối tượng, lưu trữ các thuộc tính trong đó, nhưng điều đó không ảnh hưởng đến việc thực thi của nó. Các biến không phải là thuộc tính của hàm và ngược lại. Đây chỉ là những thế giới song song.
 
@@ -181,7 +191,9 @@ Biến `count` bây giờ được lưu trực tiếp trong hàm, không phải 
 
 Như vậy có tốt hơn hay không so với việc sử dụng closure?
 
-Sự khác biệt chính là nếu giá trị của `count` sống trong một biến bên ngoài, thì mã bên ngoài không thể truy cập được nó. Chỉ có các hàm lồng nhau mới có thể sửa đổi nó. Và nếu nó được gắn với một hàm, thì điều đó là có thể:
+Sự khác biệt chính: nếu `count` sống trong biến ngoài, mã bên ngoài không đụng tay vào được. Chỉ các hàm lồng nhau mới sửa được nó. Còn nếu nó gắn với hàm thì ai cũng sửa được.
+
+Closure giữ bí mật như sổ tiết kiệm cất trong két. Thuộc tính hàm giống tiền để trên bàn — ai đi ngang cũng lấy được.
 
 ```
 function makeCounter() {
@@ -201,9 +213,13 @@ counter.count = 10;
 alert( counter() ); // 10
 ```
 
-Vì vậy, lựa chọn cách triển khai phụ thuộc vào mục tiêu của chúng ta.
+Vì vậy, lựa chọn cách triển khai phụ thuộc vào mục tiêu của chúng ta: muốn giấu kỹ thì dùng closure, muốn mở cho bên ngoài chỉnh thì dùng thuộc tính hàm.
+
+> **Tóm gọn 1 câu:** Hàm là đối tượng nên gắn thuộc tính riêng được — nhưng thuộc tính không phải biến, và nó "công khai" hơn closure.
 
 ## [Named Function Expression](#named-function-expression)
+
+Mục này giải thích NFE — Function Expression có tên riêng. Cái tên đó giúp hàm tự gọi mình một cách an toàn, kể cả khi biến bên ngoài bị đổi.
 
 Named Function Expression, hay NFE, là thuật ngữ dùng cho các Function Expression có tên.
 
@@ -241,7 +257,7 @@ sayHi("John"); // Hello, John
 
 Có hai điều đặc biệt về tên `func`, đó là lý do cho việc sử dụng nó:
 
-1. Nó cho phép hàm tham chiếu đến chính nó bên trong.
+1. Nó cho phép hàm tham chiếu đến chính nó bên trong — như người mang theo tấm gương, nhìn vào là thấy mình.
 2. Nó không hiển thị ra bên ngoài hàm.
 
 Ví dụ, hàm `sayHi` bên dưới gọi lại chính nó với `"Guest"` nếu không có `who` được cung cấp:
@@ -276,6 +292,8 @@ let sayHi = function(who) {
 ```
 
 Vấn đề với đoạn mã đó là `sayHi` có thể thay đổi trong mã bên ngoài. Nếu hàm được gán cho một biến khác, thì mã sẽ bắt đầu đưa ra lỗi:
+
+Giống như bạn ghi số điện thoại của mẹ lên giấy, rồi ai đó tẩy xóa mất con số. Đến lúc cần gọi thì hết số để gọi.
 
 ```
 let sayHi = function(who) {
@@ -323,9 +341,11 @@ Tính năng "tên nội bộ" được mô tả ở đây chỉ khả dụng cho
 
 Đôi khi, khi chúng ta cần một tên nội bộ đáng tin cậy, đó là lý do để chuyển đổi một Function Declaration sang dạng Named Function Expression.
 
+> **Tóm gọn 1 câu:** Tên nội bộ trong NFE là "số hotline riêng" của hàm — luôn gọi được chính mình, bất kể biến bên ngoài bị đổi ra sao.
+
 ## [Tổng kết](#summary)
 
-Hàm là các đối tượng.
+Hàm là các đối tượng — công nhân đa năng vừa làm việc vừa mang theo túi đồ.
 
 Ở đây chúng ta đã tìm hiểu các thuộc tính của chúng:
 
@@ -339,6 +359,8 @@ Ngoài ra, hàm có thể mang các thuộc tính bổ sung. Nhiều thư viện
 Họ tạo ra một hàm "chính" và gắn nhiều hàm "hỗ trợ" khác vào nó. Ví dụ, thư viện [jQuery](https://jquery.com) tạo ra một hàm tên là `$`. Thư viện [lodash](https://lodash.com) tạo ra một hàm `_`, sau đó thêm các thuộc tính `_.clone`, `_.keyBy` và các thuộc tính khác vào nó (xem [tài liệu](https://lodash.com/docs) khi bạn muốn tìm hiểu thêm về chúng). Thực tế, họ làm vậy để giảm thiểu ô nhiễm không gian toàn cục, vì một thư viện chỉ đưa ra một biến toàn cục duy nhất. Điều đó làm giảm khả năng xảy ra xung đột tên.
 
 Vì vậy, một hàm có thể tự làm việc hữu ích và cũng có thể mang theo một loạt các chức năng khác trong các thuộc tính.
+
+> **Tóm gọn 1 câu:** Hàm là đối tượng: có `name`, có `length`, gắn được thuộc tính riêng, và NFE cho nó một tên nội bộ để tự gọi mình an toàn.
 
 ---
 
@@ -360,13 +382,15 @@ Sửa đổi mã của `makeCounter()` để bộ đếm cũng có thể giảm 
 
 Xem mã sandbox để biết ví dụ sử dụng đầy đủ.
 
-P.S. Bạn có thể sử dụng either closure hoặc thuộc tính hàm để giữ số đếm hiện tại. Hoặc viết cả hai biến thể.
+P.S. Bạn có thể sử dụng closure hoặc thuộc tính hàm để giữ số đếm hiện tại. Hoặc viết cả hai biến thể.
 
 [Mở sandbox với các bài kiểm tra.](https://plnkr.co/edit/0RKnsQVgnzLvOvuI?p=preview)
 
 solution
 
 Giải pháp sử dụng `count` trong biến cục bộ, nhưng các phương thức thêm được ghi trực tiếp vào `counter`. Chúng chia sẻ cùng một lexical environment bên ngoài và cũng có thể truy cập `count` hiện tại.
+
+Nghĩa là cả ba "rút gọn": cả nhà dùng chung một két tiền `count`.
 
 ```
 function makeCounter() {
@@ -385,6 +409,8 @@ function makeCounter() {
 ```
 
 [Mở giải pháp với các bài kiểm tra trong sandbox.](https://plnkr.co/edit/8WxZOAIKj3ZEXpjP?p=preview)
+
+> **Tóm gọn 1 câu:** Gắn `counter.set` và `counter.decrease` vào hàm counter; chúng xài chung biến `count` qua closure.
 
 ### [Phép cộng với số lượng dấu ngoặc tùy ý](#sum-with-an-arbitrary-amount-of-brackets)
 
@@ -411,6 +437,8 @@ solution
 3. Theo yêu cầu, hàm phải trở thành số khi được sử dụng trong `==`. Hàm là các đối tượng, vì vậy việc chuyển đổi xảy ra như mô tả trong chương [Chuyển đổi đối tượng sang primitive](/object-toprimitive), và chúng ta có thể cung cấp phương thức riêng trả về số.
 
 Giờ đây là mã:
+
+Giải pháp giống như một vòng xuân: hàm `f` mỗi lần được gọi lại "trao cờ" cho chính mình ở lần kế tiếp.
 
 ```
 function sum(a) {
@@ -460,5 +488,7 @@ function f(b) {
 ```
 
 `f` này sẽ được sử dụng trong lần gọi tiếp theo, lại trả về chính nó, nhiều lần như cần. Sau đó, khi được sử dụng như một số hoặc chuỗi – `toString` trả về `currentSum`. Chúng ta cũng có thể sử dụng `Symbol.toPrimitive` hoặc `valueOf` ở đây để chuyển đổi.
+
+> **Tóm gọn 1 câu:** `sum` trả về hàm `f` nhớ tổng qua closure, tự trả về chính mình để nhận ngoặc tiếp theo, và `toString` báo tổng khi cần thành số.
 
 [Mở giải pháp với các bài kiểm tra trong sandbox.](https://plnkr.co/edit/MqYkSVdiLluDbige?p=preview)

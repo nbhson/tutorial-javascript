@@ -4,15 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-No matter how great we are at programming, sometimes our scripts have errors. They may occur because of our mistakes, an unexpected user input, an erroneous server response, and for a thousand other reasons.
+No matter how good we are, our scripts will have errors sometimes. Errors come from our own mistakes, weird user input, or a broken server reply.
 
-Usually, a script “dies” (immediately stops) in case of an error, printing it to console.
+Usually, a script "dies" (stops right away) when an error happens. The error is printed to the console.
 
-But there’s a syntax construct `try...catch` that allows us to “catch” errors so the script can, instead of dying, do something more reasonable.
+But JavaScript has a tool called `try...catch`. Think of it like a safety net under a tightrope walker: the walker (your code) may fall (an error), but the net catches them so the show goes on. With `try...catch`, the script does something sensible instead of dying.
 
 ## [The “try…catch” syntax](#the-try-catch-syntax)
 
-The `try...catch` construct has two main blocks: `try`, and then `catch`:
+This section shows the shape of `try...catch` and how the two blocks work together. You need this before you can use it anywhere. The construct has two main blocks: `try`, and then `catch`:
 
 ```
 try {
@@ -73,7 +73,11 @@ Let’s look at some examples.
   }
   ```
 
+> **One-line summary:** `try` runs first; `catch` runs only if `try` throws — otherwise it's skipped entirely.
+
 `try...catch` only works for runtime errors
+
+Heads-up: `try...catch` can only catch errors in code that the engine can actually run.
 
 For `try...catch` to work, the code must be runnable. In other words, it should be valid JavaScript.
 
@@ -87,13 +91,15 @@ try {
 }
 ```
 
-The JavaScript engine first reads the code, and then runs it. The errors that occur on the reading phase are called “parse-time” errors and are unrecoverable (from inside that code). That’s because the engine can’t understand the code.
+The JavaScript engine first reads the code, and then runs it. Think of it like reading a recipe before cooking. If the recipe itself is garbled, you can't start cooking at all. Errors that happen during the "reading" phase are called "parse-time" errors, and they can't be recovered from inside that code. The engine simply can't understand it.
 
-So, `try...catch` can only handle errors that occur in valid code. Such errors are called “runtime errors” or, sometimes, “exceptions”.
+So, `try...catch` can only handle errors that occur in valid code. Such errors are called "runtime errors" or, sometimes, "exceptions".
+
+> **One-line summary:** The whole `try...catch` section means: wrap risky code in `try`, and `catch` runs only if that code throws — but only for valid code that fails at runtime.
 
 `try...catch` works synchronously
 
-If an exception happens in “scheduled” code, like in `setTimeout`, then `try...catch` won’t catch it:
+Another trap to know: `try...catch` does not reach into the future. If an exception happens in "scheduled" code, like in `setTimeout`, then `try...catch` won’t catch it:
 
 ```
 try {
@@ -105,7 +111,7 @@ try {
 }
 ```
 
-That’s because the function itself is executed later, when the engine has already left the `try...catch` construct.
+That’s because the function itself is executed later, when the engine has already left the `try...catch` construct. It's like writing a note for tomorrow, then going home today: checking your pockets today won't help with a task that runs tomorrow.
 
 To catch an exception inside a scheduled function, `try...catch` must be inside that function:
 
@@ -121,7 +127,9 @@ setTimeout(function() {
 
 ## [Error object](#error-object)
 
-When an error occurs, JavaScript generates an object containing the details about it. The object is then passed as an argument to `catch`:
+This section explains what that `err` thing in `catch (err)` actually is. Knowing its fields lets you show useful messages instead of a blank alert.
+
+When an error occurs, JavaScript generates an object containing the details about it. Picture it like a police report for the accident: it records what happened, where, and when. The object is then passed as an argument to `catch`:
 
 ```
 try {
@@ -160,7 +168,11 @@ try {
 }
 ```
 
+> **One-line summary:** Every error carries a report card — `name` says the error type, `message` says what went wrong, and `stack` shows where it happened.
+
 ## [Optional “catch” binding](#optional-catch-binding)
+
+This section shows how to slim down `catch` when you don't care about the error details.
 
 A recent addition
 
@@ -177,11 +189,15 @@ try {
 }
 ```
 
+> **One-line summary:** When you only need to react — not inspect — write plain `catch {` and skip the error variable.
+
 ## [Using “try…catch”](#using-try-catch)
 
-Let’s explore a real-life use case of `try...catch`.
+Now we put `try...catch` to work on a real problem, not just toy alerts. Let’s explore a real-life use case of `try...catch`.
 
 As we already know, JavaScript supports the [JSON.parse(str)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/JSON/parse) method to read JSON-encoded values.
+
+Think of JSON as a package sent by mail: it arrives as plain text, and `JSON.parse` is you unpacking it into a real object you can use.
 
 Usually it’s used to decode data received over the network, from the server or another source.
 
@@ -203,7 +219,7 @@ You can find more detailed information about JSON in the [JSON methods, toJSON](
 
 Should we be satisfied with that? Of course not!
 
-This way, if something’s wrong with the data, the visitor will never know that (unless they open the developer console). And people really don’t like when something “just dies” without any error message.
+If the data is broken, the page just dies silently. The visitor never knows why, unless they open the developer console. And people really don’t like when something “just dies” without any error message.
 
 Let’s use `try...catch` to handle the error:
 
@@ -225,9 +241,11 @@ try {
 
 Here we use the `catch` block only to show the message, but we can do much more: send a new network request, suggest an alternative to the visitor, send information about the error to a logging facility, … . All much better than just dying.
 
+> **One-line summary:** `JSON.parse` throws on broken data, so wrap it in `try...catch` to show a friendly message and recover instead of letting the page die.
+
 ## [Throwing our own errors](#throwing-our-own-errors)
 
-What if `json` is syntactically correct, but doesn’t have a required `name` property?
+But what about data that parses fine yet is still wrong? This section covers that gap. What if `json` is syntactically correct, but doesn’t have a required `name` property?
 
 Like this:
 
@@ -244,13 +262,15 @@ try {
 }
 ```
 
-Here `JSON.parse` runs normally, but the absence of `name` is actually an error for us.
+Here `JSON.parse` runs normally, but the absence of `name` is actually an error for us. The machine is happy; our business rules are not.
 
 To unify error handling, we’ll use the `throw` operator.
 
 ### [“Throw” operator](#throw-operator)
 
-The `throw` operator generates an error.
+This section shows how to raise errors yourself, so all problems flow into the same `catch`.
+
+The `throw` operator generates an error. Think of it as pulling your own fire alarm: you don't wait for smoke, you raise the alert yourself when you spot trouble.
 
 The syntax is:
 
@@ -260,7 +280,7 @@ throw <error object>
 
 Technically, we can use anything as an error object. That may be even a primitive, like a number or a string, but it’s better to use objects, preferably with `name` and `message` properties (to stay somewhat compatible with built-in errors).
 
-JavaScript has many built-in constructors for standard errors: `Error`, `SyntaxError`, `ReferenceError`, `TypeError` and others. We can use them to create error objects as well.
+JavaScript has many built-in constructors for standard errors: `Error`, `SyntaxError`, `ReferenceError`, `TypeError` and others. We can use them to create error objects as well. They are ready-made report forms — just fill in the message.
 
 Their syntax is:
 
@@ -322,9 +342,11 @@ In the line `(*)`, the `throw` operator generates a `SyntaxError` with the given
 
 Now `catch` became a single place for all error handling: both for `JSON.parse` and other cases.
 
+> **One-line summary:** When bad-but-valid data should count as a failure, use `throw new Error(...)` (or a built-in type) so it lands in the same `catch`.
+
 ## [Rethrowing](#rethrowing)
 
-In the example above we use `try...catch` to handle incorrect data. But is it possible that *another unexpected error* occurs within the `try {...}` block? Like a programming error (variable is not defined) or something else, not just this “incorrect data” thing.
+`catch` grabs every error, even ones it can't handle. This section shows how to pass those strangers along. In the example above we use `try...catch` to handle incorrect data. But is it possible that *another unexpected error* occurs within the `try {...}` block? Like a programming error (variable is not defined) or something else, not just this “incorrect data” thing.
 
 For example:
 
@@ -343,7 +365,7 @@ try {
 
 Of course, everything’s possible! Programmers do make mistakes. Even in open-source utilities used by millions for decades – suddenly a bug may be discovered that leads to terrible hacks.
 
-In our case, `try...catch` is placed to catch “incorrect data” errors. But by its nature, `catch` gets *all* errors from `try`. Here it gets an unexpected error, but still shows the same `"JSON Error"` message. That’s wrong and also makes the code more difficult to debug.
+In our case, `try...catch` is placed to catch “incorrect data” errors. But by its nature, `catch` gets *all* errors from `try`. Here it gets an unexpected error, but still shows the same `"JSON Error"` message. That’s like a receptionist who stamps every letter "approved" — even bills she should pass to the accounting office. That’s wrong and also makes the code more difficult to debug.
 
 To avoid such problems, we can employ the “rethrowing” technique. The rule is simple:
 
@@ -354,6 +376,8 @@ The “rethrowing” technique can be explained in more detail as:
 1. Catch gets all errors.
 2. In the `catch (err) {...}` block we analyze the error object `err`.
 3. If we don’t know how to handle it, we do `throw err`.
+
+Think of `throw err` as saying "this one is not my department" and passing it up the chain.
 
 Usually, we can check the error type using the `instanceof` operator:
 
@@ -426,9 +450,11 @@ try {
 
 Here `readData` only knows how to handle `SyntaxError`, while the outer `try...catch` knows how to handle everything.
 
+> **One-line summary:** In `catch`, handle only errors you recognize (`instanceof` helps) and `throw err` the rest, so they reach an outer handler instead of being masked.
+
 ## [try…catch…finally](#try-catch-finally)
 
-Wait, that’s not all.
+Wait, that’s not all. There's one more part of the family: `finally`. This section explains when it runs and why it's handy.
 
 The `try...catch` construct may have one more code clause: `finally`.
 
@@ -467,7 +493,7 @@ The code has two ways of execution:
 1. If you answer “Yes” to “Make an error?”, then `try -> catch -> finally`.
 2. If you say “No”, then `try -> finally`.
 
-The `finally` clause is often used when we start doing something and want to finalize it in any case of outcome.
+The `finally` clause is often used when we start doing something and want to finalize it in any case of outcome. It's like locking the shop door before leaving — you do it whether sales were good or bad.
 
 For instance, we want to measure the time that a Fibonacci numbers function `fib(n)` takes. Naturally, we can start measuring before it runs and finish afterwards. But what if there’s an error during the function call? In particular, the implementation of `fib(n)` in the code below returns an error for negative or non-integer numbers.
 
@@ -506,9 +532,11 @@ You can check by running the code with entering `35` into `prompt` – it execut
 
 In other words, the function may finish with `return` or `throw`, that doesn’t matter. The `finally` clause executes in both cases.
 
+> **One-line summary:** `finally` runs after `try`/`catch` no matter what — success, error, even `return` — so use it for cleanup that must always happen.
+
 Variables are local inside `try...catch...finally`
 
-Please note that `result` and `diff` variables in the code above are declared *before* `try...catch`.
+One small trap: variables declared with `let` inside `try` are invisible outside it. Please note that `result` and `diff` variables in the code above are declared *before* `try...catch`.
 
 Otherwise, if we declared `let` in `try` block, it would only be visible inside of it.
 
@@ -551,7 +579,11 @@ function func() {
 
 In the code above, an error inside `try` always falls out, because there’s no `catch`. But `finally` works before the execution flow leaves the function.
 
+> **One-line summary:** `try...finally` means "don't handle the error, just make sure my cleanup runs before it escapes."
+
 ## [Global catch](#global-catch)
+
+So far we've caught errors on purpose. But what about the ones that slip past every `try...catch`? This section covers the last line of defense.
 
 Environment-specific
 
@@ -599,7 +631,7 @@ For instance:
 </script>
 ```
 
-The role of the global handler `window.onerror` is usually not to recover the script execution – that’s probably impossible in case of programming errors, but to send the error message to developers.
+The role of the global handler `window.onerror` is usually not to recover the script execution – that’s probably impossible in case of programming errors, but to send the error message to developers. Think of it as a smoke detector: it can't put out the fire, but it calls the fire brigade.
 
 There are also web-services that provide error-logging for such cases, like <https://muscula.com> or <https://www.sentry.io>.
 
@@ -610,7 +642,11 @@ They work like this:
 3. When an error occurs, it sends a network request about it to the service.
 4. We can log in to the service web interface and see errors.
 
+> **One-line summary:** A global handler like `window.onerror` catches errors that escaped all `try...catch`, mainly to report them to developers — not to fix them.
+
 ## [Summary](#summary)
+
+This section wraps up the whole article in a few lines you can reread later.
 
 The `try...catch` construct allows to handle runtime errors. It literally allows to “try” running the code and “catch” errors that may occur in it.
 
@@ -656,6 +692,8 @@ Even if we don’t have `try...catch`, most environments allow us to setup a “
 importance: 5
 
 Compare the two code fragments.
+
+The question is simple: does `finally` actually buy you anything over plain code after the block?
 
 1. The first one uses `finally` to execute the code after `try...catch`:
 
@@ -729,3 +767,5 @@ f(); // cleanup!
 ```
 
 It’s `finally` that guarantees the cleanup here. If we just put the code at the end of `f`, it wouldn’t run in these situations.
+
+> **One-line summary:** `finally` matters whenever the code can "jump out" of `try...catch` (like `return` or a rethrown error) — plain code after the block would be skipped.

@@ -4,15 +4,13 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Array trong JavaScript là **dynamic, sparse, ordered collection** — có thể chứa bất kỳ type nào, grow/shrink tự động.
+Array trong JavaScript là **dynamic, sparse, ordered collection** — có thể chứa bất kỳ type nào, grow/shrink tự động. Ví von: array như một chiếc kệ sách thông minh — thêm dọc ngang được (dynamic), kệ nào trống cũng không sao (sparse), và sách luôn xếp theo vị trí quy ước (ordered).
 
-```js
-const arr = [1, 'hello', true, null, { x: 1 }, [2, 3]];
-arr[0];       // 1
-arr.length;   // 6
-```
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
 
 ### Array vs Arguments vs NodeList
+
+Mục này giải thích tại sao có những thứ "trông như mảng" nhưng không phải mảng — và cách nhận biết chúng.
 
 | | Array | Arguments | NodeList |
 |---|---|---|---|
@@ -22,7 +20,11 @@ arr.length;   // 6
 | length | property | property | property |
 | Index access | arr[0] | arguments[0] | nodes[0] |
 
+> **Cách đọc bảng này:** xem hàng "Methods" trước — đó là ranh giới quyết định: chỉ Array thật sự mới có map/filter/reduce; 2 cột còn lại phải chuyển thành Array (spread `[...x]`) trước khi dùng full API.
+
 ### Array vs TypedArray
+
+Mục này so mảng "đa dụng" với mảng "chuyên dụng cho số": khác nhau ở bộ nhớ và mục đích dùng.
 
 | | Array | TypedArray |
 |---|---|---|
@@ -31,7 +33,11 @@ arr.length;   // 6
 | Use case | General purpose | Binary data, WebGL |
 | Overhead | Higher | Lower (~8x less) |
 
+> **Tóm gọn 1 câu:** Array là "kệ sách thông minh" đa dụng — Arguments/NodeList chỉ là "giả mảng" (array-like), còn TypedArray là kệ chuyên dụng cho số nhị phân.
+
 ## ✅ Điểm mạnh
+
+Mục này điểm 6 siêu năng lực của Array — từ rich API cho tới khả năng chain.
 
 - **Rich API:** 30+ built-in methods (map, filter, reduce, sort, find...)
 - **Dynamic:** push/pop/unshift/shift tự động điều chỉnh length
@@ -40,56 +46,30 @@ arr.length;   // 6
 - **Memory:** contiguous block (native optimization)
 - **Chainable:** `[...].map(...).filter(...).reduce(...)`
 
+> **Tóm gọn 1 câu:** Array mạnh ở API phong phú + khả năng nối chuỗi (chain) — hai thứ này tạo nên phong cách "functional pipeline" của code JS hiện đại.
+
 ## ⚠️ Bẫy thường gặp
 
+Mục này là 5 bẫy kinh điển, mỗi bẫy có file demo kèm theo — bẫy 1 và 3 hay gặp nhất khi mới học.
+
 ### Bẫy 1: mutating method trả về mới
-```js
-const arr = [3, 1, 2];
-arr.sort();            // [1, 2, 3] — MUTATES original!
-const sorted = arr.slice().sort(); // clone trước khi sort
-arr.reverse();         // also mutates!
-const reversed = [...arr].reverse();
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-1-mutating-method-tra-ve-moi.js`](examples/02-bay-1-mutating-method-tra-ve-moi.js)
 
 ### Bẫy 2: splice trả về phần tử bị xóa
-```js
-const arr = ['a', 'b', 'c', 'd'];
-const removed = arr.splice(1, 2);
-// removed = ['b', 'c'], arr = ['a', 'd']
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-2-splice-tra-ve-phan-tu-bi.js`](examples/03-bay-2-splice-tra-ve-phan-tu-bi.js)
 
 ### Bẫy 3: forEach không thể break
-```js
-[1, 2, 3, 4].forEach(x => {
-  if (x === 3) return; // continue, không break!
-});
-// Dùng for...of hoặc findIndex thay thế
-for (const x of [1, 2, 3, 4]) {
-  if (x === 3) break;
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-3-foreach-khong-the-break.js`](examples/04-bay-3-foreach-khong-the-break.js)
 
 ### Bẫy 4: sparse array với delete
-```js
-const arr = [1, 2, 3];
-delete arr[1];        // [1, empty, 3]
-arr.length;           // 3 — length KHÔNG giảm
-arr[1];               // undefined (hole, không phải explicitly set)
-arr.forEach((v, i) => console.log(i, v)); // 0:1, 1:undefined(skips hole), 2:3
-// Dùng undefined thay delete
-arr[1] = undefined;   // [1, undefined, 3] — forEach vẫn gọi index 1
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-4-sparse-array-voi-delete.js`](examples/05-bay-4-sparse-array-voi-delete.js)
 
 ### Bẫy 5: map create holes
-```js
-const arr = [1, 2, 3];
-const result = arr.map((v, i) => i === 1 ? undefined : v * 2);
-// [2, undefined, 6] — có element tại index 1
-const holey = arr.map((v, i) => i === 1 ? undefined : v * 2);
-holey[1]; // undefined — nhưng vẫn là element, không phải hole
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-5-map-create-holes.js`](examples/06-bay-5-map-create-holes.js)
 
 ## 💡 Khi nào dùng Array
+
+Mục này là "tờ khai nhân khẩu" của Array: 5 tình huống nó là lựa chọn đúng đắn.
 
 - Danh sách có thứ tự, truy cập index
 - Dữ liệu dạng table/grid
@@ -97,47 +77,24 @@ holey[1]; // undefined — nhưng vẫn là element, không phải hole
 - Stack/queue operations (push/pop/unshift/shift)
 - Dữ liệu small-to-medium (< 10K items)
 
+> **Tóm gọn 1 câu:** Array là lựa chọn mặc định cho danh sách có thứ tự — chỉ nhường ghế cho Map/Set khi cần key phức tạp hoặc membership test O(1).
+
 ## 🎯 Ví dụ
 
+3 ví dụ là 3 "kèo thực chiến" của Array: transform pipeline, stack/queue, và flat map.
+
 ### Transform pipeline
-```js
-const users = [{name: 'A', age: 25}, {name: 'B', age: 30}, {name: 'C', age: 22}];
-const names = users
-  .filter(u => u.age >= 25)
-  .map(u => u.name.toUpperCase())
-  .sort();
-// ['A', 'B']
-```
+> 📄 **Code ví dụ:** [`examples/07-transform-pipeline.js`](examples/07-transform-pipeline.js)
 
 ### Stack/Queue pattern
-```js
-// Stack (LIFO)
-const stack = [];
-stack.push(1); stack.push(2);
-stack.pop(); // 2
-
-// Queue (FIFO)
-const queue = [];
-queue.push(1); queue.push(2);
-queue.shift(); // 1
-
-// Deque (double-ended)
-const deque = [];
-deque.push(3);      // right
-deque.unshift(1);   // left
-deque.pop();        // 3 (right)
-deque.shift();      // 1 (left)
-```
+> 📄 **Code ví dụ:** [`examples/08-stack-queue-pattern.js`](examples/08-stack-queue-pattern.js)
 
 ### Flat map
-```js
-const matrix = [[1, 2], [3, 4], [5, 6]];
-const flat = matrix.flat();           // [1,2,3,4,5,6]
-const flatDeep = [[[1],[2]],[[3],[4]]].flat(2); // [1,2,3,4]
-constflatMap = matrix.flatMap(row => row.map(x => x * 2)); // [2,4,6,8,10,12]
-```
+> 📄 **Code ví dụ:** [`examples/09-flat-map.js`](examples/09-flat-map.js)
 
 ## 🔬 Performance
+
+Mục này là bảng đối trọng giữa Array, Map, Set — dùng để quyết định "có nên đổi cấu trúc không" khi dữ liệu lớn.
 
 | Operation | Array | Map | Set |
 |---|---|---|---|
@@ -148,9 +105,13 @@ constflatMap = matrix.flatMap(row => row.map(x => x * 2)); // [2,4,6,8,10,12]
 | Memory overhead | Low | ~2x | ~1.5x |
 | Iteration speed | Fast | Medium | Fast |
 
+> **Cách đọc bảng này:** đọc theo hàng thao tác bạn quan tâm — hàng "Lookup by value" và "Delete by key/index" là hai chỗ Array thua Map/Set rõ nhất; cột Memory cho biết cái giá phải trả khi đổi sang Map/Set.
+
 *Map lookup is O(1) average with hash table.
 
 ## 📊 Best Practices
+
+Mục này gom 6 quy tắc "sử dụng array không lỗi" — như bản kiểm tra an toàn trước khi bay.
 
 1. **Default:** dùng Array cho danh sách có thứ tự
 2. **Avoid sparse arrays:** dùng `undefined` thay `delete`

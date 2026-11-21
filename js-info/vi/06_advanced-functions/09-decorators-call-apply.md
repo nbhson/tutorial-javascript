@@ -4,17 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript mang lại sự linh hoạt đặc biệt khi làm việc với các hàm. Chúng có thể được truyền đi, sử dụng như các đối tượng, và bây giờ chúng ta sẽ xem cách *chuyển tiếp* các lời gọi giữa chúng và *trang trí* chúng.
+JavaScript cho phép chúng ta làm việc với hàm rất linh hoạt. Hàm có thể truyền đi như một vật dụng bình thường. Bài này sẽ dạy hai chiêu: *chuyển tiếp* lời gọi từ hàm này sang hàm khác, và *trang trí* hàm (thêm tính năng mà không sửa code gốc).
 
 ## [Lưu trữ trong bộ nhớ đệm minh bạch](#transparent-caching)
 
-Giả sử chúng ta có một hàm `slow(x)` tốn nhiều CPU, nhưng kết quả của nó ổn định. Nói cách khác, với cùng một `x` nó luôn trả về cùng một kết quả.
+Giả sử ta có hàm `slow(x)` chạy tốn nhiều CPU. Kết quả của nó ổn định: cùng một `x` thì luôn ra cùng một đáp án.
 
-Nếu hàm được gọi thường xuyên, chúng ta có thể muốn lưu trữ trong bộ nhớ đệm (ghi nhớ) các kết quả để tránh tiêu tốn thời gian tính toán lại.
+Nếu hàm được gọi liên tục, tính đi tính lại thật lãng phí. Chúng ta nên "ghi nhớ" kết quả cũ, lần sau hỏi lại thì trả lời ngay. Việc ghi nhớ đó gọi là *bộ nhớ đệm* (cache) — giống bạn ghi đáp án vào vở nháp, gặp lại câu cũ thì nhìn vở chứ không giải lại.
 
-Nhưng thay vì thêm chức năng đó vào `slow()`, chúng ta sẽ tạo một hàm bao, thêm bộ nhớ đệm. Như chúng ta sẽ thấy, có nhiều lợi ích của việc làm như vậy.
+Thay vì sửa thẳng vào `slow()`, ta sẽ bọc nó bằng một hàm ngoài. Lớp bọc ấy lo việc ghi nhớ. Cách này có nhiều lợi ích, sẽ thấy ngay.
 
-Đây là mã, và giải thích sẽ theo sau:
+Đây là mã, giải thích sẽ theo sau:
 
 ```
 function slow(x) {
@@ -47,29 +47,31 @@ alert( slow(2) ); // slow(2) được cache và kết quả được trả về
 alert( "Again: " + slow(2) ); // slow(2) kết quả được trả về từ cache
 ```
 
-Trong mã trên, `cachingDecorator` là một *bộ trang trí*: một hàm đặc biệt nhận một hàm khác và làm thay đổi hành vi của nó.
+Trong mã trên, `cachingDecorator` là một *bộ trang trí* (decorator). Đó là một hàm đặc biệt: nhận vào một hàm khác rồi "khoác áo" cho nó thêm tính năng mới. Hãy tưởng tượng như bọc điện thoại vào ốp lưng — máy vẫn thế, chỉ thêm chức năng chống rơi.
 
-Ý tưởng là chúng ta có thể gọi `cachingDecorator` cho bất kỳ hàm nào, và nó sẽ trả về hàm bao có bộ nhớ đệm. Thật tuyệt vời, vì có nhiều hàm có thể sử dụng tính năng này, và tất cả những gì chúng ta cần làm là áp dụng `cachingDecorator` lên chúng.
+Ý tưởng: gọi `cachingDecorator` cho bất kỳ hàm nào, nó sẽ trả về hàm bọc có bộ nhớ đệm. Tiện ở chỗ này: nhiều hàm cần cache, và ta chỉ việc bọc chúng chứ không sửa từng cái.
 
-Bằng cách tách bộ nhớ đệm khỏi mã chính của hàm, chúng ta cũng giữ cho mã chính đơn giản hơn.
+Bộ nhớ đệm tách khỏi mã chính của hàm. Nhờ vậy mã chính vẫn gọn nhẹ.
 
-Kết quả của `cachingDecorator(func)` là một "bộ bao": `function(x)` bao bọc lời gọi của `func(x)` vào trong logic bộ nhớ đệm:
+Kết quả của `cachingDecorator(func)` là một "bộ bao": `function(x)` bọc lời gọi `func(x)` bên trong logic ghi nhớ:
 
 ![](/article/call-apply-decorators/decorator-makecaching-wrapper.svg)
 
-Từ mã bên ngoài, hàm `slow` được bao vẫn hoạt động giống như trước. Nó chỉ được thêm một khía cạnh bộ nhớ đệm vào hành vi của nó.
+Nhìn từ bên ngoài, hàm `slow` sau khi bọc vẫn chạy như cũ. Chỉ có thêm khâu ghi nhớ kết quả mà thôi.
 
-Để tóm tắt, có một vài lợi ích của việc sử dụng `cachingDecorator` riêng biệt thay vì thay đổi mã của `slow` chính nó:
+Tóm lại, dùng `cachingDecorator` riêng thay vì sửa mã `slow` có ba lợi ích:
 
-- `cachingDecorator` có thể tái sử dụng. Chúng ta có thể áp dụng nó cho một hàm khác.
-- Logic bộ nhớ đệm được tách biệt, nó không làm tăng độ phức tạp của `slow` (nếu có).
-- Chúng ta có thể kết hợp nhiều bộ trang trí nếu cần (các bộ trang trí khác sẽ tiếp theo).
+- `cachingDecorator` dùng lại được. Áp dụng cho hàm khác chỉ trong một dòng.
+- Logic ghi nhớ tách biệt, không làm `slow` rối thêm.
+- Có thể chồng nhiều bộ trang trí nếu cần (các bài sau sẽ nói).
+
+> **Tóm gọn 1 câu:** Bộ trang trí (decorator) là hàm bọc ngoài hàm khác để thêm tính năng — ở đây là cache — mà không đụng vào code gốc.
 
 ## [Sử dụng "func.call" cho ngữ cảnh](#using-func-call-for-the-context)
 
-Bộ trang trí bộ nhớ đệm được đề cập ở trên không phù hợp để làm việc với các phương thức đối tượng.
+Mục này giải quyết một vấn đề: bộ cache ở trên hỏng khi bọc *phương thức* của đối tượng. Xem vì sao, rồi ta học cách dùng `func.call` để sửa.
 
-Ví dụ, trong mã dưới đây `worker.slow()` ngừng hoạt động sau khi trang trí:
+Cụ thể, trong mã dưới đây `worker.slow()` ngừng hoạt động sau khi trang trí:
 
 ```
 // chúng ta sẽ tạo worker.slow có bộ nhớ đệm
@@ -105,22 +107,24 @@ worker.slow = cachingDecorator(worker.slow); // bây giờ thêm bộ nhớ đ�
 alert( worker.slow(2) ); // Ôi! Lỗi: Không thể đọc thuộc tính 'someMethod' của undefined
 ```
 
-Lỗi xảy ra ở dòng `(*)` cố truy cập `this.someMethod` và thất bại. Bạn có thấy tại sao không?
+Lỗi nằm ở dòng `(*)`: code cố lấy `this.someMethod` nhưng thất bại. Bạn đoán được vì sao không?
 
-Lý do là bộ bao gọi hàm gốc là `func(x)` ở dòng `(**)`. Và, khi được gọi như vậy, hàm nhận được `this = undefined`.
+Lý do: bộ bao gọi hàm gốc bằng `func(x)` ở dòng `(**)`. Gọi kiểu đó thì hàm nhận `this = undefined` — tức là mất đi "người chủ" của nó.
 
-Chúng ta sẽ quan sát một triệu chứng tương tự nếu chúng ta thử chạy:
+Hiểu `this` thế này cho dễ: `this` giống như người nhận cuộc gọi. `worker.slow(2)` nghĩa là "alo, ông worker ơi, chạy slow với số 2". Nhưng `func(x)` gọi trần trụi thì không có ai nghe máy cả.
+
+Chạy đoạn sau cũng gặp triệu chứng tương tự:
 
 ```
 let func = worker.slow;
 func(2);
 ```
 
-Vì vậy, bộ bao chuyển lời gọi đến phương thức gốc, nhưng không có ngữ cảnh `this`. Do đó có lỗi.
+Vậy là bộ bao chuyển lời gọi tới phương thức gốc, nhưng quên kèm ngữ cảnh `this`. Nên lỗi.
 
 Hãy sửa nó.
 
-Có một phương thức built-in đặc biệt [func.call(context, …args)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call) cho phép gọi một hàm bằng cách thiết lập rõ ràng `this`.
+Có sẵn một phương thức đặc biệt [func.call(context, …args)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call). Nó cho phép gọi hàm kèm chỉ định rõ ràng `this` — tức là "gọi hàm và nói trước: cuộc này dành cho ông nào".
 
 Cú pháp là:
 
@@ -128,18 +132,18 @@ Cú pháp là:
 func.call(context, arg1, arg2, ...)
 ```
 
-Nó chạy `func` cung cấp đối số đầu tiên làm `this`, và các đối số tiếp theo.
+Nó chạy `func` với `this` là đối số đầu tiên, các đối số còn lại đi sau.
 
-Nói một cách đơn giản, hai lời gọi sau hầu như giống nhau:
+Nói đơn giản, hai lời gọi sau gần như giống nhau:
 
 ```
 func(1, 2, 3);
 func.call(obj, 1, 2, 3)
 ```
 
-Cả hai đều gọi `func` với các đối số `1`, `2` và `3`. Sự khác biệt duy nhất là `func.call` cũng đặt `this` thành `obj`.
+Cả hai đều gọi `func` với các đối số `1`, `2`, `3`. Khác biệt duy nhất: `func.call` còn đặt `this` thành `obj`.
 
-Làm ví dụ, trong mã dưới đây chúng ta gọi `sayHi` trong ngữ cảnh của các đối tượng khác nhau: `sayHi.call(user)` chạy `sayHi` cung cấp `this=user`, và dòng tiếp theo đặt `this=admin`:
+Ví dụ, mã dưới đây gọi `sayHi` trong ngữ cảnh của các đối tượng khác nhau: `sayHi.call(user)` chạy `sayHi` với `this=user`, dòng tiếp theo đặt `this=admin`:
 
 ```
 function sayHi() {
@@ -154,7 +158,7 @@ sayHi.call( user ); // John
 sayHi.call( admin ); // Admin
 ```
 
-Và ở đây chúng ta sử dụng `call` để gọi `say` với ngữ cảnh và cụm từ đã cho:
+Và đây, ta dùng `call` để gọi `say` với ngữ cảnh và cụm từ đã cho:
 
 ```
 function say(phrase) {
@@ -167,7 +171,7 @@ let user = { name: "John" };
 say.call( user, "Hello" ); // John: Hello
 ```
 
-Trong trường hợp của chúng ta, chúng ta có thể sử dụng `call` trong bộ bao để truyền ngữ cảnh đến hàm gốc:
+Quay lại bài của ta: dùng `call` trong bộ bao để truyền ngữ cảnh tới hàm gốc:
 
 ```
 let worker = {
@@ -199,19 +203,21 @@ alert( worker.slow(2) ); // hoạt động
 alert( worker.slow(2) ); // hoạt động, không gọi hàm gốc (đã được cache)
 ```
 
-Giờ thì mọi thứ đều ổn.
+Giờ thì mọi thứ chạy ngon rồi.
 
-Để làm cho tất cả rõ ràng, hãy xem sâu hơn cách `this` được truyền dọc theo:
+Để rõ ràng hẳn, ta xem `this` đi qua từng bước thế nào:
 
 1. Sau khi trang trí, `worker.slow` bây giờ là bộ bao `function (x) { ... }`.
 2. Vì vậy khi `worker.slow(2)` được thực thi, bộ bao nhận `2` làm đối số và `this=worker` (đó là đối tượng trước dấu chấm).
-3. Bên trong bộ bao, giả sử kết quả chưa được cache, `func.call(this, x)` truyền `this` hiện tại (`=worker`) và đối số hiện tại (`=2`) đến phương thức gốc.
+3. Bên trong bộ bao, nếu kết quả chưa có trong cache, `func.call(this, x)` truyền `this` hiện tại (`=worker`) và đối số hiện tại (`=2`) tới phương thức gốc.
+
+> **Tóm gọn 1 câu:** `func.call(context, ...args)` gọi hàm với `this` được chỉ định rõ, nên bộ bao không làm mất ngữ cảnh của phương thức gốc.
 
 ## [Đa đối số](#going-multi-argument)
 
-Bây giờ hãy làm cho `cachingDecorator` thậm chí phổ biến hơn. Cho đến nay nó chỉ hoạt động với các hàm một đối số.
+Giờ hãy nâng cấp `cachingDecorator` để mạnh hơn nữa. Đến lúc này nó mới chỉ cache được hàm một đối số thôi.
 
-Bây giờ làm thế nào để cache phương thức `worker.slow` đa đối số?
+Còn phương thức `worker.slow` nhận hai đối số thì sao?
 
 ```
 let worker = {
@@ -224,19 +230,19 @@ let worker = {
 worker.slow = cachingDecorator(worker.slow);
 ```
 
-Trước đây, với một đối số `x` chúng ta có thể chỉ cần `cache.set(x, result)` để lưu kết quả và `cache.get(x)` để truy xuất nó. Nhưng bây giờ chúng ta cần ghi nhớ kết quả cho *một tổ hợp các đối số* `(min,max)`. `Map` bản địa chỉ nhận một giá trị duy nhất làm khóa.
+Trước đây, với một đối số `x`, ta chỉ cần `cache.set(x, result)` để lưu và `cache.get(x)` để lấy lại. Giờ phải ghi nhớ kết quả cho *tổ hợp* đối số `(min,max)`. Nhưng `Map` có sẵn chỉ nhận một giá trị duy nhất làm khóa.
 
-Có nhiều giải pháp có thể:
+Có vài hướng giải quyết:
 
-1. Triển khai một cấu trúc dữ liệu mới (hoặc sử dụng bên thứ ba) giống như map mà đa dạng hơn và cho phép nhiều khóa.
-2. Sử dụng các map lồng nhau: `cache.set(min)` sẽ là một `Map` lưu trữ cặp `(max, result)`. Vì vậy chúng ta có thể lấy `result` là `cache.get(min).get(max)`.
-3. Nối hai giá trị thành một. Trong trường hợp cụ thể của chúng ta, chúng ta có thể chỉ cần sử dụng chuỗi `"min,max"` làm khóa `Map`. Để linh hoạt, chúng ta có thể cho phép cung cấp *hàm băm* cho bộ trang trí, biết cách tạo một giá trị từ nhiều giá trị.
+1. Tự làm (hoặc dùng thư viện) một cấu trúc kiểu map nhưng cho phép nhiều khóa.
+2. Dùng map lồng nhau: `cache.set(min)` sẽ là một `Map` khác chứa cặp `(max, result)`. Khi đó lấy `result` bằng `cache.get(min).get(max)`.
+3. Nối hai giá trị thành một. Trong bài này, dùng chuỗi `"min,max"` làm khóa `Map` là được. Để linh hoạt hơn, ta cho phép truyền vào *hàm băm* — một hàm biết biến nhiều giá trị thành một khóa.
 
-Đối với nhiều ứng dụng thực tế, biến thể thứ 3 là đủ tốt, vì vậy chúng ta sẽ sử dụng nó.
+Với đa số ứng dụng thực tế, phương án 3 là đủ. Ta sẽ dùng nó.
 
-Ngoài ra chúng ta cần truyền không chỉ `x`, mà tất cả các đối số trong `func.call`. Hãy nhớ lại rằng trong một `function()` chúng ta có thể nhận được mảng giả của các đối số của nó là `arguments`, vì vậy `func.call(this, x)` nên được thay thế bằng `func.call(this, ...arguments)`.
+Ngoài ra, ta cần truyền không chỉ `x` mà *tất cả* các đối số vào `func.call`. Nhớ lại: trong `function()` ta lấy được mảng giả chứa các đối số tên là `arguments`. Vậy `func.call(this, x)` đổi thành `func.call(this, ...arguments)`.
 
-Đây là một `cachingDecorator` mạnh mẽ hơn:
+Đây là `cachingDecorator` bản nâng cấp:
 
 ```
 let worker = {
@@ -271,46 +277,48 @@ alert( worker.slow(3, 5) ); // hoạt động
 alert( "Again " + worker.slow(3, 5) ); // giống nhau (cached)
 ```
 
-Bây giờ nó hoạt động với bất kỳ số lượng đối số nào (mặc dù hàm băm cũng cần được điều chỉnh để cho phép bất kỳ số lượng đối số nào. Một cách thú vị để xử lý điều này sẽ được đề cập bên dưới).
+Giờ nó chạy với bao nhiêu đối số cũng được. (Hàm băm cũng phải điều chỉnh theo số đối số — cách xử lý hay sẽ nói bên dưới.)
 
-Có hai thay đổi:
+Có hai thay đổi chính:
 
-- Ở dòng `(*)` nó gọi `hash` để tạo một khóa duy nhất từ `arguments`. Ở đây chúng ta sử dụng một hàm "nối" đơn giản biến các đối số `(3, 5)` thành khóa `"3,5"`. Các trường hợp phức tạp hơn có thể yêu cầu các hàm băm khác.
-- Sau đó `(**)` sử dụng `func.call(this, ...arguments)` để truyền cả ngữ cảnh và tất cả các đối số mà bộ bao nhận được (không chỉ cái đầu tiên) đến hàm gốc.
+- Dòng `(*)` gọi `hash` để tạo khóa duy nhất từ `arguments`. Ở đây ta dùng hàm "nối" đơn giản: biến `(3, 5)` thành khóa `"3,5"`. Trường hợp phức tạp hơn thì cần hàm băm khác.
+- Dòng `(**)` dùng `func.call(this, ...arguments)` để truyền cả ngữ cảnh lẫn toàn bộ đối số của bộ bao (chứ không chỉ cái đầu) tới hàm gốc.
+
+> **Tóm gọn 1 câu:** Với hàm nhiều đối số, ta ghép các đối số thành một khóa bằng hàm băm và truyền hết chúng vào hàm gốc bằng `func.call(this, ...arguments)`.
 
 ## [func.apply](#func-apply)
 
-Thay vì `func.call(this, ...arguments)` chúng ta có thể sử dụng `func.apply(this, arguments)`.
+Thay vì `func.call(this, ...arguments)`, ta có thể dùng `func.apply(this, arguments)`.
 
-Cú pháp của phương thức built-in [func.apply](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply) là:
+Cú pháp của phương thức có sẵn [func.apply](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply) là:
 
 ```
 func.apply(context, args)
 ```
 
-Nó chạy `func` thiết lập `this=context` và sử dụng đối tượng giống mảng `args` làm danh sách các đối số.
+Nó chạy `func` với `this=context` và dùng đối tượng giống mảng `args` làm danh sách đối số.
 
-Sự khác biệt cú pháp duy nhất giữa `call` và `apply` là `call` mong đợi một danh sách các đối số, trong khi `apply` nhận một đối tượng giống mảng với chúng.
+Khác biệt duy nhất giữa `call` và `apply` nằm ở cách đưa đối số: `call` muốn liệt kê từng đối số, còn `apply` nhận nguyên một đối tượng giống mảng. Giống như chuyển tiền từng tờ một (call) hay chuyển nguyên phong bì (apply).
 
-Vì vậy, hai lời gọi sau hầu như tương đương:
+Vậy hai lời gọi sau gần như tương đương:
 
 ```
 func.call(context, ...args);
 func.apply(context, args);
 ```
 
-Chúng thực hiện cùng một lời gọi của `func` với ngữ cảnh và các đối số đã cho.
+Cả hai đều gọi `func` với ngữ cảnh và các đối số đã cho.
 
-Chỉ có một sự khác biệt tinh tế liên quan đến `args`:
+Chỉ có một khác biệt tinh tế về `args`:
 
-- Cú pháp spread `...` cho phép truyền *iterable* `args` làm danh sách cho `call`.
+- Cú pháp spread `...` cho phép truyền *iterable* `args` vào `call`.
 - `apply` chỉ chấp nhận *array-like* `args`.
 
-…Và đối với các đối tượng vừa là iterable vừa là array-like, như một mảng thực sự, chúng ta có thể sử dụng bất kỳ cái nào, nhưng `apply` có lẽ sẽ nhanh hơn, vì hầu hết các động cơ JavaScript tối ưu hóa nội bộ nó tốt hơn.
+…Với đối tượng vừa iterable vừa array-like (như mảng thật), dùng cái nào cũng được. Nhưng `apply` có lẽ nhanh hơn, vì đa số động cơ JavaScript tối ưu nó tốt hơn bên trong.
 
-Việc chuyển tất cả các đối số cùng với ngữ cảnh đến một hàm khác được gọi là *chuyển tiếp lời gọi*.
+Việc chuyển tất cả đối số cùng ngữ cảnh tới một hàm khác gọi là *chuyển tiếp lời gọi* (call forwarding).
 
-Đó là dạng đơn giản nhất của nó:
+Dạng đơn giản nhất của nó:
 
 ```
 let wrapper = function() {
@@ -318,11 +326,13 @@ let wrapper = function() {
 };
 ```
 
-Khi mã bên ngoài gọi `wrapper` như vậy, nó không thể phân biệt được với lời gọi của hàm gốc `func`.
+Khi mã ngoài gọi `wrapper` như vậy, không ai phân biệt nổi nó với lời gọi trực tiếp hàm gốc `func`.
+
+> **Tóm gọn 1 câu:** `call` nhận đối số rời từng cái, `apply` nhận cả một danh sách — cả hai đều dùng để truyền `this` và đối số sang hàm khác, gọi là chuyển tiếp lời gọi.
 
 ## [Thuê phương thức](#method-borrowing)
 
-Bây giờ hãy thực hiện một cải tiến nhỏ hơn nữa trong hàm băm:
+Giờ ta mài thêm một chút cho hàm băm được gọn:
 
 ```
 function hash(args) {
@@ -330,9 +340,9 @@ function hash(args) {
 }
 ```
 
-Cho đến nay, nó chỉ hoạt động với hai đối số. Sẽ tốt hơn nếu nó có thể nối bất kỳ số lượng `args` nào.
+Đến giờ nó chỉ nối được hai đối số. Tốt hơn nếu nó nối được bao nhiêu `args` cũng ổn.
 
-Giải pháp tự nhiên sẽ là sử dụng phương thức [arr.join](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join):
+Giải pháp tự nhiên là dùng phương thức [arr.join](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join):
 
 ```
 function hash(args) {
@@ -340,9 +350,9 @@ function hash(args) {
 }
 ```
 
-…Rất tiếc, điều đó sẽ không hoạt động. Bởi vì chúng ta đang gọi `hash(arguments)`, và đối tượng `arguments` vừa là iterable vừa là array-like, nhưng không phải là một mảng thực sự.
+…Tiếc là cách đó không chạy được. Vì ta gọi `hash(arguments)`, mà đối tượng `arguments` vừa là iterable vừa là array-like, nhưng không phải mảng thật. Nó như một người trông giống nhân viên cửa hàng nhưng không có quyền bán hàng — không có phương thức `join`.
 
-Vì vậy, gọi `join` trên nó sẽ thất bại, như chúng ta có thể thấy dưới đây:
+Vì vậy, gọi `join` trên nó sẽ lỗi, như thấy dưới đây:
 
 ```
 function hash() {
@@ -352,7 +362,7 @@ function hash() {
 hash(1, 2);
 ```
 
-Vẫn còn, có một cách dễ dàng để sử dụng array join:
+Vẫn còn một cách dễ dàng để dùng join của mảng:
 
 ```
 function hash() {
@@ -362,15 +372,15 @@ function hash() {
 hash(1, 2);
 ```
 
-Mẹo này được gọi là *thuê phương thức*.
+Mẹo này gọi là *thuê phương thức* (method borrowing).
 
-Chúng ta lấy (thuê) một phương thức join từ một mảng thông thường (`[].join`) và sử dụng `[].join.call` để chạy nó trong ngữ cảnh của `arguments`.
+Ta "mượn" phương thức `join` từ một mảng thường (`[].join`) rồi dùng `[].join.call` để chạy nó với `arguments` làm `this`. Giống như mượn máy hút bụi của hàng xóm để dọn nhà mình — đồ của người ta, dùng cho nhà mình.
 
-Tại sao nó hoạt động?
+Vì sao mẹo này hoạt động?
 
-Đó là vì thuật toán nội bộ của phương thức bản địa `arr.join(glue)` rất đơn giản.
+Vì thuật toán nội bộ của `arr.join(glue)` rất đơn giản.
 
-Được trích xuất từ đặc tả gần như "nguyên bản":
+Trích từ đặc tả, gần như "nguyên bản":
 
 1. Gọi `glue` là đối số đầu tiên hoặc, nếu không có đối số, thì là dấu phẩy `","`.
 2. Gọi `result` là một chuỗi rỗng.
@@ -380,30 +390,34 @@ Tại sao nó hoạt động?
 6. …Làm như vậy cho đến khi `this.length` mục được nối.
 7. Trả về `result`.
 
-Vì vậy, về mặt kỹ thuật nó lấy `this` và nối `this[0]`, `this[1]` …v.v. lại với nhau. Nó được viết một cách có chủ ý cho phép bất kỳ `this` array-like nào (không phải là ngẫu nhiên, nhiều phương thức làm theo thực hành này). Đó là lý do tại sao nó cũng hoạt động với `this=arguments`.
+Nói kỹ thuật thì nó lấy `this` và nối `this[0]`, `this[1]`… lại với nhau. Spec được viết có chủ ý để chạy với bất kỳ `this` array-like nào (không phải ngẫu nhiên — nhiều phương thức khác cũng làm vậy). Đó là lý do nó chạy được cả với `this=arguments`.
+
+> **Tóm gọn 1 câu:** "Thuê phương thức" là mượn phương thức của mảng (như `join`) rồi chạy với đối tượng khác nhờ `[].join.call(arguments)` — khả thi vì thuật toán của nó chỉ cần `this` giống mảng.
 
 ## [Bộ trang trí và thuộc tính hàm](#decorators-and-function-properties)
 
-Nó nói chung là an toàn để thay thế một hàm hoặc một phương thức bằng một hàm được trang trí, trừ một điều nhỏ. Nếu hàm gốc có các thuộc tính trên nó, như `func.calledCount` hoặc bất cứ điều gì, thì hàm được trang trí sẽ không cung cấp chúng. Bởi vì đó là một bộ bao. Vì vậy, một người cần cẩn thận nếu họ sử dụng chúng.
+Nhìn chung, thay hàm hoặc phương thức bằng bản được trang trí là an toàn. Chỉ trừ một điều nhỏ: nếu hàm gốc có thuộc tính gắn trên nó, ví dụ `func.calledCount`, thì bản trang trí không có sẵn các thuộc tính ấy. Vì nó chỉ là bộ bao. Ai dùng tới thuộc tính thì phải cẩn thận.
 
-Ví dụ, trong ví dụ trên nếu hàm `slow` có bất kỳ thuộc tính nào trên nó, thì `cachingDecorator(slow)` là một bộ bao không có chúng.
+Ví dụ, ở trên nếu hàm `slow` có thuộc tính nào đó, thì `cachingDecorator(slow)` trả về bộ bao không có chúng.
 
-Một số bộ trang trí có thể cung cấp thuộc tính của riêng chúng. Ví dụ, một bộ trang trí có thể đếm xem hàm được gọi bao nhiêu lần và mất bao lâu, và công bố thông tin này thông qua các thuộc tính bộ bao.
+Một số bộ trang trí tự bổ sung thuộc tính của riêng nó. Ví dụ, một bộ trang trí có thể đếm hàm được gọi bao nhiêu lần, chạy mất bao lâu, rồi công bố qua thuộc tính của bộ bao.
 
-Tồn tại một cách để tạo các bộ trang trí giữ quyền truy cập vào thuộc tính hàm, nhưng điều này yêu cầu sử dụng một đối tượng `Proxy` đặc biệt để bao bọc một hàm. Chúng ta sẽ thảo luận về nó sau trong bài viết [Proxy và Reflect](/proxy#proxy-apply).
+Cũng có cách làm bộ trang trí giữ được quyền truy cập thuộc tính của hàm gốc. Nhưng nó cần dùng một đối tượng `Proxy` đặc biệt để bọc hàm. Ta sẽ bàn trong bài [Proxy và Reflect](/proxy#proxy-apply).
+
+> **Tóm gọn 1 câu:** Bộ trang trí thay thế hàm gốc bằng bộ bao nên làm mất các thuộc tính gắn trên hàm gốc, trừ khi dùng `Proxy`.
 
 ## [Tóm tắt](#summary)
 
-*Bộ trang trí* là một bộ bao xung quanh một hàm làm thay đổi hành vi của nó. Công việc chính vẫn được thực hiện bởi hàm.
+*Bộ trang trí* là một bộ bao quanh hàm, làm thay đổi hành vi của nó. Việc chính vẫn do hàm gốc làm.
 
-Các bộ trang trí có thể được xem như là "tính năng" hoặc "khía cạnh" có thể được thêm vào một hàm. Chúng ta có thể thêm một hoặc nhiều. Và tất cả mà không cần thay đổi mã của nó!
+Hãy xem bộ trang trí như "tính năng" hoặc "khía cạnh" có thể gắn thêm vào hàm. Gắn một cái hay nhiều cái đều được. Và hoàn toàn không cần sửa mã gốc!
 
-Để triển khai `cachingDecorator`, chúng ta đã nghiên cứu các phương thức:
+Để làm `cachingDecorator`, ta đã học hai phương thức:
 
-- [func.call(context, arg1, arg2…)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call) – gọi `func` với ngữ cảnh và các đối số đã cho.
-- [func.apply(context, args)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply) – gọi `func` truyền `context` làm `this` và `args` dạng array-like vào danh sách các đối số.
+- [func.call(context, arg1, arg2…)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/call) – gọi `func` với ngữ cảnh và các đối số chỉ định.
+- [func.apply(context, args)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Function/apply) – gọi `func` với `context` làm `this` và `args` (array-like) làm danh sách đối số.
 
-*Chuyển tiếp lời gọi* chung thường được thực hiện với `apply`:
+*Chuyển tiếp lời gọi* tổng quát thường dùng `apply`:
 
 ```
 let wrapper = function() {
@@ -411,9 +425,11 @@ let wrapper = function() {
 };
 ```
 
-Chúng ta cũng đã thấy một ví dụ về *thuê phương thức* khi chúng ta lấy một phương thức từ một đối tượng và `call` nó trong ngữ cảnh của một đối tượng khác. Điều này khá phổ biến khi lấy các phương thức mảng và áp dụng chúng cho `arguments`. Phương án thay thế là sử dụng đối tượng tham số còn lại là một mảng thực sự.
+Ta cũng đã thấy ví dụ *thuê phương thức*: lấy một phương thức từ đối tượng này rồi `call` nó trong ngữ cảnh của đối tượng khác. Cách này khá phổ biến với các phương thức mảng áp lên `arguments`. Phương án thay thế: dùng tham số rest, vốn là mảng thật.
 
-Có nhiều bộ trang trí tồn tại trong thực tế. Hãy kiểm tra xem bạn hiểu chúng tốt như thế nào bằng cách giải quyết các bài tập của chương này.
+Trong thực tế có rất nhiều bộ trang trí. Giờ hãy kiểm tra mức hiểu bài của bạn qua các bài tập dưới đây.
+
+> **Tóm gọn 1 câu:** Decorator bọc hàm để thêm tính năng; `call`/`apply` truyền `this` và đối số; "thuê phương thức" mượn phương thức mảng chạy trên đối tượng khác.
 
 ---
 
@@ -423,13 +439,15 @@ Có nhiều bộ trang trí tồn tại trong thực tế. Hãy kiểm tra xem b
 
 ## [Bài tập](#tasks)
 
+Mục này là các bài tập thực hành để củng cố kiến thức decorator vừa học.
+
 ### [Bộ trang trí Spy](#spy-decorator)
 
 độ quan trọng: 5
 
-Tạo một bộ trang trí `spy(func)` trả về một bộ bao lưu tất cả các lời gọi đến hàm trong thuộc tính `calls` của nó.
+Viết bộ trang trí `spy(func)` trả về bộ bao lưu lại mọi lời gọi vào thuộc tính `calls`.
 
-Mỗi lời gọi được lưu dưới dạng một mảng các đối số.
+Mỗi lời gọi được lưu thành một mảng các đối số.
 
 Ví dụ:
 
@@ -448,13 +466,13 @@ for (let args of work.calls) {
 }
 ```
 
-P.S. Bộ trang trí đó đôi khi hữu ích cho unit-testing. Dạng nâng cao của nó là `sinon.spy` trong thư viện [Sinon.JS](http://sinonjs.org/).
+P.S. Bộ trang trí này đôi khi hữu ích cho unit-testing. Dạng nâng cao của nó là `sinon.spy` trong thư viện [Sinon.JS](http://sinonjs.org/).
 
 [Mở một sandbox với các bài kiểm tra.](https://plnkr.co/edit/DMDbEyICftvJHWdq?p=preview)
 
 solution
 
-Bộ bao được trả về bởi `spy(f)` nên lưu trữ tất cả các đối số và sau đó sử dụng `f.apply` để chuyển tiếp lời gọi.
+Bộ bao mà `spy(f)` trả về nên lưu tất cả các đối số, rồi dùng `f.apply` để chuyển tiếp lời gọi.
 
 ```
 function spy(func) {
@@ -473,11 +491,13 @@ function spy(func) {
 
 [Mở giải pháp với các bài kiểm tra trong một sandbox.](https://plnkr.co/edit/YBIyZYwz2ZkfIfIY?p=preview)
 
+> **Tóm gọn 1 câu:** `spy` ghi lại từng mảng đối số vào `wrapper.calls` rồi `apply` chuyển tiếp lời gọi như thường.
+
 ### [Bộ trang trí làm chậm](#delaying-decorator)
 
 độ quan trọng: 5
 
-Tạo một bộ trang trí `delay(f, ms)` làm chậm mỗi lời gọi của `f` đi `ms` mili giây.
+Viết bộ trang trí `delay(f, ms)` để hoãn mỗi lời gọi của `f` đi `ms` mili giây.
 
 Ví dụ:
 
@@ -494,9 +514,9 @@ f1000("test"); // hiển thị "test" sau 1000ms
 f1500("test"); // hiển thị "test" sau 1500ms
 ```
 
-Nói cách khác, `delay(f, ms)` trả về biến thể của `f` bị "chậm đi `ms`".
+Nói cách khác, `delay(f, ms)` trả về bản "chậm đi `ms`" của `f`.
 
-Trong mã trên, `f` là một hàm của một đối số, nhưng giải pháp của bạn nên truyền tất cả các đối số và ngữ cảnh `this`.
+Trong mã trên, `f` chỉ nhận một đối số. Nhưng lời giải của bạn phải truyền đủ mọi đối số kèm ngữ cảnh `this`.
 
 [Mở một sandbox với các bài kiểm tra.](https://plnkr.co/edit/elpEfL4WRncZuzI2?p=preview)
 
@@ -518,11 +538,11 @@ let f1000 = delay(alert, 1000);
 f1000("test"); // hiển thị "test" sau 1000ms
 ```
 
-Xin lưu ý cách một arrow function được sử dụng ở đây. Như chúng ta đã biết, các arrow function không có `this` và `arguments` riêng, vì vậy `f.apply(this, arguments)` lấy `this` và `arguments` từ bộ bao.
+Hãy chú ý cách arrow function được dùng ở đây. Như đã biết, arrow function không có `this` và `arguments` riêng. Nên `f.apply(this, arguments)` lấy `this` và `arguments` từ bộ bao bên ngoài — như con vay tiền của cha mẹ vì mình không có.
 
-Nếu chúng ta truyền một hàm thông thường, `setTimeout` sẽ gọi nó không có đối số và `this=window` (giả sử chúng ta đang trong trình duyệt).
+Nếu dùng hàm thường, `setTimeout` sẽ gọi nó không có đối số nào và `this=window` (giả sử đang chạy trong trình duyệt).
 
-Chúng ta vẫn có thể truyền `this` đúng bằng cách sử dụng một biến trung gian, nhưng điều đó hơi cồng kềnh hơn:
+Vẫn có thể truyền `this` đúng bằng một biến trung gian, nhưng hơi dài dòng:
 
 ```
 function delay(f, ms) {
@@ -539,23 +559,25 @@ function delay(f, ms) {
 
 [Mở giải pháp với các bài kiểm tra trong một sandbox.](https://plnkr.co/edit/UmqFqUgYdZenLVc4?p=preview)
 
+> **Tóm gọn 1 câu:** `delay` bọc hàm trong `setTimeout` với `ms`, dùng arrow function để giữ nguyên `this` và `arguments` của bộ bao.
+
 ### [Bộ trang trí Debounce](#debounce-decorator)
 
 độ quan trọng: 5
 
-Kết quả của bộ trang trí `debounce(f, ms)` là một bộ bao làm gián đoạn các lời gọi đến `f` cho đến khi có `ms` mili giây không hoạt động (không có lời gọi, "thời gian nghỉ"), sau đó kích hoạt `f` một lần với các đối số cuối cùng.
+Kết quả của bộ trang trí `debounce(f, ms)` là một bộ bao "kìm" các lời gọi tới `f`: nó đợi tới khi có `ms` mili giây yên tĩnh (không có lời gọi mới), rồi mới kích hoạt `f` một lần với các đối số cuối cùng.
 
-Nói cách khác, `debounce` giống như một thư ký chấp nhận "cuộc gọi điện thoại", và chờ cho đến khi có `ms` mili giây yên tĩnh. Và chỉ sau đó nó chuyển thông tin cuộc gọi cuối cùng đến "ông chủ" (gọi hàm `f` thực tế).
+Nói hình ảnh, `debounce` giống một thư ký nghe điện thoại: khách gọi liên tục thì thư ký im lặng ghi nhận, đợi khách ngừng hẳn `ms` mili giây rồi mới báo lên "ông chủ" (chạy hàm `f` thật) một lần duy nhất.
 
-Ví dụ, chúng ta có một hàm `f` và thay thế nó bằng `f = debounce(f, 1000)`.
+Ví dụ, ta có hàm `f` và thay nó bằng `f = debounce(f, 1000)`.
 
-Sau đó nếu hàm được bao gọi tại 0ms, 200ms và 500ms, và sau đó không có lời gọi nào nữa, thì hàm `f` thực tế sẽ chỉ được gọi một lần, tại 1500ms. Tức là: sau thời gian nghỉ 1000ms kể từ lời gọi cuối cùng.
+Sau đó hàm được bọc được gọi tại 0ms, 200ms và 500ms, rồi không có gọi nữa. Khi đó `f` thật chỉ chạy một lần, tại 1500ms. Tức là sau thời gian nghỉ 1000ms tính từ lời gọi cuối.
 
 ![](/task/debounce/debounce.svg)
 
-…Và nó sẽ nhận các đối số của lời gọi cuối cùng, các lời gọi khác bị bỏ qua.
+…Và nó nhận các đối số của lời gọi cuối cùng. Các lời gọi khác bị bỏ qua.
 
-Đây là mã cho nó (sử dụng bộ trang trí debounce từ [thư viện Lodash](https://lodash.com/docs/4.17.15#debounce)):
+Đây là mã cho nó (dùng bộ trang trí debounce từ [thư viện Lodash](https://lodash.com/docs/4.17.15#debounce)):
 
 ```
 let f = _.debounce(alert, 1000);
@@ -566,23 +588,23 @@ setTimeout( () => f("c"), 500);
 // hàm debounce chờ 1000ms sau lời gọi cuối cùng và sau đó chạy: alert("c")
 ```
 
-Bây giờ là một ví dụ thực tế. Giả sử, người dùng đang nhập thứ gì đó, và chúng ta muốn gửi yêu cầu đến máy chủ khi việc nhập liệu kết thúc.
+Giờ là một ví dụ thực tế. Người dùng đang gõ chữ, và ta muốn gửi yêu cầu tới máy chủ khi họ gõ xong.
 
-Không có lý do gì để gửi yêu cầu cho mỗi ký tự được gõ. Thay vào đó chúng ta muốn chờ, và sau đó xử lý toàn bộ kết quả.
+Không có lý do gì gửi yêu cầu cho từng ký tự. Thay vào đó, ta nên chờ họ ngõ tay rồi xử lý cả kết quả.
 
-Trong trình duyệt web, chúng ta có thể thiết lập một trình xử lý sự kiện – một hàm được gọi trên mỗi thay đổi của trường nhập liệu. Thông thường, một trình xử lý sự kiện được gọi rất thường xuyên, cho mỗi phím gõ. Nhưng nếu chúng ta `debounce` nó đi 1000ms, thì nó sẽ chỉ được gọi một lần, sau 1000ms kể từ lần nhập cuối cùng.
+Trong trình duyệt, ta có thể gắn trình xử lý sự kiện — hàm được gọi mỗi khi trường nhập liệu thay đổi. Bình thường nó chạy rất dồn dập, mỗi phím gõ một lần. Nhưng nếu bọc `debounce` 1000ms, nó chỉ chạy một lần, sau 1000ms kể từ phím cuối cùng.
 
-Trong ví dụ trực quan này, trình xử lý đặt kết quả vào một hộp bên dưới, hãy thử nó:
+Trong ví dụ trực quan này, trình xử lý đặt kết quả vào hộp bên dưới, hãy thử:
 
-Nhìn thấy không? Đầu vào thứ hai gọi hàm debounce, vì vậy nội dung của nó được xử lý sau 1000ms kể từ lần nhập cuối cùng.
+Nhìn thấy không? Ô nhập thứ hai được bọc debounce, nên nội dung của nó chỉ được xử lý sau 1000ms kể từ lần gõ cuối.
 
-Vì vậy, `debounce` là một cách tuyệt vời để xử lý một chuỗi các sự kiện: dù là chuỗi các phím bấm, chuyển động chuột hoặc thứ gì đó khác.
+Vậy là `debounce` rất hợp để xử lý chuỗi sự kiện: chuỗi phím bấm, chuyển động chuột hay bất cứ gì.
 
-Nó chờ thời gian đã cho sau lời gọi cuối cùng, và sau đó chạy hàm của nó, có thể xử lý kết quả.
+Nó chờ hết thời gian đã cho sau lời gọi cuối cùng, rồi mới chạy hàm để xử lý kết quả.
 
-Bài tập là triển khai bộ trang trí `debounce`.
+Bài tập: hãy tự viết bộ trang trí `debounce`.
 
-Gợi ý: đó chỉ là vài dòng nếu bạn suy nghĩ về nó :)
+Gợi ý: chỉ vài dòng thôi nếu bạn suy nghĩ đúng hướng :)
 
 [Mở một sandbox với các bài kiểm tra.](https://plnkr.co/edit/mCXThE9QB1dbfx9n?p=preview)
 
@@ -598,42 +620,44 @@ function debounce(func, ms) {
 }
 ```
 
-Một lời gọi đến `debounce` trả về một bộ bao. Khi được gọi, nó lên lịch gọi hàm gốc sau `ms` đã cho và hủy thời gian chờ trước đó.
+Một lời gọi tới `debounce` trả về bộ bao. Bộ bao này mỗi lần được gọi sẽ hủy lịch chạy cũ, rồi lên lịch gọi hàm gốc sau `ms` đã cho.
 
 [Mở giải pháp với các bài kiểm tra trong một sandbox.](https://plnkr.co/edit/U8aBqREMyhhzUssh?p=preview)
+
+> **Tóm gọn 1 câu:** `debounce` hủy timeout cũ và đặt timeout mới mỗi lần gọi, nên hàm gốc chỉ chạy sau `ms` mili giây yên tĩnh, với đối số cuối cùng.
 
 ### [Bộ trang trí Throttle](#throttle-decorator)
 
 độ quan trọng: 5
 
-Tạo một bộ trang trí "throttle" `throttle(f, ms)` – trả về một bộ bao.
+Viết bộ trang trí "throttle" `throttle(f, ms)` – trả về một bộ bao.
 
-Khi nó được gọi nhiều lần, nó chuyển lời gọi đến `f` nhiều nhất một lần mỗi `ms` mili giây.
+Khi bị gọi liên tục, nó chuyển lời gọi tới `f` nhiều nhất một lần mỗi `ms` mili giây.
 
-So với bộ trang trí debounce, hành vi hoàn toàn khác:
+So với debounce thì hành vi khác hẳn:
 
-- `debounce` chạy hàm một lần sau "thời gian nghỉ". Tốt cho việc xử lý kết quả cuối cùng.
-- `throttle` chạy nó không thường xuyên hơn thời gian `ms` đã cho. Tốt cho các cập nhật thường xuyên không nên quá thường xuyên.
+- `debounce` chạy hàm một lần sau "thời gian nghỉ". Hợp để xử lý kết quả cuối cùng.
+- `throttle` chạy hàm không dày hơn khoảng cách `ms`. Hợp cho các cập nhật cần đều đặn nhưng không quá dày.
 
-Nói cách khác, `throttle` giống như một thư ký chấp nhận cuộc gọi điện thoại, nhưng làm phiền ông chủ (gọi `f` thực tế) không thường xuyên hơn một lần mỗi `ms` mili giây.
+Nói hình ảnh, `throttle` cũng là một thư ký nghe điện thoại, nhưng ông này có nguyên tắc: cứ `ms` mili giây mới dám làm phiền "ông chủ" (chạy `f` thật) một lần, dù điện thoại kêu bao nhiêu.
 
-Hãy kiểm tra ứng dụng thực tế để hiểu rõ hơn yêu cầu này và xem nó đến từ đâu.
+Hãy xem ứng dụng thực tế để hiểu yêu cầu này từ đâu ra.
 
-**Ví dụ, chúng ta muốn theo dõi chuyển động chuột.**
+**Ví dụ, ta muốn theo dõi chuyển động chuột.**
 
-Trong trình duyệt chúng ta có thể thiết lập một hàm để chạy tại mỗi chuyển động chuột và lấy vị trí con trỏ khi nó di chuyển. Trong quá trình sử dụng chuột tích cực, hàm này thường chạy rất thường xuyên, có thể khoảng 100 lần mỗi giây (mỗi 10 ms).
-**Chúng ta muốn cập nhật một số thông tin trên trang web khi con trỏ di chuyển.**
+Trong trình duyệt, ta có thể gắn hàm chạy mỗi lần chuột di chuyển để lấy vị trí con trỏ. Khi dùng chuột tích cực, hàm chạy rất dày, có thể 100 lần mỗi giây (mỗi 10 ms).
+**Ta muốn cập nhật vài thông tin trên trang khi con trỏ di chuyển.**
 
-…Nhưng hàm `update()` quá nặng để làm điều đó trên mỗi chuyển động vi mô. Cũng không có lý do gì để cập nhật thường xuyên hơn một lần mỗi 100ms.
+…Nhưng hàm `update()` quá nặng để chạy cho từng chuyển động vi mô. Cũng chẳng cần cập nhật dày hơn một lần mỗi 100ms.
 
-Vì vậy, chúng ta sẽ bao bọc nó vào bộ trang trí: sử dụng `throttle(update, 100)` làm hàm để chạy trên mỗi chuyển động chuột thay vì `update()` gốc. Bộ trang trí sẽ được gọi thường xuyên, nhưng chuyển tiếp lời gọi đến `update()` nhiều nhất một lần mỗi 100ms.
+Vậy ta bọc nó: dùng `throttle(update, 100)` làm hàm chạy mỗi chuyển động chuột thay cho `update()` gốc. Bộ trang trí vẫn được gọi thường xuyên, nhưng chỉ chuyển lời gọi tới `update()` nhiều nhất một lần mỗi 100ms.
 
-Theo trực quan, nó sẽ trông như thế này:
+Trực quan, nó diễn ra thế này:
 
-1. Đối với chuyển động chuột đầu tiên, biến thể được trang trí ngay lập tức chuyển lời gọi đến `update`. Điều đó quan trọng, người dùng nhìn thấy phản ứng của chúng ta với chuyển động của họ ngay lập tức.
-2. Sau đó khi chuột di chuyển tiếp, cho đến khi `100ms` không có gì xảy ra. Biến thể được trang trí bỏ qua các lời gọi.
-3. Vào cuối `100ms` – một lần `update` khác xảy ra với tọa độ cuối cùng.
-4. Sau đó, cuối cùng, chuột dừng lại ở đâu đó. Biến thể được trang trí chờ cho đến khi `100ms` hết hạn và sau đó chạy `update` với tọa độ cuối cùng. Vì vậy, khá quan trọng, tọa độ chuột cuối cùng được xử lý.
+1. Lần chuột di chuyển đầu tiên, bản được trang trí chuyển lời gọi tới `update` ngay lập tức. Điều này quan trọng: người dùng thấy phản hồi ngay.
+2. Sau đó, chuột tiếp tục chạy nhưng trong `100ms` không có gì xảy ra. Bản được trang trí bỏ qua các lời gọi.
+3. Hết `100ms` – một lần `update` nữa chạy với tọa độ mới nhất.
+4. Cuối cùng, chuột dừng hẳn. Bản được trang trí đợi hết `100ms` rồi chạy `update` lần nữa với tọa độ cuối. Tọa độ cuối cùng quan trọng, và nó không bị bỏ sót.
 
 Một ví dụ mã:
 
@@ -653,7 +677,7 @@ f1000(3); // (throttling, 1000ms chưa hết)
 // ...xuất ra 3, giá trị trung gian 2 bị bỏ qua
 ```
 
-P.S. Các đối số và ngữ cảnh `this` được truyền đến `f1000` nên được truyền đến `f` gốc.
+P.S. Các đối số và ngữ cảnh `this` đưa vào `f1000` phải được truyền tới `f` gốc.
 
 [Mở một sandbox với các bài kiểm tra.](https://plnkr.co/edit/XFaXFLWQWlqobruM?p=preview)
 
@@ -690,12 +714,16 @@ function throttle(func, ms) {
 }
 ```
 
-Một lời gọi đến `throttle(func, ms)` trả về `wrapper`.
+Một lời gọi tới `throttle(func, ms)` trả về `wrapper`.
 
 1. Trong lời gọi đầu tiên, `wrapper` chỉ chạy `func` và đặt trạng thái nghỉ (`isThrottled = true`).
 2. Trong trạng thái này tất cả các lời gọi được ghi nhớ trong `savedArgs/savedThis`. Xin lưu ý rằng cả ngữ cảnh và các đối số đều quan trọng như nhau và nên được ghi nhớ. Chúng ta cần chúng đồng thời để tái tạo lời gọi.
-3. Sau `ms` mili giây, `setTimeout` kích hoạt. Trạng thái nghỉ bị xóa (`isThrottled = false`) và, nếu chúng ta đã bỏ qua các lời gọi, `wrapper` được thực thi với các đối số và ngữ cảnh ghi nhớ cuối cùng.
+1. Lời gọi đầu tiên, `wrapper` chạy `func` luôn và bật trạng thái nghỉ (`isThrottled = true`).
+2. Trong trạng thái nghỉ, mọi lời gọi được ghi nhớ vào `savedArgs/savedThis`. Chú ý: cả ngữ cảnh lẫn đối số đều quan trọng như nhau, phải ghi nhớ cả hai thì mới tái hiện đúng lời gọi.
+3. Sau `ms` mili giây, `setTimeout` kích hoạt. Trạng thái nghỉ được tắt (`isThrottled = false`) và, nếu từng có lời gọi bị bỏ qua, `wrapper` chạy lại với đối số và ngữ cảnh được ghi nhớ cuối cùng.
 
-Bước 3 chạy không phải `func`, mà là `wrapper`, bởi vì chúng ta không chỉ cần thực thi `func`, mà còn một lần nữa nhập vào trạng thái nghỉ và thiết lập thời gian chờ để đặt lại nó.
+Bước 3 chạy `wrapper` chứ không chạy `func`, vì ta không chỉ cần chạy `func` — mà còn phải quay lại trạng thái nghỉ và đặt lại hẹn giờ xóa nó.
 
 [Mở giải pháp với các bài kiểm tra trong một sandbox.](https://plnkr.co/edit/kp1bPN27eeDsC5Ch?p=preview)
+
+> **Tóm gọn 1 câu:** `throttle` chạy hàm gốc ngay lập tức rồi kìm `ms` mili giây, ghi nhớ lời gọi bị bỏ qua để chạy lại với dữ liệu cuối cùng khi hết kìm.

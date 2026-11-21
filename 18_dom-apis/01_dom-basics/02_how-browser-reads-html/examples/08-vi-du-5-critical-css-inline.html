@@ -1,0 +1,10 @@
+<head>
+  <!-- Inline critical CSS — above-the-fold styles -->
+  <style>
+    .hero { height: 400px; background: blue; }
+    .nav { position: fixed; top: 0; width: 100%; }
+  </style>
+  <!-- Non-critical CSS — load async -->
+  <link rel="preload" href="styles.css" as="style" onload="this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="styles.css"></noscript>
+</head>

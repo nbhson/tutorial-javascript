@@ -4,24 +4,28 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Arrays provide a lot of methods. To make things easier, in this chapter, they are split into groups.
+Arrays come with a whole toolbox of methods. To keep things simple, this chapter sorts them into groups by job — so you can grab the right tool fast.
 
 ## [Add/remove items](#add-remove-items)
 
-We already know methods that add and remove items from the beginning or the end:
+Picture an array as a line of people waiting for a bus. You can add someone to the back of the line, or take someone from the front. These four methods do exactly that, at the two ends of the array:
 
 - `arr.push(...items)` – adds items to the end,
 - `arr.pop()` – extracts an item from the end,
 - `arr.shift()` – extracts an item from the beginning,
 - `arr.unshift(...items)` – adds items to the beginning.
 
+A "method" is just a built-in action the array already knows how to do. You call it, the array does the work.
+
 Here are a few others.
+
+> **One-line summary:** `push`/`pop` work at the end of the array, `shift`/`unshift` work at the beginning.
 
 ### [splice](#splice)
 
-How to delete an element from the array?
+Say you want to delete one element from an array. How do you do it?
 
-The arrays are objects, so we can try to use `delete`:
+An array is really an object at heart. So maybe the normal `delete` keyword works? Let’s try:
 
 ```
 let arr = ["I", "go", "home"];
@@ -34,13 +38,13 @@ alert( arr[1] ); // undefined
 alert( arr.length ); // 3
 ```
 
-The element was removed, but the array still has 3 elements, we can see that `arr.length == 3`.
+The element is gone, but the array still has 3 items: `arr.length == 3`.
 
-That’s natural, because `delete obj.key` removes a value by the `key`. It’s all it does. Fine for objects. But for arrays we usually want the rest of the elements to shift and occupy the freed place. We expect to have a shorter array now.
+Why? `delete obj.key` only empties the slot by its `key`. Nothing else. That’s fine for objects. But with arrays we usually want no hole left behind. We want the rest to slide over, so the array gets shorter.
 
-So, special methods should be used.
+So we need a special method for this job.
 
-The [arr.splice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice) method is a Swiss army knife for arrays. It can do everything: insert, remove and replace elements.
+Meet [arr.splice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice). It’s the Swiss army knife for arrays. It can insert, remove and replace elements — all in one tool.
 
 The syntax is:
 
@@ -48,9 +52,9 @@ The syntax is:
 arr.splice(start[, deleteCount, elem1, ..., elemN])
 ```
 
-It modifies `arr` starting from the index `start`: removes `deleteCount` elements and then inserts `elem1, ..., elemN` at their place. Returns the array of removed elements.
+It works like scissors plus glue. Starting at index `start`, it cuts out `deleteCount` elements, then glues `elem1, ..., elemN` into the gap. It hands you back the pieces it cut out.
 
-This method is easy to grasp by examples.
+Examples make this easy to see.
 
 Let’s start with the deletion:
 
@@ -62,9 +66,9 @@ arr.splice(1, 1); // from index 1 remove 1 element
 alert( arr ); // ["I", "JavaScript"]
 ```
 
-Easy, right? Starting from the index `1` it removed `1` element.
+Easy, right? At index `1`, it removed `1` element.
 
-In the next example, we remove 3 elements and replace them with the other two:
+Next: we remove 3 elements and put 2 new ones in their place:
 
 ```
 let arr = ["I", "study", "JavaScript", "right", "now"];
@@ -75,7 +79,7 @@ arr.splice(0, 3, "Let's", "dance");
 alert( arr ) // now ["Let's", "dance", "right", "now"]
 ```
 
-Here we can see that `splice` returns the array of removed elements:
+`splice` also hands back what it removed:
 
 ```
 let arr = ["I", "study", "JavaScript", "right", "now"];
@@ -86,7 +90,7 @@ let removed = arr.splice(0, 2);
 alert( removed ); // "I", "study" <-- array of removed elements
 ```
 
-The `splice` method is also able to insert the elements without any removals. For that, we need to set `deleteCount` to `0`:
+`splice` can also insert without deleting anything. Just set `deleteCount` to `0`:
 
 ```
 let arr = ["I", "study", "JavaScript"];
@@ -101,7 +105,7 @@ alert( arr ); // "I", "study", "complex", "language", "JavaScript"
 
 Negative indexes allowed
 
-Here and in other array methods, negative indexes are allowed. They specify the position from the end of the array, like here:
+A negative index counts from the end, like floors counted down from the lobby into the basement: `-1` is the last item, `-2` the one before it. Many array methods accept it. For example:
 
 ```
 let arr = [1, 2, 5];
@@ -114,9 +118,11 @@ arr.splice(-1, 0, 3, 4);
 alert( arr ); // 1,2,3,4,5
 ```
 
+> **One-line summary:** `splice` cuts and inserts elements right inside the array, and returns the pieces it cut out.
+
 ### [slice](#slice)
 
-The method [arr.slice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) is much simpler than the similar-looking `arr.splice`.
+The method [arr.slice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) is much simpler than its look-alike `arr.splice`.
 
 The syntax is:
 
@@ -124,9 +130,9 @@ The syntax is:
 arr.slice([start], [end])
 ```
 
-It returns a new array copying to it all items from index `start` to `end` (not including `end`). Both `start` and `end` can be negative, in that case position from array end is assumed.
+It works like a photocopy machine. It copies all items from index `start` up to `end` (not including `end`) into a new array. Both `start` and `end` may be negative — then they count from the end of the array.
 
-It’s similar to a string method `str.slice`, but instead of substrings, it makes subarrays.
+It’s the array cousin of the string method `str.slice`. Same idea, but the copies are subarrays, not substrings.
 
 For instance:
 
@@ -138,11 +144,13 @@ alert( arr.slice(1, 3) ); // e,s (copy from 1 to 3)
 alert( arr.slice(-2) ); // s,t (copy from -2 till the end)
 ```
 
-We can also call it without arguments: `arr.slice()` creates a copy of `arr`. That’s often used to obtain a copy for further transformations that should not affect the original array.
+Calling it with no arguments, `arr.slice()`, copies the whole array. That’s handy when you want to change a copy and keep the original safe.
+
+> **One-line summary:** `slice` copies a piece of the array into a new array; the original stays untouched.
 
 ### [concat](#concat)
 
-The method [arr.concat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat) creates a new array that includes values from other arrays and additional items.
+The method [arr.concat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat) merges things into a new array. Think of pouring several cups of water into one bigger jug.
 
 The syntax is:
 
@@ -150,11 +158,11 @@ The syntax is:
 arr.concat(arg1, arg2...)
 ```
 
-It accepts any number of arguments – either arrays or values.
+It takes any number of arguments – arrays or single values.
 
-The result is a new array containing items from `arr`, then `arg1`, `arg2` etc.
+The result is one new array: first the items of `arr`, then `arg1`, `arg2` and so on.
 
-If an argument `argN` is an array, then all its elements are copied. Otherwise, the argument itself is copied.
+If an argument `argN` is an array, its elements are poured in one by one. Otherwise the argument goes in as a single item.
 
 For instance:
 
@@ -171,7 +179,7 @@ alert( arr.concat([3, 4], [5, 6]) ); // 1,2,3,4,5,6
 alert( arr.concat([3, 4], 5, 6) ); // 1,2,3,4,5,6
 ```
 
-Normally, it only copies elements from arrays. Other objects, even if they look like arrays, are added as a whole:
+Normally, only real arrays get "poured in" element by element. Other objects are dropped in whole, even if they look like arrays:
 
 ```
 let arr = [1, 2];
@@ -184,7 +192,7 @@ let arrayLike = {
 alert( arr.concat(arrayLike) ); // 1,2,[object Object]
 ```
 
-…But if an array-like object has a special `Symbol.isConcatSpreadable` property, then it’s treated as an array by `concat`: its elements are added instead:
+…But if an array-like object wears a special `Symbol.isConcatSpreadable` badge, `concat` treats it like a real array: its elements are added one by one:
 
 ```
 let arr = [1, 2];
@@ -199,9 +207,11 @@ let arrayLike = {
 alert( arr.concat(arrayLike) ); // 1,2,something,else
 ```
 
+> **One-line summary:** `concat` builds a new array from the old one plus any arrays or values you pass in.
+
 ## [Iterate: forEach](#iterate-foreach)
 
-The [arr.forEach](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method allows to run a function for every element of the array.
+The [arr.forEach](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method is a delivery route: it stops at every element and runs your function there.
 
 The syntax:
 
@@ -218,7 +228,7 @@ For instance, this shows each element of the array:
 ["Bilbo", "Gandalf", "Nazgul"].forEach(alert);
 ```
 
-And this code is more elaborate about their positions in the target array:
+And this version also reports each item’s position in the array:
 
 ```
 ["Bilbo", "Gandalf", "Nazgul"].forEach((item, index, array) => {
@@ -226,20 +236,24 @@ And this code is more elaborate about their positions in the target array:
 });
 ```
 
-The result of the function (if it returns any) is thrown away and ignored.
+Whatever the function returns is thrown away. `forEach` ignores it.
+
+> **One-line summary:** `forEach` runs your function on every element, like a mailman visiting every house — and returns nothing.
 
 ## [Searching in array](#searching-in-array)
 
 Now let’s cover methods that search in an array.
 
+> **One-line summary:** The next sections show the tools for finding items in an array: by value or by condition.
+
 ### [indexOf/lastIndexOf and includes](#indexof-lastindexof-and-includes)
 
-The methods [arr.indexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) and [arr.includes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes) have the similar syntax and do essentially the same as their string counterparts, but operate on items instead of characters:
+The methods [arr.indexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) and [arr.includes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes) are the array versions of the same-named string methods. Same syntax, but they look for items instead of characters:
 
 - `arr.indexOf(item, from)` – looks for `item` starting from index `from`, and returns the index where it was found, otherwise `-1`.
 - `arr.includes(item, from)` – looks for `item` starting from index `from`, returns `true` if found.
 
-Usually, these methods are used with only one argument: the `item` to search. By default, the search is from the beginning.
+In practice, you pass just one argument: the `item` to find. The search then starts at the beginning.
 
 For instance:
 
@@ -253,11 +267,11 @@ alert( arr.indexOf(null) ); // -1
 alert( arr.includes(1) ); // true
 ```
 
-Please note that `indexOf` uses the strict equality `===` for comparison. So, if we look for `false`, it finds exactly `false` and not the zero.
+One catch: `indexOf` compares with strict equality `===`. So looking for `false` finds exactly `false`, never `0`.
 
-If we want to check if `item` exists in the array and don’t need the index, then `arr.includes` is preferred.
+If you only need a yes/no answer and don’t care where the item is, prefer `arr.includes`.
 
-The method [arr.lastIndexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf) is the same as `indexOf`, but looks for from right to left.
+The method [arr.lastIndexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf) works like `indexOf`, but searches from right to left.
 
 ```
 let fruits = ['Apple', 'Orange', 'Apple']
@@ -268,7 +282,7 @@ alert( fruits.lastIndexOf('Apple') ); // 2 (last Apple)
 
 The `includes` method handles `NaN` correctly
 
-A minor, but noteworthy feature of `includes` is that it correctly handles `NaN`, unlike `indexOf`:
+A small but nice extra of `includes`: it handles `NaN` correctly, while `indexOf` does not:
 
 ```
 const arr = [NaN];
@@ -276,13 +290,15 @@ alert( arr.indexOf(NaN) ); // -1 (wrong, should be 0)
 alert( arr.includes(NaN) );// true (correct)
 ```
 
-That’s because `includes` was added to JavaScript much later and uses the more up-to-date comparison algorithm internally.
+That’s because `includes` arrived in JavaScript much later. Internally it uses a newer comparison algorithm.
+
+> **One-line summary:** Use `indexOf` when you need the position, `includes` for a simple yes/no check — and `includes` is the only one that finds `NaN`.
 
 ### [find and findIndex/findLastIndex](#find-and-findindex-findlastindex)
 
-Imagine we have an array of objects. How do we find an object with a specific condition?
+Imagine an array of objects — say, a list of users. How do you pick the one that matches a condition?
 
-Here the [arr.find(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find) method comes in handy.
+That’s the job of [arr.find(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find). You give it a test, it returns the first item that passes.
 
 The syntax is:
 
@@ -293,15 +309,15 @@ let result = arr.find(function(item, index, array) {
 });
 ```
 
-The function is called for elements of the array, one after another:
+The function runs on the elements, one after another:
 
 - `item` is the element.
 - `index` is its index.
 - `array` is the array itself.
 
-If it returns `true`, the search is stopped, the `item` is returned. If nothing is found, `undefined` is returned.
+The moment the function returns `true`, the search stops and that `item` comes back. If nothing passes, you get `undefined`.
 
-For example, we have an array of users, each with the fields `id` and `name`. Let’s find the one with `id == 1`:
+For example, here’s an array of users, each with `id` and `name`. Let’s find the one with `id == 1`:
 
 ```
 let users = [
@@ -315,13 +331,13 @@ let user = users.find(item => item.id == 1);
 alert(user.name); // John
 ```
 
-In real life, arrays of objects are a common thing, so the `find` method is very useful.
+Arrays of objects appear everywhere in real projects, so `find` is a daily tool.
 
-Note that in the example we provide to `find` the function `item => item.id == 1` with one argument. That’s typical, other arguments of this function are rarely used.
+Notice the function we passed, `item => item.id == 1`. It uses one argument — that’s typical. The other arguments are rarely needed.
 
-The [arr.findIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) method has the same syntax but returns the index where the element was found instead of the element itself. The value of `-1` is returned if nothing is found.
+The [arr.findIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) method has the same syntax. It returns the index of the found element instead of the element. Nothing found? You get `-1`.
 
-The [arr.findLastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) method is like `findIndex`, but searches from right to left, similar to `lastIndexOf`.
+The [arr.findLastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) method is like `findIndex`, but searches from right to left, like `lastIndexOf`.
 
 Here’s an example:
 
@@ -340,13 +356,15 @@ alert(users.findIndex(user => user.name == 'John')); // 0
 alert(users.findLastIndex(user => user.name == 'John')); // 3
 ```
 
+> **One-line summary:** `find` returns the first matching item, `findIndex`/`findLastIndex` return its position instead.
+
 ### [filter](#filter)
 
-The `find` method looks for a single (first) element that makes the function return `true`.
+The `find` method stops at the first element that passes the test.
 
-If there may be many, we can use [arr.filter(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter).
+What if many elements pass? Use [arr.filter(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter). It works like a sieve: everything that passes goes into a new array.
 
-The syntax is similar to `find`, but `filter` returns an array of all matching elements:
+The syntax is like `find`, but `filter` returns an array of all matching elements:
 
 ```
 let results = arr.filter(function(item, index, array) {
@@ -370,15 +388,19 @@ let someUsers = users.filter(item => item.id < 3);
 alert(someUsers.length); // 2
 ```
 
+> **One-line summary:** `filter` keeps every element that passes your test and returns them in a new array.
+
 ## [Transform an array](#transform-an-array)
 
 Let’s move on to methods that transform and reorder an array.
 
+> **One-line summary:** These methods take an array and produce a new one (or rearrange it) — `map`, `sort`, `reverse`, `split/join` and `reduce`.
+
 ### [map](#map)
 
-The [arr.map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) method is one of the most useful and often used.
+The [arr.map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) method is a workhorse — one of the most used array tools.
 
-It calls the function for each element of the array and returns the array of results.
+Think of a production line: each element goes in, your function transforms it, and a new array of results comes out.
 
 The syntax is:
 
@@ -388,18 +410,20 @@ let result = arr.map(function(item, index, array) {
 });
 ```
 
-For instance, here we transform each element into its length:
+For instance, here we turn each element into its length:
 
 ```
 let lengths = ["Bilbo", "Gandalf", "Nazgul"].map(item => item.length);
 alert(lengths); // 5,7,6
 ```
 
+> **One-line summary:** `map` transforms every element through your function and returns the results as a new array.
+
 ### [sort(fn)](#sort-fn)
 
-The call to [arr.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) sorts the array *in place*, changing its element order.
+The call to [arr.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) sorts the array *in place*. That means it rearranges the original array itself — like tidying up your desk, not buying a new one.
 
-It also returns the sorted array, but the returned value is usually ignored, as `arr` itself is modified.
+It also returns the sorted array. But usually you can ignore the return value, because `arr` itself has already changed.
 
 For instance:
 
@@ -412,17 +436,17 @@ arr.sort();
 alert( arr );  // 1, 15, 2
 ```
 
-Did you notice anything strange in the outcome?
+Notice anything strange in the result?
 
-The order became `1, 15, 2`. Incorrect. But why?
+The order became `1, 15, 2`. Wrong. But why?
 
 **The items are sorted as strings by default.**
 
-Literally, all elements are converted to strings for comparisons. For strings, lexicographic ordering is applied and indeed `"2" > "15"`.
+Literals first: all elements are turned into strings before comparing. Strings are then ordered like words in a dictionary. In a dictionary, `"2" > "15"` because `"2"` comes after `"1"`.
 
-To use our own sorting order, we need to supply a function as the argument of `arr.sort()`.
+To sort by your own rules, pass a function to `arr.sort()`.
 
-The function should compare two arbitrary values and return:
+The function takes two values and says which is bigger:
 
 ```
 function compare(a, b) {
@@ -448,13 +472,13 @@ arr.sort(compareNumeric);
 alert(arr);  // 1, 2, 15
 ```
 
-Now it works as intended.
+Now it sorts as we wanted.
 
-Let’s step aside and think about what’s happening. The `arr` can be an array of anything, right? It may contain numbers or strings or objects or whatever. We have a set of *some items*. To sort it, we need an *ordering function* that knows how to compare its elements. The default is a string order.
+Step back and think about it. `arr` can hold anything: numbers, strings, objects. We have a pile of *some items*. To sort a pile, we need an *ordering function* that knows how to compare its elements. The default one compares as strings.
 
-The `arr.sort(fn)` method implements a generic sorting algorithm. We don’t need to care how it internally works (an optimized [quicksort](https://en.wikipedia.org/wiki/Quicksort) or [Timsort](https://en.wikipedia.org/wiki/Timsort) most of the time). It will walk the array, compare its elements using the provided function and reorder them, all we need is to provide the `fn` which does the comparison.
+The `arr.sort(fn)` method runs a generic sorting algorithm. We don’t need to know how it works inside (usually an optimized [quicksort](https://en.wikipedia.org/wiki/Quicksort) or [Timsort](https://en.wikipedia.org/wiki/Timsort)). It walks the array and compares elements using our `fn`. Our only job is to write that comparison.
 
-By the way, if we ever want to know which elements are compared – nothing prevents us from alerting them:
+By the way, curious which elements get compared? Just alert them:
 
 ```
 [1, -2, 15, 2, 0, 8].sort(function(a, b) {
@@ -463,11 +487,11 @@ By the way, if we ever want to know which elements are compared – nothing prev
 });
 ```
 
-The algorithm may compare an element with multiple others in the process, but it tries to make as few comparisons as possible.
+The algorithm may compare one element with several others along the way. But it tries to keep the number of comparisons low.
 
 A comparison function may return any number
 
-Actually, a comparison function is only required to return a positive number to say “greater” and a negative number to say “less”.
+In fact, the function only needs a positive number for “greater” and a negative number for “less”.
 
 That allows to write shorter functions:
 
@@ -481,19 +505,19 @@ alert(arr);  // 1, 2, 15
 
 Arrow functions for the best
 
-Remember [arrow functions](/arrow-functions-basics)? We can use them here for neater sorting:
+Remember [arrow functions](/arrow-functions-basics)? They make the sorter shorter:
 
 ```
 arr.sort( (a, b) => a - b );
 ```
 
-This works exactly the same as the longer version above.
+This works exactly like the longer version above.
 
 Use `localeCompare` for strings
 
-Remember [strings](/string#correct-comparisons) comparison algorithm? It compares letters by their codes by default.
+Remember how [strings](/string#correct-comparisons) are compared? By default, letters are compared by their character codes.
 
-For many alphabets, it’s better to use `str.localeCompare` method to correctly sort letters, such as `Ö`.
+For many alphabets that’s wrong. Better use `str.localeCompare` to sort letters properly, like `Ö`.
 
 For example, let’s sort a few countries in German:
 
@@ -505,9 +529,11 @@ alert( countries.sort( (a, b) => a > b ? 1 : -1) ); // Andorra, Vietnam, Österr
 alert( countries.sort( (a, b) => a.localeCompare(b) ) ); // Andorra,Österreich,Vietnam (correct!)
 ```
 
+> **One-line summary:** `sort()` orders items as strings by default; pass your own comparison function to sort any other way.
+
 ### [reverse](#reverse)
 
-The method [arr.reverse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse) reverses the order of elements in `arr`.
+The method [arr.reverse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse) flips the array, last item first — like rewinding a film.
 
 For instance:
 
@@ -520,11 +546,13 @@ alert( arr ); // 5,4,3,2,1
 
 It also returns the array `arr` after the reversal.
 
+> **One-line summary:** `reverse()` flips the element order in place and returns the same array.
+
 ### [split and join](#split-and-join)
 
-Here’s the situation from real life. We are writing a messaging app, and the person enters the comma-delimited list of receivers: `John, Pete, Mary`. But for us an array of names would be much more comfortable than a single string. How to get it?
+Here’s a real-life scene. We’re building a messaging app. The user types a comma-separated list of receivers: `John, Pete, Mary`. But our code would much rather work with an array of names than one long string. How do we convert it?
 
-The [str.split(delim)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split) method does exactly that. It splits the string into an array by the given delimiter `delim`.
+The [str.split(delim)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split) method does the job. It cuts the string into an array at every `delim` — like cutting a loaf into slices.
 
 In the example below, we split by a comma followed by a space:
 
@@ -538,7 +566,7 @@ for (let name of arr) {
 }
 ```
 
-The `split` method has an optional second numeric argument – a limit on the array length. If it is provided, then the extra elements are ignored. In practice it is rarely used though:
+The `split` method takes an optional second number — a limit on the array length. Extra elements beyond the limit are dropped. In practice, this is rarely used:
 
 ```
 let arr = 'Bilbo, Gandalf, Nazgul, Saruman'.split(', ', 2);
@@ -548,7 +576,7 @@ alert(arr); // Bilbo, Gandalf
 
 Split into letters
 
-The call to `split(s)` with an empty `s` would split the string into an array of letters:
+The call to `split(s)` with an empty `s` cuts the string into single letters:
 
 ```
 let str = "test";
@@ -556,7 +584,7 @@ let str = "test";
 alert( str.split('') ); // t,e,s,t
 ```
 
-The call [arr.join(glue)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join) does the reverse to `split`. It creates a string of `arr` items joined by `glue` between them.
+The call [arr.join(glue)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join) is `split` in reverse. It glues the items of `arr` into one string, with `glue` between them.
 
 For instance:
 
@@ -568,13 +596,15 @@ let str = arr.join(';'); // glue the array into a string using ;
 alert( str ); // Bilbo;Gandalf;Nazgul
 ```
 
+> **One-line summary:** `split` cuts a string into an array, `join` glues an array back into a string.
+
 ### [reduce/reduceRight](#reduce-reduceright)
 
-When we need to iterate over an array – we can use `forEach`, `for` or `for..of`.
+When we just need to visit every element – `forEach`, `for` or `for..of` will do.
 
-When we need to iterate and return the data for each element – we can use `map`.
+When we need to visit and transform each element – `map` is the tool.
 
-The methods [arr.reduce](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) and [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) also belong to that breed, but are a little bit more intricate. They are used to calculate a single value based on the array.
+The methods [arr.reduce](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) and [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) belong to the same family, but they’re trickier. Their job: boil the whole array down to one single value. Like adding up a shopping bill, item by item.
 
 The syntax is:
 
@@ -584,7 +614,7 @@ let value = arr.reduce(function(accumulator, item, index, array) {
 }, [initial]);
 ```
 
-The function is applied to all array elements one after another and “carries on” its result to the next call.
+The function runs on every element, one by one. Each call “carries on” its result to the next call — like a runner passing a baton.
 
 Arguments:
 
@@ -593,15 +623,15 @@ Arguments:
 - `index` – is its position.
 - `array` – is the array.
 
-As the function is applied, the result of the previous function call is passed to the next one as the first argument.
+The result of the previous call is passed into the next call as its first argument.
 
-So, the first argument is essentially the accumulator that stores the combined result of all previous executions. And at the end, it becomes the result of `reduce`.
+So that first argument is the “baton”: it holds the combined result of all previous steps. At the end, it becomes the result of `reduce`.
 
 Sounds complicated?
 
-The easiest way to grasp that is by example.
+Examples make it click.
 
-Here we get a sum of an array in one line:
+Here we sum up an array in one line:
 
 ```
 let arr = [1, 2, 3, 4, 5];
@@ -611,9 +641,9 @@ let result = arr.reduce((sum, current) => sum + current, 0);
 alert(result); // 15
 ```
 
-The function passed to `reduce` uses only 2 arguments, that’s typically enough.
+The function we passed uses only 2 arguments — that’s usually enough.
 
-Let’s see the details of what’s going on.
+Let’s trace what happens, step by step.
 
 1. On the first run, `sum` is the `initial` value (the last argument of `reduce`), equals `0`, and `current` is the first array element, equals `1`. So the function result is `1`.
 2. On the second run, `sum = 1`, we add the second array element (`2`) to it and return.
@@ -623,7 +653,7 @@ The calculation flow:
 
 ![](/article/array-methods/reduce.svg)
 
-Or in the form of a table, where each row represents a function call on the next array element:
+Or as a table, where each row is one function call on the next array element:
 
 |  | `sum` | `current` | result |
 | --- | --- | --- | --- |
@@ -632,6 +662,8 @@ Or in the form of a table, where each row represents a function call on the next
 | the third call | `3` | `3` | `6` |
 | the fourth call | `6` | `4` | `10` |
 | the fifth call | `10` | `5` | `15` |
+
+> **How to read it:** Each row is one call of the function. The `sum` column is what came in from the previous call, `current` is the next array element, and `result` is what gets passed on.
 
 Here we can clearly see how the result of the previous call becomes the first argument of the next one.
 
@@ -646,11 +678,11 @@ let result = arr.reduce((sum, current) => sum + current);
 alert( result ); // 15
 ```
 
-The result is the same. That’s because if there’s no initial, then `reduce` takes the first element of the array as the initial value and starts the iteration from the 2nd element.
+The result is the same. Without an initial value, `reduce` takes the first array element as the starting value and begins from the 2nd element.
 
-The calculation table is the same as above, minus the first row.
+The calculation table is the same as above, just without the first row.
 
-But such use requires an extreme care. If the array is empty, then `reduce` call without initial value gives an error.
+But be careful here. If the array is empty, `reduce` without an initial value throws an error.
 
 Here’s an example:
 
@@ -662,22 +694,24 @@ let arr = [];
 arr.reduce((sum, current) => sum + current);
 ```
 
-So it’s advised to always specify the initial value.
+So the advice is simple: always pass the initial value.
 
-The method [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) does the same but goes from right to left.
+The method [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) does the same, but walks from right to left.
+
+> **One-line summary:** `reduce` boils the array down to one value by passing each result to the next call; always give it an initial value.
 
 ## [Array.isArray](#array-isarray)
 
-Arrays do not form a separate language type. They are based on objects.
+Here’s a surprise: an array is not its own type in JavaScript. It’s an object wearing an array costume.
 
-So `typeof` does not help to distinguish a plain object from an array:
+So `typeof` can’t tell a plain object from an array:
 
 ```
 alert(typeof {}); // object
 alert(typeof []); // object (same)
 ```
 
-…But arrays are used so often that there’s a special method for that: [Array.isArray(value)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray). It returns `true` if the `value` is an array, and `false` otherwise.
+…But arrays are so common that JavaScript got a special checker: [Array.isArray(value)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray). It returns `true` for arrays, `false` for everything else.
 
 ```
 alert(Array.isArray({})); // false
@@ -685,11 +719,13 @@ alert(Array.isArray({})); // false
 alert(Array.isArray([])); // true
 ```
 
+> **One-line summary:** `typeof` calls arrays "object", so use `Array.isArray(value)` to check if something is really an array.
+
 ## [Most methods support “thisArg”](#most-methods-support-thisarg)
 
-Almost all array methods that call functions – like `find`, `filter`, `map`, with a notable exception of `sort`, accept an optional additional parameter `thisArg`.
+Almost all array methods that run a function – `find`, `filter`, `map` and friends, with `sort` as a notable exception – accept one extra optional parameter: `thisArg`.
 
-That parameter is not explained in the sections above, because it’s rarely used. But for completeness, we have to cover it.
+We skipped it above because it’s rarely used. But for completeness, here it is.
 
 Here’s the full syntax of these methods:
 
@@ -701,9 +737,9 @@ arr.map(func, thisArg);
 // thisArg is the optional last argument
 ```
 
-The value of `thisArg` parameter becomes `this` for `func`.
+The `thisArg` value becomes `this` inside `func`.
 
-For example, here we use a method of `army` object as a filter, and `thisArg` passes the context:
+Quick refresher: `this` is “the owner” a method refers to while running. For example, here we use a method of the `army` object as the filter, and `thisArg` passes that owner along:
 
 ```
 let army = {
@@ -729,9 +765,11 @@ alert(soldiers[0].age); // 20
 alert(soldiers[1].age); // 23
 ```
 
-If in the example above we used `users.filter(army.canJoin)`, then `army.canJoin` would be called as a standalone function, with `this=undefined`, thus leading to an instant error.
+But if we had written `users.filter(army.canJoin)`, the method would run as a standalone function, with `this=undefined`. Instant error.
 
-A call to `users.filter(army.canJoin, army)` can be replaced with `users.filter(user => army.canJoin(user))`, that does the same. The latter is used more often, as it’s a bit easier to understand for most people.
+The same call can also be written as `users.filter(user => army.canJoin(user))`. It does the same. Most people find the arrow version easier to read, so it’s more common.
+
+> **One-line summary:** `thisArg` is an optional last argument that sets what `this` means inside your function.
 
 ## [Summary](#summary)
 
@@ -766,17 +804,17 @@ A cheat sheet of array methods:
 
   - `Array.isArray(value)` checks `value` for being an array, if so returns `true`, otherwise `false`.
 
-Please note that methods `sort`, `reverse` and `splice` modify the array itself.
+Heads up: `sort`, `reverse` and `splice` change the original array itself.
 
-These methods are the most used ones, they cover 99% of use cases. But there are few others:
+These are the daily tools, covering 99% of cases. A few more exist:
 
 - [arr.some(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some)/[arr.every(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every) check the array.
 
-  The function `fn` is called on each element of the array similar to `map`. If any/all results are `true`, returns `true`, otherwise `false`.
+  The function `fn` runs on each element, like with `map`. If any (for `some`) or all (for `every`) results are `true`, the answer is `true`. Otherwise `false`.
 
-  These methods behave sort of like `||` and `&&` operators: if `fn` returns a truthy value, `arr.some()` immediately returns `true` and stops iterating over the rest of items; if `fn` returns a falsy value, `arr.every()` immediately returns `false` and stops iterating over the rest of items as well.
+  Think of them as `||` and `&&` in bulk: `arr.some()` returns `true` and stops as soon as `fn` gives a truthy value; `arr.every()` returns `false` and stops as soon as `fn` gives a falsy value.
 
-  We can use `every` to compare arrays:
+  `every` can also compare arrays:
 
   ```
   function arraysEqual(arr1, arr2) {
@@ -791,11 +829,13 @@ These methods are the most used ones, they cover 99% of use cases. But there are
 
 For the full list, see the [manual](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array).
 
-At first sight, it may seem that there are so many methods, quite difficult to remember. But actually, that’s much easier.
+At first, the number of methods looks overwhelming. It’s not.
 
-Look through the cheat sheet just to be aware of them. Then solve the tasks of this chapter to practice, so that you have experience with array methods.
+Skim the cheat sheet just to know what exists. Then solve the tasks of this chapter for practice.
 
-Afterwards whenever you need to do something with an array, and you don’t know how – come here, look at the cheat sheet and find the right method. Examples will help you to write it correctly. Soon you’ll automatically remember the methods, without specific efforts from your side.
+Later, whenever you’re stuck on an array problem, come back here. Find the right method on the cheat sheet and copy an example. Soon you’ll remember them without even trying.
+
+> **One-line summary:** The cheat sheet above is your map: skim it once, practice with the tasks, and return to it whenever you need a method.
 
 ---
 
@@ -811,7 +851,7 @@ importance: 5
 
 Write the function `camelize(str)` that changes dash-separated words like “my-short-string” into camel-cased “myShortString”.
 
-That is: removes all dashes, each word after dash becomes uppercased.
+In plain words: remove all dashes, and capitalize the first letter of every word after a dash.
 
 Examples:
 
@@ -842,13 +882,15 @@ function camelize(str) {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/g0rn2sRMwfr1CM0a?p=preview)
 
+> **One-line summary:** Split the string at the dashes, capitalize each part after the first, then glue everything back.
+
 ### [Filter range](#filter-range)
 
 importance: 4
 
-Write a function `filterRange(arr, a, b)` that gets an array `arr`, looks for elements with values higher or equal to `a` and lower or equal to `b` and return a result as an array.
+Write a function `filterRange(arr, a, b)`. It takes an array `arr` and two bounds. It collects the elements with values from `a` to `b` (both included) and returns them as a new array.
 
-The function should not modify the array. It should return the new array.
+The original array must stay unchanged. The function returns a new array.
 
 For instance:
 
@@ -883,13 +925,15 @@ alert( arr ); // 5,3,8,1 (not modified)
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/laSpPelqqxEKI5n3?p=preview)
 
+> **One-line summary:** `filter` with the condition `a <= item && item <= b` returns the matches in a fresh array.
+
 ### [Filter range "in place"](#filter-range-in-place)
 
 importance: 4
 
-Write a function `filterRangeInPlace(arr, a, b)` that gets an array `arr` and removes from it all values except those that are between `a` and `b`. The test is: `a ≤ arr[i] ≤ b`.
+Write a function `filterRangeInPlace(arr, a, b)`. It takes an array `arr` and removes everything that falls outside `a..b`. The test for keeping an element: `a ≤ arr[i] ≤ b`.
 
-The function should only modify the array. It should not return anything.
+This time the function changes the array itself. It returns nothing.
 
 For instance:
 
@@ -929,6 +973,8 @@ alert( arr ); // [3, 1]
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/j80aBKHMgBo6i5SE?p=preview)
 
+> **One-line summary:** Walk the array, `splice` out anything outside the range, and step the index back after each removal.
+
 ### [Sort in decreasing order](#sort-in-decreasing-order)
 
 importance: 4
@@ -955,7 +1001,7 @@ alert( arr );
 
 importance: 5
 
-We have an array of strings `arr`. We’d like to have a sorted copy of it, but keep `arr` unmodified.
+We have an array of strings `arr`. We want a sorted copy, while `arr` itself stays untouched.
 
 Create a function `copySorted(arr)` that returns such a copy.
 
@@ -970,7 +1016,7 @@ alert( arr ); // HTML, JavaScript, CSS (no changes)
 
 solution
 
-We can use `slice()` to make a copy and run the sort on it:
+We can use `slice()` to make a copy, then sort the copy:
 
 ```
 function copySorted(arr) {
@@ -985,15 +1031,17 @@ alert( sorted );
 alert( arr );
 ```
 
+> **One-line summary:** `arr.slice().sort()` sorts a copy, so the original array stays as it was.
+
 ### [Create an extendable calculator](#create-an-extendable-calculator)
 
 importance: 5
 
-Create a constructor function `Calculator` that creates “extendable” calculator objects.
+Create a constructor function `Calculator`. Objects it builds should be “extendable” calculators.
 
-The task consists of two parts.
+The task has two parts.
 
-1. First, implement the method `calculate(str)` that takes a string like `"1 + 2"` in the format “NUMBER operator NUMBER” (space-delimited) and returns the result. Should understand plus `+` and minus `-`.
+1. First, write the method `calculate(str)`. It takes a string like `"1 + 2"`, shaped “NUMBER operator NUMBER” (spaces in between), and returns the result. It must understand plus `+` and minus `-`.
 
    Usage example:
 
@@ -1002,7 +1050,7 @@ The task consists of two parts.
 
    alert( calc.calculate("3 + 7") ); // 10
    ```
-2. Then add the method `addMethod(name, func)` that teaches the calculator a new operation. It takes the operator `name` and the two-argument function `func(a,b)` that implements it.
+2. Then add the method `addMethod(name, func)`. It teaches the calculator a new operation. `name` is the operator sign, `func(a,b)` is the two-argument function that computes it.
 
    For instance, let’s add the multiplication `*`, division `/` and power `**`:
 
@@ -1016,16 +1064,16 @@ The task consists of two parts.
    alert( result ); // 8
    ```
 
-- No parentheses or complex expressions in this task.
-- The numbers and the operator are delimited with exactly one space.
-- There may be error handling if you’d like to add it.
+- No parentheses or complex expressions here.
+- Numbers and the operator are separated by exactly one space.
+- Feel free to add error handling.
 
 [Open a sandbox with tests.](https://plnkr.co/edit/A5OT4UUNYiIOziiQ?p=preview)
 
 solution
 
-- Please note how methods are stored. They are simply added to `this.methods` property.
-- All tests and numeric conversions are done in the `calculate` method. In future it may be extended to support more complex expressions.
+- Notice how the methods are stored: they’re simply added to the `this.methods` property.
+- All tests and numeric conversions happen inside `calculate`. Later, it could be extended to handle more complex expressions.
 
 ```
 function Calculator() {
@@ -1057,11 +1105,13 @@ function Calculator() {
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/ITgICzRf4STvCgso?p=preview)
 
+> **One-line summary:** Store operations in a `methods` object; `addMethod` adds new ones, `calculate` looks them up and runs them.
+
 ### [Map to names](#map-to-names)
 
 importance: 5
 
-You have an array of `user` objects, each one has `user.name`. Write the code that converts it into an array of names.
+You have an array of `user` objects, and each one has a `user.name`. Write the code that turns the array into an array of names.
 
 For instance:
 
@@ -1091,13 +1141,15 @@ let names = users.map(item => item.name);
 alert( names ); // John, Pete, Mary
 ```
 
+> **One-line summary:** `users.map(item => item.name)` picks one field out of every object.
+
 ### [Map to objects](#map-to-objects)
 
 importance: 5
 
-You have an array of `user` objects, each one has `name`, `surname` and `id`.
+You have an array of `user` objects, and each one has `name`, `surname` and `id`.
 
-Write the code to create another array from it, of objects with `id` and `fullName`, where `fullName` is generated from `name` and `surname`.
+Write the code that builds another array from it: objects with `id` and `fullName`, where `fullName` is `name` plus `surname` glued together.
 
 For instance:
 
@@ -1122,7 +1174,7 @@ alert( usersMapped[0].id ) // 1
 alert( usersMapped[0].fullName ) // John Smith
 ```
 
-So, actually you need to map one array of objects to another. Try using `=>` here. There’s a small catch.
+So, really, you map one array of objects onto another. Try using `=>` here. There’s a small catch.
 
 solution
 
@@ -1161,9 +1213,9 @@ let usersMapped = users.map(user => {
 });
 ```
 
-As we remember, there are two arrow functions: without body `value => expr` and with body `value => {...}`.
+Remember the two kinds of arrow functions: short body `value => expr` and block body `value => {...}`.
 
-Here JavaScript would treat `{` as the start of function body, not the start of the object. The workaround is to wrap them in the “normal” brackets:
+Here JavaScript reads `{` as the start of the function body, not the start of an object. The fix: wrap the object in “normal” brackets:
 
 ```
 let usersMapped = users.map(user => ({
@@ -1174,11 +1226,13 @@ let usersMapped = users.map(user => ({
 
 Now fine.
 
+> **One-line summary:** `map` with an arrow function returning an object — remember the extra parentheses around `{...}`.
+
 ### [Sort users by age](#sort-users-by-age)
 
 importance: 5
 
-Write the function `sortByAge(users)` that gets an array of objects with the `age` property and sorts them by `age`.
+Write the function `sortByAge(users)`. It takes an array of objects that each have an `age` property, and sorts them by that age.
 
 For instance:
 
@@ -1218,13 +1272,15 @@ alert(arr[1].name); // Mary
 alert(arr[2].name); // Pete
 ```
 
+> **One-line summary:** `sort((a, b) => a.age - b.age)` puts the objects in age order.
+
 ### [Shuffle an array](#shuffle-an-array)
 
 importance: 3
 
-Write the function `shuffle(array)` that shuffles (randomly reorders) elements of the array.
+Write the function `shuffle(array)` that shuffles the array — reorders its elements randomly.
 
-Multiple runs of `shuffle` may lead to different orders of elements. For instance:
+Each run of `shuffle` may produce a different order. For instance:
 
 ```
 let arr = [1, 2, 3];
@@ -1240,11 +1296,11 @@ shuffle(arr);
 // ...
 ```
 
-All element orders should have an equal probability. For instance, `[1,2,3]` can be reordered as `[1,2,3]` or `[1,3,2]` or `[3,1,2]` etc, with equal probability of each case.
+Every possible order should be equally likely. For instance, `[1,2,3]` may come out as `[1,2,3]`, `[1,3,2]`, `[3,1,2]` and so on — each with the same chance.
 
 solution
 
-The simple solution could be:
+A simple attempt could be:
 
 ```
 function shuffle(array) {
@@ -1256,11 +1312,11 @@ shuffle(arr);
 alert(arr);
 ```
 
-That somewhat works, because `Math.random() - 0.5` is a random number that may be positive or negative, so the sorting function reorders elements randomly.
+It sort of works: `Math.random() - 0.5` is positive or negative at random, so the comparison function reorders elements randomly.
 
-But because the sorting function is not meant to be used this way, not all permutations have the same probability.
+But `sort` was never built for this trick. Not all orders come out equally likely.
 
-For instance, consider the code below. It runs `shuffle` 1000000 times and counts appearances of all possible results:
+For instance, the code below runs `shuffle` 1000000 times and counts how often each result appears:
 
 ```
 function shuffle(array) {
@@ -1300,13 +1356,13 @@ An example result (depends on JS engine):
 321: 125223
 ```
 
-We can see the bias clearly: `123` and `213` appear much more often than others.
+The bias is clear: `123` and `213` show up much more often than the rest.
 
-The result of the code may vary between JavaScript engines, but we can already see that the approach is unreliable.
+The exact numbers vary between JavaScript engines, but the approach is clearly unreliable.
 
-Why it doesn’t work? Generally speaking, `sort` is a “black box”: we throw an array and a comparison function into it and expect the array to be sorted. But due to the utter randomness of the comparison the black box goes mad, and how exactly it goes mad depends on the concrete implementation that differs between engines.
+Why? `sort` is a “black box”: you throw in an array and a comparison function, and expect a sorted array back. But a totally random comparison drives the black box crazy — and each engine goes crazy in its own way.
 
-There are other good ways to do the task. For instance, there’s a great algorithm called [Fisher-Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle). The idea is to walk the array in the reverse order and swap each element with a random one before it:
+There are better ways. One classic is the [Fisher-Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle). The idea: walk the array from the end, and swap each element with a random one before it:
 
 ```
 function shuffle(array) {
@@ -1366,17 +1422,19 @@ The example output:
 321: 166316
 ```
 
-Looks good now: all permutations appear with the same probability.
+Looks good now: all orders appear with the same probability.
 
-Also, performance-wise the Fisher-Yates algorithm is much better, there’s no “sorting” overhead.
+Performance-wise, Fisher-Yates is also much faster — no “sorting” overhead at all.
+
+> **One-line summary:** Don’t shuffle with a random `sort` comparator; use Fisher-Yates — fair and fast.
 
 ### [Get average age](#get-average-age)
 
 importance: 4
 
-Write the function `getAverageAge(users)` that gets an array of objects with property `age` and returns the average age.
+Write the function `getAverageAge(users)`. It takes an array of objects that each have an `age` property, and returns the average age.
 
-The formula for the average is `(age1 + age2 + ... + ageN) / N`.
+The formula: `(age1 + age2 + ... + ageN) / N`.
 
 For instance:
 
@@ -1406,13 +1464,15 @@ let arr = [ john, pete, mary ];
 alert( getAverageAge(arr) ); // 28
 ```
 
+> **One-line summary:** Sum the ages with `reduce`, then divide by `users.length`.
+
 ### [Filter unique array members](#filter-unique-array-members)
 
 importance: 4
 
 Let `arr` be an array.
 
-Create a function `unique(arr)` that should return an array with unique items of `arr`.
+Create a function `unique(arr)` that returns an array holding only the unique items of `arr` — no repeats.
 
 For instance:
 
@@ -1432,10 +1492,10 @@ alert( unique(strings) ); // Hare, Krishna, :-O
 
 solution
 
-Let’s walk the array items:
+Walk through the array items:
 
-- For each item we’ll check if the resulting array already has that item.
-- If it is so, then ignore, otherwise add to results.
+- For each item, check if the result array already has it.
+- If yes, skip it. If no, add it.
 
 ```
 function unique(arr) {
@@ -1457,31 +1517,33 @@ let strings = ["Hare", "Krishna", "Hare", "Krishna",
 alert( unique(strings) ); // Hare, Krishna, :-O
 ```
 
-The code works, but there’s a potential performance problem in it.
+This code works, but it hides a performance problem.
 
-The method `result.includes(str)` internally walks the array `result` and compares each element against `str` to find the match.
+`result.includes(str)` walks the whole `result` array, comparing each element against `str`, to find a match.
 
-So if there are `100` elements in `result` and no one matches `str`, then it will walk the whole `result` and do exactly `100` comparisons. And if `result` is large, like `10000`, then there would be `10000` comparisons.
+So with `100` elements in `result` and no match, it makes exactly `100` comparisons. With `result` of size `10000`, that’s `10000` comparisons.
 
-That’s not a problem by itself, because JavaScript engines are very fast, so walk `10000` array is a matter of microseconds.
+On its own, that’s fine: JavaScript engines are fast, so walking `10000` items takes microseconds.
 
-But we do such test for each element of `arr`, in the `for` loop.
+But we run this test for every element of `arr`, inside the `for` loop.
 
-So if `arr.length` is `10000` we’ll have something like `10000*10000` = 100 millions of comparisons. That’s a lot.
+With `arr.length` of `10000`, that’s roughly `10000*10000` = 100 million comparisons. Too many.
 
-So the solution is only good for small arrays.
+So this solution is only good for small arrays.
 
-Further in the chapter [Map and Set](/map-set) we’ll see how to optimize it.
+Later in the chapter [Map and Set](/map-set) we’ll see how to speed it up.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/OzceFOlUD2uLSUkZ?p=preview)
+
+> **One-line summary:** Keep a result array and `push` only items it doesn’t already include — fine for small arrays.
 
 ### [Create keyed object from array](#create-keyed-object-from-array)
 
 importance: 4
 
-Let’s say we received an array of users in the form `{id:..., name:..., age:... }`.
+Say we received an array of users shaped `{id:..., name:..., age:... }`.
 
-Create a function `groupById(arr)` that creates an object from it, with `id` as the key, and array items as values.
+Create a function `groupById(arr)` that turns it into an object: each `id` becomes a key, and the user object becomes its value.
 
 For example:
 
@@ -1505,11 +1567,11 @@ usersById = {
 */
 ```
 
-Such function is really handy when working with server data.
+Such a function is very handy when working with server data: you can look up any user by `id` in one step.
 
-In this task we assume that `id` is unique. There may be no two array items with the same `id`.
+In this task, assume `id` is unique. No two array items share the same `id`.
 
-Please use array `.reduce` method in the solution.
+Please use the array `.reduce` method in the solution.
 
 [Open a sandbox with tests.](https://plnkr.co/edit/ShPqltMuCH00bAlM?p=preview)
 
@@ -1525,3 +1587,5 @@ function groupById(array) {
 ```
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/PRYORtEl1Sm930JM?p=preview)
+
+> **One-line summary:** `reduce` into an object: `obj[value.id] = value` for each item, starting from `{}`.

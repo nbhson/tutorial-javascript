@@ -1,0 +1,10 @@
+{
+  "courses": [
+    { "id": 1, "name": "HTML", "description": "Free", "level": "beginner" },
+    { "id": 2, "name": "CSS", "description": "Free", "level": "beginner" },
+    { "id": 3, "name": "JavaScript", "description": "Free", "level": "intermediate" }
+  ],
+  "students": [
+    { "id": 1, "name": "Minh", "enrolledCourseIds": [1, 2] }
+  ]
+}

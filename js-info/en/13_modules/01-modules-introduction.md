@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-As our application grows bigger, we want to split it into multiple files, so called “modules”. A module may contain a class or a library of functions for a specific purpose.
+As our application grows, we want to split it into multiple files. Each file is called a “module”. Think of a module like a drawer in a cabinet: each drawer holds one kind of stuff, so you always know where to look. A module may contain a class, or a library of functions for one specific purpose.
 
-For a long time, JavaScript existed without a language-level module syntax. That wasn’t a problem, because initially scripts were small and simple, so there was no need.
+For a long time, JavaScript had no built-in module syntax. That was fine at first. Early scripts were small, like a single shopping list.
 
-But eventually scripts became more and more complex, so the community invented a variety of ways to organize code into modules, special libraries to load modules on demand.
+But scripts kept growing. So the community invented many ways to organize code into modules, plus special libraries to load them on demand.
 
 To name some (for historical reasons):
 
@@ -16,17 +16,19 @@ To name some (for historical reasons):
 - [CommonJS](https://wiki.commonjs.org/wiki/Modules/1.1) – the module system created for Node.js server.
 - [UMD](https://github.com/umdjs/umd) – one more module system, suggested as a universal one, compatible with AMD and CommonJS.
 
-Now these all slowly became a part of history, but we still can find them in old scripts.
+These are mostly history now. Still, you may meet them in old scripts.
 
-The language-level module system appeared in the standard in 2015, gradually evolved since then, and is now supported by all major browsers and in Node.js. So we’ll study the modern JavaScript modules from now on.
+The language-level module system arrived in the standard in 2015. It has evolved since then. All major browsers and Node.js support it today. So from now on, we’ll study the modern JavaScript modules.
 
 ## [What is a module?](#what-is-a-module)
+
+This section answers one question: what exactly is a module, and how do two modules talk to each other?
 
 A module is just a file. One script is one module. As simple as that.
 
 Modules can load each other and use special directives `export` and `import` to interchange functionality, call functions of one module from another one:
 
-- `export` keyword labels variables and functions that should be accessible from outside the current module.
+- `export` keyword labels variables and functions that should be accessible from outside the current module. Think of it as a shop window: what you put there is what customers can reach.
 - `import` allows the import of functionality from other modules.
 
 For instance, if we have a file `sayHi.js` exporting a function:
@@ -54,14 +56,6 @@ Let’s run the example in-browser.
 
 As modules support special keywords and features, we must tell the browser that a script should be treated as a module, by using the attribute `<script type="module">`.
 
-Like this:
-
-Result
-
-say.js
-
-index.html
-
 ```
 export function sayHi(user) {
   return `Hello, ${user}!`;
@@ -83,15 +77,17 @@ Modules work only via HTTP(s), not locally
 
 If you try to open a web-page locally, via `file://` protocol, you’ll find that `import/export` directives don’t work. Use a local web-server, such as [static-server](https://www.npmjs.com/package/static-server#getting-started) or use the “live server” capability of your editor, such as VS Code [Live Server Extension](https://marketplace.visualstudio.com/items?itemName=ritwickdey.LiveServer) to test modules.
 
+> **One-line summary:** A module is one file; it shares things out with `export` and takes things in with `import`, and the browser only treats a script as a module when you add `type="module"`.
+
 ## [Core module features](#core-module-features)
 
 What’s different in modules, compared to “regular” scripts?
 
-There are core features, valid both for browser and server-side JavaScript.
+There are core features, valid both for browser and server-side JavaScript. This section lists them one by one.
 
 ### [Always “use strict”](#always-use-strict)
 
-Modules always work in strict mode. E.g. assigning to an undeclared variable will give an error.
+Modules always work in strict mode. Strict mode is like a strict teacher: it forbids sloppy habits and reports them loudly. E.g. assigning to an undeclared variable will give an error.
 
 ```
 <script type="module">
@@ -99,9 +95,11 @@ Modules always work in strict mode. E.g. assigning to an undeclared variable wil
 </script>
 ```
 
+> **One-line summary:** Module code always runs in strict mode, so careless mistakes become loud errors instead of silent bugs.
+
 ### [Module-level scope](#module-level-scope)
 
-Each module has its own top-level scope. In other words, top-level variables and functions from a module are not seen in other scripts.
+Each module has its own top-level scope. In other words, top-level variables and functions from a module are not seen in other scripts. Imagine each module as a separate room: things left in one room are invisible from the next.
 
 In the example below, two scripts are imported, and `hello.js` tries to use `user` variable declared in `user.js`. It fails, because it’s a separate module (you’ll see the error in the console):
 
@@ -132,7 +130,7 @@ Modules should `export` what they want to be accessible from outside and `import
 - `user.js` should export the `user` variable.
 - `hello.js` should import it from `user.js` module.
 
-In other words, with modules we use import/export instead of relying on global variables.
+In other words, with modules we use import/export instead of relying on global variables. A global variable is like a key left under the doormat: anyone can grab it, and that causes trouble.
 
 This is the correct variant:
 
@@ -182,9 +180,13 @@ Then all scripts will see it, both with `type="module"` and without it.
 
 That said, making such global variables is frowned upon. Please try to avoid them.
 
+> **One-line summary:** Every module lives in its own scope, so sharing a value requires an explicit `export`/`import` — no more accidental globals.
+
 ### [A module code is evaluated only the first time when imported](#a-module-code-is-evaluated-only-the-first-time-when-imported)
 
-If the same module is imported into multiple other modules, its code is executed only once, upon the first import. Then its exports are given to all further importers.
+This section explains a rule that surprises many people: a module runs only once, no matter how many files import it.
+
+If the same module is imported into multiple other modules, its code is executed only once, upon the first import. Then its exports are given to all further importers. It works like a kettle: you boil the water once, and everyone later pours from the same kettle.
 
 The one-time evaluation has important consequences, that we should be aware of.
 
@@ -241,7 +243,7 @@ alert(admin.name); // Pete
 
 As you can see, when `1.js` changes the `name` property in the imported `admin`, then `2.js` can see the new `admin.name`.
 
-That’s exactly because the module is executed only once. Exports are generated, and then they are shared between importers, so if something changes the `admin` object, other importers will see that.
+That’s exactly because the module is executed only once. Exports are generated, and then they are shared between importers, so if something changes the `admin` object, other importers will see that. All importers share one object, like roommates sharing one fridge.
 
 **Such behavior is actually very convenient, because it allows us to *configure* modules.**
 
@@ -285,7 +287,11 @@ import {sayHi} from './admin.js';
 sayHi(); // Ready to serve, Pete!
 ```
 
+> **One-line summary:** A module runs only once, so its exports become a single shared object — perfect for one-time setup and configuration.
+
 ### [import.meta](#import-meta)
+
+This short section covers `import.meta` — a built-in object that tells a module about itself.
 
 The object `import.meta` contains the information about the current module.
 
@@ -298,13 +304,13 @@ Its content depends on the environment. In the browser, it contains the URL of t
 </script>
 ```
 
+> **One-line summary:** `import.meta` is a small ID card for the module; in a browser it holds the script’s URL.
+
 ### [In a module, “this” is undefined](#in-a-module-this-is-undefined)
 
 That’s kind of a minor feature, but for completeness we should mention it.
 
-In a module, top-level `this` is undefined.
-
-Compare it to non-module scripts, where `this` is a global object:
+In a module, top-level `this` is undefined. In non-module scripts, `this` points to the global object. Inside a module, nobody stands “before the dot”, so `this` stays empty.
 
 ```
 <script>
@@ -316,7 +322,11 @@ Compare it to non-module scripts, where `this` is a global object:
 </script>
 ```
 
+> **One-line summary:** At the top level of a module, `this` is `undefined`, unlike ordinary scripts where it points to the global object.
+
 ## [Browser-specific features](#browser-specific-features)
+
+This section lists differences that only matter in the browser. Skip it on first reading if you don’t use JavaScript in a browser.
 
 There are also several browser-specific differences of scripts with `type="module"` compared to regular ones.
 
@@ -324,7 +334,7 @@ You may want to skip this section for now if you’re reading for the first time
 
 ### [Module scripts are deferred](#module-scripts-are-deferred)
 
-Module scripts are *always* deferred, same effect as `defer` attribute (described in the chapter [Scripts: async, defer](/script-async-defer)), for both external and inline scripts.
+Module scripts are *always* deferred, same effect as `defer` attribute (described in the chapter [Scripts: async, defer](/script-async-defer)), for both external and inline scripts. “Deferred” means the browser lets the page finish first, then runs the script — like letting all guests enter before cutting the cake.
 
 In other words:
 
@@ -358,7 +368,11 @@ That’s because modules are deferred, so we wait for the document to be process
 
 When using modules, we should be aware that the HTML page shows up as it loads, and JavaScript modules run after that, so the user may see the page before the JavaScript application is ready. Some functionality may not work yet. We should put “loading indicators”, or otherwise ensure that the visitor won’t be confused by that.
 
+> **One-line summary:** Module scripts always wait for the full HTML page, so they can safely use any element on it — but the page may appear before the app is ready.
+
 ### [Async works on inline scripts](#async-works-on-inline-scripts)
+
+Here we look at the `async` attribute and one extra power it gets inside modules.
 
 For non-module scripts, the `async` attribute only works on external scripts. Async scripts run immediately when ready, independently of other scripts or the HTML document.
 
@@ -380,7 +394,11 @@ That’s good for functionality that doesn’t depend on anything, like counters
 </script>
 ```
 
+> **One-line summary:** With `async`, an inline module runs as soon as its imports arrive, without waiting for the page or other scripts.
+
 ### [External scripts](#external-scripts)
+
+Two special rules apply to external module scripts. Both are about safety and efficiency.
 
 External scripts that have `type="module"` are different in two aspects:
 
@@ -401,9 +419,11 @@ External scripts that have `type="module"` are different in two aspects:
 
    That ensures better security by default.
 
+> **One-line summary:** The same external module script runs once even if listed twice, and scripts from other sites need the server’s CORS permission.
+
 ### [No “bare” modules allowed](#no-bare-modules-allowed)
 
-In the browser, `import` must get either a relative or absolute URL. Modules without any path are called “bare” modules. Such modules are not allowed in `import`.
+In the browser, `import` must get either a relative or absolute URL. Modules without any path are called “bare” modules. Such modules are not allowed in `import`. A bare name is like mailing a letter to “John” with no address: the postman has no idea where to go.
 
 For instance, this `import` is invalid:
 
@@ -414,9 +434,11 @@ import {sayHi} from 'sayHi'; // Error, "bare" module
 
 Certain environments, like Node.js or bundle tools allow bare modules, without any path, as they have their own ways for finding modules and hooks to fine-tune them. But browsers do not support bare modules yet.
 
+> **One-line summary:** In a browser, every `import` needs a real path like `./sayHi.js`; bare names such as `'sayHi'` fail.
+
 ### [Compatibility, “nomodule”](#compatibility-nomodule)
 
-Old browsers do not understand `type="module"`. Scripts of an unknown type are just ignored. For them, it’s possible to provide a fallback using the `nomodule` attribute:
+Old browsers do not understand `type="module"`. Scripts of an unknown type are just ignored. For them, it’s possible to provide a fallback using the `nomodule` attribute. It works like leaving a note for guests who can’t use the front door: “please use the back door instead.”
 
 ```
 <script type="module">
@@ -429,9 +451,13 @@ Old browsers do not understand `type="module"`. Scripts of an unknown type are j
 </script>
 ```
 
+> **One-line summary:** Modern browsers run `type="module"` scripts; old ones ignore them and run the `nomodule` fallback instead.
+
 ## [Build tools](#build-tools)
 
-In real-life, browser modules are rarely used in their “raw” form. Usually, we bundle them together with a special tool such as [Webpack](https://webpack.js.org/) and deploy to the production server.
+This final section explains why real projects rarely use raw browser modules, and what bundlers do about it.
+
+In real-life, browser modules are rarely used in their “raw” form. Usually, we bundle them together with a special tool such as [Webpack](https://webpack.js.org/) and deploy to the production server. A bundler is like a moving company: it packs all your separate boxes into one truck.
 
 One of the benefits of using bundlers – they give more control over how modules are resolved, allowing bare modules and much more, like CSS/HTML modules.
 
@@ -456,7 +482,11 @@ If we use bundle tools, then as scripts are bundled together into a single file 
 
 That said, native modules are also usable. So we won’t be using Webpack here: you can configure it later.
 
+> **One-line summary:** In production, a bundler packs all modules into one (or few) optimized files, so the browser can load a plain script instead.
+
 ## [Summary](#summary)
+
+Let’s collect the core ideas of this chapter in one place.
 
 To summarize, the core concepts are:
 
@@ -474,3 +504,5 @@ When we use modules, each module implements the functionality and exports it. Th
 In production, people often use bundlers such as [Webpack](https://webpack.js.org) to bundle modules together for performance and other reasons.
 
 In the next chapter we’ll see more examples of modules, and how things can be exported/imported.
+
+> **One-line summary:** Modules are files that share code via `import/export`, run in strict mode with their own scope, execute once, and are often bundled in production.

@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Garbage Collection (GC)** là quá trình tự động tìm và **xóa các object không còn được dùng nữa** trong bộ nhớ của JavaScript. Khi bạn tạo biến, object, function, chúng được lưu vào heap; nếu không có cơ chế dọn dẹp, bộ nhớ sẽ đầy và dẫn tới lỗi **"Out of Memory" (OOM)**.
+Mục này giải thích GC là gì và "ai là người dọn rác" trong JavaScript — đọc để hiểu cơ chế Mark & Sweep trước khi đi vào các demo.
 
-GC trong JavaScript hiện đại dựa trên thuật toán **Mark and Sweep**, gồm hai pha:
+**Garbage Collection (GC)** là quá trình tự động tìm và **xóa các object không còn được dùng nữa** trong bộ nhớ của JavaScript. Hãy hình dung bạn tổ chức một bữa tiệc: món đồ nào còn khách chạm tới thì giữ, món nào hết ai ngó ngàng thì dọn đi. Khi bạn tạo biến, object, function, chúng được lưu vào heap; nếu không có cơ chế dọn dẹp, bộ nhớ sẽ đầy và dẫn tới lỗi **"Out of Memory" (OOM)**.
+
+GC trong JavaScript hiện đại dựa trên thuật toán **Mark and Sweep**, gồm hai pha — như hai lượt đi của một nhân viên kiểm kê:
 
 ### Pha 1: Mark (Đánh dấu)
 Engine bắt đầu từ các **root** — những đối tượng chắc chắn đang sống:
@@ -20,58 +22,29 @@ Từ mỗi root, engine **duyệt đệ quy** theo mọi tham chiếu, đánh d�
 Sau khi mark phase hoàn tất, engine quét toàn bộ heap. Mọi object **không được đánh dấu** (unreachable) bị **giải phóng** — bộ nhớ được trả lại cho hệ thống, sẵn sàng cấp phát mới.
 
 ### Reachability — chìa khóa của GC
-GC quyết định theo **reachability** (có đường từ root tới hay không), **không** phải theo bạn có gán `= null` hay không. Đối tượng trong một `{}` kết thúc, không return, không gắn global/DOM/closure → tự mất reachability → bị GC thu hồi mà không cần null.
+Mục này nói về quy tắc sống còn của GC — hiểu được quy tắc này, bạn hiểu được vì sao có lúc dọn được, có lúc không. GC quyết định theo **reachability** (có đường từ root tới hay không), **không** phải theo bạn có gán `= null` hay không. Ví von: GC không đòi bạn phải "tắt đèn" bằng tay — nó chỉ kiểm tra xem còn dây dẫn nối về nguồn nào không; đứt dây là tự tắt. Đối tượng trong một `{}` kết thúc, không return, không gắn global/DOM/closure → tự mất reachability → bị GC thu hồi mà không cần null.
 
-```js
-function example() {
-  const obj = { data: new Array(1e6).fill(0) };
-  return obj;
-}
-const result = example();
-// Khi example() return, obj cục bộ bị pop khỏi stack
-// Nhưng result vẫn giữ reference → obj vẫn reachable → KHÔNG bị GC
-result = null;
-// Bây giờ obj unreachable → GC sẽ thu hồi
-```
+> 📄 **Code ví dụ:** [`examples/01-reachability-chia-khoa-cua-gc.js`](examples/01-reachability-chia-khoa-cua-gc.js)
 
 ### Tại sao không dùng Reference Counting?
 Reference counting đếm số người trỏ đến object; về 0 thì xóa. Nhưng **circular reference** làm nó thất bại:
-```js
-let a = {}, b = {};
-a.ref = b;
-b.ref = a;
-// Cả hai đều có ref count = 1 (do nhau)
-// Dù không ai dùng ngoài, count không bao giờ về 0 → leak vĩnh viễn
-```
+> 📄 **Code ví dụ:** [`examples/02-tai-sao-khong-dung-reference-counting.js`](examples/02-tai-sao-khong-dung-reference-counting.js)
 Mark & Sweep khắc phục bằng cách check **đường đi từ root**, không đếm số ref.
 
 Thư mục này là **demo hoàn chỉnh** gồm `index.html` (giao diện theo dõi memory trực quan), `garbage-collection-examples.js` (code ví dụ), và `HOW_TO_USE.md` (hướng dẫn chạy).
 
+> **Tóm gọn 1 câu:** GC dùng Mark & Sweep để dọn mọi object "không có đường từ root tới" — hiểu reachability là hiểu được 90% về GC.
+
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này hướng dẫn cách quan sát GC đang làm việc qua DevTools và API — đọc để biết "soi" rác được dọn ở đâu.
+
 ### Theo dõi GC qua `performance.memory` (Chrome)
-```js
-const mem = performance.memory;
-console.log({
-  used: (mem.usedJSHeapSize / 1024 / 1024).toFixed(2) + ' MB',
-  total: (mem.totalJSHeapSize / 1024 / 1024).toFixed(2) + ' MB',
-  limit: (mem.jsHeapSizeLimit / 1024 / 1024).toFixed(2) + ' MB'
-});
-// used ≤ total ≤ limit
-// used: bộ nhớ thực tế đang dùng
-// total: dung lượng heap đang được cấp (có thể lớn hơn used)
-// limit: giới hạn tối đa (thường ~4GB trên 64-bit)
-```
+> 📄 **Code ví dụ:** [`examples/03-theo-doi-gc-qua-performance-memory-chrome.js`](examples/03-theo-doi-gc-qua-performance-memory-chrome.js)
 
 ### Force GC trong Node.js
-```bash
-node --expose-gc script.js
-```
-```js
-// script.js
-gc(); // ép garbage collection
-console.log('After GC:', performance.memory?.usedJSHeapSize);
-```
+> 📄 **Code ví dụ:** [`examples/04-force-gc-trong-node-js.sh`](examples/04-force-gc-trong-node-js.sh)
+> 📄 **Code ví dụ:** [`examples/05-force-gc-trong-node-js.js`](examples/05-force-gc-trong-node-js.js)
 
 ### DevTools — Heap Snapshot
 1. **Memory tab** → **Take heap snapshot**.
@@ -79,12 +52,10 @@ console.log('After GC:', performance.memory?.usedJSHeapSize);
 3. **Retainers column** — xem object bị giữ bởi ai (đường từ root).
 4. **Detached DOM** filter — tìm node đã gỡ khỏi DOM nhưng JS vẫn giữ ref.
 
+> **Cách đọc bảng này:** (dành cho chuỗi bước) — đi theo thứ tự 1 → 4; bước 2 chọn "ống kính" nhìn, bước 3–4 là hai cặp mắt chuyên dùng để truy thủ phạm leak.
+
 ### WeakReference — ES2021
-```js
-const obj = { data: 'large' };
-const weakRef = new WeakRef(obj);
-console.log(weakRef.deref()?.data); // 'large' (hoặc undefined nếu đã GC)
-```
+> 📄 **Code ví dụ:** [`examples/06-weakreference-es2021.js`](examples/06-weakreference-es2021.js)
 
 ## ✅ Điểm mạnh
 
@@ -118,105 +89,28 @@ console.log(weakRef.deref()?.data); // 'large' (hoặc undefined nếu đã GC)
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
 ### Ví dụ 1: Basic reference — hiểu reachability
-```js
-let user = { name: "John" };
-let admin = user;   // 2 tham chiếu, chưa bị GC
-user = null;        // vẫn reachable qua admin
-admin = null;       // giờ unreachable -> GC sẽ thu hồi
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-1-basic-reference-hieu-reachability.js`](examples/07-vi-du-1-basic-reference-hieu-reachability.js)
 
 ### Ví dụ 2: Circular reference — Mark & Sweep xử lý được
-```js
-const a = {}, b = {};
-a.ref = b;
-b.ref = a;
-a = null;
-b = null; // không còn đường từ root -> thu hồi cả hai
-// Reference counting sẽ KHÔNG dọn được — đây là điểm khác biệt then chốt
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-2-circular-reference-mark-sweep-xu.js`](examples/08-vi-du-2-circular-reference-mark-sweep-xu.js)
 
 ### Ví dụ 3: Scope tự cleanup (không cần null)
-```js
-function process() {
-  const bigData = new Array(1e6).fill(0); // 8MB
-  const result = bigData.map(x => x * 2);
-  return result;
-  // bigData tự unreachable khi process() return
-  // GC sẽ thu hồi — không cần gán null thủ công
-}
-const result = process();
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-3-scope-tu-cleanup-khong-can.js`](examples/09-vi-du-3-scope-tu-cleanup-khong-can.js)
 
 ### Ví dụ 4: WeakMap — cache tự GC
-```js
-const elementCache = new WeakMap();
-
-function cacheElementInfo(el, info) {
-  elementCache.set(el, info);
-}
-
-function getInfo(el) {
-  return elementCache.get(el);
-}
-
-// Khi el bị remove khỏi DOM và không còn ref nào khác
-// → entry trong WeakMap tự GC — không leak
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-4-weakmap-cache-tu-gc.js`](examples/10-vi-du-4-weakmap-cache-tu-gc.js)
 
 ### Ví dụ 5: Leak qua closure — hiểu cơ chế
-```js
-function createHandler() {
-  const largeBuffer = new ArrayBuffer(10 * 1024 * 1024); // 10MB
-  return function() {
-    return largeBuffer.byteLength; // closure giữ largeBuffer
-  };
-}
-const handler = createHandler();
-// largeBuffer sống mãi vì handler closure giữ — dù createHandler đã return
-// Fix: nếu handler không cần largeBuffer sau init, clear trong closure
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-5-leak-qua-closure-hieu-co.js`](examples/11-vi-du-5-leak-qua-closure-hieu-co.js)
 
 ### Ví dụ 6: Object pooling — giảm GC pressure
-```js
-const pool = [];
-function acquire() {
-  return pool.length > 0 ? pool.pop() : { data: new Array(1000).fill(0) };
-}
-function release(obj) {
-  if (pool.length < 50) pool.push(obj);
-  // Ngoài 50 → obj tự GC
-}
-// Tái sử dụng object thay vì alloc/free liên tục
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-6-object-pooling-giam-gc-pressure.js`](examples/12-vi-du-6-object-pooling-giam-gc-pressure.js)
 
 ### Ví dụ 7: Monitor heap trong loop
-```js
-function benchmarkAllocation() {
-  const before = performance.memory?.usedJSHeapSize || 0;
-  for (let i = 0; i < 100000; i++) {
-    const obj = { id: i, data: new Array(100).fill(i) };
-    // obj tự GC mỗi iteration (không lưu reference)
-  }
-  const after = performance.memory?.usedJSHeapSize || 0;
-  console.log('Heap change:', (after - before) / 1024 / 1024, 'MB');
-  // Nếu heap tăng đáng kể → có thể có leak hoặc GC chưa chạy
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-7-monitor-heap-trong-loop.js`](examples/13-vi-du-7-monitor-heap-trong-loop.js)
 
 ### Ví dụ 8: Detached DOM detection
-```js
-function createDetached() {
-  const div = document.createElement('div');
-  div.textContent = 'I am detached';
-  document.body.appendChild(div);
-  div.remove(); // gỡ khỏi DOM
-  return div; // giữ reference → detached DOM leak
-}
-const leaked = createDetached();
-// Heap snapshot sẽ hiện: JS Heap → Detached DOM nodes → 1
-// Fix: null leaked sau khi không cần
-leaked = null;
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-8-detached-dom-detection.js`](examples/14-vi-du-8-detached-dom-detection.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -227,7 +121,11 @@ leaked = null;
 | **Mark & Compact** | Mark + sweep + copy về đầu heap | ✅ | ✅ V8 (generational) |
 | **Tracing GC** | Duyệt graph từ root | ✅ | Tất cả engine hiện đại |
 
+> **Cách đọc bảng này:** mỗi dòng là một thuật toán GC; cột "Circular ref" là vòng loại trực tiếp — thuật toán nào không dấu ✅ ở đây là bị loại khỏi engine hiện đại.
+
 ## 📊 Performance & Best Practices
+
+Mục này là bộ quy tắc "sống hòa bình với GC" — đọc để giảm GC pressure ngay từ khâu viết code.
 
 - **Giảm allocation rate**: tạo ít object mới trong hot path → giảm GC frequency → smoother UI.
 - **Typed arrays thay Array**: `new Float64Array(1000)` nhanh hơn và ít GC pressure hơn `new Array(1000)`.
@@ -237,6 +135,8 @@ leaked = null;
 - **Profile định kỳ**: dùng DevTools Memory tab trong dev để phát hiện leak sớm.
 - **GC pause awareness**: heap > 100MB → sweep lâu → potential freeze. Limit heap size khi không cần.
 - **Test on target browser**: `performance.memory` chỉ Chrome — test memory behavior trên target audience browsers.
+
+> **Tóm gọn 1 câu:** Giảm allocation trong hot path là cách rẻ nhất để GC "được nghỉ ngơi" — và app của bạn chạy mượt hơn.
 
 ## 🔗 Liên kết chéo
 

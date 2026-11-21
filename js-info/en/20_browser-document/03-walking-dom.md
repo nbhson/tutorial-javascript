@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-The DOM allows us to do anything with elements and their contents, but first we need to reach the corresponding DOM object.
+The DOM lets us do anything with elements and their contents. But first, we need to reach the right DOM object.
 
-All operations on the DOM start with the `document` object. That’s the main “entry point” to DOM. From it we can access any node.
+Think of the DOM as a big apartment building. Every element is an apartment. To visit someone, you first need the address.
+
+All operations on the DOM start with the `document` object. It is the main “entry point”. From it, we can reach any node — like a lobby map that shows every apartment.
 
 Here’s a picture of links that allow for travel between DOM nodes:
 
@@ -16,20 +18,22 @@ Let’s discuss them in more detail.
 
 ## [On top: documentElement and body](#on-top-documentelement-and-body)
 
+This section shows the fastest way to reach the top of the page. Why? Because you often need `<html>` or `<body>` right away.
+
 The topmost tree nodes are available directly as `document` properties:
 
 `<html>` = `document.documentElement`
-:   The topmost document node is `document.documentElement`. That’s the DOM node of the `<html>` tag.
+:   The topmost document node is `document.documentElement`. That’s the DOM node of the `<html>` tag. Think of it as the roof of the building.
 
 `<body>` = `document.body`
-:   Another widely used DOM node is the `<body>` element – `document.body`.
+:   Another widely used DOM node is the `<body>` element – `document.body`. This is where all visible content lives.
 
 `<head>` = `document.head`
-:   The `<head>` tag is available as `document.head`.
+:   The `<head>` tag is available as `document.head`. It holds settings, not visible content.
 
 There’s a catch: `document.body` can be `null`
 
-A script cannot access an element that doesn’t exist at the moment of running.
+A script cannot access an element that doesn’t exist at the moment of running. It’s like asking for a package before the mail arrives — nothing is there yet.
 
 In particular, if a script is inside `<head>`, then `document.body` is unavailable, because the browser did not read it yet.
 
@@ -56,14 +60,18 @@ So, in the example below the first `alert` shows `null`:
 
 In the DOM world `null` means “doesn’t exist”
 
-In the DOM, the `null` value means “doesn’t exist” or “no such node”.
+In the DOM, the `null` value means “doesn’t exist” or “no such node”. Like asking “who lives in apartment 999?” and the answer is “no one”.
+
+> **One-line summary:** Use `document.documentElement`, `document.body`, and `document.head` to jump straight to the top of the page — but remember `body` may not exist yet for scripts in `<head>`.
 
 ## [Children: childNodes, firstChild, lastChild](#children-childnodes-firstchild-lastchild)
 
+This section explains how to list what sits directly inside a node. You need it to read or walk over page content.
+
 There are two terms that we’ll use from now on:
 
-- **Child nodes (or children)** – elements that are direct children. In other words, they are nested exactly in the given one. For instance, `<head>` and `<body>` are children of `<html>` element.
-- **Descendants** – all elements that are nested in the given one, including children, their children and so on.
+- **Child nodes (or children)** – elements that are direct children. In other words, they are nested exactly in the given one. For instance, `<head>` and `<body>` are children of `<html>` element. Think of your own kids: one generation down only.
+- **Descendants** – all elements that are nested in the given one, including children, their children and so on. That’s the whole family tree below you: kids, grandkids, and beyond.
 
 For instance, here `<body>` has children `<div>` and `<ul>` (and few blank text nodes):
 
@@ -83,7 +91,7 @@ For instance, here `<body>` has children `<div>` and `<ul>` (and few blank text 
 
 …And descendants of `<body>` are not only direct children `<div>`, `<ul>` but also more deeply nested elements, such as `<li>` (a child of `<ul>`) and `<b>` (a child of `<li>`) – the entire subtree.
 
-**The `childNodes` collection lists all child nodes, including text nodes.**
+**The `childNodes` collection lists all child nodes, including text nodes.** Text nodes are the plain words between tags. Even spaces count, so this list can surprise you.
 
 The example below shows children of `document.body`:
 
@@ -108,9 +116,9 @@ The example below shows children of `document.body`:
 </html>
 ```
 
-Please note an interesting detail here. If we run the example above, the last element shown is `<script>`. In fact, the document has more stuff below, but at the moment of the script execution the browser did not read it yet, so the script doesn’t see it.
+Please note an interesting detail here. If we run the example above, the last element shown is `<script>`. In fact, the document has more stuff below, but at the moment of the script execution the browser did not read it yet, so the script doesn’t see it. The browser reads the page top to bottom, like reading a book page by page.
 
-**Properties `firstChild` and `lastChild` give fast access to the first and last children.**
+**Properties `firstChild` and `lastChild` give fast access to the first and last children.** They save you from counting indexes by hand.
 
 They are just shorthands. If there exist child nodes, then the following is always true:
 
@@ -119,11 +127,15 @@ elem.childNodes[0] === elem.firstChild
 elem.childNodes[elem.childNodes.length - 1] === elem.lastChild
 ```
 
-There’s also a special function `elem.hasChildNodes()` to check whether there are any child nodes.
+There’s also a special function `elem.hasChildNodes()` to check whether there are any child nodes. It answers a simple yes/no question: “does this node have anything inside?”
+
+> **One-line summary:** `childNodes` lists everything directly inside a node (text included), and `firstChild`/`lastChild` are shortcuts for its first and last items.
 
 ### [DOM collections](#dom-collections)
 
-As we can see, `childNodes` looks like an array. But actually it’s not an array, but rather a *collection* – a special array-like iterable object.
+This section explains what `childNodes` really is. You need this to avoid treating it like a full array.
+
+As we can see, `childNodes` looks like an array. But actually it’s not an array, but rather a *collection* – a special array-like iterable object. Think of it as a queue at a store: you can walk through it in order, but it’s not the same as a shopping cart with all array tools.
 
 There are two important consequences:
 
@@ -143,7 +155,7 @@ That’s because it’s iterable (provides the `Symbol.iterator` property, as re
 alert(document.body.childNodes.filter); // undefined (there's no filter method!)
 ```
 
-The first thing is nice. The second is tolerable, because we can use `Array.from` to create a “real” array from the collection, if we want array methods:
+The first thing is nice. The second is tolerable, because we can use `Array.from` to create a “real” array from the collection, if we want array methods. It’s like moving people from a queue into a list so you can use list tools on them.
 
 ```
 alert( Array.from(document.body.childNodes).filter ); // function
@@ -153,13 +165,13 @@ DOM collections are read-only
 
 DOM collections, and even more – *all* navigation properties listed in this chapter are read-only.
 
-We can’t replace a child by something else by assigning `childNodes[i] = ...`.
+We can’t replace a child by something else by assigning `childNodes[i] = ...`. It’s like a museum display: you can look, but not rearrange.
 
 Changing DOM needs other methods. We will see them in the next chapter.
 
 DOM collections are live
 
-Almost all DOM collections with minor exceptions are *live*. In other words, they reflect the current state of DOM.
+Almost all DOM collections with minor exceptions are *live*. In other words, they reflect the current state of DOM. Like a mirror: change your hair, the mirror changes too.
 
 If we keep a reference to `elem.childNodes`, and add/remove nodes into DOM, then they appear in the collection automatically.
 
@@ -167,7 +179,7 @@ Don’t use `for..in` to loop over collections
 
 Collections are iterable using `for..of`. Sometimes people try to use `for..in` for that.
 
-Please, don’t. The `for..in` loop iterates over all enumerable properties. And collections have some “extra” rarely used properties that we usually do not want to get:
+Please, don’t. The `for..in` loop iterates over all enumerable properties. And collections have some “extra” rarely used properties that we usually do not want to get. It’s like rummaging through drawers you never needed to open.
 
 ```
 <body>
@@ -178,9 +190,13 @@ Please, don’t. The `for..in` loop iterates over all enumerable properties. And
 </body>
 ```
 
+> **One-line summary:** A collection is array-like but not an array — you can loop with `for..of`, use `Array.from` for array methods, and never loop with `for..in`.
+
 ## [Siblings and the parent](#siblings-and-the-parent)
 
-*Siblings* are nodes that are children of the same parent.
+This section covers moving sideways and upward in the tree. You need it to hop between elements at the same level.
+
+*Siblings* are nodes that are children of the same parent. Think of brothers and sisters in one family.
 
 For instance, here `<head>` and `<body>` are siblings:
 
@@ -193,9 +209,9 @@ For instance, here `<head>` and `<body>` are siblings:
 - `<body>` is said to be the “next” or “right” sibling of `<head>`,
 - `<head>` is said to be the “previous” or “left” sibling of `<body>`.
 
-The next sibling is in `nextSibling` property, and the previous one – in `previousSibling`.
+The next sibling is in `nextSibling` property, and the previous one – in `previousSibling`. Picture them as the person to your right and left in a line.
 
-The parent is available as `parentNode`.
+The parent is available as `parentNode`. It’s the one level up — your “mother node”.
 
 For example:
 
@@ -210,9 +226,13 @@ alert( document.head.nextSibling ); // HTMLBodyElement
 alert( document.body.previousSibling ); // HTMLHeadElement
 ```
 
+> **One-line summary:** Siblings share one parent — use `nextSibling`/`previousSibling` to move sideways and `parentNode` to move up.
+
 ## [Element-only navigation](#element-only-navigation)
 
-Navigation properties listed above refer to *all* nodes. For instance, in `childNodes` we can see both text nodes, element nodes, and even comment nodes if they exist.
+This section shows navigation links that skip text and comments. You need it because usually you only care about real tags.
+
+Navigation properties listed above refer to *all* nodes. For instance, in `childNodes` we can see both text nodes, element nodes, and even comment nodes if they exist. That’s like filtering mail: most of it is junk you don’t need.
 
 But for many tasks we don’t want text or comment nodes. We want to manipulate element nodes that represent tags and form the structure of the page.
 
@@ -229,7 +249,7 @@ The links are similar to those given above, just with `Element` word inside:
 
 Why `parentElement`? Can the parent be *not* an element?
 
-The `parentElement` property returns the “element” parent, while `parentNode` returns “any node” parent. These properties are usually the same: they both get the parent.
+The `parentElement` property returns the “element” parent, while `parentNode` returns “any node” parent. These properties are usually the same: they both get the parent. Think of `parentNode` as accepting any relative, while `parentElement` only accepts relatives who are “tag people”.
 
 With the one exception of `document.documentElement`:
 
@@ -248,7 +268,7 @@ while(elem = elem.parentElement) { // go up till <html>
 }
 ```
 
-Let’s modify one of the examples above: replace `childNodes` with `children`. Now it shows only elements:
+Let’s modify one of the examples above: replace `childNodes` with `children`. Now it shows only elements. It’s like switching from “everyone in the building” to “only registered residents”:
 
 ```
 <html>
@@ -271,11 +291,15 @@ Let’s modify one of the examples above: replace `childNodes` with `children`. 
 </html>
 ```
 
+> **One-line summary:** The `Element`-named properties (`children`, `parentElement`, etc.) skip text and comment nodes, giving you only real tags.
+
 ## [More links: tables](#dom-navigation-tables)
+
+This section lists special shortcuts for tables. You need it because tables have their own grid, and plain navigation is clumsy there.
 
 Till now we described the basic navigation properties.
 
-Certain types of DOM elements may provide additional properties, specific to their type, for convenience.
+Certain types of DOM elements may provide additional properties, specific to their type, for convenience. It’s like a kitchen having special tools a bedroom never needs.
 
 Tables are a great example of that, and represent a particularly important case:
 
@@ -322,7 +346,11 @@ The specification: [tabular data](https://html.spec.whatwg.org/multipage/tables.
 
 There are also additional navigation properties for HTML forms. We’ll look at them later when we start working with forms.
 
+> **One-line summary:** Tables ship with their own shortcuts (`rows`, `cells`, `rowIndex`…) so you can reach any cell without walking the whole tree.
+
 ## [Summary](#summary)
+
+Let’s wrap up the whole map of navigation links in one place.
 
 Given a DOM node, we can go to its immediate neighbors using navigation properties.
 
@@ -332,6 +360,8 @@ There are two main sets of them:
 - For element nodes only: `parentElement`, `children`, `firstElementChild`, `lastElementChild`, `previousElementSibling`, `nextElementSibling`.
 
 Some types of DOM elements, e.g. tables, provide additional properties and collections to access their content.
+
+> **One-line summary:** Two property sets cover navigation — one for all nodes, one for elements only — plus special shortcuts for tables.
 
 ---
 
@@ -344,6 +374,8 @@ Some types of DOM elements, e.g. tables, provide additional properties and colle
 ### [DOM children](#dom-children)
 
 importance: 5
+
+This task checks that you can reach any element on a page. Try it before reading the solution.
 
 Look at this page:
 
@@ -398,6 +430,8 @@ document.body.lastElementChild.lastElementChild
 
 importance: 5
 
+This task tests the difference between “all nodes” and “elements only”. Two yes/no questions about siblings.
+
 If `elem` – is an arbitrary DOM element node…
 
 - Is it true that `elem.lastChild.nextSibling` is always `null`?
@@ -415,6 +449,8 @@ If there are no children, `elem.lastChild` is `null`, so we can’t access `elem
 ### [Select all diagonal cells](#select-all-diagonal-cells)
 
 importance: 5
+
+This task practices the table shortcuts from the section above. You’ll paint the table’s diagonal in red.
 
 Write the code to paint all diagonal table cells in red.
 

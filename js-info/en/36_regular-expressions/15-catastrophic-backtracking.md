@@ -4,17 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Some regular expressions are looking simple, but can execute a veeeeeery long time, and even “hang” the JavaScript engine.
+Some regular expressions look simple, but can execute a veeeeeery long time, and even "hang" the JavaScript engine.
 
-Sooner or later most developers occasionally face such behavior. The typical symptom – a regular expression works fine sometimes, but for certain strings it “hangs”, consuming 100% of CPU.
+This section teaches you to spot and avoid that trap. Sooner or later most developers face it. The typical symptom: a regular expression works fine sometimes, but for certain strings it "hangs", consuming 100% of CPU. Like a tap that works normally but jams solid once in a while.
 
-In such case a web-browser suggests to kill the script and reload the page. Not a good thing for sure.
+In such case a web-browser suggests killing the script and reloading the page. Not a good thing for sure.
 
-For server-side JavaScript such a regexp may hang the server process, that’s even worse. So we definitely should take a look at it.
+For server-side JavaScript such a regexp may hang the server process. That's even worse. So we definitely should take a look at it.
 
 ## [Example](#example)
 
-Let’s say we have a string, and we’d like to check if it consists of words `\w+` with an optional space `\s?` after each.
+This section starts with a real "problem regexp". You'll see it work fine on normal strings and freeze on one particular string.
+
+Let's say we have a string, and we'd like to check if it consists of words `\w+` with an optional space `\s?` after each.
 
 An obvious way to construct a regexp would be to take a word followed by an optional space `\w+\s?` and then repeat it with `*`.
 
@@ -29,9 +31,9 @@ alert( regexp.test("A good string") ); // true
 alert( regexp.test("Bad characters: $@#") ); // false
 ```
 
-The regexp seems to work. The result is correct. Although, on certain strings it takes a lot of time. So long that JavaScript engine “hangs” with 100% CPU consumption.
+The regexp seems to work. The result is correct. Although, on certain strings it takes a lot of time. So long that the JavaScript engine "hangs" with 100% CPU consumption. The engine grinds through every possible answer, like a puzzle solver brute-forcing a huge maze.
 
-If you run the example below, you probably won’t see anything, as JavaScript will just “hang”. A web-browser will stop reacting on events, the UI will stop working (most browsers allow only scrolling). After some time it will suggest to reload the page. So be careful with this:
+If you run the example below, you probably won't see anything, as JavaScript will just "hang". A web-browser will stop reacting on events, the UI will stop working (most browsers allow only scrolling). After some time it will suggest reloading the page. So be careful with this:
 
 ```
 let regexp = /^(\w+\s?)*$/;
@@ -41,11 +43,15 @@ let str = "An input string that takes a long time or even makes this regexp hang
 alert( regexp.test(str) );
 ```
 
-To be fair, let’s note that some regular expression engines can handle such a search effectively, for example V8 engine version starting from 8.8 can do that (so Google Chrome 88 doesn’t hang here), while Firefox browser does hang.
+To be fair, let's note that some regular expression engines can handle such a search effectively. For example, the V8 engine starting from version 8.8 can do that (so Google Chrome 88 doesn't hang here), while the Firefox browser does hang.
+
+> **One-line summary:** An innocent-looking regexp can freeze the whole browser on one unlucky string — that's the problem we're about to dissect.
 
 ## [Simplified example](#simplified-example)
 
-What’s the matter? Why does the regular expression hang?
+This section shrinks the example so we can watch the engine work. Understanding the mechanism shows us how to fix it.
+
+What's the matter? Why does the regular expression hang?
 
 To understand that, let’s simplify the example: remove spaces `\s?`. Then it becomes `^(\w+)*$`.
 
@@ -60,15 +66,15 @@ let str = "012345678901234567890123456789z";
 alert( regexp.test(str) );
 ```
 
-So what’s wrong with the regexp?
+So what's wrong with the regexp?
 
-First, one may notice that the regexp `(\d+)*` is a little bit strange. The quantifier `*` looks extraneous. If we want a number, we can use `\d+`.
+First, one may notice that the regexp `(\d+)*` is a little bit strange. The quantifier `*` looks extraneous. If we want a number, `\d+` alone is enough.
 
-Indeed, the regexp is artificial; we got it by simplifying the previous example. But the reason why it is slow is the same. So let’s understand it, and then the previous example will become obvious.
+Indeed, the regexp is artificial; we got it by simplifying the previous example. But the reason why it is slow is the same. Understand this simple case, and the previous example becomes obvious.
 
-What happens during the search of `^(\d+)*$` in the line `123456789z` (shortened a bit for clarity, please note a non-digit character `z` at the end, it’s important), why does it take so long?
+What happens during the search of `^(\d+)*$` in the line `123456789z` (shortened a bit for clarity, please note a non-digit character `z` at the end, it's important), why does it take so long?
 
-Here’s what the regexp engine does:
+Here's what the regexp engine does. Picture the engine as someone forcing puzzle pieces into a frame — wrong spot? Take it out and try another arrangement, then another, then another:
 
 1. First, the regexp engine tries to find the content of the parentheses: the number `\d+`. The plus `+` is greedy by default, so it consumes all digits:
 
@@ -150,7 +156,7 @@ Here’s what the regexp engine does:
 
    …And so on.
 
-There are many ways to split a sequence of digits `123456789` into numbers. To be precise, there are `2n-1`, where `n` is the length of the sequence.
+There are many ways to split a sequence of digits `123456789` into numbers. To be precise, there are `2n-1`, where `n` is the length of the sequence. That number grows exponentially: add one digit, and the count nearly doubles.
 
 - For `123456789` we have `n=9`, that gives 511 combinations.
 - For a longer sequence with `n=20` there are about one million (1048575) combinations.
@@ -158,7 +164,11 @@ There are many ways to split a sequence of digits `123456789` into numbers. To b
 
 Trying each of them is exactly the reason why the search takes so long.
 
+> **One-line summary:** The engine tries every way to split the digit string into groups, and the number of splits explodes exponentially, so a long string means a frozen machine.
+
 ## [Back to words and strings](#back-to-words-and-strings)
+
+This section maps the same problem back onto the original word example. Same disease, same symptoms.
 
 The similar thing happens in our first example, when we look for words by pattern `^(\w+\s?)*$` in the string `An input that hangs!`.
 
@@ -172,25 +182,29 @@ The reason is that a word can be represented as one `\w+` or many:
 ...
 ```
 
-For a human, it’s obvious that there may be no match, because the string ends with an exclamation sign `!`, but the regular expression expects a wordly character `\w` or a space `\s` at the end. But the engine doesn’t know that.
+For a human, it's obvious that there may be no match, because the string ends with an exclamation sign `!`, while the regular expression expects a wordly character `\w` or a space `\s` at the end. But the engine doesn't know that.
 
-It tries all combinations of how the regexp `(\w+\s?)*` can “consume” the string, including variants with spaces `(\w+\s)*` and without them `(\w+)*` (because spaces `\s?` are optional). As there are many such combinations (we’ve seen it with digits), the search takes a lot of time.
+It tries all combinations of how the regexp `(\w+\s?)*` can "consume" the string, including variants with spaces `(\w+\s)*` and without them `(\w+)*` (because spaces `\s?` are optional). As there are many such combinations (we've seen it with digits), the search takes a lot of time.
 
 What to do?
 
 Should we turn on the lazy mode?
 
-Unfortunately, that won’t help: if we replace `\w+` with `\w+?`, the regexp will still hang. The order of combinations will change, but not their total count.
+Unfortunately, that won't help: if we replace `\w+` with `\w+?`, the regexp will still hang. The order of combinations will change, but not their total count. Like reordering items in a warehouse — the item count stays the same.
 
-Some regular expression engines have tricky tests and finite automations that allow to avoid going through all combinations or make it much faster, but most engines don’t, and it doesn’t always help.
+Some regular expression engines have tricky tests and finite automations that allow avoiding going through all combinations or make it much faster. But most engines don't, and it doesn't always help.
+
+> **One-line summary:** The optional `?` lets one word split in countless ways, and lazy mode doesn't save us because the total count of combinations stays huge.
 
 ## [How to fix?](#how-to-fix)
+
+This section presents the first fix: rewrite the regexp to reduce the number of combinations. Try this approach first.
 
 There are two main approaches to fixing the problem.
 
 The first is to lower the number of possible combinations.
 
-Let’s make the space non-optional by rewriting the regular expression as `^(\w+\s)*\w*$` – we’ll look for any number of words followed by a space `(\w+\s)*`, and then (optionally) a final word `\w*`.
+Let's make the space non-optional by rewriting the regular expression as `^(\w+\s)*\w*$` – we'll look for any number of words followed by a space `(\w+\s)*`, and then (optionally) a final word `\w*`.
 
 This regexp is equivalent to the previous one (matches the same) and works well:
 
@@ -218,17 +232,21 @@ The new pattern is different: `(\w+\s)*` specifies repetitions of words followed
 
 The time needed to try a lot of (actually most of) combinations is now saved.
 
+> **One-line summary:** Turning the optional space into a mandatory one slashes the possible splits, so the regexp still matches the same strings but runs orders of magnitude faster.
+
 ## [Preventing backtracking](#preventing-backtracking)
 
-It’s not always convenient to rewrite a regexp though. In the example above it was easy, but it’s not always obvious how to do it.
+This section presents the second fix: forbid the engine from "undoing and retrying". Useful when rewriting the regexp isn't practical.
 
-Besides, a rewritten regexp is usually more complex, and that’s not good. Regexps are complex enough without extra efforts.
+It's not always convenient to rewrite a regexp though. In the example above it was easy, but it's not always obvious how to do it.
 
-Luckily, there’s an alternative approach. We can forbid backtracking for the quantifier.
+Besides, a rewritten regexp is usually more complex, and that's not good. Regexps are complex enough without extra efforts.
 
-The root of the problem is that the regexp engine tries many combinations that are obviously wrong for a human.
+Luckily, there's an alternative approach. We can forbid backtracking for the quantifier.
 
-E.g. in the regexp `(\d+)*$` it’s obvious for a human, that `+` shouldn’t backtrack. If we replace one `\d+` with two separate `\d+\d+`, nothing changes:
+The root of the problem is that the regexp engine tries many combinations that are obviously wrong for a human. We see a dead-end at a glance; the engine blindly walks there step by step.
+
+E.g. in the regexp `(\d+)*$` it's obvious for a human that `+` shouldn't backtrack. If we replace one `\d+` with two separate `\d+\d+`, nothing changes:
 
 ```
 \d+........
@@ -242,35 +260,37 @@ And in the original example `^(\w+\s?)*$` we may want to forbid backtracking in 
 
 Modern regular expression engines support possessive quantifiers for that. Regular quantifiers become possessive if we add `+` after them. That is, we use `\d++` instead of `\d+` to stop `+` from backtracking.
 
-Possessive quantifiers are in fact simpler than “regular” ones. They just match as many as they can, without any backtracking. The search process without backtracking is simpler.
+Possessive quantifiers are in fact simpler than "regular" ones. They just match as many as they can, without any backtracking. Like a one-way street: pick a road and go, no U-turns. The search process without backtracking is simpler.
 
-There are also so-called “atomic capturing groups” – a way to disable backtracking inside parentheses.
+There are also so-called "atomic capturing groups" – a way to disable backtracking inside parentheses.
 
 …But the bad news is that, unfortunately, in JavaScript they are not supported.
 
-We can emulate them though using a “lookahead transform”.
+We can emulate them though using a "lookahead transform".
 
 ### [Lookahead to the rescue!](#lookahead-to-the-rescue)
 
-So we’ve come to real advanced topics. We’d like a quantifier, such as `+` not to backtrack, because sometimes backtracking makes no sense.
+This section teaches the advanced trick: emulating a possessive quantifier with lookahead. It's the final "Swiss army knife" for JavaScript.
+
+So we've come to real advanced topics. We'd like a quantifier, such as `+`, not to backtrack, because sometimes backtracking makes no sense.
 
 The pattern to take as many repetitions of `\w` as possible without backtracking is: `(?=(\w+))\1`. Of course, we could take another pattern instead of `\w`.
 
-That may seem odd, but it’s actually a very simple transform.
+That may seem odd, but it's actually a very simple transform.
 
-Let’s decipher it:
+Let's decipher it:
 
 - Lookahead `?=` looks forward for the longest word `\w+` starting at the current position.
-- The contents of parentheses with `?=...` isn’t memorized by the engine, so wrap `\w+` into parentheses. Then the engine will memorize their contents
+- The contents of parentheses with `?=...` isn't memorized by the engine, so wrap `\w+` into parentheses. Then the engine will memorize their contents.
 - …And allow us to reference it in the pattern as `\1`.
 
-That is: we look ahead – and if there’s a word `\w+`, then match it as `\1`.
+That is: we look ahead – and if there's a word `\w+`, then match it as `\1`.
 
-Why? That’s because the lookahead finds a word `\w+` as a whole and we capture it into the pattern with `\1`. So we essentially implemented a possessive plus `+` quantifier. It captures only the whole word `\w+`, not a part of it.
+Why? That's because the lookahead finds a word `\w+` as a whole and we capture it into the pattern with `\1`. So we essentially implemented a possessive plus `+` quantifier. It captures only the whole word `\w+`, not a part of it. Like buying a whole loaf of bread, not slices — no "give me less back" option.
 
 For instance, in the word `JavaScript` it may not only match `Java`, but leave out `Script` to match the rest of the pattern.
 
-Here’s the comparison of two patterns:
+Here's the comparison of two patterns:
 
 ```
 alert( "JavaScript".match(/\w+Script/)); // JavaScript
@@ -311,9 +331,11 @@ alert( regexp.test(str) ); // false
 alert( regexp.test("A correct string") ); // true
 ```
 
-The problem described in this article is called “catastrophic backtracking”.
+The problem described in this article is called "catastrophic backtracking" — the name says it all.
 
 We covered two ways how to solve it:
 
 - Rewrite the regexp to lower the possible combinations count.
 - Prevent backtracking.
+
+> **One-line summary:** For a hanging regexp, either rewrite it to reduce combinations, or block backtracking with the `(?=(\w+))\1` trick.

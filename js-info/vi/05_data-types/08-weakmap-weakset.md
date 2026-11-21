@@ -4,9 +4,9 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Như chúng ta biết từ chương [Garbage collection](/garbage-collection), JavaScript engine giữ một value trong bộ nhớ trong khi nó là "reachable" và có thể được used.
+Trước khi vào bài, hãy nhớ lại một điều từ chương [Garbage collection](/garbage-collection): JavaScript engine chỉ giữ một value trong bộ nhớ khi nó còn "reachable", tức là vẫn chạm tới được và còn dùng được. Cứ tưởng như chiếc xe đạp: miễn còn ai nhớ chỗ khóa nó, nó vẫn đứng đó; khi không ai nhớ nữa, nó bị dọn đi.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John" };
@@ -19,9 +19,9 @@ john = null;
 // object sẽ được removed từ bộ nhớ
 ```
 
-Thông thường, properties của một object hoặc elements của một array hoặc another data structure được considered reachable và kept trong bộ nhớ trong khi data structure đó tồn tại.
+Thường thì properties của một object, elements của một array hay data structure khác đều được xem là reachable. Nghĩa là: miễn data structure cha còn sống, mọi thứ bên trong vẫn được giữ. Nó giống chiếc túi xách: miễn túi còn mang theo, đồ bỏ trong túi cũng còn theo bạn.
 
-Ví例, nếu chúng ta put một object vào một array, sau đó trong khi array còn sống, object sẽ alive như vậy, ngay cả khi không có其他 references đến nó.
+Ví dụ, nếu chúng ta put một object vào một array, thì trong khi array còn sống, object sẽ alive theo. Dù không còn references khác trỏ tới nó.
 
 Như thế này:
 
@@ -37,9 +37,9 @@ john = null; // overwrite reference
 // chúng ta có thể get nó như array[0]
 ```
 
-Tương tự, nếu chúng ta sử dụng một object như key trong một regular `Map`, sau đó trong khi `Map` tồn tại, object đó tồn tại như vậy. Nó occupying memory và có thể không được garbage collected.
+Tương tự, nếu chúng ta dùng một object làm key trong một regular `Map`, thì trong khi `Map` tồn tại, object đó cũng tồn tại theo. Nó vẫn chiếm bộ nhớ và không bị garbage collected.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John" };
@@ -53,11 +53,13 @@ john = null; // overwrite reference
 // chúng ta có thể get nó bằng cách sử dụng map.keys()
 ```
 
-[`WeakMap`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) fundamentally different trong khía cạnh này. Nó không prevent garbage-collection của key objects.
+[`WeakMap`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) khác hẳn ở điểm này: nó không giữ chặt object key. Nói cách khác, nó không prevent garbage-collection của key objects.
 
-Hãy xem điều đó mean gì trên examples.
+Hãy xem điều đó nghĩa là gì qua vài ví dụ.
 
 ## [WeakMap](#weakmap)
+
+Mục này giải thích điểm khác biệt cốt lõi của `WeakMap` so với `Map` — hiểu được nó, bạn sẽ biết khi nào cần dùng WeakMap.
 
 Difference đầu tiên giữa [`Map`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Map) và [`WeakMap`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) là keys phải là objects, không phải primitive values:
 
@@ -72,7 +74,7 @@ weakMap.set(obj, "ok"); // work fine (object key)
 weakMap.set("test", "Whoops"); // Error, vì "test" không phải là object
 ```
 
-Giờ, nếu chúng ta sử dụng một object như key trong nó, và không có其他 references đến object đó – nó sẽ được removed từ bộ nhớ (và từ map) tự động.
+Giờ, nếu object được dùng làm key và không còn references khác trỏ tới nó, nó sẽ bị removed khỏi bộ nhớ (và khỏi map) tự động.
 
 ```
 let john = { name: "John" };
@@ -85,41 +87,45 @@ john = null; // overwrite reference
 // john được removed từ bộ nhớ!
 ```
 
-So sánh nó với regular `Map` example ở trên. Giờ nếu `john` chỉ tồn tại như key của `WeakMap` – nó sẽ tự động được deleted từ map (và bộ nhớ).
+Hãy so với ví dụ regular `Map` ở trên. Nếu `john` chỉ còn tồn tại như key của `WeakMap`, nó sẽ tự động bị deleted khỏi map (và bộ nhớ).
 
-`WeakMap` không support iteration và methods `keys()`, `values()`, `entries()`, vì vậy không có way để get tất cả keys hoặc values từ nó.
+`WeakMap` không support iteration và các methods `keys()`, `values()`, `entries()`. Vì vậy không có cách nào lấy tất cả keys hoặc values từ nó.
 
-`WeakMap` có только following methods:
+Toàn bộ methods mà `WeakMap` có chỉ gồm:
 
 - [`weakMap.set(key, value)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap/set)
 - [`weakMap.get(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap/get)
 - [`weakMap.delete(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap/delete)
 - [`weakMap.has(key)`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap/has)
 
-Tại sao limitation như vậy? Đó là vì technical reasons. Nếu object đã lost all other references (như `john` trong code ở trên), sau đó nó sẽ được garbage-collected tự động. Nhưng technically nó không exactly được specified *khi cleanup happens*.
+Tại sao có limitation như vậy? Đó là vì lý do kỹ thuật. Khi một object đã mất hết mọi references khác (như `john` trong code ở trên), nó sẽ được garbage-collected tự động. Nhưng *khi cleanup happens* thì không được chỉ định rõ ràng.
 
-JavaScript engine decides điều đó. Nó có thể choose để perform memory cleanup ngay lập tức hoặc để wait và làm cleaning sau đó khi more deletions xảy ra. Về mặt kỹ thuật, current element count của một `WeakMap` không được know. Engine có thể đã cleaned nó hoặc không, hoặc đã làm nó partially. Cho lý do đó, methods mà access tất cả keys/values không được support.
+JavaScript engine tự quyết định. Nó có thể dọn ngay lập tức, hoặc chờ dọn sau khi có thêm nhiều deletions. Về mặt kỹ thuật, số element hiện có của một `WeakMap` không thể biết chính xác. Engine có thể đã cleaned nó hoặc chưa, hoặc mới dọn một phần. Vì lý do đó, các methods truy cập tất cả keys/values không được support.
 
-Giờ, chúng ta cần một data structure như vậy ở đâu?
+Vậy chúng ta cần một data structure như vậy ở đâu?
+
+> **Tóm gọn 1 câu:** `WeakMap` chỉ nhận object làm key, không đếm được phần tử, và tự xóa cặp key–value khi key không còn ai dùng nữa.
 
 ## [Use case: additional data](#use-case-additional-data)
 
+Phần này chỉ ra công dụng phổ biến nhất của `WeakMap`: gắn thêm dữ liệu vào object mà không giữ object đó sống thêm một giây nào.
+
 Main area của application cho `WeakMap` là *additional data storage*.
 
-Nếu chúng ta đang làm việc với một object mà "thuộc về" another code, có thể là một third-party library, và muốn store một số data associated với nó, chỉ tồn tại trong khi object còn sống – sau đó `WeakMap` là exactly những gì được needed.
+Giả sử bạn đang làm việc với một object mà "thuộc về" code khác, ví dụ một third-party library. Bạn muốn store một số data gắn với nó, và chỉ tồn tại trong khi object còn sống — `WeakMap` chính là thứ được needed.
 
-Chúng ta put data vào một `WeakMap`, sử dụng object như key, và khi object được garbage collected, data đó sẽ tự động disappear.
+Chúng ta put data vào một `WeakMap`, dùng object làm key. Khi object bị garbage collected, data đó tự động disappear.
 
 ```
 weakMap.set(john, "secret documents");
 // nếu john die, secret documents sẽ bị destroyed tự động
 ```
 
-Hãy xem một ví例.
+Hãy xem một ví dụ.
 
-Ví例, chúng ta có code mà giữ một visit count cho users. Information được stored trong một map: một user object là key và visit count là value. Khi một user leaves (object của nó được garbage collected), chúng ta không muốn store visit count của họ nữa.
+Giả sử code của chúng ta đếm số lượt visit của users. Information được lưu trong một map: user object là key, visit count là value. Khi một user rời đi (object bị garbage collected), chúng ta không muốn giữ visit count của họ nữa.
 
-Đây là một ví例 của counting function với `Map`:
+Đây là counting function với `Map`:
 
 ```
 // 📁 visitsCount.js
@@ -132,7 +138,7 @@ function countUser(user) {
 }
 ```
 
-Và đây là another part của code, có thể một file khác sử dụng nó:
+Và đây là một phần code khác, có thể nằm ở file khác:
 
 ```
 // 📁 main.js
@@ -144,11 +150,11 @@ countUser(john); // count visits của anh ấy
 john = null;
 ```
 
-Giờ, `john` object nên được garbage collected, nhưng remains trong memory, vì nó là key trong `visitsCountMap`.
+Giờ `john` object lẽ ra được garbage collected, nhưng nó vẫn remain trong memory, vì nó là key trong `visitsCountMap`.
 
-Chúng ta cần để clean `visitsCountMap` khi chúng ta remove users, nếu không nó sẽ grow trong memory indefinitely. Such cleaning có thể become một tedious task trong các kiến trúc phức tạp.
+Chúng ta cần clean `visitsCountMap` mỗi khi remove users. Nếu không, map sẽ grow trong memory vô hạn. Việc cleaning này có thể rất tedious trong các kiến trúc phức tạp.
 
-Chúng ta có thể avoid nó bằng cách switch sang `WeakMap` thay vì:
+Ta có thể tránh hoàn toàn bằng cách switch sang `WeakMap`:
 
 ```
 // 📁 visitsCount.js
@@ -161,13 +167,17 @@ function countUser(user) {
 }
 ```
 
-Giờ chúng ta không cần để clean `visitsCountMap`. Sau khi `john` object become unreachable, bằng mọi cách ngoại trừ như một key của `WeakMap`, nó được removed từ bộ nhớ, cùng với information bởi key đó từ `WeakMap`.
+Giờ chúng ta không cần clean `visitsCountMap`. Khi `john` object become unreachable — trừ việc làm key của `WeakMap` — nó bị removed khỏi bộ nhớ, kèm theo information của key đó trong `WeakMap`.
+
+> **Tóm gọn 1 câu:** `WeakMap` giúp gắn dữ liệu phụ vào object "của người khác", và dữ liệu tự biến mất cùng object khi object bị dọn khỏi bộ nhớ.
 
 ## [Use case: caching](#use-case-caching)
 
-Một另一个 common ví例 là caching. Chúng ta có thể store ("cache") results từ một function, vì vậy future calls trên cùng object có thể reuse nó.
+Mục này cho thấy cách dùng `WeakMap` để cache kết quả tính toán, mà không lo cache "gánh" object trong bộ nhớ mãi.
 
-Để achieve điều đó, chúng ta có thể sử dụng `Map` (không optimal scenario):
+Một ví dụ common khác là caching. Chúng ta có thể store ("cache") results của một function, để những lần gọi sau trên cùng object có thể reuse.
+
+Để achieve điều đó, chúng ta có thể dùng `Map` (cách chưa optimal):
 
 ```
 // 📁 cache.js
@@ -201,9 +211,9 @@ obj = null;
 alert(cache.size); // 1 (Ouch! Object vẫn trong cache, taking memory!)
 ```
 
-Cho multiple calls của `process(obj)` với cùng object, nó chỉ calculate result lần đầu tiên, và sau đó just take nó từ `cache`. Nhược điểm là chúng ta cần để clean `cache` khi object không cần thiết nữa.
+Với multiple calls của `process(obj)` trên cùng object, nó chỉ calculate result lần đầu, rồi take từ `cache`. Nhược điểm: chúng ta phải tự clean `cache` khi object không cần nữa.
 
-Nếu chúng ta replace `Map` với `WeakMap`, sau đó problem này disappears. Cached result sẽ được removed từ bộ nhớ tự động sau khi object được garbage collected.
+Nếu thay `Map` bằng `WeakMap`, problem này disappears. Cached result sẽ được removed khỏi bộ nhớ tự động sau khi object bị garbage collected.
 
 ```
 // 📁 cache.js
@@ -235,17 +245,21 @@ obj = null;
 // Khi obj được garbage collected, cached data sẽ được removed
 ```
 
+> **Tóm gọn 1 câu:** Dùng `WeakMap` làm cache để kết quả tự dọn theo object, thay vì phải tay không xóa cache.
+
 ## [WeakSet](#weakset)
+
+Mục này giới thiệu "anh em" của `WeakMap`: `WeakSet`, dùng để đánh dấu object thay vì lưu dữ liệu.
 
 [`WeakSet`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet) behave similarly:
 
-- Nó là analogous đến `Set`, nhưng chúng ta chỉ có thể add objects đến `WeakSet` (không phải primitives).
-- Một object tồn tại trong set trong khi nó reachable từ một chỗ khác.
-- Giống như `Set`, nó支持 [`add`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/add), [`has`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/has) và [`delete`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/delete), nhưng không có `size`, `keys()` và không có iterations.
+- Nó analogous với `Set`, nhưng chúng ta chỉ có thể add objects vào `WeakSet` (không nhận primitives).
+- Một object tồn tại trong set trong khi nó còn reachable từ chỗ khác.
+- Giống `Set`, nó hỗ trợ [`add`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/add), [`has`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/has) và [`delete`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Weakset/delete), nhưng không có `size`, `keys()` và không có iterations.
 
-Being "weak", nó cũng serve như additional storage. Nhưng không phải cho arbitrary data, rather cho "yes/no" facts. Một membership trong `WeakSet` có thể mean một cái gì đó về object.
+Being "weak", nó cũng serve như additional storage. Nhưng không phải cho arbitrary data, mà cho các fact dạng "yes/no". Membership trong `WeakSet` có thể nói lên điều gì đó về object.
 
-Ví例, chúng ta có thể add users đến `WeakSet` để keep track của những ai đã visited site của chúng ta:
+Ví dụ, chúng ta có thể add users vào `WeakSet` để keep track những ai đã visited site:
 
 ```
 let visitedSet = new WeakSet();
@@ -271,19 +285,25 @@ john = null;
 // visitedSet sẽ được cleaned tự động
 ```
 
-Limitation notable nhất của `WeakMap` và `WeakSet` là absence của iterations, và inability để get tất cả current content. Điều đó có thể看起来 inconvenient, nhưng không prevent `WeakMap/WeakSet` khỏi doing main job – be một "additional" storage của data cho objects mà được stored/managed tại một chỗ khác.
+Limitation notable nhất của `WeakMap` và `WeakSet` là không có iterations, và không thể get toàn bộ current content. Điều đó có vẻ inconvenient, nhưng không cản trở `WeakMap/WeakSet` doing main job — làm "additional" storage cho objects được stored/managed ở chỗ khác.
+
+> **Tóm gọn 1 câu:** `WeakSet` giống `Set` nhưng chỉ nhận object, dùng để đánh dấu "có/không" và tự xóa dấu khi object bị dọn khỏi bộ nhớ.
 
 ## [Tổng kết](#summary)
 
-[`WeakMap`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) là `Map`-like collection mà allows only objects như keys và removes chúng cùng với associated value một khi chúng become inaccessible bởi các其他方式.
+Phần này gói lại toàn bộ ý chính về `WeakMap` và `WeakSet` để bạn dễ nhớ.
 
-[`WeakSet`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet) là `Set`-like collection mà chỉ store objects và removes chúng một khi chúng become inaccessible bởi các其他方式.
+[`WeakMap`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakMap) là `Map`-like collection mà chỉ nhận objects làm keys, và removes cặp key–value một khi key become inaccessible bởi các cách khác.
 
-Main advantages là họ có weak reference đến objects, vì vậy chúng có thể được removed dễ dàng bởi garbage collector.
+[`WeakSet`](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/WeakSet) là `Set`-like collection mà chỉ store objects, và removes chúng một khi chúng become inaccessible bởi các cách khác.
 
-Điều đó đi kèm với cost của không có support cho `clear`, `size`, `keys`, `values`…
+Main advantages: chúng giữ weak references đến objects, nên garbage collector có thể removes chúng dễ dàng.
 
-`WeakMap` và `WeakSet` được sử dụng như "secondary" data structures trong addition đến "primary" object storage. Một khi object được removed từ primary storage, nếu nó chỉ được found như key của `WeakMap` hoặc trong một `WeakSet`, nó sẽ được cleaned up tự động.
+Cái giá phải trả là không có support cho `clear`, `size`, `keys`, `values`…
+
+`WeakMap` và `WeakSet` được dùng như "secondary" data structures, bổ sung cho "primary" object storage. Một khi object bị removed khỏi primary storage, nếu nó chỉ còn là key của `WeakMap` hoặc nằm trong một `WeakSet`, nó sẽ được cleaned up tự động.
+
+> **Tóm gọn 1 câu:** WeakMap/WeakSet là nơi lưu "phụ" cho object: object sống thì dữ liệu còn, object mất thì dữ liệu tự bay theo.
 
 ---
 
@@ -297,7 +317,7 @@ Main advantages là họ có weak reference đến objects, vì vậy chúng có
 
 mức độ quan trọng: 5
 
-Có một array của messages:
+Có một array chứa các messages:
 
 ```
 let messages = [
@@ -307,15 +327,17 @@ let messages = [
 ];
 ```
 
-Code của bạn có thể access nó, nhưng messages được managed bởi code của người khác. New messages được thêm, old ones được removed thường xuyên bởi code đó, và bạn không know exact moments khi điều đó xảy ra.
+Code của bạn có thể access array này, nhưng messages được managed bởi code của người khác. Họ thường xuyên thêm messages mới và xóa messages cũ. Bạn không biết chính xác moments điều đó xảy ra.
 
-Giờ, cấu trúc data nào bạn có thể sử dụng để store information về whether message "đã được đọc"? Structure phải well-suited để give answer "đã được đọc chưa?" cho given message object.
+Câu hỏi: cấu trúc data nào dùng để store information "message đã được đọc chưa"? Structure phải trả lời được "đã được đọc chưa?" cho một message object bất kỳ.
 
-P.S. Khi message được removed từ `messages`, nó nên disappear từ structure của bạn cũng.
+P.S. Khi message bị removed khỏi `messages`, nó cũng nên disappear khỏi structure của bạn.
 
-P.P.S. Chúng ta không nên modify message objects, add properties của chúng ta vào chúng. Vì chúng được managed bởi code của người khác, điều đó có thể lead đến bad consequences.
+P.P.S. Không được modify message objects hay thêm properties của chúng ta vào chúng. Vì chúng được managed bởi code của người khác, làm vậy có thể lead đến hậu quả xấu.
 
 lời giải
+
+Ý tưởng: dùng `WeakSet` để đánh dấu các messages đã đọc — giống gói vé xem phim vào túi, vé mất khi phim hết mà không ai phải dọn.
 
 Hãy store read messages trong `WeakSet`:
 
@@ -344,11 +366,11 @@ messages.shift();
 // giờ readMessages có 1 element (technically memory có thể được cleaned sau)
 ```
 
-`WeakSet` cho phép lưu trữ một set của messages và dễ dàng check cho existence của một message trong nó.
+`WeakSet` cho phép lưu một set các messages và check existence dễ dàng.
 
-Nó cleans up本身 tự động. Tradeoff là chúng ta không thể iterate qua nó, không thể get "all read messages" từ nó trực tiếp. Nhưng chúng ta có thể làm điều đó bằng cách iterating qua tất cả messages và filtering những mà trong set.
+Nó cleans up itself tự động. Tradeoff: chúng ta không thể iterate qua nó, không thể get "all read messages" trực tiếp. Nhưng có thể làm điều đó bằng cách iterate qua tất cả messages rồi filter những cái nằm trong set.
 
-Một另一个, different solution có thể là để add một property như `message.isRead=true` đến một message sau khi nó được read. Như message objects được managed bởi another code, điều đó nói chung discouraged, nhưng chúng ta có thể sử dụng một symbolic property để avoid conflicts.
+Một solution khác: add một property như `message.isRead=true` vào message sau khi được read. Message objects được managed bởi code khác, nên cách này nói chung discouraged. Ta có thể dùng symbolic property để avoid conflicts.
 
 Như thế này:
 
@@ -360,13 +382,17 @@ messages[0][isRead] = true;
 
 Giờ third-party code có lẽ sẽ không see extra property của chúng ta.
 
-Mặc dù symbols cho phép để降低 probability của problems, sử dụng `WeakSet` là better từ architectural point của view.
+Symbols làm giảm probability của problems, nhưng dùng `WeakSet` vẫn better về mặt kiến trúc.
+
+> **Tóm gọn 1 câu:** Dùng `WeakSet` để đánh dấu message "đã đọc": không đụng vào object người khác, và dấu tự biến mất khi message bị xóa.
 
 ### [Store read dates](#store-read-dates)
 
 mức độ quan trọng: 5
 
-Có một array của messages như trong [previous task](/task/recipients-read). Situation là tương tự.
+Mục này nâng bài trước lên một bậc: không chỉ nhớ "đã đọc chưa", mà còn nhớ "đọc lúc nào".
+
+Có một array của messages như trong [previous task](/task/recipients-read). Situation tương tự.
 
 ```
 let messages = [
@@ -376,15 +402,15 @@ let messages = [
 ];
 ```
 
-Question giờ là: cấu trúc data nào bạn sẽ đề xuất để store information: "khi message được read?".
+Question giờ là: cấu trúc data nào dùng để store information "khi message được read?".
 
-Trong previous task chúng ta chỉ need để store "yes/no" fact. Giờ chúng ta cần để store date, và nó chỉ nên remain trong memory cho đến khi message được garbage collected.
+Trong previous task, chúng ta chỉ need để store fact "yes/no". Giờ cần store date, và nó chỉ nên remain trong memory cho đến khi message bị garbage collected.
 
-P.S. Dates có thể được存储 như objects của built-in `Date` class, mà chúng ta sẽ cover sau.
+P.S. Dates có thể được lưu như objects của built-in `Date` class, mà chúng ta sẽ cover sau.
 
 lời giải
 
-Để store một date, chúng ta có thể sử dụng `WeakMap`:
+Để store một date, chúng ta có thể dùng `WeakMap`:
 
 ```
 let messages = [
@@ -398,3 +424,5 @@ let readMap = new WeakMap();
 readMap.set(messages[0], new Date(2017, 1, 1));
 // Date object chúng ta sẽ study sau
 ```
+
+> **Tóm gọn 1 câu:** Dùng `WeakMap` với object làm key và `Date` làm value để lưu thời điểm đọc, tự dọn cùng message.

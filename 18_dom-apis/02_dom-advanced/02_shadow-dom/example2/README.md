@@ -2,26 +2,12 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**`<slot>`** cho phép content từ **light DOM** (bên ngoài) được đưa vào **shadow DOM** — gọi là **content projection**. Tương tự React's `props.children`.
+Mục này giới thiệu ví dụ về `<slot>` — cách đưa nội dung từ ngoài vào trong shadow DOM. Đọc nó để hiểu component đóng kín vẫn có "cửa" nhận nội dung.
 
-```js
-const shadow = host.attachShadow({ mode: "open" });
-shadow.innerHTML = `
-  <div class="wrapper">
-    <h3>Tiêu đề component</h3>
-    <slot name="header">Fallback header</slot>
-    <slot>Content mặc định</slot>
-    <slot name="footer">Fallback footer</slot>
-  </div>
-`;
-```
-```html
-<my-component>
-  <span slot="header">Custom header</span>
-  <p>Default content (không có slot name)</p>
-  <footer slot="footer">Custom footer</footer>
-</my-component>
-```
+**`<slot>`** cho phép content từ **light DOM** (bên ngoài) được đưa vào **shadow DOM** — gọi là **content projection**. Ví von: như **khe cắm thẻ ATM** — máy (shadow DOM) vẫn kín, nhưng ai cũng có thể thẻ của mình (light DOM) vào đúng khe. Tương tự React's `props.children`.
+
+> 📄 **Code ví dụ:** [`examples/01-khai-niem-cot-loi.js`](examples/01-khai-niem-cot-loi.js)
+> 📄 **Code ví dụ:** [`examples/02-khai-niem-cot-loi.html`](examples/02-khai-niem-cot-loi.html)
 
 ### Loại slot
 
@@ -31,66 +17,31 @@ shadow.innerHTML = `
 | **Named slot** | Có `name` attribute — nhận content có `slot="name"` attribute |
 | **Fallback content** | Content bên trong `<slot>` tag — hiện khi không có light DOM content project vào |
 
+> **Cách đọc bảng này:** mỗi dòng là một kiểu "khe" — đọc cột **Loại** rồi tới **Mô tả** để biết khe nào nhận nội dung nào; `default` nhận tất cả nội dung không đánh tên, `named` chỉ nhận đúng thẻ có `slot="tên"`, còn fallback là "món dự phòng" hiện khi khe trống.
+
 ### `::slotted()` selector
 Dùng để style element được project vào slot từ bên trong shadow CSS:
-```css
-::slotted(img) { width: 100%; border-radius: 8px; }
-::slotted(.highlight) { color: red; }
-```
+> 📄 **Code ví dụ:** [`examples/03-slotted-selector.css`](examples/03-slotted-selector.css)
+
+> **Tóm gọn 1 câu:** `<slot>` là khe cắm nội dung của hộp kín Shadow DOM — khe thường nhận mọi thứ, khe có tên chỉ nhận đúng thẻ đánh tên, khe trống thì hiện fallback.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này dẫn tới các file ví dụ về slot: card component, nhiều named slots, và fallback content.
+
 ### Card component với slot
-```js
-// custom-element.js
-class MyCard extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: block; border: 1px solid #ccc; border-radius: 8px; }
-        .card { padding: 16px; }
-        ::slotted(img) { width: 100%; border-radius: 8px 8px 0 0; }
-      </style>
-      <div class="card">
-        <slot name="media"></slot>
-        <slot></slot>
-      </div>
-    `;
-  }
-}
-customElements.define("my-card", MyCard);
-```
-```html
-<my-card>
-  <img slot="media" src="photo.jpg" alt="Photo">
-  <h3>Card Title</h3>
-  <p>Card body content goes here.</p>
-</my-card>
-```
+> 📄 **Code ví dụ:** [`examples/04-card-component-voi-slot.js`](examples/04-card-component-voi-slot.js)
+> 📄 **Code ví dụ:** [`examples/05-card-component-voi-slot.html`](examples/05-card-component-voi-slot.html)
 
 ### Multiple named slots
-```js
-this.attachShadow({ mode: "open" }).innerHTML = `
-  <header><slot name="header"></slot></header>
-  <main><slot></slot></main>
-  <footer><slot name="footer"></slot></footer>
-`;
-```
+> 📄 **Code ví dụ:** [`examples/06-multiple-named-slots.js`](examples/06-multiple-named-slots.js)
 
 ### Slot với fallback content
-```js
-shadow.innerHTML = `
-  <div class="container">
-    <slot>
-      <p>No content provided — showing fallback</p>
-    </slot>
-  </div>
-`;
-// Nếu light DOM empty → fallback hiện ra
-// Nếu light DOM có content → content project vào slot
-```
+> 📄 **Code ví dụ:** [`examples/07-slot-voi-fallback-content.js`](examples/07-slot-voi-fallback-content.js)
 
 ## ✅ Điểm mạnh
+
+Mục này tóm vì sao slot khiến component "mở cửa thông minh": kín style nhưng vẫn cho consumer tự do nội dung.
 
 1. **Component reusable** — consumer custom hóa phần content qua slot.
 2. **Giữ scope CSS của shadow DOM** — style nội bộ không bị ảnh hưởng bởi light DOM.
@@ -101,6 +52,8 @@ shadow.innerHTML = `
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là tập bẫy của slot: nội dung ai sở hữu, style ai áp, và những gì slot không làm được.
+
 1. **Slot không có `name` = default slot** — chứa content không đánh dấu `slot`.
 2. **Nhiều default slot cùng tên sẽ được hợp nhất (merged)** thành 1 slot — tất cả unlabeled content vào cùng default slot.
 3. **`::slotted(selector)`** chỉ áp dụng cho element trực tiếp trong slot, không recursive.
@@ -108,7 +61,11 @@ shadow.innerHTML = `
 5. **Slot chỉ project element, không project text trực tiếp** — text phải nằm trong element wrapper.
 6. **Dynamic slot content** — thêm/bớt slotted element sau khi component render cần manual update.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Nhớ nguyên tắc "nội dung của khách, khung của chủ": slot chỉ project element và giữ nguyên style của light DOM — muốn chỉnh phải qua `::slotted` và chỉ được một tầng sâu.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê các component hay dùng slot: card, modal, layout wrapper, button icon.
 
 1. **Card component** với header/body/footer linh hoạt.
 2. **Modal/dialog** có custom content — title, body, actions slots.
@@ -119,144 +76,25 @@ shadow.innerHTML = `
 
 ## 🎯 Ví dụ minh họa
 
+Mục này gồm năm ví dụ từ card component đến dashboard layout nhiều slot — mỗi ví dụ có cả file `.js` và `.html` để mở chạy ngay.
+
 ### Ví dụ 1: Card component với slot
-```js
-class MyCard extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: block; border: 1px solid #ccc; border-radius: 8px; overflow: hidden; }
-        .card { padding: 16px; }
-        ::slotted(img) { width: 100%; border-radius: 8px 8px 0 0; }
-      </style>
-      <div class="card">
-        <slot name="media"></slot>
-        <slot></slot>
-      </div>
-    `;
-  }
-}
-customElements.define("my-card", MyCard);
-```
-```html
-<my-card>
-  <img slot="media" src="photo.jpg" alt="Photo">
-  <h3>Card Title</h3>
-  <p>Card body content goes here.</p>
-</my-card>
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-card-component-voi-slot.js`](examples/08-vi-du-1-card-component-voi-slot.js)
+> 📄 **Code ví dụ:** [`examples/09-vi-du-1-card-component-voi-slot.html`](examples/09-vi-du-1-card-component-voi-slot.html)
 
 ### Ví dụ 2: Modal với slots
-```js
-class Modal extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: block; }
-        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; }
-        .dialog { background: white; padding: 24px; border-radius: 8px; max-width: 500px; width: 90%; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .close { background: none; border: none; font-size: 24px; cursor: pointer; }
-        .footer { margin-top: 16px; text-align: right; }
-      </style>
-      <div class="overlay">
-        <div class="dialog">
-          <div class="header">
-            <slot name="title">Modal Title</slot>
-            <button class="close">×</button>
-          </div>
-          <div class="body"><slot></slot></div>
-          <div class="footer"><slot name="footer"></slot></div>
-        </div>
-      </div>
-    `;
-    
-    this.shadowRoot.querySelector('.close').addEventListener('click', () => {
-      this.close();
-    });
-  }
-  
-  close() { this.style.display = 'none'; }
-}
-customElements.define('app-modal', Modal);
-```
-```html
-<app-modal>
-  <h2 slot="title">Confirm Action</h2>
-  <p>Are you sure you want to proceed?</p>
-  <div slot="footer">
-    <button>Cancel</button>
-    <button>Confirm</button>
-  </div>
-</app-modal>
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-2-modal-voi-slots.js`](examples/10-vi-du-2-modal-voi-slots.js)
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-modal-voi-slots.html`](examples/11-vi-du-2-modal-voi-slots.html)
 
 ### Ví dụ 3: Button với icon slot
-```js
-class IconBtn extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: inline-block; }
-        button { display: flex; align-items: center; gap: 8px; padding: 8px 16px; border: none; border-radius: 4px; background: #007bff; color: white; cursor: pointer; }
-        ::slotted(svg) { width: 16px; height: 16px; fill: currentColor; }
-      </style>
-      <button><slot name="icon"></slot><slot></slot></button>
-    `;
-  }
-}
-customElements.define('icon-btn', IconBtn);
-```
-```html
-<icon-btn>
-  <svg slot="icon" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/></svg>
-  Save
-</icon-btn>
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-button-voi-icon-slot.js`](examples/12-vi-du-3-button-voi-icon-slot.js)
+> 📄 **Code ví dụ:** [`examples/13-vi-du-3-button-voi-icon-slot.html`](examples/13-vi-du-3-button-voi-icon-slot.html)
 
 ### Ví dụ 4: Fallback content trong slot
-```js
-class Panel extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: block; border: 1px solid #ddd; padding: 16px; }
-        .empty { color: #999; font-style: italic; }
-      </style>
-      <div>
-        <slot>
-          <p class="empty">No content — showing empty state</p>
-        </slot>
-      </div>
-    `;
-  }
-}
-customElements.define('panel', Panel);
-// <panel></panel> → show empty state
-// <panel><p>Custom</p></panel> → show custom content
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-4-fallback-content-trong-slot.js`](examples/14-vi-du-4-fallback-content-trong-slot.js)
 
 ### Ví dụ 5: Multiple named slots — Dashboard layout
-```js
-class Dashboard extends HTMLElement {
-  connectedCallback() {
-    this.attachShadow({ mode: "open" }).innerHTML = `
-      <style>
-        :host { display: grid; grid-template-columns: 200px 1fr; grid-template-rows: 60px 1fr 40px; height: 100vh; }
-        header { grid-column: 1 / -1; background: #333; color: white; padding: 0 16px; display: flex; align-items: center; }
-        aside { background: #f5f5f5; padding: 16px; }
-        main { padding: 16px; overflow: auto; }
-        footer { grid-column: 1 / -1; background: #333; color: white; padding: 0 16px; display: flex; align-items: center; justify-content: flex-end; }
-      </style>
-      <header><slot name="header"></slot></header>
-      <aside><slot name="sidebar"></slot></aside>
-      <main><slot></slot></main>
-      <footer><slot name="footer"></slot></footer>
-    `;
-  }
-}
-customElements.define('dashboard-layout', Dashboard);
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-5-multiple-named-slots-dashboard-layout.js`](examples/15-vi-du-5-multiple-named-slots-dashboard-layout.js)
 
 ## 🔗 Liên kết chéo
 

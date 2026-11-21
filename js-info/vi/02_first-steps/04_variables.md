@@ -4,18 +4,20 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Hầu hết thời gian, một ứng dụng JavaScript cần làm việc với thông tin. Đây là hai ví dụ:
+Phần lớn ứng dụng JavaScript đều phải làm việc với thông tin. Ví dụ thế này:
 
-1. Một cửa hàng trực tuyến – thông tin có thể bao gồm hàng hóa đang được bán và một giỏ hàng.
-2. Một ứng dụng chat – thông tin có thể bao gồm người dùng, tin nhắn, và nhiều hơn nữa.
+1. Một cửa hàng trực tuyến – thông tin là danh sách hàng hóa đang bán và giỏ hàng của khách.
+2. Một ứng dụng chat – thông tin là danh sách người dùng, tin nhắn, và còn nhiều thứ khác.
 
-Biến được sử dụng để lưu trữ thông tin này.
+Vậy làm sao để "cất" những thông tin đó trong code? Ta dùng biến. Hãy hình dung biến như cái hộp đựng đồ: nhãn dán là tên, còn đồ bên trong là giá trị.
 
 ## [Một biến](#a-variable)
 
-Một [biến](https://en.wikipedia.org/wiki/Variable_(computer_science)) là một “bộ nhớ được đặt tên” cho dữ liệu. Chúng ta có thể sử dụng biến để lưu trữ data, visitor và data khác.
+Mục này dạy cách tạo ra "cái hộp" chứa dữ liệu. Đây là kỹ năng bạn sẽ dùng trong gần như mọi dòng code sau này.
 
-Để tạo một biến trong JavaScript, sử dụng từ khóa `let`.
+Một [biến](https://en.wikipedia.org/wiki/Variable_(computer_science)) là "chỗ chứa dữ liệu có gắn tên". Ta có thể dùng biến để chứa bất cứ thứ gì: số, chữ, danh sách khách truy cập...
+
+Để tạo một biến trong JavaScript, dùng từ khóa `let`. Từ khóa là từ "đặc biệt" mà ngôn ngữ dành sẵn từ trước, giống biển báo giao thông vậy.
 
 Câu lệnh dưới đây tạo ra (nói cách khác: *khai báo*) một biến với tên “message”:
 
@@ -23,7 +25,7 @@ Câu lệnh dưới đây tạo ra (nói cách khác: *khai báo*) một biến 
 let message;
 ```
 
-Bây giờ, chúng ta có thể đặt một số data vào nó bằng cách sử dụng toán tử gán `=`:
+Bây giờ, ta bỏ dữ liệu vào hộp bằng toán tử gán `=`. Lưu ý: dấu `=` ở đây không phải "bằng nhau" như trong toán, mà nghĩa là "bỏ vào hộp":
 
 ```
 let message;
@@ -31,7 +33,7 @@ let message;
 message = 'Hello'; // lưu trữ chuỗi 'Hello' trong biến có tên message
 ```
 
-Chuỗi giờ được lưu vào vùng nhớ liên kết với biến. Chúng ta có thể truy cập nó bằng cách sử dụng tên biến:
+Chuỗi giờ nằm trong vùng nhớ gắn với biến. Muốn lấy ra, chỉ cần gọi tên biến:
 
 ```
 let message;
@@ -40,7 +42,7 @@ message = 'Hello!';
 alert(message); // hiển thị nội dung biến
 ```
 
-Để ngắn gọn, chúng ta có thể kết hợp khai báo biến và gán vào một dòng đơn:
+Để gọn, ta có thể khai báo và gán giá trị trong cùng một dòng:
 
 ```
 let message = 'Hello!'; // định nghĩa biến và gán giá trị
@@ -48,15 +50,15 @@ let message = 'Hello!'; // định nghĩa biến và gán giá trị
 alert(message); // Hello!
 ```
 
-Chúng ta cũng có thể khai báo nhiều biến trong một dòng:
+Ta cũng có thể khai báo nhiều biến trên một dòng:
 
 ```
 let user = 'John', age = 25, message = 'Hello';
 ```
 
-Điều đó có vẻ ngắn hơn, nhưng chúng ta không khuyến nghị điều đó. Để có khả năng đọc tốt hơn, xin hãy sử dụng một dòng cho mỗi biến.
+Trông ngắn hơn đấy, nhưng đừng làm vậy. Mỗi biến một dòng thì dễ đọc hơn nhiều.
 
-Biến nhiều dòng dài hơn một chút, nhưng dễ đọc hơn:
+Viết nhiều dòng thì dài hơn chút, nhưng dễ đọc:
 
 ```
 let user = 'John';
@@ -80,31 +82,35 @@ let user = 'John'
   , message = 'Hello';
 ```
 
-Về mặt kỹ thuật, tất cả các biến thể này làm cùng một điều. Vì vậy, đó là vấn đề của sở thích cá nhân và thẩm mỹ.
+Về mặt kỹ thuật, các kiểu trên đều làm cùng một việc. Chọn kiểu nào là chuyện thẩm mỹ và sở thích cá nhân thôi.
 
 `var` thay vì `let`
 
-Trong các script cũ, bạn cũng có thể tìm thấy một từ khóa khác: `var` thay vì `let`:
+Trong các script cũ, bạn có thể gặp một từ khóa khác: `var` thay vì `let`:
 
 ```
 var message = 'Hello';
 ```
 
-Từ khóa `var` *gần như* giống như `let`. Nó cũng khai báo một biến nhưng theo một cách hơi khác, “cổ điển”.
+`var` *gần như* giống `let`. Nó cũng khai báo biến, nhưng theo kiểu "cổ điển" hơn một chút.
 
-Có những sự khác biệt tinh tế giữa `let` và `var`, nhưng chúng không quan trọng đối với chúng ta lúc này. Chúng ta sẽ đề cập chi tiết trong chương [Cũ "var"](/var).
+Hai từ này có vài khác biệt nhỏ, nhưng lúc này chưa cần quan tâm. Ta sẽ nói kỹ trong chương [Cũ "var"](/var).
+
+> **Tóm gọn 1 câu:** Biến là "hộp có nhãn" chứa dữ liệu — tạo bằng `let`, bỏ dữ liệu vào bằng `=`, và nên mỗi biến một dòng cho dễ đọc.
 
 ## [Một phép tương tự thực tế](#a-real-life-analogy)
 
-Chúng ta có thể dễ dàng hiểu khái niệm về một “biến” nếu chúng ta tưởng tượng nó là một “hộp” cho dữ liệu, với một nhãn dán có tên duy nhất trên đó.
+Mục này giải thích rõ hơn ý nghĩa "biến" bằng một ví dụ đời thường. Hiểu được phép so sánh này, bạn sẽ không bao giờ nhầm lẫn về nó nữa.
 
-Ví dụ, biến `message` có thể được tưởng tượng như một hộp được gắn nhãn `"message"` với giá trị `"Hello!"` bên trong:
+Ta dễ hình dung "biến" nếu tưởng tượng nó là một "hộp" đựng dữ liệu, với nhãn dán có tên riêng trên đó.
+
+Ví dụ, biến `message` là một hộp dán nhãn `"message"`, bên trong chứa giá trị `"Hello!"`:
 
 ![](/article/variables/variable.svg)
 
-Chúng ta có thể đặt bất kỳ giá trị nào vào hộp.
+Ta có thể bỏ bất kỳ giá trị nào vào hộp.
 
-Chúng ta cũng có thể thay đổi nó bao nhiêu lần tùy thích:
+Và thay đổi bao nhiêu lần tùy thích:
 
 ```
 let message;
@@ -116,11 +122,11 @@ message = 'World!'; // giá trị thay đổi
 alert(message);
 ```
 
-Khi giá trị thay đổi, dữ liệu cũ bị xóa khỏi biến:
+Khi giá trị thay đổi, dữ liệu cũ bị vứt ra khỏi hộp:
 
 ![](/article/variables/variable-change.svg)
 
-Chúng ta cũng có thể khai báo hai biến và sao chép dữ liệu từ biến này sang biến khác.
+Ta cũng có thể khai báo hai biến và chép dữ liệu từ biến này sang biến khác. Giống như đổ nước từ ly này sang ly vậy: nước ở cả hai nơi không mất đi, chỉ là có thêm bản sao.
 
 ```
 let hello = 'Hello world!';
@@ -137,9 +143,9 @@ alert(message); // Hello world!
 
 Khai báo hai lần gây lỗi
 
-Một biến chỉ nên được khai báo một lần.
+Một biến chỉ được khai báo một lần. Giống như mỗi nhà chỉ gắn một biển số — gắn thêm biển nữa là "tranh chấp" ngay.
 
-Việc khai báo lại cùng một biến là một lỗi:
+Khai báo lại cùng một biến là một lỗi:
 
 ```
 let message = "This";
@@ -148,21 +154,27 @@ let message = "This";
 let message = "That"; // SyntaxError: 'message' đã được khai báo
 ```
 
-Vì vậy, chúng ta nên khai báo một biến một lần và sau đó tham chiếu nó mà không có `let`.
+Vì vậy, hãy khai báo biến một lần, rồi sau đó dùng tên nó trực tiếp, không cần `let` nữa.
+
+> **Tóm gọn 1 câu:** Mỗi biến chỉ khai báo một lần — khai báo lại là lỗi ngay.
 
 Ngôn ngữ hàm
 
 Thú vị là có những ngôn ngữ được gọi là [thuần hàm](https://en.wikipedia.org/wiki/Purely_functional_programming) như [Haskell](https://en.wikipedia.org/wiki/Haskell), cấm thay đổi giá trị biến.
 
-Trong các ngôn ngữ như vậy, một khi giá trị được lưu “trong hộp”, nó ở đó mãi mãi. Nếu chúng ta cần lưu trữ cái gì đó khác, ngôn ngữ bắt chúng ta tạo một hộp mới (khai báo một biến mới). Chúng ta không thể tái sử dụng cái cũ.
+"Thuần hàm" nghĩa là sao? Đơn giản: một khi đồ đã bỏ vào hộp thì khóa hộp vĩnh viễn. Muốn chứa thứ khác? Phải lấy hộp mới (khai báo biến mới), không được tái sử dụng hộp cũ.
 
-Mặc dù có vẻ hơi kỳ lạ ở cái nhìn đầu tiên, các ngôn ngữ này khá có khả năng phát triển nghiêm túc. Hơn nữa, có những lĩnh vực như tính toán song song nơi hạn chế này mang lại lợi ích nhất định.
+Nghe kỳ kỳ nhưng các ngôn ngữ này phát triển nghiêm túc đấy. Thậm chí trong lĩnh vực tính toán song song, giới hạn này còn có lợi.
+
+> **Tóm gọn 1 câu:** Một số ngôn ngữ "thuần hàm" cấm đổi giá trị biến — hộp đã khóa thì phải lấy hộp mới.
 
 ## [Đặt tên biến](#variable-naming)
 
-Có hai hạn chế về tên biến trong JavaScript:
+Mục này nói về cách đặt tên biến sao cho hợp lệ và dễ hiểu. Đặt tên sai là lỗi ngay, còn đặt tên dở thì khổ cả team.
 
-1. Tên phải chứa chỉ chữ cái, chữ số, hoặc các ký hiệu `$` và `_`.
+JavaScript có hai giới hạn về tên biến:
+
+1. Tên chỉ được chứa chữ cái, chữ số, hoặc ký hiệu `$` và `_`.
 2. Ký tự đầu tiên không được là chữ số.
 
 Ví dụ về tên hợp lệ:
@@ -172,9 +184,9 @@ let userName;
 let test123;
 ```
 
-Khi tên chứa nhiều từ, [camelCase](https://en.wikipedia.org/wiki/CamelCase) được sử dụng phổ biến. Đó là: các từ đi sau nhau, với mỗi từ trừ từ đầu bắt đầu bằng chữ hoa: `myVeryLongName`.
+Khi tên chứa nhiều từ, [camelCase](https://en.wikipedia.org/wiki/CamelCase) được dùng phổ biến. Cách gọi vui nhé: giống bướu lạc đà — các từ nối nhau, mỗi từ (trừ từ đầu) viết hoa chữ đầu: `myVeryLongName`.
 
-Điều thú vị – ký hiệu dollar `'$'` và underscore `'_'` cũng có thể được sử dụng trong tên. Chúng là các ký tự thông thường, giống như chữ cái, không có ý nghĩa đặc biệt.
+Điều thú vị: ký hiệu dollar `'$'` và underscore `'_'` cũng dùng được trong tên. Chúng là ký tự bình thường như chữ cái, không có ý nghĩa gì đặc biệt.
 
 Các tên này hợp lệ:
 
@@ -195,22 +207,22 @@ let my-name; // dấu gạch ngang '-' không được phép trong tên
 
 Phân biệt chữ hoa/thường
 
-Các biến tên `apple` và `APPLE` là hai biến khác nhau.
+Các biến tên `apple` và `APPLE` là hai biến khác nhau. Giống như "Nam" và "NAM" là hai cách viết khác nhau vậy — máy tính phân biệt rất kỹ.
 
 Các ký tự không Latin được phép, nhưng không nên dùng
 
-Có thể sử dụng bất kỳ ngôn ngữ nào, bao gồm chữ cái Cyrillic, chữ Hán và vân vân, như thế này:
+Có thể dùng chữ của bất kỳ ngôn ngữ nào: chữ Cyrillic, chữ Hán, thậm chí tiếng Việt, như thế này:
 
 ```
 let имя = '...';
 let 我 = '...';
 ```
 
-Về mặt kỹ thuật, không có lỗi ở đây. Các tên như vậy được phép, nhưng có một quy ước quốc tế là sử dụng tiếng Anh trong tên biến. Ngay cả khi chúng ta đang viết một script nhỏ, nó có thể có một cuộc sống dài trước mắt. Người từ các quốc gia khác có thể cần đọc nó vào một lúc nào đó.
+Về mặt kỹ thuật, không có lỗi ở đây. Nhưng giới lập trình có quy ước quốc tế: dùng tiếng Anh cho tên biến. Script nhỏ cũng có thể sống lâu. Biết đâu một ngày ai đó ở nước khác phải đọc nó.
 
 Tên dành riêng
 
-Có một [danh sách các từ dành riêng](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#Keywords), không thể được sử dụng làm tên biến vì chúng được sử dụng bởi chính ngôn ngữ.
+Có một [danh sách các từ dành riêng](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Lexical_grammar#Keywords), không thể dùng làm tên biến vì ngôn ngữ đã "đặt chỗ" trước. Giống như ghế ưu tiên trên xe buýt: dù trống cũng không được ngồi.
 
 Ví dụ: `let`, `class`, `return`, và `function` là reserved.
 
@@ -223,7 +235,7 @@ let return = 5; // cũng không thể đặt tên là "return", lỗi!
 
 Một phép gán mà không có `use strict`
 
-Thông thường, chúng ta cần định nghĩa một biến trước khi sử dụng nó. Nhưng trong thời kỳ cũ, về mặt kỹ thuật có thể tạo một biến bằng cách gán giá trị mà không cần dùng `let`. Điều này vẫn hoạt động ngày nay nếu chúng ta không đặt `use strict` trong scripts của mình để duy trì tương thích với scripts cũ.
+Bình thường, ta phải khai báo biến trước khi dùng. Nhưng thời xưa, kỹ thuật có thể tạo biến chỉ bằng cách gán giá trị, không cần `let`. Cách này vẫn chạy được ngày nay nếu script không bật `use strict` — một "chế độ nghiêm khắc" để giữ tương thích với code cũ.
 
 ```
 // lưu ý: không có "use strict" trong ví dụ này
@@ -233,7 +245,7 @@ num = 5; // biến "num" được tạo nếu nó chưa tồn tại
 alert(num); // 5
 ```
 
-Đây là một practice xấu và sẽ gây lỗi trong chế độ strict:
+Đây là thói quen xấu và sẽ gây lỗi trong chế độ strict:
 
 ```
 "use strict";
@@ -241,15 +253,19 @@ alert(num); // 5
 num = 5; // lỗi: num không được định nghĩa
 ```
 
+> **Tóm gọn 1 câu:** Tên biến chỉ gồm chữ, số, `$`, `_`; không bắt đầu bằng số; phân biệt hoa/thường; và không được trùng từ dành riêng như `let`, `return`.
+
 ## [Hằng số](#constants)
 
-Để khai báo một biến hằng số (không đổi), sử dụng `const` thay vì `let`:
+Mục này giới thiệu `const` — cách tạo biến mà giá trị không bao giờ đổi. Dùng khi bạn muốn "niêm phong" một giá trị.
+
+Để khai báo một biến hằng số (không đổi), dùng `const` thay vì `let`:
 
 ```
 const myBirthday = '18.04.1982';
 ```
 
-Các biến được khai báo bằng `const` được gọi là “constants”. Chúng không thể được gán lại. Một nỗ lực làm như vậy sẽ gây lỗi:
+Biến khai báo bằng `const` được gọi là "constants" (hằng số). Không thể gán lại giá trị cho nó. Cố tình gán lại sẽ gây lỗi:
 
 ```
 const myBirthday = '18.04.1982';
@@ -257,15 +273,19 @@ const myBirthday = '18.04.1982';
 myBirthday = '01.01.2001'; // lỗi, không thể gán lại constant!
 ```
 
-Khi lập trình viên chắc chắn rằng một biến sẽ không bao giờ thay đổi, họ có thể khai báo nó bằng `const` để đảm bảo và truyền đạt điều đó với mọi người.
+Khi lập trình viên chắc chắn một biến sẽ không bao giờ đổi, họ dùng `const`. Vừa để "niêm phong" cho chắc, vừa để người đọc code hiểu ý ngay.
+
+> **Tóm gọn 1 câu:** `const` giống `let` nhưng giá trị bị "niêm phong" — gán lại là lỗi.
 
 ### [Constants viết hoa](#uppercase-constants)
 
-Có một practice phổ biến để sử dụng constants làm alias cho các giá trị khó nhớ được biết trước khi thực thi.
+Mục này giải thích quy ước viết HOA các hằng số, và quan trọng hơn: khi nào thì nên viết hoa.
 
-Các constants như vậy được đặt tên bằng chữ cái viết hoa và underscore.
+Có một thói quen phổ biến: dùng constants làm bí danh (alias) cho những giá trị khó nhớ, đã biết trước trước khi chương trình chạy.
 
-Ví dụ, hãy tạo constants cho màu sắc theo định dạng “web” (hex):
+Các constants như vậy được đặt tên bằng chữ IN HOA và dấu gạch dưới.
+
+Ví dụ, tạo constants cho màu sắc theo định dạng "web" (hex):
 
 ```
 const COLOR_RED = "#F00";
@@ -284,9 +304,9 @@ Lợi ích:
 - Rất dễ đánh nhầm `"#FF7F00"` hơn là `COLOR_ORANGE`.
 - Khi đọc mã, `COLOR_ORANGE` có ý nghĩa hơn nhiều so với `#FF7F00`.
 
-Khi nào nên sử dụng chữ hoa cho một constant và khi nào nên đặt tên bình thường? Hãy làm rõ điều đó.
+Vậy khi nào thì viết hoa một constant, khi nào đặt tên bình thường?
 
-Việc là một “constant” chỉ có nghĩa là giá trị của biến không bao giờ thay đổi. Nhưng một số constants được biết trước khi thực thi (như giá trị hex cho màu đỏ) và một số constants được *tính toán* trong thời gian chạy, trong quá trình thực thi, nhưng không thay đổi sau khi gán lần đầu.
+Là "constant" chỉ có nghĩa là giá trị không bao giờ đổi. Nhưng có hai loại: loại được biết trước khi chạy (như mã hex màu đỏ), và loại được *tính toán* trong lúc chạy nhưng không đổi sau lần gán đầu.
 
 Ví dụ:
 
@@ -294,52 +314,58 @@ Ví dụ:
 const pageLoadTime = /* thời gian trang web tải */;
 ```
 
-Giá trị của `pageLoadTime` không được biết trước khi trang tải, vì vậy nó được đặt tên bình thường. Nhưng nó vẫn là một constant vì nó không thay đổi sau khi gán.
+Giá trị của `pageLoadTime` không ai biết trước khi trang tải xong, nên đặt tên bình thường. Nhưng nó vẫn là constant vì không đổi sau khi gán.
 
-Nói cách khác, constants tên viết hoa chỉ được sử dụng như các alias cho các giá trị “hard-coded”.
+Nói cách khác: constants viết hoa chỉ dùng làm bí danh cho các giá trị "hard-coded" — tức giá trị viết cứng ngay trong code.
+
+> **Tóm gọn 1 câu:** Viết HOA chỉ dành cho hằng số biết trước khi chạy (hard-coded); hằng tính toán lúc chạy thì đặt tên thường.
 
 ## [Đặt tên đúng](#name-things-right)
 
-Nói về biến, có một thứ cực kỳ quan trọng nữa.
+Mục này nói về kỹ năng "mềm" nhưng quan trọng bậc nhất: đặt tên biến có ý nghĩa. Tên tốt giúp bạn (và đồng nghiệp) đọc code như đọc tiếng mẹ đẻ.
 
-Tên biến nên có ý nghĩa rõ ràng, mô tả data mà nó lưu trữ.
+Tên biến nên rõ nghĩa, mô tả đúng dữ liệu mà nó chứa.
 
-Đặt tên biến là một trong những kỹ năng quan trọng và phức tạp nhất trong lập trình. Một cái nhìn thoáng qua vào tên biến có thể tiết lộ mã nào được viết bởi người mới so với nhà phát triển có kinh nghiệm.
+Đặt tên biến là một trong những kỹ năng quan trọng và khó nhất trong lập trình. Nhìn tên biến thôi là biết code do người mới hay người có kinh nghiệm viết.
 
-Trong một dự án thực tế, hầu hết thời gian được dành để sửa đổi và mở rộng cơ sở mã hiện có hơn là viết cái gì đó hoàn toàn mới từ đầu. Khi chúng ta quay lại một số mã sau khi làm gì đó trong một lúc, sẽ dễ dàng hơn để tìm thông tin được gắn nhãn tốt. Hay nói cách khác, khi các biến có tên tốt.
+Trong dự án thực tế, phần lớn thời gian dành để sửa và mở rộng code có sẵn, chứ không phải viết mới từ đầu. Khi quay lại một đoạn code sau thời gian dài, code có nhãn dán rõ ràng sẽ dễ tìm thông tin hơn nhiều. Nói cách khác: khi các biến có tên tốt.
 
-Xin hãy dành thời gian nghĩ về tên đúng cho một biến trước khi khai báo nó. Làm như vậy sẽ trả lại cho bạn rất nhiều.
+Hãy dành thời gian nghĩ tên đúng cho biến trước khi khai báo. Công sức bỏ ra sẽ được đền đáp xứng đáng.
 
-Một số quy tắc nên tuân theo là:
+Một số quy tắc nên tuân theo:
 
-- Sử dụng tên dễ đọc như `userName` hoặc `shoppingCart`.
-- Tránh viết tắt hoặc tên ngắn như `a`, `b`, và `c`, trừ khi bạn biết mình đang làm gì.
-- Làm cho tên mô tả và súc tích nhất có thể. Ví dụ về tên xấu là `data` và `value`. Những tên này không nói gì. Chỉ ổn khi sử dụng chúng nếu ngữ cảnh của mã làm cho nó đặc biệt rõ ràng biến đang tham chiếu đến data hoặc giá trị nào.
-- Đồng ý về các thuật ngữ trong đội của bạn và trong tâm trí bạn. Nếu một visitor của trang web được gọi là “user” thì chúng ta nên đặt tên các biến liên quan là `currentUser` hoặc `newUser` thay vì `currentVisitor` hoặc `newManInTown`.
+- Dùng tên dễ đọc như `userName` hoặc `shoppingCart`.
+- Tránh viết tắt hoặc tên ngắn như `a`, `b`, `c`, trừ khi bạn biết mình đang làm gì.
+- Tên nên mô tả và gọn gàng nhất có thể. Tên xấu điển hình là `data` và `value` — chúng không nói lên điều gì cả. Chỉ chấp nhận được khi ngữ cảnh code khiến điều đó quá hiển nhiên.
+- Thống nhất thuật ngữ trong team và trong đầu bạn. Nếu khách truy cập trang được gọi là "user" thì đặt tên biến là `currentUser` hoặc `newUser`, đừng đặt `currentVisitor` hay `newManInTown`.
 
-Nghe có vẻ đơn giản? Đúng vậy, nhưng tạo tên biến mô tả và súc tích trong thực tế không đơn giản. Hãy thử sức.
+Nghe đơn giản? Đúng vậy, nhưng đặt tên biến vừa mô tả vừa gọn trong thực tế lại không dễ chút nào. Hãy thử sức.
 
 Tái sử dụng hay tạo mới?
 
-Và lưu ý cuối cùng. Có một số lập trình viên lười biếng, thay vì khai báo biến mới, có xu hướng tái sử dụng các biến hiện có.
+Và lưu ý cuối cùng. Có những lập trình viên lười: thay vì khai báo biến mới, họ tái sử dụng biến cũ sẵn có.
 
-Kết quả là, các biến của họ giống như những hộp mà mọi người némthứ thứ vào mà không thay đổi nhãn dán của chúng. Bên trong hộp giờ là gì? Ai biết? Chúng ta cần đến gần hơn và kiểm tra.
+Hậu quả: biến của họ giống những chiếc hộp mà ai cũng ném đồ vào mà không đổi nhãn dán. Bên trong giờ có gì? Ai biết? Phải đến gần mà lục lọi.
 
-Những lập trình viên này tiết kiệm một chút về khai báo biến nhưng mất nhiều hơn gấp mười lần khi debug.
+Những lập trình viên này tiết kiệm được tí chút khi khai báo, nhưng mất gấp mười lần khi debug.
 
-Một biến extra là tốt, không phải xấu.
+Một biến thừa là tốt, không phải xấu.
 
-Minifiers và trình duyệt hiện đại tối ưu hóa mã đủ tốt, vì vậy nó sẽ không tạo ra vấn đề hiệu suất. Sử dụng các biến khác nhau cho các giá trị khác nhau thậm chí có thể giúp động cơ tối ưu hóa mã của bạn.
+Các minifier và trình duyệt hiện đại tối ưu code rất tốt, nên không lo hiệu suất. Thậm chí dùng biến khác nhau cho giá trị khác nhau còn giúp engine tối ưu code của bạn tốt hơn.
+
+> **Tóm gọn 1 câu:** Đặt tên biến rõ nghĩa, đừng tái sử dụng lung tung — biến thừa rẻ hơn bug nhiều.
 
 ## [Tổng kết](#summary)
 
-Chúng ta có thể khai báo biến để lưu trữ data bằng cách sử dụng các từ khóa `var`, `let`, hoặc `const`.
+Ta có thể khai báo biến để chứa dữ liệu bằng các từ khóa `var`, `let`, hoặc `const`.
 
-- `let` – là khai báo biến hiện đại.
-- `var` – là khai báo biến cổ điển. Thông thường chúng ta không sử dụng nó, nhưng chúng ta sẽ đề cập đến các điểm tinh tế khác với `let` trong chương [Cũ "var"](/var), phòng trường hợp bạn cần chúng.
+- `let` – là cách khai báo biến hiện đại.
+- `var` – là cách khai báo biến cổ điển. Thường ta không dùng nó, nhưng ta sẽ nói các điểm khác nhau tinh tế với `let` trong chương [Cũ "var"](/var), phòng khi bạn cần.
 - `const` – giống như `let`, nhưng giá trị của biến không thể thay đổi.
 
-Biến nên được đặt tên theo cách cho phép chúng ta dễ dàng hiểu bên trong là gì.
+Biến nên được đặt tên sao cho nhìn vào là hiểu ngay bên trong chứa gì.
+
+> **Tóm gọn 1 câu:** Dùng `let` cho biến thường, `const` cho giá trị không đổi, `var` chỉ gặp trong code cũ — và hãy đặt tên rõ nghĩa.
 
 ---
 
@@ -372,6 +398,8 @@ admin = name;
 alert( admin ); // "John"
 ```
 
+> **Tóm gọn 1 câu:** Khai báo hai biến, gán `"John"` cho `name`, rồi chép `name` sang `admin` — sao chép giá trị chứ không phải "liên kết" hai biến.
+
 ### [Đặt tên đúng](#giving-the-right-name)
 
 mức độ quan trọng: 3
@@ -391,7 +419,9 @@ Rất đơn giản:
 let ourPlanetName = "Earth";
 ```
 
-Lưu ý, chúng ta có thể sử dụng tên ngắn hơn `planet`, nhưng nó có thể không rõ ràng hành tinh nào mà nó đề cập đến. Tốt hơn nên diễn đạt rõ ràng. Ít nhất là cho đến khi biến quá dài.
+Lưu ý: ta có thể dùng tên ngắn hơn là `planet`, nhưng sẽ không rõ hành tinh nào. Nên diễn đạt rõ ràng, ít nhất là cho đến khi tên quá dài.
+
+> **Tóm gọn 1 câu:** Đặt tên đầy đủ `ourPlanetName` cho khỏi mơ hồ, dù hơi dài.
 
 Tên của người truy cập hiện tại
 
@@ -401,11 +431,13 @@ Tên của người truy cập hiện tại
 let currentUserName = "John";
 ```
 
-Một lần nữa, chúng ta có thể rút ngắn thành `userName` nếu chúng ta biết chắc chắn rằng người dùng là hiện tại.
+Một lần nữa, ta có thể rút ngắn thành `userName` nếu chắc chắn rằng người dùng là "hiện tại".
 
-Trình soạn thảo hiện đại và autocomplete làm cho các tên biến dài dễ viết. Đừng tiết kiệm chúng. Một tên có 3 từ là ổn.
+Trình soạn thảo hiện đại và autocomplete giúp viết tên biến dài rất dễ. Đừng tiếc chúng. Tên có 3 từ là ổn.
 
-Và nếu trình soạn thảo của bạn không có autocompletion đúng cách, hãy lấy [một trình mới](/code-editors).
+Còn nếu trình soạn thảo của bạn không có autocompletion tử tế, hãy lấy [một trình mới](/code-editors).
+
+> **Tóm gọn 1 câu:** `currentUserName` nói rõ "người dùng hiện tại" — rõ nghĩa hơn hẳn `userName` chung chung.
 
 ### [Const viết hoa?](#uppercase-const)
 
@@ -419,11 +451,11 @@ const birthday = '18.04.1982';
 const age = someCode(birthday);
 ```
 
-Ở đây chúng ta có một constant `birthday` cho ngày sinh, và cũng constant `age`.
+Ở đây ta có constant `birthday` cho ngày sinh, và constant `age`.
 
-`age` được tính toán từ `birthday` bằng cách sử dụng `someCode()`, có nghĩa là một lệnh gọi hàm mà chúng ta chưa giải thích (sớm thôi!), nhưng chi tiết không quan trọng ở đây, điểm là `age` được tính toán theo cách nào đó dựa trên `birthday`.
+`age` được tính từ `birthday` bằng `someCode()` — tức một lệnh gọi hàm mà ta chưa giải thích (sớm thôi!). Chi tiết không quan trọng, điểm mấu chốt là `age` được tính từ `birthday` theo cách nào đó.
 
-Có nên sử dụng chữ hoa cho `birthday` không? Cho `age` không? Hay cho cả hai?
+Có nên viết hoa `birthday` không? Còn `age`? Hay cả hai?
 
 ```
 const BIRTHDAY = '18.04.1982'; // viết hoa birthday?
@@ -433,8 +465,10 @@ const AGE = someCode(BIRTHDAY); // viết hoa age?
 
 lời giải
 
-Chúng ta thường sử dụng chữ hoa cho các constants “hard-coded”. Hay nói cách khác, khi giá trị được biết trước khi thực thi và được viết trực tiếp vào mã.
+Ta thường viết hoa cho các constants "hard-coded". Nói cách khác: khi giá trị đã biết trước khi chạy và được viết cứng ngay vào code.
 
-Trong mã này, `birthday` chính xác là như vậy. Vì vậy, chúng ta có thể sử dụng chữ hoa cho nó.
+Trong mã này, `birthday` chính là như vậy. Nên có thể viết hoa nó.
 
-Ngược lại, `age` được đánh giá trong thời gian chạy. Hôm nay chúng ta có một age, một năm sau chúng ta sẽ có một age khác. Nó là constant theo nghĩa là nó không thay đổi trong quá trình thực thi mã. Nhưng nó “ít là constant” hơn `birthday`: nó được tính toán, vì vậy chúng ta nên giữ chữ thường cho nó.
+Ngược lại, `age` được tính lúc chạy. Hôm nay một age, năm sau một age khác. Nó vẫn là constant theo nghĩa không đổi trong lúc chạy code. Nhưng nó "ít constant hơn" `birthday`: nó phải tính toán, nên giữ chữ thường.
+
+> **Tóm gọn 1 câu:** `BIRTHDAY` viết hoa vì là giá trị cứng; `age` tính lúc chạy nên giữ chữ thường.

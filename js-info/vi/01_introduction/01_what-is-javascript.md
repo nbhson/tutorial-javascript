@@ -10,7 +10,11 @@ Hãy cùng tìm hiểu xem JavaScript có gì đặc biệt, chúng ta có thể
 
 *JavaScript* ban đầu được tạo ra để "làm cho các trang web sống động".
 
+Hãy hình dung trang web như một căn phòng chỉ có bàn ghế tĩnh (HTML) và sơn tường (CSS) — JavaScript chính là thứ thắp đèn, kéo rèm và phản ứng khi bạn gõ cửa.
+
 Các chương trình trong ngôn ngữ này được gọi là *kịch bản* (scripts). Chúng có thể được viết trực tiếp trong HTML của trang web và chạy tự động khi trang được tải.
+
+> **Tóm gọn 1 câu:** JavaScript là "người dẫn chương trình" của trang web — viết dạng văn bản thuần, chạy ngay khi trang tải, không cần biên dịch trước.
 
 Các kịch bản được cung cấp và thực thi dưới dạng văn bản thuần túy. Chúng không cần chuẩn bị đặc biệt hoặc biên dịch để chạy.
 
@@ -46,6 +50,8 @@ Trình thông dịch áp dụng các phép tối ưu hóa ở mỗi bước củ
 
 ## [JavaScript trong trình duyệt có thể làm được những gì?](#what-can-in-browser-javascript-do)
 
+Mục này nói về "phạm vi hoạt động" của JavaScript trong trình duyệt — đọc để biết nó được phép chạm vào đâu: trang web, hành động người dùng, và máy chủ.
+
 JavaScript hiện đại là một ngôn ngữ lập trình "an toàn". Nó không cung cấp quyền truy cập cấp thấp vào bộ nhớ hoặc CPU, vì ban đầu nó được tạo ra cho các trình duyệt không yêu cầu điều đó.
 
 Khả năng của JavaScript phụ thuộc rất nhiều vào môi trường mà nó chạy trong. Ví dụ, [Node.js](https://wikipedia.org/wiki/Node.js) hỗ trợ các hàm cho phép JavaScript đọc/ghi các file tùy ý, thực hiện các yêu cầu mạng, v.v.
@@ -61,6 +67,8 @@ Ví dụ, JavaScript trong trình duyệt có thể:
 - Ghi nhớ dữ liệu ở phía máy khách ("local storage").
 
 ## [JavaScript trong trình duyệt KHÔNG THỂ làm được những gì?](#what-can-t-in-browser-javascript-do)
+
+Mục này nói về "hàng rào an toàn" của trình duyệt — đọc để hiểu vì sao trang web không thể tùy tiện đọc ổ cứng hay đánh tráo tab của bạn.
 
 Khả năng của JavaScript trong trình duyệt bị giới hạn để bảo vệ sự an toàn của người dùng. Mục tiêu là ngăn chặn một trang web độc hại truy cập thông tin cá nhân hoặc làm hỏng dữ liệu của người dùng.
 
@@ -84,6 +92,8 @@ Ví dụ về các hạn chế như vậy bao gồm:
 
 Các hạn chế như vậy không tồn tại nếu JavaScript được sử dụng bên ngoài trình duyệt, ví dụ như trên máy chủ. Các trình duyệt hiện đại cũng cho phép các plugin/mở rộng có thể yêu cầu quyền mở rộng.
 
+> **Tóm gọn 1 câu:** Trong trình duyệt, JavaScript như khách được mời vào nhà — làm được nhiều thứ trong phòng, nhưng khóa tủ (file), khóa phòng khác (tab) và có chủ nhà (người dùng) phải đồng ý mới được mở camera.
+
 ## [Điều gì khiến JavaScript trở nên độc đáo?](#what-makes-javascript-unique)
 
 Có ít nhất *ba* điều tuyệt vời về JavaScript:
@@ -99,6 +109,8 @@ JavaScript là công nghệ trình duyệt duy nhất kết hợp cả ba điề
 Tuy nhiên, JavaScript có thể được sử dụng để tạo máy chủ, ứng dụng di động, v.v.
 
 ## [Các ngôn ngữ "phía trên" JavaScript](#languages-over-javascript)
+
+Mục này nói về các ngôn ngữ "nước rút" cho JavaScript — đọc để biết vì sao người ta lại viết TypeScript, Dart... rồi mới chuyển sang JavaScript.
 
 Cú pháp của JavaScript không phù hợp với nhu cầu của mọi người. Những người khác nhau muốn có các tính năng khác nhau.
 
@@ -118,6 +130,8 @@ Ví dụ về các ngôn ngữ như vậy:
 - [Kotlin](https://kotlinlang.org/docs/reference/js-overview.html) là một ngôn ngữ lập trình hiện đại, súc tích và an toàn có thể nhắm đến trình duyệt hoặc Node.
 
 Còn nhiều hơn thế. Tất nhiên, ngay cả khi chúng ta sử dụng một trong các ngôn ngữ được chuyển đổi này, chúng ta cũng nên biết JavaScript để thực sự hiểu những gì chúng ta đang làm.
+
+> **Tóm gọn 1 câu:** Các "siêu ngôn ngữ" như TypeScript chỉ là lớp áo ngoài — cuối cùng vẫn phải "lột" thành JavaScript mới chạy được, nên hiểu JS gốc vẫn là kỹ năng gốc.
 
 ## [Tóm tắt](#summary)
 

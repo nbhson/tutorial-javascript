@@ -4,15 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-`ArrayBuffer` và các view là một phần của tiêu chuẩn ECMA, một phần của JavaScript.
+Mục này giới thiệu `Blob` — công cụ bạn cần khi làm việc với file trong trình duyệt: tải lên, tải xuống, hiển thị ảnh.
 
-Trong trình duyệt, có các đối tượng cấp cao hơn bổ sung, được mô tả trong [File API](https://www.w3.org/TR/FileAPI/), đặc biệt là `Blob`.
+`ArrayBuffer` và các view là phần của tiêu chuẩn ECMA, tức là thuộc "lõi" JavaScript.
 
-`Blob` bao gồm một chuỗi `type` tùy chọn (thường là MIME-type), cộng với `blobParts` – một dãy các đối tượng `Blob` khác, chuỗi và `BufferSource`.
+Còn trong trình duyệt, có những đối tượng bậc cao hơn, mô tả trong [File API](https://www.w3.org/TR/FileAPI/), nổi bật nhất là `Blob`.
+
+`Blob` là gì? Hãy hình dung nó như một cái hộp đựng đồ nhị phân, kèm nhãn mác: bên trong có chuỗi `type` tùy chọn (thường là MIME-type — kiểu "hàng gì đây", ví dụ `image/png`), cộng với `blobParts` – dãy các `Blob` khác, chuỗi và `BufferSource`.
 
 ![](/article/blob/blob.svg)
 
-Cú pháp constructor là:
+Cú pháp constructor như sau:
 
 ```
 new Blob(blobParts, options);
@@ -21,9 +23,9 @@ new Blob(blobParts, options);
 - **`blobParts`** là mảng các giá trị `Blob`/`BufferSource`/`String`.
 - **`options`** đối tượng tùy chọn:
   - **`type`** – kiểu `Blob`, thường là MIME-type, ví dụ `image/png`,
-  - **`endings`** – xem có chuyển đổi dấu xuống dòng để làm cho `Blob` phù hợp với newline hiện tại của OS (`\r\n` hoặc `\n`) hay không. Mặc định là `"transparent"` (không làm gì), nhưng cũng có thể là `"native"` (chuyển đổi).
+  - **`endings`** – có chuyển dấu xuống dòng cho khớp chuẩn của hệ điều hành (`\r\n` hoặc `\n`) không. Mặc định là `"transparent"` (thôi khỏi), hoặc `"native"` (làm giúp tôi).
 
-Ví dụ:
+Ví dụ cụ thể:
 
 ```
 // tạo Blob từ một chuỗi
@@ -38,7 +40,7 @@ let hello = new Uint8Array([72, 101, 108, 108, 111]); // "Hello" ở dạng nh�
 let blob = new Blob([hello, ' ', 'world'], {type: 'text/plain'});
 ```
 
-Chúng ta có thể trích xuất các slice của `Blob` với:
+Cần một "miếng" của Blob? Dùng slice để cắt:
 
 ```
 blob.slice([byteStart], [byteEnd], [contentType]);
@@ -46,23 +48,27 @@ blob.slice([byteStart], [byteEnd], [contentType]);
 
 - **`byteStart`** – byte bắt đầu, mặc định là 0.
 - **`byteEnd`** – byte cuối (không bao gồm, mặc định tới cuối).
-- **`contentType`** – `type` của blob mới, mặc định cùng với nguồn.
+- **`contentType`** – `type` của blob mới, mặc định giống blob gốc.
 
-Các đối số tương tự như `array.slice`, số âm cũng được chấp nhận.
+Các đối số hoạt động như `array.slice`, số âm cũng nhận luôn.
 
-Đối tượng `Blob` không thể thay đổi
+Một điểm hay ho: `Blob` không thể thay đổi.
 
-Chúng ta không thể thay đổi dữ liệu trực tiếp trong một `Blob`, nhưng chúng ta có thể cắt các phần của `Blob`, tạo các đối tượng `Blob` mới từ chúng, trộn chúng vào một `Blob` mới và cứ thế.
+Ta không thể sửa dữ liệu ngay trong một `Blob`, nhưng có thể cắt miếng này, ghép miếng kia thành `Blob` mới, rồi cứ thế mà trộn.
 
-Hành vi này tương tự như chuỗi JavaScript: chúng ta không thể thay đổi một ký tự trong chuỗi, nhưng chúng ta có thể tạo chuỗi mới đã sửa chữa.
+Hành vi này y hệt chuỗi JavaScript: không sửa được từng ký tự, nhưng tạo được chuỗi mới đã "vá lỗi".
+
+> **Tóm gọn 1 câu:** `Blob` là hộp đựng dữ liệu nhị phân kèm nhãn type, không sửa được trực tiếp nhưng cắt ghép thoải mái.
 
 ## [Blob dưới dạng URL](#blob-as-url)
 
-Một Blob có thể dễ dàng được sử dụng như một URL cho `<a>`, `<img>` hoặc các thẻ khác, để hiển thị nội dung của nó.
+Mục này dạy cách biến Blob thành link tải xuống hoặc ảnh hiển thị — thủ tục kinh điển khi xuất file cho người dùng.
 
-Nhờ `type`, chúng ta cũng có thể tải lên/tải xuống các đối tượng `Blob`, và `type` tự nhiên trở thành `Content-Type` trong các yêu cầu mạng.
+Một Blob có thể dùng luôn làm URL cho `<a>`, `<img>` hay các thẻ khác, để trình duyệt hiển thị nội dung của nó.
 
-Hãy bắt đầu với một ví dụ đơn giản. Bằng cách nhấp vào liên kết, bạn sẽ tải xuống một `Blob` được tạo động với nội dung `hello world` dưới dạng tệp:
+Nhờ có `type`, ta còn có thể tải lên/tải xuống Blob, và `type` tự động thành `Content-Type` trong các request mạng.
+
+Bắt đầu với ví dụ đơn giản. Nhấp vào liên kết, bạn sẽ tải về một `Blob` tạo động với nội dung `hello world` dạng file:
 
 ```
 <!-- thuộc tính download buộc trình duyệt tải xuống thay vì điều hướng -->
@@ -75,9 +81,9 @@ link.href = URL.createObjectURL(blob);
 </script>
 ```
 
-Chúng ta cũng có thể tạo liên kết động trong JavaScript và mô phỏng nhấp chuột bằng `link.click()`, sau đó việc tải xuống bắt đầu tự động.
+Ta cũng có thể tạo link hoàn toàn bằng JavaScript rồi "giả vờ nhấp chuột" bằng `link.click()` — thế là download tự chạy.
 
-Đây là mã tương tự gây ra việc người dùng tải xuống `Blob` được tạo động, mà không có bất kỳ HTML nào:
+Đây là mã tương tự, cho người dùng tải về `Blob` tạo động mà chẳng cần HTML nào:
 
 ```
 let link = document.createElement('a');
@@ -92,37 +98,41 @@ link.click();
 URL.revokeObjectURL(link.href);
 ```
 
-`URL.createObjectURL` lấy một `Blob` và tạo một URL duy nhất cho nó, dưới dạng `blob:<origin>/<uuid>`.
+`URL.createObjectURL` nhận một `Blob` và cấp cho nó một URL riêng, dạng `blob:<origin>/<uuid>`.
 
-Đó là những gì giá trị của `link.href` trông như thế này:
+Giá trị `link.href` trông như thế này:
 
 ```
 blob:https://javascript.info/1e67e00e-860d-40a5-89ae-6ab0cbee6273
 ```
 
-Đối với mỗi URL được tạo bởi `URL.createObjectURL`, trình duyệt lưu trữ một ánh xạ URL → `Blob` nội bộ. Vì vậy, các URL này ngắn, nhưng cho phép truy cập vào `Blob`.
+Với mỗi URL do `URL.createObjectURL` tạo ra, trình duyệt lưu một cuốn "sổ tra" nội bộ: URL → `Blob`. URL ngắn gọn nhưng vẫn truy cập được Blob.
 
-Một URL được tạo (và do đó liên kết với nó) chỉ hợp lệ trong tài liệu hiện tại, trong khi nó mở. Và nó cho phép tham chiếu đến `Blob` trong `<img>`, `<a>`, về cơ bản là bất kỳ đối tượng nào khác mong đợi một URL.
+URL đó (và mọi thứ gắn với nó) chỉ có giá trị trong tài liệu hiện tại, khi nó còn mở. Nó dùng được cho `<img>`, `<a>`, về cơ bản là bất cứ thứ gì cần một URL.
 
-Tuy nhiên, có một tác dụng phụ. Trong khi có ánh xạ cho một `Blob`, bản thân `Blob` tồn tại trong bộ nhớ. Trình duyệt không thể giải phóng nó.
+Nhưng có một tác dụng phụ cần biết. Chừng nào sổ tra còn ghi tên Blob, Blob vẫn "ngồi" trong bộ nhớ. Trình duyệt không dám dọn nó đi.
 
-Ánh xạ được xóa tự động khi document unload, vì vậy các đối tượng `Blob` được giải phóng. Nhưng nếu ứng dụng tồn tại lâu dài, thì điều đó không xảy ra sớm.
+Sổ tra được xóa tự động khi document unload, lúc đó Blob mới được giải phóng. Nhưng nếu app chạy dai dẳng, chuyện đó xảy ra muộn lắm.
 
-**Vì vậy, nếu chúng ta tạo một URL, `Blob` đó sẽ treo trong bộ nhớ, ngay cả khi không còn cần thiết nữa.**
+**Nên nhớ: tạo một URL là Blob sẽ treo trong bộ nhớ, dù chẳng còn ai cần nó.**
 
-`URL.revokeObjectURL(url)` xóa tham chiếu từ ánh xạ nội bộ, do đó cho phép `Blob` bị xóa (nếu không có tham chiếu khác), và bộ nhớ được giải phóng.
+`URL.revokeObjectURL(url)` xóa dòng trong sổ tra nội bộ. Blob được phép dọn đi (nếu không còn tham chiếu nào khác), bộ nhớ được trả về.
 
-Trong ví dụ cuối cùng, chúng ta dự định sử dụng `Blob` chỉ một lần, để tải xuống tức thì, vì vậy chúng ta gọi `URL.revokeObjectURL(link.href)` ngay lập tức.
+Trong ví dụ cuối, ta chỉ dùng Blob một lần để tải xuống tức thì, nên gọi `URL.revokeObjectURL(link.href)` ngay.
 
-Trong ví dụ trước đó với liên kết HTML có thể nhấp, chúng ta không gọi `URL.revokeObjectURL(link.href)`, vì điều đó sẽ làm cho URL `Blob` không hợp lệ. Sau khi revoke, khi ánh xạ bị xóa, URL không hoạt động nữa.
+Còn ví dụ trước với link HTML để người dùng tự bấm, ta *không* gọi revoke, vì thế sẽ làm hỏng URL. Sau khi revoke, sổ tra xóa mất, URL chết luôn.
+
+> **Tóm gọn 1 câu:** Dùng `URL.createObjectURL` để biến Blob thành link tải xuống, và đừng quên `revokeObjectURL` để trả bộ nhớ.
 
 ## [Blob sang base64](#blob-to-base64)
 
-Một cách thay thế cho `URL.createObjectURL` là chuyển đổi một `Blob` thành chuỗi được mã hóa base64.
+Mục này giới thiệu cách thứ hai để "cài" Blob vào trang: mã hóa base64. Biết cả hai cách, bạn chọn được phương án hợp tình huống.
 
-Mã hóa đó biểu diễn dữ liệu nhị phân như một chuỗi các ký tự "đọc được" an toàn với mã ASCII từ 0 đến 64. Và quan trọng hơn – chúng ta có thể sử dụng mã hóa này trong "data-urls".
+Thay vì `URL.createObjectURL`, ta có thể đổi một `Blob` thành chuỗi mã hóa base64.
 
-Một [data url](https://developer.mozilla.org/en-US/docs/Web/http/Data_URIs) có dạng `data:[<mediatype>][;base64],<data>`. Chúng ta có thể sử dụng các url như vậy ở mọi nơi, ngang hàng với các url "thông thường".
+Base64 là gì? Nó là cách gói dữ liệu nhị phân thành chuỗi ký tự "đọc được", an toàn với mã ASCII từ 0 đến 64 — giống gói hàng dễ vỡ vào thùng carton in chữ rõ ràng. Quan trọng hơn: mã hóa này dùng được trong "data-urls".
+
+Một [data url](https://developer.mozilla.org/en-US/docs/Web/http/Data_URIs) có dạng `data:[<mediatype>][;base64],<data>`. Loại url này dùng được ở mọi nơi, ngang hàng với url "thường".
 
 Ví dụ, đây là một hình smiley:
 
@@ -130,11 +140,11 @@ Ví dụ, đây là một hình smiley:
 <img src="data:image/png;base64,R0lGODlhDAAMAKIFAF5LAP/zxAAAANyuAP/gaP///wAAAAAAACH5BAEAAAUALAAAAAAMAAwAAAMlWLPcGjDKFYi9lxKBOaGcF35DhWHamZUW0K4mAbiwWtuf0uxFAgA7">
 ```
 
-Trình duyệt sẽ giải mã chuỗi và hiển thị hình ảnh: ![](data:image/png;base64,R0lGODlhDAAMAKIFAF5LAP/zxAAAANyuAP/gaP///wAAAAAAACH5BAEAAAUALAAAAAAMAAwAAAMlWLPcGjDKFYi9lxKBOaGcF35DhWHamZUW0K4mAbiwWtuf0uxFAgA7)
+Trình duyệt giải mã chuỗi và hiển thị hình ảnh: ![](data:image/png;base64,R0lGODlhDAAMAKIFAF5LAP/zxAAAANyuAP/gaP///wAAAAAAACH5BAEAAAUALAAAAAAMAAwAAAMlWLPcGjDKFYi9lxKBOaGcF35DhWHamZUW0K4mAbiwWtuf0uxFAgA7)
 
-Để biến đổi một `Blob` thành base64, chúng ta sẽ sử dụng đối tượng tích hợp `FileReader`. Nó có thể đọc dữ liệu từ Blob ở nhiều định dạng. Trong [chương tiếp theo](/file) chúng ta sẽ tìm hiểu kỹ hơn về nó.
+Để biến một `Blob` thành base64, ta dùng đối tượng có sẵn `FileReader`. Nó đọc dữ liệu từ Blob ở nhiều định dạng. [Chương tiếp theo](/file) sẽ đào sâu về nó.
 
-Đây là bản demo tải xuống blob, bây giờ qua base-64:
+Đây là demo tải xuống blob, lần này qua base-64:
 
 ```
 let link = document.createElement('a');
@@ -151,7 +161,7 @@ reader.onload = function() {
 };
 ```
 
-Cả hai cách tạo URL của một `Blob` đều có thể sử dụng được. Nhưng thường thì `URL.createObjectURL(blob)` đơn giản và nhanh hơn.
+Cả hai cách tạo URL cho `Blob` đều dùng tốt. Nhưng thường thì `URL.createObjectURL(blob)` đơn giản và nhanh hơn.
 
 URL.createObjectURL(blob)
 
@@ -163,16 +173,20 @@ Blob sang data url
 - Không cần revoke bất cứ thứ gì.
 - Hiệu suất và tổn thất bộ nhớ trên các đối tượng `Blob` lớn cho việc encoding.
 
+> **Tóm gọn 1 câu:** Base64 biến Blob thành chuỗi nhét thẳng vào URL, tiện nhưng tốn hiệu năng hơn `createObjectURL`.
+
 ## [Hình ảnh sang blob](#image-to-blob)
 
-Chúng ta có thể tạo một `Blob` của hình ảnh, một phần hình ảnh, hoặc thậm chí tạo ảnh chụp màn hình trang. Điều đó hữu ích để tải nó lên đâu đó.
+Mục này dạy cách "chụp" hình ảnh thành Blob. Hữu ích khi bạn cần tải ảnh lên server hoặc cho người dùng tải về.
 
-Các thao tác hình ảnh được thực hiện thông qua phần tử `<canvas>`:
+Ta có thể tạo một `Blob` của hình ảnh, một phần hình ảnh, hay thậm chí ảnh chụp màn hình cả trang.
 
-1. Vẽ hình ảnh (hoặc phần của nó) trên canvas bằng [canvas.drawImage](https://developer.mozilla.org/en-US/docs/Web/api/CanvasRenderingContext2D/drawImage).
-2. Gọi phương thức canvas [.toBlob(callback, format, quality)](https://developer.mozilla.org/en-US/docs/Web/api/HTMLCanvasElement/toBlob) tạo một `Blob` và chạy `callback` với nó khi hoàn tất.
+Mọi thao tác hình ảnh đều đi qua phần tử `<canvas>` — tưởng tượng nó như một tờ giấy vẽ:
 
-Trong ví dụ dưới đây, hình ảnh chỉ được sao chép, nhưng chúng ta có thể cắt từ nó, hoặc biến đổi nó trên canvas trước khi tạo blob:
+1. Vẽ hình ảnh (hoặc một phần của nó) lên canvas bằng [canvas.drawImage](https://developer.mozilla.org/en-US/docs/Web/api/CanvasRenderingContext2D/drawImage).
+2. Gọi phương thức canvas [.toBlob(callback, format, quality)](https://developer.mozilla.org/en-US/docs/Web/api/HTMLCanvasElement/toBlob) — nó tạo một `Blob` rồi chạy `callback` khi xong việc.
+
+Trong ví dụ dưới đây, hình ảnh chỉ được sao chép nguyên vẹn, nhưng ta hoàn toàn có thể cắt gọt hoặc biến dạng nó trên canvas trước khi đóng gói thành blob:
 
 ```
 // lấy bất kỳ hình ảnh nào
@@ -203,19 +217,23 @@ canvas.toBlob(function(blob) {
 }, 'image/png');
 ```
 
-Nếu chúng ta thích `async/await` thay vì callbacks:
+Nếu bạn thích `async/await` hơn là callbacks:
 
 ```
 let blob = await new Promise(resolve => canvasElem.toBlob(resolve, 'image/png'));
 ```
 
-Đối với ảnh chụp màn hình trang, chúng ta có thể sử dụng thư viện như <https://github.com/niklasvh/html2canvas>. Những gì nó làm là duyệt trang và vẽ nó trên `<canvas>`. Sau đó chúng ta có thể lấy một `Blob` của nó theo cùng cách như trên.
+Còn muốn chụp màn hình cả trang? Dùng thư viện như <https://github.com/niklasvh/html2canvas>. Nó duyệt trang và vẽ lại lên `<canvas>`. Sau đó lấy `Blob` từ canvas y như trên.
+
+> **Tóm gọn 1 câu:** Vẽ ảnh lên `<canvas>` rồi gọi `toBlob` là cách chuẩn để biến hình ảnh thành Blob tải về.
 
 ## [Từ Blob sang ArrayBuffer](#from-blob-to-arraybuffer)
 
-Constructor `Blob` cho phép tạo blob từ hầu hết mọi thứ, bao gồm bất kỳ `BufferSource` nào.
+Mục này chỉ cho lối đi ngược: từ Blob về `ArrayBuffer` để "bới" từng byte. Cần nó khi bạn xử lý dữ liệu nhị phân mức thấp.
 
-Nhưng nếu chúng ta cần thực hiện xử lý cấp thấp, chúng ta có thể lấy `ArrayBuffer` cấp thấp nhất từ `blob.arrayBuffer()`:
+Constructor `Blob` cho phép tạo blob từ gần như mọi thứ, gồm cả `BufferSource`.
+
+Nhưng nếu cần xử lý cấp thấp, ta lấy `ArrayBuffer` "thô" từ `blob.arrayBuffer()`:
 
 ```
 // lấy arrayBuffer từ blob
@@ -225,15 +243,19 @@ const bufferPromise = await blob.arrayBuffer();
 blob.arrayBuffer().then(buffer => /* xử lý ArrayBuffer */);
 ```
 
+> **Tóm gọn 1 câu:** Gọi `blob.arrayBuffer()` khi cần bóc Blob ra thành ArrayBuffer thô để xử lý từng byte.
+
 ## [Từ Blob sang stream](#from-blob-to-stream)
 
-Khi chúng ta đọc và ghi vào một blob lớn hơn `2 GB`, việc sử dụng `arrayBuffer` trở nên tốn bộ nhớ hơn cho chúng ta. Tại thời điểm này, chúng ta có thể trực tiếp chuyển đổi blob thành stream.
+Mục này giải quyết bài toán blob siêu lớn (trên 2 GB). Biết về stream, bạn tránh chết chìm vì hết bộ nhớ.
 
-Stream là một đối tượng đặc biệt cho phép đọc từ nó (hoặc ghi vào nó) từng phần một. Nó nằm ngoài phạm vi của chúng ta ở đây, nhưng đây là một ví dụ, và bạn có thể đọc thêm tại <https://developer.mozilla.org/en-US/docs/Web/API/Streams_API>. Streams tiện lợi cho dữ liệu phù hợp để xử lý từng mảnh.
+Khi đọc/ghi một blob lớn hơn `2 GB`, dùng `arrayBuffer` là "đổ cả cái hồn vào chén" — cực tốn bộ nhớ. Lúc này, hãy chuyển blob thành stream.
 
-Phương thức `stream()` của interface `Blob` trả về một `ReadableStream` mà khi đọc sẽ trả về dữ liệu chứa trong `Blob`.
+Stream là gì? Tưởng tượng vòi nước: nước chảy từng phần một, không cần chờ cả bể đầy. Stream cho phép đọc (hoặc ghi) dữ liệu từng mảnh. Nó nằm ngoài phạm vi bài này, nhưng bạn đọc thêm tại <https://developer.mozilla.org/en-US/docs/Web/API/Streams_API>. Streams hợp với dữ liệu phù hợp xử lý từng mảnh.
 
-Sau đó chúng ta có thể đọc từ nó, như thế này:
+Phương thức `stream()` của interface `Blob` trả về một `ReadableStream`, đọc vào sẽ ra dữ liệu chứa trong `Blob`.
+
+Sau đó ta đọc từ nó như sau:
 
 ```
 // lấy readableStream từ blob
@@ -254,17 +276,23 @@ while (true) {
 }
 ```
 
+> **Tóm gọn 1 câu:** Blob quá to thì dùng `blob.stream()` để đọc từng mảnh, đỡ nuốt trôi bộ nhớ.
+
 ## [Tóm tắt](#summary)
 
-Trong khi `ArrayBuffer`, `Uint8Array` và các `BufferSource` khác là "dữ liệu nhị phân", [Blob](https://www.w3.org/TR/FileAPI/#dfn-Blob) đại diện cho "dữ liệu nhị phân có loại".
+Mục này tổng kết toàn bộ: Blob là gì, và nó "kết nối" thế nào với các kiểu dữ liệu nhị phân khác.
 
-Điều đó làm cho Blobs thuận tiện cho các thao tác tải lên/tải xuống, vốn rất phổ biến trong trình duyệt.
+Trong khi `ArrayBuffer`, `Uint8Array` và các `BufferSource` khác là "dữ liệu nhị phân" thuần, [Blob](https://www.w3.org/TR/FileAPI/#dfn-Blob) là "dữ liệu nhị phân có dán nhãn type".
 
-Các phương thức thực hiện yêu cầu web, như [XMLHttpRequest](/xmlhttprequest), [fetch](/fetch) và cứ thế, có thể làm việc với `Blob` native, cũng như với các kiểu nhị phân khác.
+Nhờ nhãn mác đó, Blob trở nên cực tiện cho các thao tác tải lên/tải xuống — việc lặp đi lặp lại thường xuyên trong trình duyệt.
 
-Chúng ta có thể dễ dàng chuyển đổi giữa `Blob` và các kiểu dữ liệu nhị phân cấp thấp:
+Các phương thức gửi request web như [XMLHttpRequest](/xmlhttprequest), [fetch](/fetch) đều làm việc tốt với `Blob` native, cũng như các kiểu nhị phân khác.
 
-- Chúng ta có thể tạo một `Blob` từ một mảng kiểu bằng constructor `new Blob(...)`.
-- Chúng ta có thể lấy lại `ArrayBuffer` từ một Blob bằng `blob.arrayBuffer()`, và sau đó tạo một view trên nó để xử lý nhị phân cấp thấp.
+Ta còn có thể qua lại giữa `Blob` và các kiểu dữ liệu nhị phân cấp thấp dễ dàng:
 
-Các stream chuyển đổi rất hữu ích khi chúng ta cần xử lý blob lớn. Bạn có thể dễ dàng tạo một `ReadableStream` từ một blob. Phương thức `stream()` của interface `Blob` trả về một `ReadableStream` mà khi đọc sẽ trả về dữ liệu chứa trong blob.
+- Tạo một `Blob` từ mảng kiểu bằng constructor `new Blob(...)`.
+- Lấy lại `ArrayBuffer` từ Blob bằng `blob.arrayBuffer()`, rồi tạo view trên nó để xử lý nhị phân cấp thấp.
+
+Các stream chuyển đổi rất hữu ích khi cần xử lý blob lớn. Bạn có thể dễ dàng tạo một `ReadableStream` từ một blob. Phương thức `stream()` của interface `Blob` trả về một `ReadableStream` mà khi đọc sẽ trả về dữ liệu chứa trong blob.
+
+> **Tóm gọn 1 câu:** Blob là dữ liệu nhị phân có nhãn type, là "cầu nối" thân thiện giữa file trong trình duyệt và các kiểu nhị phân cấp thấp.

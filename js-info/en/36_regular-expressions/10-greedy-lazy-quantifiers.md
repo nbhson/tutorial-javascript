@@ -6,6 +6,8 @@
 
 Quantifiers are very simple from the first sight, but in fact they can be tricky.
 
+A quantifier is like a photocopier's "copy button". It tells the regex: repeat this character how many times? Once, many times, or as many as possible?
+
 We should understand how the search works very well if we plan to look for something more complex than `/\d+/`.
 
 Let’s take the following task as an example.
@@ -17,6 +19,8 @@ For instance: `"Hello, world"` should become `«Hello, world»`. There exist oth
 The first thing to do is to locate quoted strings, and then we can replace them.
 
 A regular expression like `/".+"/g` (a quote, then something, then the other quote) may seem like a good fit, but it isn’t!
+
+One key detail: the dot `.` in a regex is an "all-access pass". It lets in any character except a newline.
 
 Let’s try it:
 
@@ -36,6 +40,8 @@ That can be described as “greediness is the cause of all evil”.
 
 ## [Greedy search](#greedy-search)
 
+This section explains why a regex "grabs" more than you asked for. Once you see it, you can fix such bugs yourself.
+
 To find a match, the regular expression engine uses the following algorithm:
 
 - For every position in the string
@@ -43,6 +49,8 @@ To find a match, the regular expression engine uses the following algorithm:
   - If there’s no match, go to the next position.
 
 These common words do not make it obvious why the regexp fails, so let’s elaborate how the search works for the pattern `".+"`.
+
+First, two keywords. **Greedy** means "grab as much as possible", like piling your buffet plate full. **Backtracking** means "walk back": you took too much, so you return items one by one.
 
 1. The first pattern character is a quote `"`.
 
@@ -85,15 +93,23 @@ These common words do not make it obvious why the regexp fails, so let’s elabo
 
 That’s probably not what we expected, but that’s how it works.
 
+It’s like asking a vendor for 1 kg of oranges and watching them bag the whole stall. Then they remove oranges one by one until exactly 1 kg remains.
+
 **In the greedy mode (by default) a quantified character is repeated as many times as possible.**
 
 The regexp engine adds to the match as many characters as it can for `.+`, and then shortens that one by one, if the rest of the pattern doesn’t match.
 
 For our task we want another thing. That’s where a lazy mode can help.
 
+> **One-line summary:** Greedy is the default — the regex takes the longest possible match, then backtracks step by step to fit the rest of the pattern.
+
 ## [Lazy mode](#lazy-mode)
 
+This section shows how to "rein in" a greedy regex. One extra `?` is all it takes.
+
 The lazy mode of quantifiers is an opposite to the greedy mode. It means: “repeat minimal number of times”.
+
+If greedy is the buffet guest piling the plate, lazy is the market shopper: buy only what you need today.
 
 We can enable it by putting a question mark `'?'` after the quantifier, so that it becomes `*?` or `+?` or even `??` for `'?'`.
 
@@ -154,6 +170,8 @@ alert( "123 456".match(/\d+ \d+?/) ); // 123 4
 
    The lazy mode doesn’t repeat anything without a need. The pattern finished, so we’re done. We have a match `123 4`.
 
+> **One-line summary:** Add `?` after a quantifier (`+?`, `*?`, `??`) to switch to lazy — repeat as little as possible, then try the rest of the pattern immediately.
+
 Optimizations
 
 Modern regular expression engines can optimize internal algorithms to work faster. So they may work a bit differently from the described algorithm.
@@ -162,11 +180,17 @@ But to understand how regular expressions work and to build regular expressions,
 
 Complex regular expressions are hard to optimize, so the search may work exactly as described as well.
 
+> **One-line summary:** Real engines may optimize for speed, but the greedy/lazy model above is still the right way to reason when writing regexps.
+
 ## [Alternative approach](#alternative-approach)
+
+This section shows another trick that often beats lazy mode: an "exclusion character class".
 
 With regexps, there’s often more than one way to do the same thing.
 
 In our case we can find quoted strings without lazy mode using the regexp `"[^"]+"`:
+
+The syntax `[^"]` works like a bouncer at a club door: "anyone except a quote gets in". The moment a quote shows up, it's turned away — and the repetition stops.
 
 ```
 let regexp = /"[^"]+"/g;
@@ -283,6 +307,10 @@ alert( str1.match(regexp) ); // null, no matches, that's correct
 alert( str2.match(regexp) ); // <a href="link1" class="doc">, <a href="link2" class="doc">
 ```
 
+A quick note on why `[^"]*` wins here: it stops at the *nearest* quote. The lazy `.*?` instead hunts for the farthest `" class="doc">`, so it can spill into another tag.
+
+> **One-line summary:** When lazy mode still overreaches, use an exclusion class like `[^"]*` — it stops exactly at the nearest boundary character.
+
 ## [Summary](#summary)
 
 Quantifiers have two modes of work:
@@ -294,6 +322,8 @@ Lazy
 :   Enabled by the question mark `?` after the quantifier. The regexp engine tries to match the rest of the pattern before each repetition of the quantified character.
 
 As we’ve seen, the lazy mode is not a “panacea” from the greedy search. An alternative is a “fine-tuned” greedy search, with exclusions, as in the pattern `"[^"]+"`.
+
+> **One-line summary:** Greedy takes the most, lazy takes the least (`+?`, `*?`), and when both get confused, an exclusion class `[^"]+` saves the day.
 
 ---
 
@@ -318,6 +348,8 @@ The result is: `123 4`.
 First the lazy `\d+?` tries to take as little digits as it can, but it has to reach the space, so it takes `123`.
 
 Then the second `\d+?` takes only one digit, because that’s enough.
+
+> **One-line summary:** Lazy takes as little as possible, but the whole pattern must still match — hence `123` and `4`.
 
 ### [Find HTML comments](#find-html-comments)
 
@@ -351,6 +383,8 @@ let str = `... <!-- My -- comment
 alert( str.match(regexp) ); // '<!-- My -- comment \n test -->', '<!---->'
 ```
 
+> **One-line summary:** `<!--.*?-->` with flag `s` stops right before the first `-->` and covers multiline comments too.
+
 ### [Find HTML tags](#find-html-tags)
 
 Create a regular expression to find all (opening and closing) HTML tags with their attributes.
@@ -378,3 +412,5 @@ let str = '<> <a href="/"> <input type="radio" checked> <b>';
 
 alert( str.match(regexp) ); // '<a href="/">', '<input type="radio" checked>', '<b>'
 ```
+
+> **One-line summary:** `<[^<>]+>` is an "angle-bracket-free zone" — it grabs everything between `<` and `>` and stops right there.

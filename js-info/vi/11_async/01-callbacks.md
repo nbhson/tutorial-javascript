@@ -6,13 +6,15 @@
 
 Chúng ta sử dụng các phương thức trình duyệt trong các ví dụ ở đây
 
+Trước khi vào bài, một câu "mở màn" ngắn: bài này dùng vài phương thức của trình duyệt làm ví dụ. Đừng lo nếu bạn chưa quen — chúng đơn giản và sẽ được giải thích ngay tại chỗ.
+
 Để minh họa cách sử dụng callbacks, promises và các khái niệm trừu tượng khác, chúng ta sẽ sử dụng một số phương thức trình duyệt: cụ thể là tải script và thực hiện các thao tác đơn giản trên document.
 
 Nếu bạn chưa quen với các phương thức này, và cách sử dụng chúng trong các ví dụ gây bối rối, bạn có thể muốn đọc một vài chương từ [phần tiếp theo](/document) của hướng dẫn.
 
 Tuy nhiên, chúng ta sẽ cố gắng làm rõ mọi thứ. Sẽ không có gì phức tạp liên quan đến trình duyệt.
 
-Nhiều hàm được cung cấp bởi môi trường JavaScript host cho phép bạn lập lịch *các hành động không đồng bộ*. Nói cách khác, là các hành động mà chúng ta khởi tạo ngay bây giờ, nhưng chúng sẽ hoàn thành sau đó.
+Nhiều hàm được cung cấp bởi môi trường JavaScript host cho phép bạn lập lịch *các hành động không đồng bộ*. "Không đồng bộ" nghe oai vậy thôi, thực chất là: **việc bạn gửi đi ngay bây giờ, nhưng kết quả thì tới sau** — như gửi đồ giặt ở tiệm: đưa áo lúc sáng, chiều mới lấy được. Trong lúc chờ, bạn vẫn làm việc khác bình thường.
 
 Ví dụ, một trong những hàm như vậy là hàm `setTimeout`.
 
@@ -62,7 +64,9 @@ newFunction(); // không có hàm như vậy!
 
 Tất nhiên, trình duyệt có thể chưa kịp tải script. Cho đến nay, hàm `loadScript` không cung cấp cách nào để theo dõi việc hoàn thành tải. Script tải và cuối cùng sẽ chạy, đó là tất cả. Nhưng chúng ta muốn biết khi nào điều đó xảy ra, để sử dụng các hàm và biến mới từ script đó.
 
-Hãy thêm hàm `callback` là đối số thứ hai cho `loadScript` sẽ được thực thi khi script tải xong:
+Giống như bạn đặt hàng online mà tiệm không hề gọi báo khi giao — bạn chỉ biết đồ "sẽ tới", không biết lúc nào, nên không dòm lỗ cửa để đón được.
+
+Hãy thêm hàm `callback` là đối số thứ hai cho `loadScript` sẽ được thực thi khi script tải xong. **Callback** đơn giản là một hàm bạn đưa cho hàm khác, kèm lời dặn "việc xong thì gọi hàm này giúp mình" — như dặn đồng nghiệp "khách gọi thì nhắc mình một tiếng".
 
 ```
 function loadScript(src, callback) {
@@ -105,11 +109,15 @@ loadScript('https://cdnjs.cloudflare.com/ajax/libs/lodash.js/3.2.0/lodash.js', s
 });
 ```
 
-Điều này được gọi là phong cách lập trình không đồng bộ "dựa trên callback". Một hàm thực hiện một việc gì đó không đồng bộ nên cung cấp đối số `callback` nơi chúng ta đặt hàm cần chạy sau khi hoàn thành.
+Đây được gọi là phong cách lập trình không đồng bộ "dựa trên callback". Một hàm thực hiện một việc gì đó không đồng bộ nên cung cấp đối số `callback` nơi chúng ta đặt hàm cần chạy sau khi hoàn thành.
 
-Ở đây chúng ta đã làm điều đó trong `loadScript`, nhưng tất nhiên đó là một phương pháp chung.
+Ở đây chúng ta đã làm điều đó trong `loadScript`, nhưng tất nhiên đó là một phương pháp chung — giống quy cách "giao việc kèm lời dặn xong việc gọi lại" áp dụng được cho mọi loại việc, không riêng tải script.
+
+> **Tóm gọn 1 câu:** Callback là hàm bạn đưa kèm lời dặn "việc xong thì gọi lại" — cách JavaScript xử lý việc không chờ đợi được.
 
 ## [Callback trong callback](#callback-in-callback)
+
+Phần này trả lời câu hỏi thực tế đầu tiên: muốn làm xong việc A rồi mới làm việc B (mà cả hai đều bất đồng bộ) thì viết sao?
 
 Làm thế nào để tải hai script theo thứ tự tuần tự: cái này trước, rồi cái kia sau?
 
@@ -127,7 +135,7 @@ loadScript('/my/script.js', function(script) {
 });
 ```
 
-Sau khi `loadScript` bên ngoài hoàn thành, callback sẽ khởi tạo callback bên trong.
+Sau khi `loadScript` bên ngoài hoàn thành, callback sẽ khởi tạo callback bên trong. Như hiện trường "đặt vệ sinh nhà xong thì mới mời thợ sơn vào" — việc sau chỉ được bắt đầu khi việc trước xong.
 
 Giả sử chúng ta muốn thêm một script nữa…?
 
@@ -147,7 +155,11 @@ loadScript('/my/script.js', function(script) {
 
 Vì vậy, mỗi hành động mới nằm bên trong một callback. Điều đó ổn cho vài hành động, nhưng không tốt cho nhiều hành động, vì vậy chúng ta sẽ thấy các biến thể khác sớm.
 
+> **Tóm gọn 1 câu:** Muốn chạy tuần tự thì lồng callback vào callback — dùng 2-3 tầng thì ổn, nhiều hơn là bắt đầu thành tháp.
+
 ## [Xử lý lỗi](#handling-errors)
+
+Mục này nâng cấp `loadScript` để biết được việc "toang" lúc nào — vì trên đời không phải script nào tải cũng thành công.
 
 Trong các ví dụ trên, chúng ta không xem xét lỗi. Nếu việc tải script thất bại thì sao? Callback của chúng ta nên có khả năng phản ứng với điều đó.
 
@@ -165,7 +177,7 @@ function loadScript(src, callback) {
 }
 ```
 
-Nó gọi `callback(null, script)` cho trường hợp tải thành công và `callback(error)` trong các trường hợp khác.
+Nó gọi `callback(null, script)` cho trường hợp tải thành công và `callback(error)` trong các trường hợp khác. Nôm na: lỗi thì báo lỗi lên quầy trước, thành công thì đưa "hàng" kèm tờ giấy trắng "không có gì trục trặc".
 
 Cách sử dụng:
 
@@ -188,7 +200,11 @@ Quy ước là:
 
 Vì vậy, hàm `callback` đơn được sử dụng cho cả việc báo cáo lỗi và truyền lại kết quả.
 
+> **Tóm gọn 1 câu:** "Error-first callback": đối số đầu tiên dành cho lỗi (`null` nếu ổn), các đối số sau dành cho kết quả — một hàm, hai việc.
+
 ## [Pyramid of Doom (Tháp thảm họa)](#pyramid-of-doom)
+
+Mục này nói về mặt trái của việc lồng callback nhiều tầng — cái tên "tháp thảm họa" không phải để nghịch, mà để cảnh báo.
 
 Thoạt nhìn, nó có vẻ là một cách tiếp cận khả thi cho việc mã hóa không đồng bộ. Và đúng là như vậy. Đối với một hoặc có lẽ hai lệnh gọi lồng nhau, nó trông ổn.
 
@@ -226,13 +242,13 @@ Trong mã ở trên:
 2. Chúng ta tải `2.js`, sau đó nếu không có lỗi…
 3. Chúng ta tải `3.js`, sau đó nếu không có lỗi – làm điều gì đó khác `(*)`.
 
-Khi các lệnh gọi trở nên lồng nhau hơn, mã trở nên sâu hơn và ngày càng khó quản lý hơn, đặc biệt nếu chúng ta có mã thực tế thay vì `...` có thể bao gồm nhiều vòng lặp, câu lệnh điều kiện và các thứ khác.
+Khi các lệnh gọi trở nên lồng nhau hơn, mã trở nên sâu hơn và ngày càng khó quản lý hơn, đặc biệt nếu chúng ta có mã thực tế thay vì `...` có thể bao gồm nhiều vòng lặp, câu lệnh điều kiện và các thứ khác. Giống như một cuộc hội thoại phải nói kiểu "nếu… thì trong đó nếu… thì trong đó nếu…" — nghe xong không ai nhớ nổi mình đang ở tầng mấy.
 
 Điều đó đôi khi được gọi là "callback hell" (Địa ngục callback) hoặc "pyramid of doom" (Tháp thảm họa).
 
 ![](/article/callbacks/callback-hell.svg)
 
-"Tháp" các lệnh gọi lồng nhau phát triển sang phải với mỗi hành động không đồng bộ.很快 nó sẽ xoắn ra khỏi tầm kiểm soát.
+"Tháp" các lệnh gọi lồng nhau phát triển sang phải với mỗi hành động không đồng bộ. Chỉ cần thêm việc mới là tháp mọc thêm một tầng, rất nhanh nó sẽ xoắn ra khỏi tầm kiểm soát.
 
 Vì vậy, cách mã hóa này không tốt lắm.
 
@@ -272,8 +288,10 @@ Thấy không? Nó làm cùng một thứ, và không có lồng nhau sâu bây 
 
 Nó hoạt động, nhưng mã trông như một bảng tính bị xé toang. Khó đọc, và bạn có thể nhận thấy rằng người đọc cần phải nhảy mắt giữa các phần khi đọc nó. Điều đó bất tiện, đặc biệt nếu người đọc không quen với mã và không biết phải nhảy mắt đến đâu.
 
-Ngoài ra, các hàm có tên `step*` 모두 được tạo chỉ để sử dụng một lần, chúng được tạo ra chỉ để tránh "tháp thảm họa". Không ai sẽ tái sử dụng chúng bên ngoài chuỗi hành động. Vì vậy, có một chút lộn xộn namespace ở đây.
+Ngoài ra, các hàm có tên `step*` đều được tạo chỉ để sử dụng một lần, chúng được tạo ra chỉ để tránh "tháp thảm họa". Không ai sẽ tái sử dụng chúng bên ngoài chuỗi hành động. Vì vậy, có một chút lộn xộn namespace ở đây.
 
 Chúng ta muốn có thứ gì đó tốt hơn.
 
 May mắn thay, có những cách khác để tránh các tháp như vậy. Một trong những cách tốt nhất là sử dụng "promises", được mô tả ở chương tiếp theo.
+
+> **Tóm gọn 1 câu:** Lồng sâu thành "tháp thảm họa", tách hàm thì thẳng nhưng lại xé mã thành mảnh — hai cách đều chuối, bài sau (promises) mới là lối thoát.

@@ -4,13 +4,13 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Sometimes, we need to perform different actions based on different conditions.
+Sometimes our program must take different roads depending on the situation. Like coming to a fork in the road: one way when it rains, another when it's sunny.
 
-To do that, we can use the `if` statement and the conditional operator `?`, that’s also called a “question mark” operator.
+To do that, we can use the `if` statement and the conditional operator `?`, that's also called a "question mark" operator.
 
 ## [The “if” statement](#the-if-statement)
 
-The `if(...)` statement evaluates a condition in parentheses and, if the result is `true`, executes a block of code.
+The `if(...)` statement checks a condition written in parentheses. If the check comes out `true`, it runs the block of code.
 
 For example:
 
@@ -22,7 +22,7 @@ if (year == 2015) alert( 'You are right!' );
 
 In the example above, the condition is a simple equality check (`year == 2015`), but it can be much more complex.
 
-If we want to execute more than one statement, we have to wrap our code block inside curly braces:
+To run more than one statement, wrap the block in curly braces. Without them, only the first statement belongs to the `if`:
 
 ```
 if (year == 2015) {
@@ -31,16 +31,18 @@ if (year == 2015) {
 }
 ```
 
-We recommend wrapping your code block with curly braces `{}` every time you use an `if` statement, even if there is only one statement to execute. Doing so improves readability.
+Tip: wrap the code block in curly braces `{}` every time you use an `if`, even with a single statement. It costs nothing and keeps the code readable.
+
+> **One-line summary:** `if` runs a block of code only when its condition is `true`, and curly braces make the block clear.
 
 ## [Boolean conversion](#boolean-conversion)
 
-The `if (…)` statement evaluates the expression in its parentheses and converts the result to a boolean.
+The `if (…)` statement takes the expression in its parentheses and converts the result to a boolean — a plain yes/no.
 
 Let’s recall the conversion rules from the chapter [Type Conversions](/type-conversions):
 
-- A number `0`, an empty string `""`, `null`, `undefined`, and `NaN` all become `false`. Because of that they are called “falsy” values.
-- Other values become `true`, so they are called “truthy”.
+- The number `0`, an empty string `""`, `null`, `undefined`, and `NaN` all become `false`. They are called "falsy" values — think of them as "empty pockets".
+- All other values become `true`. They are called "truthy".
 
 So, the code under this condition would never execute:
 
@@ -68,9 +70,11 @@ if (cond) {
 }
 ```
 
+> **One-line summary:** `if` treats `0`, `""`, `null`, `undefined`, `NaN` as false ("falsy") and everything else as true ("truthy").
+
 ## [The “else” clause](#the-else-clause)
 
-The `if` statement may contain an optional `else` block. It executes when the condition is falsy.
+The `if` statement can carry an optional `else` block. It runs when the condition is falsy — the "otherwise" branch of the fork.
 
 For example:
 
@@ -84,9 +88,11 @@ if (year == 2015) {
 }
 ```
 
+> **One-line summary:** `else` is the fallback path that runs whenever the `if` condition fails.
+
 ## [Several conditions: “else if”](#several-conditions-else-if)
 
-Sometimes, we’d like to test several variants of a condition. The `else if` clause lets us do that.
+Sometimes one fork isn't enough — you want to test several variants in a row. The `else if` clause chains the checks, like a series of doors tried one after another.
 
 For example:
 
@@ -102,13 +108,15 @@ if (year < 2015) {
 }
 ```
 
-In the code above, JavaScript first checks `year < 2015`. If that is falsy, it goes to the next condition `year > 2015`. If that is also falsy, it shows the last `alert`.
+In the code above, JavaScript first checks `year < 2015`. If that fails, it moves to `year > 2015`. If that fails too, the last `alert` runs.
 
-There can be more `else if` blocks. The final `else` is optional.
+You can stack as many `else if` blocks as you like. The final `else` is optional.
+
+> **One-line summary:** `else if` chains several checks; the first condition that passes wins, and the final `else` catches everything left.
 
 ## [Conditional operator ‘?’](#conditional-operator)
 
-Sometimes, we need to assign a variable depending on a condition.
+Sometimes we need to assign a variable one value or another, depending on a condition.
 
 For instance:
 
@@ -125,9 +133,9 @@ if (age > 18) {
 alert(accessAllowed);
 ```
 
-The so-called “conditional” or “question mark” operator lets us do that in a shorter and simpler way.
+The "conditional" or "question mark" operator does the same job in one short line. Think of it as a tiny scale: the condition tips it one way or the other.
 
-The operator is represented by a question mark `?`. Sometimes it’s called “ternary”, because the operator has three operands. It is actually the one and only operator in JavaScript which has that many.
+The operator is written as a question mark `?`. It's also called "ternary", because it has three operands. It's actually the only operator in JavaScript with that many.
 
 The syntax is:
 
@@ -135,7 +143,7 @@ The syntax is:
 let result = condition ? value1 : value2;
 ```
 
-The `condition` is evaluated: if it’s truthy then `value1` is returned, otherwise – `value2`.
+The `condition` is evaluated: if it's truthy, `value1` is returned; otherwise, `value2`.
 
 For example:
 
@@ -143,7 +151,7 @@ For example:
 let accessAllowed = (age > 18) ? true : false;
 ```
 
-Technically, we can omit the parentheses around `age > 18`. The question mark operator has a low precedence, so it executes after the comparison `>`.
+Technically, the parentheses around `age > 18` can be dropped. The question mark operator has low precedence, so the comparison `>` runs first anyway.
 
 This example will do the same thing as the previous one:
 
@@ -153,20 +161,22 @@ This example will do the same thing as the previous one:
 let accessAllowed = age > 18 ? true : false;
 ```
 
-But parentheses make the code more readable, so we recommend using them.
+But parentheses make the code easier to read, so we recommend keeping them.
 
 Please note:
 
-In the example above, you can avoid using the question mark operator because the comparison itself returns `true/false`:
+In the example above, the question mark operator isn't even needed. The comparison itself already returns `true/false`:
 
 ```
 // the same
 let accessAllowed = age > 18;
 ```
 
+> **One-line summary:** `condition ? value1 : value2` picks one of two values in a single line — a compact one-value `if..else`.
+
 ## [Multiple ‘?’](#multiple)
 
-A sequence of question mark operators `?` can return a value that depends on more than one condition.
+A chain of question mark operators can return a value depending on several conditions — like a row of guards, each passing you on to the next until one lets you through.
 
 For instance:
 
@@ -181,7 +191,7 @@ let message = (age < 3) ? 'Hi, baby!' :
 alert( message );
 ```
 
-It may be difficult at first to grasp what’s going on. But after a closer look, we can see that it’s just an ordinary sequence of tests:
+It's hard to read at first glance. But look closer: it's just an ordinary sequence of tests.
 
 1. The first question mark checks whether `age < 3`.
 2. If true – it returns `'Hi, baby!'`. Otherwise, it continues to the expression after the colon “:”, checking `age < 18`.
@@ -213,13 +223,13 @@ let company = prompt('Which company created JavaScript?', '');
    alert('Right!') : alert('Wrong.');
 ```
 
-Depending on the condition `company == 'Netscape'`, either the first or the second expression after the `?` gets executed and shows an alert.
+Depending on the condition `company == 'Netscape'`, either the first or the second expression after the `?` runs and shows an alert.
 
-We don’t assign a result to a variable here. Instead, we execute different code depending on the condition.
+No result is assigned to a variable here. Instead, different code runs depending on the condition.
 
 **It’s not recommended to use the question mark operator in this way.**
 
-The notation is shorter than the equivalent `if` statement, which appeals to some programmers. But it is less readable.
+The notation is shorter than the equivalent `if` statement, which tempts some programmers. But it's harder to read.
 
 Here is the same code using `if` for comparison:
 
@@ -233,9 +243,11 @@ if (company == 'Netscape') {
 }
 ```
 
-Our eyes scan the code vertically. Code blocks which span several lines are easier to understand than a long, horizontal instruction set.
+Our eyes scan code vertically. Blocks that span several lines are easier to follow than one long horizontal line.
 
-The purpose of the question mark operator `?` is to return one value or another depending on its condition. Please use it for exactly that. Use `if` when you need to execute different branches of code.
+The question mark operator `?` exists to return one value or another depending on its condition. Use it for exactly that. Use `if` when you need to run different branches of code.
+
+> **One-line summary:** `?` is made for choosing between two values, not for replacing `if` — keep your branches in `if`.
 
 ---
 
@@ -261,7 +273,7 @@ solution
 
 **Yes, it will.**
 
-Any string except an empty one (and `"0"` is not empty) becomes `true` in the logical context.
+Any string except an empty one becomes `true` in a logical check. The string `"0"` is not empty, so it passes — even though it looks like zero.
 
 We can run and check:
 
@@ -270,6 +282,8 @@ if ("0") {
   alert( 'Hello' );
 }
 ```
+
+> **One-line summary:** `"0"` is a non-empty string, so it's truthy and the `alert` runs.
 
 ### [The name of JavaScript](#the-name-of-javascript)
 
@@ -307,6 +321,8 @@ solution
 </html>
 ```
 
+> **One-line summary:** a plain `if..else` handles the two possible answers — one branch for the right name, one for everything else.
+
 ### [Show the sign](#show-the-sign)
 
 importance: 2
@@ -335,6 +351,8 @@ if (value > 0) {
 }
 ```
 
+> **One-line summary:** three possible outcomes map neatly onto `if` / `else if` / `else`.
+
 ### [Rewrite 'if' into '?'](#rewrite-if-into)
 
 importance: 5
@@ -356,6 +374,8 @@ solution
 ```
 let result = (a + b < 4) ? 'Below' : 'Over';
 ```
+
+> **One-line summary:** when both branches assign to the same variable, one ternary line replaces the whole `if..else`.
 
 ### [Rewrite 'if..else' into '?'](#rewrite-if-else-into)
 
@@ -387,3 +407,5 @@ let message = (login == 'Employee') ? 'Hello' :
   (login == '') ? 'No login' :
   '';
 ```
+
+> **One-line summary:** chained ternaries turn a multi-branch `if..else` into one expression — readable only if each branch sits on its own line.

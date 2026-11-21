@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**JavaScript là ngôn ngữ đơn luồng (single-threaded)**: engine chỉ xử lý một câu lệnh tại một thời điểm trong một luồng duy nhất. Điều này có nghĩa nếu có một tác vụ chạy lâu (gọi API, đọc file, chờ timer...), toàn bộ chương trình sẽ **bị chặn (block)** — UI đơ, không phản hồi.
+Mục này trả lời câu hỏi gốc: tại sao JS cần bất đồng bộ, và nó giải quyết bằng cơ chế nào — đọc xong bạn sẽ hình dung được toàn bộ "hành trình" của một tác vụ chờ.
+
+Vậy làm sao để một ngôn ngữ chỉ có **một luồng** mà vẫn xử lý được hàng trăm việc cùng lúc? Hãy hình dung một nhân viên quầy **đơn độc nhưng giỏi ủy thác**: anh ta không thể làm hai việc song song, nhưng biết gửi việc khó (gọi API, chờ timer) sang bộ phận khác (Web APIs), rồi nhận kết quả về đúng hàng đợi và xử lý khi tay rảnh — đó chính là toàn bộ triết lý bất đồng bộ của JavaScript.
+
+**JavaScript là ngôn ngữ đơn luồng (single-threaded)**: engine chỉ xử lý một câu lệnh tại một thời điểm trong một luồng duy nhất. Điều này có nghĩa nếu có một tác vụ chạy lâu (gọi API, đọc file, chờ timer...), toàn bộ chương trình sẽ **bị chặn (block)** — UI đơ, không phản hồi. Giống như nhân viên quầy cứ đứng đợi khách gọi xong cuộc điện thoại mới phục vụ người tiếp theo — cả quán ù lì.
 
 **Lập trình bất đồng bộ (asynchronous)** giải quyết vấn đề đó: chương trình có thể **bắt đầu** một tác vụ dài và **tiếp tục đáp ứng các sự kiện khác** ngay lập tức, thay vì đứng chờ. Khi tác vụ hoàn thành, kết quả được thông báo lại qua callback, promise, hoặc event.
 
@@ -16,12 +20,16 @@ JavaScript hiện thực điều này bằng kiến trúc **Event Loop + Call St
 
 Thứ tự ưu tiên trong mỗi tick của event loop: **sync code → microtasks (Promise) → macrotasks (setTimeout)**.
 
+> **Tóm gọn 1 câu:** JS đơn luồng nhưng "giỏi ủy thác" — Event Loop + hàng đợi là hệ thống chuyển việc, giúp chương trình không bao giờ đứng hình khi chờ kết quả.
+
 Các kỹ thuật bất đồng bộ chính trong JS:
 1. **Callbacks** — truyền hàm xử lý sau khi tác vụ xong (nền tảng, nhưng dễ thành callback hell).
 2. **Promises (ES6)** — đối tượng đại diện kết quả tương lai, giải quyết callback hell.
 3. **async/await (ES2017)** — cú pháp viết code bất đồng bộ nhìn như đồng bộ.
 
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này phác lại timeline của một tác vụ bất đồng bộ kèm bảng so sánh kỹ thuật và thứ tự ưu tiên hàng đợi — đọc để nắm "luật chơi" của event loop.
 
 ### Timeline của một tác vụ bất đồng bộ
 
@@ -46,6 +54,8 @@ Time →
 | Promise | `.then().catch()` | `.catch()` | `.then().then()` | ⚠️ Trung bình |
 | Async/Await | `await promise` | `try/catch` | Dòng tuần tự | ✅ Tốt |
 
+> **Cách đọc bảng này:** đọc theo từng hàng để thấy kỹ thuật mới hơn "khắc phục" gì của kỹ thuật trước — ví dụ hàng Error handling cho thấy try/catch chỉ hoạt động với async/await.
+
 ### Priority queue order
 
 | Hàng đợi | Ưu tiên | Chứa |
@@ -53,7 +63,13 @@ Time →
 | **Microtask Queue** | Cao nhất | `Promise.then()`, `queueMicrotask()`, `MutationObserver` |
 | **Macrotask Queue** | Thấp hơn | `setTimeout`, `setInterval`, I/O, event handlers |
 
+> **Cách đọc bảng này:** hai hàng là hai hàng đợi — Microtask luôn được rút trước khi Macrotask trong mỗi lượt, nên `Promise.then()` chạy trước `setTimeout` dù được đặt sau.
+
+> **Tóm gọn 1 câu:** Bất đồng bộ JS = đẩy việc chờ sang Web APIs, kết quả xếp vào hai hàng đợi, Event Loop rút ưu tiên microtask trước macrotask.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này liệt kê những gì bất đồng bộ mua lại cho bạn — đọc để hiểu vì sao mọi web app hiện đại đều "async" từ đầu đến cuối.
 
 1. **Không chặn luồng chính** — trang web luôn phản hồi trong lúc tải dữ liệu.
 2. **Xử lý song song các tác vụ độc lập** — `Promise.all` chạy nhiều API cùng lúc.
@@ -64,78 +80,45 @@ Time →
 7. **Composition linh hoạt** — `Promise.all`, `Promise.race`, `Promise.allSettled` kết hợp nhiều promise.
 8. **Native browser support** — fetch, service worker, web transport đều async.
 
+> **Tóm gọn 1 câu:** Bất đồng bộ là lý do trang web của bạn mượt: UI không bao giờ phải đứng chờ một tác vụ I/O nào cả.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" của bất đồng bộ — 7 bẫy kinh điển, mỗi bẫy có code ví dụ để bạn tự tái hiện và tự nhớ lâu hơn.
 
 ### Bẫy 1: Thứ tự thực thi không theo thứ tự khai báo
 
-```js
-console.log("1");
-setTimeout(() => console.log("2"), 0);
-console.log("3");
-// Output: 1 → 3 → 2 (không phải 1 → 2 → 3)
-```
+> 📄 **Code ví dụ:** [`examples/01-bay-1-thu-tu-thuc-thi-khong-theo.js`](examples/01-bay-1-thu-tu-thuc-thi-khong-theo.js)
 
 ### Bẫy 2: Promise microtask chạy trước setTimeout macrotask
 
-```js
-setTimeout(() => console.log("timeout"), 0);
-Promise.resolve().then(() => console.log("promise"));
-// Output: promise → timeout (dù setTimeout khai báo trước)
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-promise-microtask-chay-truoc-settimeout-macrotask.js`](examples/02-bay-2-promise-microtask-chay-truoc-settimeout-macrotask.js)
 
 ### Bẫy 3: Callback hell — code lồng nhau khó đọc
 
-```js
-getData(function(a) {
-  getMoreData(a, function(b) {
-    getMoreData(b, function(c) {
-      getMoreData(c, function(d) {
-        // pyramid of doom
-      });
-    });
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-callback-hell-code-long-nhau-kho.js`](examples/03-bay-3-callback-hell-code-long-nhau-kho.js)
 
 ### Bẫy 4: `await` chỉ hợp lệ trong hàm `async`
 
-```js
-const result = await fetch("/api"); // ❌ SyntaxError ở top-level
-async function main() {
-  const result = await fetch("/api"); // ✅
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-4-await-chi-hop-le-trong-ham.js`](examples/04-bay-4-await-chi-hop-le-trong-ham.js)
 
 ### Bẫy 5: Fetch không throw khi HTTP error — chỉ throw khi mạng hỏng
 
-```js
-fetch("/nonexistent")
-  .then(res => {
-    console.log(res.status); // 404 — nhưng không throw!
-    return res.json();
-  })
-  .catch(err => console.error(err)); // KHÔNG chạy với 404
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-5-fetch-khong-throw-khi-http-error.js`](examples/05-bay-5-fetch-khong-throw-khi-http-error.js)
 
 ### Bẫy 6: Unhandled promise rejection
 
-```js
-const p = Promise.reject("Oops");
-// Không có .catch() → unhandled rejection (lỗi ngầm)
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-6-unhandled-promise-rejection.js`](examples/06-bay-6-unhandled-promise-rejection.js)
 
 ### Bẫy 7: Await tuần tự nhiều tác vụ độc lập — chậm không cần thiết
 
-```js
-// Chậm: chờ từng cái
-const a = await fetch("/a");
-const b = await fetch("/b");
+> 📄 **Code ví dụ:** [`examples/07-bay-7-await-tuan-tu-nhieu-tac-vu.js`](examples/07-bay-7-await-tuan-tu-nhieu-tac-vu.js)
 
-// Nhanh: chạy song song
-const [a, b] = await Promise.all([fetch("/a"), fetch("/b")]);
-```
+> **Tóm gọn 1 câu:** Cái giá của bất đồng bộ là thứ tự chạy không như code viết — hiểu ưu tiên microtask/macrotask và luôn xử lý lỗi là bạn né được gần hết bẫy.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này chỉ chỗ nào nên bật chế độ bất đồng bộ — gợi ý: hầu như mọi chỗ có chữ "chờ".
 
 1. **Gọi REST API**, tải dữ liệu từ server (fetch, XHR).
 2. **Đặt lịch tác vụ**: `setTimeout`, `setInterval`.
@@ -145,97 +128,39 @@ const [a, b] = await Promise.all([fetch("/a"), fetch("/b")]);
 6. **Parallel operations** — `Promise.all` cho nhiều request độc lập.
 7. **Sequential dependent operations** — async/await cho workflow phụ thuộc.
 
+> **Tóm gọn 1 câu:** Việc nào cần chờ — mạng, timer, sự kiện, file — thì bất đồng bộ; các bước phụ thuộc nhau thì dùng async/await, độc lập thì `Promise.all`.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập": từ thứ tự chạy event loop đến Promise.all/timeout — mỗi ví dụ một file chạy được.
 
 ### Ví dụ 1: Event loop basic order
 
-```js
-console.log("1. Start"); // sync
-
-setTimeout(() => {
-  console.log("2. Timeout");     // macrotask → chạy cuối
-}, 0);
-
-Promise.resolve()
-  .then(() => console.log("3. Promise")); // microtask → chạy sau sync
-
-console.log("4. End"); // sync
-
-// Output: 1. Start → 4. End → 3. Promise → 2. Timeout
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-event-loop-basic-order.js`](examples/08-vi-du-1-event-loop-basic-order.js)
 
 ### Ví dụ 2: Promise chain
 
-```js
-fetch("https://jsonplaceholder.typicode.com/posts/1")
-  .then(response => {
-    if (!response.ok) throw new Error(`HTTP ${response.status}`);
-    return response.json();
-  })
-  .then(post => console.log(post.title))
-  .catch(err => console.error("Failed:", err.message));
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-promise-chain.js`](examples/09-vi-du-2-promise-chain.js)
 
 ### Ví dụ 3: Async/await với try/catch
 
-```js
-async function getPost() {
-  try {
-    const res = await fetch("https://jsonplaceholder.typicode.com/posts/1");
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const post = await res.json();
-    console.log(post.title);
-  } catch (err) {
-    console.error("Failed:", err.message);
-  }
-}
-getPost();
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-async-await-voi-try-catch.js`](examples/10-vi-du-3-async-await-voi-try-catch.js)
 
 ### Ví dụ 4: Promise.all — parallel fetch
 
-```js
-async function loadAll() {
-  const [postsRes, usersRes] = await Promise.all([
-    fetch("https://jsonplaceholder.typicode.com/posts"),
-    fetch("https://jsonplaceholder.typicode.com/users")
-  ]);
-  const [posts, users] = await Promise.all([
-    postsRes.json(),
-    usersRes.json()
-  ]);
-  console.log(`Posts: ${posts.length}, Users: ${users.length}`);
-}
-loadAll();
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-promise-all-parallel-fetch.js`](examples/11-vi-du-4-promise-all-parallel-fetch.js)
 
 ### Ví dụ 5: Promise.race — timeout pattern
 
-```js
-function fetchWithTimeout(url, timeoutMs) {
-  const timeout = new Promise((_, reject) =>
-    setTimeout(() => reject(new Error("Timeout")), timeoutMs)
-  );
-  return Promise.race([fetch(url), timeout]);
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-promise-race-timeout-pattern.js`](examples/12-vi-du-5-promise-race-timeout-pattern.js)
 
 ### Ví dụ 6: Sequential dependency với async/await
 
-```js
-async function getCommentsAndUsers() {
-  const commentsRes = await fetch("/api/comments");
-  const comments = await commentsRes.json();
-  
-  const userIds = [...new Set(comments.map(c => c.userId))];
-  const usersRes = await fetch(`/api/users?id=${userIds.join(",")}`);
-  const users = await usersRes.json();
-  
-  return { comments, users };
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-sequential-dependency-voi-async-await.js`](examples/13-vi-du-6-sequential-dependency-voi-async-await.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này mở rộng bảng so sánh thêm cả Observable (RxJS) — đọc khi bạn cân nhắc giữa công cụ gốc của JS và thư viện bên ngoài.
 
 | Cách | Ưu điểm | Nhược điểm | Khi nào dùng |
 |------|---------|------------|--------------|
@@ -244,7 +169,11 @@ async function getCommentsAndUsers() {
 | Async/Await | Đọc như sync, dễ debug | Chỉ trong async function | Most modern async code |
 | Observable (RxJS) | Reactive, powerful | Steep learning curve | Real-time data, complex streams |
 
+> **Cách đọc bảng này:** đi theo cột "Khi nào dùng" trước — nó trả lời trực tiếp câu hỏi chọn công cụ; hai cột ưu/nhược chỉ cần đọc khi bạn muốn hiểu trade-off.
+
 ## 📊 Performance & Best Practices
+
+Mục này là danh sách "tắc kíp" cần nhớ trước khi đưa code bất đồng bộ lên production.
 
 - **Luôn dùng `Promise.all`** cho các request độc lập — chạy song song thay vì tuần tự.
 - **Dùng `async/await`** cho các bước phụ thuộc nhau — readability tốt hơn chain.
@@ -253,6 +182,8 @@ async function getCommentsAndUsers() {
 - **Avoid nested async/await** — refactor thành functions riêng.
 - **Dùng `queueMicrotask()`** khi cần chạy trước macrotask mà không tạo promise.
 - **Giải phóng timer** — `clearTimeout`/`clearInterval` khi component unmount.
+
+> **Tóm gọn 1 câu:** `Promise.all` cho việc độc lập, async/await cho việc phụ thuộc, luôn `.catch()` — ba câu này là bộ xương của mọi code bất đồng bộ tốt.
 
 ## 🔗 Liên kết chéo
 
@@ -266,28 +197,15 @@ async function getCommentsAndUsers() {
 
 ## 🆕 ES2025 — Promise.try() và Promise.withResolvers()
 
+Mục này giới thiệu hai method mới nhất của Promise — đọc để cập nhật công cụ, không cần vội dùng ngay nếu chưa hỗ trợ target của bạn.
+
 ### `Promise.try()` — thực thi một function như promise
 
 Chuẩn hóa function có thể throw lỗi **sync** hoặc trả promise — mọi lỗi đều đi vào `.catch()`. Đạt Stage 4 (10/2024), chính thức trong **ES2025**.
 
 **Browser support:** Chrome 122+, Firefox 128+, Safari 17.5+, Node 22+.
 
-```js
-// ❌ Trước: nếu getUser throw lỗi SYNC → .catch() KHÔNG bắt được
-function getUser(id) { return JSON.parse(rawUser); } // có thể throw sync
-Promise.resolve(getUser(1)).then(handle).catch(handleErr);
-// lỗi sync văng ra ngoài chain!
-
-// ✅ ES2025: Promise.try — mọi lỗi sync/async đều vào .catch()
-Promise.try(getUser, 1)              // truyền arguments trực tiếp
-  .then(user => processUser(user))
-  .catch(err => handleError(err));   // bắt được CẢ lỗi sync
-
-// Dạng arrow khi cần closure
-Promise.try(() => fetch("/api").then(r => r.json()))
-  .then(console.log)
-  .catch(console.error);
-```
+> 📄 **Code ví dụ:** [`examples/14-promise-try-thuc-thi-mot-function-nhu-promise.js`](examples/14-promise-try-thuc-thi-mot-function-nhu-promise.js)
 
 > 📖 MDN: [Promise.try()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/try)
 
@@ -297,27 +215,10 @@ Cách hiện đại thay cho pattern khai báo biến bên ngoài executor (ES20
 
 **Browser support:** Chrome 119+, Firefox 121+, Safari 17.4+, Node 22+.
 
-```js
-// ❌ Trước: rườm rà
-let resolveFn, rejectFn;
-const p1 = new Promise((resolve, reject) => {
-  resolveFn = resolve;
-  rejectFn = reject;
-});
-
-// ✅ Mới: một dòng, dùng được ở scope ngoài
-const { promise, resolve, reject } = Promise.withResolvers();
-
-// Use case kinh điển: resolve từ event listener
-document.getElementById("submit-btn")
-  .addEventListener("click", () => resolve("submitted"));
-setTimeout(() => reject(new Error("Timeout!")), 5000);
-
-promise
-  .then(value => console.log(value))
-  .catch(err => console.error(err.message));
-```
+> 📄 **Code ví dụ:** [`examples/15-promise-withresolvers-tao-promise-voi-resolve-reject-tach.js`](examples/15-promise-withresolvers-tao-promise-voi-resolve-reject-tach.js)
 
 > 📖 MDN: [Promise.withResolvers()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/withResolvers)
 >
 > Xem thêm tổng hợp: `22_es2025-features/README.md`
+
+> **Tóm gọn 1 câu:** `Promise.try()` bọc cả lỗi sync lẫn async về một chỗ `.catch()`, còn `withResolvers()` tách resolve/reject ra khỏi executor — hai viên "gia vị" làm code promise sạch hơn.

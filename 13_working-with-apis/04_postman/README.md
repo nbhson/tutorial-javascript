@@ -2,7 +2,9 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Postman** là công cụ (GUI) để **gửi HTTP request và xem response** — bạn test API mà không cần viết code, rất hữu ích để kiểm tra server trước khi tích hợp vào frontend. Ngoài Postman, **Thunder Client** (extension VS Code) cũng làm việc tương tự — nhẹ hơn, không cần install app riêng.
+Mục này trả lời: Postman là gì và vì sao nó giúp bạn test API mà không cần viết code.
+
+**Postman** là công cụ (GUI) để **gửi HTTP request và xem response** — bạn test API mà không cần viết code, rất hữu ích để kiểm tra server trước khi tích hợp vào frontend. Hãy tưởng tượng Postman như bưu cục thử nghiệm: bạn tự soạn lá thư (request), đưa vào hòm, rồi xem ngay thư trả lời (response) — không cần dựng cả trang web chỉ để thử. Ngoài Postman, **Thunder Client** (extension VS Code) cũng làm việc tương tự — nhẹ hơn, không cần install app riêng.
 
 Giao diện Postman bạn cần biết:
 
@@ -16,7 +18,11 @@ Giao diện Postman bạn cần biết:
 
 Vì Postman chỉ "gõ tay", nó đi kèm với **JSON Server**: mở `server.json` làm REST fake ở local, rồi dùng Postman bắn request về đó để test CRUD.
 
+> **Tóm gọn 1 câu:** Postman là "bưu cục thử nghiệm" để gửi request — xem response không cần code, ghép với JSON Server là có sẵn một server giả để tập làm việc.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này cho bạn xem Postman tổ chức mọi thứ ra sao, và hai bảng tra cứu dùng thường xuyên nhất: method và header.
 
 ### Postman workspace structure
 
@@ -46,6 +52,8 @@ Postman
 | `PATCH` | ✅ JSON | Partial update | 200 |
 | `DELETE` | ❌ | Delete resource | 204 |
 
+> **Cách đọc bảng này:** mỗi dòng là một HTTP method; cột "Body?" cho biết method có cần dữ liệu kèm theo không, cột cuối là status code "tốt" nên mong đợi khi làm đúng.
+
 ### Headers thường dùng
 
 | Header | Value | Khi nào dùng |
@@ -55,7 +63,13 @@ Postman
 | `Accept` | `application/json` | Yêu cầu response JSON |
 | `X-Request-ID` | UUID | Tracking request |
 
+> **Cách đọc bảng này:** header là các dòng "thông tin đính kèm" trên thư gửi đi; cột "Khi nào dùng" chỉ rõ request dạng nào thì cần header đó.
+
+> **Tóm gọn 1 câu:** Postman gói mọi thứ trong workspace: collection nhóm request, environment lưu biến, history lưu vết — tra method và header đúng bảng là request chuẩn.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nêu 8 lý do Postman xứng đáng có mặt trong bộ đồ nghề của bạn.
 
 1. **Kiểm thử server không cần code** — nhanh, trực quan, phù hợp non-developer.
 2. **Lưu lịch sử request**, collections, môi trường biến để tái dùng.
@@ -66,7 +80,11 @@ Postman
 7. **Team collaboration** — share collection qua Postman cloud.
 8. **Automated tests** — viết test script trong Postman (JavaScript).
 
+> **Tóm gọn 1 câu:** Postman mạnh vì test API không cần code, lưu và tái dùng request được, debug lỗi dễ, và share cho cả team xem được.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là 5 cái bẫy người mới hay dính. Đọc trước để khỏi mất giờ ngồi thắc mắc "sao request không chạy?".
 
 ### Bẫy 1: Chỉ kiểm thử thủ công — chưa tự động hóa
 
@@ -109,7 +127,11 @@ npx json-server --watch server.json --port 3000
 // Check: góc trên bên phải environment selector → chọn "Local"
 ```
 
+> **Tóm gọn 1 câu:** Năm bẫy lớn: chỉ test tay, Postman không thay được frontend, gõ sai method/body, quên chạy server, và quên chọn environment — biết trước là tránh hết.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê 6 tình huống đời thực mà bạn sẽ móc Postman ra dùng.
 
 1. **Kiểm tra một endpoint mới** trước khi viết code gọi.
 2. **Xem response shape** để biết trường nào render trong UI.
@@ -118,7 +140,11 @@ npx json-server --watch server.json --port 3000
 5. **Debug CORS issues** — test cùng origin, different origin.
 6. **Load testing basics** — gửi nhiều request liên tiếp.
 
+> **Tóm gọn 1 câu:** Dùng Postman khi muốn kiểm endpoint mới, xem shape dữ liệu, bắt lỗi với backend, demo API cho team, hoặc đoán lỗi CORS.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là chuỗi 9 ví dụ từ GET đơn giản đến test script. Làm lần lượt từng ví dụ với JSON Server đang chạy là nắm hết CRUD.
 
 ### Ví dụ 1: GET all courses
 
@@ -244,26 +270,13 @@ Expected: 2 courses đầu tiên
 
 ### Ví dụ 9: Collection với tests (Postman script)
 
-```javascript
-// Trong tab Tests của Postman, viết JavaScript:
+> 📄 **Code ví dụ:** [`examples/01-vi-du-9-collection-voi-tests-postman-script.js`](examples/01-vi-du-9-collection-voi-tests-postman-script.js)
 
-pm.test("Status code is 200", function () {
-    pm.response.to.have.status(200);
-});
-
-pm.test("Response has courses array", function () {
-    const response = pm.response.json();
-    pm.expect(response).to.be.an("array");
-    pm.expect(response.length).to.be.greaterThan(0);
-});
-
-pm.test("First course has id", function () {
-    const response = pm.response.json();
-    pm.expect(response[0].id).to.exist;
-});
-```
+> **Tóm gọn 1 câu:** Chín ví dụ đi từ GET/POST/PUT/PATCH/DELETE đến query params, Thunder Client và collection có test script — làm tuần tự là thành thạo.
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt Postman cạnh các công cụ cùng vai trò để bạn chọn đúng đồ cho đúng việc.
 
 | Tool | Type | Cost | Best for |
 |------|------|------|----------|
@@ -273,7 +286,13 @@ pm.test("First course has id", function () {
 | **curl** | CLI | Free | Scripting, CI/CD |
 | **HTTPie** | CLI | Free | Human-friendly CLI |
 
+> **Cách đọc bảng này:** mỗi dòng là một công cụ; cột "Type" cho biết chạy dưới dạng nào (app, extension, lệnh terminal), cột "Best for" là tình huống nó nhỉnh hơn hẳn.
+
+> **Tóm gọn 1 câu:** Postman đầy tính năng nhất, Thunder Client gọn trong VS Code, curl/HTTPie hợp script tự động — chọn theo việc chứ không theo mốt.
+
 ## 📊 Performance & Best Practices
+
+Mục này là 7 thói quen nên tập ngay từ đầu để làm việc với Postman cho nhanh và gọn.
 
 - **Luôn chạy JSON Server trước** khi test với Postman — `npx json-server --watch server.json`.
 - **Dùng Environment variables** — `{{baseUrl}}` thay vì hardcode URL.
@@ -283,9 +302,15 @@ pm.test("First course has id", function () {
 - **Test error cases** — send invalid data, missing fields, wrong ID.
 - **Sử dụng Thunder Client** cho quick tests mà không muốn mở app riêng.
 
+> **Tóm gọn 1 câu:** Chạy JSON Server trước, dùng `{{baseUrl}}` thay URL cứng, gom request vào collection, thêm test script và đừng quên test cả lỗi.
+
 ## 🔗 Liên kết chéo
+
+Mục này trỏ tới các bài liên quan trong cùng chương — đọc tiếp để ghép Postman vào bức tranh API lớn.
 
 - **Xem thêm:** `13_working-with-apis/03_json-server` — JSON Server setup
 - **Xem thêm:** `13_working-with-apis/05_crud` — CRUD implementation to test
 - **Xem thêm:** `13_working-with-apis/01_fetch` — fetch code to validate against
 - **Xem thêm:** `13_working-with-apis/README` — APIs overview
+
+> **Tóm gọn 1 câu:** Đọc thêm JSON Server (chuẩn bị server giả), CRUD (thực hành) và fetch (phần code frontend sẽ gọi API bạn vừa test).

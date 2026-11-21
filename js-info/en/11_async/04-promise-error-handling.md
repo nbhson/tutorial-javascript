@@ -6,6 +6,8 @@
 
 Promise chains are great at error handling. When a promise rejects, the control jumps to the closest rejection handler. That’s very convenient in practice.
 
+Picture a promise chain as a row of dominoes with a safety net stretched under the whole row: whenever a tile falls (a rejection), control drops straight to the nearest `.catch` — no matter how far down the chain it hangs.
+
 For instance, in the code below the URL to `fetch` is wrong (no such site) and `.catch` handles the error:
 
 ```
@@ -40,6 +42,8 @@ fetch('/article/promise-chaining/user.json')
 Normally, such `.catch` doesn’t trigger at all. But if any of the promises above rejects (a network problem or invalid json or whatever), then it would catch it.
 
 ## [Implicit try…catch](#implicit-try-catch)
+
+This section covers the safety net you get for free — read it to learn how thrown errors inside promise code become rejections automatically.
 
 The code of a promise executor and promise handlers has an “invisible `try..catch`” around it. If an exception happens, it gets caught and treated as a rejection.
 
@@ -85,7 +89,11 @@ new Promise((resolve, reject) => {
 
 The final `.catch` not only catches explicit rejections, but also accidental errors in the handlers above.
 
+> **One-line summary:** Every executor and `.then` handler runs inside an invisible `try..catch` — any throw or typo becomes a rejection that slides to the nearest `.catch`.
+
 ## [Rethrowing](#rethrowing)
+
+This section covers selective error handling — read it to learn how a `.catch` can handle what it knows and pass the rest along.
 
 As we already noticed, `.catch` at the end of the chain is similar to `try..catch`. We may have as many `.then` handlers as we want, and then use a single `.catch` at the end to handle errors in all of them.
 
@@ -140,7 +148,11 @@ new Promise((resolve, reject) => {
 
 The execution jumps from the first `.catch` `(*)` to the next one `(**)` down the chain.
 
+> **One-line summary:** A `.catch` works like a hospital triage: treat the cases you can, and `throw` the rest to the next specialist down the chain.
+
 ## [Unhandled rejections](#unhandled-rejections)
+
+This section covers the case where the net is missing — read it to learn what happens to a rejection nobody catches and how to install a global safety net.
 
 What happens when an error is not handled? For instance, we forgot to append `.catch` to the end of the chain, like here:
 
@@ -183,13 +195,19 @@ Usually such errors are unrecoverable, so our best way out is to inform the user
 
 In non-browser environments like Node.js there are other ways to track unhandled errors.
 
+> **One-line summary:** A rejection with no `.catch` triggers the global `unhandledrejection` event — your last-chance alarm to log it, tell the user, and report to the server.
+
 ## [Summary](#summary)
+
+This section condenses the error-handling playbook into five rules.
 
 - `.catch` handles errors in promises of all kinds: be it a `reject()` call, or an error thrown in a handler.
 - `.then` also catches errors in the same manner, if given the second argument (which is the error handler).
 - We should place `.catch` exactly in places where we want to handle errors and know how to handle them. The handler should analyze errors (custom error classes help) and rethrow unknown ones (maybe they are programming mistakes).
 - It’s ok not to use `.catch` at all, if there’s no way to recover from an error.
 - In any case we should have the `unhandledrejection` event handler (for browsers, and analogs for other environments) to track unhandled errors and inform the user (and probably our server) about them, so that our app never “just dies”.
+
+> **One-line summary:** `.catch` is the net under the whole chain — place it where you can truly handle an error, rethrow what you can’t, and keep a global `unhandledrejection` alarm as backup.
 
 ---
 

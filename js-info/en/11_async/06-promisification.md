@@ -6,6 +6,8 @@
 
 “Promisification” is a long word for a simple transformation. It’s the conversion of a function that accepts a callback into a function that returns a promise.
 
+Think of it as installing a translator adapter on an old appliance: the callback-based function still works exactly as before, but the adapter lets it speak the modern “promise language” — so it plugs into `async/await` code without rewiring.
+
 Such transformations are often required in real-life, as many functions and libraries are callback-based. But promises are more convenient, so it makes sense to promisify them.
 
 For better understanding, let’s see an example.
@@ -87,6 +89,8 @@ The code may look a bit complex, but it’s essentially the same that we wrote a
 
 A call to `promisify(f)` returns a wrapper around `f` `(*)`. That wrapper returns a promise and forwards the call to the original `f`, tracking the result in the custom callback `(**)`.
 
+The wrapper works like a drive-through window: you order at the promise counter, it quietly walks your order (plus its own callback) to the old-school kitchen `f`, and delivers the answer as a resolve/reject when the kitchen calls back.
+
 Here, `promisify` assumes that the original function expects a callback with exactly two arguments `(err, result)`. That’s what we encounter most often. Then our custom callback is in exactly the right format, and `promisify` works great for such a case.
 
 But what if the original `f` expects a callback with more arguments `callback(err, res1, res2, ...)`?
@@ -135,3 +139,5 @@ Promisification is a great approach, especially when you use `async/await` (cove
 Remember, a promise may have only one result, but a callback may technically be called many times.
 
 So promisification is only meant for functions that call the callback once. Further calls will be ignored.
+
+> **One-line summary:** Promisification wraps a callback-style function so it returns a promise — `err` becomes `reject`, results become `resolve`, and the callback must fire exactly once.

@@ -4,31 +4,33 @@
 
 <!-- fetched: 2026-09-14 -->
 
-When we develop something, we often need our own error classes to reflect specific things that may go wrong in our tasks. For errors in network operations we may need `HttpError`, for database operations `DbError`, for searching operations `NotFoundError` and so on.
+When we build something, we often need our own error classes to label exactly what can go wrong in our work. Think of an error class as a label for a type of problem — like a hospital sorting patients: a headache is one kind, a broken leg is another, each handled its own way. For network operations we may need `HttpError`, for database operations `DbError`, for searching operations `NotFoundError` and so on.
 
-Our errors should support basic error properties like `message`, `name` and, preferably, `stack`. But they also may have other properties of their own, e.g. `HttpError` objects may have a `statusCode` property with a value like `404` or `403` or `500`.
+Our errors should carry the three basic properties: `message` (what went wrong — like how you describe your pain to a doctor), `name` (the type of the error) and, preferably, `stack` (the trail of steps the code took). They may also have extra properties of their own, e.g. `HttpError` objects may have a `statusCode` property with a value like `404` or `403` or `500`.
 
-JavaScript allows to use `throw` with any argument, so technically our custom error classes don’t need to inherit from `Error`. But if we inherit, then it becomes possible to use `obj instanceof Error` to identify error objects. So it’s better to inherit from it.
+JavaScript allows `throw` with any argument — so technically our custom error classes don't need to inherit from `Error`. "Inheriting" is like getting a ready-built family house and remodeling it, instead of building one from the ground up. But if we inherit, then we can use `obj instanceof Error` to identify error objects. So it's better to inherit from it.
 
-As the application grows, our own errors naturally form a hierarchy. For instance, `HttpTimeoutError` may inherit from `HttpError`, and so on.
+As the application grows, our errors naturally form a "family tree". For instance, `HttpTimeoutError` may inherit from `HttpError`, and so on.
 
 ## [Extending Error](#extending-error)
 
-As an example, let’s consider a function `readUser(json)` that should read JSON with user data.
+This section shows how to build your own error class on top of the built-in `Error` — it's the foundation for every custom error later. We'll walk through a concrete example.
 
-Here’s an example of how a valid `json` may look:
+As an example, let's consider a function `readUser(json)` that should read JSON with user data.
+
+Here's an example of how a valid `json` may look:
 
 ```
 let json = `{ "name": "John", "age": 30 }`;
 ```
 
-Internally, we’ll use `JSON.parse`. If it receives malformed `json`, then it throws `SyntaxError`. But even if `json` is syntactically correct, that doesn’t mean that it’s a valid user, right? It may miss the necessary data. For instance, it may not have `name` and `age` properties that are essential for our users.
+Internally, we'll use `JSON.parse`. Think of it as the person receiving a parcel: they inspect the box before opening it. If the box is crushed (malformed JSON), they immediately shout `SyntaxError`. But an intact box doesn't guarantee the contents are complete. Even syntactically correct `json` may miss the necessary data — for instance, it may not have `name` and `age` properties that are essential for our users.
 
-Our function `readUser(json)` will not only read JSON, but check (“validate”) the data. If there are no required fields, or the format is wrong, then that’s an error. And that’s not a `SyntaxError`, because the data is syntactically correct, but another kind of error. We’ll call it `ValidationError` and create a class for it. An error of that kind should also carry the information about the offending field.
+So `readUser(json)` will not only read JSON, but check ("validate") the data. Missing required fields or a wrong format are errors too. That's not a `SyntaxError`, because the syntax is fine — it's another kind of error. We'll call it `ValidationError` and create a class for it. An error of that kind should also carry the information about the offending field.
 
-Our `ValidationError` class should inherit from the `Error` class.
+Our `ValidationError` class should inherit from the `Error` class — taking the ready-made set of features instead of weaving one from scratch.
 
-The `Error` class is built-in, but here’s its approximate code so we can understand what we’re extending:
+The `Error` class is built-in, but here's its approximate code so we can understand what we're extending:
 
 ```
 // The "pseudocode" for the built-in Error class defined by JavaScript itself
@@ -41,7 +43,7 @@ class Error {
 }
 ```
 
-Now let’s inherit `ValidationError` from it and try it in action:
+Now let's inherit `ValidationError` from it and try it in action:
 
 ```
 class ValidationError extends Error {
@@ -64,11 +66,11 @@ try {
 }
 ```
 
-Please note: in the line `(1)` we call the parent constructor. JavaScript requires us to call `super` in the child constructor, so that’s obligatory. The parent constructor sets the `message` property.
+Please note: in the line `(1)` we call the parent constructor. JavaScript requires us to call `super` in the child constructor — there's no way around it. The parent constructor sets the `message` property.
 
-The parent constructor also sets the `name` property to `"Error"`, so in the line `(2)` we reset it to the right value.
+But the parent also sets the `name` property to `"Error"`, so in the line `(2)` we reset it to the right value.
 
-Let’s try to use it in `readUser(json)`:
+Let's try to use it in `readUser(json)`:
 
 ```
 class ValidationError extends Error {
@@ -109,7 +111,7 @@ try {
 
 The `try..catch` block in the code above handles both our `ValidationError` and the built-in `SyntaxError` from `JSON.parse`.
 
-Please take a look at how we use `instanceof` to check for the specific error type in the line `(*)`.
+Please take a look at the line `(*)`: we use `instanceof` to ask "is this error of type X?".
 
 We could also look at `err.name`, like this:
 
@@ -120,13 +122,15 @@ We could also look at `err.name`, like this:
 // ...
 ```
 
-The `instanceof` version is much better, because in the future we are going to extend `ValidationError`, make subtypes of it, like `PropertyRequiredError`. And `instanceof` check will continue to work for new inheriting classes. So that’s future-proof.
+The `instanceof` version is much better. In the future we'll extend `ValidationError` and make subtypes of it, like `PropertyRequiredError`. `instanceof` keeps working for new inheriting classes — like a family ticket that stays valid when new members are added. So that's future-proof.
 
-Also it’s important that if `catch` meets an unknown error, then it rethrows it in the line `(**)`. The `catch` block only knows how to handle validation and syntax errors, other kinds (caused by a typo in the code or other unknown reasons) should fall through.
+Also it's important that if `catch` meets an unknown error, then it rethrows it in the line `(**)`. The `catch` block only knows how to handle validation and syntax errors; other kinds (caused by a typo in the code or other unknown reasons) should fall through, or we'd hide the real problem.
+
+> **One-line summary:** To make a custom error, inherit from `Error`, call `super`, set the `name`, and use `instanceof` to catch the right error type.
 
 ## [Further inheritance](#further-inheritance)
 
-The `ValidationError` class is very generic. Many things may go wrong. The property may be absent or it may be in a wrong format (like a string value for `age` instead of a number). Let’s make a more concrete class `PropertyRequiredError`, exactly for absent properties. It will carry additional information about the property that’s missing.
+The `ValidationError` class is very generic, and many things can go wrong. The property may be absent, or in a wrong format (like a string value for `age` instead of a number). Let's make a more concrete class: `PropertyRequiredError`, made exactly for absent properties. It will carry additional information about the property that's missing.
 
 ```
 class ValidationError extends Error {
@@ -175,13 +179,13 @@ try {
 }
 ```
 
-The new class `PropertyRequiredError` is easy to use: we only need to pass the property name: `new PropertyRequiredError(property)`. The human-readable `message` is generated by the constructor.
+The new class `PropertyRequiredError` is easy to use: we only need to pass the property name to `new PropertyRequiredError(property)`. The human-readable `message` is generated by the constructor.
 
-Please note that `this.name` in `PropertyRequiredError` constructor is again assigned manually. That may become a bit tedious – to assign `this.name = <class name>` in every custom error class. We can avoid it by making our own “basic error” class that assigns `this.name = this.constructor.name`. And then inherit all our custom errors from it.
+Please note that `this.name` in the `PropertyRequiredError` constructor is again assigned manually. Typing `this.name = <class name>` in every class gets tiresome. We can avoid it by making our own "basic error" class that assigns `this.name = this.constructor.name`. Then we inherit all our custom errors from it.
 
-Let’s call it `MyError`.
+Let's call it `MyError`.
 
-Here’s the code with `MyError` and other custom error classes, simplified:
+Here's the code with `MyError` and other custom error classes, simplified:
 
 ```
 class MyError extends Error {
@@ -206,11 +210,13 @@ alert( new PropertyRequiredError("field").name ); // PropertyRequiredError
 
 Now custom errors are much shorter, especially `ValidationError`, as we got rid of the `"this.name = ..."` line in the constructor.
 
+> **One-line summary:** Make one "base error" class that sets `this.name = this.constructor.name`, and have every custom error inherit from it.
+
 ## [Wrapping exceptions](#wrapping-exceptions)
 
-The purpose of the function `readUser` in the code above is “to read the user data”. There may occur different kinds of errors in the process. Right now we have `SyntaxError` and `ValidationError`, but in the future `readUser` function may grow and probably generate other kinds of errors.
+This section answers the question: when one function produces many kinds of errors, how do we avoid checking every type one by one? The purpose of the function `readUser` in the code above is "to read the user data". Many kinds of errors may happen along the way. Right now we have `SyntaxError` and `ValidationError`, but as `readUser` grows it will probably generate other kinds of errors.
 
-The code which calls `readUser` should handle these errors. Right now it uses multiple `if`s in the `catch` block, that check the class and handle known errors and rethrow the unknown ones.
+The code which calls `readUser` should handle these errors. Right now it stacks up multiple `if`s in the `catch` block: checking each error type one by one, and rethrowing unknown ones.
 
 The scheme is like this:
 
@@ -230,21 +236,21 @@ try {
 }
 ```
 
-In the code above we can see two types of errors, but there can be more.
+In the code above we see two types of errors, but there can be more.
 
-If the `readUser` function generates several kinds of errors, then we should ask ourselves: do we really want to check for all error types one-by-one every time?
+If the `readUser` function generates several kinds of errors, we should ask ourselves: do we really want to check all error types one-by-one every time?
 
-Often the answer is “No”: we’d like to be “one level above all that”. We just want to know if there was a “data reading error” – why exactly it happened is often irrelevant (the error message describes it). Or, even better, we’d like to have a way to get the error details, but only if we need to.
+Often the answer is "No": we'd like to stand "one level above all that". We just want to know if there was a "data reading error" — the error message already describes why. Or, even better, we'd like a way to get the error details, but only when we need them.
 
-The technique that we describe here is called “wrapping exceptions”.
+This technique is called "wrapping exceptions". Think of a building contractor: instead of reporting every small hiccup to the house owner, they just say "there's a problem at the site" — details go in the attached report. Concretely:
 
-1. We’ll make a new class `ReadError` to represent a generic “data reading” error.
+1. We'll make a new class `ReadError` to represent a generic "data reading" error.
 2. The function `readUser` will catch data reading errors that occur inside it, such as `ValidationError` and `SyntaxError`, and generate a `ReadError` instead.
 3. The `ReadError` object will keep the reference to the original error in its `cause` property.
 
 Then the code that calls `readUser` will only have to check for `ReadError`, not for every kind of data reading errors. And if it needs more details of an error, it can check its `cause` property.
 
-Here’s the code that defines `ReadError` and demonstrates its use in `readUser` and `try..catch`:
+Here's the code that defines `ReadError` and demonstrates its use in `readUser` and `try..catch`:
 
 ```
 class ReadError extends Error {
@@ -306,17 +312,21 @@ try {
 }
 ```
 
-In the code above, `readUser` works exactly as described – catches syntax and validation errors and throws `ReadError` errors instead (unknown errors are rethrown as usual).
+In the code above, `readUser` works exactly as described — it catches syntax and validation errors and throws `ReadError` errors instead (unknown errors are rethrown as usual).
 
-So the outer code checks `instanceof ReadError` and that’s it. No need to list all possible error types.
+So the outer code checks `instanceof ReadError` and that's it. No need to list all possible error types.
 
-The approach is called “wrapping exceptions”, because we take “low level” exceptions and “wrap” them into `ReadError` that is more abstract. It is widely used in object-oriented programming.
+The approach is called "wrapping exceptions": we take "low level" exceptions and "wrap" them into the more abstract `ReadError`. This is widely used in object-oriented programming.
+
+> **One-line summary:** Wrapping exceptions = packaging low-level errors into one common error (keeping the original in `cause`) so the caller checks only a single type.
 
 ## [Summary](#summary)
 
-- We can inherit from `Error` and other built-in error classes normally. We just need to take care of the `name` property and don’t forget to call `super`.
-- We can use `instanceof` to check for particular errors. It also works with inheritance. But sometimes we have an error object coming from a 3rd-party library and there’s no easy way to get its class. Then `name` property can be used for such checks.
-- Wrapping exceptions is a widespread technique: a function handles low-level exceptions and creates higher-level errors instead of various low-level ones. Low-level exceptions sometimes become properties of that object like `err.cause` in the examples above, but that’s not strictly required.
+- We can inherit from `Error` and other built-in error classes normally. We just need to take care of the `name` property and don't forget to call `super`.
+- We can use `instanceof` to check for particular errors; it works with inheritance too. But sometimes an error object comes from a 3rd-party library and there's no easy way to get its class. Then the `name` property can be used for such checks.
+- Wrapping exceptions is a widespread technique: a function handles low-level exceptions and creates higher-level errors instead. The original error sometimes becomes a property of that object like `err.cause` in the examples above, but that's not strictly required.
+
+> **One-line summary:** Inherit from `Error`, check errors with `instanceof`, and wrap many error types into one common error when it keeps things simple.
 
 ---
 
@@ -365,3 +375,5 @@ alert( err.stack ); // stack
 
 alert( err instanceof SyntaxError ); // true
 ```
+
+> **One-line summary:** Same recipe as with `Error`: inherit from `SyntaxError`, call `super`, then set `this.name = this.constructor.name`.

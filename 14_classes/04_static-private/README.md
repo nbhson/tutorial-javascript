@@ -2,6 +2,10 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu hai "loại thành viên đặc biệt" của class — đọc để phân biệt cái thuộc về **chính class** (static) và cái **chỉ thấy trong class** (private).
+
+Hãy hình dung một **trung tâm đào tạo**: `static` là tấm **biển hiệu treo trước sảnh** — thuộc về tòa nhà, ai đi ngang cũng đọc được, không cần là học viên; còn `#private` là **sổ nội bộ trong phòng giám đốc** — chỉ người trong phòng (code trong class) mới mở được, cửa khóa chặt với mọi ánh nhìn bên ngoài.
+
 Class hỗ trợ hai hình thức thành viên đặc biệt:
 
 ### 1. `static` — thuộc tính/phương thức tĩnh
@@ -20,77 +24,23 @@ Class hỗ trợ hai hình thức thành viên đặc biệt:
 - Private method `#methodName()` cũng chỉ accessible trong class.
 - **Không kế thừa được** — subclass không thể truy cập parent private fields.
 
+> **Tóm gọn 1 câu:** `static` gắn với class như biển hiệu gắn với tòa nhà, `#private` khóa chặt dữ liệu nội bộ — một cái cho mọi người dùng chung, một cái ai ngoài lớp cũng không mở được.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này gồm ba code mẫu: static riêng, private riêng, và cách kết hợp cả hai — đọc để thấy "biển hiệu" và "phòng kín" cùng tồn tại trong một class ra sao.
 
 ### Static syntax
 
-```js
-class Counter {
-  static count = 0;           // static field (ES2022)
-  
-  static increment() {
-    this.count++;             // this = Counter class
-  }
-  
-  static reset() {
-    this.count = 0;
-  }
-}
-
-Counter.increment();
-console.log(Counter.count); // 1
-```
+> 📄 **Code ví dụ:** [`examples/01-static-syntax.js`](examples/01-static-syntax.js)
 
 ### Private syntax
 
-```js
-class SecureStore {
-  #data = {};                  // private field
-  #version = 1;                // private field
-  
-  #encrypt(value) {            // private method
-    return `encrypted_${value}`;
-  }
-  
-  set(key, value) {
-    this.#data[key] = this.#encrypt(value);
-  }
-  
-  get(key) {
-    return this.#data[key];
-  }
-  
-  get version() {
-    return this.#version;
-  }
-}
-
-const store = new SecureStore();
-store.set("token", "abc123");
-console.log(store.get("token")); // "encrypted_abc123"
-// console.log(store.#data);      // ❌ SyntaxError
-```
+> 📄 **Code ví dụ:** [`examples/02-private-syntax.js`](examples/02-private-syntax.js)
 
 ### Combined static + private
 
-```js
-class Database {
-  static #instance = null;     // singleton private static
-  
-  static getInstance() {
-    if (!Database.#instance) {
-      Database.#instance = new Database();
-    }
-    return Database.#instance;
-  }
-  
-  #connections = [];
-  
-  connect(url) {
-    this.#connections.push(url);
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/03-combined-static-private.js`](examples/03-combined-static-private.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
@@ -102,84 +52,41 @@ class Database {
 6. **Namespace organization** — static methods như utility functions trong class.
 7. **Compile-time enforcement** — private fields gây SyntaxError nếu truy cập sai.
 
+> **Tóm gọn 1 câu:** `static` cho tiện ích dùng chung không cần instance, `#private` cho dữ liệu nội bộ cần bảo vệ — cặp bài trương của encapsulation trong JS.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "bản đồ mìn" của static/private — chú ý bẫy 3 và 4: private không kế thừa được, và vẫn có "chẽn hẹp" qua reflection.
 
 ### Bẫy 1: Static method không truy cập được instance properties
 
-```js
-class Foo {
-  constructor() { this.x = 1; }
-  static method() {
-    console.log(this.x); // ❌ undefined — this là class, không phải instance
-  }
-}
-Foo.method(); // undefined
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-1-static-method-khong-truy-cap-uoc.js`](examples/04-bay-1-static-method-khong-truy-cap-uoc.js)
 
 ### Bẫy 2: Private field truy cập từ ngoài → SyntaxError
 
-```js
-class Foo {
-  #x = 1;
-}
-const f = new Foo();
-console.log(f.#x); // ❌ SyntaxError: Private field '#x' must be declared
-// Lỗi ở phase parse, không phải runtime
-```
+> 📄 **Code ví dụ:** [`examples/05-bay-2-private-field-truy-cap-tu-ngoai.js`](examples/05-bay-2-private-field-truy-cap-tu-ngoai.js)
 
 ### Bẫy 3: Private fields không kế thừa được
 
-```js
-class Parent {
-  #secret = "parent-secret";
-}
-class Child extends Parent {
-  reveal() {
-    return this.#secret; // ❌ ReferenceError — private field không visible in subclass
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/06-bay-3-private-fields-khong-ke-thua-uoc.js`](examples/06-bay-3-private-fields-khong-ke-thua-uoc.js)
 
 ### Bẫy 4: Reflection có thể access private field qua String
 
-```js
-class Foo {
-  #secret = 42;
-}
-const f = new Foo();
-// ❌ Không được, nhưng technincally:
-const key = ReflectownKeys(f); // không hiện private fields
-// Private fields không present trong Object.keys, Reflect.ownKeys
-// Nhưng có thể dùng WeakMap workaround từ bên ngoài
-```
+> 📄 **Code ví dụ:** [`examples/07-bay-4-reflection-co-the-access-private-field.js`](examples/07-bay-4-reflection-co-the-access-private-field.js)
 
 ### Bẫy 5: Static fields không share giữa subclass và parent
 
-```js
-class Parent {
-  static count = 0;
-  static increment() { Parent.count++; }
-}
-class Child extends Parent {}
-
-Parent.increment();
-console.log(Parent.count); // 1
-console.log(Child.count);  // 0 — separate static namespace!
-```
+> 📄 **Code ví dụ:** [`examples/08-bay-5-static-fields-khong-share-giua-subclass.js`](examples/08-bay-5-static-fields-khong-share-giua-subclass.js)
 
 ### Bẫy 6: ES2022 support — browser/Node cũ không chạy được
 
-```js
-// Private fields # require:
-// - Chrome 74+
-// - Firefox 90+
-// - Safari 14.1+
-// - Node.js 12+
-// Kiểm tra trước dùng:
-if (!Array.prototype.at) { /* polyfill */ }
-```
+> 📄 **Code ví dụ:** [`examples/09-bay-6-es2022-support-browser-node-cu-khong.js`](examples/09-bay-6-es2022-support-browser-node-cu-khong.js)
+
+> **Tóm gọn 1 câu:** Static không chạm được instance, private không chạm được từ ngoài (và không kế thừa) — nhớ hai "không" này là né được nửa bẫy.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này ghép từng tính năng với đúng tình huống — đọc để chọn đúng công cụ cho từng loại dữ liệu.
 
 1. **`static`**: bộ đếm, hằng số cấu hình, method tiện ích không cần state instance.
 2. **`#private`**: bảo vệ dữ liệu nhạy cảm (mật, tiền, token nội bộ), chống sửa bậy.
@@ -188,210 +95,43 @@ if (!Array.prototype.at) { /* polyfill */ }
 5. **Utility classes**: class chỉ có static methods (Math, StringUtils).
 6. **Configuration management**: static config readonly.
 
+> **Tóm gọn 1 câu:** Data "của cả class" dùng static, data "bí mật của instance" dùng `#` — getter/setter là người gác cổng ở giữa.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 7 ví dụ — từ static counter đến singleton và private method pattern.
 
 ### Ví dụ 1: Static method cơ bản
 
-```js
-class MathHelper {
-  static add(a, b) { return a + b; }
-  static multiply(a, b) { return a * b; }
-  static PI = 3.14159265359;
-}
-
-console.log(MathHelper.add(2, 3));      // 5
-console.log(MathHelper.PI);             // 3.14159265359
-// console.log((new MathHelper()).add(2,3)); // ❌ TypeError
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-1-static-method-co-ban.js`](examples/10-vi-du-1-static-method-co-ban.js)
 
 ### Ví dụ 2: Static counter
 
-```js
-class Counter {
-  static count = 0;
-  
-  static inc() {
-    this.count++;
-  }
-  
-  constructor() {
-    Counter.inc();
-  }
-}
-
-new Counter();
-new Counter();
-new Counter();
-console.log(Counter.count); // 3
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-2-static-counter.js`](examples/11-vi-du-2-static-counter.js)
 
 ### Ví dụ 3: Private field với getter/setter
 
-```js
-class Counter {
-  #value = 42;               // private field
-  
-  get value() { return this.#value; }
-  set value(v) { 
-    if (typeof v !== "number") throw new TypeError("Must be number");
-    this.#value = v; 
-  }
-  
-  #privateMethod() {
-    return this.#value * 2;
-  }
-  
-  double() {
-    return this.#privateMethod();
-  }
-}
-
-const c = new Counter();
-console.log(c.value);   // 42
-c.value = 100;
-console.log(c.value);   // 100
-console.log(c.double()); // 200
-// console.log(c.#value);    // ❌ SyntaxError
-// console.log(c.#privateMethod()); // ❌ SyntaxError
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-3-private-field-voi-getter-setter.js`](examples/12-vi-du-3-private-field-voi-getter-setter.js)
 
 ### Ví dụ 4: Full example — Static + Private combined
 
-```js
-class BankAccount {
-  static #nextId = 1000;
-  static #rate = 0.05; // 5% interest
-  
-  #id;
-  #owner;
-  #balance;
-  
-  constructor(owner, initialBalance = 0) {
-    this.#id = BankAccount.#nextId++;
-    this.#owner = owner;
-    this.#balance = initialBalance;
-  }
-  
-  get id() { return this.#id; }
-  get owner() { return this.#owner; }
-  get balance() { return this.#balance; }
-  
-  deposit(amount) {
-    if (amount <= 0) throw new Error("Must be positive");
-    this.#balance += amount;
-  }
-  
-  withdraw(amount) {
-    if (amount > this.#balance) throw new Error("Insufficient funds");
-    this.#balance -= amount;
-  }
-  
-  static getRate() {
-    return BankAccount.#rate;
-  }
-  
-  static getNextId() {
-    return BankAccount.#nextId;
-  }
-}
-
-const acc1 = new BankAccount("Alice", 1000);
-const acc2 = new BankAccount("Bob", 500);
-console.log(acc1.id);       // 1000
-console.log(acc2.id);       // 1001
-console.log(BankAccount.getRate()); // 0.05
-// console.log(acc1.#balance); // ❌ SyntaxError
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-4-full-example-static-private-combined.js`](examples/13-vi-du-4-full-example-static-private-combined.js)
 
 ### Ví dụ 5: Singleton pattern
 
-```js
-class Singleton {
-  static #instance = null;
-  
-  #secret = "classified";
-  
-  static getInstance() {
-    if (!Singleton.#instance) {
-      Singleton.#instance = new Singleton();
-    }
-    return Singleton.#instance;
-  }
-  
-  getSecret() {
-    return this.#secret;
-  }
-}
-
-const s1 = Singleton.getInstance();
-const s2 = Singleton.getInstance();
-console.log(s1 === s2);     // true — cùng instance
-console.log(s1.getSecret()); // "classified"
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-5-singleton-pattern.js`](examples/14-vi-du-5-singleton-pattern.js)
 
 ### Ví dụ 6: Private method pattern
 
-```js
-class EncryptionService {
-  #key = "my-secret-key";
-  
-  #encrypt(text) {
-    return text.split("").map(c => 
-      String.fromCharCode(c.charCodeAt(0) + 1)
-    ).join("");
-  }
-  
-  #decrypt(text) {
-    return text.split("").map(c => 
-      String.fromCharCode(c.charCodeAt(0) - 1)
-    ).join("");
-  }
-  
-  encode(message) {
-    return this.#encrypt(message);
-  }
-  
-  decode(encoded) {
-    return this.#decrypt(encoded);
-  }
-}
-
-const svc = new EncryptionService();
-const encoded = svc.encode("Hello");
-const decoded = svc.decode(encoded);
-console.log(decoded); // "Hello"
-// svc.#encrypt("test"); // ❌ SyntaxError
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-6-private-method-pattern.js`](examples/15-vi-du-6-private-method-pattern.js)
 
 ### Ví dụ 7: Static vs Instance behavior
 
-```js
-class Robot {
-  static totalBuilt = 0;
-  
-  constructor(model) {
-    this.model = model;
-    Robot.totalBuilt++;
-  }
-  
-  static info() {
-    return `Robots built: ${Robot.totalBuilt}`;
-  }
-  
-  describe() {
-    return `I am a ${this.model} robot`;
-  }
-}
-
-const r1 = new Robot("Atlas");
-const r2 = new Robot("Optimus");
-console.log(Robot.info());       // "Robots built: 2"
-console.log(r1.describe());      // "I am a Atlas robot"
-console.log(r2.describe());      // "I am a Optimus robot"
-// console.log(r1.info());       // ❌ TypeError: r1.info is not a function
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-7-static-vs-instance-behavior.js`](examples/16-vi-du-7-static-vs-instance-behavior.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt `#private` cạnh các cách "giấu dữ liệu" đời trước — đọc để hiểu vì sao ES2022 private là phương án mạnh nhất.
 
 | Feature | Static | Private (#) | Module closure | WeakMap |
 |---------|--------|-------------|----------------|---------|
@@ -400,7 +140,11 @@ console.log(r2.describe());      // "I am a Optimus robot"
 | Browser support | All (static methods), ES2022 (fields) | ES2022+ | All | All |
 | Enforced by engine | Yes | Yes | Yes (closure) | No (runtime only) |
 
+> **Cách đọc bảng này:** so theo cột "Access from outside" — chỉ `#private` và closure chặn triệt để; WeakMap thì "tưởng khóa mà chốt cửa chỉ hờ" vì vẫn soi được qua reflection.
+
 ## 📊 Performance & Best Practices
+
+Mục này là "tắc kíp" hiệu năng và tương thích khi dùng static/private.
 
 - **Static methods** — không có `this` binding overhead, gọi trực tiếp qua class name nhanh hơn instance method.
 - **Private fields `#`** — engine tối ưu tốt, nhưng access slightly slower public fields (negligible).
@@ -408,6 +152,8 @@ console.log(r2.describe());      // "I am a Optimus robot"
 - **Singleton với static + private** — pattern an toàn, tránh multiple instances.
 - **Module pattern alternative** — nếu không cần OOP, dùng module closure cho encapsulation.
 - **Check browser support** — private fields cần ES2022 (Chrome 74+, Node 12+).
+
+> **Tóm gọn 1 câu:** `#private` là khóa vững nhất JS có, đổi lại cần ES2022 — nếu không cần OOP hẳn hoi, module closure vẫn là phương án gọn.
 
 ## 🔗 Liên kết chéo
 

@@ -2,7 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này nói về "trái tim" của JS bất đồng bộ: event loop — vòng lặp quyết định callback nào chạy lúc nào. Đọc để hiểu tại sao `setTimeout(fn, 0)` không chạy ngay và promise "nhanh hơn" timer.
+
 JS là ngôn ngữ **đơn luồng**: chỉ một nhiệm vụ thực thi tại một thời điểm. Để không bị chặn bởi các tác vụ lâu (timer, request mạng), trình duyệt cung cấp **Web APIs** — các API bất đồng bộ, non-blocking (DOM API, HTTP request, `setTimeout`...).
+
+Hãy hình dung event loop như một nhân viên soát vé đứng giữa sân khấu (Call Stack) và hàng chờ (Queue): ông ta liên tục liếc xem sân khấu còn ai biểu diễn không — còn thì đứng im, trống thì bế một người từ hàng chờ lên sân khấu. Không bao giờ có hai người cùng lên.
 
 Hành trình của một callback qua event loop:
 
@@ -15,7 +19,11 @@ Vì vậy `setTimeout(fn, 0)` **không** chạy ngay sau khi hết 0ms — nó p
 
 **Microtask (Promise) có priority cao hơn macrotask (setTimeout)** — sau mỗi macrotask, event loop dọn hết microtask trước khi lấy macrotask tiếp.
 
+> **Tóm gọn 1 câu:** Event loop là "soát vé một người một lượt": stack trống mới mời callback vào — microtask được ưu tiên dọn trước, macrotask xếp sau.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này nói về chu trình event loop và độ ưu tiên của các queue trong mỗi tick. Đọc để thuộc "lịch trình" mà mọi callback phải tuân theo.
 
 ### Chu trình event loop chi tiết
 
@@ -49,7 +57,11 @@ Vì vậy `setTimeout(fn, 0)` **không** chạy ngay sau khi hết 0ms — nó p
 6. Lặp lại...
 ```
 
+> **Tóm gọn 1 câu:** Mỗi "tick" của event loop: chạy hết sync → dọn microtask → chạy 1 macrotask → dọn microtask lại → lặp. Thuộc trình tự này là đoán được mọi thứ tự log.
+
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nói về lợi ích khi hiểu event loop. Đọc để thấy nó giải thích được mọi "hiện tượng siêu nhiên" trong code async.
 
 1. **Giải thích chính xác mọi thứ tự log bất ngờ** (stack, web API, queue).
 2. **Hiểu vì sao setTimeout 0 vẫn chạy sau code đồng bộ**.
@@ -58,46 +70,35 @@ Vì vậy `setTimeout(fn, 0)` **không** chạy ngay sau khi hết 0ms — nó p
 5. **Debug hiệu quả** — biết được tại sao callback chạy lúc này mà không phải lúc khác.
 6. **Tối ưu code** — biết khi nào đẩy work ra queue thay vì chặn stack.
 
+> **Tóm gọn 1 câu:** Hiểu event loop = có "đồng hồ đo thứ tự chạy" trong đầu: không còn log nào khiến bạn ngạc nhiên nữa.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này nói về 4 bẫy kinh điển của event loop. Đọc để tránh "tin nhầm" thứ tự chạy của code async.
 
 ### Bẫy 1: `setTimeout(fn, 0)` không tức thì
 
-```js
-console.log("A");
-setTimeout(() => console.log("B"), 0);
-console.log("C");
-// Output: A → C → B (B chạy sau sync code, dù timeout = 0)
-```
+Ví von: setTimeout 0 như cầm số thứ tự tại ngân hàng — dù bạn đến lúc quầy vắng, vẫn phải đợi người đang giao dịch (sync code) xong việc đã.
+
+> 📄 **Code ví dụ:** [`examples/01-bay-1-settimeout-fn-0-khong-tuc-thi.js`](examples/01-bay-1-settimeout-fn-0-khong-tuc-thi.js)
 
 ### Bẫy 2: Promise chạy trước setTimeout
 
-```js
-setTimeout(() => console.log("timeout"), 0);
-Promise.resolve().then(() => console.log("promise"));
-// Output: promise → timeout
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-2-promise-chay-truoc-settimeout.js`](examples/02-bay-2-promise-chay-truoc-settimeout.js)
 
 ### Bẫy 3: Task nặng trong stack chặn mọi callback
 
-```js
-console.log("Start");
-while (true) {} // infinite loop — block stack
-console.log("End"); // KHÔNG bao giờ chạy
-// setTimeout callback cũng không chạy được
-```
+> 📄 **Code ví dụ:** [`examples/03-bay-3-task-nang-trong-stack-chan-moi.js`](examples/03-bay-3-task-nang-trong-stack-chan-moi.js)
 
 ### Bẫy 4: Microtask starvation
 
-```js
-// Tạo loop microtask liên tục
-function starve() {
-  queueMicrotask(starve);
-}
-starve();
-// Macrotask callbacks bị delay vô hạn
-```
+> 📄 **Code ví dụ:** [`examples/04-bay-4-microtask-starvation.js`](examples/04-bay-4-microtask-starvation.js)
+
+> **Tóm gọn 1 câu:** Bẫy event loop: 0ms vẫn phải chờ, promise chen trước timer, và một vòng microtask vô hạn có thể "đói nghèo" cả macrotask.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này nói về các tình huống thật tận dụng event loop. Đọc để thấy nó không chỉ là lý thuyết phỏng vấn.
 
 1. **Chạy trễ một đoạn code sau khi sự kiện hiện tại xử lý xong** (`setTimeout(0)`).
 2. **Gộp nhiều thao tác DOM tốn kém** lại chờ lượt render.
@@ -105,95 +106,35 @@ starve();
 4. **Debouncing user input** — `setTimeout` + `clearTimeout`.
 5. **Throttling scroll events** — chỉ chạy handler mỗi N ms.
 
+> **Tóm gọn 1 câu:** Event loop được "tận dụng" ở debounce, throttle, và đẩy tác vụ sang lượt sau — biến hạn chế single-thread thành lợi thế xếp lịch.
+
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
+
+Mục này là "phòng tập" 6 ví dụ đoán thứ tự log. Đọc kèm file code — cách học tốt nhất là tự đoán trước, chạy sau, so kết quả.
 
 ### Ví dụ 1: Basic event loop tracing
 
-```js
-const foo = () => console.log("First");
-const bar = () => setTimeout(() => console.log("Second"), 0);
-const baz = () => console.log("Third");
-
-bar(); // callback → Web API (timer 0ms) → queue
-foo(); // First
-baz(); // Third
-// stack trống → Event Loop lấy callback từ queue
-// Second   ← in cuối cùng
-// Output: First → Third → Second
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-1-basic-event-loop-tracing.js`](examples/05-vi-du-1-basic-event-loop-tracing.js)
 
 ### Ví dụ 2: Promise microtask priority
 
-```js
-console.log("1. Sync");
-
-setTimeout(() => console.log("2. Macro"), 0);
-
-Promise.resolve().then(() => console.log("3. Micro1"));
-Promise.resolve().then(() => console.log("4. Micro2"));
-
-console.log("5. Sync end");
-
-// 1. Sync → 5. Sync end → 3. Micro1 → 4. Micro2 → 2. Macro
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-2-promise-microtask-priority.js`](examples/06-vi-du-2-promise-microtask-priority.js)
 
 ### Ví dụ 3: Nested async operations
 
-```js
-console.log("A");
-
-setTimeout(() => {
-  console.log("B (setTimeout)");
-  Promise.resolve().then(() => console.log("C (micro inside macro)"));
-}, 0);
-
-Promise.resolve().then(() => console.log("D (microtask)"));
-
-console.log("E");
-
-// A → E → D → B → C
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-3-nested-async-operations.js`](examples/07-vi-du-3-nested-async-operations.js)
 
 ### Ví dụ 4: Multiple timers competing
 
-```js
-console.log("Start");
-
-setTimeout(() => console.log("T1"), 100);
-setTimeout(() => console.log("T2"), 50);
-setTimeout(() => console.log("T3"), 0);
-
-console.log("End");
-// Start → End → T3 → T2 → T1
-// (Thứ tự chạy phụ thuộc thời gian thực, không phải khai báo)
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-4-multiple-timers-competing.js`](examples/08-vi-du-4-multiple-timers-competing.js)
 
 ### Ví dụ 5: Async function = promise behind the scene
 
-```js
-async function example() {
-  console.log("Async start");
-  await Promise.resolve(); // tạo microtask
-  console.log("After await");
-}
-
-example();
-console.log("Sync after call");
-// Async start → Sync after call → After await
-// (await tạo microtask, chạy sau sync code)
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-5-async-function-promise-behind-the.js`](examples/09-vi-du-5-async-function-promise-behind-the.js)
 
 ### Ví dụ 6: Real-world — render after DOM update
 
-```js
-// Force reflow sau DOM mutation
-element.innerHTML = "<p>New content</p>";
-// DOM đã update nhưng browser chưa repaint
-setTimeout(() => {
-  const height = element.scrollHeight; // đọc sau repaint
-  console.log("Height:", height);
-}, 0);
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-6-real-world-render-after-dom.js`](examples/10-vi-du-6-real-world-render-after-dom.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -205,13 +146,19 @@ setTimeout(() => {
 | Macrotask Queue | Timer/event callbacks | Ưu tiên thấp |
 | Event Loop | Chuyển callback từ queue sang stack | Orchestrator |
 
+> **Cách đọc bảng này:** đây là "bản đồ phân vai" của thế giới async — mỗi khái niệm một vai, cột Queue type cho biết ai được ưu tiên. Thuộc bảng này là thuộc hết bài.
+
 ## 📊 Performance & Best Practices
+
+Mục này nói về thói quen tốt để event loop chạy mượt. Đọc để không tự tay tạo ra UI giật lag.
 
 - **Giữ sync code ngắn** — stack phải trống nhanh để callback chạy.
 - **Dùng `requestAnimationFrame`** cho animation thay vì `setTimeout`.
 - **Avoid heavy computation** trong event handler — đẩy ra worker nếu cần.
 - **Clear unused timers** — `clearTimeout`/`clearInterval` khi không còn cần.
 - **Batch DOM writes** — nhiều thay đổi rồi render một lần.
+
+> **Tóm gọn 1 câu:** Event loop chạy mượt khi stack nhanh trống: sync code ngắn, tính nặng xuống worker, timer nhớ clear.
 
 ## 🔗 Liên kết chéo
 

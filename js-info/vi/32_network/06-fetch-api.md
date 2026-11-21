@@ -6,9 +6,9 @@
 
 So far, we know quite a bit about `fetch`.
 
-Let’s see the rest of API, to cover all its abilities.
+Let’s see the rest of API, to cover all its abilities. Think of this chapter as the "advanced settings" panel: you can live happily without opening it, but knowing what's inside pays off the day you need it.
 
-Please note:
+This section covers the rarely used `fetch` options. Read it to know what the tool can do — so you can come back when the need arises.
 
 Please note: most of these options are used rarely. You may skip this chapter and still use `fetch` well.
 
@@ -49,7 +49,9 @@ Now let’s explore the remaining capabilities.
 
 ## [referrer, referrerPolicy](#referrer-referrerpolicy)
 
-These options govern how `fetch` sets the HTTP `Referer` header.
+This section covers the `Referer` header controls. Read it to learn how to hide or shorten the "return address" your requests carry — useful for privacy-sensitive pages.
+
+These options govern how `fetch` sets the HTTP `Referer` header. Think of `Referer` as the return address on an envelope: by default it says exactly where the letter came from, and sometimes you'd rather keep that to yourself.
 
 Usually that header is set automatically and contains the url of the page that made the request. In most scenarios, it’s not important at all, sometimes, for security purposes, it makes sense to remove or shorten it.
 
@@ -107,6 +109,8 @@ Here’s a table with all combinations:
 | `"strict-origin-when-cross-origin"` or `""` (default) | full | origin | - |
 | `"unsafe-url"` | full | full | full |
 
+> **How to read this table:** each row is one `referrerPolicy` value; the three data columns answer the question "what does the `Referer` header contain?" — for a request to the same origin, to another origin, and for a HTTPS→HTTP (downgrade) request. A dash means the header is not sent at all. Pick the row that matches your privacy needs, not the other way around.
+
 Let’s say we have an admin zone with a URL structure that shouldn’t be known from outside of the site.
 
 If we send a `fetch`, then by default it always sends the `Referer` header with the full url of our page (except when we request from HTTPS to HTTP, then no `Referer`).
@@ -132,7 +136,11 @@ Referrer policy, described in the [specification](https://w3c.github.io/webappse
 
 In particular, it’s possible to set the default policy for the whole page using the `Referrer-Policy` HTTP header, or per-link, with `<a rel="noreferrer">`.
 
+> **One-line summary:** `referrer` sets the exact "return address", `referrerPolicy` sets the standing rules for it — and the same rules apply site-wide via the `Referrer-Policy` header, not only in `fetch`.
+
 ## [mode](#mode)
+
+This section covers the `mode` option — the "power off switch" for cross-origin requests.
 
 The `mode` option is a safe-guard that prevents occasional cross-origin requests:
 
@@ -193,7 +201,9 @@ Then `fetch` will calculate SHA-256 on its own and compare it with our string. I
 
 ## [keepalive](#keepalive)
 
-The `keepalive` option indicates that the request may “outlive” the webpage that initiated it.
+This section covers requests that should outlive the page. Read it to learn how to send analytics even as the visitor closes the tab — and the 64KB price tag that comes with it.
+
+The `keepalive` option indicates that the request may “outlive” the webpage that initiated it — like a letter dropped in the mailbox right before the post office closes: the office may shut down, but the letter still gets delivered.
 
 For example, we gather statistics on how the current visitor uses our page (mouse clicks, page fragments he views), to analyze and improve the user experience.
 
@@ -220,3 +230,5 @@ It has a few limitations:
   - This limit applies to all `keepalive` requests together. In other words, we can perform multiple `keepalive` requests in parallel, but the sum of their body lengths should not exceed 64KB.
 - We can’t handle the server response if the document is unloaded. So in our example `fetch` will succeed due to `keepalive`, but subsequent functions won’t work.
   - In most cases, such as sending out statistics, it’s not a problem, as the server just accepts the data and usually sends an empty response to such requests.
+
+> **One-line summary:** `keepalive: true` lets a request survive the page closing — perfect for last-moment analytics, capped at 64KB across all such requests, and you can't read the response.

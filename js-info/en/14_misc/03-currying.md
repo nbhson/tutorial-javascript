@@ -10,6 +10,8 @@ Currying is a transformation of functions that translates a function from callab
 
 Currying doesn’t call a function. It just transforms it.
 
+Think of currying as an installment plan for arguments: instead of paying `f(a, b, c)` all at once, you pay `f(a)(b)(c)` — one argument per installment — and the deal only closes when every payment is in.
+
 Let’s see an example first, to better understand what we’re talking about, and then practical applications.
 
 We’ll create a helper function `curry(f)` that performs currying for a two-argument `f`. In other words, `curry(f)` for two-argument `f(a, b)` translates it into a function that runs as `f(a)(b)`:
@@ -53,6 +55,8 @@ alert( curriedSum(1)(2) ); // 3, called partially
 ```
 
 ## [Currying? What for?](#currying-what-for)
+
+This section covers the “so what?” — read it to learn how currying earns its keep by making convenient partial functions.
 
 To understand the benefits we need a worthy real-life example.
 
@@ -107,7 +111,11 @@ So:
 1. We didn’t lose anything after currying: `log` is still callable normally.
 2. We can easily generate partial functions such as for today’s logs.
 
+> **One-line summary:** Currying lets you lock in arguments one at a time — `log(new Date())` bakes today into a new, handier function without touching the original.
+
 ## [Advanced curry implementation](#advanced-curry-implementation)
+
+This section opens up a full multi-argument `curry` — read it to see how the wrapper decides between calling now and collecting more arguments.
 
 In case you’d like to get in to the details, here’s the “advanced” curry implementation for multi-argument functions that we could use above.
 
@@ -179,8 +187,14 @@ By definition, currying should convert `sum(a, b, c)` into `sum(a)(b)(c)`.
 
 But most implementations of currying in JavaScript are advanced, as described: they also keep the function callable in the multi-argument variant.
 
+> **One-line summary:** The advanced `curry` counts arguments: enough → run the real function, not enough → return another wrapper that remembers what’s been paid so far.
+
 ## [Summary](#summary)
+
+This section wraps up the definition and its practical payoff.
 
 *Currying* is a transform that makes `f(a,b,c)` callable as `f(a)(b)(c)`. JavaScript implementations usually both keep the function callable normally and return the partial if the arguments count is not enough.
 
 Currying allows us to easily get partials. As we’ve seen in the logging example, after currying the three argument universal function `log(date, importance, message)` gives us partials when called with one argument (like `log(date)`) or two arguments (like `log(date, importance)`).
+
+> **One-line summary:** Currying transforms `f(a,b,c)` into `f(a)(b)(c)` — a function you can feed bit by bit until every argument is in.

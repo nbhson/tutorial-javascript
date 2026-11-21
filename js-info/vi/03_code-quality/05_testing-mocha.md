@@ -4,9 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Kiểm thử tự động sẽ được sử dụng trong các task sau này, và nó cũng được sử dụng rộng rãi trong các dự án thực tế.
+Kiểm thử tự động sẽ được sử dụng trong các task sau này, và nó cũng được sử dụng rộng rãi trong các dự án thực tế. Phần này giải thích test là gì, BDD là gì, và cách viết spec với Mocha — để bạn đọc hiểu được các test đi kèm bài tập.
 
 ## [Tại sao chúng ta cần tests?](#why-do-we-need-tests)
+
+Mục này trả lời câu hỏi đầu tiên: tại sao phải viết test thay vì chạy tay? Vì chạy tay rất dễ sót.
 
 Khi chúng ta viết một hàm, chúng ta thường có thể tưởng tượng ra những gì nó nên làm: tham số nào cho kết quả nào.
 
@@ -24,15 +26,27 @@ Ví dụ, chúng ta đang tạo một hàm `f`. Viết một số code, kiểm t
 
 **Kiểm thử tự động có nghĩa là tests được viết riêng biệt, bên cạnh code. Chúng chạy các hàm của chúng ta theo nhiều cách khác nhau và so sánh kết quả với kết quả mong đợi.**
 
+Hãy nghĩ như cài camera an ninh trong nhà: bạn không cần trực canh từng cửa, camera tự ghi lại mọi chuyển động. Test cũng vậy — nó tự chạy lại mọi trường hợp mỗi khi code thay đổi.
+
+> **Tóm gọn 1 câu:** Chạy tay dễ sót, test tự động thì không — nó tự kiểm lại mọi trường hợp mỗi lần code thay đổi.
+
 ## [Behavior Driven Development (BDD)](#behavior-driven-development-bdd)
+
+Mục này giới thiệu BDD, cách tư duy đứng sau cách viết test trong chương này.
 
 Hãy bắt đầu với một kỹ thuật có tên [Behavior Driven Development](http://en.wikipedia.org/wiki/Behavior-driven_development) hoặc, ngắn gọn, BDD.
 
 **BDD là ba thứ trong một: tests VÀ tài liệu VÀ ví dụ.**
 
+Hiểu đơn giản: một spec vừa là bài kiểm tra, vừa là sách hướng dẫn, vừa là mẫu dùng thử.
+
 Để hiểu BDD, chúng ta sẽ xem xét một trường hợp phát triển thực tế.
 
+> **Tóm gọn 1 câu:** BDD = viết "kịch bản hành vi" trước code, kịch bản đó vừa là test, vừa là tài liệu, vừa là ví dụ.
+
 ## [Phát triển "pow": spec](#development-of-pow-the-spec)
+
+Mục này đi vào ví dụ cụ thể: viết spec cho hàm `pow(x, n)` trước khi viết code. Đây là bước đầu tiên của quy trình BDD.
 
 Giả sử chúng ta muốn tạo một hàm `pow(x, n)` nâng `x` lên lũy thừa nguyên `n`. Chúng ta giả sử rằng `n≥0`.
 
@@ -55,10 +69,10 @@ describe("pow", function() {
 Một spec có ba khối xây dựng chính mà bạn có thể thấy ở trên:
 
 `describe("title", function() { ... })`
-:   Chúng ta đang mô tả functionality nào? Trong trường hợp của chúng ta, chúng ta đang mô tả hàm `pow`. Được sử dụng để nhóm các "worker" – các block `it`.
+:   Chúng ta đang mô tả functionality nào? Trong trường hợp của chúng ta, chúng ta đang mô tả hàm `pow`. Được sử dụng để nhóm các "worker" – các block `it`. Hãy hình dung `describe` như một thư mục lớn chứa nhiều hồ sơ.
 
 `it("use case description", function() { ... })`
-:   Trong tiêu đề của `it` chúng ta *theo cách dễ đọc bằng ngôn ngữ tự nhiên* mô tả trường hợp sử dụng cụ thể, và đối số thứ hai là một hàm kiểm tra nó.
+:   Trong tiêu đề của `it` chúng ta *theo cách dễ đọc bằng ngôn ngữ tự nhiên* mô tả trường hợp sử dụng cụ thể, và đối số thứ hai là một hàm kiểm tra nó. Mỗi `it` là một "hồ sơ" trong thư mục đó.
 
 `assert.equal(value1, value2)`
 :   Code bên trong block `it`, nếu implementation đúng, sẽ thực thi mà không có lỗi.
@@ -67,7 +81,11 @@ Một spec có ba khối xây dựng chính mà bạn có thể thấy ở trên
 
 Spec có thể được thực thi, và nó sẽ chạy test được chỉ định trong block `it`. Chúng ta sẽ thấy điều đó sau.
 
+> **Tóm gọn 1 câu:** Spec gồm `describe` (nhóm), `it` (một trường hợp), và `assert` (so sánh kết quả) — viết trước, chạy sau.
+
 ## [Quy trình phát triển](#the-development-flow)
+
+Mục này cho thấy các bước lặp lại khi làm BDD. Nó giúp bạn hiểu vòng "viết test → viết code → chạy lại" đi suốt chương.
 
 Quy trình phát triển thường trông như thế này:
 
@@ -79,13 +97,17 @@ Quy trình phát triển thường trông như thế này:
 6. Quay lại bước 3, cập nhật implementation cho đến khi tests không cho lỗi.
 7. Lặp lại các bước 3-6 cho đến khi functionality sẵn sàng.
 
-Vì vậy, phát triển là *iterative*. Chúng ta viết spec, implement nó, đảm bảo tests pass, sau đó viết nhiều tests hơn, đảm bảo chúng hoạt động v.v. Vào cuối chúng ta có cả implementation hoạt động và tests cho nó.
+Vì vậy, phát triển là *iterative*. Chúng ta viết spec, implement nó, đảm bảo tests pass, sau đó viết nhiều tests hơn, đảm bảo chúng hoạt động v.v. Vào cuối chúng ta có cả implementation hoạt động và tests cho nó. Giống như leo cầu thang từng bậc, chứ không nhảy một phát lên nóc.
 
 Hãy xem quy trình phát triển này trong trường hợp thực tế của chúng ta.
 
 Bước đầu tiên đã hoàn thành: chúng ta có spec ban đầu cho `pow`. Giờ, trước khi tạo implementation, hãy sử dụng một vài thư viện JavaScript để chạy các tests, chỉ để xem chúng có hoạt động không (tất cả sẽ fail).
 
+> **Tóm gọn 1 câu:** Phát triển theo BDD là vòng lặp: thêm test → chạy → sửa code → lặp lại đến khi mọi test xanh.
+
 ## [Spec trong hành động](#the-spec-in-action)
+
+Mục này giới thiệu ba công cụ để chạy test và trang HTML ghép chúng lại. Bạn cần biết từng công cụ giữ vai trò gì.
 
 Ở đây trong tutorial chúng ta sẽ sử dụng các thư viện JavaScript sau cho tests:
 
@@ -153,7 +175,11 @@ Tính đến giờ, test fail, có một lỗi. Điều đó hợp lý: chúng t
 
 Về sau, hãy lưu ý rằng có các test-runners cấp cao hơn, như [karma](https://karma-runner.github.io/) và những cái khác, làm cho việc autorun nhiều tests khác nhau trở nên dễ dàng.
 
+> **Tóm gọn 1 câu:** Mocha chạy test, Chai cung cấp lệnh so sánh, Sinon theo dõi hàm — ghép cả ba vào một trang HTML là chạy được.
+
 ## [Initial implementation](#initial-implementation)
+
+Mục này làm cho test "xanh" theo cách gian lận. Nhìn thì vui, nhưng nó dạy một bài học quan trọng phía sau.
 
 Hãy tạo một implementation đơn giản của `pow`, để tests pass:
 
@@ -165,7 +191,11 @@ function pow(x, n) {
 
 Wow, giờ nó hoạt động rồi!
 
+> **Tóm gọn 1 câu:** Test đã pass — nhưng bằng cách "gian lận" trả về sẵn đáp án, và điều đó hé lộ điểm yếu của spec.
+
 ## [Cải thiện spec](#improving-the-spec)
+
+Mục này chỉ ra spec đầu tiên còn lỏng và cách vá nó: thêm test mới. Test càng nhiều, code càng khó lọt lưới.
 
 Những gì chúng ta đã làm chắc chắn là gian lận. Hàm không hoạt động: một nỗ lực tính toán `pow(3,4)` sẽ cho kết quả sai, nhưng tests pass.
 
@@ -219,7 +249,11 @@ Kết quả:
 
 Như chúng ta có thể mong đợi, test thứ hai đã fail. Chắc chắn, hàm của chúng ta luôn trả về `8`, trong khi `assert` mong đợi `81`.
 
+> **Tóm gọn 1 câu:** Một test chỉ nên kiểm một thứ — tách mỗi `assert` thành một `it` riêng để biết chính xác cái gì hỏng.
+
 ## [Cải thiện implementation](#improving-the-implementation)
+
+Mục này viết code `pow` thật và nhân rộng test bằng vòng lặp. Đây là lúc implementation đuổi kịp spec.
 
 Hãy viết một thứ gì đó thực tế hơn để tests pass:
 
@@ -256,7 +290,11 @@ describe("pow", function() {
 
 Kết quả:
 
+> **Tóm gọn 1 câu:** Viết code thật rồi sinh test hàng loạt bằng `for` + hàm helper — đỡ gõ tay từng block `it`.
+
 ## [Nested describe](#nested-describe)
+
+Mục này nói về cách nhóm các test liên quan vào một `describe` con. Nhóm giúp output dễ đọc và helper không "dính" sang chỗ khác.
 
 Chúng ta sẽ thêm nhiều tests hơn. Nhưng trước đó hãy lưu ý rằng hàm helper `makeTest` và `for` nên được nhóm lại. Chúng ta sẽ không cần `makeTest` trong các tests khác, nó chỉ cần trong `for`: nhiệm vụ chung của chúng là kiểm tra cách `pow` nâng lên lũy thừa cho trước.
 
@@ -292,6 +330,8 @@ Trong tương lai chúng ta có thể thêm nhiều `it` và `describe` ở cấ
 
 Chúng ta có thể setup các hàm `before/after` thực thi trước/sau khi chạy tests, và cũng các hàm `beforeEach/afterEach` thực thi trước/sau *mỗi* `it`.
 
+Tưởng tượng như ca làm việc: `before` là khoá cửa lúc mở ca, `after` là khoá cửa lúc tan ca, còn `beforeEach/afterEach` là rửa tay trước và sau mỗi bàn khách.
+
 Ví dụ:
 
 ```
@@ -326,7 +366,11 @@ Testing finished – after all tests (after)
 
 Thông thường, `beforeEach/afterEach` và `before/after` được sử dụng để thực hiện khởi tạo, zero out counters hoặc làm điều gì đó khác giữa các tests (hoặc các nhóm tests).
 
+> **Tóm gọn 1 câu:** `describe` lồng nhau tạo nhóm con; các hook `before/beforeEach` dọn đường trước mỗi lần chạy test.
+
 ## [Mở rộng spec](#extending-the-spec)
+
+Mục này thêm các trường hợp lỗi (như `n` âm hay lẻ) vào spec. Đây là vòng lặp BDD chạy vòng hai.
 
 Functionality cơ bản của `pow` đã hoàn thành. Vòng lặp phát triển đầu tiên đã hoàn tất. Khi chúng ta kết thúc ăn mừng và uống champagne – hãy tiếp tục và cải thiện nó.
 
@@ -390,7 +434,11 @@ Giờ nó hoạt động, tất cả tests đều pass:
 
 [Mở ví dụ cuối cùng đầy đủ trong sandbox.](https://plnkr.co/edit/pAczWMe5ms4IXPwO?p=preview)
 
+> **Tóm gọn 1 câu:** Thêm test cho trường hợp lỗi trước, rồi mới sửa code — đúng tinh thần "test fail trước, implementation sau" của BDD.
+
 ## [Tổng kết](#summary)
+
+Mục này chốt lại vì sao kiểm thử tự động đáng giá. Đọc để nhớ những điểm chính trước khi làm bài tập.
 
 Trong BDD, spec đi trước, sau đó là implementation. Vào cuối chúng ta có cả spec và code.
 
@@ -425,6 +473,8 @@ Sau này trong tutorial bạn sẽ gặp nhiều task với tests baked-in. Vì 
 
 Viết tests đòi hỏi kiến thức JavaScript tốt. Nhưng chúng ta mới bắt đầu học nó. Vì vậy, để ổn định mọi thứ, cho đến nay bạn không được yêu cầu viết tests, nhưng bạn đã có thể đọc chúng ngay cả khi chúng hơi phức tạp hơn trong chương này.
 
+> **Tóm gọn 1 câu:** Spec đi trước code; nó là test, tài liệu và ví dụ, và giúp bạn sửa code tự tin thay vì sợ hỏng.
+
 ---
 
 ---
@@ -437,7 +487,7 @@ Viết tests đòi hỏi kiến thức JavaScript tốt. Nhưng chúng ta mới 
 
 importance: 5
 
-Có gì sai trong test của `pow` dưới đây?
+Có gì sai trong test của `pow` dưới đây? Nhiệm vụ của bạn là tìm ra lỗi tư duy trong cách viết test.
 
 ```
 it("Raises x to the power n", function() {
@@ -506,3 +556,5 @@ describe("Raises x to power n", function() {
   });
 });
 ```
+
+> **Tóm gọn 1 câu:** Tách một `it` nhiều assert thành nhiều `it` nhỏ — khi test fail, biết ngay dữ liệu nào gây lỗi; `it.only` giúp chạy riêng một test.

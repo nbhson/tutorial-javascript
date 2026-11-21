@@ -4,24 +4,24 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Arrays provide a lot của methods. Để make things easier, trong chương này, chúng được split vào groups.
+Mảng có rất nhiều phương thức. Để đỡ choáng, chương này chia chúng thành từng nhóm nhỏ, đi từ nhóm đơn giản đến nhóm phức tạp.
 
 ## [Add/remove items](#add-remove-items)
 
-Chúng ta đã biết methods mà add và remove items từ beginning hoặc end:
+Mục này nói về các cách thêm và bớt phần tử trong mảng. Chúng ta đã biết 4 phương thức làm việc với đầu và cuối mảng:
 
-- `arr.push(...items)` – adds items đến end,
-- `arr.pop()` – extracts một element từ end,
-- `arr.shift()` – extracts một element từ beginning,
-- `arr.unshift(...items)` – adds items đến beginning.
+- `arr.push(...items)` – thêm items vào cuối mảng,
+- `arr.pop()` – lấy ra một phần tử từ cuối,
+- `arr.shift()` – lấy ra một phần tử từ đầu,
+- `arr.unshift(...items)` – thêm items vào đầu.
 
-Đây là một few others.
+Dưới đây là một vài phương thức khác.
 
 ### [splice](#splice)
 
-Làm thế nào để delete một element từ array?
+Muốn xóa một phần tử khỏi mảng thì làm thế nào?
 
-Arrays là objects, vì vậy chúng ta có thể try để sử dụng `delete`:
+Mảng vốn là object, nên ta có thể thử dùng `delete`. Hãy xem chuyện gì xảy ra:
 
 ```
 let arr = ["Tôi", "study", "JavaScript"];
@@ -34,25 +34,25 @@ alert( arr[1] ); // undefined
 alert( arr.length ); // 3
 ```
 
-Element đã được removed, nhưng array vẫn có 3 elements, chúng ta có thể see rằng `arr.length == 3`.
+Phần tử đã bị xóa, nhưng mảng vẫn còn 3 phần tử — bạn thấy `arr.length == 3` đấy chứ?
 
-Điều đó là natural, vì `delete obj.key` removes một value bởi `key`. Đó là tất cả nó làm. Fine cho objects. Nhưng cho arrays chúng ta usually want rest của elements để shift và occupy freed place. Chúng ta expect để có một shorter array giờ.
+Chuyện đó cũng dễ hiểu. `delete obj.key` chỉ xóa giá trị theo key, hết. Dùng cho object thì ổn. Nhưng với mảng, ta thường muốn các phần tử phía sau dồn lên lấp chỗ trống, để có một mảng ngắn gọn hơn.
 
-Vì vậy, special methods nên được sử dụng.
+Vì vậy, ta cần dùng các phương thức chuyên biệt.
 
-[arr.splice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice) method là Swiss army knife cho arrays. Nó có thể làm everything: insert, remove và replace elements.
+[arr.splice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/splice) giống như con dao đa năng của mảng: chèn, xóa, thay thế phần tử đều làm được.
 
-Syntax là:
+Cú pháp:
 
 ```
 arr.splice(start[, deleteCount, elem1, ..., elemN])
 ```
 
-Nó modifies `arr` bắt đầu từ index `start`: removes `deleteCount` elements và sau đó inserts `elem1, ..., elemN` tại place của chúng. Returns array của removed elements.
+Nó sửa `arr` bắt đầu từ vị trí `start`: xóa `deleteCount` phần tử, rồi chèn `elem1, ..., elemN` vào chỗ đó. Hàm trả về mảng gồm các phần tử đã bị xóa.
 
-Method này là easy để grasp bằng examples.
+Cách dễ hiểu nhất là nhìn qua từng ví dụ.
 
-Hãy bắt đầu với deletion:
+Trước tiên là xóa phần tử:
 
 ```
 let arr = ["Tôi", "study", "JavaScript"];
@@ -62,9 +62,9 @@ arr.splice(1, 1); // từ index 1 remove 1 element
 alert( arr ); // ["Tôi", "JavaScript"]
 ```
 
-Easy, phải không? Bắt đầu từ index `1` nó removed `1` element.
+Đơn giản vậy thôi: từ index `1`, nó xóa đi `1` phần tử.
 
-Trong next example, chúng ta remove 3 elements và replace chúng với other two:
+Ví dụ tiếp theo, ta xóa 3 phần tử và thay bằng 2 phần tử mới:
 
 ```
 let arr = ["Tôi", "study", "JavaScript", "right", "now"];
@@ -75,7 +75,7 @@ arr.splice(0, 3, "Let's", "dance");
 alert( arr ) // giờ ["Let's", "dance", "right", "now"]
 ```
 
-Ở đây chúng ta có thể see rằng `splice` trả về array của removed elements:
+Ở đây bạn thấy `splice` trả về mảng các phần tử đã bị xóa:
 
 ```
 let arr = ["Tôi", "study", "JavaScript", "right", "now"];
@@ -86,7 +86,7 @@ let removed = arr.splice(0, 2);
 alert( removed ); // "Tôi", "study" <-- array của removed elements
 ```
 
-`splice` method cũng có thể insert các elements mà không có任何 removals. Cho điều đó, chúng ta cần để set `deleteCount` đến `0`:
+`splice` cũng chèn được phần tử mà không xóa gì. Muốn vậy, đặt `deleteCount` bằng `0`:
 
 ```
 let arr = ["Tôi", "study", "JavaScript"];
@@ -99,9 +99,9 @@ arr.splice(2, 0, "complex", "language");
 alert( arr ); // "Tôi", "study", "complex", "language", "JavaScript"
 ```
 
-Negative indexes allowed
+Cho phép dùng index âm
 
-Ở đây và trong các array methods khác, negative indexes được allowed. Chúng specify position từ end của array, như ở đây:
+Ở đây cũng như ở nhiều phương thức mảng khác, bạn được phép dùng index âm. Index âm đếm từ cuối mảng, ví dụ `-1` là phần tử cuối cùng:
 
 ```
 let arr = [1, 2, 5];
@@ -114,21 +114,23 @@ arr.splice(-1, 0, 3, 4);
 alert( arr ); // 1,2,3,4,5
 ```
 
+> **Tóm gọn 1 câu:** `splice` là "dao đa năng" của mảng — xóa, chèn, thay thế phần tử ngay tại chỗ, và trả về mảng gồm các phần tử đã bị xóa.
+
 ### [slice](#slice)
 
-Method [arr.slice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) simpler hơn nhiều so với similar-looking `arr.splice`.
+[arr.slice](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/slice) đơn giản hơn `arr.splice` trông giống nó rất nhiều. Nó chỉ "photocopy" một đoạn mảng ra mảng mới, không đụng vào mảng gốc.
 
-Syntax là:
+Cú pháp:
 
 ```
 arr.slice([start], [end])
 ```
 
-Nó trả về một new array copying vào nó tất cả items từ index `start` đến `end` (không including `end`). Cả `start` và `end` có thể là negative, trong case đó position từ array end được assumed.
+Nó trả về mảng mới chứa các phần tử từ index `start` đến trước `end` (không bao gồm `end`). `start` và `end` đều dùng được số âm, khi đó đếm từ cuối mảng.
 
-Nó tương tự như string method `str.slice`, nhưng thay vì substrings, nó makes subarrays.
+Nó giống `str.slice` của chuỗi, nhưng cắt ra mảng con thay vì chuỗi con.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = ["t", "e", "s", "t"];
@@ -138,25 +140,27 @@ alert( arr.slice(1, 3) ); // e,s (copy từ 1 đến 3)
 alert( arr.slice(-2) ); // s,t (copy từ -2 till end)
 ```
 
-Chúng ta cũng có thể call nó mà không có arguments: `arr.slice()` creates một copy của `arr`. Điều đó thường được used để obtain một copy cho further transformations mà không nên affect original array.
+Gọi `arr.slice()` không cần đối số nào thì bạn nhận về một bản copy của `arr`. Mẹo này hữu ích khi bạn muốn biến đổi dữ liệu mà không làm ảnh hưởng mảng gốc.
+
+> **Tóm gọn 1 câu:** `slice` photocopy một đoạn mảng (hoặc cả mảng) ra mảng mới, giữ nguyên mảng gốc.
 
 ### [concat](#concat)
 
-Method [arr.concat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat) creates một new array mà includes values từ các arrays khác và additional items.
+[arr.concat](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/concat) ghép mảng hiện tại với các mảng hoặc giá trị khác, rồi trả về một mảng mới.
 
-Syntax là:
+Cú pháp:
 
 ```
 arr.concat(arg1, arg2...)
 ```
 
-Nó accepts bất kỳ number của arguments – either arrays hoặc values.
+Nó nhận bao nhiêu đối số cũng được: mảng hoặc giá trị rời đều dùng được.
 
-Result là một new array chứa items từ `arr`, sau đó `arg1`, `arg2` v.v.
+Kết quả là mảng mới gồm: các phần tử của `arr`, rồi đến `arg1`, `arg2`…
 
-Nếu argument `argN` là một array, sau đó tất cả elements của nó được copied. Ngược lại, argument本身 được copied.
+Nếu `argN` là một mảng, mọi phần tử của nó được sao chép vào. Còn nếu là giá trị thường, bản thân giá trị đó được thêm vào.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [1, 2];
@@ -171,7 +175,7 @@ alert( arr.concat([3, 4], [5, 6]) ); // 1,2,3,4,5,6
 alert( arr.concat([3, 4], 5, 6) ); // 1,2,3,4,5,6
 ```
 
-Normally, nó chỉ copies elements từ arrays. Other objects, ngay cả nếu chúng看起来 như arrays, được added như một whole:
+Mặc định, `concat` chỉ "xé" các mảng ra để lấy phần tử. Object khác, dù trông giống mảng, vẫn được thêm vào như một khối nguyên:
 
 ```
 let arr = [1, 2];
@@ -184,7 +188,7 @@ let arrayLike = {
 alert( arr.concat(arrayLike) ); // 1,2,[object Object]
 ```
 
-…Nhưng nếu một array-like object có special `Symbol.isConcatSpreadable` property, sau đó nó được treat như một array bởi `concat`: elements của nó được added thay vì:
+…Nhưng nếu object có thuộc tính đặc biệt `Symbol.isConcatSpreadable`, `concat` sẽ coi nó như mảng thật và thêm từng phần tử vào:
 
 ```
 let arr = [1, 2];
@@ -199,11 +203,13 @@ let arrayLike = {
 alert( arr.concat(arrayLike) ); // 1,2,something,else
 ```
 
+> **Tóm gọn 1 câu:** `concat` ghép mảng với các mảng/giá trị khác thành một mảng mới, không sửa mảng cũ.
+
 ## [Iterate: forEach](#iterate-foreach)
 
-[arr.forEach](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) method allows để run một function cho mọi element của array.
+Mục này nói về cách duyệt qua từng phần tử của mảng. [arr.forEach](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/forEach) chạy một hàm trên mọi phần tử.
 
-Syntax:
+Cú pháp:
 
 ```
 arr.forEach(function(item, index, array) {
@@ -211,14 +217,14 @@ arr.forEach(function(item, index, array) {
 });
 ```
 
-Ví例, cái này shows mỗi element của array:
+Ví dụ, in ra từng phần tử của mảng:
 
 ```
 // cho mỗi element call alert
 ["Bilbo", "Gandalf", "Nazgul"].forEach(alert);
 ```
 
-Và cái này code là more elaborate về positions của chúng trong target array:
+Còn ví dụ này cho biết thêm vị trí của từng phần tử trong mảng:
 
 ```
 ["Bilbo", "Gandalf", "Nazgul"].forEach((item, index, array) => {
@@ -226,22 +232,24 @@ Và cái này code là more elaborate về positions của chúng trong target a
 });
 ```
 
-Result của function (nếu nó returns bất kỳ) được thrown away và ignored.
+Hàm bạn truyền vào trả về gì thì `forEach` cũng bỏ qua, không dùng đến.
+
+> **Tóm gọn 1 câu:** `forEach` chạy một hàm trên từng phần tử của mảng, chỉ để "làm việc gì đó", không trả về kết quả.
 
 ## [Searching trong array](#searching-in-array)
 
-Giờ hãy cover các methods mà searching trong một array.
+Mục này giới thiệu các phương thức tìm kiếm trong mảng — thứ bạn sẽ dùng rất thường xuyên khi cần biết một giá trị có nằm trong dữ liệu hay không.
 
 ### [indexOf/lastIndexOf và includes](#indexof-lastindexof-and-includes)
 
-Các methods [arr.indexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) và [arr.includes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes) có similar syntax và làm essentially same như string counterparts, nhưng operate trên items thay vì characters:
+[arr.indexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/indexOf) và [arr.includes](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/includes) dùng giống các hàm cùng tên của chuỗi, nhưng tìm giữa các phần tử thay vì ký tự:
 
-- `arr.indexOf(item, from)` – looks cho `item` bắt đầu từ index `from`, và trả về index nơi nó được found, ngược lại `-1`.
-- `arr.includes(item, from)` – looks cho `item` bắt đầu từ index `from`, trả về `true` nếu found.
+- `arr.indexOf(item, from)` – tìm `item` bắt đầu từ index `from`, trả về index tìm thấy, không có thì trả về `-1`.
+- `arr.includes(item, from)` – tìm `item` bắt đầu từ index `from`, trả về `true` nếu có.
 
-Thông thường, these methods được sử dụng với chỉ một argument: `item` để search. Theo mặc định, search là từ beginning.
+Thực tế ta thường chỉ truyền một đối số duy nhất là `item` cần tìm. Mặc định là tìm từ đầu mảng.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [1, 0, false];
@@ -253,11 +261,11 @@ alert( arr.indexOf(null) ); // -1
 alert( arr.includes(1) ); // true
 ```
 
-Xin lưu ý rằng `indexOf` sử dụng strict equality `===` cho comparison. Vì vậy, nếu chúng ta look cho `false`, nó finds exactly `false` và không phải zero.
+Lưu ý: `indexOf` so sánh bằng `===` (so sánh nghiêm ngặt). Nên tìm `false` thì nó chỉ nhận đúng `false`, không nhận số `0`.
 
-Nếu chúng ta muốn để check nếu `item` exists trong array và không cần index, sau đó `arr.includes` được preferred.
+Chỉ cần biết phần tử có tồn tại, không cần index? Hãy dùng `arr.includes`.
 
-Method [arr.lastIndexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf) là same như `indexOf`, nhưng looks cho từ right sang left.
+[arr.lastIndexOf](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/lastIndexOf) giống hệt `indexOf`, nhưng tìm từ phải sang trái.
 
 ```
 let fruits = ['Táo', 'Cam', 'Táo']
@@ -266,9 +274,9 @@ alert( fruits.indexOf('Táo') ); // 0 (first Táo)
 alert( fruits.lastIndexOf('Táo') ); // 2 (last Táo)
 ```
 
-`includes` method handles `NaN` correctly
+Điểm cộng của `includes`: xử lý đúng `NaN`
 
-Một minor, nhưng noteworthy feature của `includes` là nó correctly handles `NaN`, không giống `indexOf`:
+Một chi tiết nhỏ nhưng đáng nhớ: `includes` tìm được `NaN`, còn `indexOf` thì không:
 
 ```
 const arr = [NaN];
@@ -276,15 +284,15 @@ alert( arr.indexOf(NaN) ); // -1 (wrong, should be 0)
 alert( arr.includes(NaN) );// true (correct)
 ```
 
-Đó là vì `includes` được added đến JavaScript much later và sử dụng more up-to-date comparison algorithm internally.
+Vì `includes` ra đời muộn hơn nên nó dùng thuật toán so sánh hiện đại hơn bên trong.
+
+> **Tóm gọn 1 câu:** Muốn tìm vị trí dùng `indexOf`/`lastIndexOf`, chỉ muốn biết có hay không thì dùng `includes` — và `includes` mới xử lý đúng `NaN`.
 
 ### [find và findIndex/findLastIndex](#find-and-findindex-findlastindex)
 
-Imagine chúng ta có một array của objects. Làm thế nào để find một object với một specific condition?
+Giả sử bạn có một mảng các object. Làm sao tìm một object thỏa điều kiện cụ thể? [arr.find(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find) sinh ra cho việc đó.
 
-Ở đây [arr.find(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/find) method comes in handy.
-
-Syntax là:
+Cú pháp:
 
 ```
 let result = arr.find(function(item, index, array) {
@@ -293,14 +301,14 @@ let result = arr.find(function(item, index, array) {
 });
 ```
 
-Function được gọi cho elements của array, one after another:
-- `item` là element.
-- `index` là index của nó.
-- `array` là array本身.
+Hàm được gọi lần lượt với từng phần tử của mảng:
+- `item` là phần tử hiện tại.
+- `index` là vị trí của nó.
+- `array` là mảng gốc.
 
-Nếu nó trả về `true`, search được stopped, `item` được returned. Nếu không có gì được found, `undefined` được returned.
+Hàm trả về `true` thì tìm kiếm dừng lại và phần tử đó được trả về. Không tìm thấy gì thì kết quả là `undefined`.
 
-Ví例, chúng ta có một array của users, mỗi one có fields `id` và `name`. Hãy find một với `id == 1`:
+Ví dụ: tìm user có `id == 1` trong danh sách:
 
 ```
 let users = [
@@ -314,15 +322,15 @@ let user = users.find(item => item.id == 1);
 alert(user.name); // John
 ```
 
-Trong thực tế, arrays của objects là một common thing, vì vậy `find` method là very useful.
+Trong dự án thật, mảng các object xuất hiện khắp nơi, nên `find` rất hay được dùng.
 
-Note rằng trong ví例 chúng ta provide đến `find` function `item => item.id == 1` với một argument. Đó là typical, các arguments khác của function này rarely được used.
+Trong ví dụ, ta chỉ truyền cho `find` một hàm với một đối số `item`. Đây là cách dùng phổ biến; hai đối số còn lại ít khi cần.
 
-[arr.findIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) method có same syntax nhưng trả về index nơi element được found thay vì element本身. Value của `-1` được returned nếu không có gì được found.
+[arr.findIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findIndex) có cú pháp giống hệt, nhưng trả về index thay vì phần tử. Không tìm thấy thì trả về `-1`.
 
-[arr.findLastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) method là like `findIndex`, nhưng searches từ right sang left, tương tự như `lastIndexOf`.
+[arr.findLastIndex](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/findLastIndex) cũng vậy, nhưng tìm từ phải sang trái, giống `lastIndexOf`.
 
-Đây là một ví例:
+Đây là một ví dụ:
 
 ```
 let users = [
@@ -339,13 +347,15 @@ alert(users.findIndex(user => user.name == 'John')); // 0
 alert(users.findLastIndex(user => user.name == 'John')); // 3
 ```
 
+> **Tóm gọn 1 câu:** `find` trả về phần tử đầu tiên thỏa điều kiện, `findIndex`/`findLastIndex` trả về vị trí của nó.
+
 ### [filter](#filter)
 
-`find` method looks cho một single (first) element mà makes function trả về `true`.
+`find` chỉ trả về một phần tử đầu tiên làm hàm trả về `true`.
 
-Nếu có thể có nhiều, chúng ta có thể sử dụng [arr.filter(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter).
+Nếu có thể có nhiều phần tử thỏa điều kiện, hãy dùng [arr.filter(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/filter).
 
-Syntax tương tự như `find`, nhưng `filter` trả về một array của tất cả matching elements:
+Cú pháp giống `find`, nhưng `filter` trả về mảng gồm tất cả phần tử khớp:
 
 ```
 let results = arr.filter(function(item, index, array) {
@@ -354,7 +364,7 @@ let results = arr.filter(function(item, index, array) {
 });
 ```
 
-Ví例:
+Ví dụ:
 
 ```
 let users = [
@@ -369,17 +379,17 @@ let someUsers = users.filter(item => item.id < 3);
 alert(someUsers.length); // 2
 ```
 
+> **Tóm gọn 1 câu:** `filter` lọc ra tất cả phần tử thỏa điều kiện và trả về một mảng mới.
+
 ## [Transform một array](#transform-an-array)
 
-Hãy move on đến các methods mà transform và reorder một array.
+Mục này nói về các phương thức biến đổi và sắp xếp lại mảng — nhóm công cụ bạn sẽ dùng nhiều nhất khi xử lý dữ liệu.
 
 ### [map](#map)
 
-[arr.map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) method là một trong những most useful và thường được used nhất.
+[arr.map](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/map) là một trong những phương thức hữu ích và được dùng nhiều nhất. Nó gọi hàm trên từng phần tử và trả về mảng gồm các kết quả.
 
-Nó calls function cho mỗi element của array và trả về array của results.
-
-Syntax là:
+Cú pháp:
 
 ```
 let result = arr.map(function(item, index, array) {
@@ -387,20 +397,22 @@ let result = arr.map(function(item, index, array) {
 });
 ```
 
-Ví例, ở đây chúng ta transform mỗi element vào length của nó:
+Ví dụ, đổi mỗi phần tử thành độ dài của nó:
 
 ```
 let lengths = ["Bilbo", "Gandalf", "Nazgul"].map(item => item.length);
 alert(lengths); // 5,7,6
 ```
 
+> **Tóm gọn 1 câu:** `map` biến mỗi phần tử thành giá trị mới theo công thức bạn đưa ra, rồi gom thành một mảng mới.
+
 ### [sort(fn)](#sort-fn)
 
-Call đến [arr.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) sorts array *in place*, changing element order.
+[arr.sort()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/sort) sắp xếp mảng ngay tại chỗ, thay đổi thứ tự phần tử.
 
-Nó cũng trả về sorted array, nhưng returned value thường được ignored, vì `arr`本身 được modified.
+Nó cũng trả về mảng đã sắp xếp, nhưng người ta thường bỏ qua giá trị này, vì `arr` đã bị sửa trực tiếp.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [ 1, 2, 15 ];
@@ -411,17 +423,17 @@ arr.sort();
 alert( arr );  // 1, 15, 2
 ```
 
-Bạn đã notice bất kỳ strange gì trong outcome?
+Bạn có thấy kết quả lạ không?
 
-Order became `1, 15, 2`. Incorrect. Nhưng tại sao?
+Thứ tự thành `1, 15, 2`. Sai rồi. Tại sao?
 
-**Items được sorted như strings theo mặc định.**
+**Mặc định, items được sắp như chuỗi.**
 
-Literally, all elements được converted đến strings cho comparisons. Cho strings, lexicographic ordering được áp dụng và indeed `"2" > "15"`.
+Nghĩa là mọi phần tử bị đổi thành chuỗi trước khi so sánh. Với chuỗi, thứ tự là theo "từ điển", nên `"2" > "15"`.
 
-Để sử dụng sorting order của riêng chúng ta, chúng ta cần để supply một function như argument của `arr.sort()`.
+Muốn sắp theo kiểu của riêng mình, ta truyền vào `arr.sort()` một hàm so sánh.
 
-Function nên compare hai arbitrary values và trả về:
+Hàm này nhận hai giá trị bất kỳ và trả về:
 
 ```
 function compare(a, b) {
@@ -431,7 +443,7 @@ function compare(a, b) {
 }
 ```
 
-Ví例, để sort như numbers:
+Ví dụ, sắp xếp theo số:
 
 ```
 function compareNumeric(a, b) {
@@ -447,13 +459,13 @@ arr.sort(compareNumeric);
 alert(arr);  // 1, 2, 15
 ```
 
-Giờ nó work như intended.
+Giờ thì kết quả đúng như mong đợi.
 
-Hãy step aside và think về những gì happening. `arr` có thể là một array của bất kỳ cái gì, phải không? Nó có thể chứa numbers hoặc strings hoặc objects hoặc whatever. Chúng ta có một set của *some items*. Để sort nó, chúng ta need một *ordering function* mà biết làm thế nào để compare các elements của nó. Default là string order.
+Dừng lại một chút để suy nghĩ. `arr` có thể chứa numbers, strings hay objects gì cũng được. Ta có một đống *một vài phần tử*. Muốn sắp nó, ta cần một *hàm so sánh* biết cách so giữa các phần tử. Mặc định là thứ tự chuỗi.
 
-`arr.sort(fn)` method implements một generic sorting algorithm. Chúng ta không cần để care về cách nó hoạt động nội bộ (một optimized [quicksort](https://en.wikipedia.org/wiki/Quicksort) hoặc [Timsort](https://en.wikipedia.org/wiki/Timsort) most of the time). Nó sẽ walk array, compare các elements sử dụng provided function và reorder chúng, tất cả những gì chúng ta cần là提供 `fn` mà làm comparison.
+`arr.sort(fn)` là một thuật toán sắp xếp viết sẵn. Ta không cần quan tâm nó chạy bên trong thế nào (thường là [quicksort](https://en.wikipedia.org/wiki/Quicksort) hoặc [Timsort](https://en.wikipedia.org/wiki/Timsort) đã tối ưu). Nó đi qua mảng, so các phần tử bằng hàm bạn đưa, rồi sắp lại. Việc của ta chỉ là cung cấp `fn`.
 
-By the way, nếu chúng ta ever want để know những elements được compared – không có gì ngăn chúng ta alert chúng:
+Nhân tiện, nếu bạn muốn biết những phần tử nào đang được so với nhau — cứ alert chúng ra:
 
 ```
 [1, -2, 15, 2, 0, 8].sort(function(a, b) {
@@ -462,13 +474,13 @@ By the way, nếu chúng ta ever want để know những elements được compa
 });
 ```
 
-Algorithm có thể compare một element với multiple others trong quá trình, nhưng nó cố gắng để make as few comparisons như có thể.
+Trong quá trình chạy, một phần tử có thể bị so với nhiều phần tử khác, nhưng thuật toán cố gắng so ít lần nhất có thể.
 
-Comparison function có thể trả về bất kỳ number nào
+Hàm so sánh chỉ cần trả về số dương
 
-Actually, một comparison function chỉ required để trả về một positive number để nói "greater" và một negative number để nói "less".
+Thực ra, hàm so sánh chỉ cần trả về số dương để nói "lớn hơn" và số âm để nói "nhỏ hơn".
 
-Điều đó allows để viết shorter functions:
+Nhờ vậy, ta có thể viết hàm ngắn gọn hơn:
 
 ```
 let arr = [ 1, 2, 15 ];
@@ -478,23 +490,23 @@ arr.sort(function(a, b) { return a - b; });
 alert(arr);  // 1, 2, 15
 ```
 
-Arrow functions cho best
+Arrow functions viết gọn hơn
 
-Remember [arrow functions](/arrow-functions-basics)? Chúng ta có thể sử dụng chúng ở đây cho neater sorting:
+Nhớ lại [arrow functions](/arrow-functions-basics)? Ta dùng chúng để sắp xếp gọn gàng hơn:
 
 ```
 arr.sort( (a, b) => a - b );
 ```
 
-Điều đó work exactly same như longer version ở trên.
+Cách viết trên chạy y hệt bản dài hơn ở trên.
 
-Sử dụng `localeCompare` cho strings
+Dùng `localeCompare` cho chuỗi
 
-Remember [strings](/string#correct-comparisons) comparison algorithm? Nó compares letters bởi codes của chúng theo mặc định.
+Nhớ lại cách so sánh [chuỗi](/string#correct-comparisons)? Mặc định nó so chữ theo mã ký tự.
 
-Cho nhiều alphabets, tốt hơn để sử dụng `str.localeCompare` method để correctly sort letters, như `Ö`.
+Với nhiều bảng chữ cái, nên dùng `str.localeCompare` để sắp đúng, ví dụ chữ `Ö`.
 
-Ví例, hãy sort vài countries trong German:
+Ví dụ, sắp vài tên nước theo tiếng Đức:
 
 ```
 let countries = ['Österreich', 'Andorra', 'Vietnam'];
@@ -504,11 +516,13 @@ alert( countries.sort( (a, b) => a > b ? 1 : -1) ); // Andorra, Vietnam, Österr
 alert( countries.sort( (a, b) => a.localeCompare(b) ) ); // Andorra,Österreich,Vietnam (correct!)
 ```
 
+> **Tóm gọn 1 câu:** `sort` sắp mảng ngay tại chỗ, mặc định so như chuỗi; muốn sắp đúng số hay tiếng Việt thì truyền vào một hàm so sánh riêng.
+
 ### [reverse](#reverse)
 
-Method [arr.reverse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse) reverses order của elements trong `arr`.
+[arr.reverse](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reverse) đảo ngược thứ tự các phần tử trong `arr`.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [1, 2, 3, 4, 5];
@@ -517,15 +531,19 @@ arr.reverse();
 alert( arr ); // 5,4,3,2,1
 ```
 
-Nó cũng trả về array `arr` sau reversal.
+Nó cũng trả về mảng `arr` sau khi đã đảo.
+
+> **Tóm gọn 1 câu:** `reverse` lật ngược thứ tự mảng ngay tại chỗ.
 
 ### [split và join](#split-and-join)
 
-Đây là situation từ thực life. Chúng ta đang writing một messaging app, và person enters comma-delimited list của receivers: `John, Pete, Mary`. Nhưng cho chúng ta một array của names sẽ comfortable hơn nhiều hơn một single string. Làm thế nào để get nó?
+Mục này nói về hai phương thức đổi qua lại giữa chuỗi và mảng — cặp bài trùng khi xử lý dữ liệu dạng văn bản.
 
-[str.split(delim)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split) method làm exactly cái đó. Nó splits string vào một array bởi given delimiter `delim`.
+Đây là tình huống đời thường. Bạn viết một app nhắn tin, người dùng nhập danh sách người nhận ngăn cách bằng dấu phẩy: `John, Pete, Mary`. Nhưng thay vì một chuỗi dài, một mảng các tên sẽ dễ làm việc hơn nhiều. Lấy nó bằng cách nào?
 
-Trong ví例 dưới đây, chúng ta split bởi một comma followed bởi một space:
+[str.split(delim)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/split) làm đúng việc đó. Nó cắt chuỗi thành mảng theo ký tự phân cách `delim`.
+
+Trong ví dụ dưới đây, ta cắt tại mỗi dấu phẩy kèm một khoảng trắng:
 
 ```
 let names = 'Bilbo, Gandalf, Nazgul';
@@ -537,7 +555,7 @@ for (let name of arr) {
 }
 ```
 
-`split` method có một optional second numeric argument – một limit trên array length. Nếu nó được cung cấp, sau đó extra elements được ignored. Trong thực tế nó rarely được used though:
+`split` có một đối số thứ hai tùy chọn: số lượng phần tử tối đa của mảng kết quả. Nếu truyền vào, các phần tử dư bị bỏ qua. Thực tế nó ít khi được dùng:
 
 ```
 let arr = 'Bilbo, Gandalf, Nazgul, Saruman'.split(', ', 2);
@@ -545,9 +563,9 @@ let arr = 'Bilbo, Gandalf, Nazgul, Saruman'.split(', ', 2);
 alert(arr); // Bilbo, Gandalf
 ```
 
-Split into letters
+Cắt thành từng ký tự
 
-Call đến `split(s)` với một empty `s` sẽ split string vào một array của letters:
+Gọi `split(s)` với chuỗi rỗng `s` sẽ cắt chuỗi thành mảng các ký tự:
 
 ```
 let str = "test";
@@ -555,9 +573,9 @@ let str = "test";
 alert( str.split('') ); // t,e,s,t
 ```
 
-Call [arr.join(glue)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join) làm reverse cho `split`. Nó creates một string của `arr` items joined bởi `glue` giữa chúng.
+[arr.join(glue)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/join) làm việc ngược lại với `split`. Nó ghép các phần tử của `arr` thành một chuỗi, có `glue` ở giữa.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = ['Bilbo', 'Gandalf', 'Nazgul'];
@@ -567,15 +585,19 @@ let str = arr.join(';'); // glue array vào một string sử dụng ;
 alert( str ); // Bilbo;Gandalf;Nazgul
 ```
 
+> **Tóm gọn 1 câu:** `split` cắt chuỗi thành mảng, `join` dán mảng lại thành chuỗi — hai chiều ngược nhau.
+
 ### [reduce/reduceRight](#reduce-reduceright)
 
-Khi chúng ta cần iterate qua một array – we có thể sử dụng `forEach`, `for` hoặc `for..of`.
+Mục này nói về `reduce` — phương thức "gom" cả mảng thành một giá trị duy nhất, ví dụ tính tổng hay tìm giá trị lớn nhất.
 
-Khi chúng ta cần iterate và trả về data cho mỗi element – we có thể sử dụng `map`.
+Khi chỉ cần duyệt qua mảng – ta có thể dùng `forEach`, `for` hoặc `for..of`.
 
-Các methods [arr.reduce](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) và [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) cũng thuộc về breed đó, nhưng là một little bit more intricate. Chúng được used để calculate một single value dựa trên array.
+Khi cần duyệt và trả về dữ liệu mới cho từng phần tử – ta dùng `map`.
 
-Syntax là:
+[arr.reduce](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduce) và [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) cùng nhóm đó, nhưng rắc rối hơn một chút. Chúng dùng để tính ra một giá trị duy nhất từ cả mảng.
+
+Cú pháp:
 
 ```
 let value = arr.reduce(function(accumulator, item, index, array) {
@@ -583,23 +605,23 @@ let value = arr.reduce(function(accumulator, item, index, array) {
 }, [initial]);
 ```
 
-Function được applied cho tất cả array elements one after another và "carries on" result của nó đến next call.
+Hàm được chạy lần lượt trên mọi phần tử, và kết quả của lần chạy trước được "mang theo" sang lần chạy sau.
 
-Arguments:
-- `accumulator` – là result của previous function call, bằng `initial` lần đầu tiên (nếu `initial` được cung cấp).
-- `item` – là current array item.
-- `index` – là position của nó.
-- `array` – là array.
+Các đối số:
+- `accumulator` – kết quả của lần gọi hàm trước, bằng `initial` ở lần đầu (nếu `initial` được cung cấp).
+- `item` – phần tử hiện tại.
+- `index` – vị trí của nó.
+- `array` – mảng gốc.
 
-Như function được applied, result của previous function call được passed đến next như là first argument.
+Kết quả của mỗi lần gọi được truyền sang lần gọi kế tiếp như đối số đầu tiên.
 
-Vì vậy, first argument về cơ bản là accumulator mà stores combined result của tất cả previous executions. Và ở cuối, nó becomes result của `reduce`.
+Vì vậy, đối số đầu tiên đóng vai "sổ ghi chép": nó tích lũy kết quả của mọi lần chạy trước. Đến cuối cùng, nó chính là kết quả của `reduce`.
 
-Sounds complicated?
+Nghe khó hiểu?
 
-Easyest way để grasp điều đó là bằng example.
+Cách dễ hiểu nhất là nhìn ví dụ.
 
-Ở đây chúng ta get sum của một array trong một line:
+Ở đây ta tính tổng của một mảng chỉ trong một dòng:
 
 ```
 let arr = [1, 2, 3, 4, 5];
@@ -609,19 +631,19 @@ let result = arr.reduce((sum, current) => sum + current, 0);
 alert(result); // 15
 ```
 
-Function passed đến `reduce` sử dụng only 2 arguments, đó là typically enough.
+Hàm truyền vào `reduce` chỉ dùng 2 đối số, và như vậy là đủ cho phần lớn trường hợp.
 
-Hãy xem chi tiết của những gì happening.
+Xem chi tiết chuyện gì xảy ra:
 
-1. Tại first run, `sum` là `initial` value (last argument của `reduce`), bằng `0`, và `current` là first array element, bằng `1`. Vì vậy function result là `1`.
-2. Tại second run, `sum = 1`, chúng ta add second array element (`2`) vào nó và return.
-3. Tại 3rd run, `sum = 3` và chúng ta add one more element vào nó, và vân vân…
+1. Lần chạy đầu, `sum` bằng `initial` (đối số cuối của `reduce`), tức `0`, còn `current` là phần tử đầu tiên, tức `1`. Kết quả hàm là `1`.
+2. Lần thứ hai, `sum = 1`, ta cộng thêm phần tử thứ hai (`2`) rồi trả về.
+3. Lần thứ ba, `sum = 3`, lại cộng thêm một phần tử nữa, và cứ thế…
 
 Calculation flow:
 
 ![](/article/array-methods/reduce.svg)
 
-Hoặc dưới dạng một table, nơi mỗi row đại diện cho một function call trên next array element:
+Hoặc dưới dạng bảng, mỗi dòng là một lần gọi hàm trên phần tử tiếp theo của mảng:
 
 |  | `sum` | `current` | result |
 | --- | --- | --- | --- |
@@ -631,9 +653,11 @@ Hoặc dưới dạng một table, nơi mỗi row đại diện cho một functi
 | fourth call | `6` | `4` | `10` |
 | fifth call | `10` | `5` | `15` |
 
-Ở đây chúng ta có thể clearly see rằng result của previous call becomes first argument của next.
+> **Cách đọc bảng này:** mỗi dòng là một lần gọi hàm. Cột `sum` là kết quả tích lũy từ trước, cột `current` là phần tử đang xét, cột `result` là kết quả lần này.
 
-Chúng ta cũng có thể omit initial value:
+Ở đây bạn thấy rõ kết quả của lần gọi trước thành đối số đầu tiên của lần gọi sau.
+
+Ta cũng có thể bỏ qua giá trị khởi đầu:
 
 ```
 let arr = [1, 2, 3, 4, 5];
@@ -644,11 +668,11 @@ let result = arr.reduce((sum, current) => sum + current);
 alert( result ); // 15
 ```
 
-Result là same. Đó là vì nếu không có initial, sau đó `reduce` takes first element của array như initial value và starts iteration từ 2nd element.
+Result là same. Vì nếu không có giá trị khởi đầu, `reduce` lấy phần tử đầu tiên của mảng làm giá trị khởi đầu và bắt đầu duyệt từ phần tử thứ hai.
 
-Calculation table là same như ở trên, trừ first row.
+Bảng tính toán cũng giống trên, chỉ thiếu dòng đầu tiên.
 
-Nhưng such use requires extreme care. Nếu array là empty, sau đó `reduce` call không có initial value gives một error.
+Nhưng cách dùng này phải hết sức cẩn thận. Nếu mảng rỗng, gọi `reduce` không có giá trị khởi đầu sẽ báo lỗi.
 
 Đây là một ví例:
 
@@ -660,22 +684,26 @@ let arr = [];
 arr.reduce((sum, current) => sum + current);
 ```
 
-Vì vậy được advised để luôn specify initial value.
+Vì vậy, nên luôn luôn chỉ định giá trị khởi đầu.
 
-Method [arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) làm same nhưng goes từ right sang left.
+[arr.reduceRight](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/reduceRight) làm giống hệt, nhưng duyệt từ phải sang trái.
+
+> **Tóm gọn 1 câu:** `reduce` gom cả mảng thành một giá trị duy nhất bằng cách "mang theo" kết quả qua từng lần gọi — và nên luôn truyền giá trị khởi đầu.
 
 ## [Array.isArray](#array-isarray)
 
-Arrays không form một separate language type. Chúng được based trên objects.
+Mục này trả lời câu hỏi: làm sao biết một giá trị có phải là mảng hay không?
 
-Vì vậy `typeof` không help để distinguish một plain object từ một array:
+Mảng không phải một kiểu dữ liệu riêng của ngôn ngữ. Chúng vốn được xây trên object.
+
+Vì vậy `typeof` không phân biệt được object thường với mảng:
 
 ```
 alert(typeof {}); // object
 alert(typeof []); // object (same)
 ```
 
-…Nhưng arrays được used so often mà có một special method cho điều đó: [Array.isArray(value)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray). Nó trả về `true` nếu `value` là một array, và `false` ngược lại.
+…Nhưng mảng được dùng quá thường xuyên, nên có hàm riêng cho việc này: [Array.isArray(value)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/isArray). Nó trả về `true` nếu `value` là mảng, ngược lại trả về `false`.
 
 ```
 alert(Array.isArray({})); // false
@@ -683,13 +711,17 @@ alert(Array.isArray({})); // false
 alert(Array.isArray([])); // true
 ```
 
+> **Tóm gọn 1 câu:** `typeof` không phân biệt được mảng với object; hãy dùng `Array.isArray` khi cần kiểm tra.
+
 ## [Most methods support "thisArg"](#most-methods-support-thisarg)
 
-Almost tất cả array methods mà calls functions – như `find`, `filter`, `map`, với exception đáng kể của `sort`, accept một optional additional parameter `thisArg`.
+Mục này nói về một tham số phụ ít người biết của gần như mọi phương thức mảng. Bạn có thể bỏ qua nếu chưa cần, nhưng biết trước sẽ không hại gì.
 
-Parameter này không được giải thích trong các sections ở trên, vì nó rarely được used. Nhưng cho completeness, chúng ta phải cover nó.
+Hầu hết các phương thức mảng có gọi hàm – như `find`, `filter`, `map`, riêng `sort` thì không – đều nhận thêm một tham số tùy chọn `thisArg`.
 
-Đây là full syntax của这些 methods:
+Tham số này không được nói tới ở các mục trên, vì nó ít khi được dùng. Nhưng cho đủ, ta cần nhắc đến.
+
+Đây là cú pháp đầy đủ của các phương thức này:
 
 ```
 arr.find(func, thisArg);
@@ -699,9 +731,9 @@ arr.map(func, thisArg);
 // thisArg là optional last argument
 ```
 
-Value của `thisArg` parameter becomes `this` cho `func`.
+Giá trị của `thisArg` trở thành `this` bên trong `func`.
 
-Ví例, ở đây chúng ta sử dụng một method của `army` object như một filter, và `thisArg` passes context:
+Ví dụ, ta dùng một phương thức của object `army` làm hàm lọc, và `thisArg` mang ngữ cảnh vào:
 
 ```
 let army = {
@@ -729,52 +761,56 @@ alert(soldiers[1].age); // 23
 
 Nếu trong ví例 trên chúng ta sử dụng `users.filter(army.canJoin)`, sau đó `army.canJoin` sẽ được called như một standalone function, với `this=undefined`, do đó leading đến instant error.
 
-Một call đến `users.filter(army.canJoin, army)` có thể được thay thế với `users.filter(user => army.canJoin(user))`, mà làm same. Latter được used nhiều hơn, vì nó a little easier để understand cho most people.
+Nếu trong ví dụ trên ta dùng `users.filter(army.canJoin)`, thì `army.canJoin` bị gọi như một hàm đứng riêng, với `this=undefined`, và sẽ lỗi ngay lập tức.
+
+Có thể thay `users.filter(army.canJoin, army)` bằng `users.filter(user => army.canJoin(user))` — kết quả như nhau. Cách sau phổ biến hơn, vì đa số mọi người thấy dễ hiểu hơn.
+
+> **Tóm gọn 1 câu:** Tham số `thisArg` cho phép bạn quyết định `this` bên trong hàm lọc/ánh xạ, nhưng đa số người dùng thích arrow function hơn.
 
 ## [Tổng kết](#summary)
 
-Một cheat sheet của array methods:
+Một "tấm danh sách gian lận" về các phương thức mảng — liếc qua là nhớ ngay cần dùng gì:
 
-- Để add/remove elements:
+- Để thêm/bớt phần tử:
 
-  - `push(...items)` – adds items đến end,
-  - `pop()` – extracts một element từ end,
-  - `shift()` – extracts một element từ beginning,
-  - `unshift(...items)` – adds items đến beginning.
-  - `splice(pos, deleteCount, ...items)` – tại index `pos` deletes `deleteCount` elements và inserts `items`.
-  - `slice(start, end)` – creates một new array, copies elements từ index `start` till `end` (không inclusive) vào nó.
-  - `concat(...items)` – returns một new array: copies tất cả members của current một và adds `items` vào nó. Nếu bất kỳ của `items` là một array, sau đó elements của nó được take.
-- Để search trong elements:
+  - `push(...items)` – thêm items vào cuối mảng,
+  - `pop()` – lấy ra một phần tử từ cuối,
+  - `shift()` – lấy ra một phần tử từ đầu,
+  - `unshift(...items)` – thêm items vào đầu.
+  - `splice(pos, deleteCount, ...items)` – tại index `pos`, xóa `deleteCount` phần tử và chèn `items` vào.
+  - `slice(start, end)` – tạo mảng mới, sao chép các phần tử từ index `start` đến trước `end` vào đó.
+  - `concat(...items)` – trả về mảng mới: sao chép toàn bộ phần tử hiện tại rồi thêm `items`. Nếu `items` nào là mảng thì lấy các phần tử của nó.
+- Để tìm kiếm trong mảng:
 
-  - `indexOf/lastIndexOf(item, pos)` – look cho `item` bắt đầu từ position `pos`, và trả về index hoặc `-1` nếu not found.
-  - `includes(value)` – trả về `true` nếu array có `value`, ngược lại `false`.
-  - `find/filter(func)` – filter elements qua function, trả về first/all values mà makes it trả về `true`.
-  - `findIndex` là like `find`, nhưng trả về index thay vì một value.
-- Để iterate qua elements:
+  - `indexOf/lastIndexOf(item, pos)` – tìm `item` từ vị trí `pos`, trả về index hoặc `-1` nếu không thấy.
+  - `includes(value)` – trả về `true` nếu mảng có `value`, ngược lại `false`.
+  - `find/filter(func)` – lọc phần tử qua hàm, trả về giá trị đầu tiên/tất cả giá trị làm hàm trả về `true`.
+  - `findIndex` giống `find`, nhưng trả về index thay vì giá trị.
+- Để duyệt qua các phần tử:
 
-  - `forEach(func)` – calls `func` cho mọi element, không trả về gì.
-- Để transform array:
+  - `forEach(func)` – gọi `func` cho từng phần tử, không trả về gì.
+- Để biến đổi mảng:
 
-  - `map(func)` – creates một new array từ results của calling `func` cho mọi element.
-  - `sort(func)` – sorts array in-place, sau đó trả về nó.
-  - `reverse()` – reverses array in-place, sau đó trả về nó.
-  - `split/join` – convert một string sang array và ngược lại.
-  - `reduce/reduceRight(func, initial)` – calculate một single value qua array bằng cách calling `func` cho mỗi element và passing một intermediate result giữa các calls.
-- Additionally:
+  - `map(func)` – tạo mảng mới từ kết quả của việc gọi `func` trên từng phần tử.
+  - `sort(func)` – sắp xếp mảng tại chỗ, rồi trả về nó.
+  - `reverse()` – đảo ngược mảng tại chỗ, rồi trả về nó.
+  - `split/join` – đổi chuỗi sang mảng và ngược lại.
+  - `reduce/reduceRight(func, initial)` – tính ra một giá trị duy nhất bằng cách gọi `func` trên từng phần tử, truyền kết quả trung gian giữa các lần gọi.
+- Ngoài ra:
 
-  - `Array.isArray(value)` checks `value` cho being một array, nếu vậy trả về `true`, ngược lại `false`.
+  - `Array.isArray(value)` kiểm tra `value` có phải mảng không, đúng thì trả về `true`, sai thì `false`.
 
-Please note rằng methods `sort`, `reverse` và `splice` modifies array本身.
+Lưu ý: `sort`, `reverse` và `splice` sửa mảng gốc trực tiếp.
 
-These methods là những most used ones, chúng cover 99% của use cases. Nhưng có một vài others:
+Những phương thức trên là các phương thức được dùng nhiều nhất, che phủ 99% các trường hợp. Nhưng còn một vài phương thức khác:
 
-- [arr.some(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some)/[arr.every(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every) checks array.
+- [arr.some(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/some)/[arr.every(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/every) kiểm tra mảng.
 
-  Function `fn` được called trên mỗi element của array tương tự như `map`. Nếu any/all results là `true`, trả về `true`, ngược lại `false`.
+  Hàm `fn` được chạy trên từng phần tử, giống `map`. Nếu có (some) hoặc tất cả (every) kết quả là `true`, trả về `true`, ngược lại `false`.
 
-  These methods behave sort của like `||` và `&&` operators: nếu `fn` trả về một truthy value, `arr.some()` ngay lập tức trả về `true` và stops iterating qua rest của items; nếu `fn` trả về một falsy value, `arr.every()` ngay lập tức trả về `false` và stops iterating qua rest của items cũng.
+  Hai phương thức này hành xử giống toán tử `||` và `&&`: nếu `fn` trả về giá trị truthy, `arr.some()` trả về `true` ngay và ngừng duyệt phần còn lại; nếu `fn` trả về giá trị falsy, `arr.every()` trả về `false` ngay và cũng ngừng duyệt.
 
-  Chúng ta có thể sử dụng `every` để compare arrays:
+  Ta có thể dùng `every` để so sánh hai mảng:
 
   ```
   function arraysEqual(arr1, arr2) {
@@ -783,17 +819,19 @@ These methods là những most used ones, chúng cover 99% của use cases. Như
 
   alert( arraysEqual([1, 2], [1, 2])); // true
   ```
-- [arr.fill(value, start, end)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill) – fills array với repeating `value` từ index `start` đến `end`.
-- [arr.copyWithin(target, start, end)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/copyWithin) – copies elements của nó từ position `start` till position `end` vào *bản thân*, tại position `target` (overwrites existing).
-- [arr.flat(depth)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat)/[arr.flatMap(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap) tạo một new flat array từ một multidimensional array.
+- [arr.fill(value, start, end)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/fill) – lấp đầy mảng bằng `value` lặp lại, từ index `start` đến `end`.
+- [arr.copyWithin(target, start, end)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/copyWithin) – sao chép các phần tử từ vị trí `start` đến `end` vào *chính mảng đó*, tại vị trí `target` (ghi đè phần tử cũ).
+- [arr.flat(depth)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flat)/[arr.flatMap(fn)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array/flatMap) tạo một mảng phẳng mới từ mảng nhiều chiều.
 
-Cho full list, xem [manual](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array).
+Danh sách đầy đủ nằm trong [manual](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Array).
 
-At first sight, có thể seem rằng có so many methods, quite difficult để remember. Nhưng thực tế, điều đó dễ dàng hơn nhiều.
+Nhìn qua có vẻ phương thức nhiều quá, khó nhớ hết. Nhưng thực ra dễ hơn bạn nghĩ.
 
-Look through cheat sheet just để be aware của chúng. Sau đó solve tasks của chương này để practice, vì vậy bạn có experience với array methods.
+Chỉ cần lướt qua danh sách trên để biết có gì. Sau đó làm các bài tập của chương để luyện tay, cho bạn có cảm giác thực với array methods.
 
-Sau đó bất kỳ lúc nào bạn cần để do anything với một array, và bạn không biết làm thế nào – come here, look tại cheat sheet và find right method. Examples sẽ giúp bạn để viết nó correctly. Soon bạn sẽ automatically remember các methods, không có specific efforts từ phía bạn.
+Sau đó, bất cứ lúc nào cần làm gì đó với mảng mà không nhớ phương thức – quay lại đây, nhìn vào danh sách và tìm đúng phương thức. Các ví dụ sẽ giúp bạn viết đúng. Chẳng bao lâu bạn sẽ tự thuộc các phương thức mà không cần cố nhớ.
+
+> **Tóm gọn 1 câu:** Học thuộc lòng từng phương thức là không cần thiết — hãy nhớ đến "danh sách gian lận" này và tra khi cần dùng.
 
 ---
 
@@ -807,11 +845,11 @@ Sau đó bất kỳ lúc nào bạn cần để do anything với một array, v
 
 mức độ quan trọng: 5
 
-Viết function `camelize(str)` mà changes dash-separated words như "my-short-string" thành camel-cased "myShortString".
+Viết hàm `camelize(str)` đổi các từ nối bằng gạch ngang như "my-short-string" thành dạng camelCase "myShortString".
 
-Tức là: removes tất cả dashes, mỗi word sau dash trở thành uppercased.
+Tức là: bỏ hết gạch ngang, mỗi từ sau gạch ngang được viết hoa chữ cái đầu.
 
-Các ví例:
+Các ví dụ:
 
 ```
 camelize("background-color") == 'backgroundColor';
@@ -819,7 +857,7 @@ camelize("list-style-image") == 'listStyleImage';
 camelize("-webkit-transition") == 'WebkitTransition';
 ```
 
-P.S. Hint: sử dụng `split` để split string vào một array, transform nó và `join` back.
+P.S. Gợi ý: dùng `split` để cắt chuỗi thành mảng, biến đổi mảng rồi `join` lại.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/dAF0dZ4YJPWUo1fa?p=preview)
 
@@ -840,15 +878,17 @@ function camelize(str) {
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/g0rn2sRMwfr1CM0a?p=preview)
 
+> **Tóm gọn 1 câu:** Kết hợp `split` → `map` → `join` để cắt chuỗi, viết hoa từng từ rồi ghép lại.
+
 ### [Filter range](#filter-range)
 
 mức độ quan trọng: 4
 
-Viết function `filterRange(arr, a, b)` mà gets một array `arr`, look cho các elements với values cao hơn hoặc bằng `a` và lower hoặc bằng `b` và trả về result như một array.
+Viết hàm `filterRange(arr, a, b)` nhận mảng `arr`, tìm các phần tử có giá trị từ `a` đến `b` (bao gồm cả hai đầu) và trả về kết quả dưới dạng mảng.
 
-Function không nên modify array. Nó nên trả về new array.
+Hàm không được sửa mảng gốc. Nó phải trả về mảng mới.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [5, 3, 8, 1];
@@ -881,15 +921,17 @@ alert( arr ); // 5,3,8,1 (not modified)
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/laSpPelqqxEKI5n3?p=preview)
 
+> **Tóm gọn 1 câu:** Dùng `filter` với điều kiện `a <= item <= b` để lấy mảng mới, không đụng mảng gốc.
+
 ### [Filter range "in place"]( #filter-range-in-place)
 
 mức độ quan trọng: 4
 
-Viết function `filterRangeInPlace(arr, a, b)` mà gets một array `arr` và removes từ nó tất cả values ngoại trừ những mà là giữa `a` và `b`. Test là: `a ≤ arr[i] ≤ b`.
+Viết hàm `filterRangeInPlace(arr, a, b)` nhận mảng `arr` và xóa khỏi nó mọi giá trị nằm ngoài khoảng từ `a` đến `b`. Điều kiện kiểm tra: `a ≤ arr[i] ≤ b`.
 
-Function nên chỉ modify array. Nó không nên trả về gì.
+Hàm chỉ được sửa mảng gốc. Nó không trả về gì cả.
 
-Ví例:
+Ví dụ:
 
 ```
 let arr = [5, 3, 8, 1];
@@ -927,9 +969,13 @@ alert( arr ); // [3, 1]
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/j80aBKHMgBo6i5SE?p=preview)
 
+> **Tóm gọn 1 câu:** Duyệt mảng, gặp phần tử ngoài khoảng `a..b` thì `splice` xóa ngay tại chỗ (và lùi `i` lại một bước).
+
 ### [Sort trong decreasing order](#sort-in-decreasing-order)
 
 mức độ quan trọng: 4
+
+Sắp mảng theo thứ tự giảm dần:
 
 ```
 let arr = [5, 2, 1, -10, 8];
@@ -949,13 +995,15 @@ arr.sort((a, b) => b - a);
 alert( arr );
 ```
 
+> **Tóm gọn 1 câu:** Truyền hàm so sánh `(a, b) => b - a` cho `sort` là mảng được sắp giảm dần.
+
 ### [Copy và sort array](#copy-and-sort-array)
 
 mức độ quan trọng: 5
 
-Chúng ta có một array của strings `arr`. Chúng ta muốn có một sorted copy của nó, nhưng giữ `arr` unmodified.
+Ta có một mảng các chuỗi `arr`. Ta muốn có một bản sao đã sắp xếp, nhưng giữ nguyên `arr`.
 
-Tạo function `copySorted(arr)` mà trả về such copy.
+Viết hàm `copySorted(arr)` trả về bản sao đó.
 
 ```
 let arr = ["HTML", "JavaScript", "CSS"];
@@ -968,7 +1016,7 @@ alert( arr ); // HTML, JavaScript, CSS (no changes)
 
 lời giải
 
-Chúng ta có thể sử dụng `slice()` để make một copy và run sort trên nó:
+Ta có thể dùng `slice()` để tạo bản copy rồi sort trên bản copy đó:
 
 ```
 function copySorted(arr) {
@@ -983,26 +1031,28 @@ alert( sorted );
 alert( arr );
 ```
 
+> **Tóm gọn 1 câu:** `arr.slice().sort()` cho ra bản sắp xếp mà mảng gốc vẫn nguyên vẹn.
+
 ### [Tạo một extendable calculator](#create-an-extendable-calculator)
 
 mức độ quan trọng: 5
 
-Tạo constructor function `Calculator` mà tạo "extendable" calculator objects.
+Viết hàm tạo `Calculator` tạo ra các object máy tính "mở rộng được".
 
-Task gồm hai parts.
+Bài gồm hai phần.
 
-1. First, implement method `calculate(str)` mà takes một string như `"1 + 2"` trong format "NUMBER operator NUMBER" (space-delimited) và trả về result. Should understand plus `+` và minus `-`.
+1. Trước tiên, viết phương thức `calculate(str)` nhận chuỗi như `"1 + 2"` theo định dạng "SỐ toán_tử SỐ" (ngăn cách bởi khoảng trắng) và trả về kết quả. Chỉ cần hiểu phép cộng `+` và trừ `-`.
 
-   Usage ví例:
+   Ví dụ cách dùng:
 
    ```
    let calc = new Calculator;
 
    alert( calc.calculate("3 + 7") ); // 10
    ```
-2. Sau đó thêm method `addMethod(name, func)` mà teaches calculator một new operation. Nó takes operator `name` và two-argument function `func(a,b)` mà implements nó.
+2. Sau đó thêm phương thức `addMethod(name, func)` dạy máy tính một phép toán mới. Nó nhận tên phép toán `name` và hàm hai đối số `func(a, b)` thực hiện phép toán đó.
 
-   Ví例, hãy add multiplication `*`, division `/` và power `**`:
+   Ví dụ, thêm nhân `*`, chia `/` và lũy thừa `**`:
 
    ```
    let powerCalc = new Calculator;
@@ -1014,16 +1064,16 @@ Task gồm hai parts.
    alert( result ); // 8
    ```
 
-- Không parentheses hoặc complex expressions trong task này.
-- Numbers và operator được delimited với exactly một space.
-- Có thể có error handling nếu bạn muốn thêm nó.
+- Không có ngoặc đơn hay biểu thức phức tạp trong bài này.
+- Số và toán tử được ngăn cách bởi đúng một khoảng trắng.
+- Có thể thêm xử lý lỗi nếu bạn muốn.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/A5OT4UUNYiIOziiQ?p=preview)
 
 lời giải
 
-- Please note cách methods được stored. Chúng được simply added vào `this.methods` property.
-- Tất cả tests và numeric conversions được done trong `calculate` method. Trong tương lai nó có thể được extended để support more complex expressions.
+- Lưu ý cách các phép toán được lưu: chúng được thêm thẳng vào thuộc tính `this.methods`.
+- Mọi phép kiểm tra và chuyển đổi số được làm trong phương thức `calculate`. Sau này có thể mở rộng nó để xử lý biểu thức phức tạp hơn.
 
 ```
 function Calculator() {
@@ -1055,13 +1105,15 @@ function Calculator() {
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/ITgICzRf4STvCgso?p=preview)
 
+> **Tóm gọn 1 câu:** Cất các phép toán vào một object `this.methods`, `calculate` tra và gọi, còn `addMethod` chỉ thêm mục mới vào object đó.
+
 ### [Map to names](#map-to-names)
 
 mức độ quan trọng: 5
 
-Bạn có một array của `user` objects, mỗi one có `user.name`. Viết code mà converts nó vào một array của names.
+Bạn có một mảng các object `user`, mỗi object có `user.name`. Viết code chuyển nó thành mảng các tên.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John", age: 25 };
@@ -1089,15 +1141,17 @@ let names = users.map(item => item.name);
 alert( names ); // John, Pete, Mary
 ```
 
+> **Tóm gọn 1 câu:** `users.map(item => item.name)` là tất cả những gì bài này cần.
+
 ### [Map to objects](#map-to-objects)
 
 mức độ quan trọng: 5
 
-Bạn có một array của `user` objects, mỗi one có `name`, `surname` và `id`.
+Bạn có một mảng các object `user`, mỗi object có `name`, `surname` và `id`.
 
-Viết code để tạo một another array từ nó, của objects với `id` và `fullName`, nơi `fullName` được generated từ `name` và `surname`.
+Viết code tạo từ nó một mảng khác, gồm các object có `id` và `fullName`, trong đó `fullName` được ghép từ `name` và `surname`.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John", surname: "Smith", id: 1 };
@@ -1120,7 +1174,7 @@ alert( usersMapped[0].id ) // 1
 alert( usersMapped[0].fullName ) // John Smith
 ```
 
-Vì vậy, thực sự bạn need để map một array của objects đến một another. Try sử dụng `=>` ở đây. Có một small catch.
+Nói cách khác, bạn cần map một mảng object sang một mảng object khác. Thử dùng `=>` nhé. Có một "bẫy" nhỏ ở đây.
 
 lời giải
 
@@ -1148,9 +1202,9 @@ alert( usersMapped[0].id ); // 1
 alert( usersMapped[0].fullName ); // John Smith
 ```
 
-Please note rằng trong arrow functions chúng ta need để sử dụng additional brackets.
+Lưu ý rằng trong arrow function ta cần thêm cặp ngoặc thường.
 
-Chúng ta không thể viết như thế này:
+Không thể viết như thế này:
 
 ```
 let usersMapped = users.map(user => {
@@ -1159,9 +1213,9 @@ let usersMapped = users.map(user => {
 });
 ```
 
-Như chúng ta remember, có hai arrow functions: không có body `value => expr` và với body `value => {...}`.
+Như ta đã biết, arrow function có hai dạng: không có body `value => expr` và có body `value => {...}`.
 
-Ở đây JavaScript sẽ treat `{` như start của function body, không phải start của object. Workaround là wrap chúng trong "normal" brackets:
+Ở đây JavaScript hiểu `{` là mở đầu thân hàm, chứ không phải mở đầu object. Cách khắc phục là bọc object trong ngoặc thường:
 
 ```
 let usersMapped = users.map(user => ({
@@ -1170,15 +1224,17 @@ let usersMapped = users.map(user => ({
 }));
 ```
 
-Giờ fine.
+Giờ thì ổn rồi.
+
+> **Tóm gọn 1 câu:** Khi trả về object từ arrow function, bọc object trong ngoặc thường `=> ({...})` để JavaScript không nhầm với thân hàm.
 
 ### [Sort users bởi age](#sort-users-by-age)
 
 mức độ quan trọng: 5
 
-Viết function `sortByAge(users)` mà gets một array của objects với `age` property và sorts chúng bởi `age`.
+Viết hàm `sortByAge(users)` nhận mảng các object có thuộc tính `age` và sắp xếp chúng theo `age`.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John", age: 25 };
@@ -1220,9 +1276,9 @@ alert(arr[2].name); // Pete
 
 mức độ quan trọng: 3
 
-Viết function `shuffle(array)` mà shuffles (randomly reorders) elements của array.
+Viết hàm `shuffle(array)` trộn (xáo trộn ngẫu nhiên) các phần tử của mảng.
 
-Multiple runs của `shuffle` có thể lead đến different orders của elements. Ví例:
+Chạy `shuffle` nhiều lần có thể cho ra thứ tự phần tử khác nhau. Ví dụ:
 
 ```
 let arr = [1, 2, 3];
@@ -1238,11 +1294,11 @@ shuffle(arr);
 // ...
 ```
 
-Tất cả element orders nên have equal probability. Ví例, `[1,2,3]` có thể được reordered như `[1,2,3]` hoặc `[1,3,2]` hoặc `[3,1,2]` v.v., với equal probability của mỗi case.
+Mọi thứ tự của phần tử phải có xác suất như nhau. Ví dụ, `[1,2,3]` có thể được xáo thành `[1,2,3]` hoặc `[1,3,2]` hoặc `[3,1,2]` v.v., mỗi khả năng có xác suất bằng nhau.
 
 lời giải
 
-Simple solution có thể là:
+Một lời giải đơn giản có thể là:
 
 ```
 function shuffle(array) {
@@ -1254,11 +1310,11 @@ shuffle(arr);
 alert(arr);
 ```
 
-Điều somewhat works, vì `Math.random() - 0.5` là một random number mà có thể là positive hoặc negative, vì vậy sorting function reorders elements randomly.
+Cách này "hơi hoạt động": `Math.random() - 0.5` là một số ngẫu nhiên, dương hoặc âm, nên hàm so sánh xáo trộn phần tử một cách ngẫu nhiên.
 
-Nhưng vì sorting function không meant để được used theo cách này, không phải tất cả permutations có same probability.
+Nhưng vì hàm so sánh vốn không được thiết kế để dùng kiểu này, các hoán vị không có xác suất như nhau.
 
-Ví例, xem xét code dưới đây. Nó chạy `shuffle` 1000000 times và counts appearances của tất cả possible results:
+Ví dụ, hãy xem code dưới đây. Nó chạy `shuffle` 1.000.000 lần và đếm số lần xuất hiện của mỗi kết quả:
 
 ```
 function shuffle(array) {
@@ -1287,7 +1343,7 @@ for (let key in count) {
 }
 ```
 
-Một ví例 output:
+Một ví dụ kết quả:
 
 ```
 123: 250706
@@ -1298,13 +1354,13 @@ Một ví例 output:
 321: 125223
 ```
 
-Chúng ta có thể clearly see bias: `123` và `213` xuất hiện much more often hơn others.
+Thử nghiệm cho thấy độ lệch rõ rệt: `123` và `213` xuất hiện nhiều hơn hẳn các kết quả khác.
 
-Result của code có thể vary giữa JavaScript engines, nhưng chúng ta có thể already see rằng approach là unreliable.
+Kết quả có thể khác nhau giữa các JavaScript engine, nhưng đủ thấy cách tiếp cận này không đáng tin.
 
-Tại sao nó không work? Nói chung, `sort` là một "black box": chúng ta throw một array và một comparison function vào nó và expect array để được sorted. Nhưng do utter randomness của comparison black box goes mad, và how exactly nó goes mad depends trên concrete implementation mà differs giữa engines.
+Tại sao nó không hoạt động? Nói chung, `sort` là một "hộp đen": ta ném vào mảng và một hàm so sánh, rồi chờ mảng được sắp. Nhưng khi hàm so sánh trả về kết quả hoàn toàn ngẫu nhiên, hộp đen "điên lên" — và nó điên kiểu gì còn tùy cách cài đặt của từng engine.
 
-Có các good ways khác để do task. Ví例, có một great algorithm được gọi là [Fisher-Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle). Idea là để walk array trong reverse order và swap mỗi element với một random một trước nó:
+Có những cách làm tốt hơn. Ví dụ, có một thuật toán nổi tiếng tên là [Fisher-Yates shuffle](https://en.wikipedia.org/wiki/Fisher%E2%80%93Yates_shuffle). Ý tưởng: đi ngược từ cuối mảng, và hoán đổi mỗi phần tử với một phần tử ngẫu nhiên đứng trước nó:
 
 ```
 function shuffle(array) {
@@ -1321,7 +1377,7 @@ function shuffle(array) {
 }
 ```
 
-Hãy test nó same way:
+Hãy thử nghiệm tương tự với thuật toán mới:
 
 ```
 function shuffle(array) {
@@ -1364,19 +1420,21 @@ Example output:
 321: 166316
 ```
 
-Looks good giờ. Tất cả permutations appear với same probability.
+Kết quả trông ổn rồi. Mọi hoán vị xuất hiện với xác suất như nhau.
 
-Cũng, performance-wise Fisher-Yates algorithm là much better, không có "sorting" overhead.
+Ngoài ra, về mặt hiệu năng, Fisher-Yates cũng nhanh hơn hẳn vì không có chi phí "sắp xếp".
+
+> **Tóm gọn 1 câu:** Đừng dùng `sort` với hàm so sánh ngẫu nhiên để xáo mảng — thuật toán Fisher-Yates mới cho kết quả công bằng và nhanh hơn.
 
 ### [Get average age](#get-average-age)
 
 mức độ quan trọng: 4
 
-Viết function `getAverageAge(users)` mà gets một array của objects với property `age` và trả về average age.
+Viết hàm `getAverageAge(users)` nhận mảng các object có thuộc tính `age` và trả về tuổi trung bình.
 
-Formula cho average là `(age1 + age2 + ... + ageN) / N`.
+Công thức trung bình cộng là `(age1 + age2 + ... + ageN) / N`.
 
-Ví例:
+Ví dụ:
 
 ```
 let john = { name: "John", age: 25 };
@@ -1404,15 +1462,17 @@ let arr = [ john, pete, mary ];
 alert( getAverageAge(arr) ); // 28
 ```
 
+> **Tóm gọn 1 câu:** Dùng `reduce` để cộng hết tuổi lại rồi chia cho số người.
+
 ### [Filter unique array members](#filter-unique-array-members)
 
 mức độ quan trọng: 4
 
-Hãy `arr` là một array.
+Gọi `arr` là một mảng.
 
-Tạo function `unique(arr)` mà nên trả về một array với unique items của `arr`.
+Viết hàm `unique(arr)` trả về một mảng chỉ gồm các phần tử không trùng lặp của `arr`.
 
-Ví例:
+Ví dụ:
 
 ```
 function unique(arr) {
@@ -1430,10 +1490,10 @@ alert( unique(strings) ); // Hare, Krishna, :-O
 
 lời giải
 
-Hãy walk array items:
+Hãy đi qua từng phần tử của mảng:
 
-- Cho mỗi item chúng ta sẽ check nếu resulting array đã có item đó.
-- Nếu vậy, sau đó ignore, ngược lại add đến results.
+- Với mỗi phần tử, ta kiểm tra xem mảng kết quả đã chứa nó chưa.
+- Nếu rồi thì bỏ qua, chưa thì thêm vào kết quả.
 
 ```
 function unique(arr) {
@@ -1455,33 +1515,35 @@ let strings = ["Hare", "Krishna", "Hare", "Krishna",
 alert( unique(strings) ); // Hare, Krishna, :-O
 ```
 
-Code work, nhưng có một potential performance problem trong nó.
+Code chạy được, nhưng có một vấn đề tiềm ẩn về hiệu năng.
 
-Method `result.includes(str)` internally walks array `result` và compares mỗi element chống lại `str` để find match.
+Phương thức `result.includes(str)` bên trong phải đi hết mảng `result` và so từng phần tử với `str` để tìm match.
 
-Vì vậy nếu có `100` elements trong `result` và no one matches `str`, sau đó nó will walk whole `result` và do exactly `100` comparisons. Và nếu `result` là large, như `10000`, sau đó sẽ có `10000` comparisons.
+Vậy nếu `result` có `100` phần tử mà không phần tử nào khớp, nó đi hết mảng và làm đúng `100` phép so sánh. Nếu `result` lớn, ví dụ `10000`, sẽ có `10000` phép so sánh.
 
-Đó là không phải problem本身, vì JavaScript engines là very fast, vì vậy walk `10000` array là matter của microseconds.
+Điều đó bản thân nó không phải vấn đề, vì JavaScript engine rất nhanh — duyệt mảng `10000` phần tử chỉ tốn vài phần nghìn giây.
 
-Nhưng chúng ta do such test cho mỗi element của `arr`, trong `for` loop.
+Nhưng ta làm phép kiểm tra đó cho từng phần tử của `arr`, trong vòng `for`.
 
-Vì vậy nếu `arr.length` là `10000` chúng ta sẽ có something like `10000*10000` = 100 millions của comparisons. Đó là a lot.
+Vậy nếu `arr.length` là `10000` thì tổng cộng khoảng `10000*10000` = 100 triệu phép so sánh. Quá nhiều.
 
-Vì vậy solution chỉ good cho small arrays.
+Nên lời giải này chỉ tốt cho mảng nhỏ.
 
-Further trong chapter [Map và Set](/map-set) chúng ta sẽ see làm thế nào để optimize nó.
+Ở chương [Map và Set](/map-set) ta sẽ thấy cách tối ưu hơn.
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/OzceFOlUD2uLSUkZ?p=preview)
+
+> **Tóm gọn 1 câu:** Lọc trùng bằng cách duyệt và kiểm tra `includes` — ổn cho mảng nhỏ, mảng lớn cần Map/Set (sẽ học sau).
 
 ### [Create keyed object từ array](#create-keyed-object-from-array)
 
 mức độ quan trọng: 4
 
-Hãy nói chúng ta received một array của users trong hình thức `{id:..., name:..., age:... }`.
+Giả sử ta nhận được một mảng users dạng `{id:..., name:..., age:... }`.
 
-Tạo function `groupById(arr)` mà creates một object từ nó, với `id` như key, và array items như values.
+Viết hàm `groupById(arr)` tạo từ nó một object, lấy `id` làm key, và các phần tử mảng làm value.
 
-Ví例:
+Ví dụ:
 
 ```
 let users = [
@@ -1503,11 +1565,11 @@ usersById = {
 */
 ```
 
-Such function là really handy khi làm việc với server data.
+Hàm kiểu này rất tiện khi làm việc với dữ liệu từ server.
 
-Trong task này chúng ta assume rằng `id` là unique. Có thể có không có hai array items với cùng `id`.
+Trong bài này, ta coi như `id` là duy nhất. Không có hai phần tử nào cùng `id`.
 
-Please sử dụng array `.reduce` method trong solution.
+Hãy dùng phương thức mảng `.reduce` trong lời giải.
 
 [Mở một sandbox với tests.](https://plnkr.co/edit/ShPqltMuCH00bAlM?p=preview)
 
@@ -1523,3 +1585,5 @@ function groupById(array) {
 ```
 
 [Mở solution với tests trong một sandbox.](https://plnkr.co/edit/PRYORtEl1Sm930JM?p=preview)
+
+> **Tóm gọn 1 câu:** `reduce` với object rỗng làm giá trị khởi đầu là cách gọn nhất để nhóm dữ liệu theo `id`.

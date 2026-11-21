@@ -2,13 +2,17 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Prototype-based programming** là một phong cách **lập trình hướng đối tượng** trong đó **không có khái niệm "class" được định nghĩa tường minh** (trước ES6). Thay vì định nghĩa blueprint (khuôn mẫu) rồi tạo đối tượng từ nó, JavaScript cho phép:
+Mục này trả lời câu hỏi "JavaScript kế thừa kiểu gì mà không có class?" — đọc để hiểu nền móng trước khi đụng vào `class` ES6.
+
+**Prototype-based programming** là một phong cách **lập trình hướng đối tượng** trong đó **không có khái niệm "class" được định nghĩa tường minh** (trước ES6). Thay vì định nghĩa blueprint (khuôn mẫu) rồi tạo đối tượng từ nó, JavaScript cho phép: hãy hình dung thay vì có bản vẽ chung cư, mỗi căn hộ được xây bằng cách "nhìn qua" một căn hộ mẫu và tự hỏi "của mình đâu?" khi thiếu đồ — thiếu thì mượn tạm từ căn hộ mẫu đó. Cụ thể:
 
 1. **Tạo đối tượng trực tiếp** từ đối tượng rỗng hoặc object literal `{}`.
 2. **Một đối tượng mới kế thừa** từ một đối tượng có sẵn (gọi là *prototype*) qua cơ chế **prototype chain** — chuỗi các object nối tiếp nhau bằng `__proto__` (truy cập qua `Object.getPrototypeOf()`).
 3. **Thêm/sửa thuộc tính và phương thức** bất cứ lúc nào — tính dynamic của prototype là sức mạnh cốt lõi.
 
 ### Cơ chế hoạt động bên trong JavaScript engine
+
+Mục con này đi từng bước prototype lookup — đọc để hiểu chính xác JS "leo thang" tìm thuộc tính thế nào, vì nhiều bug khó hiểu đều xuất phát từ đây.
 
 Khi bạn truy cập `obj.tênThuộcTính`, engine thực hiện **prototype lookup** theo các bước sau:
 
@@ -35,49 +39,19 @@ obj
 | Constructor function | `function Person() {}` + `new Person()` | Gắn method qua `Person.prototype` |
 | ES6 `class` | `class Person {}` | Syntactic sugar trên constructor + prototype — bản chất vẫn là prototype |
 
+> **Cách đọc bảng này:** mỗi dòng là một "cửa" tạo object, xếp từ gọn nhất đến trừu tượng nhất; đọc cột Cú pháp để nhớ cách viết, cột Ghi chú cho biết object tạo ra sẽ nối prototype vào đâu.
+
+> **Tóm gọn 1 câu:** Prototype là cơ chế "không có thì mượn": object thiếu thuộc tính sẽ leo prototype chain tìm mượn, và mọi cách tạo object trong JS đều rơi về cơ chế này.
+
 ## 📐 Cấu trúc / Cú pháp
 
-```js
-// Cách 1: Object literal
-const person = {};
-person.tên = "Sơn";
-person.chào = function () {
-  return `Xin chào, tôi là ${this.tên}`;
-};
+Mục này là ví dụ đối chiếu giữa lý thuyết ở trên và code thật — đọc cùng file code ví dụ để thấy prototype chain chạy trong thực tế.
 
-// Cách 2: Object.create — kế thừa tường minh
-const độngVật = {
-  thở() { console.log("thở bằng phổi"); },
-};
-const chó = Object.create(độngVật);
-chô.tên = "Buddy";
-chó.thở(); // "thở bằng phổi" — từ prototype
-
-// Cách 3: Constructor function + prototype
-function Người(tên, tuổi) {
-  this.tên = tên;
-  this.tuổi = tuổi;
-}
-// Gắn method chung vào prototype — tiết kiệm bộ nhớ
-Người.prototype.chào = function () {
-  return `Tôi là ${this.tên}, ${this.tuổi} tuổi`;
-};
-const ngườIMới = new Người("Hoa", 25);
-
-// Cách 4: ES6 class (syntactic sugar)
-class NgườiTuyendt {
-  constructor(tên, tuổi) {
-    this.tên = tên;
-    this.tuổi = tuổi;
-  }
-  chào() {
-    return `Tôi là ${this.tên}, ${this.tuổi} tuổi`;
-  }
-}
-// Về bản chất: class → constructor function + prototype methods
-```
+> 📄 **Code ví dụ:** [`examples/01-cau-truc-cu-phap.js`](examples/01-cau-truc-cu-phap.js)
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
+
+Mục này nêu những gì prototype mang lại — đọc để hiểu vì sao JS chọn cách kế thừa này thay vì class truyền thống.
 
 | # | Điểm mạnh | Lý do & Khi nào |
 |---|-----------|----------------|
@@ -90,7 +64,11 @@ class NgườiTuyendt {
 | 7 | **Polyfill-friendly** | Thêm tính năng mới vào built-in prototype để tương thích ngược |
 | 8 | **Flexible inheritance** | Kế thừa từ bất kỳ object nào, không bị giới hạn "single class tree" |
 
+> **Cách đọc bảng này:** mỗi dòng là một lợi thế, dòng 2 và 4 là hai "khẩu hiệu" hay được nhắc nhất về prototype — đọc cột "Lý do & Khi nào" để biết lợi thế đó áp dụng vào hoàn cảnh nào.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là bản đồ mìn khi chơi với prototype — đặc biệt chú ý bẫy 2 (monkey-patching), nó có thể phá cả app chứ không chỉ một chỗ.
 
 | # | Bẫy | Ví dụ code |
 |---|-----|-----------|
@@ -103,7 +81,13 @@ class NgườiTuyendt {
 | 7 | **Constructor không phải lúc nào cũng `new`** | Gọi `Person()` thiếu `new` → `this` trỏ `window` (hoặc `undefined` trong strict mode) |
 | 8 | **ES6 `class` khiến người mới nghĩ JS có class thật** | `class` ES6 chỉ là syntactic sugar — bản chất vẫn là prototype, không phải compile-time class |
 
+> **Cách đọc bảng này:** mỗi dòng là một bẫy kèm tình huống tái hiện; dòng 1–2 là bẫy "thiệt hại lớn" (mất method mặc định, phá toàn app), còn dòng 5–7 là bẫy chi tiết gặp khi code dài ra.
+
+> **Tóm gọn 1 câu:** Prototype cho bạn sức mạnh "sửa một phát, mọi instance thấy ngay" — và cũng chính sức mạnh đó là mối nguy nếu sửa nhầm built-in.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này gom các việc đời thực nên nhớ đến prototype — đọc để nhận ra khi nào nó đúng công cụ.
 
 1. **Tạo họ đối tượng chia sẻ hành vi chung** — động vật, phương tiện, nhân vật game — không cần class blueprint.
 2. **Define polyfill / thêm tiện ích** — thêm method vào `Array.prototype` cho trình duyệt cũ (làm cẩn thận).
@@ -115,121 +99,31 @@ class NgườiTuyendt {
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là phòng tập 5 ví dụ: từ tạo object rỗng đến nhận ra `class` ES6 cũng chỉ là prototype — làm tuần tự để theo dõi chuỗi hiểu nối tiếp nhau.
+
 ### Ví dụ 1: Tạo đối tượng từ object rỗng
 
-```js
-// Tạo object trống, thêm thuộc tính động
-const person = {};
-person.tên = "Nguyễn Văn A";
-person.nămSinh = 1990;
-person.chào = function () {
-  return `Xin chào, tôi là ${this.tên}, sinh năm ${this.nămSinh}`;
-};
-console.log(person.chào());          // "Xin chào, tôi là Nguyễn Văn A, sinh năm 1990"
-
-// Kiểm tra prototype chain
-console.log(Object.getPrototypeOf(person) === Object.prototype); // true
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-tao-oi-tuong-tu-object.js`](examples/02-vi-du-1-tao-oi-tuong-tu-object.js)
 
 ### Ví dụ 2: Object.create — kế thừa tường minh
 
-```js
-// Prototype gốc: hành vi chung của động vật
-const độngVật = {
-  thở() { console.log("Đang thở..."); },
-  diChuyển() { console.log("Đang di chuyển..."); },
-};
-
-// Tạo chó kế thừa từ độngVật
-const chó = Object.create(độngVật);
-chô.tên = "Buddy";
-chó.tuổi = 3;
-
-// Chó dùng phương thức từ prototype
-chô.thở();                          // "Đang thở..."
-chô.diChuyển();                     // "Đang di chuyển..."
-
-// Chó override phương thức riêng
-chô.sủa = function () {
-  console.log("Gâu gâu! Tên tôi là " + this.tên);
-};
-chô.sủa();                          // "Gâu gâu! Tên tôi là Buddy"
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-2-object-create-ke-thua-tuong.js`](examples/03-vi-du-2-object-create-ke-thua-tuong.js)
 
 ### Ví dụ 3: Constructor function + prototype (OOP kiểu cũ)
 
-```js
-// Constructor function — tạo instance mới
-function NhãnHieu(tên, năm) {
-  this.tên = tên;
-  this.năm = năm;
-  // Method đặt trong constructor — MỖI instance có bản sao riêng (tốn bộ nhớ)
-  this.getInfo = function () {
-    return `${this.tên} (${this.năm})`;
-  };
-}
-
-// Nâng cấp: đặt method lên prototype — dùng chung cho tất cả instance
-NhãnHieu.prototype.toString = function () {
-  return `[NhãnHiệu: ${this.tên}, ${this.năm}]`;
-};
-
-const honda = new NhãnHieu("Honda", 1948);
-const toyota = new NhãnHieu("Toyota", 1937);
-
-console.log(honda.getInfo());        // "Honda (1948)"
-console.log(toyota.getInfo());       // "Toyota (1937)"
-console.log(honda.toString === toyota.toString); // true — cùng function object trên prototype!
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-3-constructor-function-prototype-oop-kieu.js`](examples/04-vi-du-3-constructor-function-prototype-oop-kieu.js)
 
 ### Ví dụ 4: Kiểm tra prototype chain
 
-```js
-const a = {};
-console.log(a.__proto__ === Object.prototype);       // true
-console.log(Object.getPrototypeOf(a) === Object.prototype); // true (cách hiện đại)
-
-// Object.create(null) — không có prototype
-const b = Object.create(null);
-console.log(b.__proto__);                            // undefined
-console.log(Object.getPrototypeOf(b));               // null
-console.log(b.toString);                             // undefined — không có method mặc định
-
-// Custom prototype
-const proto = { x: 10 };
-const c = Object.create(proto);
-console.log(c.x);                                    // 10 — từ prototype
-console.log(Object.getPrototypeOf(c) === proto);     // true
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-4-kiem-tra-prototype-chain.js`](examples/05-vi-du-4-kiem-tra-prototype-chain.js)
 
 ### Ví dụ 5: ES6 class — bản chất vẫn là prototype
 
-```js
-// Class syntax (ES6)
-class SinhViên {
-  constructor(tên, mãSinhViên) {
-    this.tên = tên;
-    this.mãSinhViên = mãSinhViên;
-  }
-  // Method được đặt lên SinhViên.prototype, KHÔNG phải từng instance
-  giớiThiệu() {
-    return `Tôi là ${this.tên}, mã SV: ${this.mãSinhViên}`;
-  }
-}
-
-const sv1 = new SinhViên("Lan", "SV001");
-const sv2 = new SinhViên("Mai", "SV002");
-
-// Cả hai dùng chung một phương thức trên prototype
-console.log(sv1.giớiThiệu === sv2.giớiThiệu);        // true
-console.log(Object.getPrototypeOf(sv1) === SinhViên.prototype); // true
-
-// ES6 class thực chất compiler-transpile thành:
-// function SinhViên(tên, mãSinhViên) { this.tên = tên; ... }
-// SinhViên.prototype.giớiThiệu = function() { ... }
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-5-es6-class-ban-chat-van.js`](examples/06-vi-du-5-es6-class-ban-chat-van.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này đặt prototype cạnh các cách viết OOP khác — đọc để chọn đúng phong cách cho team và dự án của mình.
 
 | Phương pháp | Ưu điểm | Nhược điểm |
 |------------|---------|------------|
@@ -239,7 +133,11 @@ console.log(Object.getPrototypeOf(sv1) === SinhViên.prototype); // true
 | **Mixin pattern** | Ghép hành vi từ nhiều source | Dễ gây name collision, khó debug |
 | **Factory function** | Không cần `new`, trả về object tùy ý | Không có `instanceof`, prototype chain phẳng hơn |
 
+> **Cách đọc bảng này:** mỗi dòng là một phong cách, không có dòng nào thắng tuyệt đối — đọc cột "Ưu điểm" để thấy hợp với bài toán nào, rồi cân với "Nhược điểm" trước khi chọn.
+
 ## 📊 Performance & Best Practices
+
+Mục này là cẩm nang "chạy mượt": mấy thói quen nhỏ giúp prototype gọn nhẹ và không gây surprise cho người khác đọc code.
 
 - **Đặt method lên prototype** thay vì trong constructor — mỗi instance chỉ trỏ đến một function object duy nhất, tiết kiệm bộ nhớ đáng kể khi có hàng nghìn instance.
 - **Tránh sửa prototype của built-in object** — `Array.prototype`, `Object.prototype` là global; sửa chúng ảnh hưởng toàn bộ app và có thể phá thư viện khác.
@@ -248,7 +146,11 @@ console.log(Object.getPrototypeOf(sv1) === SinhViên.prototype); // true
 - **Class ES6 vẫn dùng prototype** — hiểu prototype giúp bạn debug lỗi `this`, `super`, và hiểu tại sao `instanceof` hoạt động như vậy.
 - **Shallow copy qua spread `{...obj}`** giữ prototype chain — `const copy = { ...obj }` → copy vẫn kế thừa từ prototype gốc.
 
+> **Tóm gọn 1 câu:** Method lên prototype để tiết kiệm bộ nhớ, tránh đụng vào built-in, dùng `Object.create(null)` khi cần "tờ giấy trắng" — đó là bộ ba thói quen an toàn với prototype.
+
 ## 🔗 Liên kết chéo
+
+Mục này chỉ đường sang các bài liên quan — đọc khi muốn đào sâu từng mảnh ghép của object và prototype.
 
 - Xem thêm: `00_introduction/01_what-is-javascript/01_first-class-function/` — hàm là giá trị, nền tảng của prototype
 - Xem thêm: `01_variables/02_hoisting/` — function declaration hoisted, function expression thì không

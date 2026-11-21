@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-JavaScript đi kèm với hàng tá **built-in objects** (đối tượng có sẵn) được engine tích hợp sẵn — bạn không cần viết lại. Chúng cung cấp functionality cốt lõi cho mọi program: số học, thời gian, regex, error handling, serialization...
+JavaScript đi kèm với hàng tá **built-in objects** (đối tượng có sẵn) được engine tích hợp sẵn — bạn không cần viết lại. Ví von: đây là "tủ đồ công cụ tặng kèm" khi bạn cài JavaScript — mở ngăn nào dùng nấy, không phải tự rèn. Chúng cung cấp functionality cốt lõi cho mọi program: số học, thời gian, regex, error handling, serialization...
 
 ### Danh sách các built-in object quan trọng
+
+Bảng dưới đây là "danh mục tủ đồ": 18 built-in object xếp theo nhóm — constructor (có thể `new`), wrapper, namespace (không `new`), và primitive factory.
 
 | Đối tượng | Loại | Ghi chú |
 |-----------|------|---------|
@@ -27,15 +29,21 @@ JavaScript đi kèm với hàng tá **built-in objects** (đối tượng có s�
 | **`Proxy`** | Constructor | Intercept object operations — `new Proxy(target, handler)` |
 | **`Reflect`** | Namespace object | Reflection API — `Reflect.get()`, `Reflect.apply()` |
 
+> **Cách đọc bảng này:** đọc cột Loại để biết "tạo instance kiểu gì" — Constructor thì được `new`, Wrapper/Namespace thì không; cột Ghi chú liệt kê method dùng nhiều nhất của mỗi object để tra nhanh.
+
 > **`Math` là duy nhất trong nhóm này:** nó **không có constructor** (`new Math()` sẽ lỗi), chỉ là "namespace" chứa hàm/hằng số. Tất cả các đối tượng còn lại đều có constructor function — có thể `new Math()` là lỗi, `new Date()` là OK.
 
 ### Nhóm này gồm 4 bài nhỏ
+
+Mục này là "lộ trình trong tủ": 4 ngăn quan trọng nhất sẽ được học kỹ ở 4 bài con dưới đây.
 
 Mỗi bài tập trung vào một built-in object quan trọng nhất:
 - `01_math/` — Math API: hằng số, hàm số học.
 - `02_date/` — Date API: tạo, định dạng, tính toán thời gian.
 - `03_regexp/` — RegExp API: pattern matching, validation.
 - `04_error/` — Error API: throw, catch, error types.
+
+> **Tóm gọn 1 câu:** Built-in objects là "tủ đồ tặng kèm" của JS — biết tủ nào để mở (constructor vs namespace) là tiết kiệm được hàng tá dòng code tự viết.
 
 ## 📐 Cấu trúc nhóm
 
@@ -62,6 +70,8 @@ Mỗi bài tập trung vào một built-in object quan trọng nhất:
 
 ## ✅ Điểm mạnh — Tại sao dùng built-in objects
 
+Mục này lý giải nguyên tắc "đừng tự chế lại bánh xe": 5 lý do dùng built-in trước khi nghĩ tới thư viện.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Tái sử dụng code chuẩn** | Không tự viết `sin()`, `random()`, `parseISO()` — engine tối ưu sẵn |
@@ -70,7 +80,13 @@ Mỗi bài tập trung vào một built-in object quan trọng nhất:
 | 4 | **RegExp & Error được tối ưu nguyên bản** | Nhanh hơn thư viện bên ngoài, tích hợp engine |
 | 5 | **Hiểu built-in → đọc code hiện đại** | Mọi codebase đều dùng Date, RegExp, Error, JSON |
 
+> **Cách đọc bảng này:** 5 dòng có chung tinh thần "được tặng, tối ưu, phổ biến" — đọc nhanh là đủ; chi tiết từng object nằm ở 4 bài con.
+
+> **Tóm gọn 1 câu:** Built-in objects là phần miễn phí, nhanh và chuẩn của JS — học chúng trước, kéo thư viện sau.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này cảnh báo 6 bẫy của "tủ đồ tặng kèm" — đáng chú ý nhất là `new String(1)` tạo object và Date mutable.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -81,7 +97,13 @@ Mỗi bài tập trung vào một built-in object quan trọng nhất:
 | 5 | **Date mutable** | `d.setDate(d.getDate() + 1)` sửa object gốc | Clone trước: `new Date(d.getTime())` |
 | 6 | **Error properties differ by type** | `e.name`, `e.message`, `e.stack` — không phải lỗi nào cũng có đủ | Dùng `instanceof` check types |
 
+> **Cách đọc bảng này:** mỗi dòng là một bẫy của một built-in object khác nhau — tra theo object bạn đang dùng; bẫy 1 và 2 là hai lỗi gặp nhiều nhất với người mới.
+
+> **Tóm gọn 1 câu:** Bẫy lớn nhất của built-in objects là lạm dụng `new` — `new Math()` lỗi ngay, `new String()` sai typeof, còn Date thì mutable.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này là "menu gọi món nhanh": 7 nhu cầu thực tế và built-in object tương ứng.
 
 1. **Tính toán, làm tròn, giá trị tuyệt đối, random trong khoảng** → `Math`.
 2. **Hiển thị/lưu lại thời gian** → `Date` + `toISOString()` / `toLocaleDateString()`.
@@ -93,107 +115,27 @@ Mỗi bài tập trung vào một built-in object quan trọng nhất:
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+4 ví dụ tương ứng 4 bài con của nhóm — mỗi cái là "mở cửa" một ngăn tủ.
+
 ### Ví dụ 1: Math namespace — no constructor
 
-```js
-// Math là object, KHÔNG có constructor
-// new Math(); // ❌ TypeError: Do not construct Math
-
-console.log(Math.PI);              // 3.141592653589793
-console.log(Math.E);               // 2.718281828459045
-console.log(Math.sqrt(144));       // 12
-console.log(Math.pow(2, 10));      // 1024
-console.log(2 ** 10);              // 1024  — ES7 exponentiation
-console.log(Math.random());        // 0 ≤ r < 1
-console.log(Math.round(3.6));      // 4
-console.log(Math.ceil(3.1));       // 4
-console.log(Math.floor(3.9));      // 3
-console.log(Math.abs(-15.41));     // 15.41
-console.log(Math.max(1, 5, 3));    // 5
-console.log(Math.min(...[8, 3, 5])); // 3  — spread array
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-math-namespace-no-constructor.js`](examples/01-vi-du-1-math-namespace-no-constructor.js)
 
 ### Ví dụ 2: Date — timestamp and formatting
 
-```js
-const now = new Date();
-console.log(now.toISOString());       // "2025-08-30T07:00:00.000Z"
-console.log(now.getTime());           // 1725012345678
-console.log(Date.now());              // ~same as getTime() — faster (no object)
-
-// Create from various inputs
-const fromString = new Date("2024-01-01T00:00:00Z");
-const fromParts = new Date(2024, 0, 1, 12, 30, 0);  // month 0 = January!
-const fromTimestamp = new Date(1704067200000);
-
-// ⚠️ IMPORTANT: month is 0-indexed!
-console.log(fromParts.toLocaleDateString("vi-VN")); // "1/1/2024"
-
-// Calculate difference in days
-const start = new Date("2024-01-01");
-const end = new Date("2024-01-03");
-const daysDiff = (end.getTime() - start.getTime()) / 86400000;
-console.log(daysDiff); // 2
-
-// Format for display
-console.log(now.toLocaleDateString("vi-VN"));    // "30/8/2025"
-console.log(now.toLocaleTimeString("vi-VN"));    // "14:00:00"
-console.log(now.toLocaleString("vi-VN"));        // "30/8/2025, 14:00:00"
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-date-timestamp-and-formatting.js`](examples/02-vi-du-2-date-timestamp-and-formatting.js)
 
 ### Ví dụ 3: RegExp — pattern matching
 
-```js
-// Regex literal (recommended for static patterns)
-const re = /ab+c/g;
-
-console.log(re.test("abbbc"));         // true
-console.log("abc".match(re));          // ["abc"] — global returns all matches
-console.log("abbbcabc".match(/ab+c/g)); // ["abbbc", "abc"]
-
-// Replace
-console.log("abbbc".replace(/b+/, "X")); // "aXc"
-console.log("a2 b4 c8".replace(/\d/g, "X")); // "aX bX cX"
-
-// Common patterns
-const emailRe = /^[\w.-]+@[\w.-]+\.\w+$/;
-console.log(emailRe.test("nam@example.com")); // true
-console.log(emailRe.test("invalid"));          // false
-
-const vnPhoneRe = /^0[3-9]\d{8}$/;
-console.log(vnPhoneRe.test("0901234567")); // true
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-regexp-pattern-matching.js`](examples/03-vi-du-3-regexp-pattern-matching.js)
 
 ### Ví dụ 4: Error — throw and catch
 
-```js
-// Different error types
-try {
-  throw new TypeError("bad type");
-} catch (e) {
-  console.log(e.name);      // "TypeError" — error type name
-  console.log(e.message);   // "bad type" — custom message
-  console.log(e.stack);     // stack trace — where error occurred
-}
-
-// Error types and when they occur
-try { null.x; } catch (e) { console.log(e.name); }       // TypeError
-
-try { undefinedVar; } catch (e) { console.log(e.name); }  // ReferenceError
-
-try { eval("return;"); } catch (e) { console.log(e.name); } // SyntaxError (in some contexts)
-
-try { new Array(1e10); } catch (e) { console.log(e.name); } // RangeError
-
-// Check error type with instanceof
-try {
-  null.x;
-} catch (e) {
-  console.log(e instanceof TypeError); // true
-}
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-error-throw-and-catch.js`](examples/04-vi-du-4-error-throw-and-catch.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so built-in object với thư viện thay thế của từng loại — để bạn biết "giới hạn nâng cấp" nằm ở đâu.
 
 | Đối tượng | Thay thế thư viện | Ưu điểm built-in | Nhược điểm |
 |-----------|------------------|-----------------|------------|
@@ -202,7 +144,13 @@ try {
 | **RegExp** | — | Optimized natively | Complex syntax, easy to write wrong |
 | **Error** | custom error classes | Standardized, stack trace | Limited customization |
 
+> **Cách đọc bảng này:** mỗi hàng là một trận đấu "built-in vs thư viện" — đọc cột Nhược điểm của built-in để biết khi nào nên "rước đối thủ về nhà".
+
+> **Tóm gọn 1 câu:** Built-in thắng ở tốc độ và zero-dependency; chỉ nâng lên thư viện khi bài toán vượt ra khỏi vùng mạnh của nó.
+
 ## 📊 Performance & Best Practices
+
+Mục này là 7 quy tắc dùng built-in "đúng chuẩn nghiệp vụ" — áp dụng được cho mọi dự án.
 
 - **Dùng `Date.now()`** thay `new Date().getTime()` — faster, no object allocation.
 - **Dùng regex literal** `/pattern/flags` thay `new RegExp(string, flags)` — cleaner, no double-escaping.

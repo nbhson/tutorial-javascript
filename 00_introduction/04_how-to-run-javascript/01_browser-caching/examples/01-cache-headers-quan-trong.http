@@ -1,0 +1,14 @@
+# Cache dài hạn (file tĩnh, hash-based)
+Cache-Control: public, max-age=31536000       # 1 năm
+Cache-Control: immutable                      # không bao giờ revalidate
+
+# Cache ngắn hạn (file thay đổi thường xuyên)
+Cache-Control: public, max-age=3600           # 1 giờ
+Cache-Control: must-revalidate                # phải check server trước khi dùng cache
+
+# Không cache (dữ liệu nhạy cảm, auth token)
+Cache-Control: no-cache, no-store             # luôn tải mới từ server
+Cache-Control: private                        # chỉ cache per-user (CDN không cache)
+
+# Shared cache (CDN, proxy)
+Cache-Control: public, max-age=60, s-maxage=3600  # browser 60s, CDN 1h

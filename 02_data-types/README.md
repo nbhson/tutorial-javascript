@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Mọi giá trị trong JavaScript đều thuộc một trong **8 kiểu dữ liệu** (7 primitive + 1 reference type group). Chúng được chia làm hai nhóm lớn:
+Mọi giá trị trong JavaScript đều thuộc một trong **8 kiểu dữ liệu** (7 primitive + 1 reference type group). Ví von: primitive là "tiền mặt" — mỗi tờ là một giá trị độc lập, còn reference type là "tài khoản ngân hàng" — bạn đang nắm thẻ trỏ đến một nơi lưu trữ chung. Chúng được chia làm hai nhóm lớn:
 
 ### Kiểu nguyên thủy (Primitive types) — 7 kiểu
+
+Mục này là "danh mục 7 tờ tiền mặt" của JS — bảng dưới liệt kê từng kiểu kèm cú pháp và ghi chú cần nhớ.
 
 | Kiểu | Cú pháp | Ví dụ | Ghi chú |
 |------|---------|-------|---------|
@@ -16,7 +18,11 @@ Mọi giá trị trong JavaScript đều thuộc một trong **8 kiểu dữ li�
 | **`null`** | `null` | `user = null` | Lập trình viên đặt "rỗng có chủ đích" |
 | **`symbol`** | `Symbol("desc")` | `Symbol.iterator` | Giá trị duy nhất, dùng làm key |
 
+> **Cách đọc bảng này:** đọc cột Ghi chú là chính — đó là bản chất từng kiểu; khi cần cú pháp thì ngược lên cột giữa. 5 kiểu đầu ai cũng dùng, `bigint` và `symbol` gặp ít hơn nhưng cần biết tồn tại.
+
 ### Kiểu tham chiếu (Reference types) — object và các biến thể
+
+Mục này giới thiệu "tài khoản ngân hàng": object và các biến thể của nó — mọi cấu trúc phức tạp đều từ đây mà ra.
 
 - **`object`** — tập hợp key-value: `{ name: "Sơn", age: 23 }`
 - **`array`** — object đặc biệt với index numeric: `[1, "a", true]` → `typeof [] === "object"`
@@ -25,25 +31,18 @@ Mọi giá trị trong JavaScript đều thuộc một trong **8 kiểu dữ li�
 
 ### Hai quy luật nền tảng
 
+Mục này là "luật chơi" quan trọng nhất của data types — hiểu được 2 luật dưới đây là hiểu được 80% bug liên quan tới kiểu trong JS.
+
 1. **Primitive so sánh và được gán theo giá trị (value)**. Object so sánh và được gán theo **tham chiếu (reference)**. Xem chi tiết: `02_data-types/01_primitive-types/03_value-vs-reference/`.
 2. **JavaScript có khả năng ép kiểu (coercion)** — tự chuyển đổi kiểu khi cần: `"1" + 1` → `"11"`, `"5" - 3` → `2`. Học kỹ ở: `02_data-types/03_type-casting-and-coercion/`.
 
 ### `typeof` operator — công cụ kiểm tra kiểu cơ bản
 
-```js
-console.log(typeof "text");     // "string"
-console.log(typeof 42);         // "number"
-console.log(typeof 10n);        // "bigint"
-console.log(typeof true);       // "boolean"
-console.log(typeof undefined);  // "undefined"
-console.log(typeof null);       // "object"  ← BUG LỊCH SỬ!
-console.log(typeof Symbol());   // "symbol"
-console.log(typeof {});         // "object"
-console.log(typeof []);         // "object"  (array vẫn là object)
-console.log(typeof function(){}); // "function"
-```
+> 📄 **Code ví dụ:** [`examples/01-typeof-operator-cong-cu-kiem-tra-kieu-co.js`](examples/01-typeof-operator-cong-cu-kiem-tra-kieu-co.js)
 
 > **Lưu ý:** `typeof null === "object"` là bug lịch sử từ ES1. Nếu muốn kiểm tra null chính xác, dùng `value === null` thay vì `typeof`.
+
+> **Tóm gọn 1 câu:** JS có 7 "tiền mặt" (primitive) + 1 nhóm "tài khoản" (reference) — nhớ luật so sánh khác nhau của 2 nhóm và bug `typeof null` là đủ đi đường dài.
 
 ## 📐 Cấu trúc nhóm
 
@@ -78,6 +77,8 @@ console.log(typeof function(){}); // "function"
 
 ## ✅ Điểm mạnh — Tại sao nên học kỹ
 
+Mục này lý giải vì sao "data types" là chương nền của cả khóa học: 7 lý do, từ đọc typeof cho tới debug TypeError.
+
 | # | Lợi ích | Lý do |
 |---|---------|-------|
 | 1 | **Nắm 7 primitive + object** | Đọc `typeof` đúng, hiểu mọi giá trị trong JS |
@@ -88,7 +89,13 @@ console.log(typeof function(){}); // "function"
 | 6 | **Debug lỗi type-related** | `TypeError: Cannot read properties of undefined` — hiểu nguyên nhân từ data type |
 | 7 | **Viết type-safe code (dù dynamic)** | `typeof`, `instanceof`, `Array.isArray` giúp validate trước khi xử lý |
 
+> **Cách đọc bảng này:** dòng 2–3 (tham trị/tham chiếu, ép kiểu) là hai "móng" quan trọng nhất — hiểu hai dòng này là phần còn lại tự sáng ra; dòng 7 là kỹ năng vệ sinh code dùng mỗi ngày.
+
+> **Tóm gọn 1 câu:** Học kỹ data types = nắm bản đồ toàn bộ giá trị trong JS — mọi bug kiểu "cannot read properties of undefined" đều tra về được đây.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "phòng trưng bày 7 vụ tai nạn kinh điển" của kiểu dữ liệu — mỗi vụ đều có thuốc giải ở cột cuối.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -100,7 +107,13 @@ console.log(typeof function(){}); // "function"
 | 6 | **`new String()` tạo object, không primitive** | `typeof new String("x")` → `"object"` | Dùng `String(x)` thay `new String(x)` |
 | 7 | **`NaN !== NaN`** | NaN không bằng chính nó | Dùng `Number.isNaN(value)` thay `value === NaN` |
 
+> **Cách đọc bảng này:** bẫy 1, 4, 6 cùng chủ đề "typeof nhầm", bẫy 2 và 7 cùng chủ đề "số đặc biệt", bẫy 3 và 5 cùng chủ đề "tham chiếu/ép kiểu" — nhớ theo 3 cụm này thay vì học thuộc 7 dòng rời rạc.
+
+> **Tóm gọn 1 câu:** Bẫy của data types đều "im lặng": NaN, typeof null, ép kiểu ngầm — không throw, chỉ cho kết quả sai lặng lẽ, nên phải chủ động kiểm tra.
+
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này ánh xạ 7 nhu cầu thật sang đúng kiểu dữ liệu/công cụ — như "tra bảng thuốc theo triệu chứng".
 
 1. **Kiểm tra kiểu dữ liệu của biến** → `typeof` / `Array.isArray()` / `instanceof Constructor`.
 2. **Tính toán số an toàn** → `number`; số cực lớn (ID, timestamp nano) → `bigint`.
@@ -112,90 +125,31 @@ console.log(typeof function(){}); // "function"
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+5 ví dụ đi từ "điểm danh 8 kiểu" tới "kiểm tra kiểu an toàn" — nên chạy song song với lý thuyết phía trên.
+
 ### Ví dụ 1: 8 kiểu dữ liệu với typeof
 
-```js
-// Primitive types
-console.log(typeof "text");        // "string"
-console.log(typeof 42);            // "number"
-console.log(typeof 10n);           // "bigint"
-console.log(typeof true);          // "boolean"
-console.log(typeof undefined);     // "undefined"
-console.log(typeof null);          // "object" ← BUG LỊCH SỬ
-console.log(typeof Symbol());      // "symbol"
-
-// Reference types
-console.log(typeof {});            // "object"
-console.log(typeof []);            // "object" (array vẫn là object)
-console.log(typeof function(){});  // "function"
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-1-8-kieu-du-lieu-voi.js`](examples/02-vi-du-1-8-kieu-du-lieu-voi.js)
 
 ### Ví dụ 2: Value vs Reference — sự khác biệt quan trọng nhất
 
-```js
-// Primitive — copy by value
-let a = 1;
-let b = a;        // sao chép GIÁ TRỊ
-a = 2;
-console.log(b);   // 1 — b không hề thay đổi
-
-// Object — copy by reference
-let obj1 = { x: 1 };
-let obj2 = obj1;  // cả hai trỏ CÙNG MỘT object
-obj1.x = 99;
-console.log(obj2.x);  // 99 — obj2 cũng đổi theo!
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-2-value-vs-reference-su-khac.js`](examples/03-vi-du-2-value-vs-reference-su-khac.js)
 
 ### Ví dụ 3: Ép kiểu ngầm định (coercion)
 
-```js
-console.log("5" + 3);       // "53"  — string wins, concat
-console.log("5" - 3);       // 2     — arithmetic, coerce to number
-console.log(null + 1);      // 1     — null → 0
-console.log(undefined + 1); // NaN   — undefined → NaN
-console.log(true + 1);      // 2     — true → 1
-console.log(false - 1);     // -1    — false → 0
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-3-ep-kieu-ngam-inh-coercion.js`](examples/04-vi-du-3-ep-kieu-ngam-inh-coercion.js)
 
 ### Ví dụ 4: Truthy/Falsy — 8 giá trị falsy
 
-```js
-// 8 falsy values (đúng 8, không phải 7!)
-console.log(Boolean(false));       // false
-console.log(Boolean(0));           // false
-console.log(Boolean(-0));          // false
-console.log(Boolean(0n));          // false
-console.log(Boolean(""));          // false
-console.log(Boolean(null));        // false
-console.log(Boolean(undefined));   // false
-console.log(Boolean(NaN));         // false
-
-// Mọi thứ khác là truthy
-console.log(Boolean(1));           // true
-console.log(Boolean("0"));         // true — chuỗi "0" KHÔNG rỗng!
-console.log(Boolean([]));          // true — mảng rỗng vẫn truthy!
-console.log(Boolean({}));          // true — object rỗng vẫn truthy!
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-4-truthy-falsy-8-gia-tri.js`](examples/05-vi-du-4-truthy-falsy-8-gia-tri.js)
 
 ### Ví dụ 5: Kiểm tra kiểu an toàn
 
-```js
-function checkType(val) {
-  if (val === null) return "null";
-  if (Array.isArray(val)) return "array";
-  if (typeof val === "bigint") return "bigint";
-  if (typeof val === "symbol") return "symbol";
-  return typeof val;
-}
-
-console.log(checkType(null));       // "null"
-console.log(checkType([1, 2]));     // "array"
-console.log(checkType(10n));        // "bigint"
-console.log(checkType(Symbol()));   // "symbol"
-console.log(checkType("hi"));       // "string"
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-5-kiem-tra-kieu-an-toan.js`](examples/06-vi-du-5-kiem-tra-kieu-an-toan.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này so 5 cách "kiểm tra kiểu" với nhau — mỗi cách chính xác ở mức khác nhau, cột Nhược điểm là giới hạn cần nhớ.
 
 | Phương án | Ưu điểm | Nhược điểm |
 |-----------|---------|------------|
@@ -205,7 +159,13 @@ console.log(checkType("hi"));       // "string"
 | **`Object.prototype.toString.call()`** | Chính xác nhất (`[object Array]`, `[object Date]`) |Verbose, ít dùng trong code hiện đại |
 | **TypeScript `typeof`/`is`** | Compile-time type checking | Cần transpile, thêm complexity |
 
+> **Cách đọc bảng này:** xếp theo độ chính xác tăng dần từ trên xuống — typeof dùng hằng ngày, `Object.prototype.toString.call()` là "vũ khí cuối" khi cần chính xác tuyệt đối.
+
+> **Tóm gọn 1 câu:** typeof cho nhanh, `Array.isArray` cho chuẩn array, `toString.call` cho chính xác tuyệt đối — chọn theo mức độ nghiêm túc của bài toán.
+
 ## 📊 Performance & Best Practices
+
+Mục này là 7 quy tắc "kiểm tra kiểu không sai, không lạm dụng" — dùng đúng công cụ cho đúng giá trị.
 
 - **Dùng `Array.isArray()`** thay `typeof arr === "object"` để kiểm tra array — chính xác hơn.
 - **Dùng `=== null`** thay `typeof x === "object"` để kiểm tra null — tránh bug `typeof null`.
@@ -237,34 +197,13 @@ Một số tính năng mới liên quan đến kiểu dữ liệu / built-in obj
 
 Method functional **lazy** trực tiếp trên `Iterator.prototype` — chi tiết đầy đủ ở `15_iterators-and-generators/`.
 
-```js
-// Chuỗi vô hạn vẫn an toàn nhờ lazy evaluation
-function* naturalNumbers() { let n = 0; while (true) yield n; }
-
-const result = naturalNumbers()
-  .filter(n => n % 2 === 0)
-  .map(n => n * n)
-  .take(5)
-  .toArray();
-console.log(result); // [0, 4, 16, 36, 64]
-```
+> 📄 **Code ví dụ:** [`examples/07-iterator-helpers-es2025-chrome-122-firefox-131-safari.js`](examples/07-iterator-helpers-es2025-chrome-122-firefox-131-safari.js)
 
 > 📖 MDN: [Iterator](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Iterator)
 
 ### Set Methods — phép toán tập hợp (Chrome 122+, Firefox 127+, Safari 17+)
 
-```js
-const a = new Set([1, 2, 3]);
-const b = new Set([3, 4, 5]);
-
-a.union(b);            // Set {1, 2, 3, 4, 5}
-a.intersection(b);      // Set {3}
-a.difference(b);        // Set {1, 2}
-a.symmetricDifference(b); // Set {1, 2, 4, 5}
-a.isSubsetOf(b);        // false
-a.isSupersetOf(b);      // false
-a.isDisjointFrom(b);    // false
-```
+> 📄 **Code ví dụ:** [`examples/08-set-methods-phep-toan-tap-hop-chrome-122.js`](examples/08-set-methods-phep-toan-tap-hop-chrome-122.js)
 
 > 📖 MDN: [Set](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set)
 
@@ -272,8 +211,4 @@ a.isDisjointFrom(b);    // false
 
 Escape chuỗi an toàn trước khi nhúng vào `new RegExp()` — chi tiết ở `02_data-types/04_builtin-objects/03_regexp/`.
 
-```js
-const userInput = "C++ (2025)";
-const re = new RegExp(RegExp.escape(userInput)); // escape toàn bộ syntax chars
-console.log(re.test("C++ (2026)")); // false — match literal chính xác
-```
+> 📄 **Code ví dụ:** [`examples/09-regexp-escape-chrome-123-firefox-127.js`](examples/09-regexp-escape-chrome-123-firefox-127.js)

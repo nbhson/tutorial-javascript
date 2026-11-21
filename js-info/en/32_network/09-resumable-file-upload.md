@@ -6,11 +6,13 @@
 
 With `fetch` method it’s fairly easy to upload a file.
 
-How to resume the upload after lost connection? There’s no built-in option for that, but we have the pieces to implement it.
+How to resume the upload after lost connection? There’s no built-in option for that, but we have the pieces to implement it. Think of downloading a movie: if the network drops halfway, you don't want to start over — you want to continue from where it stopped.
 
 Resumable uploads should come with upload progress indication, as we expect big files (if we may need to resume). So, as `fetch` doesn’t allow to track upload progress, we’ll use [XMLHttpRequest](/xmlhttprequest).
 
 ## [Not-so-useful progress event](#not-so-useful-progress-event)
+
+This section explains why the built-in progress event can't help with resuming — knowing this makes the algorithm below make sense.
 
 To resume upload, we need to know how much was uploaded till the connection was lost.
 
@@ -18,13 +20,17 @@ There’s `xhr.upload.onprogress` to track upload progress.
 
 Unfortunately, it won’t help us to resume the upload here, as it triggers when the data is *sent*, but was it received by the server? The browser doesn’t know.
 
-Maybe it was buffered by a local network proxy, or maybe the remote server process just died and couldn’t process them, or it was just lost in the middle and didn’t reach the receiver.
+Maybe it was buffered by a local network proxy, or maybe the remote server process just died and couldn’t process them, or it was just lost in the middle and didn’t reach the receiver. Like mailing a letter: it left the post office, but did it reach the recipient? You can't tell.
 
 That’s why this event is only useful to show a nice progress bar.
 
 To resume upload, we need to know *exactly* the number of bytes received by the server. And only the server can tell that, so we’ll make an additional request.
 
+> **One-line summary:** `upload.onprogress` knows "sent", not "received" — so it's good for a progress bar, useless for resuming.
+
 ## [Algorithm](#algorithm)
+
+This is the heart of the chapter: three steps that let an upload survive a dropped connection.
 
 1. First, create a file id, to uniquely identify the file we’re going to upload:
 
@@ -70,7 +76,7 @@ To resume upload, we need to know *exactly* the number of bytes received by the 
    xhr.send(file.slice(startByte));
    ```
 
-   Here we send the server both file id as `X-File-Id`, so it knows which file we’re uploading, and the starting byte as `X-Start-Byte`, so it knows we’re not uploading it initially, but resuming.
+   Here we send the server both file id as `X-File-Id`, so it knows which file we’re uploading, and the starting byte as `X-Start-Byte`, so it knows we’re not uploading it initially, but resuming. In short, `file.slice(startByte)` means "cut the file from this byte onward" — like tearing off the part of a letter already delivered, and sending only the rest.
 
    The server should check its records, and if there was an upload of that file, and the current uploaded size is exactly `X-Start-Byte`, then append the data to it.
 
@@ -342,3 +348,5 @@ class Uploader {
 As we can see, modern networking methods are close to file managers in their capabilities – control over headers, progress indicator, sending file parts, etc.
 
 We can implement resumable upload and much more.
+
+> **One-line summary:** Name the file, ask the server how many bytes it has, send the missing part — that's all it takes to survive a dropped connection.

@@ -4,34 +4,36 @@
 
 <!-- fetched: 2026-09-14 -->
 
-DOM cho phép chúng ta làm mọi thứ với các phần tử và nội dung của chúng, nhưng trước tiên chúng ta cần truy cập được đối tượng DOM tương ứng.
+DOM cho phép ta làm mọi thứ với các phần tử và nội dung của chúng. Nhưng trước tiên, phải truy cập được vào DOM đã.
 
-Tất cả các thao tác trên DOM bắt đầu với đối tượng `document`. Đó là "điểm vào" chính vào DOM. Từ đó, chúng ta có thể truy cập mọi nút.
+Mọi thao tác trên DOM đều bắt đầu từ đối tượng `document`. Đó là "cổng vào" chính của DOM — giống cửa chính của tòa nhà vậy. Từ đó, ta có thể đi tới mọi nút.
 
 Đây là hình ảnh về các liên kết cho phép di chuyển giữa các nút DOM:
 
 ![](/article/dom-navigation/dom-links.svg)
 
-Hãy cùng thảo luận chi tiết hơn về chúng.
+Hãy cùng đi qua từng con đường một.
 
 ## [Trên cùng: documentElement và body](#on-top-documentelement-and-body)
 
-Các nút cây cao nhất có sẵn trực tiếp như các thuộc tính của `document`:
+Mục này chỉ ra lối vào nhanh nhất của cây DOM: ba "cửa ra vào" ngay trên đối tượng `document`.
+
+Các nút cao nhất của cây có sẵn trực tiếp như các thuộc tính của `document`:
 
 `<html>` = `document.documentElement`
-:   Nút tài liệu cao nhất là `document.documentElement`. Đó là nút DOM của thẻ `<html>`.
+:   Nút cao nhất là `document.documentElement`. Đó chính là nút DOM của thẻ `<html>`.
 
 `<body>` = `document.body`
-:   Một nút DOM được sử dụng rộng rãi khác là phần tử `<body>` – `document.body`.
+:   Nút được dùng nhiều nhất là phần tử `<body>` – `document.body`.
 
 `<head>` = `document.head`
 :   Thẻ `<head>` có sẵn dưới dạng `document.head`.
 
 Có một điểm cần lưu ý: `document.body` có thể là `null`
 
-Một tập lệnh không thể truy cập một phần tử không tồn tại tại thời điểm chạy.
+Script không thể truy cập một phần tử chưa tồn tại tại thời điểm nó chạy. Cũng như bạn không thể mở cửa nhà chưa xây xong.
 
-Cụ thể, nếu một tập lệnh nằm trong `<head>`, thì `document.body` không khả dụng, vì trình duyệt chưa đọc nó.
+Cụ thể, nếu script nằm trong `<head>`, thì `document.body` chưa tồn tại, vì trình duyệt chưa đọc tới.
 
 Vì vậy, trong ví dụ dưới đây, `alert` đầu tiên hiển thị `null`:
 
@@ -56,14 +58,18 @@ Vì vậy, trong ví dụ dưới đây, `alert` đầu tiên hiển thị `null
 
 Trong thế giới DOM, `null` có nghĩa là "không tồn tại"
 
-Trong DOM, giá trị `null` có nghĩa là "không tồn tại" hoặc "không có nút như vậy".
+Trong DOM, giá trị `null` có nghĩa là "không tồn tại" hoặc "không có nút như vậy". Hãy nhớ điều này: `null` ở đây không phải "giá trị rỗng", mà là "không có gì cả".
+
+> **Tóm gọn 1 câu:** Ba nút cao nhất `documentElement`, `body`, `head` truy cập trực tiếp qua `document` — nhưng phải chờ chúng tồn tại đã, nếu chưa thì nhận về `null`.
 
 ## [Con: childNodes, firstChild, lastChild](#children-childnodes-firstchild-lastchild)
 
-Có hai thuật ngữ mà chúng ta sẽ sử dụng từ giờ trở đi:
+Mục này dạy cách đi xuống cây DOM: lấy con trực tiếp của một nút. Đây là bước đầu tiên của mọi thao tác với phần tử con.
 
-- **Nút con (hoặc con)** – các phần tử là con trực tiếp. Nói cách khác, chúng được lồng chính xác trong phần tử đã cho. Ví dụ: `<head>` và `<body>` là con của phần tử `<html>`.
-- **Hậu duệ** – tất cả các phần tử được lồng trong phần tử đã cho, bao gồm con, con của chúng và v.v.
+Có hai thuật ngữ mà ta sẽ dùng từ giờ trở đi:
+
+- **Nút con (hoặc con)** – các phần tử là con trực tiếp. Nói cách khác, chúng được lồng chính xác một cấp trong phần tử đã cho. Ví dụ: `<head>` và `<body>` là con của phần tử `<html>`.
+- **Hậu duệ** – tất cả các phần tử được lồng trong phần tử đã cho, sâu bao nhiêu cấp cũng tính: con, cháu, chắt... Giống "người thân" gồm cả con, cháu trong gia đình vậy.
 
 Ví dụ, ở đây `<body>` có con là `<div>` và `<ul>` (và một vài nút văn bản trống):
 
@@ -81,9 +87,9 @@ Ví dụ, ở đây `<body>` có con là `<div>` và `<ul>` (và một vài nút
 </html>
 ```
 
-…Và hậu duệ của `<body>` không chỉ là con trực tiếp `<div>`, `<ul>` mà còn các phần tử lồng sâu hơn, chẳng hạn như `<li>` (con của `<ul>`) và `<b>` (con của `<li>`) – toàn bộ cây con.
+…Và hậu duệ của `<body>` không chỉ là con trực tiếp `<div>`, `<ul>` mà còn các phần tử lồng sâu hơn, chẳng hạn `<li>` (con của `<ul>`) và `<b>` (con của `<li>`) – toàn bộ cây con.
 
-**Bộ sưu tập `childNodes` liệt kê tất cả các nút con, bao gồm cả nút văn bản.**
+**Bộ sưu tập `childNodes` liệt kê tất cả các nút con, bao gồm cả nút văn bản.** "Nút văn bản" là gì? Là những khoảng trắng, xuống dòng giữa các thẻ — chúng cũng được tính là nút đấy.
 
 Ví dụ dưới đây cho thấy các con của `document.body`:
 
@@ -108,26 +114,28 @@ Ví dụ dưới đây cho thấy các con của `document.body`:
 </html>
 ```
 
-Xin lưu ý một chi tiết thú vị ở đây. Nếu chúng ta chạy ví dụ trên, phần tử cuối cùng được hiển thị là `<script>`. Thực tế, tài liệu có nhiều nội dung hơn bên dưới, nhưng tại thời điểm tập lệnh chạy, trình duyệt chưa đọc nó, nên tập lệnh không nhìn thấy được.
+Xin lưu ý một chi tiết thú vị: nếu chạy ví dụ trên, phần tử cuối cùng hiển thị là `<script>`. Thực tế tài liệu còn nhiều nội dung bên dưới, nhưng tại thời điểm script chạy, trình duyệt chưa đọc tới, nên script không nhìn thấy được.
 
-**Thuộc tính `firstChild` và `lastChild` cung cấp quyền truy cập nhanh vào con đầu tiên và cuối cùng.**
+**Thuộc tính `firstChild` và `lastChild` cho phép truy cập nhanh vào con đầu tiên và cuối cùng.**
 
-Chúng chỉ là các tên viết tắt. Nếu tồn tại các nút con, thì điều sau luôn đúng:
+Chúng chỉ là tên viết tắt cho tiện. Nếu có nút con, thì hai dòng sau luôn đúng:
 
 ```
 elem.childNodes[0] === elem.firstChild
 elem.childNodes[elem.childNodes.length - 1] === elem.lastChild
 ```
 
-Cũng có một hàm đặc biệt `elem.hasChildNodes()` để kiểm tra xem có tồn tại nút con nào không.
+Cũng có hàm đặc biệt `elem.hasChildNodes()` để kiểm tra xem có nút con nào không.
 
 ### [Bộ sưu tập DOM](#dom-collections)
 
-Như chúng ta có thể thấy, `childNodes` trông giống như một mảng. Nhưng thực tế nó không phải là mảng, mà là *bộ sưu tập* – một đối tượng iterable đặc biệt giống mảng.
+Mục này giải thích bản chất của `childNodes`: trông như mảng nhưng không phải mảng. Biết điều này giúp bạn tránh những lỗi rất khó hiểu sau này.
+
+`childNodes` trông giống mảng. Nhưng thực ra nó là *bộ sưu tập* — một đối tượng giống mảng đặc biệt, có thể lặp qua được.
 
 Có hai hệ quả quan trọng:
 
-1. Chúng ta có thể sử dụng `for..of` để lặp qua nó:
+1. Ta có thể dùng `for..of` để lặp qua nó:
 
 ```
 for (let node of document.body.childNodes) {
@@ -135,15 +143,15 @@ for (let node of document.body.childNodes) {
 }
 ```
 
-Điều đó là vì nó iterable (cung cấp thuộc tính `Symbol.iterator`, như yêu cầu).
+Điều đó là vì nó iterable — tức là "có thể lặp qua được", giống cách ta lần lượt gọi tên từng người trong hàng xếp hàng vậy.
 
-2. Các phương thức mảng sẽ không hoạt động, vì nó không phải là mảng:
+2. Các phương thức mảng sẽ không hoạt động, vì nó không phải mảng:
 
 ```
 alert(document.body.childNodes.filter); // undefined (không có phương thức filter!)
 ```
 
-Điều đầu tiên thì tốt. Điều thứ hai có thể chấp nhận được, vì chúng ta có thể sử dụng `Array.from` để tạo một mảng "thực" từ bộ sưu tập, nếu chúng ta muốn các phương thức mảng:
+Điều đầu tiên thì tốt. Điều thứ hai vẫn chấp nhận được, vì ta có thể dùng `Array.from` để tạo một mảng "thực" từ bộ sưu tập khi cần phương thức mảng:
 
 ```
 alert( Array.from(document.body.childNodes).filter ); // function
@@ -151,23 +159,23 @@ alert( Array.from(document.body.childNodes).filter ); // function
 
 Bộ sưu tập DOM chỉ đọc
 
-Bộ sưu tập DOM, và thậm chí – *tất cả* các thuộc tính điều hướng được liệt kê trong chương này là chỉ đọc.
+Bộ sưu tập DOM, và thậm chí *tất cả* các thuộc tính điều hướng trong chương này, đều chỉ đọc. Tưởng như bản đồ: xem được, nhưng không vẽ thêm đường lên bản đồ được.
 
-Chúng ta không thể thay thế một con bằng thứ gì khác bằng cách gán `childNodes[i] = ...`.
+Ta không thể thay thế một con bằng cách gán `childNodes[i] = ...`.
 
-Thay đổi DOM cần các phương thức khác. Chúng ta sẽ thấy chúng trong chương tiếp theo.
+Thay đổi DOM cần các phương thức khác. Ta sẽ gặp chúng trong chương tiếp theo.
 
 Bộ sưu tập DOM sống
 
-Hầu hết tất cả các bộ sưu tập DOM với một số ngoại lệ nhỏ là *sống*. Nói cách khác, chúng phản ánh trạng thái hiện tại của DOM.
+Hầu hết các bộ sưu tập DOM là *sống* ("live"), trừ vài ngoại lệ nhỏ. Nghĩa là chúng phản ánh trạng thái hiện tại của DOM, giống gương phản chiếu tức thì vậy.
 
-Nếu chúng ta giữ một tham chiếu đến `elem.childNodes`, và thêm/xóa các nút vào DOM, thì chúng sẽ xuất hiện trong bộ sưu tập một cách tự động.
+Nếu ta giữ một tham chiếu đến `elem.childNodes`, rồi thêm/xóa nút trong DOM, các thay đổi sẽ tự động xuất hiện trong bộ sưu tập.
 
 Không sử dụng `for..in` để lặp qua bộ sưu tập
 
-Bộ sưu tập iterable bằng `for..of`. Đôi khi mọi người cố gắng sử dụng `for..in` cho việc đó.
+Bộ sưu tập lặp được bằng `for..of`. Đôi khi mọi người cố dùng `for..in`.
 
-Xin vui lòng không làm vậy. Vòng lặp `for..in` lặp qua tất cả các thuộc tính có thể liệt kê. Và bộ sưu tập có một số thuộc tính "thêm" hiếm khi được sử dụng mà chúng ta thường không muốn lấy:
+Đừng làm vậy nhé. `for..in` lặp qua tất cả các thuộc tính có thể liệt kê, bao gồm cả những thuộc tính "thêm" hiếm khi cần:
 
 ```
 <body>
@@ -178,9 +186,13 @@ Xin vui lòng không làm vậy. Vòng lặp `for..in` lặp qua tất cả các
 </body>
 ```
 
+> **Tóm gọn 1 câu:** `childNodes` là bộ sưu tập "sống" và chỉ đọc — lặp bằng `for..of`, không phải `for..in`, và dùng `Array.from` nếu cần phương thức mảng.
+
 ## [Anh em và cha](#siblings-and-the-parent)
 
-*Anh em* là các nút là con của cùng một cha.
+Mục này dạy cách đi ngang trong cây DOM: tìm nút kề trước, kề sau, và nút cha. Cần nó khi muốn di chuyển giữa các phần tử "ngang hàng" nhau.
+
+*Anh em* là các nút là con của cùng một cha. Giống anh em ruột: cùng một bố mẹ.
 
 Ví dụ, ở đây `<head>` và `<body>` là anh em:
 
@@ -210,17 +222,21 @@ alert( document.head.nextSibling ); // HTMLBodyElement
 alert( document.body.previousSibling ); // HTMLHeadElement
 ```
 
+> **Tóm gọn 1 câu:** Dùng `nextSibling`/`previousSibling` để đi ngang giữa các nút anh em, và `parentNode` để đi lên nút cha.
+
 ## [Điều hướng chỉ phần tử](#element-only-navigation)
 
-Các thuộc tính điều hướng được liệt kê ở trên tham chiếu đến *tất cả* các nút. Ví dụ, trong `childNodes` chúng ta có thể thấy cả nút văn bản, nút phần tử, và thậm chí cả nút chú thích nếu chúng tồn tại.
+Mục này giải quyết một phiền toái lớn: các thuộc tính vừa học tính cả nút văn bản và chú thích. Ở đây ta có bộ thuộc tính "lọc sạch", chỉ tính phần tử thôi.
 
-Nhưng đối với nhiều tác vụ, chúng ta không muốn nút văn bản hoặc chú thích. Chúng ta muốn thao tác với các nút phần tử đại diện cho các thẻ và hình thành cấu trúc của trang.
+Các thuộc tính điều hướng vừa rồi tham chiếu đến *tất cả* các nút. Ví dụ trong `childNodes`, ta có thể thấy nút văn bản, nút phần tử, thậm chí nút chú thích nếu chúng tồn tại.
 
-Vì vậy, hãy xem các liên kết điều hướng hơn nữa chỉ tính đến *nút phần tử*:
+Nhưng với nhiều tác vụ, ta không muốn mấy nút văn bản hay chú thích. Ta chỉ muốn thao tác với các nút phần tử — những nút đại diện cho thẻ và tạo nên cấu trúc trang.
+
+Vì vậy, hãy xem bộ liên kết điều hướng "nâng cấp", chỉ tính đến *nút phần tử*:
 
 ![](/article/dom-navigation/dom-links-elements.svg)
 
-Các liên kết tương tự như những gì đã nêu ở trên, chỉ có từ `Element` nằm trong đó:
+Tên giống hệt như trên, chỉ có thêm từ `Element`:
 
 - `children` – chỉ những con là nút phần tử.
 - `firstElementChild`, `lastElementChild` – con phần tử đầu tiên và cuối cùng.
@@ -229,18 +245,18 @@ Các liên kết tương tự như những gì đã nêu ở trên, chỉ có t�
 
 Tại sao `parentElement`? Cha có thể *không phải* là phần tử không?
 
-Thuộc tính `parentElement` trả về phần tử cha "phần tử", trong khi `parentNode` trả về phần tử cha "bất kỳ nút nào". Các thuộc tính này thường giống nhau: cả hai đều lấy phần tử cha.
+Thuộc tính `parentElement` trả về cha nếu cha là "phần tử", còn `parentNode` trả về cha bất kể là loại nút nào. Hai thuộc tính này thường cho cùng kết quả: đều lấy được phần tử cha.
 
-Với một ngoại lệ duy nhất của `document.documentElement`:
+Chỉ có một ngoại lệ duy nhất: `document.documentElement`:
 
 ```
 alert( document.documentElement.parentNode ); // document
 alert( document.documentElement.parentElement ); // null
 ```
 
-Lý do là nút gốc `document.documentElement` (`<html>`) có `document` là cha của nó. Nhưng `document` không phải là nút phần tử, vì vậy `parentNode` trả về nó và `parentElement` thì không.
+Lý do: nút gốc `document.documentElement` (`<html>`) có `document` là cha. Nhưng `document` không phải nút phần tử, nên `parentNode` trả về nó còn `parentElement` thì không.
 
-Chi tiết này có thể hữu ích khi chúng ta muốn di chuyển lên từ một phần tử tùy ý `elem` đến `<html>`, nhưng không phải đến `document`:
+Chi tiết này hữu ích khi ta muốn đi lên từ một phần tử tùy ý `elem` đến `<html>`, nhưng không vượt quá `document`:
 
 ```
 while(elem = elem.parentElement) { // di chuyển lên đến <html>
@@ -248,7 +264,7 @@ while(elem = elem.parentElement) { // di chuyển lên đến <html>
 }
 ```
 
-Hãy sửa đổi một trong các ví dụ trên: thay `childNodes` bằng `children`. Giờ đây nó chỉ hiển thị các phần tử:
+Hãy sửa lại một ví dụ ở trên: thay `childNodes` bằng `children`. Giờ đây nó chỉ hiển thị các phần tử:
 
 ```
 <html>
@@ -271,15 +287,17 @@ Hãy sửa đổi một trong các ví dụ trên: thay `childNodes` bằng `chi
 </html>
 ```
 
+> **Tóm gọn 1 câu:** Muốn bỏ qua nút văn bản và chú thích, hãy dùng bộ thuộc tính có đuôi `Element`: `children`, `firstElementChild`, `nextElementSibling`...
+
 ## [Thêm liên kết: bảng](#dom-navigation-tables)
 
-Cho đến nay chúng ta đã mô tả các thuộc tính điều hướng cơ bản.
+Mục này giới thiệu "đường tắt" riêng cho từng loại phần tử đặc biệt, tiêu biểu là bảng. Nếu bạn hay xử lý bảng trong HTML, phần này rất đáng đọc.
 
-Certain types of DOM elements may provide additional properties, specific to their type, for convenience.
+Cho đến nay ta đã mô tả các thuộc tính điều hướng cơ bản.
 
-Các loại phần tử DOM nhất định có thể cung cấp các thuộc tính bổ sung, đặc thù cho loại của chúng, để tiện lợi.
+Một số loại phần tử DOM cung cấp thêm các thuộc tính riêng, đặc thù cho loại của chúng, để tiện lợi.
 
-Bảng là một ví dụ tuyệt vời về điều đó, và đại diện cho một trường hợp đặc biệt quan trọng:
+Bảng là ví dụ tuyệt vời, và cũng là trường hợp đặc biệt quan trọng:
 
 **Phần tử `<table>` hỗ trợ (ngoài những gì đã nêu ở trên) các thuộc tính sau:**
 
@@ -322,18 +340,22 @@ Một ví dụ về cách sử dụng:
 
 Đặc tả: [dữ liệu dạng bảng](https://html.spec.whatwg.org/multipage/tables.html).
 
-Cũng có các thuộc tính điều hướng bổ sung cho các biểu mẫu HTML. Chúng ta sẽ xem chúng sau khi bắt đầu làm việc với biểu mẫu.
+Ngoài bảng, các biểu mẫu HTML cũng có những thuộc tính điều hướng riêng. Ta sẽ gặp chúng khi bắt đầu làm việc với biểu mẫu.
+
+> **Tóm gọn 1 câu:** Bảng có "đường tắt" riêng — `table.rows`, `tr.cells`, `td.cellIndex` giúp lấy ô bất kỳ mà không cần đi từng cấp.
 
 ## [Tóm tắt](#summary)
 
-Cho một nút DOM, chúng ta có thể di chuyển đến các phần tử lân cận ngay lập tức của nó bằng cách sử dụng các thuộc tính điều hướng.
+Với một nút DOM, ta có thể nhảy ngay đến các nút lân cận bằng thuộc tính điều hướng — như đi thang bộ giữa các tầng của một tòa nhà.
 
-Có hai bộ chính của chúng:
+Có hai bộ chính:
 
 - Cho tất cả các nút: `parentNode`, `childNodes`, `firstChild`, `lastChild`, `previousSibling`, `nextSibling`.
 - Chỉ cho các nút phần tử: `parentElement`, `children`, `firstElementChild`, `lastElementChild`, `previousElementSibling`, `nextElementSibling`.
 
-Một số loại phần tử DOM, ví dụ bảng, cung cấp các thuộc tính và bộ sưu tập bổ sung để truy cập nội dung của chúng.
+Một số loại phần tử DOM, ví dụ bảng, cung cấp thêm thuộc tính và bộ sưu tập riêng để truy cập nội dung của chúng.
+
+> **Tóm gọn 1 câu:** Hai bộ thuộc tính điều hướng — một cho mọi nút, một chỉ cho phần tử — cộng thêm đường tắt riêng của bảng, là toàn bộ "bản đồ" để đi lại trong DOM.
 
 ---
 
@@ -396,6 +418,8 @@ document.body.children[1]
 document.body.lastElementChild.lastElementChild
 ```
 
+> **Tóm gọn 1 câu:** Có nhiều đường đi — dùng `children`/`firstElementChild` để bỏ qua nút văn bản là cách gọn nhất.
+
 ### [Câu hỏi về anh em](#the-sibling-question)
 
 độ khó: 5
@@ -407,12 +431,14 @@ Nếu `elem` – là một nút phần tử DOM tùy ý…
 
 lời giải
 
-1. Đúng. Phần tử `elem.lastChild` luôn là phần tử cuối cùng, nó không có `nextSibling`.
-2. Không, sai, vì `elem.children[0]` là con đầu tiên *giữa các phần tử*. Nhưng có thể tồn tại các nút không phải phần tử trước nó. Vì vậy `previousSibling` có thể là một nút văn bản.
+1. Đúng. `elem.lastChild` luôn là nút cuối cùng, nên nó không có `nextSibling` phía sau.
+2. Không, sai. `elem.children[0]` là con đầu tiên *trong các phần tử*, nhưng trước nó vẫn có thể tồn tại nút không phải phần tử. Vì vậy `previousSibling` có thể là một nút văn bản.
 
-Xin lưu ý: đối với cả hai trường hợp nếu không có con, thì sẽ có lỗi.
+Xin lưu ý: với cả hai trường hợp, nếu không có con nào thì sẽ có lỗi.
 
-Nếu không có con, `elem.lastChild` là `null`, vì vậy chúng ta không thể truy cập `elem.lastChild.nextSibling`. Và bộ sưu tập `elem.children` trống (giống như mảng trống `[]`).
+Nếu không có con, `elem.lastChild` là `null`, nên không thể truy cập tiếp `elem.lastChild.nextSibling`. Còn `elem.children` là bộ sưu tập rỗng (giống mảng trống `[]`).
+
+> **Tóm gọn 1 câu:** "Cuối cùng" của mọi nút thì chắc chắn không có anh em sau, nhưng "đầu tiên trong các phần tử" vẫn có thể có nút văn bản đứng trước.
 
 ### [Chọn tất cả các ô đường chéo](#select-all-diagonal-cells)
 
@@ -433,6 +459,8 @@ Kết quả sẽ là:
 
 lời giải
 
-Chúng ta sẽ sử dụng các thuộc tính `rows` và `cells` để truy cập các ô bảng đường chéo.
+Chúng ta sẽ dùng các thuộc tính `rows` và `cells` để truy cập các ô bảng đường chéo.
+
+> **Tóm gọn 1 câu:** Duyệt từng hàng bằng `table.rows`, rồi tô ô thứ trùng số hàng bằng `row.cells[i]` là ra đường chéo.
 
 [Mở lời giải trong sandbox.](https://plnkr.co/edit/z8AeflcSowLaF4WF?p=preview)

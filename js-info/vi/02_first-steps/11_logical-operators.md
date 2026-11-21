@@ -4,23 +4,25 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Có bốn toán tử logic trong JavaScript: `||` (HOẶC), `&&` (VÀ), `!` (PHỦ ĐỊNH), `??` (Ghép không rỗng). Ở đây chúng ta sẽ đề cập đến ba toán tử đầu tiên, toán tử `??` sẽ được nói đến ở bài viết tiếp theo.
+JavaScript có bốn toán tử logic: `||` (HOẶC), `&&` (VÀ), `!` (PHỦ ĐỊNH), `??` (Ghép không rỗng). Bài này nói về ba toán tử đầu tiên; toán tử `??` sẽ được nói ở bài tiếp theo.
 
-Mặc dù được gọi là "logic", chúng có thể được áp dụng cho các giá trị thuộc bất kỳ kiểu nào, không chỉ boolean. Kết quả của chúng cũng có thể thuộc bất kỳ kiểu nào.
+Dù tên là "logic", chúng không chỉ dùng cho boolean. Bất kỳ kiểu giá trị nào cũng đưa vào được, và kết quả trả về cũng có thể là kiểu nào.
 
-Hãy cùng xem chi tiết.
+Hãy xem chi tiết.
 
 ## [|| (HOẶC)](#or)
 
-Toán tử "HOẶC" được biểu diễn bằng hai ký tự đường dọc:
+Mục này nói về toán tử HOẶC `||` — khối cơ bản để kiểm tra "chỉ cần một điều kiện đúng là được".
+
+Toán tử "HOẶC" viết bằng hai vạch đứng:
 
 ```
 result = a || b;
 ```
 
-Trong lập trình cổ điển, HOẶC logic có nghĩa là thao tác với các giá trị boolean. Nếu bất kỳ đối số nào là `true`, nó trả về `true`, ngược lại nó trả về `false`.
+Trong lập trình cổ điển, HOẶC chỉ làm việc với boolean: có một đối số nào là `true` thì trả về `true`, còn không thì `false`.
 
-Trong JavaScript, toán tử phức tạp hơn một chút và mạnh mẽ hơn. Nhưng trước tiên, hãy xem những gì xảy ra với các giá trị boolean.
+Trong JavaScript, toán tử này phức tạp và mạnh hơn. Nhưng trước tiên, hãy xem nó chạy với boolean thế nào.
 
 Có bốn tổ hợp logic có thể:
 
@@ -66,9 +68,11 @@ if (hour < 10 || hour > 18 || isWeekend) {
 }
 ```
 
+> **Tóm gọn 1 câu:** `||` cho `true` khi có ít nhất một vế đúng — dùng để kiểm tra kiểu "một trong vài điều kiện".
+
 ## [HOẶC "||" tìm giá trị truthy đầu tiên](#or-finds-the-first-truthy-value)
 
-Logic được mô tả ở trên là somewhat cổ điển. Bây giờ, hãy tìm hiểu các tính năng "bổ sung" của JavaScript.
+Logic được mô tả ở trên là khá cổ điển. Bây giờ, hãy tìm hiểu các tính năng "bổ sung" của JavaScript.
 
 Thuật toán mở rộng hoạt động như sau.
 
@@ -136,6 +140,8 @@ alert( undefined || null || 0 ); // 0 (tất cả đều falsy, trả về giá 
 
    Đôi khi, người ta sử dụng tính năng này để thực thi các lệnh chỉ khi điều kiện ở phần bên trái là falsy.
 
+   > **Tóm gọn 1 câu:** Chuỗi `||` trả về giá trị truthy đầu tiên rồi dừng luôn — các vế sau không được chạy tới.
+
 ## [&& (VÀ)](#and)
 
 Toán tử AND được biểu diễn bằng hai ký tự ampersand `&&`:
@@ -171,6 +177,8 @@ if (1 && 0) { // được đánh giá là true && false
   alert( "không hoạt động, vì kết quả là falsy" );
 }
 ```
+
+> **Tóm gọn 1 câu:** `&&` chỉ cho `true` khi cả hai vế đều đúng — dùng khi "mọi điều kiện phải cùng đúng".
 
 ## [AND "&&" tìm giá trị falsy đầu tiên](#and-finds-the-first-falsy-value)
 
@@ -246,6 +254,8 @@ if (x > 0) alert( 'Lớn hơn không!' );
 
 Mặc dù, phiên bản với `&&` xuất hiện ngắn gọn hơn, `if` rõ ràng hơn và có xu hướng dễ đọc hơn một chút. Vì vậy, chúng ta khuyến nghị sử dụng mỗi cấu trúc cho mục đích của nó: sử dụng `if` nếu chúng ta muốn `if` và sử dụng `&&` nếu chúng ta muốn VÀ.
 
+> **Tóm gọn 1 câu:** `&&` trả về giá trị falsy đầu tiên nó gặp — ngược với `||`, nó đi tìm cái "sai"; nhớ rằng `&&` còn chạy trước `||`.
+
 ## [! (PHỦ ĐỊNH)](#not)
 
 Toán tử phủ định boolean được biểu diễn bằng ký tự dấu chấm than `!`.
@@ -286,6 +296,8 @@ alert( Boolean(null) ); // false
 
 Độ ưu tiên của PHỦ ĐỊNH `!` là cao nhất trong số tất cả các toán tử logic, vì vậy nó luôn thực thi đầu tiên, trước `&&` hoặc `||`.
 
+> **Tóm gọn 1 câu:** `!` đảo ngược true/false, còn `!!` là cách nhanh để ép một giá trị về kiểu boolean.
+
 ---
 
 ---
@@ -311,6 +323,8 @@ Câu trả lời là `2`, đó là giá trị truthy đầu tiên.
 ```
 alert( null || 2 || undefined );
 ```
+
+> **Tóm gọn 1 câu:** `null || 2 || undefined` dừng ngay ở `2` vì đó là giá trị truthy đầu tiên.
 
 ### [Kết quả của các alert HOẶC với nhau là gì?](#what-s-the-result-of-or-ed-alerts)
 
@@ -338,6 +352,8 @@ Lệnh gọi `alert` không trả về giá trị. Hay nói cách khác, nó tr�
 
 Sẽ không có `3`, vì việc đánh giá không đạt đến `alert(3)`.
 
+> **Tóm gọn 1 câu:** `alert` trả về `undefined` (falsy), nên `||` bỏ qua nó và lấy `2`.
+
 ### [Kết quả của AND là gì?](#what-is-the-result-of-and)
 
 mức độ quan trọng: 5
@@ -355,6 +371,8 @@ Câu trả lời: `null`, vì đó là giá trị falsy đầu tiên trong danh 
 ```
 alert(1 && null && 2);
 ```
+
+> **Tóm gọn 1 câu:** `&&` dừng ngay khi gặp giá trị falsy đầu tiên — ở đây là `null`.
 
 ### [Kết quả của các alert AND với nhau là gì?](#what-is-the-result-of-and-ed-alerts)
 
@@ -377,6 +395,8 @@ alert( alert(1) && alert(2) );
 Lệnh gọi `alert` trả về `undefined` (nó chỉ hiển thị một thông báo, vì vậy không có return có ý nghĩa).
 
 Bởi vì vậy, `&&` đánh giá toán hạng bên trái (xuất `1`), và ngay lập tức dừng, vì `undefined` là một giá trị falsy. Và `&&` tìm kiếm một giá trị falsy và trả về nó, vì vậy là xong.
+
+> **Tóm gọn 1 câu:** `alert(1)` trả về `undefined` là falsy, nên `&&` bắt ngay giá trị đó và dừng.
 
 ### [Kết quả của HOẶC VÀ HOẶC](#the-result-of-or-and-or)
 
@@ -406,6 +426,8 @@ null || 3 || 4
 
 Bây giờ kết quả là giá trị truthy đầu tiên: `3`.
 
+> **Tóm gọn 1 câu:** `&&` ưu tiên cao hơn `||`, nên `2 && 3` chạy trước và kết quả cuối là `3`.
+
 ### [Kiểm tra khoảng между](#check-the-range-between)
 
 mức độ quan trọng: 3
@@ -419,6 +441,8 @@ lời giải
 ```
 if (age >= 14 && age <= 90)
 ```
+
+> **Tóm gọn 1 câu:** Dùng `&&` để bắt cả hai biên: `age` vừa ≥ 14 vừa ≤ 90.
 
 ### [Kiểm tra khoảng ngoài](#check-the-range-outside)
 
@@ -441,6 +465,8 @@ Biến thể thứ hai:
 ```
 if (age < 14 || age > 90)
 ```
+
+> **Tóm gọn 1 câu:** Hoặc phủ định cả điều kiện bằng `!`, hoặc đổi thành "ngoài khoảng" bằng `||`.
 
 ### [Một câu hỏi về "if"](#a-question-about-if)
 
@@ -477,6 +503,8 @@ if (-1 && 0) alert( 'second' );
 // null || -1 && 1  ->  null || 1  ->  1
 if (null || -1 && 1) alert( 'third' );
 ```
+
+> **Tóm gọn 1 câu:** Nhớ hai điều: `-1` là truthy, và `&&` chạy trước `||`.
 
 ### [Kiểm tra login](#check-the-login)
 
@@ -527,3 +555,5 @@ if (userName === 'Admin') {
 ```
 
 Lưu ý các thụt lề dọc bên trong các khối `if`. Về mặt kỹ thuật chúng không bắt buộc, nhưng làm cho mã dễ đọc hơn.
+
+> **Tóm gọn 1 câu:** Lồng các khối `if` theo thứ tự hỏi tên rồi hỏi mật khẩu, và xử lý riêng từng trường hợp rỗng/hủy.

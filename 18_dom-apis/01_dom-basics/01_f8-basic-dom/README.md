@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-Chuỗi **12 bài thực hành** (phong cách F8) đi từ khái niệm đến nâng cao về DOM. Mỗi thư mục con là một bài với code mở sẵn — hầu hết gồm `app.js` + `index.html`, bạn mở `index.html` trên trình duyệt và bấm Console để xem output.
+Chuỗi **12 bài thực hành** (phong cách F8) đi từ khái niệm đến nâng cao về DOM. Hãy hình dung DOM như sơ đồ tổ chức của một công ty: mỗi thẻ HTML là một nhân viên, muốn giao việc (đổi nội dung, gắn sự kiện) thì phải biết tên/vị trí người đó. Mỗi thư mục con là một bài với code mở sẵn — hầu hết gồm `app.js` + `index.html`, bạn mở `index.html` trên trình duyệt và bấm Console để xem output.
 
 ### Lộ trình chi tiết
+
+Mục này là bản đồ 12 bài — đọc để biết hành trình học đi qua đâu và mỗi trạm học cái gì.
 
 | # | Thư mục | Chủ đề | File chính | Nội dung chính |
 |---|---|---|---|---|
@@ -21,7 +23,11 @@ Chuỗi **12 bài thực hành** (phong cách F8) đi từ khái niệm đến n
 | 11 | `11_PreventDefault-StopPropagation` | Chặn hành vi mặc định & bubbling | `app.js` + `index.html` | `preventDefault()`, `stopPropagation()` |
 | 12 | `12_EventListener` | `addEventListener`/`removeEventListener` | `app.js` + `index.html` | Multiple handlers, options, cleanup |
 
+> **Cách đọc bảng này:** mỗi dòng là một bài học, xếp theo thứ tự nên học — đi dọc cột "Chủ đề" là thấy lộ trình từ "DOM là gì" lên tới xử lý sự kiện; muốn vào ngay bài nào thì theo cột "Thư mục".
+
 ### Điểm mấu chốt để bật ra ngay
+
+Mục này chắt lọc 6 ý "nhớ ngay cả khi ngủ" — đọc để ôn nhanh mà không cần mở lại từng bài.
 
 - **HTML DOM**: chuẩn mô hình do W3C; **DOM API**: bộ Web API để JS truy/xuất và chỉnh sửa model đó.
 - `document` là object đại diện toàn bộ website — mọi truy cập đều qua nó.
@@ -30,107 +36,44 @@ Chuỗi **12 bài thực hành** (phong cách F8) đi từ khái niệm đến n
 - Sự kiện: `onclick` gán được một handler; `addEventListener` cho nhiều handler và có thể gỡ (bài 10, 12).
 - `preventDefault` chặn hành vi mặc định (link không navigate); `stopPropagation` chặn bubbling lên parent.
 
+> **Tóm gọn 1 câu:** Chuỗi 12 bài này là "gym luyện tay" cho DOM — mỗi bài một nhóm cơ, từ chọn element, sửa nội dung, tới bắt sự kiện.
+
 ## 📐 Cấu trúc / Cú pháp — Tổng hợp 12 bài
 
+Mục này gom code ví dụ theo từng bài — đọc khi muốn tra nhanh cú pháp của một bài cụ thể.
+
 ### Bài 1-2: Document basics
-```js
-console.log(document.documentElement.tagName); // "HTML"
-console.log(document.head.tagName);            // "HEAD"
-console.log(document.body.tagName);            // "BODY"
-document.title = "Trang mới";
-console.log(document.URL, document.domain);
-```
+> 📄 **Code ví dụ:** [`examples/01-bai-1-2-document-basics.js`](examples/01-bai-1-2-document-basics.js)
 
 ### Bài 3: Element selection
-```js
-// getElementById — O(1), nhanh nhất
-const el = document.getElementById("app");
-
-// querySelector — CSS selector, trả phần tử đầu
-const first = document.querySelector(".item.active");
-
-// querySelectorAll — trả NodeList (static)
-const all = document.querySelectorAll("div > p.highlight");
-[...all].forEach(el => el.style.color = "red");
-```
+> 📄 **Code ví dụ:** [`examples/02-bai-3-element-selection.js`](examples/02-bai-3-element-selection.js)
 
 ### Bài 4: Attribute CRUD
-```js
-const img = document.querySelector("img");
-img.getAttribute("src");          // đọc
-img.setAttribute("loading", "lazy"); // ghi
-img.hasAttribute("data-src");      // kiểm tra
-img.removeAttribute("loading");   // xóa
-img.dataset.userId;               // data-user-id → dataset.userId
-```
+> 📄 **Code ví dụ:** [`examples/03-bai-4-attribute-crud.js`](examples/03-bai-4-attribute-crud.js)
 
 ### Bài 5: Text content
-```js
-el.textContent;   // raw text, nhanh, an toàn XSS
-el.innerText;     // rendered text, theo CSS, chậm hơn
-el.outerText;     // (IE only) — thay thế element bằng text
-```
+> 📄 **Code ví dụ:** [`examples/04-bai-5-text-content.js`](examples/04-bai-5-text-content.js)
 
 ### Bài 6: HTML content
-```js
-el.innerHTML = "<b> Bold </b>";           // parse HTML
-el.outerHTML = "<span> replaced </span>"; // thay thế chính element
-el.insertAdjacentHTML("beforeend", "<li>new</li>"); // giữ event listeners cũ
-```
+> 📄 **Code ví dụ:** [`examples/05-bai-6-html-content.js`](examples/05-bai-6-html-content.js)
 
 ### Bài 7: Node properties
-```js
-el.childNodes;      // tất cả nodes (element + text + comment)
-el.children;        // chỉ element children
-el.firstChild;      // node đầu
-el.firstElementChild; // element đầu (bỏ text node)
-el.nextElementSibling; // element anh/em cùng cấp
-```
+> 📄 **Code ví dụ:** [`examples/06-bai-7-node-properties.js`](examples/06-bai-7-node-properties.js)
 
 ### Bài 8: CSS style
-```js
-el.style.backgroundColor = "coral"; // camelCase
-el.style.fontSize = "16px";         // phải có đơn vị
-const computed = getComputedStyle(el);
-computed.width;  // "200px" — giá trị thực sau cascade
-```
+> 📄 **Code ví dụ:** [`examples/07-bai-8-css-style.js`](examples/07-bai-8-css-style.js)
 
 ### Bài 9: classList
-```js
-el.classList.add("active", "highlight");
-el.classList.remove("inactive");
-el.classList.toggle("open");           // boolean return
-el.classList.contains("active");       // boolean
-el.classList.replace("old", "new");    // boolean
-```
+> 📄 **Code ví dụ:** [`examples/08-bai-9-classlist.js`](examples/08-bai-9-classlist.js)
 
 ### Bài 10: DOM event property
-```js
-const h = document.querySelector('h1').nextElementSibling;
-h.onclick = function(e) {
-  console.log(e);              // MouseEvent
-  h.style.color = 'red';
-};
-```
+> 📄 **Code ví dụ:** [`examples/09-bai-10-dom-event-property.js`](examples/09-bai-10-dom-event-property.js)
 
 ### Bài 11: PreventDefault & StopPropagation
-```js
-// preventDefault — chặn hành vi mặc định
-a.onclick = (e) => { e.preventDefault(); };
-
-// stopPropagation — chặn bubbling lên parent
-child.onclick = (e) => { e.stopPropagation(); };
-// parent.onclick sẽ KHÔNG chạy
-```
+> 📄 **Code ví dụ:** [`examples/10-bai-11-preventdefault-stoppropagation.js`](examples/10-bai-11-preventdefault-stoppropagation.js)
 
 ### Bài 12: EventListener
-```js
-function viec1() { console.log("Việc 1"); }
-btn.addEventListener("click", viec1);
-btn.addEventListener("click", () => console.log("Việc 2"));
-// Sau 5s gỡ viec1:
-setTimeout(() => btn.removeEventListener("click", viec1), 5000);
-```
+> 📄 **Code ví dụ:** [`examples/11-bai-12-eventlistener.js`](examples/11-bai-12-eventlistener.js)
 
 ## ✅ Điểm mạnh
 
@@ -168,95 +111,19 @@ setTimeout(() => btn.removeEventListener("click", viec1), 5000);
 ## 🎯 Ví dụ minh họa — Tổng hợp từ 12 bài
 
 ### Từ bài 3: Chọn element linh hoạt
-```js
-// ID — nhanh nhất
-const box = document.getElementById("app");
-
-// Class — HTMLCollection live
-const items = document.getElementsByClassName("item");
-
-// Tag — HTMLCollection live
-const lis = document.getElementsByTagName("li");
-
-// CSS selector — NodeList static
-const firstActive = document.querySelector(".item.active");
-const allLinks = document.querySelectorAll("a[href^='https://']");
-
-// Spread NodeList thành array
-const arr = [...document.querySelectorAll("div.box")];
-arr.reverse(); // giờ có array methods
-```
+> 📄 **Code ví dụ:** [`examples/12-tu-bai-3-chon-element-linh-hoat.js`](examples/12-tu-bai-3-chon-element-linh-hoat.js)
 
 ### Từ bài 5-6: Text vs HTML
-```js
-const el = document.querySelector(".container");
-
-// textContent — an toàn, nhanh
-el.textContent = '<b>Safe</b>'; // hiển thị literal "<b>Safe</b>"
-
-// innerHTML — parse HTML, cần escape user input
-el.innerHTML = '<b>Bold</b>';   // in đậm "Bold"
-
-// insertAdjacentHTML — giữ event listeners cũ (khác innerHTML replace)
-el.insertAdjacentHTML("beforeend", '<span class="badge">New</span>');
-```
+> 📄 **Code ví dụ:** [`examples/13-tu-bai-5-6-text-vs-html.js`](examples/13-tu-bai-5-6-text-vs-html.js)
 
 ### Từ bài 7: Node vs Element
-```js
-const ul = document.querySelector("ul");
-console.log(ul.childNodes.length);  // 7 (bao gồm whitespace text nodes)
-console.log(ul.children.length);    // 3 (chỉ 3 <li>)
-
-for (const child of ul.children) {
-  console.log(child.tagName); // LI, LI, LI
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-tu-bai-7-node-vs-element.js`](examples/14-tu-bai-7-node-vs-element.js)
 
 ### Từ bài 10-12: Event system
-```js
-// Bài 10: onclick property
-const h = document.querySelector('h1').nextElementSibling;
-h.onclick = function(e) {
-  console.log(e); // MouseEvent đầy đủ
-  h.style.color = 'red';
-};
-
-// Bài 11: preventDefault + stopPropagation
-for (const a of document.links) {
-  a.onclick = (e) => {
-    if (e.target.href !== "http://facebook.com/") e.preventDefault();
-  };
-}
-div.onclick = () => console.log('div');
-button.onclick = (e) => { e.stopPropagation(); console.log('button'); };
-
-// Bài 12: addEventListener multiple + remove
-function viec1() { console.log("Việc 1"); }
-btn.addEventListener("click", viec1);
-btn.addEventListener("click", () => console.log("Việc 2"));
-setTimeout(() => btn.removeEventListener("click", viec1), 5000);
-```
+> 📄 **Code ví dụ:** [`examples/15-tu-bai-10-12-event-system.js`](examples/15-tu-bai-10-12-event-system.js)
 
 ### Tổng hợp: Mini to-do list (kết hợp nhiều bài)
-```js
-document.addEventListener('DOMContentLoaded', () => {
-  const input = document.getElementById('taskInput');
-  const btn = document.getElementById('addTaskBtn');
-  const list = document.getElementById('taskList');
-
-  btn.addEventListener('click', () => {
-    const text = input.value.trim();
-    if (!text) return;
-
-    const li = document.createElement('li');
-    li.textContent = text;                    // bài 5
-    li.classList.add('task-item');            // bài 9
-    li.addEventListener('click', () => li.remove()); // bài 12
-    list.appendChild(li);                     // bài 7
-    input.value = '';
-  });
-});
-```
+> 📄 **Code ví dụ:** [`examples/16-tong-hop-mini-to-do-list-ket-hop.js`](examples/16-tong-hop-mini-to-do-list-ket-hop.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -267,7 +134,11 @@ document.addEventListener('DOMContentLoaded', () => {
 | **Vanilla raw** | Không dependency | Boilerplate nhiều | App nhỏ, performance-critical |
 | **Framework (React/Vue)** | Declarative, diff | Overhead, learning curve | App phức tạp |
 
+> **Cách đọc bảng này:** mỗi dòng là một cách tiếp cận DOM; cột "Phù hợp khi" là chốt nhanh — đang học nền tảng thì chọn dòng 1, xây app phức tạp thì hướng tới dòng cuối.
+
 ## 📊 Performance & Best Practices
+
+Mục này là mẹo viết DOM "sạch và nhanh" — đọc để tránh những sai lầm khiến trang giật lag.
 
 - **Cache query results** — `const el = document.querySelector(...)` thay vì gọi lặp.
 - **Prefer `textContent` over `innerHTML`** cho user data — an toàn XSS + faster.
@@ -277,6 +148,8 @@ document.addEventListener('DOMContentLoaded', () => {
 - **Event delegation** khi có nhiều similar elements — 1 listener thay N listeners.
 - **Passive listener cho scroll/ touch** — `{ passive: true }` giúp browser optimize.
 - **Avoid synchronous layout read in write loop** — `offsetWidth` rồi `style.width` trong cùng iteration gây layout thrashing.
+
+> **Tóm gọn 1 câu:** Cache kết quả query, ghi DOM thành đợt, và dùng `textContent` cho dữ liệu người dùng — ba thói quen này giúp DOM code vừa nhanh vừa an toàn.
 
 ## 🔗 Liên kết chéo
 

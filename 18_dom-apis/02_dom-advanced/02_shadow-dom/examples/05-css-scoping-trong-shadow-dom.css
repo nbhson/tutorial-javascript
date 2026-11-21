@@ -1,0 +1,7 @@
+/* Trong shadow root — chỉ ảnh hưởng nội bộ */
+:host { display: block; }           /* target chính host element */
+::slotted(*) { color: red; }        /* target projected content */
+::part(custom-element) { ... }      /* target Light DOM part */
+
+/* CSS ngoài trang KHÔNG ảnh hưởng được vào shadow DOM */
+/* CSS trong shadow DOM KHÔNG leak ra ngoài */

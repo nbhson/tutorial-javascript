@@ -4,16 +4,16 @@
 
 <!-- fetched: 2026-09-14 -->
 
-To move elements around we should be familiar with coordinates.
+To move elements around, you first need to know where they are. That’s what coordinates are for.
 
-Most JavaScript methods deal with one of two coordinate systems:
+Think of giving someone directions: “from your front door” or “from the city center”? Two starting points give two different answers. The browser works the same way, with two systems:
 
 1. **Relative to the window** – similar to `position:fixed`, calculated from the window top/left edge.
    - we’ll denote these coordinates as `clientX/clientY`, the reasoning for such name will become clear later, when we study event properties.
 2. **Relative to the document** – similar to `position:absolute` in the document root, calculated from the document top/left edge.
    - we’ll denote them `pageX/pageY`.
 
-When the page is scrolled to the very beginning, so that the top/left corner of the window is exactly the document top/left corner, these coordinates equal each other. But after the document shifts, window-relative coordinates of elements change, as elements move across the window, while document-relative coordinates remain the same.
+When the page is not scrolled at all, the window top and the document top coincide, so both systems give the same numbers. Scroll down, and they split apart: a point in front of your eyes (window) changes, while its place in the document stays put.
 
 On this picture we take a point in the document and demonstrate its coordinates before the scroll (left) and after it (right):
 
@@ -26,7 +26,11 @@ When the document scrolled:
 
 ## [Element coordinates: getBoundingClientRect](#element-coordinates-getboundingclientrect)
 
+This section introduces the main tool: getting the coordinates of any element.
+
 The method `elem.getBoundingClientRect()` returns window coordinates for a minimal rectangle that encloses `elem` as an object of built-in [DOMRect](https://www.w3.org/TR/geometry-1/#domrect) class.
+
+Picture laying a cloth snugly around an object: that cloth is the returned rectangle.
 
 Main `DOMRect` properties:
 
@@ -66,10 +70,14 @@ As you can see, `x/y` and `width/height` fully describe the rectangle. Derived p
 - `right = x + width`
 - `bottom = y + height`
 
+The derived properties are just sums, like knowing a starting point and a distance, then inferring the destination.
+
 Please note:
 
 - Coordinates may be decimal fractions, such as `10.5`. That’s normal, internally browser uses fractions in calculations. We don’t have to round them when setting to `style.left/top`.
 - Coordinates may be negative. For instance, if the page is scrolled so that `elem` is now above the window, then `elem.getBoundingClientRect().top` is negative.
+
+Negative numbers are not a bug. They just mean the element is above the visible area — like a building floor numbered -1.
 
 Why derived properties are needed? Why does `top/left` exist if there’s `x/y`?
 
@@ -93,6 +101,8 @@ Internet Explorer doesn’t support `x/y` properties for historical reasons.
 
 So we can either make a polyfill (add getters in `DomRect.prototype`) or just use `top/left`, as they are always the same as `x/y` for positive `width/height`, in particular in the result of `elem.getBoundingClientRect()`.
 
+A polyfill is a “patch kit”: extra JavaScript that adds features an old browser lacks.
+
 Coordinates right/bottom are different from CSS position properties
 
 There are obvious similarities between window-relative coordinates and CSS `position:fixed`.
@@ -101,9 +111,17 @@ But in CSS positioning, `right` property means the distance from the right edge,
 
 If we just look at the picture above, we can see that in JavaScript it is not so. All window coordinates are counted from the top-left corner, including these ones.
 
+Remember: in JavaScript, `right/bottom` are not “distances from the right/bottom edge”. They are still counted from the top-left corner, unlike CSS.
+
+> **One-line summary:** `getBoundingClientRect()` gives the element’s bounding rectangle in window coordinates; derived properties are just arithmetic on `x/y` and `width/height`.
+
 ## [elementFromPoint(x, y)](#elementFromPoint)
 
+This section asks the reverse question: given a point, which element sits under it?
+
 The call to `document.elementFromPoint(x, y)` returns the most nested element at window coordinates `(x, y)`.
+
+“Most nested” means deepest in the tree. If text sits in a `<span>` inside a `<p>`, you get the `<span>` — like opening boxes within boxes and taking out the smallest item.
 
 The syntax is:
 
@@ -131,6 +149,8 @@ The method `document.elementFromPoint(x,y)` only works if `(x,y)` are inside the
 
 If any of the coordinates is negative or exceeds the window width/height, then it returns `null`.
 
+The point must be visible. Ask about a point outside the screen, and the method only answers `null` — like knocking on a shop door after closing time.
+
 Here’s a typical error that may occur if we don’t check for it:
 
 ```
@@ -139,7 +159,11 @@ let elem = document.elementFromPoint(x, y);
 elem.style.background = ''; // Error!
 ```
 
+> **One-line summary:** `elementFromPoint(x, y)` returns the deepest element at a window-coordinate point, but `null` if the point is outside the visible area.
+
 ## [Using for “fixed” positioning](#using-for-fixed-positioning)
+
+This section turns coordinates into something practical: placing an element next to another one.
 
 Most of time we need coordinates in order to position something.
 
@@ -182,15 +206,23 @@ The code can be modified to show the message at the left, right, below, apply CS
 
 But note the important detail: when the page is scrolled, the message flows away from the button.
 
+This is the classic pitfall. The message uses `position:fixed`, so it sticks to the window. The page scrolls under it. Like a sticky note pasted on the bus window while the scenery moves.
+
 The reason is obvious: the message element relies on `position:fixed`, so it remains at the same place of the window while the page scrolls away.
 
 To change that, we need to use document-based coordinates and `position:absolute`.
 
+> **One-line summary:** Get coordinates from `getBoundingClientRect` and place elements with `position:fixed` — but remember, scrolling moves the page while the fixed element stays put.
+
 ## [Document coordinates](#getCoords)
+
+This section covers the second system: coordinates measured from the document, not the window.
 
 Document-relative coordinates start from the upper-left corner of the document, not the window.
 
 In CSS, window coordinates correspond to `position:fixed`, while document coordinates are similar to `position:absolute` on top.
+
+Analogy: `fixed` is a sticker on the bus window, `absolute` is a nail in the bus wall. The bus drives; the sticker stays glued to the glass, the nail travels with the bus.
 
 We can use `position:absolute` and `top/left` to put something at a certain place of the document, so that it remains there during a page scroll. But we need the right coordinates first.
 
@@ -219,6 +251,8 @@ function getCoords(elem) {
 
 If in the example above we used it with `position:absolute`, then the message would stay near the element on scroll.
 
+The formula is a single addition: document coordinates = window coordinates + the scrolled-out part of the document.
+
 The modified `createMessageUnder` function:
 
 ```
@@ -239,6 +273,8 @@ function createMessageUnder(elem, html) {
 
 ## [Summary](#summary)
 
+A quick recap of the two systems before the practice tasks.
+
 Any point on the page has coordinates:
 
 1. Relative to the window – `elem.getBoundingClientRect()`.
@@ -247,6 +283,8 @@ Any point on the page has coordinates:
 Window coordinates are great to use with `position:fixed`, and document coordinates do well with `position:absolute`.
 
 Both coordinate systems have their pros and cons; there are times we need one or the other one, just like CSS `position` `absolute` and `fixed`.
+
+> **One-line summary:** Window coordinates come from `getBoundingClientRect()`, document coordinates add the scroll; one pairs with `position:fixed`, the other with `position:absolute`.
 
 ---
 
@@ -259,6 +297,8 @@ Both coordinate systems have their pros and cons; there are times we need one or
 ### [Find window coordinates of the field](#find-window-coordinates-of-the-field)
 
 importance: 5
+
+A hands-on drill with `getBoundingClientRect` and border properties.
 
 In the iframe below you can see a document with the green “field”.
 
@@ -287,6 +327,8 @@ Outer corners
 
 Outer corners are basically what we get from [elem.getBoundingClientRect()](https://developer.mozilla.org/en-US/docs/DOM/element.getBoundingClientRect).
 
+Outer corners come for free — no extra math needed.
+
 Coordinates of the upper-left corner `answer1` and the bottom-right corner `answer2`:
 
 ```
@@ -301,6 +343,8 @@ Left-upper inner corner
 #### Left-upper inner corner
 
 That differs from the outer corner by the border width. A reliable way to get the distance is `clientLeft/clientTop`:
+
+The inner corner is inset by exactly the border thickness, which `clientLeft/clientTop` reports.
 
 ```
 let answer3 = [coords.left + field.clientLeft, coords.top + field.clientTop];
@@ -332,9 +376,13 @@ let answer4 = [
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/IBrRCQXy9m5vPo60?p=preview)
 
+> **One-line summary:** Outer corners come straight from `getBoundingClientRect()`, inner corners step in by the border thickness via `clientLeft/clientTop`.
+
 ### [Show a note near the element](#show-a-note-near-the-element)
 
 importance: 5
+
+This task is about placing a note next to an element, at one of three given positions.
 
 Create a function `positionAt(anchor, position, elem)` that positions `elem`, depending on `position` near `anchor` element.
 
@@ -357,7 +405,11 @@ In this task we only need to accurately calculate the coordinates. See the code 
 Please note: the elements must be in the document to read `offsetHeight` and other properties.
 A hidden (`display:none`) or out of the document element has no size.
 
+Easy-to-miss point: an element must be in the document to have a size. A hidden element is like an item in a sealed box — it exists, but you can’t measure it yet.
+
 [Open the solution in a sandbox.](https://plnkr.co/edit/KpPSh1WNclyAoe8B?p=preview)
+
+> **One-line summary:** The only job is precise coordinate math; remember that hidden or detached elements have no measurable size.
 
 ### [Show a note near the element (absolute)](#show-a-note-near-the-element-absolute)
 
@@ -377,6 +429,8 @@ The solution is actually pretty simple:
 - Use the function [getCoords()](/coordinates#getCoords) from the chapter [Coordinates](/coordinates) to get document-relative coordinates.
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/faOuXhUKYA1U0wWo?p=preview)
+
+> **One-line summary:** Switch `position:fixed` to `position:absolute` and use `getCoords()` so the note sticks to the document and never “runs away”.
 
 ### [Position the note inside (absolute)](#position-the-note-inside-absolute)
 
@@ -406,3 +460,5 @@ As the source code, take the solution of the task [Show a note near the element 
 solution
 
 [Open the solution in a sandbox.](https://plnkr.co/edit/tzu5AT4fJA5WaMtF?p=preview)
+
+> **One-line summary:** Extend `positionAt` with `-out` values (place outside the edge) and `-in` values (stick inside the edge) of the `anchor`.

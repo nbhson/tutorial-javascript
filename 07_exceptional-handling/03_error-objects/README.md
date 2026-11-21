@@ -2,6 +2,8 @@
 
 ## 🔑 Khái niệm cốt lõi
 
+Mục này giới thiệu "họ hàng lỗi chuẩn" của JavaScript — mỗi loại lỗi một "họ", mỗi em sinh ra trong một tình huống riêng. Đọc để nhận diện lỗi qua `name`, đọc thông điệp qua `message`, truy vết qua `stack`.
+
 JavaScript cung cấp sẵn các **"họ" lỗi chuẩn** (built-in error types) để biểu thị từng kiểu lỗi khác nhau. Tất cả đều kế thừa từ `Error` và có ba thuộc tính quan trọng:
 
 | Thuộc tính | Mô tả |
@@ -9,6 +11,8 @@ JavaScript cung cấp sẵn các **"họ" lỗi chuẩn** (built-in error types)
 | `name` | Tên loại lỗi (`"TypeError"`, `"SyntaxError"`, ...) |
 | `message` | Mô tả chi tiết lỗi |
 | `stack` | Dấu vết ngăn xếp gọi hàm — giúp debug chính xác vị trí lỗi |
+
+> **Cách đọc bảng này:** đây là "hộp chiếu hồ sơ" của một Error object — `name` là họ, `message` là lời khai, `stack` là dấu vết hành trình. Khi debug, đọc theo thứ tự name → message → stack là nhanh nhất.
 
 Các loại lỗi chuẩn phổ biến:
 
@@ -21,62 +25,35 @@ Các loại lỗi chuẩn phổ biến:
 | `RangeError` | Số nằm ngoài phạm vi hợp lệ | `new Array(-1)`, đệ quy vô hạn |
 | `URIError` | Dùng hàm URI với chuỗi sai quy tắc | `decodeURIComponent("%")` |
 
+> **Cách đọc bảng này:** đây là "hồ sơ nhân dạng" từng họ lỗi — cột **Khi nào xuất hiện** chính là cách nhận diện. Nhìn lỗi trong console, dò cột này là biết ngay "họ hàng nào" đang la làng.
+
 File `app.js` trong thư mục có ba lần kiểm chứng điển hình:
 1. `null.f()` → `TypeError` (`e.name === "TypeError"`, `instanceof TypeError` là `true`).
 2. `eval("a b")` → `SyntaxError` (chuỗi không phải cú pháp hợp lệ).
 3. `new RangeError("range").name` → `"RangeError"`.
 
-**Cơ chế bên trong**: khi lỗi xảy ra, engine tạo một instance của error class tương ứng, điền vào `name`, `message`, và `stack`. `stack` là chuỗi mô tả call stack tại thời điểm throw — mỗi dòng là một frame hàm, giúp truy vết từ lỗi đến nguyên nhân gốc.
+**Cơ chế bên trong**: khi lỗi xảy ra, engine tạo một instance của error class tương ứng, điền vào `name`, `message`, và `stack`. `stack` là chuỗi mô tả call stack tại thời điểm throw — mỗi dòng là một frame hàm, giúp truy vết từ lỗi đến nguyên nhân gốc. Hãy hình dung `stack` như sổ điểm danh ngược: bắt đầu từ chỗ đổ vỡ, lần ngược về từng người (hàm) có mặt tại hiện trường.
+
+> **Tóm gọn 1 câu:** Error object là "hồ sơ sự cố" chuẩn: `name` cho biết họ lỗi, `message` mô tả chuyện gì, `stack` chỉ nguyên nhân gốc — và bạn có thể tạo "họ riêng" bằng subclass.
 
 ## 📐 Cấu trúc / Cú pháp
 
+Mục này hướng dẫn ba thao tác cơ bản: tạo Error object, kiểm tra loại lỗi (instanceof), và đọc các thuộc tính — mỗi thao tác một file code.
+
 ### Tạo Error objects
-```js
-// Generic Error
-new Error("message")
-
-// Typed Errors
-new TypeError("wrong type")
-new ReferenceError("variable not defined")
-new SyntaxError("unexpected token")
-new RangeError("out of range")
-new URIError("malformed URI")
-
-// Custom Error subclass
-class AppError extends Error {
-  constructor(message, code) {
-    super(message);
-    this.name = "AppError";
-    this.code = code;
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/01-tao-error-objects.js`](examples/01-tao-error-objects.js)
 
 ### Kiểm tra loại lỗi
-```js
-try {
-  riskyOperation();
-} catch (e) {
-  // Cách 1: instanceof
-  if (e instanceof TypeError) { /* handle type error */ }
-
-  // Cách 2: check name
-  if (e.name === "TypeError") { /* handle type error */ }
-
-  // Cách 3: check constructor
-  if (e.constructor === TypeError) { /* handle type error */ }
-}
-```
+> 📄 **Code ví dụ:** [`examples/02-kiem-tra-loai-loi.js`](examples/02-kiem-tra-loai-loi.js)
 
 ### Error properties
-```js
-const err = new TypeError("bad value");
-console.log(err.name);    // "TypeError"
-console.log(err.message); // "bad value"
-console.log(err.stack);   // "TypeError: bad value\n    at ...".split('\n')[0]
-```
+> 📄 **Code ví dụ:** [`examples/03-error-properties.js`](examples/03-error-properties.js)
+
+> **Tóm gọn 1 câu:** Tạo lỗi bằng `new TypeError(...)`, phân loại bằng `instanceof`, đọc chi tiết bằng `name`/`message`/`stack` — ba bước đó là toàn bộ kỹ năng cơ bản.
 
 ## ✅ Điểm mạnh
+
+Mục này kể 10 "sở trường" của hệ thống error chuẩn — từ stack trace tự động cho tới error cause chaining (ES2022).
 
 1. **Chuẩn hóa thông tin lỗi**: `name` + `message` + `stack`, ai cũng hiểu được — không cần docs riêng.
 2. **Phân loại lỗi bằng `instanceof` và `name`** → viết `catch` theo từng loại lỗi cụ thể, xử lý đúng cách.
@@ -91,50 +68,28 @@ console.log(err.stack);   // "TypeError: bad value\n    at ...".split('\n')[0]
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này là "ghi chú từ hiện trường tai nạn" — 7 hiểu lầm và hạn chế với error objects: nhầm TypeError, lỗi cú pháp không bắt được, stack bị cắt ngắn...
 1. **Nhầm lẫn `TypeError`**: là do **thao tác trên giá trị sai kiểu** (như `null.f()`, gọi số như hàm), chứ không phải "kiểu dữ liệu sai khi so sánh".
-   ```js
-   // ❌ Không phải TypeError
-   if (a == "2") {} // chỉ là loose equality
-
-   // ✅ Đúng — TypeError khi gọi hàm trên number
-   (42)(); // TypeError: 42 is not a function
-   ```
+   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
 
 2. **Lỗi cú pháp của chương trình** (file JS bị sai cú pháp) không bắt được bằng `try...catch` — nó xảy ra lúc parse, không phải lúc chạy.
-   ```js
-   // ❌ Không thể catch lỗi cú pháp file
-   try {
-     eval("function {"); // SyntaxError lúc parse, không phải runtime
-   } catch (e) {
-     // Có thể catch nếu dùng eval, nhưng không catch được syntax error trong file
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
 3. **Dùng `instanceof` đáng tin hơn** so với đọc chuỗi `message` — vì message có thể được tùy biến, còn `instanceof` dựa vào prototype chain.
-   ```js
-   // ❌ Dựa vào message string — fragile
-   if (e.message.includes("type")) { ... }
-   // ✅ Dựa vào instanceof — robust
-   if (e instanceof TypeError) { ... }
-   ```
+   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
 
 4. **Khi phải handle mọi kiểu lỗi**, đừng chỉ dựa vào `TypeError` — có cả `EvalError`, `URIError`, lỗi custom, lỗi từ third-party library.
-   ```js
-   // ❌ Bắt chung chung
-   catch (e) { handleAll(e); }
-   // ✅ Bắt có chọn lọc
-   catch (e) {
-     if (e instanceof TypeError) handleType(e);
-     else if (e instanceof ReferenceError) handleRef(e);
-     else throw e; // re-throw
-   }
-   ```
+   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
 
 5. **`stack` trace có thể bị truncate** trong browser nếu error được tạo sớm (trước khi throw).
 6. **Error objects tạo overhead** — không nên tạo quá nhiều trong vòng lặp tight.
 7. **Một số lỗi không có `stack`** — ví dụ lỗi từ `eval()` trong một số environment.
 
+> **Tóm gọn 1 câu:** Error object chuẩn là công cụ debug mạnh nhưng không toàn năng — nhớ được "TypeError là thao tác sai kiểu" và "lỗi parse không try/catch được" là tránh được phần lớn hiểu lầm.
+
 ## 💡 Khi nào dùng
+
+Mục này là "7 tình huống tận dụng họ lỗi chuẩn" — từ hiển thị thông báo thân thiện cho tới map lỗi sang HTTP status.
 
 1. **Bắt lỗi và hiển thị thông báo phù hợp** theo từng loại lỗi — TypeError hiện "Sai kiểu dữ liệu", SyntaxError hiện "Cấu trúc dữ liệu sai".
 2. **Debug ngay tại console**: đọc `e.name`/`e.message`/`e.stack` để truy vết nhanh.
@@ -146,153 +101,37 @@ console.log(err.stack);   // "TypeError: bad value\n    at ...".split('\n')[0]
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+Mục này là "phòng triển lãm từng họ lỗi" — mỗi họ một ví dụ thật (TypeError, SyntaxError, RangeError...), rồi nâng dần lên custom subclass và error cause.
+
 ### Ví dụ 1: TypeError — null.f() (file `app.js`)
-```js
-try {
-  null.f(); // đọc thuộc tính/method của null
-} catch (e) {
-  console.log(e.name, e instanceof TypeError); // "TypeError" true
-  console.log(e.message); // "Cannot read properties of null (reading 'f')"
-  console.log(e.stack.split('\n')[0]); // "TypeError: Cannot read..."
-}
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-1-typeerror-null-f-file-app.js`](examples/08-vi-du-1-typeerror-null-f-file-app.js)
 
 ### Ví dụ 2: SyntaxError — eval chuỗi sai (file `app.js`)
-```js
-try {
-  eval("a b"); // chuỗi không phải cú pháp hợp lệ
-} catch (e) {
-  console.log(e.name); // "SyntaxError"
-  console.log(e.message); // "Unexpected identifier"
-}
-```
+> 📄 **Code ví dụ:** [`examples/09-vi-du-2-syntaxerror-eval-chuoi-sai-file.js`](examples/09-vi-du-2-syntaxerror-eval-chuoi-sai-file.js)
 
 ### Ví dụ 3: RangeError — constructor mảng âm (file `app.js`)
-```js
-console.log(new RangeError("range").name); // "RangeError"
-
-// Thực tế: new Array(-1) throw RangeError
-try {
-  new Array(-1);
-} catch (e) {
-  console.log(e.name); // "RangeError"
-  console.log(e.message); // "Invalid array length"
-}
-```
+> 📄 **Code ví dụ:** [`examples/10-vi-du-3-rangeerror-constructor-mang-am-file.js`](examples/10-vi-du-3-rangeerror-constructor-mang-am-file.js)
 
 ### Ví dụ 4: ReferenceError — biến chưa khai báo
-```js
-try {
-  console.log(undeclaredVariable);
-} catch (e) {
-  console.log(e.name); // "ReferenceError"
-  console.log(e.message); // "undeclaredVariable is not defined"
-}
-```
+> 📄 **Code ví dụ:** [`examples/11-vi-du-4-referenceerror-bien-chua-khai-bao.js`](examples/11-vi-du-4-referenceerror-bien-chua-khai-bao.js)
 
 ### Ví dụ 5: URIError — decodeURIComponent chuỗi sai
-```js
-try {
-  decodeURIComponent("%"); // percent encode sai
-} catch (e) {
-  console.log(e.name); // "URIError"
-  console.log(e.message); // "URI malformed"
-}
-```
+> 📄 **Code ví dụ:** [`examples/12-vi-du-5-urierror-decodeuricomponent-chuoi-sai.js`](examples/12-vi-du-5-urierror-decodeuricomponent-chuoi-sai.js)
 
 ### Ví dụ 6: Custom Error subclass
-```js
-class ValidationError extends Error {
-  constructor(field, message) {
-    super(message);
-    this.name = "ValidationError";
-    this.field = field;
-  }
-}
-
-function validateUser(user) {
-  if (!user.name) throw new ValidationError("name", "Name is required");
-  if (user.age < 0) throw new ValidationError("age", "Age cannot be negative");
-  return true;
-}
-
-try {
-  validateUser({ age: -5 });
-} catch (e) {
-  if (e instanceof ValidationError) {
-    console.log(`Field: ${e.field}, Message: ${e.message}`);
-    // "Field: age, Message: Age cannot be negative"
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/13-vi-du-6-custom-error-subclass.js`](examples/13-vi-du-6-custom-error-subclass.js)
 
 ### Ví dụ 7: Phân loại lỗi bằng instanceof trong catch
-```js
-function processInput(input) {
-  try {
-    const num = Number(input);
-    if (isNaN(num)) throw new TypeError("Input cannot be converted to number");
-    if (num < 0) throw new RangeError("Number must be non-negative");
-    return Math.sqrt(num);
-  } catch (e) {
-    if (e instanceof TypeError) {
-      console.log("TypeError handled:", e.message);
-      return null;
-    }
-    if (e instanceof RangeError) {
-      console.log("RangeError handled:", e.message);
-      return 0;
-    }
-    throw e; // re-throw lỗi không biết xử lý
-  }
-}
-```
+> 📄 **Code ví dụ:** [`examples/14-vi-du-7-phan-loai-loi-bang-instanceof.js`](examples/14-vi-du-7-phan-loai-loi-bang-instanceof.js)
 
 ### Ví dụ 8: Error cause chaining (ES2022)
-```js
-try {
-  try {
-    JSON.parse("{ invalid }");
-  } catch (inner) {
-    throw new Error("Config parsing failed", { cause: inner });
-  }
-} catch (outer) {
-  console.log(outer.message);       // "Config parsing failed"
-  console.log(outer.cause.message); // "Unexpected token i in JSON..."
-}
-```
+> 📄 **Code ví dụ:** [`examples/15-vi-du-8-error-cause-chaining-es2022.js`](examples/15-vi-du-8-error-cause-chaining-es2022.js)
 
 ### Ví dụ 9: Map lỗi sang HTTP status
-```js
-function mapErrorToStatus(error) {
-  const mapping = {
-    TypeError: 400,
-    RangeError: 422,
-    SyntaxError: 400,
-    ReferenceError: 500,
-  };
-  return mapping[error.name] || 500;
-}
-
-console.log(mapErrorToStatus(new TypeError("bad"))); // 400
-console.log(mapErrorToStatus(new RangeError("out"))); // 422
-```
+> 📄 **Code ví dụ:** [`examples/16-vi-du-9-map-loi-sang-http-status.js`](examples/16-vi-du-9-map-loi-sang-http-status.js)
 
 ### Ví dụ 10: Logger errors with context
-```js
-function logError(error, context = "") {
-  console.error(`[${context}] ${error.name}: ${error.message}`);
-  console.error("Stack:", error.stack);
-}
-
-try {
-  fetchData("/api/users");
-} catch (e) {
-  logError(e, "fetchData");
-  // "[fetchData] TypeError: Failed to fetch"
-  // "Stack: TypeError: Failed to fetch..."
-}
-```
+> 📄 **Code ví dụ:** [`examples/17-vi-du-10-logger-errors-with-context.js`](examples/17-vi-du-10-logger-errors-with-context.js)
 
 ## 🔬 So sánh với alternatives
 
@@ -304,7 +143,11 @@ try {
 | Object throw | Tự do cấu trúc | Không có stack, không instanceof | API internal, non-standard |
 | Result/Either (thư viện) | Functional, type-safe | Cần thư viện | Enterprise FP codebase |
 
+> **Cách đọc bảng này:** mỗi hàng là một "cách gói thông tin lỗi" — cột **Phù hợp khi** là lời khuyên trực tiếp. Hàng "String throw" và "Object throw" có nhược điểm rất nghiêm trọng (mất stack, không instanceof) — chỉ dùng cho script chơi, đừng mang vào production.
+
 ## 📊 Performance & Best Practices
+
+Mục này chốt chuyện hiệu năng (tạo Error tốn microgiây vì capture stack) và danh sách best practices "giáo trình chuẩn".
 
 **Performance**: Tạo Error object có overhead nhỏ (~microseconds) do cần capture stack trace. Trong **vòng lặp tight** (>100k), nên tránh tạo Error — dùng guard clause thay thế.
 
@@ -319,6 +162,8 @@ try {
 - Map lỗi sang **HTTP status code** trong API layer — TypeError → 400, RangeError → 422.
 
 ## 🔗 Liên kết chéo
+
+Mục này là "bản chỉ đường" sang các bài liên quan trong nhóm xử lý lỗi và hàm.
 
 - Throw lỗi: `07_exceptional-handling/01_throw/` — cách dùng `throw` đúng chuẩn.
 - Try/Catch/Finally: `07_exceptional-handling/02_try-catch-finally/` — thứ tự hoạt động, finally lồng.

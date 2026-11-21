@@ -10,7 +10,11 @@ That had the benefit of never breaking existing code. But the downside was that 
 
 This was the case until 2009 when ECMAScript 5 (ES5) appeared. It added new features to the language and modified some of the existing ones. To keep the old code working, most such modifications are off by default. You need to explicitly enable them with a special directive: `"use strict"`.
 
+Think of it as a "modern behavior" switch: old houses keep their old wiring so nothing breaks, but you can flip one switch to bring the whole house up to the new standard.
+
 ## [“use strict”](#use-strict)
+
+This section covers the directive itself. Read it to learn where to place `"use strict"` and the two rules that come with it.
 
 The directive looks like a string: `"use strict"` or `'use strict'`. When it is located at the top of a script, the whole script works the “modern” way.
 
@@ -46,9 +50,13 @@ There’s no way to cancel `use strict`
 
 There is no directive like `"no use strict"` that reverts the engine to old behavior.
 
-Once we enter strict mode, there’s no going back.
+Once we enter strict mode, there’s no going back — like stepping through a one-way door: once modern behavior is on, there's no switch to turn it off.
+
+> **One-line summary:** `"use strict"` at the very top turns on modern behavior for the whole script — no going back, and nothing but comments may sit above it.
 
 ## [Browser console](#browser-console)
+
+This section covers a small gotcha: the dev console doesn't enable strict mode by default. Read it to avoid misleading results when testing there.
 
 When you use a [developer console](/devtools) to run code, please note that it doesn’t `use strict` by default.
 
@@ -78,6 +86,8 @@ If it doesn’t, e.g. in an old browser, there’s an ugly, but reliable way to 
 
 ## [Should we “use strict”?](#should-we-use-strict)
 
+This section answers the practical question: do you still need to type it? Read it to know when `"use strict"` is required and when it comes free.
+
 The question may sound obvious, but it’s not so.
 
 One could recommend to start scripts with `"use strict"`… But you know what’s cool?
@@ -91,3 +101,5 @@ As of now, we’ve got to know about `use strict` in general.
 In the next chapters, as we learn language features, we’ll see the differences between the strict and old modes. Luckily, there aren’t many and they actually make our lives better.
 
 All examples in this tutorial assume strict mode unless (very rarely) specified otherwise.
+
+> **One-line summary:** Type `"use strict";` at the top of plain scripts for now; classes and modules will switch it on automatically later, so eventually you can stop typing it.

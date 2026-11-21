@@ -4,11 +4,11 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Let’s return to the problem mentioned in the chapter [Introduction: callbacks](/callbacks): we have a sequence of asynchronous tasks to be performed one after another — for instance, loading scripts. How can we code it well?
+Let's return to the problem from the chapter [Introduction: callbacks](/callbacks): we have a sequence of asynchronous tasks to run one after another — for instance, loading scripts. How can we code it well?
 
-Promises provide a couple of recipes to do that.
+Promises provide a couple of recipes for that.
 
-In this chapter we cover promise chaining.
+This chapter covers promise chaining — linking async steps into one long line, like items moving along an assembly line.
 
 It looks like this:
 
@@ -35,22 +35,22 @@ new Promise(function(resolve, reject) {
 });
 ```
 
-The idea is that the result is passed through the chain of `.then` handlers.
+The idea: the result is passed through the chain of `.then` handlers, like a parcel handed from station to station.
 
 Here the flow is:
 
 1. The initial promise resolves in 1 second `(*)`,
-2. Then the `.then` handler is called `(**)`, which in turn creates a new promise (resolved with `2` value).
-3. The next `then` `(***)` gets the result of the previous one, processes it (doubles) and passes it to the next handler.
+2. Then the `.then` handler runs `(**)`. It returns a value, which becomes the result of a new promise (resolved with `2`).
+3. The next `then` `(***)` gets the previous result, processes it (doubles), and passes it to the next handler.
 4. …and so on.
 
-As the result is passed along the chain of handlers, we can see a sequence of `alert` calls: `1` → `2` → `4`.
+The result travels along the chain, so we see the `alert` sequence: `1` → `2` → `4`.
 
 ![](/article/promise-chaining/promise-then-chain.svg)
 
-The whole thing works, because every call to a `.then` returns a new promise, so that we can call the next `.then` on it.
+The whole thing works, because every call to a `.then` returns a new promise. So we can call the next `.then` on it.
 
-When a handler returns a value, it becomes the result of that promise, so the next `.then` is called with it.
+When a handler returns a value, that value becomes the result of the promise. The next `.then` is called with it.
 
 **A classic newbie error: technically we can also add many `.then` to a single promise. This is not chaining.**
 
@@ -77,21 +77,25 @@ promise.then(function(result) {
 });
 ```
 
-What we did here is just adding several handlers to one promise. They don’t pass the result to each other; instead they process it independently.
+What we did here is just adding several handlers to one promise. They don't hand the result to each other. Each processes it independently.
 
-Here’s the picture (compare it with the chaining above):
+Here's the picture (compare it with the chaining above):
 
 ![](/article/promise-chaining/promise-then-many.svg)
 
-All `.then` on the same promise get the same result – the result of that promise. So in the code above all `alert` show the same: `1`.
+All `.then` on the same promise get the same result — the result of that promise. So in the code above, every `alert` shows `1`.
 
 In practice we rarely need multiple handlers for one promise. Chaining is used much more often.
 
+> **One-line summary:** Chaining means linking `.then` calls in a row, each handler receiving the previous handler's result.
+
 ## [Returning promises](#returning-promises)
 
-A handler, used in `.then(handler)` may create and return a promise.
+This section covers returning a promise from inside `.then` — the way to insert a "waiting step" into the chain.
 
-In that case further handlers wait until it settles, and then get its result.
+A handler in `.then(handler)` may create and return a promise.
+
+Then further handlers wait until it settles, and only then get its result. Like a transfer depot: the parcel pauses there briefly before moving on.
 
 For instance:
 
@@ -127,11 +131,15 @@ Here the first `.then` shows `1` and returns `new Promise(…)` in the line `(*)
 
 So the output is the same as in the previous example: 1 → 2 → 4, but now with 1 second delay between `alert` calls.
 
-Returning promises allows us to build chains of asynchronous actions.
+Returning promises lets us build chains of asynchronous actions.
+
+> **One-line summary:** If a handler returns a promise, the whole chain waits for it before moving on.
 
 ## [Example: loadScript](#example-loadscript)
 
-Let’s use this feature with the promisified `loadScript`, defined in the [previous chapter](/promise-basics#loadscript), to load scripts one by one, in sequence:
+This section applies the technique to a concrete example: loading several scripts one by one, in order.
+
+Let's use the promisified `loadScript` (defined in the [previous chapter](/promise-basics#loadscript)) to load scripts one by one, in sequence:
 
 ```
 loadScript("/article/promise-chaining/one.js")
@@ -164,11 +172,11 @@ loadScript("/article/promise-chaining/one.js")
   });
 ```
 
-Here each `loadScript` call returns a promise, and the next `.then` runs when it resolves. Then it initiates the loading of the next script. So scripts are loaded one after another.
+Here each `loadScript` call returns a promise, and the next `.then` runs when it resolves. Then it starts loading the next script. So scripts load one after another.
 
-We can add more asynchronous actions to the chain. Please note that the code is still “flat” — it grows down, not to the right. There are no signs of the “pyramid of doom”.
+We can add more asynchronous actions to the chain. Note that the code stays "flat" — it grows down, not to the right. No "pyramid of doom" in sight.
 
-Technically, we could add `.then` directly to each `loadScript`, like this:
+Technically, we could nest `.then` directly on each `loadScript`, like this:
 
 ```
 loadScript("/article/promise-chaining/one.js").then(script1 => {
@@ -183,19 +191,19 @@ loadScript("/article/promise-chaining/one.js").then(script1 => {
 });
 ```
 
-This code does the same: loads 3 scripts in sequence. But it “grows to the right”. So we have the same problem as with callbacks.
+This code does the same: loads 3 scripts in sequence. But it "grows to the right". We're back to the callback problem — a nested pile that's hard to read.
 
-People who start to use promises sometimes don’t know about chaining, so they write it this way. Generally, chaining is preferred.
+Beginners sometimes don't know about chaining, so they write it this way. Generally, chaining is preferred.
 
-Sometimes it’s ok to write `.then` directly, because the nested function has access to the outer scope. In the example above the most nested callback has access to all variables `script1`, `script2`, `script3`. But that’s an exception rather than a rule.
+Sometimes nesting directly is fine, because the nested function sees the outer scope. In the example above, the most nested callback has access to all variables `script1`, `script2`, `script3`. But that's the exception, not the rule.
 
 Thenables
 
-To be precise, a handler may return not exactly a promise, but a so-called “thenable” object – an arbitrary object that has a method `.then`. It will be treated the same way as a promise.
+To be precise, a handler may return not exactly a promise, but a so-called "thenable" — any object that has a `.then` method. It gets treated just like a promise. Everyday analogy: a paper ticket or a phone QR code — as long as it "has the ticket code", the scanner accepts it.
 
-The idea is that 3rd-party libraries may implement “promise-compatible” objects of their own. They can have an extended set of methods, but also be compatible with native promises, because they implement `.then`.
+The idea: 3rd-party libraries may build their own "promise-compatible" objects. They can have extra methods, yet still fit into native chains, because they implement `.then`.
 
-Here’s an example of a thenable object:
+Here's an example of a thenable object:
 
 ```
 class Thenable {
@@ -220,21 +228,23 @@ JavaScript checks the object returned by the `.then` handler in line `(*)`: if i
 
 This feature allows us to integrate custom objects with promise chains without having to inherit from `Promise`.
 
+> **One-line summary:** A handler may return a promise (or thenable) — the chain automatically waits for it.
+
 ## [Bigger example: fetch](#bigger-example-fetch)
 
-In frontend programming, promises are often used for network requests. So let’s see an extended example of that.
+This section shows a more real-life example: network calls with `fetch`, the most common use of promises in frontend.
 
-We’ll use the [fetch](/fetch) method to load the information about the user from the remote server. It has a lot of optional parameters covered in [separate chapters](/fetch), but the basic syntax is quite simple:
+We'll use the [fetch](/fetch) method to load user info from a remote server. It has many optional parameters (covered in [separate chapters](/fetch)), but the basic syntax is quite simple:
 
 ```
 let promise = fetch(url);
 ```
 
-This makes a network request to the `url` and returns a promise. The promise resolves with a `response` object when the remote server responds with headers, but *before the full response is downloaded*.
+This makes a network request to the `url` and returns a promise. The promise resolves with a `response` object when the server responds with headers, but *before the full response is downloaded*. In other words: the parcel just arrived at the door, box still closed.
 
-To read the full response, we should call the method `response.text()`: it returns a promise that resolves when the full text is downloaded from the remote server, with that text as a result.
+To read the full response, call `response.text()`. It returns a promise that resolves when the full text has downloaded, with that text as the result.
 
-The code below makes a request to `user.json` and loads its text from the server:
+The code below requests `user.json` and loads its text:
 
 ```
 fetch('/article/promise-chaining/user.json')
@@ -250,9 +260,9 @@ fetch('/article/promise-chaining/user.json')
   });
 ```
 
-The `response` object returned from `fetch` also includes the method `response.json()` that reads the remote data and parses it as JSON. In our case that’s even more convenient, so let’s switch to it.
+The `response` object returned from `fetch` also includes `response.json()`: it reads the remote data and parses it as JSON. That's even more convenient here, so let's use it.
 
-We’ll also use arrow functions for brevity:
+We'll also use arrow functions for brevity:
 
 ```
 // same as above, but response.json() parses the remote content as JSON
@@ -285,9 +295,9 @@ fetch('/article/promise-chaining/user.json')
   });
 ```
 
-The code works; see comments about the details. However, there’s a potential problem in it, a typical error for those who begin to use promises.
+The code works; see comments for details. But there's a potential problem — a classic mistake for promise beginners.
 
-Look at the line `(*)`: how can we do something *after* the avatar has finished showing and gets removed? For instance, we’d like to show a form for editing that user or something else. As of now, there’s no way.
+Look at the line `(*)`: how can we do something *after* the avatar has finished showing and gets removed? For instance, show a form to edit that user. As of now, there's no way.
 
 To make the chain extendable, we need to return a promise that resolves when the avatar finishes showing.
 
@@ -313,9 +323,9 @@ fetch('/article/promise-chaining/user.json')
   .then(githubUser => alert(`Finished showing ${githubUser.name}`));
 ```
 
-That is, the `.then` handler in line `(*)` now returns `new Promise`, that becomes settled only after the call of `resolve(githubUser)` in `setTimeout` `(**)`. The next `.then` in the chain will wait for that.
+That is, the `.then` handler in line `(*)` now returns `new Promise`, which settles only after `resolve(githubUser)` is called in `setTimeout` `(**)`. The next `.then` in the chain waits for it.
 
-As a good practice, an asynchronous action should always return a promise. That makes it possible to plan actions after it; even if we don’t plan to extend the chain now, we may need it later.
+Good practice: an asynchronous action should always return a promise. Then later actions can be planned after it. Even if we don't extend the chain now, we may need it later.
 
 Finally, we can split the code into reusable functions:
 
@@ -353,11 +363,13 @@ loadJson('/article/promise-chaining/user.json')
 
 ## [Summary](#summary)
 
-If a `.then` (or `catch/finally`, doesn’t matter) handler returns a promise, the rest of the chain waits until it settles. When it does, its result (or error) is passed further.
+If a `.then` (or `catch/finally`, doesn't matter) handler returns a promise, the rest of the chain waits until it settles. Then its result (or error) is passed further.
 
-Here’s a full picture:
+Here's a full picture:
 
 ![](/article/promise-chaining/promise-handler-variants.svg)
+
+> **One-line summary:** A handler returning a promise makes the chain wait until it settles, then pass its result on.
 
 ---
 
@@ -369,7 +381,7 @@ Here’s a full picture:
 
 ### [Promise: then versus catch](#promise-then-versus-catch)
 
-Are these code fragments equal? In other words, do they behave the same way in any circumstances, for any handler functions?
+The question: are these code fragments equal? Do they behave the same way in any circumstances, for any handler functions?
 
 ```
 promise.then(f1).catch(f2);
@@ -383,9 +395,9 @@ promise.then(f1, f2);
 
 solution
 
-The short answer is: **no, they are not equal**:
+The short answer: **no, they are not equal**:
 
-The difference is that if an error happens in `f1`, then it is handled by `.catch` here:
+The difference: if an error happens in `f1`, it's handled by `.catch` in this piece:
 
 ```
 promise
@@ -400,6 +412,8 @@ promise
   .then(f1, f2);
 ```
 
-That’s because an error is passed down the chain, and in the second code piece there’s no chain below `f1`.
+Because an error travels down the chain, and in the second piece there's nothing below `f1`.
 
-In other words, `.then` passes results/errors to the next `.then/catch`. So in the first example, there’s a `catch` below, and in the second one there isn’t, so the error is unhandled.
+In plain words: `.then` hands results/errors to the next `.then/catch` below it. The first example has a `catch` below; the second doesn't. So the error stays unhandled.
+
+> **One-line summary:** A `.catch` further down the chain catches errors from `f1`; a second-argument `f2` does not.

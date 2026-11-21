@@ -2,9 +2,11 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**`Date`** là built-in object biểu diễn **một khoảnh khắc thời gian** (timestamp — số mili giây từ 1970-01-01 UTC, gọi là **epoch**). Tất cả logic thời gian đều nên nói bằng `Date`, vì JS engine xử lý múi giờ, leap year, DST... hộ bạn.
+**`Date`** là built-in object biểu diễn **một khoảnh khắc thời gian** (timestamp — số mili giây từ 1970-01-01 UTC, gọi là **epoch**). Ví von: `Date` không "nhớ" ngày tháng như lịch treo tường — nó chỉ nhớ **một con số** đếm từ một mốc cố định, giống như đồng hồ bấm giây chỉ đếm từ lúc bạn nhấn nút. Tất cả logic thời gian đều nên nói bằng `Date`, vì JS engine xử lý múi giờ, leap year, DST... hộ bạn.
 
 ### Cách hoạt động nội bộ
+
+Mục này "lật tấm vải" xem bên trong Date là gì — hiểu được một chi tiết duy nhất (Date chỉ là một con số) thì mọi hành vi kỳ lạ của Date đều hợp lý.
 
 Bên trong, một Date object chỉ lưu **duy nhất một giá trị**: số nguyên `[[DateValue]]` đếm miliseconds từ epoch UTC. Mọi getter/setter (`getFullYear`, `setHours`...) chỉ là **phép biến đổi** giá trị này theo múi giờ local hoặc UTC. Đây là lý do:
 
@@ -12,16 +14,17 @@ Bên trong, một Date object chỉ lưu **duy nhất một giá trị**: số n
 - So sánh thời gian chính xác nhất là so `getTime()` — pure integer comparison.
 - Date vượt range ±8.64×10⁹ ms (≈ ±273 năm) sẽ thành `Invalid Date`.
 
+> **Tóm gọn 1 câu:** Date chỉ là một con số mili giây tính từ epoch — mọi thứ khác (năm, tháng, giờ, múi giờ) đều là "lớp áo" biến đổi từ con số đó.
+
 ### Tạo Date — 4 cách chính
 
-```js
-new Date();                          // thời điểm hiện tại (local timezone)
-new Date(1725012345678);             // từ timestamp (ms) — luôn UTC
-new Date("2024-01-01T12:00:00Z");    // từ chuỗi ISO 8601 — Z = UTC
-new Date(2024, 0, 1, 12, 30, 0);     // từ thành phần — THEO LOCAL TZ, tháng từ 0!
-```
+Mục này là 4 "cửa vào" cho cùng một đích: từ không tham số cho tới từng thành phần ngày giờ.
+
+> 📄 **Code ví dụ:** [`examples/01-tao-date-4-cach-chinh.js`](examples/01-tao-date-4-cach-chinh.js)
 
 ### Các phương thức chính
+
+Bảng dưới đây chia method của Date thành 7 nhóm theo công việc: format, lấy timestamp, đọc, ghi, parse — đọc theo nhóm sẽ nhớ nhanh hơn học thuộc từng method.
 
 | Nhóm | Phương thức | Ý nghĩa |
 |------|------------|---------|
@@ -34,6 +37,8 @@ new Date(2024, 0, 1, 12, 30, 0);     // từ thành phần — THEO LOCAL TZ, th
 | **Set** | `setFullYear()`, `setMonth()`, `setDate()`, `setHours()`... | mutate trực tiếp object |
 | **Parse** | `Date.parse(str)` | chuỗi → timestamp |
 
+> **Cách đọc bảng này:** cột Nhóm là "ngăn tủ" — tìm theo nhu cầu (định dạng? so sánh? đọc thành phần?) rồi chọn method trong đúng ngăn; nhóm Get có 2 bản local/UTC — mặc định dùng local trừ khi làm API.
+
 ## 📐 Cấu trúc nhóm
 
 ```
@@ -45,6 +50,8 @@ new Date(2024, 0, 1, 12, 30, 0);     // từ thành phần — THEO LOCAL TZ, th
 
 ## ✅ Điểm mạnh — Tại sao dùng Date native
 
+Mục này bênh vực Date (dù API có clunky): 6 lý do để dùng native trước khi nghĩ tới thư viện.
+
 | # | Điểm mạnh | Lý do |
 |---|-----------|-------|
 | 1 | **Timestamp chuẩn hóa toàn cầu** | Số ms từ epoch — so sánh/trừ thời gian là integer math, không bug |
@@ -54,7 +61,13 @@ new Date(2024, 0, 1, 12, 30, 0);     // từ thành phần — THEO LOCAL TZ, th
 | 5 | **JSON integration** | `JSON.stringify` tự gọi `toJSON()` → ISO string |
 | 6 | **DST/leap year handled** | Engine tính ngày 29/2, giờ tiết kiệm ánh sáng đúng chuẩn |
 
+> **Cách đọc bảng này:** 6 dòng đều xoay quanh 2 trụ cột — "con số chuẩn" (timestamp) và "chuỗi chuẩn" (ISO/locale); dòng 6 là lợi ích vô hình nhưng quý nhất: engine lo DST/leap year thay bạn.
+
+> **Tóm gọn 1 câu:** Date native xử lý múi giờ và lịch âm dương kiểu DST hộ bạn miễn phí — mặc định dùng nó, chỉ rước thư viện khi CRUD thời gian phức tạp.
+
 ## ⚠️ Bẫy thường gặp & Hạn chế
+
+Mục này là "vùng quất" của Date: 7 bẫy khiến hàng triệu lập trình viên trầy trật — nặng nhất là tháng bắt đầu từ 0 và sự mutability.
 
 | # | Bẫy | Ví dụ | Cách tránh |
 |---|-----|-------|-----------|
@@ -66,19 +79,15 @@ new Date(2024, 0, 1, 12, 30, 0);     // từ thành phần — THEO LOCAL TZ, th
 | 6 | **`Invalid Date` không throw** | `new Date("abc").getTime()` → `NaN`, im lặng | Check `Number.isNaN(d.getTime())` |
 | 7 | **`getDay()` là thứ trong tuần (0=CN), không phải ngày** | `d.getDay()` → 0-6; `d.getDate()` → 1-31 | Nhớ bảng getter |
 
-```js
-// Bẫy 1 minh họa
-const feb = new Date(2024, 1, 1);      // tháng 1 (index) = Feb
-console.log(feb.getMonth());            // 1
-console.log(feb.toLocaleDateString("vi-VN")); // 1/2/2024
+> **Cách đọc bảng này:** bẫy 1 (tháng = 0) là bẫy "quốc dân" — đọc ngay dòng này trước; bẫy 3–5 liên quan tới so sánh và parse; cột Cách tránh đều là "công thức hộp sẵn".
 
-// Bẫy 6 minh họa
-const bad = new Date("not-a-date");
-console.log(bad.toString());            // "Invalid Date"
-console.log(Number.isNaN(bad.getTime())) // true — cách detect chuẩn
-```
+> 📄 **Code ví dụ:** [`examples/02-bay-thuong-gap-han-che.js`](examples/02-bay-thuong-gap-han-che.js)
+
+> **Tóm gọn 1 câu:** Ba từ khóa để sống sót với Date: **tháng từ 0**, **mutable**, và **so bằng getTime()** — nắm được ba cái này là tránh được 90% bug thời gian.
 
 ## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này liệt kê 7 tình huống thời gian đời thường — hiển thị bài đăng, countdown, đo hiệu năng đều ở đây.
 
 1. **Hiển thị "đăng lúc: ..."** — `new Date(post.createdAt).toLocaleString("vi-VN")`.
 2. **Tính tuổi / thời gian trước** — `(Date.now() - createdAt) / 86400000` ra số ngày.
@@ -90,130 +99,35 @@ console.log(Number.isNaN(bad.getTime())) // true — cách detect chuẩn
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
+6 ví dụ đi từ "tạo và đọc" tới "pattern hoàn chỉnh" — ví dụ 6 (countdown timer) là đích đến của bài này.
+
 ### Ví dụ 1: Tạo và đọc Date
 
-```js
-const now = new Date();
-console.log(now.toISOString());   // "2025-08-30T07:00:00.000Z" — UTC
-console.log(now.getTime());       // 1756537200000 — ms từ epoch
-console.log(Date.now());          // gần bằng getTime(), không allocate
-
-// Các thành phần local
-console.log(now.getFullYear());   // 2025
-console.log(now.getMonth() + 1);  // 8  — nhớ +1 vì month 0-indexed!
-console.log(now.getDate());       // 30
-console.log(now.getDay());        // 0-6 (0 = Chủ nhật)
-console.log(now.getHours(), now.getMinutes()); // 14, 0
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-1-tao-va-oc-date.js`](examples/03-vi-du-1-tao-va-oc-date.js)
 
 ### Ví dụ 2: Date từ các nguồn khác nhau
 
-```js
-// Từ chuỗi ISO — an toàn nhất, parse nhất quán mọi engine
-const iso = new Date("2024-03-15T09:30:00Z");      // 9:30 UTC
-const isoLocal = new Date("2024-03-15T09:30:00");  // 9:30 local timezone
-const isoDateOnly = new Date("2024-03-15");        // nửa đêm UTC (bẫy!)
-
-// Từ thành phần — local timezone
-const local = new Date(2024, 2, 15, 9, 30);  // 15/3/2024 9:30 local
-//                                              ^ month 2 = Tháng 3!
-
-// Từ timestamp
-const fromTs = new Date(1710495000000);
-
-// UTC cụ thể
-const utc = new Date(Date.UTC(2024, 2, 15, 9, 30)); // 9:30 UTC chắc chắn
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-2-date-tu-cac-nguon-khac.js`](examples/04-vi-du-2-date-tu-cac-nguon-khac.js)
 
 ### Ví dụ 3: Tính chênh lệch — đúng cách
 
-```js
-function daysBetween(a, b) {
-  const ms = Math.abs(b.getTime() - a.getTime());
-  return ms / 86_400_000; // 1000 * 60 * 60 * 24
-}
-
-const start = new Date("2024-01-01");
-const end = new Date("2024-01-15");
-console.log(daysBetween(start, end));  // 14
-
-// "time ago" — relative display
-function timeAgo(past) {
-  const s = Math.floor((Date.now() - past.getTime()) / 1000);
-  if (s < 60) return `${s} giây trước`;
-  if (s < 3600) return `${Math.floor(s / 60)} phút trước`;
-  if (s < 86400) return `${Math.floor(s / 3600)} giờ trước`;
-  return `${Math.floor(s / 86400)} ngày trước`;
-}
-console.log(timeAgo(new Date(Date.now() - 7200000))); // "2 giờ trước"
-```
+> 📄 **Code ví dụ:** [`examples/05-vi-du-3-tinh-chenh-lech-ung-cach.js`](examples/05-vi-du-3-tinh-chenh-lech-ung-cach.js)
 
 ### Ví dụ 4: Clone và add ngày — tránh mutate
 
-```js
-const deadline = new Date("2024-12-25T00:00:00");
-
-// ❌ Mutable — sửa thẳng object gốc
-// deadline.setDate(deadline.getDate() + 7);
-
-// ✅ Clone rồi mới sửa
-function addDays(date, days) {
-  const copy = new Date(date.getTime()); // clone an toàn
-  copy.setDate(copy.getDate() + days);   // engine tự xử lý month/year overflow
-  return copy;
-}
-
-const extended = addDays(deadline, 10);
-console.log(deadline.toLocaleDateString("vi-VN"));  // 25/12/2024 — gốc giữ nguyên
-console.log(extended.toLocaleDateString("vi-VN"));  // 1/1/2025 — tự sang năm!
-```
+> 📄 **Code ví dụ:** [`examples/06-vi-du-4-clone-va-add-ngay-tranh.js`](examples/06-vi-du-4-clone-va-add-ngay-tranh.js)
 
 ### Ví dụ 5: So sánh và sorting dates
 
-```js
-const events = [
-  { name: "Tết", date: new Date(2025, 0, 29) },
-  { name: "Giỗ tổ", date: new Date(2025, 3, 7) },
-  { name: "Quốc khánh", date: new Date(2025, 7, 2) }, // 2/9
-];
-
-// ❌ Sai: so Date object là so reference
-console.log(new Date(2025, 0, 1) === new Date(2025, 0, 1)); // false
-
-// ✅ Đúng: so getTime() hoặc dùng <, >
-console.log(events[0].date < events[1].date); // true — relational dùng valueOf
-
-// ✅ Sort chuẩn
-const sorted = [...events].sort((a, b) => a.date - b.date);
-console.log(sorted.map(e => e.name));
-// ["Tết", "Giỗ tổ", "Quốc khánh"]
-```
+> 📄 **Code ví dụ:** [`examples/07-vi-du-5-so-sanh-va-sorting-dates.js`](examples/07-vi-du-5-so-sanh-va-sorting-dates.js)
 
 ### Ví dụ 6: Countdown timer — pattern hoàn chỉnh
 
-```js
-function startCountdown(targetISO, renderFn) {
-  const target = new Date(targetISO);
-  const timer = setInterval(() => {
-    const diff = target.getTime() - Date.now();
-    if (diff <= 0) {
-      clearInterval(timer);
-      renderFn("Hết giờ!");
-      return;
-    }
-    const d = Math.floor(diff / 86_400_000);
-    const h = Math.floor((diff % 86_400_000) / 3_600_000);
-    const m = Math.floor((diff % 3_600_000) / 60_000);
-    const s = Math.floor((diff % 60_000) / 1000);
-    renderFn(`${d}d ${h}h ${m}m ${s}s`);
-  }, 1000);
-}
-
-// startCountdown("2026-02-17T00:00:00+07:00", console.log);
-// → "150d 8h 23m 10s" cập nhật mỗi giây
-```
+> 📄 **Code ví dụ:** [`examples/08-vi-du-6-countdown-timer-pattern-hoan-chinh.js`](examples/08-vi-du-6-countdown-timer-pattern-hoan-chinh.js)
 
 ## 🔬 So sánh với alternatives
+
+Mục này cho thấy Date không cô đơn: 5 lựa chọn thay thế xếp từ native cho tới Temporal — tương lai của thời gian trong JS.
 
 | Thư viện | Ưu điểm | Nhược điểm | Phù hợp khi |
 |----------|---------|------------|-------------|
@@ -223,7 +137,13 @@ function startCountdown(targetISO, renderFn) {
 | **Luxon** | Intl-first, timezone robust | Bundle ~70KB | Ứng dụng đa timezone |
 | **Temporal** (proposal) | Immutable, đúng design, calendar-aware | Chưa có mọi môi trường (Stage 3) | Tương lai thay thế Date |
 
+> **Cách đọc bảng này:** cột "Phù hợp khi" là cột quyết định — native cho việc đơn giản, date-fns/Luxon cho dự án nghiêm túc với timezone; cột Nhược điểm của native Date chính là bản tóm tắt phần Bẫy phía trên.
+
+> **Tóm gọn 1 câu:** Native Date cho việc nhẹ, date-fns cho dự án VN, Temporal là tương lai — chọn theo độ nghiêm túc của bài toán thời gian.
+
 ## 📊 Performance & Best Practices
+
+Mục này là 6 quy tắc "làm việc với thời gian như người đi làm" — serialize chuẩn, đo hiệu năng chuẩn, cache formatter.
 
 - **Dùng `Date.now()`** thay `new Date().getTime()` — không allocate object, nhanh hơn trong loop.
 - **Luôn serialize bằng `toISOString()`** — API/database nhận UTC, hiển thị convert local ở client.

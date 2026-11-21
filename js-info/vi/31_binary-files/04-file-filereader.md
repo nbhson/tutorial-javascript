@@ -4,7 +4,7 @@
 
 <!-- fetched: 2026-09-14 -->
 
-Đối tượng [File](https://www.w3.org/TR/FileAPI/#dfn-file) kế thừa từ `Blob` và được mở rộng với các khả năng liên quan đến filesystem.
+Đối tượng [File](https://www.w3.org/TR/FileAPI/#dfn-file) kế thừa từ `Blob` và được mở rộng với các khả năng liên quan đến filesystem. Hãy hình dung: `Blob` là một gói dữ liệu "vô danh", còn `File` là gói hàng có **nhãn dán đầy đủ** — tên tệp, ngày sửa đổi — vì nó đi kèm một tệp thật trên máy người dùng.
 
 Có hai cách để có được nó.
 
@@ -41,15 +41,19 @@ function showFile(input) {
 </script>
 ```
 
+> **Tóm gọn 1 câu:** `File` = `Blob` + "giấy tờ tùy thân" (`name`, `lastModified`), và thường bạn nhận nó từ `<input type="file">` hay drag'n'drop chứ ít khi tự tạo.
+
 Xin lưu ý:
 
 Input có thể chọn nhiều tệp, vì vậy `input.files` là một đối tượng giống mảng với chúng. Ở đây chúng ta có một tệp, vì vậy chúng ta chỉ lấy `input.files[0]`.
 
 ## [FileReader](#filereader)
 
+Mục này nói về `FileReader` — công cụ đọc nội dung của `File`/`Blob` thành dạng bạn cần (text, ArrayBuffer, data URL). Đọc để biết chọn phương thức đọc nào cho từng nhu cầu, và "lắng nghe" sự kiện nào.
+
 [FileReader](https://www.w3.org/TR/FileAPI/#dfn-filereader) là một đối tượng với mục đích duy nhất là đọc dữ liệu từ các đối tượng `Blob` (và do đó `File` cũng vậy).
 
-Nó cung cấp dữ liệu bằng sự kiện, vì đọc từ đĩa có thể mất thời gian.
+Nó cung cấp dữ liệu bằng sự kiện, vì đọc từ đĩa có thể mất thời gian. Hãy hình dung như giao việc đọc một tập tài liệu dày: bạn không đứng nhìn người đọc chép từng dòng, mà được báo "xong rồi" hoặc "có trục trặc" qua tin nhắn (sự kiện).
 
 Constructor:
 
@@ -84,7 +88,7 @@ Khi quá trình đọc kết thúc, chúng ta có thể truy cập kết quả n
 - `reader.result` là kết quả (nếu thành công)
 - `reader.error` là lỗi (nếu thất bại).
 
-Các sự kiện được sử dụng rộng rãi nhất chắc chắn là `load` và `error`.
+Các sự kiện được sử dụng rộng rãi nhất chắc chắn là `load` và `error` — trong "đội tin nhắn" sáu người kia, hai người này bạn sẽ gặp gần như mỗi ngày.
 
 Đây là một ví dụ về đọc tệp:
 
@@ -128,6 +132,8 @@ Chúng ta có thể sử dụng nó để chuyển đổi blob sang định dạ
 Các phương thức đọc `read*` của nó không tạo sự kiện, mà trả về kết quả, như các hàm thông thường làm.
 
 Điều đó chỉ tồn tại trong Web Worker, vì độ trễ trong các cuộc gọi đồng bộ, có thể xảy ra khi đọc từ tệp, trong Web Workers ít quan trọng hơn. Chúng không ảnh hưởng đến trang.
+
+> **Tóm gọn 1 câu:** `FileReader` là "người đọc hộ" báo kết quả qua sự kiện — chọn đúng `readAs*` theo nhu cầu, và nhớ rằng nhiều khi chẳng cần đọc: dùng thẳng `URL.createObjectURL(file)` là xong.
 
 ## [Tóm tắt](#summary)
 

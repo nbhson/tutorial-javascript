@@ -4,15 +4,15 @@
 
 <!-- fetched: 2026-09-14 -->
 
-We often need to repeat actions.
+Sometimes we need to do the same thing again and again.
 
-For example, outputting goods from a list one after another or just running the same code for each number from 1 to 10.
+For example, outputting goods from a list one after another, or just running the same code for each number from 1 to 10. Think of washing 10 plates: the scrubbing motion is the same, only the plate changes.
 
-*Loops* are a way to repeat the same code multiple times.
+*Loops* are a way to repeat the same code multiple times. A loop is like a washing machine cycle: you set it once, and it keeps spinning until you tell it to stop.
 
 The for…of and for…in loops
 
-A small announcement for advanced readers.
+A quick note for advanced readers.
 
 This article covers only basic loops: `while`, `do..while` and `for(..;..;..)`.
 
@@ -34,7 +34,7 @@ while (condition) {
 }
 ```
 
-While the `condition` is truthy, the `code` from the loop body is executed.
+The `condition` works like a guard at the door. While it stays truthy (counts as "yes"), the code inside keeps running. "Truthy" simply means the value counts as true — like any number other than 0, or a non-empty string.
 
 For instance, the loop below outputs `i` while `i < 3`:
 
@@ -46,13 +46,13 @@ while (i < 3) { // shows 0, then 1, then 2
 }
 ```
 
-A single execution of the loop body is called *an iteration*. The loop in the example above makes three iterations.
+One full pass through the body is called *an iteration*. Think of it as one lap around a running track. The loop above runs three laps.
 
-If `i++` was missing from the example above, the loop would repeat (in theory) forever. In practice, the browser provides ways to stop such loops, and in server-side JavaScript, we can kill the process.
+Drop the `i++` line and the loop would repeat (in theory) forever. It's like a treadmill with no off button. In practice, the browser provides ways to stop such loops, and in server-side JavaScript, we can kill the process.
 
-Any expression or variable can be a loop condition, not just comparisons: the condition is evaluated and converted to a boolean by `while`.
+The condition doesn't have to be a comparison. Any expression or variable can be a loop condition: `while` evaluates it and converts the result to a boolean (true or false).
 
-For instance, a shorter way to write `while (i != 0)` is `while (i)`:
+For instance, a shorter way to write `while (i != 0)` is `while (i)`. Here `i` itself acts as the yes/no signal:
 
 ```
 let i = 3;
@@ -71,7 +71,11 @@ let i = 3;
 while (i) alert(i--);
 ```
 
+> **One-line summary:** The "while" loop checks a condition first and repeats its body as long as the condition stays truthy.
+
 ## [The “do…while” loop](#the-do-while-loop)
+
+This section shows the flipped version of `while`: here the body runs first, and the check happens after. Use it when the first run must happen no matter what.
 
 The condition check can be moved *below* the loop body using the `do..while` syntax:
 
@@ -81,7 +85,7 @@ do {
 } while (condition);
 ```
 
-The loop will first execute the body, then check the condition, and, while it’s truthy, execute it again and again.
+The loop will first execute the body, then check the condition, and, while it’s truthy, execute it again and again. It's like tasting the soup first, then deciding whether to add more salt.
 
 For example:
 
@@ -95,7 +99,11 @@ do {
 
 This form of syntax should only be used when you want the body of the loop to execute **at least once** regardless of the condition being truthy. Usually, the other form is preferred: `while(…) {…}`.
 
+> **One-line summary:** The "do…while" loop runs its body at least once and only then starts checking the condition.
+
 ## [The “for” loop](#the-for-loop)
+
+This section covers the most used loop in JavaScript. It packs the counter, the check, and the update into one line.
 
 The `for` loop is more complex, but it’s also the most commonly used loop.
 
@@ -124,6 +132,8 @@ Let’s examine the `for` statement part-by-part:
 | body | `alert(i)` | Runs again and again while the condition is truthy. |
 | step | `i++` | Executes after the body on each iteration. |
 
+> **How to read it:** Each row is one part of `for (begin; condition; step)`. The middle column shows the code from our example, and the right column says when that part runs.
+
 The general loop algorithm works like this:
 
 ```
@@ -134,7 +144,7 @@ Run begin
 → ...
 ```
 
-That is, `begin` executes once, and then it iterates: after each `condition` test, `body` and `step` are executed.
+That is, `begin` executes once, and then it iterates: after each `condition` test, `body` and `step` are executed. Like climbing stairs: you step onto the first stair once, then repeat "check, step" until you reach the top.
 
 If you are new to loops, it could help to go back to the example and reproduce how it runs step-by-step on a piece of paper.
 
@@ -156,7 +166,7 @@ if (i < 3) { alert(i); i++ }
 
 Inline variable declaration
 
-Here, the “counter” variable `i` is declared right in the loop. This is called an “inline” variable declaration. Such variables are visible only inside the loop.
+Here, the “counter” variable `i` is declared right in the loop. This is called an “inline” variable declaration. Such variables live only inside the loop — like a name tag that only works inside one building. Step outside (after the loop) and the name is unknown.
 
 ```
 for (let i = 0; i < 3; i++) {
@@ -177,7 +187,11 @@ for (i = 0; i < 3; i++) { // use an existing variable
 alert(i); // 3, visible, because declared outside of the loop
 ```
 
+> **One-line summary:** The "for" loop runs `begin` once, then repeats "check condition → body → step" until the condition turns false.
+
 ### [Skipping parts](#skipping-parts)
+
+This subsection shows which pieces of `for` are optional. Sometimes you already have a counter, so you don't need to declare one again.
 
 Any part of `for` can be skipped.
 
@@ -213,9 +227,13 @@ for (;;) {
 }
 ```
 
-Please note that the two `for` semicolons `;` must be present. Otherwise, there would be a syntax error.
+Please note that the two `for` semicolons `;` must be present. Otherwise, there would be a syntax error. The semicolons are like the two dots in a time range "9–5": even if a side is empty, the separator stays.
+
+> **One-line summary:** Any part of a `for` header can be omitted — but the two semicolons must stay, or the code won't parse.
 
 ## [Breaking the loop](#breaking-the-loop)
+
+This section shows how to exit a loop early, before its condition turns false. It's the emergency-exit door of looping.
 
 Normally, a loop exits when its condition becomes falsy.
 
@@ -238,13 +256,17 @@ while (true) {
 alert( 'Sum: ' + sum );
 ```
 
-The `break` directive is activated at the line `(*)` if the user enters an empty line or cancels the input. It stops the loop immediately, passing control to the first line after the loop. Namely, `alert`.
+The `break` directive is activated at the line `(*)` if the user enters an empty line or cancels the input. It stops the loop immediately, passing control to the first line after the loop. Namely, `alert`. It works like pulling a fire alarm: everyone stops what they're doing and leaves the room right away.
 
 The combination “infinite loop + `break` as needed” is great for situations when a loop’s condition must be checked not in the beginning or end of the loop, but in the middle or even in several places of its body.
 
+> **One-line summary:** The `break` directive exits the whole loop immediately, which suits "infinite" loops that stop from the middle.
+
 ## [Continue to the next iteration](#continue)
 
-The `continue` directive is a “lighter version” of `break`. It doesn’t stop the whole loop. Instead, it stops the current iteration and forces the loop to start a new one (if the condition allows).
+This section covers the softer cousin of `break`. Instead of quitting the loop, it skips only the current round.
+
+The `continue` directive is a “lighter version” of `break`. It doesn’t stop the whole loop. Instead, it stops the current iteration and forces the loop to start a new one (if the condition allows). Picture a conveyor belt: `break` shuts the belt down, `continue` just pushes the current box aside and brings the next one.
 
 We can use it if we’re done with the current iteration and would like to move on to the next one.
 
@@ -278,11 +300,11 @@ for (let i = 0; i < 10; i++) {
 
 From a technical point of view, this is identical to the example above. Surely, we can just wrap the code in an `if` block instead of using `continue`.
 
-But as a side effect, this created one more level of nesting (the `alert` call inside the curly braces). If the code inside of `if` is longer than a few lines, that may decrease the overall readability.
+But as a side effect, this created one more level of nesting (the `alert` call inside the curly braces). If the code inside of `if` is longer than a few lines, that may decrease the overall readability. `continue` keeps the code flat, like keeping all rooms on one floor instead of adding stairs.
 
 No `break/continue` to the right side of ‘?’
 
-Please note that syntax constructs that are not expressions cannot be used with the ternary operator `?`. In particular, directives such as `break/continue` aren’t allowed there.
+Please note that syntax constructs that are not expressions cannot be used with the ternary operator `?`. In particular, directives such as `break/continue` aren’t allowed there. The ternary `?` is a "choose a value" tool, not a "do an action" tool — like a vending machine: it hands you an item, it can't clean your house.
 
 For example, if we take this code:
 
@@ -304,7 +326,11 @@ if (i > 5) {
 
 This is just another reason not to use the question mark operator `?` instead of `if`.
 
+> **One-line summary:** `continue` skips only the current iteration (and helps keep code flat), while `break/continue` can never sit inside a `? :` expression.
+
 ## [Labels for break/continue](#labels-for-break-continue)
+
+This section solves a common trap: escaping several nested loops at once. A plain `break` only exits the innermost loop.
 
 Sometimes we need to break out from multiple nested loops at once.
 
@@ -326,7 +352,7 @@ alert('Done!');
 
 We need a way to stop the process if the user cancels the input.
 
-The ordinary `break` after `input` would only break the inner loop. That’s not sufficient – labels, come to the rescue!
+The ordinary `break` after `input` would only break the inner loop. That’s not sufficient – labels, come to the rescue! A label works like naming a floor in a building: "exit to floor 1", not just "leave this room".
 
 A *label* is an identifier with a colon before a loop:
 
@@ -370,7 +396,7 @@ The `continue` directive can also be used with a label. In this case, code execu
 
 Labels do not allow to “jump” anywhere
 
-Labels do not allow us to jump into an arbitrary place in the code.
+Labels do not allow us to jump into an arbitrary place in the code. They are not a teleport to any line — only an exit door for loops (or labeled blocks).
 
 For example, it is impossible to do this:
 
@@ -394,7 +420,11 @@ label: {
 
 A `continue` is only possible from inside a loop.
 
+> **One-line summary:** A label names a loop so `break`/`continue` can target an outer loop — but you still can't jump to an arbitrary spot in the code.
+
 ## [Summary](#summary)
+
+Here's the whole article on one screen: three loop types, plus the two exit controls.
 
 We covered 3 types of loops:
 
@@ -408,6 +438,8 @@ If we don’t want to do anything in the current iteration and would like to for
 
 `break/continue` support labels before the loop. A label is the only way for `break/continue` to escape a nested loop to go to an outer one.
 
+> **One-line summary:** Pick `while` to check first, `do..while` to run first, `for` for a counted repeat — and use `break`/`continue` (with labels for nested loops) to control the exit.
+
 ---
 
 ---
@@ -420,7 +452,7 @@ If we don’t want to do anything in the current iteration and would like to for
 
 importance: 3
 
-What is the last value alerted by this code? Why?
+What is the last value alerted by this code? Why? Trace the loop by hand before looking at the answer.
 
 ```
 let i = 3;
@@ -442,7 +474,7 @@ while (i) {
 }
 ```
 
-Every loop iteration decreases `i` by `1`. The check `while(i)` stops the loop when `i = 0`.
+Every loop iteration decreases `i` by `1`. The check `while(i)` stops the loop when `i = 0`. `i--` shows the value first, then decreases it — like handing over the ticket, then tearing it.
 
 Hence, the steps of the loop form the following sequence (“loop unrolled”):
 
@@ -457,6 +489,8 @@ alert(i--) // shows 1, decreases i to 0
 
 // done, while(i) check stops the loop
 ```
+
+> **One-line summary:** `i--` alerts the value before decreasing it, so the loop stops after showing `1`, when `i` reaches `0`.
 
 ### [Which values does the while loop show?](#which-values-does-the-while-loop-show)
 
@@ -481,7 +515,7 @@ Both loops `alert` the same values, or not?
 
 solution
 
-The task demonstrates how postfix/prefix forms can lead to different results when used in comparisons.
+The task demonstrates how postfix/prefix forms can lead to different results when used in comparisons. The key: `++i` hands over the new number, `i++` hands over the old one — like paying with the fresh banknote versus the one from your pocket.
 
 1. **From 1 to 4**
 
@@ -495,6 +529,9 @@ The task demonstrates how postfix/prefix forms can lead to different results whe
    Then follow `2, 3, 4…` – the values show up one after another. The comparison always uses the incremented value, because `++` is before the variable.
 
    Finally, `i = 4` is incremented to `5`, the comparison `while(5 < 5)` fails, and the loop stops. So `5` is not shown.
+
+   > **One-line summary:** With `++i`, the comparison always sees the increased value, so the loop shows `1` to `4`.
+
 2. **From 1 to 5**
 
    ```
@@ -511,6 +548,8 @@ The task demonstrates how postfix/prefix forms can lead to different results whe
    Let’s stop on `i = 4`. The prefix form `++i` would increment it and use `5` in the comparison. But here we have the postfix form `i++`. So it increments `i` to `5`, but returns the old value. Hence the comparison is actually `while(4 < 5)` – true, and the control goes on to `alert`.
 
    The value `i = 5` is the last one, because on the next step `while(5 < 5)` is false.
+
+   > **One-line summary:** With `i++`, the comparison uses the old value but `alert` sees the new one, so the loop shows `1` to `5`.
 
 ### [Which values get shown by the "for" loop?](#which-values-get-shown-by-the-for-loop)
 
@@ -549,7 +588,9 @@ That can be easily deducted from the algorithm of `for`:
 
 The increment `i++` is separated from the condition check (2). That’s just another statement.
 
-The value returned by the increment is not used here, so there’s no difference between `i++` and `++i`.
+The value returned by the increment is not used here, so there’s no difference between `i++` and `++i`. Think of it as counting coins into a jar: nobody asks which hand you used, the total is the same.
+
+> **One-line summary:** In a `for` loop, `i++` and `++i` behave identically because the returned value is thrown away.
 
 ### [Output even numbers in the loop](#output-even-numbers-in-the-loop)
 
@@ -569,13 +610,15 @@ for (let i = 2; i <= 10; i++) {
 }
 ```
 
-We use the “modulo” operator `%` to get the remainder and check for the evenness here.
+We use the “modulo” operator `%` to get the remainder and check for the evenness here. The remainder is what's left after integer division: 10 % 2 is 0, so 10 splits into pairs with nothing left over — that's even.
+
+> **One-line summary:** Check evenness with `i % 2 == 0` — a zero remainder means the number divides into pairs.
 
 ### [Replace "for" with "while"](#replace-for-with-while)
 
 importance: 5
 
-Rewrite the code changing the `for` loop to `while` without altering its behavior (the output should stay same).
+Rewrite the code changing the `for` loop to `while` without altering its behavior (the output should stay same). The trick: move each part of the `for` header to its own line.
 
 ```
 for (let i = 0; i < 3; i++) {
@@ -593,11 +636,13 @@ while (i < 3) {
 }
 ```
 
+> **One-line summary:** A `for` loop converts to `while` by moving `begin` above the loop and `step` to the end of the body.
+
 ### [Repeat until the input is correct](#repeat-until-the-input-is-correct)
 
 importance: 5
 
-Write a loop which prompts for a number greater than `100`. If the visitor enters another number – ask them to input again.
+Write a loop which prompts for a number greater than `100`. If the visitor enters another number – ask them to input again. Like a bouncer at the door: "not on the list? come back and try again."
 
 The loop must ask for a number until either the visitor enters a number greater than `100` or cancels the input/enters an empty line.
 
@@ -620,7 +665,9 @@ The loop `do..while` repeats while both checks are truthy:
 1. The check for `num <= 100` – that is, the entered value is still not greater than `100`.
 2. The check `&& num` is false when `num` is `null` or an empty string. Then the `while` loop stops too.
 
-P.S. If `num` is `null` then `num <= 100` is `true`, so without the 2nd check the loop wouldn’t stop if the user clicks CANCEL. Both checks are required.
+P.S. If `num` is `null` then `num <= 100` is `true`, so without the 2nd check the loop wouldn’t stop if the user clicks CANCEL. Both checks are required — one checks the number, the other checks that there is a number at all.
+
+> **One-line summary:** A `do..while` loop re-asks until the input passes both checks: it's a number over `100`, and the user didn't cancel.
 
 ### [Output prime numbers](#output-prime-numbers)
 
@@ -640,7 +687,7 @@ P.S. The code should work for any `n`, not be hard-tuned for any fixed value.
 
 solution
 
-There are many algorithms for this task.
+There are many algorithms for this task. The simple idea: test every number one by one, like checking each guest at the door.
 
 Let’s use a nested loop:
 
@@ -668,4 +715,6 @@ for (let i = 2; i <= n; i++) { // for each i...
 }
 ```
 
-There’s a lot of space to optimize it. For instance, we could look for the divisors from `2` to square root of `i`. But anyway, if we want to be really efficient for large intervals, we need to change the approach and rely on advanced maths and complex algorithms like [Quadratic sieve](https://en.wikipedia.org/wiki/Quadratic_sieve), [General number field sieve](https://en.wikipedia.org/wiki/General_number_field_sieve) etc.
+There’s a lot of space to optimize it. For instance, we could look for the divisors from `2` to square root of `i`. Why stop there? Because if `i` had a divisor bigger than its square root, it would also have a matching one below it — like finding shoe pairs: one big shoe always comes with a small one. But anyway, if we want to be really efficient for large intervals, we need to change the approach and rely on advanced maths and complex algorithms like [Quadratic sieve](https://en.wikipedia.org/wiki/Quadratic_sieve), [General number field sieve](https://en.wikipedia.org/wiki/General_number_field_sieve) etc.
+
+> **One-line summary:** Use a labeled nested loop: test each `i` for divisors, and `continue nextPrime` skips the composites so only primes get alerted.

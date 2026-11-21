@@ -10,6 +10,8 @@ Cho đến thời điểm hiện tại, các tiêu chuẩn này vẫn đang đư
 
 ## [Cái gì chung giữa…](#what-s-common-between)
 
+Mục này bắt đầu từ một ví dụ hoàn toàn ngoài ngành phần mềm để trả lời câu hỏi: "component là gì, và vì sao tư duy component hiệu quả?" Đọc để nắm tinh thần trước khi vào kỹ thuật.
+
 Toàn bộ ý tưởng về component không có gì mới. Nó được sử dụng trong nhiều framework và ở nhiều nơi khác.
 
 Trước khi đi vào chi tiết triển khai, hãy xem thành tựu vĩ đại này của nhân loại:
@@ -31,13 +33,17 @@ Trạm Không gian Quốc tế:
 
 …Và thứ này bay được, giữ con người sống trong không gian!
 
+> **Tóm gọn 1 câu:** ISS bay được nhờ nguyên tắc "khối lớn ghép từ những khối nhỏ, mỗi khối làm đúng một việc" — nguyên tắc mà component trên web cũng kế thừa.
+
 Những thiết bị phức tạp như vậy được tạo ra như thế nào?
 
 Những nguyên tắc nào chúng ta có thể mượn để làm cho sự phát triển của mình đáng tin cậy và mở rộng quy mô ở cùng cấp độ? Hoặc ít nhất là gần với nó?
 
 ## [Kiến trúc component](#component-architecture)
 
-Quy tắc nổi tiếng khi phát triển phần mềm phức tạp là: đừng tạo phần mềm phức tạp.
+Mục này nói về cách chia một giao diện phức tạp thành các component, và trình duyệt hiện hỗ trợ nguyên tắc đó đến mức nào. Đọc để biết một component "đủ chất lượng" cần có gì.
+
+Quy tắc nổi tiếng khi phát triển phần mềm phức tạp là: đừng tạo phần mềm phức tạp. Hãy hình dung việc dọn dẹp cả căn nhà: chia thành từng phòng, mỗi phòng một lần — đừng cố nhặt hết đồ trong một lần chạy vòng quanh.
 
 Nếu thứ gì đó trở nên phức tạp – hãy chia nó thành các phần đơn giản hơn và kết nối theo cách rõ ràng nhất.
 
@@ -78,5 +84,7 @@ Có nhiều framework và phương pháp phát triển để xây dựng chúng,
 - [Shadow DOM](https://dom.spec.whatwg.org/#shadow-trees) – để tạo một DOM nội bộ cho component, ẩn khỏi các phần khác.
 - [CSS Scoping](https://drafts.csswg.org/css-scoping/) – để khai báo các style chỉ áp dụng bên trong Shadow DOM của component.
 - [Event retargeting](https://dom.spec.whatwg.org/#retarget) và một số thứ phụ nhỏ khác để khiến các component tùy chỉnh phù hợp hơn với sự phát triển.
+
+> **Tóm gọn 1 câu:** Web components là "hộp đồ chơi dựng sẵn của trình duyệt": Custom elements để đặt tên, Shadow DOM để ẩn nội bộ, CSS Scoping để style không lọt ra — không cần framework giả lập.
 
 Trong chương tiếp theo chúng ta sẽ đi sâu vào chi tiết của “Custom Elements” – tính năng nền tảng và được hỗ trợ tốt của web components, tốt ngay cả khi dùng một mình.

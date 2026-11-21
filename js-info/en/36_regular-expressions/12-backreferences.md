@@ -6,6 +6,8 @@
 
 We can use the contents of capturing groups `(...)` not only in the result or in the replacement string, but also in the pattern itself.
 
+Think of it as a coat check: the opening quote hands in its coat (the group memorizes it), and the closing quote must claim *the exact same coat* — not just any coat of the same color.
+
 ## [Backreference by number: \N](#backreference-by-number-n)
 
 A group can be referenced in the pattern using `\N`, where `N` is the group number.
@@ -55,6 +57,8 @@ Don’t mess up: in the pattern `\1`, in the replacement: `$1`
 
 In the replacement string we use a dollar sign: `$1`, while in the pattern – a backslash `\1`.
 
+This section covers the more readable variant: naming your groups. Read it to learn how `\k<name>` replaces the numbered `\1` when a pattern has many parentheses.
+
 ## [Backreference by name: `\k<name>`](#backreference-by-name-k)
 
 If a regexp has many parentheses, it’s convenient to give them names.
@@ -70,3 +74,5 @@ let regexp = /(?<quote>['"])(.*?)\k<quote>/g;
 
 alert( str.match(regexp) ); // "She's the one!"
 ```
+
+> **One-line summary:** A backreference is a coat check inside the pattern — the group memorizes what it matched, and `\N` (or `\k<name>`) demands the exact same thing again later.

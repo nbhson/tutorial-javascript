@@ -4,13 +4,17 @@
 
 <!-- fetched: 2026-09-14 -->
 
-In JavaScript, the textual data is stored as strings. There is no separate type for a single character.
+In JavaScript, textual data lives in strings. There is no separate type for a single character.
 
-The internal format for strings is always [UTF-16](https://en.wikipedia.org/wiki/UTF-16), it is not tied to the page encoding.
+Think of a string like a beaded necklace. Each bead is a character. There is no "single bead" type — even one character is still a tiny necklace (a string).
+
+Under the hood, every string is stored as [UTF-16](https://en.wikipedia.org/wiki/UTF-16). It does not depend on the page encoding.
 
 ## [Quotes](#quotes)
 
 Let’s recall the kinds of quotes.
+
+This section answers: how many ways can I wrap text, and which one should I pick? You need this in every line of code that touches text.
 
 Strings can be enclosed within either single quotes, double quotes or backticks:
 
@@ -21,7 +25,7 @@ let double = "double-quoted";
 let backticks = `backticks`;
 ```
 
-Single and double quotes are essentially the same. Backticks, however, allow us to embed any expression into the string, by wrapping it in `${…}`:
+Single and double quotes are essentially the same. Backticks are the special one. They let you inject any expression into the string by wrapping it in `${…}` — like a window cut into a wall, where you can see and place live values inside fixed text:
 
 ```
 function sum(a, b) {
@@ -31,7 +35,7 @@ function sum(a, b) {
 alert(`1 + 2 = ${sum(1, 2)}.`); // 1 + 2 = 3.
 ```
 
-Another advantage of using backticks is that they allow a string to span multiple lines:
+Backticks have one more perk: a string can span multiple lines. Just press Enter and keep typing — like writing on paper, line after line:
 
 ```
 let guestList = `Guests:
@@ -45,20 +49,22 @@ alert(guestList); // a list of guests, multiple lines
 
 Looks natural, right? But single or double quotes do not work this way.
 
-If we use them and try to use multiple lines, there’ll be an error:
+If we use them and try to write multiple lines, we get an error:
 
 ```
 let guestList = "Guests: // Error: Unexpected token ILLEGAL
   * John";
 ```
 
-Single and double quotes come from ancient times of language creation, when the need for multiline strings was not taken into account. Backticks appeared much later and thus are more versatile.
+Single and double quotes come from the early days of the language. Multiline text was not on the menu back then. Backticks arrived much later, so they are more flexible.
 
-Backticks also allow us to specify a “template function” before the first backtick. The syntax is: `` func`string` ``. The function `func` is called automatically, receives the string and embedded expressions and can process them. This feature is called “tagged templates”, it’s rarely seen, but you can read about it in the MDN: [Template literals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#Tagged_templates).
+Backticks also allow a “template function” before the first backtick. The syntax is: `` func`string` ``. JavaScript calls `func` automatically. It receives the string plus the embedded expressions and can process them. This feature is called “tagged templates”. It is rare, but you can read about it in the MDN: [Template literals](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#Tagged_templates).
+
+> **One-line summary:** Three quote styles exist; use backticks when you need multiline text or `${…}` placeholders, otherwise single or double quotes are fine.
 
 ## [Special characters](#special-characters)
 
-It is still possible to create multiline strings with single and double quotes by using a so-called “newline character”, written as `\n`, which denotes a line break:
+You can still build multiline strings with single and double quotes. The trick is the “newline character”, written as `\n`. It is a hidden "press Enter" signal inside the text:
 
 ```
 let guestList = "Guests:\n * John\n * Pete\n * Mary";
@@ -66,7 +72,7 @@ let guestList = "Guests:\n * John\n * Pete\n * Mary";
 alert(guestList); // a multiline list of guests, same as above
 ```
 
-As a simpler example, these two lines are equal, just written differently:
+As a simpler example, these two lines produce the exact same string. They are just written differently:
 
 ```
 let str1 = "Hello\nWorld"; // two lines using a "newline symbol"
@@ -89,15 +95,17 @@ There are other, less common special characters:
 | `\t` | Tab |
 | `\b`, `\f`, `\v` | Backspace, Form Feed, Vertical Tab – mentioned for completeness, coming from old times, not used nowadays (you can forget them right now). |
 
-As you can see, all special characters start with a backslash character `\`. It is also called an “escape character”.
+> **How to read it:** The left column shows the escape you type inside a string; the right column tells what it turns into. The last row is museum stuff — old printers used it, you almost never will.
 
-Because it’s so special, if we need to show an actual backslash `\` within the string, we need to double it:
+As you can see, all special characters start with a backslash `\`. It is also called an “escape character”. Picture it as a secret knock: the backslash tells JavaScript "the next character is not what it looks like — read it specially".
+
+Because the backslash is itself special, showing a real backslash `\` inside a string means doubling it:
 
 ```
 alert( `The backslash: \\` ); // The backslash: \
 ```
 
-So-called “escaped” quotes `\'`, `\"`, `` \` `` are used to insert a quote into the same-quoted string.
+So-called “escaped” quotes `\'`, `\"`, `` \` `` insert a quote into a string wrapped in the same kind of quote.
 
 For instance:
 
@@ -105,35 +113,43 @@ For instance:
 alert( 'I\'m the Walrus!' ); // I'm the Walrus!
 ```
 
-As you can see, we have to prepend the inner quote by the backslash `\'`, because otherwise it would indicate the string end.
+As you can see, we must put a backslash before the inner quote `\'`. Otherwise JavaScript reads it as the end of the string.
 
-Of course, only the quotes that are the same as the enclosing ones need to be escaped. So, as a more elegant solution, we could switch to double quotes or backticks instead:
+Only the quotes that match the outer ones need escaping. As a cleaner solution, we can switch to double quotes or backticks instead:
 
 ```
 alert( "I'm the Walrus!" ); // I'm the Walrus!
 ```
 
-Besides these special characters, there’s also a special notation for Unicode codes `\u…`, it’s rarely used and is covered in the optional chapter about [Unicode](/unicode).
+Besides these special characters, there’s also a special notation for Unicode codes `\u…`. It’s rarely used and is covered in the optional chapter about [Unicode](/unicode).
+
+> **One-line summary:** `\n` is the "Enter key" inside a string, the backslash is the escape character that unlocks special symbols, and doubling `\\` prints a literal backslash.
 
 ## [String length](#string-length)
 
-The `length` property has the string length:
+This section shows how to measure a string. You need it whenever you must check input length, like a password rule.
+
+The `length` property holds the string length:
 
 ```
 alert( `My\n`.length ); // 3
 ```
 
-Note that `\n` is a single “special” character, so the length is indeed `3`.
+Note that `\n` counts as a single “special” character. So the length is indeed `3`.
 
 `length` is a property
 
-People with a background in some other languages sometimes mistype by calling `str.length()` instead of just `str.length`. That doesn’t work.
+People coming from other languages often type `str.length()` instead of `str.length`. That does not work.
 
-Please note that `str.length` is a numeric property, not a function. There is no need to add parenthesis after it. Not `.length()`, but `.length`.
+Please note: `str.length` is a plain number stored on the string, not a function. Think of it like the price tag glued to a product — you read it, you don't call it. No parentheses needed. Not `.length()`, but `.length`.
+
+> **One-line summary:** `str.length` gives the character count — read it as a property, never call it like a function.
 
 ## [Accessing characters](#accessing-characters)
 
-To get a character at position `pos`, use square brackets `[pos]` or call the method [str.at(pos)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at). The first character starts from the zero position:
+Here you'll learn how to grab a single character out of a string. It's like picking one bead off the necklace.
+
+To get a character at position `pos`, use square brackets `[pos]` or call the method [str.at(pos)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/at). Counting starts at zero — like floors in many European buildings, where the "first" floor is ground level:
 
 ```
 let str = `Hello`;
@@ -147,11 +163,11 @@ alert( str[str.length - 1] ); // o
 alert( str.at(-1) );
 ```
 
-As you can see, the `.at(pos)` method has a benefit of allowing negative position. If `pos` is negative, then it’s counted from the end of the string.
+The `.at(pos)` method has one benefit: it accepts negative positions. If `pos` is negative, counting starts from the end of the string.
 
-So `.at(-1)` means the last character, and `.at(-2)` is the one before it, etc.
+So `.at(-1)` means the last character, `.at(-2)` is the one before it, and so on.
 
-The square brackets always return `undefined` for negative indexes, for instance:
+Square brackets always return `undefined` for negative indexes. For instance:
 
 ```
 let str = `Hello`;
@@ -160,7 +176,7 @@ alert( str[-2] ); // undefined
 alert( str.at(-2) ); // l
 ```
 
-We can also iterate over characters using `for..of`:
+You can also walk through every character using `for..of`:
 
 ```
 for (let char of "Hello") {
@@ -168,9 +184,11 @@ for (let char of "Hello") {
 }
 ```
 
+> **One-line summary:** Read characters with `str[0]` or `str.at(pos)`; prefer `.at(-1)` when you want to count from the end.
+
 ## [Strings are immutable](#strings-are-immutable)
 
-Strings can’t be changed in JavaScript. It is impossible to change a character.
+Strings in JavaScript cannot be changed after creation. You cannot swap a character in place — like a printed book, you can't repaint one letter; you must print a new page.
 
 Let’s try it to show that it doesn’t work:
 
@@ -181,7 +199,7 @@ str[0] = 'h'; // error
 alert( str[0] ); // doesn't work
 ```
 
-The usual workaround is to create a whole new string and assign it to `str` instead of the old one.
+The usual workaround: build a whole new string, then assign it to `str` in place of the old one.
 
 For instance:
 
@@ -195,7 +213,11 @@ alert( str ); // hi
 
 In the following sections we’ll see more examples of this.
 
+> **One-line summary:** Strings never change in place — every "edit" really means building a brand-new string.
+
 ## [Changing the case](#changing-the-case)
+
+Need "JOHN" instead of "john"? This section covers the two methods that flip letter case.
 
 Methods [toLowerCase()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toLowerCase) and [toUpperCase()](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/toUpperCase) change the case:
 
@@ -210,7 +232,11 @@ Or, if we want a single character lowercased:
 alert( 'Interface'[0].toLowerCase() ); // 'i'
 ```
 
+> **One-line summary:** `toUpperCase()` and `toLowerCase()` flip a string's letter case; they work on one character too.
+
 ## [Searching for a substring](#searching-for-a-substring)
+
+Now for the real detective work: finding a piece of text inside a bigger text. You'll use this for search boxes, filters, and checks like "does this URL contain /admin?".
 
 There are multiple ways to look for a substring within a string.
 
@@ -218,7 +244,7 @@ There are multiple ways to look for a substring within a string.
 
 The first method is [str.indexOf(substr, pos)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/indexOf).
 
-It looks for the `substr` in `str`, starting from the given position `pos`, and returns the position where the match was found or `-1` if nothing can be found.
+It looks for `substr` in `str`, starting from position `pos`. It returns the position where the match was found, or `-1` if nothing is found. Think of it like GPS: it reports the exact address of the match, or "not found" (-1) if the address does not exist.
 
 For instance:
 
@@ -231,9 +257,9 @@ alert( str.indexOf('widget') ); // -1, not found, the search is case-sensitive
 alert( str.indexOf("id") ); // 1, "id" is found at the position 1 (..idget with id)
 ```
 
-The optional second parameter allows us to start searching from a given position.
+The optional second parameter sets the position to start searching from.
 
-For instance, the first occurrence of `"id"` is at position `1`. To look for the next occurrence, let’s start the search from position `2`:
+For instance, the first occurrence of `"id"` is at position `1`. To look for the next occurrence, start the search from position `2`:
 
 ```
 let str = 'Widget with id';
@@ -241,7 +267,7 @@ let str = 'Widget with id';
 alert( str.indexOf('id', 2) ) // 12
 ```
 
-If we’re interested in all occurrences, we can run `indexOf` in a loop. Every new call is made with the position after the previous match:
+If we want all occurrences, run `indexOf` in a loop. Each new call starts right after the previous match:
 
 ```
 let str = 'As sly as a fox, as strong as an ox';
@@ -272,11 +298,11 @@ while ((pos = str.indexOf(target, pos + 1)) != -1) {
 
 `str.lastIndexOf(substr, position)`
 
-There is also a similar method [str.lastIndexOf(substr, position)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/lastIndexOf) that searches from the end of a string to its beginning.
+There is also a similar method [str.lastIndexOf(substr, position)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/lastIndexOf) that searches from the end of the string back to its beginning.
 
-It would list the occurrences in the reverse order.
+It lists the occurrences in reverse order.
 
-There is a slight inconvenience with `indexOf` in the `if` test. We can’t put it in the `if` like this:
+There is a slight inconvenience with `indexOf` in an `if` test. We can’t put it in the `if` like this:
 
 ```
 let str = "Widget with id";
@@ -286,7 +312,7 @@ if (str.indexOf("Widget")) {
 }
 ```
 
-The `alert` in the example above doesn’t show because `str.indexOf("Widget")` returns `0` (meaning that it found the match at the starting position). Right, but `if` considers `0` to be `false`.
+The `alert` above never fires. Why? `str.indexOf("Widget")` returns `0` — the match sits at the very start. But `if` treats `0` as `false`.
 
 So, we should actually check for `-1`, like this:
 
@@ -298,11 +324,15 @@ if (str.indexOf("Widget") != -1) {
 }
 ```
 
+> **One-line summary:** `indexOf` gives the match position (or `-1` if absent) — always test against `-1`, never use it directly in `if`.
+
 ### [includes, startsWith, endsWith](#includes-startswith-endswith)
+
+Need a simple yes/no answer instead of a position? These three methods are your yes/no buttons.
 
 The more modern method [str.includes(substr, pos)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/includes) returns `true/false` depending on whether `str` contains `substr` within.
 
-It’s the right choice if we need to test for the match, but don’t need its position:
+It’s the right choice when you only need to test for a match, not its position:
 
 ```
 alert( "Widget with id".includes("Widget") ); // true
@@ -317,14 +347,20 @@ alert( "Widget".includes("id") ); // true
 alert( "Widget".includes("id", 3) ); // false, from position 3 there is no "id"
 ```
 
-The methods [str.startsWith](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith) and [str.endsWith](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith) do exactly what they say:
+The methods [str.startsWith](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/startsWith) and [str.endsWith](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/endsWith) do exactly what their names say:
 
 ```
 alert( "Widget".startsWith("Wid") ); // true, "Widget" starts with "Wid"
 alert( "Widget".endsWith("get") ); // true, "Widget" ends with "get"
 ```
 
+> **One-line summary:** Use `includes`, `startsWith`, `endsWith` when you want a plain true/false check without caring about positions.
+
+> **One-line summary:** For finding text inside strings, use `indexOf` when you need the position and `includes` when you just need yes/no.
+
 ## [Getting a substring](#getting-a-substring)
+
+This section is about cutting a piece out of a string — like slicing bread. Three tools exist; you'll learn which one to reach for.
 
 There are 3 methods in JavaScript to get a substring: `substring`, `substr` and `slice`.
 
@@ -339,14 +375,14 @@ There are 3 methods in JavaScript to get a substring: `substring`, `substr` and 
     alert( str.slice(0, 1) ); // 's', from 0 to 1, but not including 1, so only character at 0
     ```
 
-    If there is no second argument, then `slice` goes till the end of the string:
+    If the second argument is missing, `slice` goes till the end of the string:
 
     ```
     let str = "stringify";
     alert( str.slice(2) ); // 'ringify', from the 2nd position till the end
     ```
 
-    Negative values for `start/end` are also possible. They mean the position is counted from the string end:
+    Negative values for `start/end` are also possible. They count from the string end, like pages counted backwards from the back cover:
 
     ```
     let str = "stringify";
@@ -358,7 +394,7 @@ There are 3 methods in JavaScript to get a substring: `substring`, `substr` and 
 `str.substring(start [, end])`
 :   Returns the part of the string *between* `start` and `end` (not including `end`).
 
-    This is almost the same as `slice`, but it allows `start` to be greater than `end` (in this case it simply swaps `start` and `end` values).
+    This is almost the same as `slice`, but it allows `start` to be greater than `end`. In that case it simply swaps the two values instead of returning nothing.
 
     For instance:
 
@@ -374,12 +410,12 @@ There are 3 methods in JavaScript to get a substring: `substring`, `substr` and 
     alert( str.slice(6, 2) ); // "" (an empty string)
     ```
 
-    Negative arguments are (unlike slice) not supported, they are treated as `0`.
+    Negative arguments are (unlike slice) not supported. They are treated as `0`.
 
 `str.substr(start [, length])`
 :   Returns the part of the string from `start`, with the given `length`.
 
-    In contrast with the previous methods, this one allows us to specify the `length` instead of the ending position:
+    Unlike the previous methods, this one takes a `length` instead of an ending position. You say "how many", not "until where":
 
     ```
     let str = "stringify";
@@ -393,7 +429,7 @@ There are 3 methods in JavaScript to get a substring: `substring`, `substr` and 
     alert( str.substr(-4, 2) ); // 'gi', from the 4th position get 2 characters
     ```
 
-    This method resides in the [Annex B](https://tc39.es/ecma262/#sec-string.prototype.substr) of the language specification. It means that only browser-hosted Javascript engines should support it, and it’s not recommended to use it. In practice, it’s supported everywhere.
+    This method lives in the [Annex B](https://tc39.es/ecma262/#sec-string.prototype.substr) of the language specification. That means only browser-hosted JavaScript engines must support it, and it is not recommended. In practice, it’s supported everywhere.
 
 Let’s recap these methods to avoid any confusion:
 
@@ -403,15 +439,21 @@ Let’s recap these methods to avoid any confusion:
 | `substring(start, end)` | between `start` and `end` (not including `end`) | negative values mean `0` |
 | `substr(start, length)` | from `start` get `length` characters | allows negative `start` |
 
+> **How to read it:** Each row is one method. "selects…" tells you what part it cuts out, and "negatives" tells you how it handles negative numbers — the biggest practical difference between them.
+
 Which one to choose?
 
-All of them can do the job. Formally, `substr` has a minor drawback: it is described not in the core JavaScript specification, but in Annex B, which covers browser-only features that exist mainly for historical reasons. So, non-browser environments may fail to support it. But in practice it works everywhere.
+All of them can do the job. Formally, `substr` has a minor drawback: it is described not in the core JavaScript specification, but in Annex B. That annex covers browser-only features kept for historical reasons, so non-browser environments may not support it. In practice, it works everywhere.
 
-Of the other two variants, `slice` is a little bit more flexible, it allows negative arguments and shorter to write.
+Of the other two, `slice` is a little more flexible. It allows negative arguments and is shorter to write.
 
 So, for practical use it’s enough to remember only `slice`.
 
+> **One-line summary:** Three cutting tools exist, but `slice` is the one to remember — it accepts negatives and does what you expect.
+
 ## [Comparing strings](#comparing-strings)
+
+Why does `'a' > 'Z'` return true? This section explains how JavaScript orders letters, and why that order sometimes looks wrong.
 
 As we know from the chapter [Comparisons](/comparison), strings are compared character-by-character in alphabetical order.
 
@@ -428,14 +470,14 @@ Although, there are some oddities.
    alert( 'Österreich' > 'Zealand' ); // true
    ```
 
-   This may lead to strange results if we sort these country names. Usually people would expect `Zealand` to come after `Österreich` in the list.
+   This may lead to strange results when we sort country names. People usually expect `Zealand` to come after `Österreich` in the list.
 
-To understand what happens, we should be aware that strings in Javascript are encoded using [UTF-16](https://en.wikipedia.org/wiki/UTF-16). That is: each character has a corresponding numeric code.
+To understand what happens, remember: strings in JavaScript are encoded using [UTF-16](https://en.wikipedia.org/wiki/UTF-16). Each character has a corresponding numeric code.
 
-There are special methods that allow to get the character for the code and back:
+There are special methods to get the character for a code, and back:
 
 `str.codePointAt(pos)`
-:   Returns a decimal number representing the code for the character at position `pos`:
+:   Returns a decimal number representing the code for the character at position `pos`. Like asking "what number is this letter wearing?" — every letter secretly carries one:
 
     ```
     // different case letters have different codes
@@ -445,7 +487,7 @@ There are special methods that allow to get the character for the code and back:
     ```
 
 `String.fromCodePoint(code)`
-:   Creates a character by its numeric `code`
+:   Creates a character by its numeric `code`. The reverse move: give it a number, get the letter back:
 
     ```
     alert( String.fromCodePoint(90) ); // Z
@@ -466,24 +508,28 @@ alert( str );
 // ¡¢£¤¥¦§¨©ª«¬­®¯°±²³´µ¶·¸¹º»¼½¾¿ÀÁÂÃÄÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕÖ×ØÙÚÛÜ
 ```
 
-See? Capital characters go first, then a few special ones, then lowercase characters, and `Ö` near the end of the output.
+See? Capital characters go first, then a few special ones, then lowercase characters, with `Ö` near the end of the output.
 
 Now it becomes obvious why `a > Z`.
 
-The characters are compared by their numeric code. The greater code means that the character is greater. The code for `a` (97) is greater than the code for `Z` (90).
+Characters are compared by their numeric code. The greater code means the greater character. The code for `a` (97) is greater than the code for `Z` (90).
 
-- All lowercase letters go after uppercase letters because their codes are greater.
+- All lowercase letters come after uppercase letters because their codes are greater.
 - Some letters like `Ö` stand apart from the main alphabet. Here, its code is greater than anything from `a` to `z`.
+
+> **One-line summary:** JavaScript compares strings by hidden UTF-16 codes, so `'a' > 'Z'` and `Ö` sorts oddly.
 
 ### [Correct comparisons](#correct-comparisons)
 
-The “right” algorithm to do string comparisons is more complex than it may seem, because alphabets are different for different languages.
+Human alphabetical order is trickier than number order, because every language sorts letters its own way. This section shows the right tool for the job.
 
-So, the browser needs to know the language to compare.
+The “right” algorithm for string comparisons is more complex than it may seem. Alphabets differ from language to language.
+
+So, the browser needs to know the language to compare correctly.
 
 Luckily, modern browsers support the internationalization standard [ECMA-402](https://www.ecma-international.org/publications-and-standards/standards/ecma-402/).
 
-It provides a special method to compare strings in different languages, following their rules.
+It provides a special method that compares strings in different languages, following their rules.
 
 The call [str.localeCompare(str2)](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare) returns an integer indicating whether `str` is less, equal or greater than `str2` according to the language rules:
 
@@ -497,9 +543,13 @@ For instance:
 alert( 'Österreich'.localeCompare('Zealand') ); // -1
 ```
 
-This method actually has two additional arguments specified in [the documentation](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare), which allows it to specify the language (by default taken from the environment, letter order depends on the language) and setup additional rules like case sensitivity or should `"a"` and `"á"` be treated as the same etc.
+This method actually has two additional arguments specified in [the documentation](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/localeCompare). They let you pick the language (by default taken from the environment; letter order depends on the language) and set extra rules like case sensitivity, or whether `"a"` and `"á"` count as the same.
+
+> **One-line summary:** Plain `<`/`>` compares hidden character codes, which looks wrong for accented letters — use `localeCompare` for human-correct sorting.
 
 ## [Summary](#summary)
+
+Quick recap of the whole chapter — everything about strings on one screen, so you can skim it before coding.
 
 - There are 3 types of quotes. Backticks allow a string to span multiple lines and embed expressions `${…}`.
 - We can use special characters, such as a line break `\n`.
@@ -515,9 +565,11 @@ There are several other helpful methods in strings:
 - `str.repeat(n)` – repeats the string `n` times.
 - …and more to be found in the [manual](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String).
 
-Strings also have methods for doing search/replace with regular expressions. But that’s big topic, so it’s explained in a separate tutorial section [Regular expressions](/regular-expressions).
+Strings also have methods for search/replace with regular expressions. But that’s a big topic, so it has a separate tutorial section: [Regular expressions](/regular-expressions).
 
-Also, as of now it’s important to know that strings are based on Unicode encoding, and hence there’re issues with comparisons. There’s more about Unicode in the chapter [Unicode, String internals](/unicode).
+Also, for now it’s important to know that strings are based on Unicode encoding. That brings the comparison issues we saw above. There’s more about Unicode in the chapter [Unicode, String internals](/unicode).
+
+> **One-line summary:** Strings give you quotes, escapes, character access, slicing, searching, and case changes — and `localeCompare` when human order matters.
 
 ---
 
@@ -525,7 +577,13 @@ Also, as of now it’s important to know that strings are based on Unicode encod
 
 ## Tasks
 
+> **One-line summary:** Time to practice — four small string exercises follow, each with a sandbox link and a solution.
+
 ## [Tasks](#tasks)
+
+Here are the four exercises. Try each one in the sandbox before peeking at the solution.
+
+> **One-line summary:** Four hands-on string tasks: uppercase a first character, detect spam, truncate text, and pull a number out of `"$120"`.
 
 ### [Uppercase the first character](#uppercase-the-first-character)
 
@@ -541,17 +599,17 @@ ucFirst("john") == "John";
 
 solution
 
-We can’t “replace” the first character, because strings in JavaScript are immutable.
+Remember: strings are immutable. We can’t “replace” the first character directly.
 
-But we can make a new string based on the existing one, with the uppercased first character:
+But we can build a new string from the old one, with the uppercased first character:
 
 ```
 let newStr = str[0].toUpperCase() + str.slice(1);
 ```
 
-There’s a small problem though. If `str` is empty, then `str[0]` is `undefined`, and as `undefined` doesn’t have the `toUpperCase()` method, we’ll get an error.
+There’s a small trap, though. If `str` is empty, `str[0]` is `undefined`. And `undefined` has no `toUpperCase()` method — so we’d get an error.
 
-The easiest way out is to add a test for an empty string, like this:
+The easiest fix: test for the empty string first, like this:
 
 ```
 function ucFirst(str) {
@@ -562,6 +620,8 @@ function ucFirst(str) {
 
 alert( ucFirst("john") ); // John
 ```
+
+> **One-line summary:** Uppercase the first character with `str[0].toUpperCase() + str.slice(1)`, guarding the empty-string case.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/FxVLnrCBpNYl7pzy?p=preview)
 
@@ -583,7 +643,7 @@ checkSpam("innocent rabbit") == false
 
 solution
 
-To make the search case-insensitive, let’s bring the string to lower case and then search:
+The search must ignore letter case. So bring the whole string to lower case first, then search:
 
 ```
 function checkSpam(str) {
@@ -596,6 +656,8 @@ alert( checkSpam('buy ViAgRA now') );
 alert( checkSpam('free xxxxx') );
 alert( checkSpam("innocent rabbit") );
 ```
+
+> **One-line summary:** Lowercase the input first, then check it with `includes('viagra') || includes('xxx')`.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/WnJrxb6EyqVP8v3e?p=preview)
 
@@ -619,9 +681,9 @@ truncate("Hi everyone!", 20) == "Hi everyone!"
 
 solution
 
-The maximal length must be `maxlength`, so we need to cut it a little shorter, to give space for the ellipsis.
+The result must be exactly `maxlength` long. So we cut the text one character shorter, leaving room for the ellipsis.
 
-Note that there is actually a single Unicode character for an ellipsis. That’s not three dots.
+Note that `"…"` is a single Unicode character, not three dots.
 
 ```
 function truncate(str, maxlength) {
@@ -630,13 +692,15 @@ function truncate(str, maxlength) {
 }
 ```
 
+> **One-line summary:** If the text is too long, slice it to `maxlength - 1` characters and glue `"…"` on the end.
+
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/gGuuxcl1laKFOyTI?p=preview)
 
 ### [Extract the money](#extract-the-money)
 
 importance: 4
 
-We have a cost in the form `"$120"`. That is: the dollar sign goes first, and then the number.
+We have a cost in the form `"$120"`. The dollar sign comes first, then the number.
 
 Create a function `extractCurrencyValue(str)` that would extract the numeric value from such string and return it.
 
@@ -655,5 +719,7 @@ function extractCurrencyValue(str) {
   return +str.slice(1);
 }
 ```
+
+> **One-line summary:** Drop the currency sign with `slice(1)`, then convert the rest to a number with unary `+`.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/AtmDbb9HlGcErvbk?p=preview)

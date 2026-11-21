@@ -2,16 +2,20 @@
 
 ## 🔑 Khái niệm cốt lõi
 
-**Browser DevTools** là bộ công cụ tích hợp sẵn trong trình duyệt (Chrome DevTools phổ biến nhất) giúp bạn **inspect, debug và tối ưu** trang web khi nó đang chạy thật. Đây là kỹ năng bắt buộc của mọi frontend developer — không có DevTools, bạn như "mù" khi debug.
+Mục này giới thiệu DevTools — "phòng khám" của trình duyệt — và hai tab quan trọng nhất: Memory và Performance. Đọc nó để biết công cụ nào chẩn đoán bệnh nào.
+
+**Browser DevTools** là bộ công cụ tích hợp sẵn trong trình duyệt (Chrome DevTools phổ biến nhất) giúp bạn **inspect, debug và tối ưu** trang web khi nó đang chạy thật. Ví von: DevTools như **máy siêu âm và máy đo nhịp tim** của trang web — bệnh nhân vẫn chạy, hoạt động vẫn diễn ra, nhưng bạn nhìn được "trong ruột" realtime. Đây là kỹ năng bắt buộc của mọi frontend developer — không có DevTools, bạn như "mù" khi debug.
 
 Các mảng quan trọng nhất trong scope của nhóm này:
 
 ### Memory Tab
+Mục này nói về việc "soi kho đồ" của JavaScript: thứ gì đang chiếm bộ nhớ, ai đang giữ nó, và thứ gì thành rác không dọn được.
 - **Heap Snapshot**: "chụp ảnh" toàn bộ JS heap tại một thời điểm — danh sách object, kích thước (Shallow/Retained), và **Retainers** — đường tham chiếu từ root tới object, trả lời câu *"vì sao cái này chưa bị GC?"*. Chụp **trước và sau một action**, so sánh 2 snapshot để tìm **memory leak** và **detached DOM nodes**.
 - **Allocation instrumentation on timeline**: ghi lại **cấp phát theo thời gian** — thấy từng "đợt" memory tăng, từ hàm nào (call stack). Hợp để tìm code tạo rác liên tục.
 - **Allocation sampling / performance monitors**: lấy mẫu cấp phát nhẹ hơn khi muốn khảo sát nhanh.
 
 ### Performance Tab
+Mục này nói về việc "đo mạch" trang web: nhịp FPS, nhịp long task, và chỗ nào trình duyệt phải vẽ lại quá nhiều.
 - **Record** một phiên tương tác rồi xem **FPS (frames per second)**, **long tasks** (>50ms chặn main thread), các pha **Layout/Paint**, **Layout thrashing**, và "jank" (giật) của UI.
 - **Flame chart** — hiển thị call stack theo thời gian, thấy hàm nào tốn nhiều time nhất.
 - **CPU throttling** — simulate slow device (4x CPU throttle) để test performance trên mobile.
@@ -25,7 +29,11 @@ Thư mục con:
 - `01_devtools-memory/` — file demo (`app.js`/`index.html`) giả lập **memory leak** để bạn thực hành chụp heap snapshot.
 - `02_devtools-performance/` — file demo hàm nặng (`1e7` vòng lặp) để record Performance.
 
+> **Tóm gọn 1 câu:** DevTools là phòng khám realtime của trang web: Memory tab soi kho đồ tìm rác không dọn, Performance tab đo mạch tìm giật — và nguyên tắc chung là đo trước, sửa sau.
+
 ## 📐 Cấu trúc / Cú pháp
+
+Mục này trình bày bản đồ các tab của Chrome DevTools và quy trình làm việc từng bước cho Memory và Performance.
 
 ### Chrome DevTools — các tab chính
 
@@ -39,6 +47,8 @@ Thư mục con:
 | **Memory** | Memory analysis | Heap snapshot, allocation timeline, leak detection |
 | **Application** | Storage + manifests | Cookies, localStorage, service workers, PWAs |
 | **Lighthouse** | Audit + scores | Performance, accessibility, SEO, best practices |
+
+> **Cách đọc bảng này:** mỗi dòng là một "phòng khám" chuyên khoa; tra theo cột **Công dụng** để biết bệnh nào đi phòng nào — bug DOM vào Elements, trang giật vào Performance, nghi rác bộ nhớ vào Memory.
 
 ### Memory Tab workflow
 ```
@@ -67,6 +77,8 @@ Thư mục con:
 
 ## ✅ Điểm mạnh
 
+Mục này tóm ưu điểm của DevTools: nhìn trong ruột không cần sửa code, chẩn đoán leak chính xác, và hoàn toàn miễn phí.
+
 1. **Nhìn "trong ruột" ứng dụng**: DOM, network, JS heap, main thread — không cần sửa code.
 2. **Chẩn đoán leak chính xác**: heap snapshot cho biết object nào bị giữ và giữ bởi ai (retainer path).
 3. **Đo FPS long task định lượng**: biết chính xác task nào >50ms gây chậm.
@@ -78,6 +90,8 @@ Thư mục con:
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
+Mục này cảnh báo về độ tin cậy của số liệu đo: việc đo itself làm thay đổi kết quả — như bạn soi gương thì gương cũng phải "gắng sức".
+
 1. **Đo trên Chrome là chính**: một số metric (như `performance.memory`) chỉ đáng tin ở Chrome/Chromium.
 2. **Giá trị bộ nhớ đổi lệch nhỏ giữa các lần đo** (GC trễ) — cần chạy lặp và so sánh tương đối, không tuyệt đối.
 3. **Record Performance bị ảnh hưởng bởi máy đang tải** — đóng bớt tab, phần cứng ổn định để số liệu sạch.
@@ -86,7 +100,11 @@ Thư mục con:
 6. **Memory tab chậm với heap lớn** — snapshot heap > 500MB có thể tốn nhiều giây, browser có thể freeze tạm.
 7. **DevTools có thể bị crash** trên trang rất nặng — dùng Task Manager của browser (`Shift+Esc`) để kill tab.
 
-## 💡 Khi nào dùng — Tình huống thực tến
+> **Tóm gọn 1 câu:** Nguyên tắc "observer effect": chính việc đo làm thay đổi kết quả — luôn đo nhiều lần, so sánh tương đối, và đừng tin tuyệt đối một con số duy nhất.
+
+## 💡 Khi nào dùng — Tình huống thực tế
+
+Mục này ghép triệu chứng với tab phù hợp: app chậm dần → Memory, UI giật → Performance, nghi code thừa → Coverage.
 
 1. **Ứng dụng chậm dần theo thời gian** → Memory tab, tìm leak/detached DOM.
 2. **UI giật khi cuộn/click** → Performance record, tìm long task & heavy layout.
@@ -99,12 +117,10 @@ Thư mục con:
 
 ## 🎯 Ví dụ minh họa
 
+Mục này là các "buổi khám bệnh" mẫu với workflow từng bước: tìm leak, tìm task nặng, tìm node detached.
+
 ### Ví dụ 1: Memory leak demo (01_devtools-memory/app.js)
-```js
-let arr = [];
-function leak() { arr.push(new Array(100000).fill(0)); }
-console.log('call leak() nhiều lần rồi chụp heap snapshot');
-```
+> 📄 **Code ví dụ:** [`examples/01-vi-du-1-memory-leak-demo-01-devtools.js`](examples/01-vi-du-1-memory-leak-demo-01-devtools.js)
 Workflow:
 1. Mở `index.html` → Memory tab → Take snapshot (baseline).
 2. Console: gọi `leak()` 5-10 lần.
@@ -112,43 +128,17 @@ Workflow:
 4. Click vào Array → Retainers column → thấy `(global) arr` giữ mảng.
 
 ### Ví dụ 2: Performance heavy task demo (02_devtools-performance/app.js)
-```js
-function heavy() {
-  let s = 0;
-  for (let i = 0; i < 1e7; i++) s += i;
-  return s;
-}
-console.log('click to record performance');
-setTimeout(heavy, 100);
-```
+> 📄 **Code ví dụ:** [`examples/02-vi-du-2-performance-heavy-task-demo-02.js`](examples/02-vi-du-2-performance-heavy-task-demo-02.js)
 Workflow:
 1. Mở `index.html` → Performance tab → Record.
 2. Chờ `heavy()` chạy (~100ms sau load).
 3. Stop record → tìm task >50ms (đỏ) → click để xem call stack = `heavy`.
 
 ### Ví dụ 3: Debug DOM leak — detached nodes
-```js
-function createDetached() {
-  const div = document.createElement('div');
-  div.textContent = 'Leaked';
-  document.body.appendChild(div);
-  div.remove(); // gỡ khỏi DOM
-  return div; // giữ reference → detached DOM leak
-}
-const leaked = createDetached();
-// Memory → Heap snapshot → filter "Detached" → thấy 1 node
-```
+> 📄 **Code ví dụ:** [`examples/03-vi-du-3-debug-dom-leak-detached-nodes.js`](examples/03-vi-du-3-debug-dom-leak-detached-nodes.js)
 
 ### Ví dụ 4: Layout thrashing detection
-```js
-const boxes = document.querySelectorAll('.box');
-// ❌ BAD — read then write in loop → layout thrashing
-boxes.forEach(box => {
-  const h = box.offsetHeight; // read → trigger layout
-  box.style.height = (h * 2) + 'px'; // write → trigger layout
-});
-// Performance tab: nhiều "Recalculate Style" + "Layout" bars liên tiếp
-```
+> 📄 **Code ví dụ:** [`examples/04-vi-du-4-layout-thrashing-detection.js`](examples/04-vi-du-4-layout-thrashing-detection.js)
 
 ### Ví dụ 5: Network waterfall analysis
 ```
@@ -183,7 +173,11 @@ DevTools → More tools → Coverage
 | **Vue DevTools** | Component tree, state | Vue-only | Vue apps |
 | **Lighthouse** | Automated audit | Offline only | Performance scoring |
 
+> **Cách đọc bảng này:** so từng công cụ theo cột **Strengths/Weaknesses** để thấy không có "con dao vạn năng" — Chrome mạnh tổng thể, Firefox tốt về CSS, còn Lighthouse tự động chấm điểm thay vì debug tay.
+
 ## 📊 Performance & Best Practices
+
+Mục này gom quy tắc "đo cho sạch": có baseline, đo lặp lại, throttle CPU, và luôn xem Retainers thay vì chỉ nhìn kích thước.
 
 - **Always take baseline**: chụp snapshot/record ở trạng thái clean trước khi action.
 - **Repeat measurements**: chạy 2-3 lần, lấy trung bình — GC và cache ảnh hưởng số liệu.
@@ -193,6 +187,8 @@ DevTools → More tools → Coverage
 - **Use "Select DOM element" trong Allocation timeline**: click vào object trong timeline để see DOM node liên quan.
 - **Close other tabs**: khi record performance, đóng tab khác để giảm noise.
 - **Use Workbench/ snippets**: lưu code snippet trong Sources tab để tái hiện bug nhanh.
+
+> **Tóm gọn 1 câu:** Đo hiệu năng như làm thí nghiệm: có đối chứng (baseline), lặp lại lấy trung bình, giảm nhiễu (đóng tab) — số liệu sạch thì chẩn đoán mới đúng.
 
 ## 🔗 Liên kết chéo
 

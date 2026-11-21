@@ -4,19 +4,19 @@
 
 <!-- fetched: 2026-09-14 -->
 
-JavaScript is a very function-oriented language. It gives us a lot of freedom. A function can be created at any moment, passed as an argument to another function, and then called from a totally different place of code later.
+JavaScript is a function-first language. You can create a function anytime. You can hand it to another function, and call it later from a totally different spot.
 
-We already know that a function can access variables outside of it (“outer” variables).
+We already know a function can read variables outside of it (“outer” variables).
 
-But what happens if outer variables change since a function is created? Will the function get newer values or the old ones?
+But here’s the puzzle: what if those outer variables change after the function is created? Does the function see the new values or the old ones?
 
-And what if a function is passed along as an argument and called from another place of code, will it get access to outer variables at the new place?
+And if the function travels elsewhere and gets called there, can it still reach the outer variables from its birthplace?
 
-Let’s expand our knowledge to understand these scenarios and more complex ones.
+Let’s dig in and answer these questions, plus harder ones.
 
 We’ll talk about `let/const` variables here
 
-In JavaScript, there are 3 ways to declare a variable: `let`, `const` (the modern ones), and `var` (the remnant of the past).
+JavaScript has 3 ways to declare a variable: `let`, `const` (the modern pair), and `var` (the old-timer).
 
 - In this article we’ll use `let` variables in examples.
 - Variables, declared with `const`, behave the same, so this article is about `const` too.
@@ -24,7 +24,7 @@ In JavaScript, there are 3 ways to declare a variable: `let`, `const` (the moder
 
 ## [Code blocks](#code-blocks)
 
-If a variable is declared inside a code block `{...}`, it’s only visible inside that block.
+If a variable is declared inside a code block `{...}`, it’s only visible inside that block. Think of a block as a closed room: anything you put inside stays inside.
 
 For example:
 
@@ -40,7 +40,7 @@ For example:
 alert(message); // Error: message is not defined
 ```
 
-We can use this to isolate a piece of code that does its own task, with variables that only belong to it:
+We can use this to isolate a piece of code that does its own task, with variables that only belong to it. Like two hotel rooms both named “Room 101” — they’re on different floors, so no clash:
 
 ```
 {
@@ -58,7 +58,7 @@ We can use this to isolate a piece of code that does its own task, with variable
 
 There’d be an error without blocks
 
-Please note, without separate blocks there would be an error, if we use `let` with the existing variable name:
+Please note, without separate blocks there would be an error, if we use `let` with the existing variable name. It’s like registering the same guest twice in one hotel — the system rejects it:
 
 ```
 // show message
@@ -82,7 +82,7 @@ if (true) {
 alert(phrase); // Error, no such variable!
 ```
 
-Here, after `if` finishes, the `alert` below won’t see the `phrase`, hence the error.
+Here, after `if` finishes, the `alert` below won’t see the `phrase`, hence the error. The room is closed and the variable goes with it.
 
 That’s great, as it allows us to create block-local variables, specific to an `if` branch.
 
@@ -99,9 +99,11 @@ alert(i); // Error, no such variable
 
 Visually, `let i` is outside of `{...}`. But the `for` construct is special here: the variable, declared inside it, is considered a part of the block.
 
+> **One-line summary:** A variable born inside `{...}` lives and dies inside that block — nothing outside can see it.
+
 ## [Nested functions](#nested-functions)
 
-A function is called “nested” when it is created inside another function.
+A function is called “nested” when it is created inside another function. Think of a helper who works in the same office as you — they can grab anything on your desk.
 
 It is easily possible to do this with JavaScript.
 
@@ -123,7 +125,7 @@ function sayHiBye(firstName, lastName) {
 
 Here the *nested* function `getFullName()` is made for convenience. It can access the outer variables and so can return the full name. Nested functions are quite common in JavaScript.
 
-What’s much more interesting, a nested function can be returned: either as a property of a new object or as a result by itself. It can then be used somewhere else. No matter where, it still has access to the same outer variables.
+What’s much more interesting, a nested function can be returned: either as a property of a new object or as a result by itself. It can then be used somewhere else. No matter where, it still has access to the same outer variables. It’s like an employee moving to a branch office — they still remember the HQ phone book.
 
 Below, `makeCounter` creates the “counter” function that returns the next number on each invocation:
 
@@ -149,11 +151,13 @@ How does this work? If we create multiple counters, will they be independent? Wh
 
 Understanding such things is great for the overall knowledge of JavaScript and beneficial for more complex scenarios. So let’s go a bit in-depth.
 
+> **One-line summary:** A function created inside another can carry its home variables with it — that’s the seed of closures.
+
 ## [Lexical Environment](#lexical-environment)
 
 Here be dragons!
 
-The in-depth technical explanation lies ahead.
+The in-depth technical explanation lies ahead. In plain words: we’re about to see where JavaScript actually stores variables. Knowing this makes closures stop feeling like magic.
 
 As far as I’d like to avoid low-level language details, any understanding without them would be lacking and incomplete, so get ready.
 
@@ -161,14 +165,14 @@ For clarity, the explanation is split into multiple steps.
 
 ### [Step 1. Variables](#step-1-variables)
 
-In JavaScript, every running function, code block `{...}`, and the script as a whole have an internal (hidden) associated object known as the *Lexical Environment*.
+In JavaScript, every running function, code block `{...}`, and the script as a whole have an internal (hidden) associated object known as the *Lexical Environment*. Picture it as a clipboard that each piece of running code carries around, listing the variables it can see.
 
 The Lexical Environment object consists of two parts:
 
 1. *Environment Record* – an object that stores all local variables as its properties (and some other information like the value of `this`).
 2. A reference to the *outer lexical environment*, the one associated with the outer code.
 
-**A “variable” is just a property of the special internal object, `Environment Record`. “To get or change a variable” means “to get or change a property of that object”.**
+**A “variable” is just a property of the special internal object, `Environment Record`. “To get or change a variable” means “to get or change a property of that object”.** So reading a variable is really just opening a drawer in that clipboard.
 
 In this simple code without functions, there is only one Lexical Environment:
 
@@ -187,7 +191,7 @@ Here’s a little bit longer code:
 Rectangles on the right-hand side demonstrate how the global Lexical Environment changes during the execution:
 
 1. When the script starts, the Lexical Environment is pre-populated with all declared variables.
-   - Initially, they are in the “Uninitialized” state. That’s a special internal state, it means that the engine knows about the variable, but it cannot be referenced until it has been declared with `let`. It’s almost the same as if the variable didn’t exist.
+   - Initially, they are in the “Uninitialized” state. That’s a special internal state, it means that the engine knows about the variable, but it cannot be referenced until it has been declared with `let`. It’s almost the same as if the variable didn’t exist. Like a name already on the guest list, but the guest hasn’t checked in — you can’t hand them a key yet.
 2. Then `let phrase` definition appears. There’s no assignment yet, so its value is `undefined`. We can use the variable from this point forward.
 3. `phrase` is assigned a value.
 4. `phrase` changes the value.
@@ -199,15 +203,17 @@ Everything looks simple for now, right?
 
 Lexical Environment is a specification object
 
-“Lexical Environment” is a specification object: it only exists “theoretically” in the [language specification](https://tc39.es/ecma262/#sec-lexical-environments) to describe how things work. We can’t get this object in our code and manipulate it directly.
+“Lexical Environment” is a specification object: it only exists “theoretically” in the [language specification](https://tc39.es/ecma262/#sec-lexical-environments) to describe how things work. We can’t get this object in our code and manipulate it directly. Like the “average family” in a statistics report — useful for explaining, but you’ll never meet one in person.
 
 JavaScript engines also may optimize it, discard variables that are unused to save memory and perform other internal tricks, as long as the visible behavior remains as described.
+
+> **One-line summary:** A variable is just an entry in a hidden clipboard (the Lexical Environment) that the engine keeps for each block, function, or script.
 
 ### [Step 2. Function Declarations](#step-2-function-declarations)
 
 A function is also a value, like a variable.
 
-**The difference is that a Function Declaration is instantly fully initialized.**
+**The difference is that a Function Declaration is instantly fully initialized.** It arrives pre-assembled, like furniture delivered ready to use — no assembly required.
 
 When a Lexical Environment is created, a Function Declaration immediately becomes a ready-to-use function (unlike `let`, that is unusable till the declaration).
 
@@ -219,9 +225,13 @@ For example, here’s the initial state of the global Lexical Environment when w
 
 Naturally, this behavior only applies to Function Declarations, not Function Expressions where we assign a function to a variable, such as `let say = function(name)...`.
 
+> **One-line summary:** Function Declarations are usable from the moment their environment is created — even on lines above the declaration.
+
 ### [Step 3. Inner and outer Lexical Environment](#step-3-inner-and-outer-lexical-environment)
 
-When a function runs, at the beginning of the call, a new Lexical Environment is created automatically to store local variables and parameters of the call.
+This step explains where a function looks when it needs a variable it doesn’t own.
+
+When a function runs, at the beginning of the call, a new Lexical Environment is created automatically to store local variables and parameters of the call. Each call gets its own fresh clipboard.
 
 For instance, for `say("John")`, it looks like this (the execution is at the line, labelled with an arrow):
 
@@ -232,7 +242,7 @@ During the function call we have two Lexical Environments: the inner one (for th
 - The inner Lexical Environment corresponds to the current execution of `say`. It has a single property: `name`, the function argument. We called `say("John")`, so the value of the `name` is `"John"`.
 - The outer Lexical Environment is the global Lexical Environment. It has the `phrase` variable and the function itself.
 
-The inner Lexical Environment has a reference to the `outer` one.
+The inner Lexical Environment has a reference to the `outer` one. Like a chain of command: check your own desk first, then your manager’s.
 
 **When the code wants to access a variable – the inner Lexical Environment is searched first, then the outer one, then the more outer one and so on until the global one.**
 
@@ -245,9 +255,11 @@ In this example the search proceeds as follows:
 
 ![](/article/closure/lexical-environment-simple-lookup.svg)
 
+> **One-line summary:** Variable lookup moves outward, clipboard by clipboard, from the innermost scope up to the global one.
+
 ### [Step 4. Returning a function](#step-4-returning-a-function)
 
-Let’s return to the `makeCounter` example.
+Let’s return to the `makeCounter` example. This step shows why a returned function still remembers its home variables.
 
 ```
 function makeCounter() {
@@ -269,7 +281,7 @@ So we have two nested Lexical Environments, just like in the example above:
 
 What’s different is that, during the execution of `makeCounter()`, a tiny nested function is created of only one line: `return count++`. We don’t run it yet, only create.
 
-All functions remember the Lexical Environment in which they were made. Technically, there’s no magic here: all functions have the hidden property named `[[Environment]]`, that keeps the reference to the Lexical Environment where the function was created:
+All functions remember the Lexical Environment in which they were made. Technically, there’s no magic here: all functions have the hidden property named `[[Environment]]`, that keeps the reference to the Lexical Environment where the function was created. Think of it as a function carrying a photo of its birthplace — it never forgets where it came from.
 
 ![](/article/closure/closure-makecounter-environment.svg)
 
@@ -293,15 +305,19 @@ Closure
 
 There is a general programming term “closure”, that developers generally should know.
 
-A [closure](https://en.wikipedia.org/wiki/Closure_(computer_programming)) is a function that remembers its outer variables and can access them. In some languages, that’s not possible, or a function should be written in a special way to make it happen. But as explained above, in JavaScript, all functions are naturally closures (there is only one exception, to be covered in [The "new Function" syntax](/new-function)).
+A [closure](https://en.wikipedia.org/wiki/Closure_(computer_programming)) is a function that remembers its outer variables and can access them. Like a bus ticket you bought at home: you’ve left the house, but the ticket still works. In some languages, that’s not possible, or a function should be written in a special way to make it happen. But as explained above, in JavaScript, all functions are naturally closures (there is only one exception, to be covered in [The "new Function" syntax](/new-function)).
 
 That is: they automatically remember where they were created using a hidden `[[Environment]]` property, and then their code can access outer variables.
 
 When on an interview, a frontend developer gets a question about “what’s a closure?”, a valid answer would be a definition of the closure and an explanation that all functions in JavaScript are closures, and maybe a few more words about technical details: the `[[Environment]]` property and how Lexical Environments work.
 
+> **One-line summary:** A closure is a function bundled with the variables of the place where it was born — and in JavaScript, every function is one.
+
 ## [Garbage collection](#garbage-collection)
 
-Usually, a Lexical Environment is removed from memory with all the variables after the function call finishes. That’s because there are no references to it. As any JavaScript object, it’s only kept in memory while it’s reachable.
+This section answers a practical worry: do closures eat memory forever? Short answer: only as long as they’re reachable.
+
+Usually, a Lexical Environment is removed from memory with all the variables after the function call finishes. That’s because there are no references to it. As any JavaScript object, it’s only kept in memory while it’s reachable. It works like regular trash collection: nothing points at it, so it gets taken away.
 
 However, if there’s a nested function that is still reachable after the end of a function, then it has `[[Environment]]` property that references the lexical environment.
 
@@ -336,7 +352,7 @@ function f() {
 let arr = [f(), f(), f()];
 ```
 
-A Lexical Environment object dies when it becomes unreachable (just like any other object). In other words, it exists only while there’s at least one nested function referencing it.
+A Lexical Environment object dies when it becomes unreachable (just like any other object). In other words, it exists only while there’s at least one nested function referencing it. Cut the last reference and the whole memory is freed.
 
 In the code below, after the nested function is removed, its enclosing Lexical Environment (and hence the `value`) is cleaned from memory:
 
@@ -406,6 +422,8 @@ This feature of V8 is good to know. If you are debugging with Chrome/Edge/Opera,
 
 That is not a bug in the debugger, but rather a special feature of V8. Perhaps it will be changed sometime. You can always check for it by running the examples on this page.
 
+> **One-line summary:** A closure keeps its outer variables in memory only while it’s reachable — and V8 may quietly drop unused ones, so don’t trust the debugger blindly.
+
 ---
 
 ---
@@ -418,7 +436,7 @@ That is not a bug in the debugger, but rather a special feature of V8. Perhaps i
 
 importance: 5
 
-The function sayHi uses an external variable name. When the function runs, which value is it going to use?
+The function sayHi uses an external variable name. When the function runs, which value is it going to use? Will it grab the value from creation time, or check the current one?
 
 ```
 let name = "John";
@@ -440,9 +458,11 @@ solution
 
 The answer is: **Pete**.
 
-A function gets outer variables as they are now, it uses the most recent values.
+A function gets outer variables as they are now, it uses the most recent values. Like ordering a dish by today’s menu, not yesterday’s.
 
 Old variable values are not saved anywhere. When a function wants a variable, it takes the current value from its own Lexical Environment or the outer one.
+
+> **One-line summary:** A function always reads the *current* value of outer variables — old values are never snapshotted.
 
 ### [Which variables are available?](#which-variables-are-available)
 
@@ -450,7 +470,7 @@ importance: 5
 
 The function `makeWorker` below makes another function and returns it. That new function can be called from somewhere else.
 
-Will it have access to the outer variables from its creation place, or the invocation place, or both?
+Will it have access to the outer variables from its creation place, or the invocation place, or both? In daily terms: does an employee follow the HQ handbook, or the rules of whatever branch they happen to stand in?
 
 ```
 function makeWorker() {
@@ -484,13 +504,15 @@ So, the result is `"Pete"` here.
 
 But if there were no `let name` in `makeWorker()`, then the search would go outside and take the global variable as we can see from the chain above. In that case the result would be `"John"`.
 
+> **One-line summary:** A function looks up variables at its *birthplace* (via `[[Environment]]`), not at the place it’s called from.
+
 ### [Are counters independent?](#are-counters-independent)
 
 importance: 5
 
 Here we make two counters: `counter` and `counter2` using the same `makeCounter` function.
 
-Are they independent? What is the second counter going to show? `0,1` or `2,3` or something else?
+Are they independent? What is the second counter going to show? `0,1` or `2,3` or something else? Imagine two siblings each given their own piggy bank — or do they share one?
 
 ```
 function makeCounter() {
@@ -517,15 +539,15 @@ The answer: **0,1.**
 
 Functions `counter` and `counter2` are created by different invocations of `makeCounter`.
 
-So they have independent outer Lexical Environments, each one has its own `count`.
+So they have independent outer Lexical Environments, each one has its own `count`. Two piggy banks, two locks.
+
+> **One-line summary:** Every call of `makeCounter()` creates its own `count`, so counters are fully independent.
 
 ### [Counter object](#counter-object)
 
 importance: 5
 
-Here a counter object is made with the help of the constructor function.
-
-Will it work? What will it show?
+Here a counter object is made with the help of the constructor function. Think of `up` and `down` as two roommates sharing one fridge (`count`) — will it work? What will it show?
 
 ```
 function Counter() {
@@ -550,7 +572,7 @@ solution
 
 Surely it will work just fine.
 
-Both nested functions are created within the same outer Lexical Environment, so they share access to the same `count` variable:
+Both nested functions are created within the same outer Lexical Environment, so they share access to the same `count` variable. One fridge, two doors:
 
 ```
 function Counter() {
@@ -572,11 +594,13 @@ alert( counter.up() ); // 2
 alert( counter.down() ); // 1
 ```
 
+> **One-line summary:** Methods created in the same constructor call share one closure `count`, so `up` and `down` work on the same number.
+
 ### [Function in if](#function-in-if)
 
 importance: 5
 
-Look at the code. What will be the result of the call at the last line?
+Look at the code. What will be the result of the call at the last line? Hint: remember the closed-room rule from the “Code blocks” section.
 
 ```
 let phrase = "Hello";
@@ -598,13 +622,15 @@ The result is **an error**.
 
 The function `sayHi` is declared inside the `if`, so it only lives inside it. There is no `sayHi` outside.
 
+> **One-line summary:** A Function Declaration inside a block is block-local — outside the block it doesn’t exist.
+
 ### [Sum with closures](#sum-with-closures)
 
 importance: 4
 
 Write function `sum` that works like this: `sum(a)(b) = a+b`.
 
-Yes, exactly this way, using double parentheses (not a mistype).
+Yes, exactly this way, using double parentheses (not a mistype). It’s like a vending machine: first you press a slot to load a coin, then a second press dispenses the result.
 
 For instance:
 
@@ -615,7 +641,7 @@ sum(5)(-1) = 4
 
 solution
 
-For the second parentheses to work, the first ones must return a function.
+For the second parentheses to work, the first ones must return a function. The first call has to “remember” `a` for the second call — that’s a closure doing its job.
 
 Like this:
 
@@ -632,11 +658,13 @@ alert( sum(1)(2) ); // 3
 alert( sum(5)(-1) ); // 4
 ```
 
+> **One-line summary:** Return a function from the first call; it remembers `a` via closure, so the second call adds `b` to it.
+
 ### [Is variable visible?](#is-variable-visible)
 
 importance: 4
 
-What will be the result of this code?
+What will be the result of this code? Careful — there’s a trick here.
 
 ```
 let x = 1;
@@ -689,13 +717,15 @@ function func() {
 }
 ```
 
-This zone of temporary unusability of a variable (from the beginning of the code block till `let`) is sometimes called the “dead zone”.
+This zone of temporary unusability of a variable (from the beginning of the code block till `let`) is sometimes called the “dead zone”. Picture a locked room: the variable is inside, but you don’t have the key until `let` runs.
+
+> **One-line summary:** A local `let x` makes `x` “known but unusable” from the top of the function until its `let` line — the “dead zone”.
 
 ### [Filter through function](#filter-through-function)
 
 importance: 5
 
-We have a built-in method `arr.filter(f)` for arrays. It filters all elements through the function `f`. If it returns `true`, then that element is returned in the resulting array.
+We have a built-in method `arr.filter(f)` for arrays. It filters all elements through the function `f`. If it returns `true`, then that element is returned in the resulting array. Like a bouncer with a checklist: anyone who passes the check gets in.
 
 Make a set of “ready to use” filters:
 
@@ -754,6 +784,8 @@ alert( arr.filter(inArray([1, 2, 10])) ); // 1,2
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/t3Y0JoreWEhO5nED?p=preview)
 
+> **One-line summary:** Both filters are closures: the outer call stores `a`/`b` or the array, and the inner function uses them per element.
+
 ### [Sort by field](#sort-by-field)
 
 importance: 5
@@ -787,7 +819,7 @@ users.sort(byField('age'));
 
 So, instead of writing a function, just put `byField(fieldName)`.
 
-Write the function `byField` that can be used for that.
+Write the function `byField` that can be used for that. The idea: one factory that builds a comparer for any field you name.
 
 [Open a sandbox with tests.](https://plnkr.co/edit/NVcpKrKxSrM51sLP?p=preview)
 
@@ -801,13 +833,15 @@ function byField(fieldName){
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/fM9R72meB79VtlBx?p=preview)
 
+> **One-line summary:** `byField` returns a closure that remembers `fieldName`, so one factory replaces many one-off comparers.
+
 ### [Army of functions](#army-of-functions)
 
 importance: 5
 
 The following code creates an array of `shooters`.
 
-Every function is meant to output its number. But something is wrong…
+Every function is meant to output its number. But something is wrong… Think of ten shooters who all read the same whiteboard instead of their own name tags.
 
 ```
 function makeArmy() {
@@ -894,7 +928,7 @@ Let’s examine what exactly happens inside `makeArmy`, and the solution will be
    }
    ```
 
-   We can see that all `shooter` functions are created in the lexical environment of `makeArmy()` function. But when `army[5]()` is called, `makeArmy` has already finished its job, and the final value of `i` is `10` (`while` stops at `i=10`).
+   We can see that all `shooter` functions are created in the lexical environment of `makeArmy()` function. But when `army[5]()` is called, `makeArmy` has already finished its job, and the final value of `i` is `10` (`while` stops at `i=10`). All shooters read the same whiteboard — and the loop already wrote `10` on it.
 
    As the result, all `shooter` functions get the same value from the outer lexical environment and that is, the last value, `i=10`.
 
@@ -926,7 +960,7 @@ Let’s examine what exactly happens inside `makeArmy`, and the solution will be
    army[5](); // 5
    ```
 
-   Here `let j = i` declares an “iteration-local” variable `j` and copies `i` into it. Primitives are copied “by value”, so we actually get an independent copy of `i`, belonging to the current loop iteration.
+   Here `let j = i` declares an “iteration-local” variable `j` and copies `i` into it. Primitives are copied “by value”, so we actually get an independent copy of `i`, belonging to the current loop iteration. Now each shooter has its own name tag instead of a shared whiteboard.
 
    The shooters work correctly, because the value of `i` now lives a little bit closer. Not in `makeArmy()` Lexical Environment, but in the Lexical Environment that corresponds to the current loop iteration:
 
@@ -966,3 +1000,5 @@ Well, if you could easily answer the question, you wouldn’t read the solution.
 Besides, there are indeed cases when one prefers `while` to `for`, and other scenarios, where such problems are real.
 
 [Open the solution with tests in a sandbox.](https://plnkr.co/edit/71PUiPA2uT028lWJ?p=preview)
+
+> **One-line summary:** All shooters shared one `i` from the outer scope; fix it by giving each iteration its own variable (`let j = i`) or simply using `for`.

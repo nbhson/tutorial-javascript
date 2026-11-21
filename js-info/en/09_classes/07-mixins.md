@@ -16,7 +16,11 @@ As defined in Wikipedia, a [mixin](https://en.wikipedia.org/wiki/Mixin) is a cla
 
 In other words, a *mixin* provides methods that implement a certain behavior, but we do not use it alone, we use it to add the behavior to other classes.
 
+Think of a mixin as a bag of spice blends: JavaScript only lets a class sit at one “family table” (single inheritance), but you can sprinkle as many spice bags over its prototype as you like — each bag adds a whole flavor without changing the lineage.
+
 ## [A mixin example](#a-mixin-example)
+
+This section covers the simplest recipe — read it to learn how `Object.assign` copies mixin methods onto a class prototype.
 
 The simplest way to implement a mixin in JavaScript is to make an object with useful methods, so that we can easily merge them into a prototype of any class.
 
@@ -103,7 +107,11 @@ That’s because methods `sayHi` and `sayBye` were initially created in `sayHiMi
 
 As `super` looks for parent methods in `[[HomeObject]].[[Prototype]]`, that means it searches `sayHiMixin.[[Prototype]]`.
 
+> **One-line summary:** A mixin is method-copying, not inheritance — sprinkle an object’s methods onto a prototype, and mixins can even chain `super` among themselves.
+
 ## [EventMixin](#eventmixin)
+
+This section builds a real, reusable mixin — read it to learn how to give *any* class a full event system in three methods.
 
 Now let’s make a mixin for real life.
 
@@ -192,7 +200,13 @@ Now, if we’d like any code to react to a menu selection, we can listen for it 
 
 And `eventMixin` mixin makes it easy to add such behavior to as many classes as we’d like, without interfering with the inheritance chain.
 
+Think of `on`/`off`/`trigger` as a mini radio station: `trigger` broadcasts on a frequency, `on` tunes a listener in, `off` turns the radio off — and any class can become a station just by copying the mixin.
+
+> **One-line summary:** The event mixin turns any class into a broadcaster: `on` to subscribe, `off` to unsubscribe, `trigger` to fire — no inheritance touched.
+
 ## [Summary](#summary)
+
+This section wraps up the definition, the copying technique, and the one danger to watch.
 
 *Mixin* – is a generic object-oriented programming term: a class that contains methods for other classes.
 
@@ -201,3 +215,5 @@ Some other languages allow multiple inheritance. JavaScript does not support mul
 We can use mixins as a way to augment a class by adding multiple behaviors, like event-handling as we have seen above.
 
 Mixins may become a point of conflict if they accidentally overwrite existing class methods. So generally one should think well about the naming methods of a mixin, to minimize the probability of that happening.
+
+> **One-line summary:** Mixins are JavaScript’s answer to multiple inheritance — copy behaviors in by hand, and name their methods carefully so they don’t step on the host class.

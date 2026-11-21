@@ -8,7 +8,12 @@ Trình soạn thảo mã là nơi các lập trình viên dành phần lớn th�
 
 Có hai loại chính của trình soạn thảo mã: IDE và trình soạn thảo nhẹ. Nhiều người sử dụng một công cụ của mỗi loại.
 
+> **Tóm gọn 1 câu:** Chọn công cụ giống chọn phương tiện đi lại — IDE là chiếc xe tải chở được cả dự án, trình soạn thảo nhẹ là chiếc xe máy phóng đi ngay khi cần mở một file.
+
 ## [IDE](#ide)
+
+Mục này nói về loại "công cụ đa năng" — đọc để hiểu IDE khác một trình soạn thảo thường ở chỗ nó nắm được cả dự án, không chỉ file đang mở.
+
 Thuật ngữ [IDE](https://en.wikipedia.org/wiki/Integrated_development_environment) (Môi trường Phát triển Tích hợp) đề cập đến một trình soạn thảo mạnh mẽ với nhiều tính năng, thường hoạt động trên "toàn bộ dự án." Như tên gọi của nó, nó không chỉ là một trình soạn thảo, mà là một "môi trường phát triển" toàn diện.
 
 IDE tải dự án (có thể là nhiều tệp), cho phép điều hướng giữa các tệp, cung cấp tự động hoàn thành dựa trên toàn bộ dự án (không chỉ tệp đang mở), và tích hợp với hệ thống quản lý phiên bản (như [git](https://git-scm.com/)), môi trường kiểm thử, và các thứ "mức dự án" khác.
@@ -23,6 +28,8 @@ Nếu bạn chưa chọn IDE, hãy cân nhắc các tùy chọn sau:
 Nhiều IDE là trả phí, nhưng có thời gian dùng thử. Chi phí của chúng thường không đáng kể so với mức lương của một nhà phát triển có tay nghề, vì vậy chỉ cần chọn cái tốt nhất cho bạn.
 
 ## [Trình soạn thảo nhẹ](#lightweight-editors)
+
+Mục này nói về "chiếc dao đa năng bỏ túi" — đọc để hiểu khi nào một công cụ nhỏ, nhanh lại là lựa chọn đúng.
 
 "Trình soạn thảo nhẹ" không mạnh mẽ bằng IDE, nhưng chúng nhanh, tinh tế và đơn giản.
 
@@ -50,3 +57,5 @@ Việc lựa chọn trình soạn thảo, giống như bất kỳ công cụ nà
 
 - Tôi sẽ sử dụng [Visual Studio Code](https://code.visualstudio.com/) nếu tôi chủ yếu phát triển frontend.
 - Ngược lại, nếu đó là ngôn ngữ/nền tảng khác và một phần frontend, thì hãy xem xét các trình soạn thảo khác, chẳng hạn như XCode (Mac), Visual Studio (Windows) hoặc họ Jetbrains (Webstorm, PHPStorm, RubyMine v.v., tùy thuộc vào ngôn ngữ).
+
+> **Tóm gọn 1 câu:** IDE gánh cả dự án, trình nhẹ gánh một file — dùng mỗi cái đúng lúc, và đừng tranh cãi vì công cụ là chuyện cá nhân.

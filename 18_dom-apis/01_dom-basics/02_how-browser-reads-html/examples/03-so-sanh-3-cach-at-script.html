@@ -1,0 +1,8 @@
+<!-- 1. Thường — CHẶN parser: tải xong → chạy → mới parse tiếp -->
+<script src="app.js"></script>
+
+<!-- 2. async — KHÔNG chặn parse, chạy NGAY khi tải xong, thứ tự KHÔNG đảm bảo -->
+<script async src="analytics.js"></script>
+
+<!-- 3. defer — KHÔNG chặn parse, chạy SAU khi parse xong, đúng thứ tự tài liệu -->
+<script defer src="app.js"></script>

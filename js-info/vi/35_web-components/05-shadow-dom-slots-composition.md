@@ -6,6 +6,8 @@
 
 Nhiều loại component, như tabs, menus, thư viện ảnh, và nhiều hơn nữa, cần nội dung để render.
 
+Mục này trả lời câu hỏi: làm sao để component "hứng" nội dung từ bên ngoài? Đây là mảnh ghép quan trọng nhất khi viết web component có thể tái sử dụng.
+
 Giống như `<select>` tích hợp sẵn của trình duyệt mong đợi các mục `<option>`, `<custom-tabs>` của chúng ta có thể mong đợi nội dung tab thực tế được truyền vào. Và `<custom-menu>` có thể mong đợi các mục menu.
 
 Mã sử dụng `<custom-menu>` có thể trông như sau:
@@ -27,7 +29,11 @@ Chúng ta có thể thử phân tích nội dung phần tử và sao chép-xắp
 
 May mắn là, chúng ta không cần phải làm vậy. Shadow DOM hỗ trợ các phần tử `<slot>`, được tự động điền bởi nội dung từ light DOM.
 
+Hãy nghĩ `<slot>` như những "ổ cắm" trên cắm điện: bạn định sẵn chỗ trống trong component, ai dùng component chỉ việc cắm nội dung của họ vào. Trình duyệt tự lo phần còn lại.
+
 ## [Named slots](#named-slots)
+
+Phần này trình bày kiểu slot cơ bản nhất: mỗi ổ cắm có một tên riêng.
 
 Hãy xem cách slots hoạt động bằng một ví dụ đơn giản.
 
@@ -78,6 +84,8 @@ Sau đó trình duyệt thực hiện “composition”: nó lấy các phần t
 
 Chúng ta đã tạo shadow DOM, vì vậy ở đây nó nằm dưới `#shadow-root`. Giờ đây phần tử có cả light DOM và shadow DOM.
 
+Hai từ khóa cần nhớ: **light DOM** là nội dung người dùng viết giữa `<user-card>...</user-card>`. **Shadow DOM** là bản mẫu của component. Slot là cầu nối giữa hai bên.
+
 Mục đích render, đối với mỗi `<slot name="...">` trong shadow DOM, trình duyệt tìm kiếm `slot="..."` với cùng tên trong light DOM. Những phần tử này được render bên trong các slot:
 
 ![](/article/slots-composition/shadow-dom-user-card.svg)
@@ -112,7 +120,11 @@ alert( document.querySelectorAll('user-card span').length ); // 2
 
 Vậy, DOM flattened được suy ra từ shadow DOM bằng cách chèn các slot. Trình duyệt render nó và sử dụng cho việc kế thừa style, lan truyền event (sẽ bàn sau). Nhưng JavaScript vẫn nhìn thấy document “như vậy”, trước khi flatten.
 
+> **Tóm gọn 1 câu:** Slot tên là "ổ cắm có nhãn": trình duyệt ghép phần tử `slot="X"` từ light DOM vào `<slot name="X">`, nhưng không di chuyển chúng thật.
+
 Chỉ các phần con cấp trên cùng mới có thể có attribute slot="…"
+
+Quy tắc nhỏ nhưng dễ dính lỗi, nên đọc kỹ phần này.
 
 Attribute `slot="..."` chỉ hợp lệ với các phần con trực tiếp của shadow host (trong ví dụ của chúng ta, phần tử `<user-card>`). Đối với các phần tử lồng nhau, nó bị bỏ qua.
 
@@ -156,9 +168,15 @@ Cho ra DOM flattened với hai phần tử trong `<slot name="username">`:
 </user-card>
 ```
 
+> **Tóm gọn 1 câu:** Nhớ hai điều: `slot="…"` chỉ works trên con trực tiếp, và nhiều phần tử cùng tên slot sẽ xếp hàng vào slot theo thứ tự.
+
 ## [Nội dung fallback của slot](#slot-fallback-content)
 
+Phần này chỉ ra cách đặt giá trị "dự phòng" cho slot. Hữu ích khi người dùng quên truyền nội dung.
+
 Nếu chúng ta đặt thứ gì đó vào trong `<slot>`, nó trở thành nội dung fallback, “mặc định”. Trình duyệt hiển thị nó nếu không có phần tử điền tương ứng trong light DOM.
+
+Giống như menu quán ăn có mục "hôm nay tùy bếp": khách không gọi món nào thì đầu bếp tự quyết.
 
 Ví dụ, trong đoạn shadow DOM này, `Anonymous` được render nếu không có `slot="username"` trong light DOM.
 
@@ -168,9 +186,15 @@ Ví dụ, trong đoạn shadow DOM này, `Anonymous` được render nếu khôn
 </div>
 ```
 
+> **Tóm gọn 1 câu:** Nội dung viết bên trong `<slot>` là fallback — chỉ hiện lên khi không có phần tử nào điền vào slot.
+
 ## [Slot mặc định: slot không tên đầu tiên](#default-slot-first-unnamed)
 
+Phần này nói về "ổ cắm tổng": nơi hứng mọi nội dung không thuộc slot nào.
+
 `<slot>` đầu tiên trong shadow DOM không có tên là slot “mặc định”. Nó nhận tất cả các nút từ light DOM không được đặt vào slot khác.
+
+Hãy hình dung một hộp thư có nhiều ngăn có nhãn và một ngăn lớn không nhãn. Thư ghi nhãn vào đúng ngăn của nó. Thư không nhãn? Rơi vào ngăn lớn.
 
 Ví dụ, hãy thêm slot mặc định vào `<user-card>` của chúng ta để hiển thị tất cả thông tin về người dùng không được gán slot:
 
@@ -232,7 +256,11 @@ DOM flattened trông như thế này:
 </user-card>
 ```
 
+> **Tóm gọn 1 câu:** `<slot>` không tên đầu tiên là slot mặc định — mọi nội dung light DOM không có nhãn đều đổ vào đó.
+
 ## [Ví dụ menu](#menu-example)
+
+Phần này ghép mọi kiến thức trên thành một component thật: menu thả xuống.
 
 Giờ hãy quay lại `<custom-menu>`, được nhắc đến ở đầu chương.
 
@@ -310,7 +338,11 @@ customElements.define('custom-menu', class extends HTMLElement {
 
 Tất nhiên, chúng ta có thể thêm nhiều chức năng hơn: events, methods, và nhiều hơn nữa.
 
+> **Tóm gọn 1 câu:** Chỉ với hai slot (tiêu đề + mục) và một handler click, ta có menu hoàn chỉnh — slots lo chỗ đứng, ta chỉ lo hành vi.
+
 ## [Cập nhật slots](#updating-slots)
+
+Phần này trả lời: nếu nội dung thay đổi sau khi render thì sao? Tin tốt là trình duyệt tự lo.
 
 Điều gì xảy ra nếu mã bên ngoài muốn thêm/xóa các mục menu động?
 
@@ -366,19 +398,27 @@ Có hai event `slotchange` ở đây:
 
 Xin lưu ý: không có event `slotchange` sau 2 giây, khi nội dung của `slot="title"` bị sửa đổi. Đó là vì không có thay đổi slot. Chúng ta sửa đổi nội dung bên trong phần tử slotted, đó là chuyện khác.
 
+Phân biệt cho dễ nhớ: đổi "đồ nằm trong ổ cắm" (thêm/bỏ phần tử) thì chuông reo. Sửa "bên trong món đồ" (đổi chữ) thì chuông im lặng.
+
 Nếu chúng ta muốn theo dõi các thay đổi nội bộ của light DOM từ JavaScript, điều đó cũng có thể bằng cách sử dụng cơ chế tổng quát hơn: [MutationObserver](/mutation-observer).
+
+> **Tóm gọn 1 câu:** Trình duyệt tự re-render khi slot thay đổi, và event `slotchange` báo cho bạn biết — nhưng chỉ khi phần tử vào/ra slot, không phải khi nội dung nó bị sửa.
 
 ## [Slot API](#slot-api)
 
+Phần cuối trước tóm tắt: các phương thức JavaScript để hỏi "cái gì đang nằm trong slot nào?".
+
 Cuối cùng, hãy đề cập đến các phương thức JavaScript liên quan đến slot.
 
-Như chúng ta đã thấy trước đó, JavaScript nhìn vào DOM “thực sự”, không flatten. Nhưng, nếu shadow tree có `{mode: 'open'}`, thì chúng ta có thể xác định những phần tử nào được gán cho một slot, và ngược lại, slot bởi phần tử bên trong nó:
+Như chúng ta đã thấy trước đó, JavaScript nhìn vào DOM “thực sự”, không flatten. Nhưng, nếu shadow tree có `{mode: 'open'}`, thì chúng ta có thể xác định những phần tử nào được gán cho một slot, và ngược lại, slot của phần tử bên trong nó:
 
 - `node.assignedSlot` – trả về phần tử `<slot>` mà `node` được gán vào.
 - `slot.assignedNodes({flatten: true/false})` – các nút DOM được gán cho slot. Tùy chọn `flatten` là `false` theo mặc định. Nếu đặt rõ là `true`, thì nó nhìn sâu hơn vào DOM flattened, trả về các slot lồng nhau trong trường hợp các component lồng nhau, và nội dung fallback nếu không có nút được gán.
 - `slot.assignedElements({flatten: true/false})` – các phần tử DOM được gán cho slot (giống như trên, nhưng chỉ các phần tử node).
 
 Các phương thức này hữu ích khi chúng ta cần không chỉ hiển thị nội dung slotted, mà còn theo dõi nó trong JavaScript.
+
+Cứ nhớ cặp đôi hai chiều như sổ liên lạc: từ học sinh tìm lớp (`assignedSlot`), từ lớp tìm học sinh (`assignedNodes`).
 
 Ví dụ, nếu component `<custom-menu>` muốn biết nó hiển thị gì, thì nó có thể theo dõi `slotchange` và lấy các mục từ `slot.assignedElements`:
 
@@ -418,7 +458,11 @@ setTimeout(() => {
 </script>
 ```
 
+> **Tóm gọn 1 câu:** Slot API cho phép tra cứu hai chiều giữa phần tử và slot — kết hợp với `slotchange` là component biết chính xác mình đang hiển thị gì.
+
 ## [Tóm tắt](#summary)
+
+Phần chốt lại toàn bộ chương. Đọc kỹ để ghi nhớ các quy tắc về slot.
 
 Thông thường, nếu một phần tử có shadow DOM, thì light DOM của nó không được hiển thị. Slots cho phép hiển thị các phần tử từ light DOM ở các vị trí được chỉ định trong shadow DOM.
 
@@ -442,6 +486,8 @@ Nếu chúng ta muốn biết mình đang hiển thị gì, chúng ta có thể 
 
 - Event `slotchange` – được kích hoạt lần đầu tiên khi slot được điền, và ở bất kỳ thao tác thêm/xóa/thay thế nào của phần tử slotted, nhưng không phải các phần con của nó. Slot là `event.target`.
 - [MutationObserver](/mutation-observer) để đi sâu hơn vào nội dung slot, theo dõi các thay đổi bên trong nó.
+
+> **Tóm gọn 1 câu:** Slots là "ổ cắm" nối light DOM với shadow DOM: có tên, có fallback, có slot mặc định — và trình duyệt tự cập nhật render mỗi khi chúng thay đổi.
 
 Giờ đây, khi chúng ta đã biết cách hiển thị các phần tử từ light DOM trong shadow DOM, hãy xem cách định style chúng đúng cách. Quy tắc cơ bản là các phần tử shadow được định style ở bên trong, và các phần tử light – ở bên ngoài, nhưng có một số ngoại lệ đáng chú ý.
 
