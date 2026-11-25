@@ -15,6 +15,7 @@ npm-debug.log*
 # Editor
 .vscode/
 .idea/
+.scoder/
 *.swp
 *.swo
 
