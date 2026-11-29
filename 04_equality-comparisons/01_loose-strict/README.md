@@ -27,8 +27,6 @@ Mục này phơi bày "sổ tay nội quy" mà `==` phải tuân theo — nhìn 
 9. Nếu cả hai là Object → so sánh REFERENCE (cùng object in memory)
 ```
 
-```
-
 > **Tóm gọn 1 câu:** `==` phiên dịch cho khớp bằng mọi giá, `===` soi hộ chiếu từng kiểu — muốn code đoán được thì mặc định dùng `===`.
 
 ## 📐 Quy tắc ép kiểu quan trọng
