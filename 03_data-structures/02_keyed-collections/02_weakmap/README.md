@@ -106,6 +106,143 @@ Mục này là "mặt trái": biết WeakMap không làm được gì cũng quan
 
 > 📄 **Code ví dụ:** [`examples/08-vi-du-5-khi-nao-khong-nen-dung.js`](examples/08-vi-du-5-khi-nao-khong-nen-dung.js)
 
+## V8 Engine — Cách WeakMap được xử lý bên trong
+
+Mục này mô tả chính xác cách V8 Engine quản lý weak reference trong WeakMap — từ lúc khởi tạo đến khi GC thu hồi.
+
+### Vòng đời WeakMap trong V8
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  V8 Engine (Chrome / Node.js)                           │
+│                                                         │
+│  1. Khởi tạo WeakMap                                    │
+│     ┌─────────────────────────────────────────────────┐  │
+│     │ new WeakMap() → tạo internal map structure      │  │
+│     │ → không allocate strong refs cho keys           │  │
+│     └─────────────────────────────────────────────────┘  │
+│                                                         │
+│  2. Set object làm key                                  │
+│     ┌─────────────────────────────────────────────────┐  │
+│     │ wm.set(obj, data) → lưu entry                   │  │
+│     │ → key được đánh dấu là "weak"                   │  │
+│     │ → V8 KHÔNG tăng reference count cho key         │  │
+│     └─────────────────────────────────────────────────┘  │
+│                                                         │
+│  3. Object còn được tham chiếu                          │
+│     ┌─────────────────────────────────────────────────┐  │
+│     │ obj vẫn được dùng → reference count > 0         │  │
+│     │ → GC không thu hồi                              │  │
+│     │ wm.get(obj) → trả về data                       │  │
+│     └─────────────────────────────────────────────────┘  │
+│                                                         │
+│  4. Object mất tham chiếu                               │
+│     ┌─────────────────────────────────────────────────┐  │
+│     │ obj = null → reference count = 0                │  │
+│     │ → V8 phát hiện trong Mark phase                 │  │
+│     │ → obj bị đánh dấu "unreachable"                 │  │
+│     └─────────────────────────────────────────────────┘  │
+│                                                         │
+│  5. Garbage Collection thu hồi                          │
+│     ┌─────────────────────────────────────────────────┐  │
+│     │ Sweep phase → thu hồi obj                       │  │
+│     │ → entry trong WeakMap tự bị xóa                 │  │
+│     │ → wm.get(obj) → undefined                       │  │
+│     └─────────────────────────────────────────────────┘  │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+```
+
+### Reference Count — Cơ chế tracking của V8
+
+Mục này nhấn mạnh cơ chế **reference counting** — cách V8 đếm số tham chiếu đến object và quyết định thu hồi.
+
+#### Cách V8 đếm reference
+
+```
+┌─────────────────────────────────────────────────────────┐
+│  V8 Engine — Reference Counting                         │
+│                                                         │
+│  ┌────────────────────────────────────────────────────┐ │
+│  │  Object: { id: 1 }                                 │ │
+│  │                                                    │ │
+│  │  Reference Count = 2                               │ │
+│  │  ├─ Biến obj trỏ đến object                        │ │
+│  │  ├─ WeakMap entry trỏ đến object (weak ref)       │ │
+│  │                                                    │ │
+│  │  → WeakMap KHÔNG đếm vào reference count           │ │
+│  │  → Chỉ strong ref mới tăng count                   │ │
+│  └────────────────────────────────────────────────────┘ │
+│                                                         │
+│  ┌────────────────────────────────────────────────────┐ │
+│  │  Khi obj = null:                                   │ │
+│  │                                                    │ │
+│  │  Reference Count = 0                               │ │
+│  │  → Không còn strong ref nào                        │ │
+│  │  → GC thu hồi object                               │ │
+│  │  → Entry WeakMap tự xóa                            │ │
+│  └────────────────────────────────────────────────────┘ │
+│                                                         │
+└─────────────────────────────────────────────────────────┘
+```
+
+#### So sánh Strong vs Weak trong Reference Counting
+
+| Trường hợp | Reference Count | GC thu hồi? | Entry WeakMap? |
+|------------|----------------|-------------|----------------|
+| `obj = {id:1}` + `wm.set(obj, data)` | Count = 1 (obj giữ strong ref) | ❌ Không | ✅ Entry tồn tại |
+| `obj = null` | Count = 0 | ✅ Có | ❌ Entry tự xóa |
+| `obj = {id:1}` + `wm.set(obj, data)` + `obj = null` | Count = 0 | ✅ Có | ❌ Entry tự xóa |
+| `wm.set(obj, {parent: obj})` | Count = 2 (obj + value giữ strong ref) | ❌ Không | ✅ Entry tồn tại |
+
+> **Tóm gọn 1 câu:** V8 chỉ đếm **strong reference** — WeakMap không tăng reference count cho key. Khi count = 0 → GC thu hồi → entry tự xóa.
+
+### Tại sao V8 chỉ cho phép object làm key?
+
+| Lý do | Giải thích |
+|-------|-----------|
+| **GC tracking** | V8 chỉ có thể theo dõi reference của object — primitive (string, number) không có reference tracking |
+| **Mark & Sweep** | V8 duyệt từ root → đánh dấu reachable object. Object key trong WeakMap được đánh dấu "weak" → không giữ strong ref |
+| **Privacy** | Object key → chỉ người có obj mới access được. Primitive key → ai cũng có thể đoán key, phá vỡ privacy |
+| **No iteration** | WeakMap không cho iterate → nếu key là primitive, việc không cho iterate sẽ vô nghĩa |
+
+### V8 Internal Implementation
+
+```js
+// Khi bạn tạo WeakMap, V8 làm gì bên trong:
+
+const wm = new WeakMap();  // V8 tạo internal map structure
+                           // → không allocate strong refs cho keys
+
+const obj = { id: 1 };
+wm.set(obj, 'secret');     // V8 lưu entry với weak reference
+                           // → key được đánh dấu là "weak"
+                           // → V8 không tăng reference count cho key
+
+// Khi obj còn được dùng:
+console.log(wm.get(obj));  // 'secret' → entry vẫn tồn tại
+
+// Khi obj bị bỏ tham chiếu:
+obj = null;                // Không còn ai tham chiếu
+
+// → V8 trong Mark phase phát hiện obj unreachable
+// → Sweep phase thu hồi obj
+// → Entry trong WeakMap tự bị xóa
+console.log(wm.get(obj));  // undefined
+```
+
+### Điểm khác biệt giữa Map và WeakMap trong V8
+
+| Tính năng | Map trong V8 | WeakMap trong V8 |
+|-----------|-------------|-----------------|
+| Key reference | Strong ref → GC không thu hồi | Weak ref → GC thu hồi khi key unreachable |
+| Memory lifecycle | Entry tồn tại cho đến khi `delete()` | Entry tự xóa khi key bị GC |
+| Internal structure | Dictionary lookup → fixed offset | Weak pointer → GC-friendly |
+| Iteration | ✅ `forEach()`, `keys()` | ❌ Không iterate |
+| Performance | Fast (hidden class + inline cache) | Slightly slower (weak pointer lookup) |
+
+> **Tóm gọn 1 câu:** V8 quản lý WeakMap bằng weak pointer — khi object key mất reference trong Mark phase, GC tự thu hồi cả entry trong WeakMap mà không cần bạn gọi `delete()`.
+
 ## Ghi chú: WeakRef & FinalizationRegistry
 
 Mục này giới thiệu hai "người họ hàng" của WeakMap trong gia đình weak reference — đọc để biết tồn tại, không cần dùng ngay.
