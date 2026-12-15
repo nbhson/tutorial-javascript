@@ -71,29 +71,14 @@ Mục này gom các tình huống BigInt là "bắt buộc" — đọc để nh�
 
 Mục này là phòng tập 6 ví dụ: từ giới hạn của Number đến sinh số ngẫu nhiên lớn — làm tuần tự để thấy BigInt "tỏa sáng" ở đâu.
 
-### Ví dụ 1: Giới hạn an toàn của Number vs BigInt
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-gioi-han-an-toan-cua.js`](examples/04-vi-du-1-gioi-han-an-toan-cua.js)
-
-### Ví dụ 2: Toán tử BigInt — quy tắc quan trọng
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-toan-tu-bigint-quy-tac.js`](examples/05-vi-du-2-toan-tu-bigint-quy-tac.js)
-
-### Ví dụ 3: So sánh `==` vs `===` với BigInt
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-so-sanh-vs-voi-bigint.js`](examples/06-vi-du-3-so-sanh-vs-voi-bigint.js)
-
-### Ví dụ 4: BigInt với JSON — bẫy serialize
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-bigint-voi-json-bay-serialize.js`](examples/07-vi-du-4-bigint-voi-json-bay-serialize.js)
-
-### Ví dụ 5: Tính giai thừa lớn — nơi BigInt tỏa sáng
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-tinh-giai-thua-lon-noi.js`](examples/08-vi-du-5-tinh-giai-thua-lon-noi.js)
-
-### Ví dụ 6: Ứng dụng thực tế — sinh số ngẫu nhiên lớn
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-ung-dung-thuc-te-sinh.js`](examples/09-vi-du-6-ung-dung-thuc-te-sinh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Giới hạn an toàn của Number vs BigInt | Khi nào number hết sức | [📄 `04-...cua.js`](examples/04-vi-du-1-gioi-han-an-toan-cua.js) |
+| 2 | Toán tử BigInt — quy tắc quan trọng | Không trộn với Number | [📄 `05-...tac.js`](examples/05-vi-du-2-toan-tu-bigint-quy-tac.js) |
+| 3 | So sánh `==` vs `===` với BigInt | Ép kiểu vs strict | [📄 `06-...int.js`](examples/06-vi-du-3-so-sanh-vs-voi-bigint.js) |
+| 4 | BigInt với JSON — bẫy serialize | TypeError khi stringify | [📄 `07-...ize.js`](examples/07-vi-du-4-bigint-voi-json-bay-serialize.js) |
+| 5 | Tính giai thừa lớn — nơi BigInt tỏa sáng | 20! chính xác tuyệt đối | [📄 `08-...noi.js`](examples/08-vi-du-5-tinh-giai-thua-lon-noi.js) |
+| 6 | Ứng dụng thực tế — sinh số ngẫu nhiên lớn | BigInt trong thực tế | [📄 `09-...sinh.js`](examples/09-vi-du-6-ung-dung-thuc-te-sinh.js) |
 
 ## 🔬 So sánh với alternatives
 

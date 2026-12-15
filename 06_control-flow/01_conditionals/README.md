@@ -71,26 +71,15 @@ Mục này kể 10 "sở trường" của bộ công cụ rẽ nhánh — từ �
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy kinh điển với rẽ nhánh: quên `break`, truthy/falsy ngầm, ternary lồng sâu, `else` thừa...
 
-1. **Quên `break` trong `switch`** — fall-through chạy tiếp các `case` phía sau, gây kết quả sai. Đây là lỗi kinh điển nhất.
-   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
-
-2. **`switch` dùng so sánh nghiêm ngặt `===`** — `"2"` (chuỗi) không khớp với `2` (số).
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-3. **`if (x)` kiểm tra truthy/falsy** — `0`, `""`, `null`, `NaN` đều falsy, không phải lúc nào cũng là `false`.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-4. **`else if` theo thứ tự** — nhánh đầu tiên đúng sẽ thắng, các nhánh sau dù đúng cũng bỏ qua. Sắp xếp sai điều kiện = kết quả sai.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-5. **Nếu đã `return` trong mọi nhánh** — không cần `else` — code dài dòng hơn mức cần.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-6. **Ternary lồng nhau quá nhiều** — khó đọc, khó bảo trì. Chuyển sang `if/else` khi logic phức tạp.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-7. **Side-effect trong nhánh ternary** — gây khó kiểm tra và bảo trì.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | **Quên `break` trong `switch`** — [📄 code](examples/04-bay-thuong-gap-han-che.js) | Fall-through chạy tiếp các `case` phía sau, gây kết quả sai — lỗi kinh điển nhất | Luôn thêm `break`; chỉ fall-through có chủ đích khi kèm comment |
+| 2 | **`switch` dùng so sánh nghiêm ngặt `===`** — [📄 code](examples/05-bay-thuong-gap-han-che.js) | `"2"` (chuỗi) không khớp với `2` (số) | Chuẩn hóa kiểu dữ liệu trước khi so sánh |
+| 3 | **`if (x)` kiểm tra truthy/falsy** — [📄 code](examples/06-bay-thuong-gap-han-che.js) | `0`, `""`, `null`, `NaN` đều falsy, không phải lúc nào cũng là `false` | So sánh tường minh (`x === 0`, `x !== null`) khi cần phân biệt |
+| 4 | **`else if` theo thứ tự** — [📄 code](examples/07-bay-thuong-gap-han-che.js) | Nhánh đầu tiên đúng sẽ thắng, các nhánh sau dù đúng cũng bỏ qua | Đặt điều kiện chặt nhất lên đầu chain |
+| 5 | **`else` thừa sau khi đã `return`** — [📄 code](examples/08-bay-thuong-gap-han-che.js) | Code dài dòng hơn mức cần thiết | Dùng guard clause, bỏ `else` khi mọi nhánh đã `return` |
+| 6 | **Ternary lồng nhau quá nhiều** — [📄 code](examples/09-bay-thuong-gap-han-che.js) | Khó đọc, khó bảo trì | Chuyển sang `if/else` khi logic phức tạp |
+| 7 | **Side-effect trong nhánh ternary** — [📄 code](examples/10-bay-thuong-gap-han-che.js) | Gây khó kiểm tra và bảo trì | Chỉ dùng ternary để chọn giá trị, không thực thi side-effect |
 
 > **Tóm gọn 1 câu:** Bẫy rẽ nhánh phần lớn là "quên phanh" (break) và "quên luật chơi" (`===` nghiêm ngặt, truthy/falsy ngầm) — hai chữ đó nhớ là tránh gần hết.
 
@@ -107,35 +96,18 @@ Mục này là "la bàn chọn cú pháp" — bốn tình huống tiêu biểu, 
 
 Mục này là "phòng tập 10 bài" — từ if/switch/ternary cơ bản tới guard clause, case gộp chung và object lookup.
 
-### Ví dụ 1: `if...else if...else` cơ bản (file `1_if.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-if-else-if-else-co.js`](examples/11-vi-du-1-if-else-if-else-co.js)
-
-### Ví dụ 2: `switch...case` (file `2_switch-case.js`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-switch-case-file-2-switch.js`](examples/12-vi-du-2-switch-case-file-2-switch.js)
-
-### Ví dụ 3: Ternary — toán tử ba ngôi (file `3_toan-tu-3-ngoi.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-ternary-toan-tu-ba-ngoi.js`](examples/13-vi-du-3-ternary-toan-tu-ba-ngoi.js)
-
-### Ví dụ 4: Ternary trong app.js (file `03_ternary/app.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-ternary-trong-app-js-file.js`](examples/14-vi-du-4-ternary-trong-app-js-file.js)
-
-### Ví dụ 5: Switch với nhiều case gộp chung (fall-through có chủ đích)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-switch-voi-nhieu-case-gop.js`](examples/15-vi-du-5-switch-voi-nhieu-case-gop.js)
-
-### Ví dụ 6: If với guard clause — tránh else lồng
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-if-voi-guard-clause-tranh.js`](examples/16-vi-du-6-if-voi-guard-clause-tranh.js)
-
-### Ví dụ 7: Ternary chọn UI component
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-ternary-chon-ui-component.js`](examples/17-vi-du-7-ternary-chon-ui-component.js)
-
-### Ví dụ 8: If kết hợp && || — điều kiện phức tạp
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-if-ket-hop-ieu-kien.js`](examples/18-vi-du-8-if-ket-hop-ieu-kien.js)
-
-### Ví dụ 9: Switch thay thế if-chain dài
-> 📄 **Code ví dụ:** [`examples/19-vi-du-9-switch-thay-the-if-chain.js`](examples/19-vi-du-9-switch-thay-the-if-chain.js)
-
-### Ví dụ 10: Ternary trong function return
-> 📄 **Code ví dụ:** [`examples/20-vi-du-10-ternary-trong-function-return.js`](examples/20-vi-du-10-ternary-trong-function-return.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | `if...else if...else` cơ bản (file `1_if.js`) | Chuỗi if/else if/else — nhánh đầu tiên đúng sẽ thắng | [📄 `11-...else.js`](examples/11-vi-du-1-if-else-if-else-co.js) |
+| 2 | `switch...case` (file `2_switch-case.js`) | switch/case cho các giá trị rời rạc | [📄 `12-...witch.js`](examples/12-vi-du-2-switch-case-file-2-switch.js) |
+| 3 | Ternary — toán tử ba ngôi (file `3_toan-tu-3-ngoi.js`) | Toán tử ba ngôi chọn 1 trong 2 giá trị | [📄 `13-...ngoi.js`](examples/13-vi-du-3-ternary-toan-tu-ba-ngoi.js) |
+| 4 | Ternary trong app.js (file `03_ternary/app.js`) | Ternary dùng trong app.js chạy browser | [📄 `14-...file.js`](examples/14-vi-du-4-ternary-trong-app-js-file.js) |
+| 5 | Switch với nhiều case gộp chung (fall-through có chủ đích) | Gộp nhiều case cùng hành vi — fall-through có chủ đích | [📄 `15-...gop.js`](examples/15-vi-du-5-switch-voi-nhieu-case-gop.js) |
+| 6 | If với guard clause — tránh else lồng | Guard clause return sớm, tránh else lồng nhau | [📄 `16-...tranh.js`](examples/16-vi-du-6-if-voi-guard-clause-tranh.js) |
+| 7 | Ternary chọn UI component | Ternary chọn UI component theo điều kiện | [📄 `17-...nent.js`](examples/17-vi-du-7-ternary-chon-ui-component.js) |
+| 8 | If kết hợp && \|\| — điều kiện phức tạp | if kết hợp `&&` `\|\|` cho điều kiện phức tạp | [📄 `18-...kien.js`](examples/18-vi-du-8-if-ket-hop-ieu-kien.js) |
+| 9 | Switch thay thế if-chain dài | switch thay thế if-chain dài cho giá trị cố định | [📄 `19-...chain.js`](examples/19-vi-du-9-switch-thay-the-if-chain.js) |
+| 10 | Ternary trong function return | Ternary làm giá trị trả về của function | [📄 `20-...turn.js`](examples/20-vi-du-10-ternary-trong-function-return.js) |
 
 ## 🔬 So sánh với alternatives
 

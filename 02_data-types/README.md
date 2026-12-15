@@ -127,25 +127,13 @@ Mục này ánh xạ 7 nhu cầu thật sang đúng kiểu dữ liệu/công c�
 
 5 ví dụ đi từ "điểm danh 8 kiểu" tới "kiểm tra kiểu an toàn" — nên chạy song song với lý thuyết phía trên.
 
-### Ví dụ 1: 8 kiểu dữ liệu với typeof
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-8-kieu-du-lieu-voi.js`](examples/02-vi-du-1-8-kieu-du-lieu-voi.js)
-
-### Ví dụ 2: Value vs Reference — sự khác biệt quan trọng nhất
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-value-vs-reference-su-khac.js`](examples/03-vi-du-2-value-vs-reference-su-khac.js)
-
-### Ví dụ 3: Ép kiểu ngầm định (coercion)
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-ep-kieu-ngam-inh-coercion.js`](examples/04-vi-du-3-ep-kieu-ngam-inh-coercion.js)
-
-### Ví dụ 4: Truthy/Falsy — 8 giá trị falsy
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-truthy-falsy-8-gia-tri.js`](examples/05-vi-du-4-truthy-falsy-8-gia-tri.js)
-
-### Ví dụ 5: Kiểm tra kiểu an toàn
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-kiem-tra-kieu-an-toan.js`](examples/06-vi-du-5-kiem-tra-kieu-an-toan.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | 8 kiểu dữ liệu với typeof | Điểm danh toàn diện kiểu dữ liệu | [📄 `02-...voi.js`](examples/02-vi-du-1-8-kieu-du-lieu-voi.js) |
+| 2 | Value vs Reference | Sự khác biệt quan trọng nhất | [📄 `03-...su-khac.js`](examples/03-vi-du-2-value-vs-reference-su-khac.js) |
+| 3 | Ép kiểu ngầm định (coercion) | Cơ chế JS tự đổi kiểu | [📄 `04-...coercion.js`](examples/04-vi-du-3-ep-kieu-ngam-inh-coercion.js) |
+| 4 | Truthy/Falsy — 8 giá trị falsy | Danh sách 8 giá trị falsy | [📄 `05-...gia-tri.js`](examples/05-vi-du-4-truthy-falsy-8-gia-tri.js) |
+| 5 | Kiểm tra kiểu an toàn | typeof + isArray + toString.call | [📄 `06-...an-toan.js`](examples/06-vi-du-5-kiem-tra-kieu-an-toan.js) |
 
 ## 🔬 So sánh với alternatives
 

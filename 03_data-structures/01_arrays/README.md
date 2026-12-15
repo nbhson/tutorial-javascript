@@ -52,20 +52,13 @@ Mục này điểm 6 siêu năng lực của Array — từ rich API cho tới k
 
 Mục này là 5 bẫy kinh điển, mỗi bẫy có file demo kèm theo — bẫy 1 và 3 hay gặp nhất khi mới học.
 
-### Bẫy 1: mutating method trả về mới
-> 📄 **Code ví dụ:** [`examples/02-bay-1-mutating-method-tra-ve-moi.js`](examples/02-bay-1-mutating-method-tra-ve-moi.js)
-
-### Bẫy 2: splice trả về phần tử bị xóa
-> 📄 **Code ví dụ:** [`examples/03-bay-2-splice-tra-ve-phan-tu-bi.js`](examples/03-bay-2-splice-tra-ve-phan-tu-bi.js)
-
-### Bẫy 3: forEach không thể break
-> 📄 **Code ví dụ:** [`examples/04-bay-3-foreach-khong-the-break.js`](examples/04-bay-3-foreach-khong-the-break.js)
-
-### Bẫy 4: sparse array với delete
-> 📄 **Code ví dụ:** [`examples/05-bay-4-sparse-array-voi-delete.js`](examples/05-bay-4-sparse-array-voi-delete.js)
-
-### Bẫy 5: map create holes
-> 📄 **Code ví dụ:** [`examples/06-bay-5-map-create-holes.js`](examples/06-bay-5-map-create-holes.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Mutating method trả về mới | slice/concat/map trả về mảng MỚI, mảng gốc không đổi | Dùng giá trị trả về, đừng giả định mảng gốc bị thay đổi ([demo](examples/02-bay-1-mutating-method-tra-ve-moi.js)) |
+| 2 | splice trả về phần tử bị xóa | splice trả về mảng các phần tử ĐÃ XÓA, không phải mảng còn lại | Gán kết quả vào biến nếu cần các phần tử bị xóa ([demo](examples/03-bay-2-splice-tra-ve-phan-tu-bi.js)) |
+| 3 | forEach không thể break | break/return trong forEach không dừng vòng lặp | Dùng for...of, hoặc findIndex/some/every khi cần dừng sớm ([demo](examples/04-bay-3-foreach-khong-the-break.js)) |
+| 4 | Sparse array với delete | delete tạo "hole" (undefined), length không giảm | Dùng splice hoặc filter để xóa phần tử thật ([demo](examples/05-bay-4-sparse-array-voi-delete.js)) |
+| 5 | map create holes | map bỏ qua hole của sparse array, tạo hole trong kết quả | Tránh sparse array; dùng fill/Array.from để khởi tạo đủ ([demo](examples/06-bay-5-map-create-holes.js)) |
 
 ## 💡 Khi nào dùng Array
 
@@ -83,14 +76,11 @@ Mục này là "tờ khai nhân khẩu" của Array: 5 tình huống nó là l�
 
 3 ví dụ là 3 "kèo thực chiến" của Array: transform pipeline, stack/queue, và flat map.
 
-### Transform pipeline
-> 📄 **Code ví dụ:** [`examples/07-transform-pipeline.js`](examples/07-transform-pipeline.js)
-
-### Stack/Queue pattern
-> 📄 **Code ví dụ:** [`examples/08-stack-queue-pattern.js`](examples/08-stack-queue-pattern.js)
-
-### Flat map
-> 📄 **Code ví dụ:** [`examples/09-flat-map.js`](examples/09-flat-map.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Transform pipeline | Chain map → filter → reduce để biến đổi dữ liệu qua nhiều bước | [📄 `07-...line.js`](examples/07-transform-pipeline.js) |
+| 2 | Stack/Queue pattern | Mô phỏng stack (push/pop) và queue (push/shift) bằng array | [📄 `08-...tern.js`](examples/08-stack-queue-pattern.js) |
+| 3 | Flat map | Làm phẳng mảng lồng nhau bằng map kết hợp flat | [📄 `09-...map.js`](examples/09-flat-map.js) |
 
 ## 🔬 Performance
 

@@ -110,29 +110,14 @@ Mục này là "cẩm nang kiểm tra rỗng" — đọc để chọn đúng pat
 
 Mục này là phòng tập 6 ví dụ: từ so sánh null/undefined đến pattern hiện đại `?.` + `??` — làm tuần tự để rèn "trực giác rỗng".
 
-### Ví dụ 1: So sánh null và undefined
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-so-sanh-null-va-undefined.js`](examples/06-vi-du-1-so-sanh-null-va-undefined.js)
-
-### Ví dụ 2: Truthy/Falsy — bảng đầy đủ
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-truthy-falsy-bang-ay-u.js`](examples/07-vi-du-2-truthy-falsy-bang-ay-u.js)
-
-### Ví dụ 3: Bẫy falsy — mảng rỗng và object rỗng
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-bay-falsy-mang-rong-va.js`](examples/08-vi-du-3-bay-falsy-mang-rong-va.js)
-
-### Ví dụ 4: Default values — các pattern
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-default-values-cac-pattern.js`](examples/09-vi-du-4-default-values-cac-pattern.js)
-
-### Ví dụ 5: Ứng dụng thực tế — validate input
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-ung-dung-thuc-te-validate.js`](examples/10-vi-du-5-ung-dung-thuc-te-validate.js)
-
-### Ví dụ 6: Optional chaining + nullish coalescing — pattern hiện đại
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-optional-chaining-nullish-coalescing-pattern.js`](examples/11-vi-du-6-optional-chaining-nullish-coalescing-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | So sánh null và undefined | Phân biệt "chưa có" (engine) vs "không có" (cố ý) | [📄 `06-...ned.js`](examples/06-vi-du-1-so-sanh-null-va-undefined.js) |
+| 2 | Truthy/Falsy — bảng đầy đủ | 8 giá trị falsy và mọi giá trị còn lại đều truthy | [📄 `07-...y-u.js`](examples/07-vi-du-2-truthy-falsy-bang-ay-u.js) |
+| 3 | Bẫy falsy — mảng rỗng và object rỗng | `[]` và `{}` vẫn truthy — cú lừa kinh điển khi kiểm tra rỗng | [📄 `08-...g-va.js`](examples/08-vi-du-3-bay-falsy-mang-rong-va.js) |
+| 4 | Default values — các pattern | Gán giá trị mặc định an toàn cho null/undefined | [📄 `09-...rtern.js`](examples/09-vi-du-4-default-values-cac-pattern.js) |
+| 5 | Ứng dụng thực tế — validate input | Kiểm tra rỗng trong validation thực tế | [📄 `10-...date.js`](examples/10-vi-du-5-ung-dung-thuc-te-validate.js) |
+| 6 | Optional chaining + nullish coalescing — pattern hiện đại | Kết hợp `?.` và `??` theo cách hiện đại (ES2020) | [📄 `11-...rtern.js`](examples/11-vi-du-6-optional-chaining-nullish-coalescing-pattern.js) |
 
 ## 🔬 So sánh với alternatives
 

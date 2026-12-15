@@ -117,21 +117,12 @@ Mục này là "menu gọi món nhanh": 7 nhu cầu thực tế và built-in obj
 
 4 ví dụ tương ứng 4 bài con của nhóm — mỗi cái là "mở cửa" một ngăn tủ.
 
-### Ví dụ 1: Math namespace — no constructor
-
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-math-namespace-no-constructor.js`](examples/01-vi-du-1-math-namespace-no-constructor.js)
-
-### Ví dụ 2: Date — timestamp and formatting
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-date-timestamp-and-formatting.js`](examples/02-vi-du-2-date-timestamp-and-formatting.js)
-
-### Ví dụ 3: RegExp — pattern matching
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-regexp-pattern-matching.js`](examples/03-vi-du-3-regexp-pattern-matching.js)
-
-### Ví dụ 4: Error — throw and catch
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-error-throw-and-catch.js`](examples/04-vi-du-4-error-throw-and-catch.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Math namespace — no constructor | Math là namespace không có constructor — dùng `Math.PI`, `Math.max()` | [📄 `01-...tor.js`](examples/01-vi-du-1-math-namespace-no-constructor.js) |
+| 2 | Date — timestamp and formatting | Timestamp, format và tính toán ngày tháng với Date | [📄 `02-...ting.js`](examples/02-vi-du-2-date-timestamp-and-formatting.js) |
+| 3 | RegExp — pattern matching | Pattern matching và validation với RegExp | [📄 `03-...hing.js`](examples/03-vi-du-3-regexp-pattern-matching.js) |
+| 4 | Error — throw and catch | throw/catch và các Error subclass | [📄 `04-...atch.js`](examples/04-vi-du-4-error-throw-and-catch.js) |
 
 ## 🔬 So sánh với alternatives
 

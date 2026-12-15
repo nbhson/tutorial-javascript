@@ -83,21 +83,12 @@ Mục này kể "sở trường" của `Object.is` — đọc để biết nó �
 
 Mục này là "ghi chú từ hiện trường" — 4 bẫy khi dùng `Object.is`, từ hiệu năng cho tới kỳ vọng sai về Set/Map.
 
-### Bẫy 1: Hiệu năng
-
-> 📄 **Code ví dụ:** [`examples/03-bay-1-hieu-nang.js`](examples/03-bay-1-hieu-nang.js)
-
-### Bẫy 2: Không so sánh được object cấu trúc
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-khong-so-sanh-uoc-object-cau.js`](examples/04-bay-2-khong-so-sanh-uoc-object-cau.js)
-
-### Bẫy 3: Không tự unwrap Promise
-
-> 📄 **Code ví dụ:** [`examples/05-bay-3-khong-tu-unwrap-promise.js`](examples/05-bay-3-khong-tu-unwrap-promise.js)
-
-### Bẫy 4: Kỳ vọng sai về Set/Map
-
-> 📄 **Code ví dụ:** [`examples/06-bay-4-ky-vong-sai-ve-set-map.js`](examples/06-bay-4-ky-vong-sai-ve-set-map.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Hiệu năng | `Object.is` chậm hơn `===` ~2x do function call overhead | Chỉ dùng khi cần SameValue semantics, không dùng trong hot path — [📄 `03-...nang.js`](examples/03-bay-1-hieu-nang.js) |
+| 2 | Không so sánh được object cấu trúc | `Object.is({a:1}, {a:1})` → `false` vì khác reference | Dùng deep equality library (lodash `isEqual`) cho structural comparison — [📄 `04-... cau.js`](examples/04-bay-2-khong-so-sanh-uoc-object-cau.js) |
+| 3 | Không tự unwrap Promise | `Object.is(p1, p2)` với 2 Promise cùng resolve(1) vẫn `false` — so sánh chính object promise | Await/giải quyết giá trị trước rồi mới so sánh — [📄 `05-... se.js`](examples/05-bay-3-khong-tu-unwrap-promise.js) |
+| 4 | Kỳ vọng sai về Set/Map | Map/Set dùng SameValueZero: `-0` và `+0` là CÙNG một key, khác `Object.is` | Nhớ rằng Map/Set chỉ lệch `Object.is` đúng một điểm này (±0) — [📄 `06-...map.js`](examples/06-bay-4-ky-vong-sai-ve-set-map.js) |
 
 > **Tóm gọn 1 câu:** `Object.is` mạnh về so sánh giá trị đặc biệt (NaN, ±0) nhưng không phải "phép so sánh vạn năng" — object cấu trúc và Promise vẫn ngoài tầm với.
 
@@ -118,27 +109,13 @@ Mục này là "bảng chỉ dẫn" — liệt kê đúng những tình huống 
 
 Mục này là "phòng triển lãm" — 4 ví dụ đời thực từ React, Map cho tới tính toán tài chính, cho thấy ±0 và NaN hiện diện ngay trong công việc hằng ngày.
 
-### React dùng Object.is cho memoization
-
-> 📄 **Code ví dụ:** [`examples/07-react-dung-object-is-cho-memoization.js`](examples/07-react-dung-object-is-cho-memoization.js)
-
-Đây chính là lý do `Object.is` được nhắc trong tài liệu React: `useMemo`, `memo`, `useEffect` dependency so sánh bằng hàm `is` này. Hệ quả thực tế:
-
-> 📄 **Code ví dụ:** [`examples/08-react-dung-object-is-cho-memoization.js`](examples/08-react-dung-object-is-cho-memoization.js)
-
-### Map với NaN key
-
-> 📄 **Code ví dụ:** [`examples/09-map-voi-nan-key.js`](examples/09-map-voi-nan-key.js)
-
-### Phân biệt -0 và +0 trong tính toán
-
-> 📄 **Code ví dụ:** [`examples/10-phan-biet-0-va-0-trong-tinh-toan.js`](examples/10-phan-biet-0-va-0-trong-tinh-toan.js)
-
-Ứng dụng thực tế của việc phân biệt ±0: định dạng số tài chính (hiển thị `-$0.00` cho khoản nợ bằng 0), phát hiện hướng di chuyển (vận tốc -0 nghĩa là đang giảm tốc), vẽ biểu đồ (góc quay -0° và 0° khác chiều animation).
-
-### Kiểm tra -0/NaN một cách tường minh
-
-> 📄 **Code ví dụ:** [`examples/11-kiem-tra-0-nan-mot-cach-tuong-minh.js`](examples/11-kiem-tra-0-nan-mot-cach-tuong-minh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | React dùng Object.is cho memoization | Hàm `is` nội bộ của React (`useMemo`, `memo`, `useEffect`) tương đương `Object.is` | [📄 `07-...tion.js`](examples/07-react-dung-object-is-cho-memoization.js) |
+| 2 | React dùng Object.is cho memoization (hệ quả) | `setCount(-0)` rồi `setCount(0)` vẫn re-render vì `Object.is(-0, 0)` = false | [📄 `08-...tion.js`](examples/08-react-dung-object-is-cho-memoization.js) |
+| 3 | Map với NaN key | `Map.set(NaN, x)` rồi `get(NaN)` hoạt động vì Map dùng SameValue — object thường ép key thành string `"NaN"` | [📄 `09-...key.js`](examples/09-map-voi-nan-key.js) |
+| 4 | Phân biệt -0 và +0 trong tính toán | Normalize góc trong graphics, in `-0` cho tài chính — ±0 khác chiều animation | [📄 `10-...toan.js`](examples/10-phan-biet-0-va-0-trong-tinh-toan.js) |
+| 5 | Kiểm tra -0/NaN một cách tường minh | `Object.is` là cách duy nhất phát hiện `-0`; so sánh `Number.isNaN` với `isNaN` global | [📄 `11-...minh.js`](examples/11-kiem-tra-0-nan-mot-cach-tuong-minh.js) |
 
 ## 🔬 So sánh các thuật toán so sánh
 

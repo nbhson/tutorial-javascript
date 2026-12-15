@@ -75,28 +75,18 @@ Mục này tóm lại vì sao chương này đáng học kỹ — nó là nền 
 
 Mục này là "bản đồ mìn" của toán tử JS — đọc một lượt để biết chỗ nào dễ sảy chân, đặc biệt là `==` và precedence.
 
-1. **`==` dễ gây lỗi ngầm do tự ép kiểu** — ưu tiên `===` / `!==` trong mọi trường hợp.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`==` dễ gây lỗi ngầm do tự ép kiểu** | `"" == 0` là `true`, `null == undefined` là `true` | Ưu tiên `===` / `!==` trong mọi trường hợp |
+| 2 | **Prefix (`++i`) và postfix (`i++`) khác nhau trong biểu thức** | `++i` trả giá trị tăng rồi, `i++` trả giá trị cũ | Tránh trộn lẫn trong cùng biểu thức |
+| 3 | **BigInt không trộn được với Number** | `1n + 1` → `TypeError` | Ép kiểu tường minh: `BigInt(1) + 1n` |
+| 4 | **Bitwise chỉ hoạt động trên số 32-bit** | Số lớn bị cắt cụt, kết quả bất ngờ | Kiểm tra giới hạn 32-bit trước khi dùng bitwise |
+| 5 | **`typeof null` trả về `"object"`** | Bug lịch sử của JavaScript | Dùng `=== null` để kiểm tra null |
+| 6 | **Thứ tự operator precedence** | `+` ưu tiên cao hơn `===`, thiếu `()` gây hiểu sai | Thêm `()` để làm rõ ý đồ |
+| 7 | **`delete` chỉ xóa property của object** | Không xóa biến, không xóa phần tử mảng an toàn | Dùng `delete obj.key`; với mảng dùng `splice` |
+| 8 | **`eval()` chạy mã động** | Nguy hiểm (code injection) và chậm | Hạn chế tối đa, tìm cách thay thế |
 
-2. **Prefix (`++i`) và postfix (`i++`) cho kết quả khác nhau khi nằm trong biểu thức**.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-3. **BigInt không trộn được với Number** trong cùng phép toán — lỗi `TypeError`.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-4. **Bitwise chỉ hoạt động trên số 32-bit** — kết quả có thể gây bất ngờ với số lớn.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-5. **`typeof null` trả về `"object"`** — lỗi lịch sử của JavaScript, đừng dùng để kiểm tra null.
-   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
-
-6. **Thứ tự operator precedence** — `+` ưu tiên cao hơn `===`, cần `()` rõ ràng.
-   > 📄 **Code ví dụ:** [`examples/15-bay-thuong-gap-han-che.js`](examples/15-bay-thuong-gap-han-che.js)
-
-7. **`delete` chỉ xóa property của object**, không xóa biến.
-   > 📄 **Code ví dụ:** [`examples/16-bay-thuong-gap-han-che.js`](examples/16-bay-thuong-gap-han-che.js)
-
-8. **`eval()` chạy mã động** — nguy hiểm (code injection) và chậm — hạn chế tối đa.
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/10-bay-thuong-gap-han-che.js) · [Bẫy 2](examples/11-bay-thuong-gap-han-che.js) · [Bẫy 3](examples/12-bay-thuong-gap-han-che.js) · [Bẫy 4](examples/13-bay-thuong-gap-han-che.js) · [Bẫy 5](examples/14-bay-thuong-gap-han-che.js) · [Bẫy 6](examples/15-bay-thuong-gap-han-che.js) · [Bẫy 7](examples/16-bay-thuong-gap-han-che.js)
 
 > **Tóm gọn 1 câu:** Bẫy nguy hiểm nhất đến từ sự "tự động": `==` tự ép kiểu, prefix/postfix tự đổi giá trị — dùng `===` và thêm `()` là tránh được phần lớn.
 
@@ -119,35 +109,18 @@ Mục này là thực đơn tình huống thực tế — gần như dòng code 
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là ôn được toàn bộ nhóm toán tử trong chương.
 
-### Ví dụ 1: Arithmetic + String coercion (file `1_toan-tu-so-hoc.js`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-1-arithmetic-string-coercion-file-1.js`](examples/17-vi-du-1-arithmetic-string-coercion-file-1.js)
-
-### Ví dụ 2: Comparison — `==` vs `===` (file `4_toan-tu-so-sanh.js`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-2-comparison-vs-file-4-toan.js`](examples/18-vi-du-2-comparison-vs-file-4-toan.js)
-
-### Ví dụ 3: Prefix vs Postfix (file `6_toan-tu-prefix-postfix.js`)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-3-prefix-vs-postfix-file-6.js`](examples/19-vi-du-3-prefix-vs-postfix-file-6.js)
-
-### Ví dụ 4: Bitwise — bit flags (file `app.js` trong `02_bitwise/`)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-4-bitwise-bit-flags-file-app.js`](examples/20-vi-du-4-bitwise-bit-flags-file-app.js)
-
-### Ví dụ 5: BigInt — số nguyên chính xác (file `app.js` trong `03_bigint-operators/`)
-> 📄 **Code ví dụ:** [`examples/21-vi-du-5-bigint-so-nguyen-chinh-xac.js`](examples/21-vi-du-5-bigint-so-nguyen-chinh-xac.js)
-
-### Ví dụ 6: Comma operator (file `app.js` trong `04_comma/`)
-> 📄 **Code ví dụ:** [`examples/22-vi-du-6-comma-operator-file-app-js.js`](examples/22-vi-du-6-comma-operator-file-app-js.js)
-
-### Ví dụ 7: Unary operators (file `app.js` trong `05_unary/`)
-> 📄 **Code ví dụ:** [`examples/23-vi-du-7-unary-operators-file-app-js.js`](examples/23-vi-du-7-unary-operators-file-app-js.js)
-
-### Ví dụ 8: String operators (file `app.js` trong `06_string-operators/`)
-> 📄 **Code ví dụ:** [`examples/24-vi-du-8-string-operators-file-app-js.js`](examples/24-vi-du-8-string-operators-file-app-js.js)
-
-### Ví dụ 9: Logical operators — short-circuit evaluation
-> 📄 **Code ví dụ:** [`examples/25-vi-du-9-logical-operators-short-circuit-evaluation.js`](examples/25-vi-du-9-logical-operators-short-circuit-evaluation.js)
-
-### Ví dụ 10: Operator precedence — dùng `()` để rõ ràng
-> 📄 **Code ví dụ:** [`examples/26-vi-du-10-operator-precedence-dung-e-ro.js`](examples/26-vi-du-10-operator-precedence-dung-e-ro.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Arithmetic + String coercion | Số cộng chuỗi — JS tự ép kiểu | [📄 `17-...1.js`](examples/17-vi-du-1-arithmetic-string-coercion-file-1.js) |
+| 2 | Comparison — `==` vs `===` | Khác biệt ép kiểu ngầm | [📄 `18-...4-toan.js`](examples/18-vi-du-2-comparison-vs-file-4-toan.js) |
+| 3 | Prefix vs Postfix | `++i` vs `i++` trong biểu thức | [📄 `19-...6.js`](examples/19-vi-du-3-prefix-vs-postfix-file-6.js) |
+| 4 | Bitwise — bit flags | Cờ trạng thái bằng phép toán bit | [📄 `20-...app.js`](examples/20-vi-du-4-bitwise-bit-flags-file-app.js) |
+| 5 | BigInt — số nguyên chính xác | Vượt `Number.MAX_SAFE_INTEGER` | [📄 `21-...xac.js`](examples/21-vi-du-5-bigint-so-nguyen-chinh-xac.js) |
+| 6 | Comma operator | Dấu phẩy trong expression | [📄 `22-...js.js`](examples/22-vi-du-6-comma-operator-file-app-js.js) |
+| 7 | Unary operators | `typeof`, `void`, `delete`, `!` | [📄 `23-...js.js`](examples/23-vi-du-7-unary-operators-file-app-js.js) |
+| 8 | String operators | `+`, `+=`, template literal | [📄 `24-...js.js`](examples/24-vi-du-8-string-operators-file-app-js.js) |
+| 9 | Logical operators — short-circuit | `&&`, `\|\|`, `??` dừng sớm | [📄 `25-...uation.js`](examples/25-vi-du-9-logical-operators-short-circuit-evaluation.js) |
+| 10 | Operator precedence — dùng `()` | Làm rõ thứ tự tính toán | [📄 `26-...ro.js`](examples/26-vi-du-10-operator-precedence-dung-e-ro.js) |
 
 > **Tóm gọn 1 câu:** 10 ví dụ là 10 lần "tập cờ lê": từ phép số học đến precedence — mỗi bài củng cố một nhóm toán tử.
 

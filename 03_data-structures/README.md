@@ -67,17 +67,14 @@ Mục này tóm tắt "sở trường" của từng cấu trúc — đọc để
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 4 bẫy kinh điển mà người mới hay dính, kèm code ví dụ để bạn nhìn thấy lỗi ngay mà không phải tự va.
 
-### Bẫy 1: Array không phải Map
-> 📄 **Code ví dụ:** [`examples/01-bay-1-array-khong-phai-map.js`](examples/01-bay-1-array-khong-phai-map.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Array không phải Map** | Dùng array làm "từ điển" key→value, lookup O(n) và mất thứ tự key | Dùng `Map` khi cần key bất kỳ, tra cứu nhanh |
+| 2 | **Map vs Object key type** | Object chỉ nhận string/symbol key; Map nhận mọi type | Chọn `Map` khi key là object/number, `Object` khi key là string |
+| 3 | **WeakMap key phải là object** | `new WeakMap().set("key", 1)` → `TypeError` | Chỉ dùng object/symbol làm key cho WeakMap |
+| 4 | **JSON không serialize được** | `JSON.stringify(fn)` mất function, `undefined`, circular → lỗi | Kiểm tra dữ liệu trước khi stringify, dùng replacer |
 
-### Bẫy 2: Map vs Object key type
-> 📄 **Code ví dụ:** [`examples/02-bay-2-map-vs-object-key-type.js`](examples/02-bay-2-map-vs-object-key-type.js)
-
-### Bẫy 3: WeakMap key phải là object
-> 📄 **Code ví dụ:** [`examples/03-bay-3-weakmap-key-phai-la-object.js`](examples/03-bay-3-weakmap-key-phai-la-object.js)
-
-### Bẫy 4: JSON không serialize được
-> 📄 **Code ví dụ:** [`examples/04-bay-4-json-khong-serialize-uoc.js`](examples/04-bay-4-json-khong-serialize-uoc.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-array-khong-phai-map.js) · [Bẫy 2](examples/02-bay-2-map-vs-object-key-type.js) · [Bẫy 3](examples/03-bay-3-weakmap-key-phai-la-object.js) · [Bẫy 4](examples/04-bay-4-json-khong-serialize-uoc.js)
 
 > **Tóm gọn 1 câu:** 4 bẫy này đều chung cội nguồn: dùng cấu trúc này với cách nghĩ của cấu trúc kia — nhớ đúng "loại tủ" thì khỏi dính bẫy.
 
@@ -122,20 +119,13 @@ Mục này đi sâu từng cấu trúc một — mỗi em có mục "khi cần" 
 
 Mục này là "phòng tập thực chiến" — mỗi cấu trúc một ví dụ demo, mở file code kèm theo để chạy và tự tay sửa.
 
-### Array — basic operations
-> 📄 **Code ví dụ:** [`examples/05-array-basic-operations.js`](examples/05-array-basic-operations.js)
-
-### Map — với object keys
-> 📄 **Code ví dụ:** [`examples/06-map-voi-object-keys.js`](examples/06-map-voi-object-keys.js)
-
-### Set — deduplication
-> 📄 **Code ví dụ:** [`examples/07-set-deduplication.js`](examples/07-set-deduplication.js)
-
-### TypedArray — binary ops
-> 📄 **Code ví dụ:** [`examples/08-typedarray-binary-ops.js`](examples/08-typedarray-binary-ops.js)
-
-### JSON — serialization
-> 📄 **Code ví dụ:** [`examples/09-json-serialization.js`](examples/09-json-serialization.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Array — basic operations | Các thao tác cơ bản với mảng | [📄 `05-...operations.js`](examples/05-array-basic-operations.js) |
+| 2 | Map — với object keys | Map dùng object làm key | [📄 `06-...keys.js`](examples/06-map-voi-object-keys.js) |
+| 3 | Set — deduplication | Loại bỏ phần tử trùng | [📄 `07-...deduplication.js`](examples/07-set-deduplication.js) |
+| 4 | TypedArray — binary ops | Xử lý dữ liệu nhị phân | [📄 `08-...binary-ops.js`](examples/08-typedarray-binary-ops.js) |
+| 5 | JSON — serialization | Stringify/parse và edge cases | [📄 `09-...serialization.js`](examples/09-json-serialization.js) |
 
 ## 🔬 Performance Comparison
 

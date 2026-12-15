@@ -91,28 +91,18 @@ Mục này tóm lại vì sao chương hàm này đáng học kỹ — nó là x
 
 Mục này là "bản đồ mìn" chung của chương — đọc để biết bẫy nào thuộc cách khai báo nào, bẫy nào thuộc pattern nào.
 
-1. **Function declaration được hoisted** (dùng được trước khi khai báo), còn function expression và arrow thì **không**.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Function declaration được hoisted, expression/arrow thì không** | Dùng function expression trước khai báo → `TypeError` | Gọi declaration sau khai báo được; expression phải khai báo trước |
+| 2 | **Arrow function không có `this`, `arguments` riêng** | Không dùng làm constructor, `this` kế thừa ngoài | Đọc kỹ `03_arrow-functions` trước khi áp dụng |
+| 3 | **Callback dễ dẫn tới "callback hell"** | Lồng nhau quá sâu, khó đọc khó bảo trì | Tổ chức tốt, dùng Promise/async sau này |
+| 4 | **Đệ quy cần base case rõ ràng** | Thiếu base case → tràn bộ nhớ (stack overflow) | Luôn viết base case trước, kiểm tra bằng đầu vào nhỏ |
+| 5 | **`arguments` chỉ có trong hàm thường** | Arrow function không có `arguments` riêng | Dùng rest parameter `(...args)` cho arrow |
+| 6 | **Default parameter chỉ áp dụng cho `undefined`** | `null` và `0` không kích hoạt default | Kiểm tra tường minh khi cần bắt cả `null` |
+| 7 | **Rest parameter phải nằm cuối cùng** | `function f(...args, last)` là SyntaxError | Đặt `...args` ở vị trí cuối danh sách tham số |
+| 8 | **Top-level `03_this-and-binding` chưa có thư mục riêng** | Kiến thức `this` chỉ đề cập sơ bộ trong repo này | Xem thêm `03_arrow-functions` và `01_strict-mode` |
 
-2. **Arrow function không có `this`, `arguments` riêng**, không dùng làm constructor — đọc kỹ `03_arrow-functions` trước khi áp dụng.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-3. **Callback dễ dẫn tới "callback hell"** (lồng nhau quá sâu) nếu không tổ chức tốt — gợi ý dùng Promise/async sau này.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-4. **Đệ quy cần base case rõ ràng** — nếu không sẽ tràn bộ nhớ (stack overflow).
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-5. **`arguments` chỉ có trong hàm thường**, không có trong arrow function — arrow kế thừa `arguments` của scope ngoài.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-6. **Default parameter chỉ áp dụng cho `undefined`**, không áp dụng cho `null` hay `0`.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-7. **Rest parameter phải nằm cuối cùng** — `function f(...args, last)` là SyntaxError.
-   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
-
-8. **Top-level `03_this-and-binding` trong roadmap.sh chưa có thư mục** trong repo này — kiến thức `this` được đề cập sơ bộ trong `03_arrow-functions` và `01_strict-mode`.
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/08-bay-thuong-gap-han-che.js) · [Bẫy 2](examples/09-bay-thuong-gap-han-che.js) · [Bẫy 3](examples/10-bay-thuong-gap-han-che.js) · [Bẫy 4](examples/11-bay-thuong-gap-han-che.js) · [Bẫy 5](examples/12-bay-thuong-gap-han-che.js) · [Bẫy 6](examples/13-bay-thuong-gap-han-che.js) · [Bẫy 7](examples/14-bay-thuong-gap-han-che.js)
 
 > **Tóm gọn 1 câu:** Bẫy nhiều nhất nằm ở "khác biệt giữa ba cách khai báo": hoisting, `this`, `arguments` — mỗi cách một tính khí, dùng nhầm là lỗi.
 
@@ -135,35 +125,18 @@ Mục này là thực đơn tình huống — từ đóng gói thao tác lặp l
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là đi hết lộ trình hai nhóm thư mục của chương.
 
-### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-1-callback-co-ban-file-1.js`](examples/15-vi-du-1-callback-co-ban-file-1.js)
-
-### Ví dụ 2: Arrow function (file `app.js` trong `03_arrow-functions/`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-2-arrow-function-file-app-js.js`](examples/16-vi-du-2-arrow-function-file-app-js.js)
-
-### Ví dụ 3: Recursion — giai thừa (file `app.js` trong `04_recursion/`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-3-recursion-giai-thua-file-app.js`](examples/17-vi-du-3-recursion-giai-thua-file-app.js)
-
-### Ví dụ 4: Arguments object (file `app.js` trong `05_arguments-object/`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-4-arguments-object-file-app-js.js`](examples/18-vi-du-4-arguments-object-file-app-js.js)
-
-### Ví dụ 5: Default + Rest parameters (file `app.js` trong `06_function-parameters/`)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-5-default-rest-parameters-file-app.js`](examples/19-vi-du-5-default-rest-parameters-file-app.js)
-
-### Ví dụ 6: Closure — biến đếm (file `app.js` trong `03_closure/`)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-6-closure-bien-em-file-app.js`](examples/20-vi-du-6-closure-bien-em-file-app.js)
-
-### Ví dụ 7: IIFE — module private (file `app.js` trong `02_iife/`)
-> 📄 **Code ví dụ:** [`examples/21-vi-du-7-iife-module-private-file-app.js`](examples/21-vi-du-7-iife-module-private-file-app.js)
-
-### Ví dụ 8: Strict mode (file `app.js` trong `01_strict-mode/`)
-> 📄 **Code ví dụ:** [`examples/22-vi-du-8-strict-mode-file-app-js.js`](examples/22-vi-du-8-strict-mode-file-app-js.js)
-
-### Ví dụ 9: Non-blocking I/O concept (file `04_non-blocking-io/` README)
-> 📄 **Code ví dụ:** [`examples/23-vi-du-9-non-blocking-i-o-concept.js`](examples/23-vi-du-9-non-blocking-i-o-concept.js)
-
-### Ví dụ 10: Call stack trace (file `app.js` trong `05_function-stack/`)
-> 📄 **Code ví dụ:** [`examples/24-vi-du-10-call-stack-trace-file-app.js`](examples/24-vi-du-10-call-stack-trace-file-app.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Callback cơ bản | Truyền hàm như tham số | [📄 `15-...1.js`](examples/15-vi-du-1-callback-co-ban-file-1.js) |
+| 2 | Arrow function | Cú pháp ngắn, kế thừa `this` | [📄 `16-...js.js`](examples/16-vi-du-2-arrow-function-file-app-js.js) |
+| 3 | Recursion — giai thừa | Hàm tự gọi chính nó | [📄 `17-...app.js`](examples/17-vi-du-3-recursion-giai-thua-file-app.js) |
+| 4 | Arguments object | Danh sách tham số động | [📄 `18-...js.js`](examples/18-vi-du-4-arguments-object-file-app-js.js) |
+| 5 | Default + Rest parameters | Tham số mặc định và gom phần dư | [📄 `19-...app.js`](examples/19-vi-du-5-default-rest-parameters-file-app.js) |
+| 6 | Closure — biến đếm | Hàm nhớ scope bên ngoài | [📄 `20-...app.js`](examples/20-vi-du-6-closure-bien-em-file-app.js) |
+| 7 | IIFE — module private | Private scope trước ES6 modules | [📄 `21-...app.js`](examples/21-vi-du-7-iife-module-private-file-app.js) |
+| 8 | Strict mode | Bật chế độ nghiêm ngặt | [📄 `22-...js.js`](examples/22-vi-du-8-strict-mode-file-app-js.js) |
+| 9 | Non-blocking I/O concept | Mô hình I/O không chặn | [📄 `23-...concept.js`](examples/23-vi-du-9-non-blocking-i-o-concept.js) |
+| 10 | Call stack trace | Theo dõi luồng gọi hàm | [📄 `24-...app.js`](examples/24-vi-du-10-call-stack-trace-file-app.js) |
 
 > **Tóm gọn 1 câu:** Từ callback đầu tiên đến call stack cuối — 10 ví dụ là 10 trạm trên lộ trình function hoàn chỉnh.
 

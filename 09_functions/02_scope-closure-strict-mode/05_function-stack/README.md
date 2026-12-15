@@ -57,20 +57,15 @@ Mục này tóm lại vì sao hiểu stack/scope chain nâng hẳn kỹ năng de
 
 Mục này là "bản đồ mìn" của stack/scope chain — đọc để biết vì sao đệ quy nổ stack và thứ tự thực thi dễ nhầm chỗ nào.
 
-1. **Call stack có giới hạn độ sâu** — đệ quy không kiểm soát sẽ tràn ngăn xếp (stack overflow).
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-2. **Mỗi lần gọi hàm đều tốn bộ nhớ** cho execution context — lồng/đệ quy quá nhiều gây tốn tài nguyên.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-3. **Scope chain giúp truy cập biến ngoài nhưng cũng là nơi phát sinh closure giữ tham chiếu** (xem `03_closure`) — memory leak risk.
-4. **Thứ tự "ngược" của stack** (hàm gọi sau chạy trước) khiến người mới dễ nhầm thứ tự thực thi.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **Không thể nhìn trực tiếp call stack khi code chưa chạy** — cần breakpoint hoặc `console.trace()` tại runtime.
-6. **Async callbacks không nằm trên call stack cùng lúc** — chúng enqueue vào callback queue, chỉ push khi stack empty.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-7. **Stack trace bị truncate** trong một số environment — deep recursionchỉ hiển thị top frames.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Call stack có giới hạn độ sâu | Đệ quy không kiểm soát sẽ tràn ngăn xếp (stack overflow) | Luôn có base case; depth > 1000 thì convert to iterative — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 2 | Mỗi lần gọi hàm đều tốn bộ nhớ cho execution context | Lồng/đệ quy quá nhiều gây tốn tài nguyên | Giới hạn lồng 2-3 cấp function calls — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 3 | Scope chain giúp truy cập biến ngoài nhưng cũng là nơi closure giữ tham chiếu | Memory leak risk (xem `03_closure`) | Thám chiếu khi không còn cần; hiểu closure để kiểm soát |
+| 4 | Thứ tự "ngược" của stack (hàm gọi sau chạy trước) | Người mới dễ nhầm thứ tự thực thi | Vẽ call stack hoặc dùng `console.trace()` để quan sát — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | Không thể nhìn trực tiếp call stack khi code chưa chạy | Cần breakpoint hoặc `console.trace()` tại runtime | Dùng `console.trace()` inline hoặc breakpoint trong DevTools |
+| 6 | Async callbacks không nằm trên call stack cùng lúc | Chúng enqueue vào callback queue, chỉ push khi stack empty | Hiểu event loop model trước khi debug luồng async — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 7 | Stack trace bị truncate trong một số environment | Deep recursion chỉ hiển thị top frames | Dùng source maps / error grouping (Sentry) để truy vết |
 
 > **Tóm gọn 1 câu:** Chồng đĩa có giới hạn số tầng: đệ quy không phanh là tràn stack, và hàm lồng quá sâu vừa tốn bộ nhớ vừa khó debug.
 
@@ -93,35 +88,18 @@ Mục này là thực đơn tình huống — từ debug "ai gọi ai" đến pr
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ trace đến custom stack.
 
-### Ví dụ 1: Call stack trace (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-call-stack-trace-file-app.js`](examples/11-vi-du-1-call-stack-trace-file-app.js)
-
-### Ví dụ 2: Scope chain — inner tìm biến qua chuỗi phạm vi
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-scope-chain-inner-tim-bien.js`](examples/12-vi-du-2-scope-chain-inner-tim-bien.js)
-
-### Ví dụ 3: Stack overflow — đệ quy không base case
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-stack-overflow-e-quy-khong.js`](examples/13-vi-du-3-stack-overflow-e-quy-khong.js)
-
-### Ví dụ 4: Stack depth test — giới hạn bao nhiêu?
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-stack-depth-test-gioi-han.js`](examples/14-vi-du-4-stack-depth-test-gioi-han.js)
-
-### Ví dụ 5: Async — call stack vs callback queue
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-async-call-stack-vs-callback.js`](examples/15-vi-du-5-async-call-stack-vs-callback.js)
-
-### Ví dụ 6: Understanding "who called whom" with trace
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-understanding-who-called-whom-with.js`](examples/16-vi-du-6-understanding-who-called-whom-with.js)
-
-### Ví dụ 7: Scope chain với block scope (let/const)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-scope-chain-voi-block-scope.js`](examples/17-vi-du-7-scope-chain-voi-block-scope.js)
-
-### Ví dụ 8: Execution context creation steps
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-execution-context-creation-steps.js`](examples/18-vi-du-8-execution-context-creation-steps.js)
-
-### Ví dụ 9: Stack visualization — recursive factorial
-> 📄 **Code ví dụ:** [`examples/19-vi-du-9-stack-visualization-recursive-factorial.js`](examples/19-vi-du-9-stack-visualization-recursive-factorial.js)
-
-### Ví dụ 10: Using new Error().stack for custom tracing
-> 📄 **Code ví dụ:** [`examples/20-vi-du-10-using-new-error-stack-for.js`](examples/20-vi-du-10-using-new-error-stack-for.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Call stack trace (file `app.js`) | Quan sát thứ tự push/pop hàm qua stack trace | [📄 `11-...app.js`](examples/11-vi-du-1-call-stack-trace-file-app.js) |
+| 2 | Scope chain — inner tìm biến qua chuỗi phạm vi | Lookup biến inner → outer → global | [📄 `12-...bien.js`](examples/12-vi-du-2-scope-chain-inner-tim-bien.js) |
+| 3 | Stack overflow — đệ quy không base case | Đệ quy thiếu base case gây tràn stack | [📄 `13-...khong.js`](examples/13-vi-du-3-stack-overflow-e-quy-khong.js) |
+| 4 | Stack depth test — giới hạn bao nhiêu? | Test độ sâu stack V8 cho phép (~10k-15k frames) | [📄 `14-...han.js`](examples/14-vi-du-4-stack-depth-test-gioi-han.js) |
+| 5 | Async — call stack vs callback queue | Callback enqueue và chỉ chạy khi stack empty | [📄 `15-...back.js`](examples/15-vi-du-5-async-call-stack-vs-callback.js) |
+| 6 | Understanding "who called whom" with trace | Dùng trace để xác định "ai gọi ai" | [📄 `16-...with.js`](examples/16-vi-du-6-understanding-who-called-whom-with.js) |
+| 7 | Scope chain với block scope (let/const) | Block scope ảnh hưởng variable lookup | [📄 `17-...cope.js`](examples/17-vi-du-7-scope-chain-voi-block-scope.js) |
+| 8 | Execution context creation steps | Các bước tạo execution context khi gọi hàm | [📄 `18-...teps.js`](examples/18-vi-du-8-execution-context-creation-steps.js) |
+| 9 | Stack visualization — recursive factorial | Trực quan hóa stack với đệ quy factorial | [📄 `19-...rial.js`](examples/19-vi-du-9-stack-visualization-recursive-factorial.js) |
+| 10 | Using new Error().stack for custom tracing | Tự lấy stack bằng `new Error().stack` | [📄 `20-...for.js`](examples/20-vi-du-10-using-new-error-stack-for.js) |
 
 > **Tóm gọn 1 câu:** Từ đọc stack trace đến tự lấy stack bằng `new Error().stack` — mỗi ví dụ là một mức "soi" sâu hơn vào chồng đĩa gọi hàm.
 

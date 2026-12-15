@@ -67,29 +67,16 @@ Mục này tóm lại vì sao nên tận dụng built-in functions — tiết ki
 
 Mục này là "bản đồ mìn" của built-in functions — đọc để biết hàm nào chỉ chạy trong browser, hàm nào chặn luồng, và `eval` nguy hiểm ra sao.
 
-1. **`alert`, `confirm`, `prompt` chỉ chạy trong trình duyệt** — dùng trong Node.js sẽ lỗi (`ReferenceError: alert is not defined`).
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **`alert`/`confirm` chặn luồng chạy** (blocking) — không nên lạm dụng trong sản phẩm thật.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **`setTimeout(fn, ms)` thời gian thực thi không chính xác tuyệt đối** — bị độ trễ, phụ thuộc event loop và load của browser.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **`eval` chạy mã động cực kỳ nguy hiểm** (code injection) và chậm — hạn chế tối đa.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **`isNaN("abc")` cũng trả `true`** do ép kiểu ngầm — nếu muốn kiểm tra chặt, dùng `Number.isNaN`.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **`parseInt` với radix** — không truyền radix có thể parse nhầm số octal trong older browsers.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-7. **`clearTimeout`/`clearInterval` cần lưu ID** — không clear được nếu không giữ reference.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-8. **Callback trong setTimeout bị mất `this`** — dùng arrow function hoặc `.bind()`.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | `alert`, `confirm`, `prompt` chỉ chạy trong trình duyệt | Dùng trong Node.js sẽ lỗi `ReferenceError: alert is not defined` | Kiểm tra môi trường trước khi gọi — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | `alert`/`confirm` chặn luồng chạy (blocking) | UI đứng im đến khi người dùng phản hồi | Không lạm dụng trong sản phẩm thật — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | `setTimeout(fn, ms)` không chính xác tuyệt đối | Bị độ trễ, phụ thuộc event loop và load của browser | Đừng tin `setTimeout(fn, 0)` chạy ngay — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | `eval` chạy mã động cực kỳ nguy hiểm | Code injection và chậm | Hạn chế tối đa, tránh hoàn toàn — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | `isNaN("abc")` cũng trả `true` | Ép kiểu ngầm cho kết quả sai | Kiểm tra chặt dùng `Number.isNaN` — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 6 | `parseInt` với radix | Không truyền radix có thể parse nhầm số octal trong older browsers | Luôn truyền radix: `parseInt(str, 10)` — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 7 | `clearTimeout`/`clearInterval` cần lưu ID | Không clear được nếu không giữ reference | Lưu timer ID ngay khi tạo — [📄 `12-...che.js`](examples/12-bay-thuong-gap-han-che.js) |
+| 8 | Callback trong setTimeout bị mất `this` | `this` không trỏ đúng context | Dùng arrow function hoặc `.bind()` — [📄 `13-...che.js`](examples/13-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Bẫy phổ biến nhất là "hàm nào chạy ở đâu" và "thời gian hẹn không chính xác tuyệt đối" — kiểm tra môi trường và đừng tin setTimeout(fn, 0) chạy ngay.
 
@@ -112,35 +99,18 @@ Mục này là thực đơn tình huống — từ thông báo người dùng, h
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ dialog đến debounce và Promise wrapper.
 
-### Ví dụ 1: Dialog functions (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-1-dialog-functions-file-app-js.js`](examples/14-vi-du-1-dialog-functions-file-app-js.js)
-
-### Ví dụ 2: setTimeout và clearTimeout
-> 📄 **Code ví dụ:** [`examples/15-vi-du-2-settimeout-va-cleartimeout.js`](examples/15-vi-du-2-settimeout-va-cleartimeout.js)
-
-### Ví dụ 3: setInterval và clearInterval
-> 📄 **Code ví dụ:** [`examples/16-vi-du-3-setinterval-va-clearinterval.js`](examples/16-vi-du-3-setinterval-va-clearinterval.js)
-
-### Ví dụ 4: Parse functions — xử lý input form
-> 📄 **Code ví dụ:** [`examples/17-vi-du-4-parse-functions-xu-ly-input.js`](examples/17-vi-du-4-parse-functions-xu-ly-input.js)
-
-### Ví dụ 5: NaN and Finite checks
-> 📄 **Code ví dụ:** [`examples/18-vi-du-5-nan-and-finite-checks.js`](examples/18-vi-du-5-nan-and-finite-checks.js)
-
-### Ví dụ 6: URI encoding
-> 📄 **Code ví dụ:** [`examples/19-vi-du-6-uri-encoding.js`](examples/19-vi-du-6-uri-encoding.js)
-
-### Ví dụ 7: Console methods — debug tools
-> 📄 **Code ví dụ:** [`examples/20-vi-du-7-console-methods-debug-tools.js`](examples/20-vi-du-7-console-methods-debug-tools.js)
-
-### Ví dụ 8: setTimeout với arrow function giữ this
-> 📄 **Code ví dụ:** [`examples/21-vi-du-8-settimeout-voi-arrow-function-giu.js`](examples/21-vi-du-8-settimeout-voi-arrow-function-giu.js)
-
-### Ví dụ 9: Debounce pattern với setTimeout
-> 📄 **Code ví dụ:** [`examples/22-vi-du-9-debounce-pattern-voi-settimeout.js`](examples/22-vi-du-9-debounce-pattern-voi-settimeout.js)
-
-### Ví dụ 10: Promise-based wrapper cho setTimeout
-> 📄 **Code ví dụ:** [`examples/23-vi-du-10-promise-based-wrapper-cho-settimeout.js`](examples/23-vi-du-10-promise-based-wrapper-cho-settimeout.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Dialog functions (file `app.js`) | Demo `alert`/`confirm`/`prompt` từ file `app.js` | [📄 `14-...p-js.js`](examples/14-vi-du-1-dialog-functions-file-app-js.js) |
+| 2 | setTimeout và clearTimeout | Hẹn giờ chạy một lần và hủy timeout | [📄 `15-...out.js`](examples/15-vi-du-2-settimeout-va-cleartimeout.js) |
+| 3 | setInterval và clearInterval | Chạy tác vụ định kỳ và hủy interval | [📄 `16-...out.js`](examples/16-vi-du-3-setinterval-va-clearinterval.js) |
+| 4 | Parse functions — xử lý input form | `parseInt`/`parseFloat` chuyển chuỗi input thành số | [📄 `17-...nput.js`](examples/17-vi-du-4-parse-functions-xu-ly-input.js) |
+| 5 | NaN and Finite checks | Kiểm tra NaN/số hữu hạn an toàn | [📄 `18-...eks.js`](examples/18-vi-du-5-nan-and-finite-checks.js) |
+| 6 | URI encoding | Mã hóa URL với `encodeURI`/`encodeURIComponent` | [📄 `19-...ing.js`](examples/19-vi-du-6-uri-encoding.js) |
+| 7 | Console methods — debug tools | `console.log`, `table`, `time` cho debug | [📄 `20-...ols.js`](examples/20-vi-du-7-console-methods-debug-tools.js) |
+| 8 | setTimeout với arrow function giữ this | Arrow function giữ `this` trong callback | [📄 `21-...giu.js`](examples/21-vi-du-8-settimeout-voi-arrow-function-giu.js) |
+| 9 | Debounce pattern với setTimeout | Debounce input events bằng `setTimeout` | [📄 `22-...out.js`](examples/22-vi-du-9-debounce-pattern-voi-settimeout.js) |
+| 10 | Promise-based wrapper cho setTimeout | Bọc `setTimeout` trong Promise theo cách hiện đại | [📄 `23-...out.js`](examples/23-vi-du-10-promise-based-wrapper-cho-settimeout.js) |
 
 > **Tóm gọn 1 câu:** Từ `alert` đầu tiên đến Promise wrapper cuối — mỗi ví dụ là một nấc thang đưa bạn từ "gọi hàm có sẵn" đến "bọc hàm có sẵn theo cách hiện đại".
 

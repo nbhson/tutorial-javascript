@@ -64,21 +64,15 @@ Mục này tóm lại vì sao đệ quy đáng học — đặc biệt với d�
 
 Mục này là "bản đồ mìn" của đệ quy — đọc để biết vì sao thiếu base case là nổ stack, và khi nào đệ quy chậm hơn loop.
 
-1. **Phải có base case** — nếu không dẫn đến tràn call stack (stack overflow). JavaScript call stack giới hạn ~10k-15k frames.
-   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
-
-2. **Mỗi lần gọi đệ quy tốn một frame trong call stack** — độ sâu quá lớn sẽ lỗi (khoảng vài chục nghìn).
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-3. **`fib` kiểu đơn giản có độ phức tạp mũ O(2^n)** — lãng phí (tính lặp lại vô số lần); nên dùng memoization hoặc vòng lặp cho số lớn.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-4. **Đệ quy đôi khi khó đọc và khó debug** hơn vòng lặp, đặc biệt với người mới — nhiều tầng call stack.
-5. **Tail recursion không được optimize** trong JavaScript engines (trừ Safari) — vẫn tạo stack frame mới mỗi lần gọi.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-6. **Memory leak risk** — mỗi stack frame giữ reference đến biến closure, accumulate memory.
-7. **Khó convert từ iterative ↔ recursive** — cần tư duy khác biệt.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Thiếu base case | Tràn call stack (stack overflow) — JS giới hạn ~10k-15k frames | Luôn viết base case trước; test với input nhỏ (0, 1, rỗng). Code: [📄 `04-...che.js`](examples/04-bay-thuong-gap-han-che.js) |
+| 2 | Độ sâu đệ quy quá lớn | Mỗi lần gọi tốn một frame — vài chục nghìn frame là lỗi | Giới hạn depth hoặc chuyển sang iterative. Code: [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 3 | `fib` kiểu đơn giản O(2^n) | Tính lặp lại vô số lần — chậm với số lớn | Dùng memoization hoặc vòng lặp. Code: [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 4 | Khó đọc và khó debug | Nhiều tầng call stack, người mới dễ confusion | Comment rõ base/recursive case; tách hàm nhỏ. |
+| 5 | Tail recursion không được optimize | JS engines (trừ Safari) vẫn tạo stack frame mới mỗi lần gọi | Viết iterative cho bài toán tail-heavy. Code: [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 6 | Memory leak risk | Mỗi stack frame giữ reference đến biến closure, tích lũy memory | Tránh giữ closure lớn trong đệ quy sâu. |
+| 7 | Khó convert iterative ↔ recursive | Cần tư duy khác biệt | Luyện cả hai hướng để chuyển đổi linh hoạt. |
 
 > **Tóm gọn 1 câu:** Bẫy số một của đệ quy là "quên phanh" (thiếu base case) và "đường càng đi càng xa" (input không thu nhỏ) — kiểm tra hai điều này trước tiên khi code nổ stack.
 
@@ -101,35 +95,18 @@ Mục này là thực đơn tình huống — dữ liệu phân cấp, chia đ�
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ giai thừa đến QuickSort.
 
-### Ví dụ 1: Giai thừa (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-giai-thua-file-app-js.js`](examples/08-vi-du-1-giai-thua-file-app-js.js)
-
-### Ví dụ 2: Fibonacci (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-fibonacci-file-app-js.js`](examples/09-vi-du-2-fibonacci-file-app-js.js)
-
-### Ví dụ 3: Đệ quy duyệt mảng lồng nhau — flatten (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-e-quy-duyet-mang-long.js`](examples/10-vi-du-3-e-quy-duyet-mang-long.js)
-
-### Ví dụ 4: Tính tổng mảng bằng đệ quy
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-tinh-tong-mang-bang-e.js`](examples/11-vi-du-4-tinh-tong-mang-bang-e.js)
-
-### Ví dụ 5: Fibonacci với memoization — O(n)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-fibonacci-voi-memoization-o-n.js`](examples/12-vi-du-5-fibonacci-voi-memoization-o-n.js)
-
-### Ví dụ 6: Duyệt cây DOM (conceptual)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-duyet-cay-dom-conceptual.js`](examples/13-vi-du-6-duyet-cay-dom-conceptual.js)
-
-### Ví dụ 7: Kiểm tra palindrome (chuỗi đảo ngược)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-kiem-tra-palindrome-chuoi-ao.js`](examples/14-vi-du-7-kiem-tra-palindrome-chuoi-ao.js)
-
-### Ví dụ 8: Deep clone object bằng đệ quy
-> 📄 **Code ví dụ:** [`examples/15-vi-du-8-deep-clone-object-bang-e.js`](examples/15-vi-du-8-deep-clone-object-bang-e.js)
-
-### Ví dụ 9: Directory tree printer
-> 📄 **Code ví dụ:** [`examples/16-vi-du-9-directory-tree-printer.js`](examples/16-vi-du-9-directory-tree-printer.js)
-
-### Ví dụ 10: QuickSort — divide and conquer
-> 📄 **Code ví dụ:** [`examples/17-vi-du-10-quicksort-divide-and-conquer.js`](examples/17-vi-du-10-quicksort-divide-and-conquer.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Giai thừa (file `app.js`) | Tính n! bằng gọi lại chính mình với n-1 | [📄 `08-...app-js.js`](examples/08-vi-du-1-giai-thua-file-app-js.js) |
+| 2 | Fibonacci (file `app.js`) | Dãy Fibonacci theo đúng định nghĩa đệ quy | [📄 `09-...app-js.js`](examples/09-vi-du-2-fibonacci-file-app-js.js) |
+| 3 | Đệ quy duyệt mảng lồng nhau — flatten (file `app.js`) | Flatten mảng nhiều tầng về mảng phẳng | [📄 `10-...long.js`](examples/10-vi-du-3-e-quy-duyet-mang-long.js) |
+| 4 | Tính tổng mảng bằng đệ quy | Cộng dồn các phần tử qua recursive case | [📄 `11-...bang-e.js`](examples/11-vi-du-4-tinh-tong-mang-bang-e.js) |
+| 5 | Fibonacci với memoization — O(n) | Cache kết quả trung gian, giảm O(2^n) xuống O(n) | [📄 `12-...o-n.js`](examples/12-vi-du-5-fibonacci-voi-memoization-o-n.js) |
+| 6 | Duyệt cây DOM (conceptual) | Duyệt cấu trúc phân cấp theo kiểu cây DOM | [📄 `13-...tual.js`](examples/13-vi-du-6-duyet-cay-dom-conceptual.js) |
+| 7 | Kiểm tra palindrome (chuỗi đảo ngược) | So sánh chuỗi với bản đảo ngược của nó | [📄 `14-...chuoi-ao.js`](examples/14-vi-du-7-kiem-tra-palindrome-chuoi-ao.js) |
+| 8 | Deep clone object bằng đệ quy | Sao chép object lồng nhau một cách sâu hoàn toàn | [📄 `15-...bang-e.js`](examples/15-vi-du-8-deep-clone-object-bang-e.js) |
+| 9 | Directory tree printer | In cây thư mục dạng thụt lề đệ quy | [📄 `16-...nter.js`](examples/16-vi-du-9-directory-tree-printer.js) |
+| 10 | QuickSort — divide and conquer | Chia để trị: chọn pivot rồi đệ quy hai nửa | [📄 `17-...quer.js`](examples/17-vi-du-10-quicksort-divide-and-conquer.js) |
 
 > **Tóm gọn 1 câu:** Từ giai thừa đến QuickSort — mỗi ví dụ là một nấc thang đưa bạn từ "gọi lại chính mình" đến "chia để trị" đúng nghĩa.
 

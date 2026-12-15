@@ -131,29 +131,14 @@ Mục này gom các pattern thực tế dựa trên scope — đọc để biế
 
 Mục này là phòng tập 6 ví dụ: từ global vs block đến loop + closure — làm tuần tự để thấy scope "sống" qua từng tình huống.
 
-### Ví dụ 1: Global vs Block scope
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-global-vs-block-scope.js`](examples/07-vi-du-1-global-vs-block-scope.js)
-
-### Ví dụ 2: Function scope — biến không ra ngoài được
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-function-scope-bien-khong-ra.js`](examples/08-vi-du-2-function-scope-bien-khong-ra.js)
-
-### Ví dụ 3: Scope chain — đọc biến từ scope ngoài
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-scope-chain-oc-bien-tu.js`](examples/09-vi-du-3-scope-chain-oc-bien-tu.js)
-
-### Ví dụ 4: Closure — scope được "nhớ" sau khi hàm return
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-closure-scope-uoc-nho-sau.js`](examples/10-vi-du-4-closure-scope-uoc-nho-sau.js)
-
-### Ví dụ 5: IIFE — Encapsulation pattern
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-iife-encapsulation-pattern.js`](examples/11-vi-du-5-iife-encapsulation-pattern.js)
-
-### Ví dụ 6: Loop + closure — var vs let khác biệt
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-loop-closure-var-vs-let.js`](examples/12-vi-du-6-loop-closure-var-vs-let.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Global vs Block scope | Biến nhìn thấy từ đâu | [📄 `07-...cope.js`](examples/07-vi-du-1-global-vs-block-scope.js) |
+| 2 | Function scope — biến không ra ngoài được | Biến local bị "nhốt" trong hàm | [📄 `08-...ra.js`](examples/08-vi-du-2-function-scope-bien-khong-ra.js) |
+| 3 | Scope chain — đọc biến từ scope ngoài | Leo chuỗi scope khi lookup | [📄 `09-...tu.js`](examples/09-vi-du-3-scope-chain-oc-bien-tu.js) |
+| 4 | Closure — scope được "nhớ" sau khi hàm return | Scope sống nhờ closure | [📄 `10-...sau.js`](examples/10-vi-du-4-closure-scope-uoc-nho-sau.js) |
+| 5 | IIFE — Encapsulation pattern | Cô lập scope kiểu cũ | [📄 `11-...tern.js`](examples/11-vi-du-5-iife-encapsulation-pattern.js) |
+| 6 | Loop + closure — var vs let khác biệt | Bug kinh điển của vòng lặp | [📄 `12-...let.js`](examples/12-vi-du-6-loop-closure-var-vs-let.js) |
 
 ## 🔬 So sánh với alternatives
 

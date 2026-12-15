@@ -71,22 +71,16 @@ Mục này tóm lại vì sao strict mode đáng bật mặc định — bắt l
 
 Mục này là "bản đồ mìn" của strict mode — đọc để biết vì sao đặt sai vị trí là nó "vô hình", và code cũ bật strict có thể vỡ.
 
-1. **Chỉ có tác dụng từ vị trí khai báo trở đi** — đặt sau code thì phần trước không bị kiểm soát.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-2. **Khác với một số lầm tưởng**: `"use strict"` là **chuỗi**, không phải câu lệnh thông thường; đặt không đúng chỗ sẽ bị bỏ qua im lặng.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-3. **Kết hợp với code cũ** (viết theo kiểu "xả láng") có thể vỡ vì vô tình vi phạm quy tắc.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-4. **Các object frozen / `writable: false`** — strict mode sẽ `throw` (chứ không bỏ qua), đừng bất ngờ khi thấy lỗi.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-5. **Không khắc phục mọi lỗi lập trình** — chỉ giúp phát hiện sớm một lớp lỗi nhất định. Logic error vẫn cần test.
-6. **Strict mode trong hàm** không ảnh hưởng outer scope — có thể gây inconsistent behavior.
-7. **Class body mặc định strict** — không cần `"use strict";` trong class — nhưng vẫn nên đặt ở đầu file cho clarity.
-8. **Module script mặc định strict** — `<script type="module">` auto strict — nhưng IIFE hay inline script thì không.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Chỉ có tác dụng từ vị trí khai báo trở đi | Đặt `"use strict";` sau code thì phần trước không bị kiểm soát | Đặt ở đầu file/script/hàm, trước mọi câu lệnh — [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 2 | `"use strict"` là **chuỗi**, không phải câu lệnh thông thường | Đặt không đúng chỗ sẽ bị bỏ qua im lặng | Kiểm tra kỹ vị trí chuỗi khai báo — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 3 | Kết hợp với code cũ (kiểu "xả láng") có thể vỡ | Code cũ vô tình vi phạm quy tắc → lỗi khi bật | Bật dần từng file, fix errors rồi mới deploy — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 4 | Object frozen / `writable: false` | Strict mode `throw` (chứ không bỏ qua im lặng) | Đừng bất ngờ khi thấy lỗi; kiểm tra trước khi gán — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 5 | Không khắc phục mọi lỗi lập trình | Chỉ phát hiện sớm một lớp lỗi nhất định | Logic error vẫn cần test |
+| 6 | Strict mode trong hàm không ảnh hưởng outer scope | Có thể gây inconsistent behavior | Đặt nhất quán ở đầu file |
+| 7 | Class body mặc định strict | Không cần `"use strict";` trong class | Vẫn nên đặt ở đầu file cho clarity |
+| 8 | Module script mặc định strict | `<script type="module">` auto strict — IIFE/inline script thì không | Nhớ bật thủ công cho IIFE/inline script |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất là "vị trí": `"use strict";` chỉ kiểm soát từ chỗ nó đứng trở đi — đặt sai chỗ là cả phía trước "tự do" như chưa bật.
 
@@ -109,35 +103,18 @@ Mục này là thực đơn tình huống — từ file mới, thư viện cho �
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được strict mode "gắt" ở chỗ nào.
 
-### Ví dụ 1: Strict mode basic — `this` behavior (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-strict-mode-basic-this-behavior.js`](examples/09-vi-du-1-strict-mode-basic-this-behavior.js)
-
-### Ví dụ 2: So sánh strict vs non-strict `this`
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-so-sanh-strict-vs-non.js`](examples/10-vi-du-2-so-sanh-strict-vs-non.js)
-
-### Ví dụ 3: Các hành vi bị cấm trong strict mode
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-cac-hanh-vi-bi-cam.js`](examples/11-vi-du-3-cac-hanh-vi-bi-cam.js)
-
-### Ví dụ 4: eval trong strict mode — scoped differently
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-eval-trong-strict-mode-scoped.js`](examples/12-vi-du-4-eval-trong-strict-mode-scoped.js)
-
-### Ví dụ 5: Strict mode với object property assignment
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-strict-mode-voi-object-property.js`](examples/13-vi-du-5-strict-mode-voi-object-property.js)
-
-### Ví dụ 6: Strict mode detect typo in variable name
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-strict-mode-detect-typo-in.js`](examples/14-vi-du-6-strict-mode-detect-typo-in.js)
-
-### Ví dụ 7: Strict mode trong function vs global
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-strict-mode-trong-function-vs.js`](examples/15-vi-du-7-strict-mode-trong-function-vs.js)
-
-### Ví dụ 8: Strict mode với JSON and parse
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-strict-mode-voi-json-and.js`](examples/16-vi-du-8-strict-mode-voi-json-and.js)
-
-### Ví dụ 9: Strict mode và prototype manipulation
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-strict-mode-va-prototype-manipulation.js`](examples/17-vi-du-9-strict-mode-va-prototype-manipulation.js)
-
-### Ví dụ 10: Strict mode — comprehensive test
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-strict-mode-comprehensive-test.js`](examples/18-vi-du-10-strict-mode-comprehensive-test.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Strict mode basic — `this` behavior (file `app.js`) | `this` trong hàm thường gọi là `undefined` thay vì `window` | [📄 `09-...vior.js`](examples/09-vi-du-1-strict-mode-basic-this-behavior.js) |
+| 2 | So sánh strict vs non-strict `this` | Đặt cạnh nhau để thấy `this` khác nhau giữa hai chế độ | [📄 `10-...non.js`](examples/10-vi-du-2-so-sanh-strict-vs-non.js) |
+| 3 | Các hành vi bị cấm trong strict mode | Danh sách cú pháp/hành vi bị chặn kèm lỗi | [📄 `11-...cam.js`](examples/11-vi-du-3-cac-hanh-vi-bi-cam.js) |
+| 4 | eval trong strict mode — scoped differently | `eval` không tạo biến vào outer scope | [📄 `12-...oped.js`](examples/12-vi-du-4-eval-trong-strict-mode-scoped.js) |
+| 5 | Strict mode với object property assignment | Gán vào property `writable: false` sẽ throw | [📄 `13-...erty.js`](examples/13-vi-du-5-strict-mode-voi-object-property.js) |
+| 6 | Strict mode detect typo in variable name | Gán nhầm tên biến → lỗi ngay thay vì tạo global | [📄 `14-...o-in.js`](examples/14-vi-du-6-strict-mode-detect-typo-in.js) |
+| 7 | Strict mode trong function vs global | Phạm vi strict chỉ áp dụng từ nơi khai báo | [📄 `15-...n-vs.js`](examples/15-vi-du-7-strict-mode-trong-function-vs.js) |
+| 8 | Strict mode với JSON and parse | Parse JSON trong bối cảnh strict mode | [📄 `16-...and.js`](examples/16-vi-du-8-strict-mode-voi-json-and.js) |
+| 9 | Strict mode và prototype manipulation | `delete`/sửa prototype bị chặn trong strict | [📄 `17-...tion.js`](examples/17-vi-du-9-strict-mode-va-prototype-manipulation.js) |
+| 10 | Strict mode — comprehensive test | Bài test tổng hợp quét hết các quy tắc strict | [📄 `18-...test.js`](examples/18-vi-du-10-strict-mode-comprehensive-test.js) |
 
 > **Tóm gọn 1 câu:** Từ `this` đến eval và prototype — 10 ví dụ quét hết "danh sách cấm" của strict mode.
 

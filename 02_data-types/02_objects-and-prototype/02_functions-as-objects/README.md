@@ -105,29 +105,14 @@ Trước khi hào hứng dùng, đọc qua 7 bẫy kinh điển — hầu hết 
 
 6 ví dụ, mỗi cái minh họa đúng một mục lý thuyết phía trên — nên chạy song song: đọc mục nào, chạy ví dụ đó.
 
-### Ví dụ 1: Function declaration vs expression — hoisting difference
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-function-declaration-vs-expression-hoisting.js`](examples/06-vi-du-1-function-declaration-vs-expression-hoisting.js)
-
-### Ví dụ 2: Function properties — name, length
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-function-properties-name-length.js`](examples/07-vi-du-2-function-properties-name-length.js)
-
-### Ví dụ 3: `arguments` object — access all passed args
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-arguments-object-access-all-passed.js`](examples/08-vi-du-3-arguments-object-access-all-passed.js)
-
-### Ví dụ 4: Functions in objects — method patterns
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-functions-in-objects-method-patterns.js`](examples/09-vi-du-4-functions-in-objects-method-patterns.js)
-
-### Ví dụ 5: Higher-order function — function as parameter
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-higher-order-function-function-as.js`](examples/10-vi-du-5-higher-order-function-function-as.js)
-
-### Ví dụ 6: Function as object — adding properties dynamically
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-function-as-object-adding-properties.js`](examples/11-vi-du-6-function-as-object-adding-properties.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Function declaration vs expression — hoisting difference | So sánh hoisting giữa declaration và expression | [📄 `06-...ting.js`](examples/06-vi-du-1-function-declaration-vs-expression-hoisting.js) |
+| 2 | Function properties — name, length | Khám phá property `name` và `length` của hàm | [📄 `07-...ngth.js`](examples/07-vi-du-2-function-properties-name-length.js) |
+| 3 | `arguments` object — access all passed args | Truy cập toàn bộ đối số đã truyền qua `arguments` | [📄 `08-...ssed.js`](examples/08-vi-du-3-arguments-object-access-all-passed.js) |
+| 4 | Functions in objects — method patterns | Các pattern hàm trong object (method) | [📄 `09-...erns.js`](examples/09-vi-du-4-functions-in-objects-method-patterns.js) |
+| 5 | Higher-order function — function as parameter | Higher-order function — hàm nhận hàm khác làm tham số | [📄 `10-...n-as.js`](examples/10-vi-du-5-higher-order-function-function-as.js) |
+| 6 | Function as object — adding properties dynamically | Gắn property động vào function object | [📄 `11-...ties.js`](examples/11-vi-du-6-function-as-object-adding-properties.js) |
 
 ## 🔬 So sánh với alternatives
 

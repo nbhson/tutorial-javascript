@@ -89,25 +89,13 @@ Mục này là "thực đơn gợi ý": 6 món ăn đời thường của ép ki
 
 5 ví dụ đi từ "công thức cơ bản" tới "nấu trong nhà hàng thật": bắt đầu bằng 6 hàm conversion, kết thúc bằng error handling khi convert thất bại.
 
-### Ví dụ 1: 6 hàm conversion cơ bản
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-6-ham-conversion-co-ban.js`](examples/03-vi-du-1-6-ham-conversion-co-ban.js)
-
-### Ví dụ 2: parseInt vs Number vs parseFloat — so sánh chi tiết
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-parseint-vs-number-vs-parsefloat.js`](examples/04-vi-du-2-parseint-vs-number-vs-parsefloat.js)
-
-### Ví dụ 3: Validate form input — real-world pattern
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-validate-form-input-real-world.js`](examples/05-vi-du-3-validate-form-input-real-world.js)
-
-### Ví dụ 4: CSS parsing — parseInt real use case
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-css-parsing-parseint-real-use.js`](examples/06-vi-du-4-css-parsing-parseint-real-use.js)
-
-### Ví dụ 5: Error handling khi convert thất bại
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-error-handling-khi-convert-that.js`](examples/07-vi-du-5-error-handling-khi-convert-that.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | 6 hàm conversion cơ bản | Thực hành đầy đủ 6 hàm quy đổi: String, Number, Boolean, BigInt, Symbol, parseInt/parseFloat | [📄 `03-...ban.js`](examples/03-vi-du-1-6-ham-conversion-co-ban.js) |
+| 2 | parseInt vs Number vs parseFloat — so sánh chi tiết | So sánh cách 3 hàm xử lý cùng một chuỗi input, kể cả trường hợp NaN | [📄 `04-...loat.js`](examples/04-vi-du-2-parseint-vs-number-vs-parsefloat.js) |
+| 3 | Validate form input — real-world pattern | Pattern thực tế: validate và convert dữ liệu form input trước khi dùng | [📄 `05-...orld.js`](examples/05-vi-du-3-validate-form-input-real-world.js) |
+| 4 | CSS parsing — parseInt real use case | Dùng parseInt để đọc giá trị CSS có đơn vị (px) thành số nguyên | [📄 `06-...use.js`](examples/06-vi-du-4-css-parsing-parseint-real-use.js) |
+| 5 | Error handling khi convert thất bại | Xử lý an toàn khi convert thất bại — phát hiện NaN, tránh lỗi im lặng | [📄 `07-...that.js`](examples/07-vi-du-5-error-handling-khi-convert-that.js) |
 
 ## 🔬 So sánh với alternatives
 

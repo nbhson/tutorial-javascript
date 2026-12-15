@@ -69,26 +69,16 @@ Mục này tóm lại vì sao lộ trình sáu thư mục này dễ học — s�
 
 Mục này là "bản đồ mìn" chung của cả nhóm — đọc để biết bẫy nào thuộc về arrow, bẫy nào thuộc về đệ quy hay built-in.
 
-1. **Arrow function không có `arguments`, không làm constructor**, và `this` trong arrow là `this` của nơi định nghĩa (không phải nơi gọi).
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-2. **`arguments` chỉ là array-like**: không có `map`, `filter`... muốn dùng phải `Array.from(arguments)` hoặc chuyển sang rest.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-3. **Đệ quy phải có base case** — nếu không sẽ `Maximum call stack size exceeded`.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-4. **Các hàm built-in như `alert`, `confirm`, `prompt` chỉ dùng được trong trình duyệt** — không chạy được trong Node.js thuần.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-5. **`eval` được nhắc như hàm built-in nhưng hiện "tránh dùng"** — độc hại (code injection) và chậm (không được JIT optimize).
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-6. **Default parameter_EVALUATED mỗi lần gọi** — tránh dùng mutable default (object/array).
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-7. **Rest parameter phải đứng cuối** — `function f(a, ...rest, b)` là SyntaxError.
-8. **Arrow function không thể dùng `new`** — `new (() => {})()` throw TypeError.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Arrow function không có `arguments`, không làm constructor | `this` trong arrow là `this` của nơi định nghĩa (lexical), không phải nơi gọi; `new (() => {})()` throw TypeError | Dùng function declaration cho method/constructor; không truy cập `arguments` trong arrow ([📄 `08-...e-1.js`](examples/08-bay-thuong-gap-han-che.js)) |
+| 2 | `arguments` chỉ là array-like | Không có `map`, `filter`... trên `arguments` | Dùng `Array.from(arguments)` hoặc chuyển sang rest parameter ([📄 `09-...e-1.js`](examples/09-bay-thuong-gap-han-che.js)) |
+| 3 | Đệ quy thiếu base case | `Maximum call stack size exceeded` | Luôn viết base case trước khi gọi đệ quy ([📄 `10-...e-1.js`](examples/10-bay-thuong-gap-han-che.js)) |
+| 4 | `alert`, `confirm`, `prompt` chỉ có trong trình duyệt | Không chạy được trong Node.js thuần | Chỉ dùng các hàm này trong code chạy browser ([📄 `11-...e-1.js`](examples/11-bay-thuong-gap-han-che.js)) |
+| 5 | `eval` được nhắc như built-in nhưng "tránh dùng" | Độc hại (code injection) và chậm (không được JIT optimize) | Tránh `eval` hoàn toàn ([📄 `12-...e-1.js`](examples/12-bay-thuong-gap-han-che.js)) |
+| 6 | Default parameter EVALUATED mỗi lần gọi | Mutable default (object/array) bị chia sẻ giữa các lần gọi | Dùng immutable default, hoặc gán `null` rồi khởi tạo bên trong ([📄 `13-...e-1.js`](examples/13-bay-thuong-gap-han-che.js)) |
+| 7 | Rest parameter phải đứng cuối | `function f(a, ...rest, b)` là SyntaxError | Đặt `...rest` ở vị trí cuối danh sách tham số |
+| 8 | Arrow function không thể dùng `new` | `new (() => {})()` throw TypeError | Dùng function declaration/constructor khi cần `new` |
 
 > **Tóm gọn 1 câu:** Ba "pháp danh" thường gặp: arrow không có `this`/`arguments` riêng, đệ quy thiếu base case là nổ stack, và `eval` là cửa nhà xí — đừng đi vào.
 
@@ -111,35 +101,18 @@ Mục này là thực đơn tình huống — truyền hành vi, hẹn giờ, vi
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là ôn lại toàn bộ nhóm bằng thực hành.
 
-### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-1-callback-co-ban-file-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js)
-
-### Ví dụ 2: Arrow function + map (file `app.js` trong `03_arrow-functions/`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-2-arrow-function-map-file-app.js`](examples/15-vi-du-2-arrow-function-map-file-app.js)
-
-### Ví dụ 3: Default + Rest parameters (file `app.js` trong `06_function-parameters/`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-3-default-rest-parameters-file-app.js`](examples/16-vi-du-3-default-rest-parameters-file-app.js)
-
-### Ví dụ 4: Recursion — factorial (file `app.js` trong `04_recursion/`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-4-recursion-factorial-file-app-js.js`](examples/17-vi-du-4-recursion-factorial-file-app-js.js)
-
-### Ví dụ 5: Arguments object (file `app.js` trong `05_arguments-object/`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-5-arguments-object-file-app-js.js`](examples/18-vi-du-5-arguments-object-file-app-js.js)
-
-### Ví dụ 6: Self-reproduce array methods — forEach2 (file `2_foreach.js`)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-6-self-reproduce-array-methods-foreach2.js`](examples/19-vi-du-6-self-reproduce-array-methods-foreach2.js)
-
-### Ví dụ 7: Tự viết map2 (file `6_map.js`)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-7-tu-viet-map2-file-6.js`](examples/20-vi-du-7-tu-viet-map2-file-6.js)
-
-### Ví dụ 8: Builtin functions — setTimeout (file `app.js` trong `02_builtin-functions/`)
-> 📄 **Code ví dụ:** [`examples/21-vi-du-8-builtin-functions-settimeout-file-app.js`](examples/21-vi-du-8-builtin-functions-settimeout-file-app.js)
-
-### Ví dụ 9: Arrow function trong object method — this behavior
-> 📄 **Code ví dụ:** [`examples/22-vi-du-9-arrow-function-trong-object-method.js`](examples/22-vi-du-9-arrow-function-trong-object-method.js)
-
-### Ví dụ 10: Arguments vs Rest — so sánh
-> 📄 **Code ví dụ:** [`examples/23-vi-du-10-arguments-vs-rest-so-sanh.js`](examples/23-vi-du-10-arguments-vs-rest-so-sanh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Callback cơ bản (file `1_call-back.js`) | Truyền hàm làm đối số — callback cơ bản | [📄 `14-...le-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js) |
+| 2 | Arrow function + map (file `app.js` trong `03_arrow-functions/`) | Dùng arrow function kết hợp `map` | [📄 `15-...-app.js`](examples/15-vi-du-2-arrow-function-map-file-app.js) |
+| 3 | Default + Rest parameters (file `app.js` trong `06_function-parameters/`) | Tham số mặc định và rest parameter | [📄 `16-...-app.js`](examples/16-vi-du-3-default-rest-parameters-file-app.js) |
+| 4 | Recursion — factorial (file `app.js` trong `04_recursion/`) | Đệ quy tính giai thừa | [📄 `17-...p-js.js`](examples/17-vi-du-4-recursion-factorial-file-app-js.js) |
+| 5 | Arguments object (file `app.js` trong `05_arguments-object/`) | Đối tượng `arguments` array-like | [📄 `18-...p-js.js`](examples/18-vi-du-5-arguments-object-file-app-js.js) |
+| 6 | Self-reproduce array methods — forEach2 (file `2_foreach.js`) | Tự tái tạo `forEach` | [📄 `19-...ch2.js`](examples/19-vi-du-6-self-reproduce-array-methods-foreach2.js) |
+| 7 | Tự viết map2 (file `6_map.js`) | Tự viết `map2` | [📄 `20-...le-6.js`](examples/20-vi-du-7-tu-viet-map2-file-6.js) |
+| 8 | Builtin functions — setTimeout (file `app.js` trong `02_builtin-functions/`) | Hàm built-in hẹn giờ `setTimeout` | [📄 `21-...-app.js`](examples/21-vi-du-8-builtin-functions-settimeout-file-app.js) |
+| 9 | Arrow function trong object method — this behavior | Hành vi `this` của arrow trong object method | [📄 `22-...thod.js`](examples/22-vi-du-9-arrow-function-trong-object-method.js) |
+| 10 | Arguments vs Rest — so sánh | So sánh `arguments` và rest `...args` | [📄 `23-...sanh.js`](examples/23-vi-du-10-arguments-vs-rest-so-sanh.js) |
 
 > **Tóm gọn 1 câu:** 10 ví dụ như 10 trạm dừng trên lộ trình sáu thư mục — đi hết là có trong tay trọn bộ kỹ năng tạo hàm.
 

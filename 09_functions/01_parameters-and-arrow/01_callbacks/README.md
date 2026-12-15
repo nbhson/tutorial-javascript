@@ -71,26 +71,15 @@ Mục này cho thấy cách học "tự tái tạo phương thức mảng" mang 
 
 Mục này là "bản đồ mìn" của callback — đọc để biết chỗ nào dễ sảy chân, từ prototype đến callback hell.
 
-1. **Khi tự viết phương thức bằng `for...in`**, phải dùng `hasOwnProperty` để **không duyệt cả thuộc tính prototype** — `this` của callback không đảm bảo (với arrow sẽ dùng `this` ngoài).
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-2. **`some` dừng ngay khi gặp phần tử thỏa mãn**; `every` dừng ngay khi gặp phần tử không thỏa — đừng nhầm ý nghĩa trả về.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-3. **`map` luôn trả mảng cùng độ dài**; `filter` có thể trả mảng ngắn hơn.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-4. **Callback không phải là hàm** → gọi sẽ lỗi `TypeError`; nên kiểm tra `typeof callback === "function"` (cách làm đúng trong `1_call-back.js`).
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-5. **Lạm dụng callback lồng sâu** sẽ rơi vào "callback hell" — gợi ý dùng Promise/async sau này.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-6. **`for...in` trên array với ô trống** — chỉ lặp qua ô có giá trị thực.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-7. **Callback receive wrong `this`** — nếu dùng function method thay arrow, `this` có thể không như mong đợi.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Tự viết phương thức bằng `for...in` | Duyệt nhầm cả thuộc tính prototype; `this` của callback không đảm bảo | Dùng `hasOwnProperty` lọc key kế thừa; dùng arrow function để giữ `this` ngoài — [📄 `07-...n-che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 2 | Nhầm `some` với `every` | `some` dừng ngay khi gặp phần tử thỏa mãn; `every` dừng ngay khi gặp phần tử không thỏa | Nhớ rõ ý nghĩa trả về của từng hàm — [📄 `08-...n-che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 3 | Nhầm `map` với `filter` | `map` luôn trả mảng cùng độ dài; `filter` có thể trả mảng ngắn hơn | Chọn đúng hàm theo mục đích: biến đổi vs lọc — [📄 `09-...n-che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 4 | Callback không phải là hàm | Gọi sẽ lỗi `TypeError` | Kiểm tra `typeof callback === "function"` trước khi gọi (cách làm đúng trong `1_call-back.js`) — [📄 `10-...n-che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 5 | Callback lồng sâu | Rơi vào "callback hell" khó đọc, khó bảo trì | Dùng Promise/async-await khi lồng quá sâu — [📄 `11-...n-che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 6 | `for...in` trên array có ô trống | Chỉ lặp qua ô có giá trị thực, bỏ qua ô trống | Kiểm tra kỹ khi làm việc với sparse array — [📄 `12-...n-che.js`](examples/12-bay-thuong-gap-han-che.js) |
+| 7 | Callback nhận sai `this` | Dùng function method thay arrow → `this` có thể không như mong đợi | Dùng arrow function cho callback — [📄 `13-...n-che.js`](examples/13-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Hai bẫy lớn nhất: callback lồng sâu thành "callback hell", và `for...in` duyệt nhầm prototype — nhớ `hasOwnProperty` và biết lúc nên chuyển sang Promise.
 
@@ -113,35 +102,18 @@ Mục này là thực đơn tình huống thực tế — từ duyệt mảng đ
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ callback đơn giản đến pipeline pattern.
 
-### Ví dụ 1: Callback cơ bản (file `1_call-back.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-1-callback-co-ban-file-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js)
-
-### Ví dụ 2: Tự viết forEach2 (file `2_foreach.js`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-2-tu-viet-foreach2-file-2.js`](examples/15-vi-du-2-tu-viet-foreach2-file-2.js)
-
-### Ví dụ 3: Tự viết filter2 (file `3_filter.js`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-3-tu-viet-filter2-file-3.js`](examples/16-vi-du-3-tu-viet-filter2-file-3.js)
-
-### Ví dụ 4: Tự viết some2 (file `4_some.js`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-4-tu-viet-some2-file-4.js`](examples/17-vi-du-4-tu-viet-some2-file-4.js)
-
-### Ví dụ 5: Tự viết every2 (file `5_every.js`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-5-tu-viet-every2-file-5.js`](examples/18-vi-du-5-tu-viet-every2-file-5.js)
-
-### Ví dụ 6: Tự viết map2 (file `6_map.js`)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-6-tu-viet-map2-file-6.js`](examples/19-vi-du-6-tu-viet-map2-file-6.js)
-
-### Ví dụ 7: Callback với 3 arguments — value, index, array
-> 📄 **Code ví dụ:** [`examples/20-vi-du-7-callback-voi-3-arguments-value.js`](examples/20-vi-du-7-callback-voi-3-arguments-value.js)
-
-### Ví dụ 8: Callback pattern trong custom utility
-> 📄 **Code ví dụ:** [`examples/21-vi-du-8-callback-pattern-trong-custom-utility.js`](examples/21-vi-du-8-callback-pattern-trong-custom-utility.js)
-
-### Ví dụ 9: Early exit optimization — find first match
-> 📄 **Code ví dụ:** [`examples/22-vi-du-9-early-exit-optimization-find-first.js`](examples/22-vi-du-9-early-exit-optimization-find-first.js)
-
-### Ví dụ 10: Callback chaining — pipeline pattern
-> 📄 **Code ví dụ:** [`examples/23-vi-du-10-callback-chaining-pipeline-pattern.js`](examples/23-vi-du-10-callback-chaining-pipeline-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Callback cơ bản (file `1_call-back.js`) | Callback cơ bản nhất: truyền hàm vào và được gọi lại | [📄 `14-...le-1.js`](examples/14-vi-du-1-callback-co-ban-file-1.js) |
+| 2 | Tự viết forEach2 (file `2_foreach.js`) | Tái tạo `forEach` bằng vòng lặp + `hasOwnProperty` | [📄 `15-...le-2.js`](examples/15-vi-du-2-tu-viet-foreach2-file-2.js) |
+| 3 | Tự viết filter2 (file `3_filter.js`) | Tái tạo `filter`: giữ phần tử khi callback trả `true` | [📄 `16-...le-3.js`](examples/16-vi-du-3-tu-viet-filter2-file-3.js) |
+| 4 | Tự viết some2 (file `4_some.js`) | Tái tạo `some` với early exit khi có ít nhất một phần tử thỏa | [📄 `17-...le-4.js`](examples/17-vi-du-4-tu-viet-some2-file-4.js) |
+| 5 | Tự viết every2 (file `5_every.js`) | Tái tạo `every` với early exit khi gặp phần tử không thỏa | [📄 `18-...le-5.js`](examples/18-vi-du-5-tu-viet-every2-file-5.js) |
+| 6 | Tự viết map2 (file `6_map.js`) | Tái tạo `map`: biến đổi và trả về mảng mới | [📄 `19-...le-6.js`](examples/19-vi-du-6-tu-viet-map2-file-6.js) |
+| 7 | Callback với 3 arguments — value, index, array | Callback chuẩn nhận `(giá trị, index, mảng)` | [📄 `20-...alue.js`](examples/20-vi-du-7-callback-voi-3-arguments-value.js) |
+| 8 | Callback pattern trong custom utility | Dùng callback trong utility tự viết (dependency inversion) | [📄 `21-...lity.js`](examples/21-vi-du-8-callback-pattern-trong-custom-utility.js) |
+| 9 | Early exit optimization — find first match | Dừng ngay khi tìm thấy phần tử đầu tiên thỏa điều kiện | [📄 `22-...irst.js`](examples/22-vi-du-9-early-exit-optimization-find-first.js) |
+| 10 | Callback chaining — pipeline pattern | Nối nhiều callback thành chuỗi pipeline | [📄 `23-...tern.js`](examples/23-vi-du-10-callback-chaining-pipeline-pattern.js) |
 
 > **Tóm gọn 1 câu:** Từ callback đơn lẻ đến chuỗi pipeline — mỗi ví dụ là một nấc thang giúp bạn đi từ "gọi lại" đến "dây chuyền gọi lại".
 

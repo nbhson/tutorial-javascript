@@ -58,20 +58,15 @@ Mục này ghi nhận "sở trường" của từng phép so sánh — kể cả
 
 Mục này là "bộ sưu tập cú lừa kinh điển" — 5 kết quả so sánh khiến người mới giật mình, kèm code giải thích từng bước.
 
-### Bẫy 1: `"" == false` là `true`
-> 📄 **Code ví dụ:** [`examples/01-bay-1-false-la-true.js`](examples/01-bay-1-false-la-true.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`"" == false` là `true`** | Chuỗi rỗng ép về `0`, `false` ép về `0` → bằng nhau | Dùng `===` — `"" === false` là `false` |
+| 2 | **`[] == ![]` là `true`** | `![]` = `false` → `0`; `[]` ép về `""` → `0` | Luôn dùng `===` để tránh coercion |
+| 3 | **`NaN` không bằng chính nó** | `NaN === NaN` → `false` (duy nhất trong JS) | Dùng `Number.isNaN(x)` hoặc `Object.is(x, NaN)` |
+| 4 | **`-0` và `+0`** | `-0 === 0` là `true` nhưng khác biệt trong `Object.is` | Dùng `Object.is(-0, 0)` khi cần phân biệt |
+| 5 | **Object reference luôn khác** | `{} === {}` → `false` dù nội dung giống nhau | So sánh nội dung bằng `JSON.stringify` hoặc deep equal |
 
-### Bẫy 2: `[] == ![]` là `true`
-> 📄 **Code ví dụ:** [`examples/02-bay-2-la-true.js`](examples/02-bay-2-la-true.js)
-
-### Bẫy 3: `NaN` không bằng chính nó
-> 📄 **Code ví dụ:** [`examples/03-bay-3-nan-khong-bang-chinh-no.js`](examples/03-bay-3-nan-khong-bang-chinh-no.js)
-
-### Bẫy 4: `-0` và `+0`
-> 📄 **Code ví dụ:** [`examples/04-bay-4-0-va-0.js`](examples/04-bay-4-0-va-0.js)
-
-### Bẫy 5: Object reference luôn khác
-> 📄 **Code ví dụ:** [`examples/05-bay-5-object-reference-luon-khac.js`](examples/05-bay-5-object-reference-luon-khac.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-false-la-true.js) · [Bẫy 2](examples/02-bay-2-la-true.js) · [Bẫy 3](examples/03-bay-3-nan-khong-bang-chinh-no.js) · [Bẫy 4](examples/04-bay-4-0-va-0.js) · [Bẫy 5](examples/05-bay-5-object-reference-luon-khac.js)
 
 > **Tóm gọn 1 câu:** 5 bẫy này đều chung gốc: ép kiểu ngầm và so sánh theo reference — dùng `===` là hóa giải gần hết.
 
@@ -93,17 +88,12 @@ Mục này là "bảng chỉ dẫn dược lý" — tình huống của bạn �
 
 Mục này là "phòng tập" — 4 ví dụ đi từ null-check quen thuộc tới việc phân biệt -0/+0, mỗi ví dụ một file code chạy thử ngay.
 
-### 1. Null check thông dụng
-> 📄 **Code ví dụ:** [`examples/06-1-null-check-thong-dung.js`](examples/06-1-null-check-thong-dung.js)
-
-### 2. so sánh Object chính xác
-> 📄 **Code ví dụ:** [`examples/07-2-so-sanh-object-chinh-xac.js`](examples/07-2-so-sanh-object-chinh-xac.js)
-
-### 3. SameValueZero trong Array
-> 📄 **Code ví dụ:** [`examples/08-3-samevaluezero-trong-array.js`](examples/08-3-samevaluezero-trong-array.js)
-
-### 4. Phân biệt -0 và +0
-> 📄 **Code ví dụ:** [`examples/09-4-phan-biet-0-va-0.js`](examples/09-4-phan-biet-0-va-0.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Null check thông dụng | `== null` bắt cả null lẫn undefined | [📄 `06-1-...dung.js`](examples/06-1-null-check-thong-dung.js) |
+| 2 | So sánh Object chính xác | Phân biệt reference vs nội dung | [📄 `07-2-...xac.js`](examples/07-2-so-sanh-object-chinh-xac.js) |
+| 3 | SameValueZero trong Array | `indexOf` tìm được `NaN` | [📄 `08-3-...array.js`](examples/08-3-samevaluezero-trong-array.js) |
+| 4 | Phân biệt -0 và +0 | `Object.is` nhận ra dấu 0 | [📄 `09-4-...0.js`](examples/09-4-phan-biet-0-va-0.js) |
 
 ## 🔬 So sánh
 

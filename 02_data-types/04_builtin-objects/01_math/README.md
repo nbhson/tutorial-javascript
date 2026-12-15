@@ -113,33 +113,15 @@ Mục này liệt kê 8 "công việc nhà" mà Math xử lý hằng ngày — t
 
 7 ví dụ đi từ "dao thớt" (làm tròn, random) tới "món ăn nhà hàng" (canvas, crypto, đo hiệu năng).
 
-### Ví dụ 1: Các hàm làm tròn — phân biệt rõ
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-cac-ham-lam-tron-phan.js`](examples/04-vi-du-1-cac-ham-lam-tron-phan.js)
-
-### Ví dụ 2: Random integer — công thức chuẩn + kiểm chứng
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-random-integer-cong-thuc-chuan.js`](examples/05-vi-du-2-random-integer-cong-thuc-chuan.js)
-
-### Ví dụ 3: Max/min với nhiều nguồn dữ liệu
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-max-min-voi-nhieu-nguon.js`](examples/06-vi-du-3-max-min-voi-nhieu-nguon.js)
-
-### Ví dụ 4: Clamp + format — utility functions thực tế
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-clamp-format-utility-functions-thuc.js`](examples/07-vi-du-4-clamp-format-utility-functions-thuc.js)
-
-### Ví dụ 5: Lượng giác — vẽ đa giác đều trên Canvas
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-luong-giac-ve-a-giac.js`](examples/08-vi-du-5-luong-giac-ve-a-giac.js)
-
-### Ví dụ 6: Random secure — crypto thay Math.random
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-random-secure-crypto-thay-math.js`](examples/09-vi-du-6-random-secure-crypto-thay-math.js)
-
-### Ví dụ 7: Đo hiệu năng với timestamp
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-7-o-hieu-nang-voi-timestamp.js`](examples/10-vi-du-7-o-hieu-nang-voi-timestamp.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Các hàm làm tròn — phân biệt rõ | Phân biệt round/ceil/floor/trunc qua ví dụ cụ thể | [📄 `04-...phan.js`](examples/04-vi-du-1-cac-ham-lam-tron-phan.js) |
+| 2 | Random integer — công thức chuẩn + kiểm chứng | Công thức random integer trong [min, max] kèm kiểm chứng | [📄 `05-...uan.js`](examples/05-vi-du-2-random-integer-cong-thuc-chuan.js) |
+| 3 | Max/min với nhiều nguồn dữ liệu | Tìm max/min từ nhiều nguồn dữ liệu khác nhau | [📄 `06-...gon.js`](examples/06-vi-du-3-max-min-voi-nhieu-nguon.js) |
+| 4 | Clamp + format — utility functions thực tế | Utility clamp và format số thực tế | [📄 `07-...huc.js`](examples/07-vi-du-4-clamp-format-utility-functions-thuc.js) |
+| 5 | Lượng giác — vẽ đa giác đều trên Canvas | Dùng sin/cos vẽ đa giác đều trên Canvas | [📄 `08-...iac.js`](examples/08-vi-du-5-luong-giac-ve-a-giac.js) |
+| 6 | Random secure — crypto thay Math.random | Random an toàn bằng crypto thay Math.random | [📄 `09-...ath.js`](examples/09-vi-du-6-random-secure-crypto-thay-math.js) |
+| 7 | Đo hiệu năng với timestamp | Đo thời gian thực thi bằng timestamp | [📄 `10-...amp.js`](examples/10-vi-du-7-o-hieu-nang-voi-timestamp.js) |
 
 ## 🔬 So sánh với alternatives
 

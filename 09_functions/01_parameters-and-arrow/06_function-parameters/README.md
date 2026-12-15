@@ -61,26 +61,15 @@ Mục này tóm lại vì sao bộ ba default/rest/destructuring làm hàm JS th
 
 Mục này là "bản đồ mìn" của tham số hàm — đọc để biết `null` khác `undefined` ở đâu và rest phải đứng ở đâu.
 
-1. **Rest phải nằm cuối cùng** trong danh sách tham số — `(...rest, a)` là cú pháp sai (SyntaxError).
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Tham số thiếu nhận `undefined`** chứ không nhất thiết là lỗi — dễ sót điều kiện kiểm tra.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Default parameter chỉ áp dụng cho `undefined`**, không áp dụng cho `null` hay `0` (truyền `null` thì `age = null`, không phải 18).
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **Đổi thứ tự tham số khi gọi sẽ đổi nghĩa** (JS không có named parameters sẵn) — dùng destructuring object để giả lập.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **Nhầm lẫn khai báo nhiều tham số nhưng gọi ít** → biến `undefined`, tính toán ra `NaN`.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **Default parameter là expression** — nếu dùng mutable object/array, sẽ shared across calls.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-7. **Default parameter evaluted tại call time** — có thể truy cập variable từ outer scope.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Rest phải nằm cuối cùng | `(...rest, a)` là cú pháp sai (SyntaxError) | Luôn đặt `...rest` ở cuối danh sách tham số — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | Tham số thiếu nhận `undefined` | Không báo lỗi, dễ sót điều kiện kiểm tra | Kiểm tra `=== undefined` / `typeof` trước khi dùng — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | Default chỉ áp dụng cho `undefined` | Truyền `null` hay `0` thì default không có tác dụng (`age = null`, không phải 18) | Dùng `??` trong body khi cần phân biệt `null` và `undefined` — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | Đổi thứ tự tham số khi gọi sẽ đổi nghĩa | JS không có named parameters sẵn, dễ truyền sai thứ tự | Dùng destructuring object để giả lập named parameters — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | Khai báo nhiều tham số nhưng gọi ít | Biến `undefined`, tính toán ra `NaN` | Dùng default parameter cho tham số tùy chọn — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 6 | Default là mutable object/array | Object/array bị shared across calls | Dùng factory function hoặc rest parameter thay mutable default — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 7 | Default evaluated tại call time | Có thể truy cập variable từ outer scope, khó đoán trước | Dùng pure expression, tránh side-effect trong default value — [📄 `12-...che.js`](examples/12-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất là nhầm `null` với `undefined`: default chỉ "lên nhạc" khi khe trống thật sự — truyền `null` hay `0` là nó giữ nguyên.
 
@@ -103,35 +92,18 @@ Mục này là thực đơn tình huống — từ tham số tùy chọn, API th
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ default thuần đến validate helper.
 
-### Ví dụ 1: Default parameters cơ bản (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-1-default-parameters-co-ban-file.js`](examples/13-vi-du-1-default-parameters-co-ban-file.js)
-
-### Ví dụ 2: Rest parameter — hàm tính tổng
-> 📄 **Code ví dụ:** [`examples/14-vi-du-2-rest-parameter-ham-tinh-tong.js`](examples/14-vi-du-2-rest-parameter-ham-tinh-tong.js)
-
-### Ví dụ 3: Default từ expression
-> 📄 **Code ví dụ:** [`examples/15-vi-du-3-default-tu-expression.js`](examples/15-vi-du-3-default-tu-expression.js)
-
-### Ví dụ 4: Object destructuring in parameters
-> 📄 **Code ví dụ:** [`examples/16-vi-du-4-object-destructuring-in-parameters.js`](examples/16-vi-du-4-object-destructuring-in-parameters.js)
-
-### Ví dụ 5: Default + Rest kết hợp
-> 📄 **Code ví dụ:** [`examples/17-vi-du-5-default-rest-ket-hop.js`](examples/17-vi-du-5-default-rest-ket-hop.js)
-
-### Ví dụ 6: Arrow function với default + rest
-> 📄 **Code ví dụ:** [`examples/18-vi-du-6-arrow-function-voi-default-rest.js`](examples/18-vi-du-6-arrow-function-voi-default-rest.js)
-
-### Ví dụ 7: Guard clause với default parameter
-> 📄 **Code ví dụ:** [`examples/19-vi-du-7-guard-clause-voi-default-parameter.js`](examples/19-vi-du-7-guard-clause-voi-default-parameter.js)
-
-### Ví dụ 8: Default mutable object trap
-> 📄 **Code ví dụ:** [`examples/20-vi-du-8-default-mutable-object-trap.js`](examples/20-vi-du-8-default-mutable-object-trap.js)
-
-### Ví dụ 9: Simulating named parameters
-> 📄 **Code ví dụ:** [`examples/21-vi-du-9-simulating-named-parameters.js`](examples/21-vi-du-9-simulating-named-parameters.js)
-
-### Ví dụ 10: validate parameters helper
-> 📄 **Code ví dụ:** [`examples/22-vi-du-10-validate-parameters-helper.js`](examples/22-vi-du-10-validate-parameters-helper.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Default parameters cơ bản (file `app.js`) | Demo default parameters cơ bản trong file `app.js` | [📄 `13-...file.js`](examples/13-vi-du-1-default-parameters-co-ban-file.js) |
+| 2 | Rest parameter — hàm tính tổng | Hàm tính tổng mọi đối số bằng `...args` | [📄 `14-...tong.js`](examples/14-vi-du-2-rest-parameter-ham-tinh-tong.js) |
+| 3 | Default từ expression | Giá trị default được tính từ expression | [📄 `15-...sion.js`](examples/15-vi-du-3-default-tu-expression.js) |
+| 4 | Object destructuring in parameters | Nhận config qua destructuring object trong tham số | [📄 `16-...ters.js`](examples/16-vi-du-4-object-destructuring-in-parameters.js) |
+| 5 | Default + Rest kết hợp | Kết hợp default và rest trong cùng một hàm | [📄 `17-...thop.js`](examples/17-vi-du-5-default-rest-ket-hop.js) |
+| 6 | Arrow function với default + rest | Arrow function dùng default + rest | [📄 `18-...rest.js`](examples/18-vi-du-6-arrow-function-voi-default-rest.js) |
+| 7 | Guard clause với default parameter | Guard clause kiểm tra tham số sau default | [📄 `19-...eter.js`](examples/19-vi-du-7-guard-clause-voi-default-parameter.js) |
+| 8 | Default mutable object trap | Bẫy mutable object/array làm default value | [📄 `20-...trap.js`](examples/20-vi-du-8-default-mutable-object-trap.js) |
+| 9 | Simulating named parameters | Giả lập named parameters bằng object destructuring | [📄 `21-...ters.js`](examples/21-vi-du-9-simulating-named-parameters.js) |
+| 10 | validate parameters helper | Helper validate tham số cho hàm | [📄 `22-...elper.js`](examples/22-vi-du-10-validate-parameters-helper.js) |
 
 > **Tóm gọn 1 câu:** Từ default đơn giản đến validate helper — mỗi ví dụ là một nấc thang giúp hàm "dễ nuôi" hơn với người gọi.
 

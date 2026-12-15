@@ -56,23 +56,14 @@ Mục này tổng hợp "điểm cộng" của string operators — lướt nhan
 
 Mục này là "bản đồ mìn" của phép nối chuỗi — đọc kỹ để không bất ngờ khi JS tự ép kiểu sau lưng bạn.
 
-1. **Thứ tự quan trọng**: `1 + 2 + "3"` → `"33"` (cộng số trước) nhưng `"1" + 2 + 3` → `"123"` (nối hết). **Kết quả phụ thuộc vị trí của chuỗi**.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Nối quá nhiều chuỗi bằng `+` trong vòng lặp lớn** có thể chậm — lúc đó gom vào mảng rồi `join("")` hiệu quả hơn.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Số được tự ép thành chuỗi khi nối**, đôi khi gây ngạc nhiên (vd: giá trị từ form bất ngờ ra "12" thay vì 3).
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **`.concat()` không chấp nhận mọi kiểu linh hoạt như `+`** — nhưng thực tế `.concat()` cũng ép kiểu tương đương.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **Template literal với `${}`** — nếu biểu thức trong `${}` throw error, toàn bộ template lỗi.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **Trộn template literal với `+`** — dễ nhầm `${}` với `{}` object literal.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Thứ tự quan trọng | `1 + 2 + "3"` → `"33"` (cộng số trước) nhưng `"1" + 2 + 3` → `"123"` (nối hết) — kết quả phụ thuộc vị trí của chuỗi | Đặt chuỗi ở cuối hoặc dùng `()` để làm rõ thứ tự — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | Nối quá nhiều chuỗi bằng `+` trong vòng lặp lớn | Chậm vì tạo string mới mỗi lần lặp | Gom vào mảng rồi `join("")` — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | Số tự ép thành chuỗi khi nối | Giá trị từ form bất ngờ ra "12" thay vì 3 | Ép kiểu tường minh bằng `Number()` / `parseInt()` — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | `.concat()` không linh hoạt như `+` | Thực tế `.concat()` cũng ép kiểu tương đương — dễ hiểu sai về hành vi | Biết hành vi tương đương và chọn một style cho nhất quán — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | Template literal với `${}` | Nếu biểu thức trong `${}` throw error, toàn bộ template lỗi | Validate/try-catch biểu thức trước khi đưa vào `${}` — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 6 | Trộn template literal với `+` | Dễ nhầm `${}` với `{}` object literal | Chọn một style duy nhất, không trộn lẫn — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Bẫy số một là "đoàn tàu ép kiểu": chuỗi xuất hiện ở đâu thì mọi thứ phía sau thành chữ — để ý vị trí của chuỗi trong phép tính.
 
@@ -95,35 +86,18 @@ Mục này là thực đơn gợi ý theo tình huống — cần ghép tên, d�
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ nối chuỗi thuần đến tagged template.
 
-### Ví dụ 1: Cơ bản — nối chuỗi (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-1-co-ban-noi-chuoi-file.js`](examples/12-vi-du-1-co-ban-noi-chuoi-file.js)
-
-### Ví dụ 2: Thứ tự ảnh hưởng kết quả
-> 📄 **Code ví dụ:** [`examples/13-vi-du-2-thu-tu-anh-huong-ket.js`](examples/13-vi-du-2-thu-tu-anh-huong-ket.js)
-
-### Ví dụ 3: Tự ép kiểu với các giá trị đặc biệt
-> 📄 **Code ví dụ:** [`examples/14-vi-du-3-tu-ep-kieu-voi-cac.js`](examples/14-vi-du-3-tu-ep-kieu-voi-cac.js)
-
-### Ví dụ 4: Template literal — cách hiện đại
-> 📄 **Code ví dụ:** [`examples/15-vi-du-4-template-literal-cach-hien-ai.js`](examples/15-vi-du-4-template-literal-cach-hien-ai.js)
-
-### Ví dụ 5: Accumulator pattern với +=
-> 📄 **Code ví dụ:** [`examples/16-vi-du-5-accumulator-pattern-voi.js`](examples/16-vi-du-5-accumulator-pattern-voi.js)
-
-### Ví dụ 6: Xây URL động
-> 📄 **Code ví dụ:** [`examples/17-vi-du-6-xay-url-ong.js`](examples/17-vi-du-6-xay-url-ong.js)
-
-### Ví dụ 7: HTML generation với template literal
-> 📄 **Code ví dụ:** [`examples/18-vi-du-7-html-generation-voi-template-literal.js`](examples/18-vi-du-7-html-generation-voi-template-literal.js)
-
-### Ví dụ 8: escape sequence trong template literal
-> 📄 **Code ví dụ:** [`examples/19-vi-du-8-escape-sequence-trong-template-literal.js`](examples/19-vi-du-8-escape-sequence-trong-template-literal.js)
-
-### Ví dụ 9: String concat với nhiều arguments
-> 📄 **Code ví dụ:** [`examples/20-vi-du-9-string-concat-voi-nhieu-arguments.js`](examples/20-vi-du-9-string-concat-voi-nhieu-arguments.js)
-
-### Ví dụ 10: Tagged template literal — advanced
-> 📄 **Code ví dụ:** [`examples/21-vi-du-10-tagged-template-literal-advanced.js`](examples/21-vi-du-10-tagged-template-literal-advanced.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản — nối chuỗi (file `app.js`) | Nối hai chuỗi cơ bản bằng `+` và in kết quả | [📄 `12-...file.js`](examples/12-vi-du-1-co-ban-noi-chuoi-file.js) |
+| 2 | Thứ tự ảnh hưởng kết quả | `1 + 2 + "3"` vs `"1" + 2 + 3` — vị trí chuỗi đổi kết quả | [📄 `13-...ket.js`](examples/13-vi-du-2-thu-tu-anh-huong-ket.js) |
+| 3 | Tự ép kiểu với các giá trị đặc biệt | Ép kiểu số, boolean, null, undefined khi nối chuỗi | [📄 `14-...cac.js`](examples/14-vi-du-3-tu-ep-kieu-voi-cac.js) |
+| 4 | Template literal — cách hiện đại | Backtick và `${}` thay cho dấu `+` truyền thống | [📄 `15-...ai.js`](examples/15-vi-du-4-template-literal-cach-hien-ai.js) |
+| 5 | Accumulator pattern với += | Cộng dồn chuỗi trong vòng lặp bằng `+=` | [📄 `16-...voi.js`](examples/16-vi-du-5-accumulator-pattern-voi.js) |
+| 6 | Xây URL động | Dựng URL / query string động bằng template literal | [📄 `17-...ong.js`](examples/17-vi-du-6-xay-url-ong.js) |
+| 7 | HTML generation với template literal | Dựng HTML đơn giản bằng template literal | [📄 `18-...al.js`](examples/18-vi-du-7-html-generation-voi-template-literal.js) |
+| 8 | escape sequence trong template literal | `\n`, `\${}` và escape sequence trong template literal | [📄 `19-...al.js`](examples/19-vi-du-8-escape-sequence-trong-template-literal.js) |
+| 9 | String concat với nhiều arguments | `.concat()` với nhiều đối số cùng lúc | [📄 `20-...nts.js`](examples/20-vi-du-9-string-concat-voi-nhieu-arguments.js) |
+| 10 | Tagged template literal — advanced | Tagged template xử lý chuỗi tùy biến (vd: SQL) | [📄 `21-...ced.js`](examples/21-vi-du-10-tagged-template-literal-advanced.js) |
 
 > **Tóm gọn 1 câu:** Từ nối hai chuỗi đơn giản đến tagged template — mỗi ví dụ là một nấc thang trên cùng kỹ năng nối chuỗi.
 

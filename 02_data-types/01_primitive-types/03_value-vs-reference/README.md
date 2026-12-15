@@ -100,29 +100,14 @@ Mục này gom các tình huống "copy hay không copy" — đọc để biết
 
 Mục này là phòng tập 6 ví dụ: từ value copy đến const với object — làm tuần tự để "nhìn thấy" hai thế giới bộ nhớ.
 
-### Ví dụ 1: Primitive — value copy
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-primitive-value-copy.js`](examples/06-vi-du-1-primitive-value-copy.js)
-
-### Ví dụ 2: Object — reference copy
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-object-reference-copy.js`](examples/07-vi-du-2-object-reference-copy.js)
-
-### Ví dụ 3: Array — reference copy
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-array-reference-copy.js`](examples/08-vi-du-3-array-reference-copy.js)
-
-### Ví dụ 4: Shallow vs Deep copy
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-shallow-vs-deep-copy.js`](examples/09-vi-du-4-shallow-vs-deep-copy.js)
-
-### Ví dụ 5: Truyền vào hàm — value vs reference
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-truyen-vao-ham-value-vs.js`](examples/10-vi-du-5-truyen-vao-ham-value-vs.js)
-
-### Ví dụ 6: const với object — tham chiếu cố định, nội dung thay đổi
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-const-voi-object-tham-chieu.js`](examples/11-vi-du-6-const-voi-object-tham-chieu.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Primitive — value copy | Mỗi biến một bản riêng | [📄 `06-...copy.js`](examples/06-vi-du-1-primitive-value-copy.js) |
+| 2 | Object — reference copy | Hai biến chung một object | [📄 `07-...copy.js`](examples/07-vi-du-2-object-reference-copy.js) |
+| 3 | Array — reference copy | Mảng cũng là reference | [📄 `08-...copy.js`](examples/08-vi-du-3-array-reference-copy.js) |
+| 4 | Shallow vs Deep copy | Copy một tầng vs toàn bộ | [📄 `09-...copy.js`](examples/09-vi-du-4-shallow-vs-deep-copy.js) |
+| 5 | Truyền vào hàm — value vs reference | Hàm có "làm hỏng" dữ liệu? | [📄 `10-...vs.js`](examples/10-vi-du-5-truyen-vao-ham-value-vs.js) |
+| 6 | const với object — tham chiếu cố định, nội dung thay đổi | const khóa link, không khóa nội dung | [📄 `11-...chieu.js`](examples/11-vi-du-6-const-voi-object-tham-chieu.js) |
 
 ## 🔬 So sánh với alternatives
 

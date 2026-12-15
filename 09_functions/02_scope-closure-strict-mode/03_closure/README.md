@@ -62,18 +62,16 @@ Mục này tóm lại vì sao closure là kỹ thuật nền của JavaScript hi
 
 Mục này là "bản đồ mìn" của closure — đọc để hiểu vì sao closure dễ gây memory leak và bug vòng lặp.
 
-1. **Biến trong closure không bị dọn** khỏi bộ nhớ khi hàm ngoài kết thúc — nếu giữ tham chiếu lâu, có thể **thất thoát bộ nhớ (memory leak)**. Đây là 1 trong 4 nguyên nhân chính gây rò rỉ bộ nhớ trong JS.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Nếu không hiểu rõ "tham chiếu mới nhất"**, dễ code ra bug trong vòng lặp (ví dụ gắn `setTimeout` trong `for`).
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Quá nhiều closure lồng nhau** làm code khó đọc, khó debug — scope chain dài, khó track variable origin.
-4. **Cần chủ động "release" (null ra tham chiếu)** khi không còn dùng module lớn — prevent memory leak.
-5. **Closure overhead** — mỗi closure tạo scope chain mới, memory cost cao hơn plain function.
-6. **Debug khó** — stack trace hiện closure function tên anonymous, khó trace origin.
-7. **Testing khó** — private state trong closure không thể unit test trực tiếp, cần qua public API.
-8. **Circular reference risk** — closure giữ reference đến object cũng giữ reference đến closure → GC không collect được.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Biến trong closure không bị dọn | Giữ tham chiếu lâu → **memory leak** — 1 trong 4 nguyên nhân chính gây rò rỉ bộ nhớ trong JS ([`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)) | Chủ động null ra tham chiếu khi không còn dùng |
+| 2 | Không hiểu rõ "tham chiếu mới nhất" | Bug trong vòng lặp — ví dụ gắn `setTimeout` trong `for` ([`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)) | Dùng `let` trong loop để mỗi iteration có scope riêng |
+| 3 | Quá nhiều closure lồng nhau | Code khó đọc, khó debug — scope chain dài, khó track variable origin | Giới hạn độ sâu closure tối đa 2-3 cấp |
+| 4 | Quên release module lớn | Bộ nhớ bị chiếm mãi khi không còn dùng | Chủ động "release" (null ra tham chiếu) khi xong |
+| 5 | Closure overhead | Mỗi closure tạo scope chain mới — memory cost cao hơn plain function | Tránh closure trong hot loops |
+| 6 | Debug khó | Stack trace hiện closure function tên anonymous, khó trace origin | Đặt tên hàm rõ ràng, document closure intent |
+| 7 | Testing khó | Private state không thể unit test trực tiếp | Test qua public API của closure |
+| 8 | Circular reference risk | Closure giữ reference đến object và object giữ reference đến closure → GC không collect được | Dùng `WeakRef` cho retention không bắt buộc |
 
 > **Tóm gọn 1 câu:** Vali của closure "không tự mở trút đồ": biến được giữ sẽ sống theo closure — quên thả tham chiếu là bộ nhớ bị chiếm mãi.
 
@@ -96,35 +94,18 @@ Mục này là thực đơn tình huống — từ factory, private state đến
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ counter đến memory leak detection.
 
-### Ví dụ 1: Counter kinh điển (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-counter-kinh-ien-file-app.js`](examples/08-vi-du-1-counter-kinh-ien-file-app.js)
-
-### Ví dụ 2: Factory nhớ "namespace" (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-factory-nho-namespace-file-app.js`](examples/09-vi-du-2-factory-nho-namespace-file-app.js)
-
-### Ví dụ 3: Multiple independent counters
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-multiple-independent-counters.js`](examples/10-vi-du-3-multiple-independent-counters.js)
-
-### Ví dụ 4: Memoization với closure
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-memoization-voi-closure.js`](examples/11-vi-du-4-memoization-voi-closure.js)
-
-### Ví dụ 5: Closure trong vòng lặp — bug và fix
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-closure-trong-vong-lap-bug.js`](examples/12-vi-du-5-closure-trong-vong-lap-bug.js)
-
-### Ví dụ 6: CreateStorage — localStorage wrapper với closure
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-createstorage-localstorage-wrapper-voi-closure.js`](examples/13-vi-du-6-createstorage-localstorage-wrapper-voi-closure.js)
-
-### Ví dụ 7: Currying với closure
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-currying-voi-closure.js`](examples/14-vi-du-7-currying-voi-closure.js)
-
-### Ví dụ 8: Event handler với closure state
-> 📄 **Code ví dụ:** [`examples/15-vi-du-8-event-handler-voi-closure-state.js`](examples/15-vi-du-8-event-handler-voi-closure-state.js)
-
-### Ví dụ 9: Module pattern — complete example
-> 📄 **Code ví dụ:** [`examples/16-vi-du-9-module-pattern-complete-example.js`](examples/16-vi-du-9-module-pattern-complete-example.js)
-
-### Ví dụ 10: Memory leak detection và prevention
-> 📄 **Code ví dụ:** [`examples/17-vi-du-10-memory-leak-detection-va-prevention.js`](examples/17-vi-du-10-memory-leak-detection-va-prevention.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Counter kinh điển (file `app.js`) | Hàm `createCounter` giữ `counter` private, mỗi lần gọi tăng dần | [📄 `08-...app.js`](examples/08-vi-du-1-counter-kinh-ien-file-app.js) |
+| 2 | Factory nhớ "namespace" (file `app.js`) | `createLogger(namespace)` trả về hàm log "nhớ" namespace đã đóng gói | [📄 `09-...app.js`](examples/09-vi-du-2-factory-nho-namespace-file-app.js) |
+| 3 | Multiple independent counters | Mỗi lần gọi factory tạo phạm vi riêng — các counter độc lập, không ảnh hưởng nhau | [📄 `10-...ters.js`](examples/10-vi-du-3-multiple-independent-counters.js) |
+| 4 | Memoization với closure | Cache kết quả nằm trong closure, persist giữa các lần gọi | [📄 `11-...sure.js`](examples/11-vi-du-4-memoization-voi-closure.js) |
+| 5 | Closure trong vòng lặp — bug và fix | Bug `setTimeout` trong `for` với `var` và cách fix bằng `let` | [📄 `12-...bug.js`](examples/12-vi-du-5-closure-trong-vong-lap-bug.js) |
+| 6 | CreateStorage — localStorage wrapper với closure | Module đọc/ghi localStorage với `store` được closure giữ kín | [📄 `13-...sure.js`](examples/13-vi-du-6-createstorage-localstorage-wrapper-voi-closure.js) |
+| 7 | Currying với closure | `add = a => b => a + b` — closure giữ tham số đầu để tạo hàm partial | [📄 `14-...sure.js`](examples/14-vi-du-7-currying-voi-closure.js) |
+| 8 | Event handler với closure state | Mỗi listener có captured state riêng qua closure — không cần global | [📄 `15-...tate.js`](examples/15-vi-du-8-event-handler-voi-closure-state.js) |
+| 9 | Module pattern — complete example | IIFE + closure tạo module hoàn chỉnh với public/private API | [📄 `16-...mple.js`](examples/16-vi-du-9-module-pattern-complete-example.js) |
+| 10 | Memory leak detection và prevention | Phát hiện closure bị giữ lại và cách ngăn memory leak | [📄 `17-...tion.js`](examples/17-vi-du-10-memory-leak-detection-va-prevention.js) |
 
 > **Tóm gọn 1 câu:** Từ counter đến memory leak — 10 ví dụ là 10 buổi "sử dụng vali đúng cách": giữ được đồ cần, thả được đồ thừa.
 

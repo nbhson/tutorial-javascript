@@ -147,39 +147,21 @@ Mục này là "cẩm nang phối header" theo từng loại tài nguyên — đ
 
 Mục này là phòng tập 5 ví dụ: từ quan sát cache bằng mắt đến Service Worker lập trình được — làm tuần tự theo thứ tự số.
 
-### Ví dụ 1: Demo cơ bản — quan sát cache trong DevTools
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Demo cơ bản — quan sát cache trong DevTools | Bắt tại trận cache hoạt động | [📄 `02-...sat.html`](examples/02-vi-du-1-demo-co-ban-quan-sat.html) · [📄 `03-...sat.js`](examples/03-vi-du-1-demo-co-ban-quan-sat.js) |
+| 2 | Versioning/Hashing — cache invalidation chiến lược | Đổi tên file khi nội dung đổi | [📄 `04-...chien.html`](examples/04-vi-du-2-versioning-hashing-cache-invalidation-chien.html) · [📄 `05-...chien.js`](examples/05-vi-du-2-versioning-hashing-cache-invalidation-chien.js) |
+| 3 | Cache-Control headers — cấu hình server | Set header đúng cho từng loại | [📄 `06-...http`](examples/06-vi-du-3-cache-control-headers-cau-hinh.http) · [📄 `07-...http`](examples/07-vi-du-3-cache-control-headers-cau-hinh.http) |
+| 4 | Service Worker cache — lập trình cache | Cache strategy tự viết | [📄 `08-...trinh.js`](examples/08-vi-du-4-service-worker-cache-lap-trinh.js) |
+| 5 | Đo lường hiệu quả cache | Số liệu trước/sau khi cache | [📄 `09-...cache.js`](examples/09-vi-du-5-o-luong-hieu-qua-cache.js) |
 
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-demo-co-ban-quan-sat.html`](examples/02-vi-du-1-demo-co-ban-quan-sat.html)
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-demo-co-ban-quan-sat.js`](examples/03-vi-du-1-demo-co-ban-quan-sat.js)
-
-**Hướng dẫn quan sát:**
+**Hướng dẫn quan sát ví dụ 1:**
 1. Mở `index.html` trong trình duyệt.
 2. Bật **DevTools (F12)** → tab **Network**.
 3. Tick checkbox **"Disable cache"** → OFF (để cache hoạt động).
 4. **Reload trang** (F5 hoặc ⇧⌘R) — lần đầu: app.js tải từ localhost.
 5. **Reload lần 2** — app.js hiện `(disk cache)` hoặc `(memory cache)` trong cột Size.
 6. So sánh thời gian: lần 1 ~50ms, lần 2 ~0ms.
-
-### Ví dụ 2: Versioning/Hashing — cache invalidation chiến lược
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-versioning-hashing-cache-invalidation-chien.html`](examples/04-vi-du-2-versioning-hashing-cache-invalidation-chien.html)
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-versioning-hashing-cache-invalidation-chien.js`](examples/05-vi-du-2-versioning-hashing-cache-invalidation-chien.js)
-
-### Ví dụ 3: Cache-Control headers — cấu hình server
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-cache-control-headers-cau-hinh.http`](examples/06-vi-du-3-cache-control-headers-cau-hinh.http)
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-cache-control-headers-cau-hinh.http`](examples/07-vi-du-3-cache-control-headers-cau-hinh.http)
-
-### Ví dụ 4: Service Worker cache — lập trình cache
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-service-worker-cache-lap-trinh.js`](examples/08-vi-du-4-service-worker-cache-lap-trinh.js)
-
-### Ví dụ 5: Đo lường hiệu quả cache
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-o-luong-hieu-qua-cache.js`](examples/09-vi-du-5-o-luong-hieu-qua-cache.js)
 
 ## 🔬 So sánh với alternatives
 

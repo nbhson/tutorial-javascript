@@ -54,25 +54,13 @@ Mục này tóm lại vì sao quy tắc implicit binding hữu ích — nó là 
 
 Mục này là "bản đồ mìn" của `this` trong method — đọc để biết những tình huống nào làm "chủ ngữ" rời khỏi dấu chấm.
 
-### Bẫy 1: Tách method ra biến — mất `this`
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-tach-method-ra-bien-mat-this.js`](examples/02-bay-1-tach-method-ra-bien-mat-this.js)
-
-### Bẫy 2: Nested object — `this` là object trực tiếp, không phải object ngoài
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-nested-object-this-la-object-truc.js`](examples/03-bay-2-nested-object-this-la-object-truc.js)
-
-### Bẫy 3: Arrow function làm method — `this` sai
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-function-lam-method-this-sai.js`](examples/04-bay-3-arrow-function-lam-method-this-sai.js)
-
-### Bẫy 4: Callback trong method mất context
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-callback-trong-method-mat-context.js`](examples/05-bay-4-callback-trong-method-mat-context.js)
-
-### Bẫy 5: Phương thức gọi qua prototype chain
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-phuong-thuc-goi-qua-prototype-chain.js`](examples/06-bay-5-phuong-thuc-goi-qua-prototype-chain.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Tách method ra biến — mất `this` ([📄 `02-...his.js`](examples/02-bay-1-tach-method-ra-bien-mat-this.js)) | Gọi `fn()` sau khi gán `const fn = obj.method` khiến `this` rớt khỏi object (default binding) | Dùng `.bind(obj)` hoặc bọc lại `() => obj.method()` khi truyền đi |
+| 2 | Nested object — `this` là object trực tiếp, không phải object ngoài ([📄 `03-...ruc.js`](examples/03-bay-2-nested-object-this-la-object-truc.js)) | `obj.inner.method()` cho `this = obj.inner`, không phải `obj` — dễ nhầm "chủ ngữ" khi object lồng nhau | Nhớ quy tắc: object đứng ngay trước dấu chấm cuối cùng là `this`; không giả định `this` là object ngoài cùng |
+| 3 | Arrow function làm method — `this` sai ([📄 `04-...sai.js`](examples/04-bay-3-arrow-function-lam-method-this-sai.js)) | Arrow function không có `this` riêng — nó kế thừa `this` từ scope khai báo, method "đọc" sai object | Dùng function thường cho method; chỉ dùng arrow cho callback bên trong |
+| 4 | Callback trong method mất context ([📄 `05-...ext.js`](examples/05-bay-4-callback-trong-method-mat-context.js)) | Truyền `obj.method` trực tiếp làm callback khiến nó chạy mất `this` của object | Bọc `() => obj.method()` hoặc dùng `.bind(obj)` khi truyền callback |
+| 5 | Phương thức gọi qua prototype chain ([📄 `06-...ain.js`](examples/06-bay-5-phuong-thuc-goi-qua-prototype-chain.js)) | Method kế thừa từ prototype vẫn giữ đúng `this` là instance gọi nó — nhưng tách ra thì vẫn mất context như bẫy 1 | Hiểu method prototype chia sẻ qua chain; vẫn gọi qua instance (`inst.method()`) để giữ `this` |
 
 > **Tóm gọn 1 câu:** Quy tắc vàng: `this` là object đứng ngay trước dấu chấm **tại thời điểm gọi** — tách biến, bọc `()`, hay dùng arrow đều làm rớt "chủ ngữ" đó.
 
@@ -93,25 +81,13 @@ Mục này là thực đơn tình huống — nơi implicit binding phát huy t�
 
 Mục này gồm 5 ví dụ đi từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được cả phần "đúng" lẫn phần "mất context".
 
-### Ví dụ 1: Method cơ bản
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-method-co-ban.js`](examples/07-vi-du-1-method-co-ban.js)
-
-### Ví dụ 2: Nested object — `this` đúng object trực tiếp
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-nested-object-this-ung-object.js`](examples/08-vi-du-2-nested-object-this-ung-object.js)
-
-### Ví dụ 3: Same method, different objects
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-same-method-different-objects.js`](examples/09-vi-du-3-same-method-different-objects.js)
-
-### Ví dụ 4: Method trên prototype (hiểu sâu hơn)
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-method-tren-prototype-hieu-sau.js`](examples/10-vi-du-4-method-tren-prototype-hieu-sau.js)
-
-### Ví dụ 5: Mất context — bài tập tự sửa
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-mat-context-bai-tap-tu.js`](examples/11-vi-du-5-mat-context-bai-tap-tu.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Method cơ bản | Method đơn giản trên object literal — `this` là object gọi nó | [📄 `07-...ban.js`](examples/07-vi-du-1-method-co-ban.js) |
+| 2 | Nested object — `this` đúng object trực tiếp | Object lồng nhau: `this` trỏ object đứng ngay trước dấu chấm cuối | [📄 `08-...ect.js`](examples/08-vi-du-2-nested-object-this-ung-object.js) |
+| 3 | Same method, different objects | Cùng một method gọi từ nhiều object khác nhau — mỗi lần cho `this` khác | [📄 `09-...cts.js`](examples/09-vi-du-3-same-method-different-objects.js) |
+| 4 | Method trên prototype (hiểu sâu hơn) | Method định nghĩa trên prototype vẫn nhận đúng `this` là instance gọi nó | [📄 `10-...sau.js`](examples/10-vi-du-4-method-tren-prototype-hieu-sau.js) |
+| 5 | Mất context — bài tập tự sửa | Bài tập thực hành: phát hiện và sửa các tình huống mất `this` | [📄 `11-...tu.js`](examples/11-vi-du-5-mat-context-bai-tap-tu.js) |
 
 > **Tóm gọn 1 câu:** Từ method cơ bản đến bài tập sửa mất context — mỗi ví dụ là một lần "soi chủ ngữ trước dấu chấm".
 

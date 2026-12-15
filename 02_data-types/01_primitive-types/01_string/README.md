@@ -116,29 +116,14 @@ Mục này gom các việc đời thực với string — đọc để biết me
 
 Mục này là phòng tập 6 ví dụ: từ method cơ bản đến kiểm tra chuỗi — làm tuần tự để thành thạo từng nhóm công cụ.
 
-### Ví dụ 1: Các phương thức cơ bản
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-cac-phuong-thuc-co-ban.js`](examples/06-vi-du-1-cac-phuong-thuc-co-ban.js)
-
-### Ví dụ 2: Template string — chèn biến và expression
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-template-string-chen-bien-va.js`](examples/07-vi-du-2-template-string-chen-bien-va.js)
-
-### Ví dụ 3: Tìm kiếm và thay thế
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-tim-kiem-va-thay-the.js`](examples/08-vi-du-3-tim-kiem-va-thay-the.js)
-
-### Ví dụ 4: Cắt và tách chuỗi
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-cat-va-tach-chuoi.js`](examples/09-vi-du-4-cat-va-tach-chuoi.js)
-
-### Ví dụ 5: Chuẩn hóa và format
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-chuan-hoa-va-format.js`](examples/10-vi-du-5-chuan-hoa-va-format.js)
-
-### Ví dụ 6: Kiểm tra chuỗi — startsWith, endsWith, includes
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-kiem-tra-chuoi-startswith-endswith.js`](examples/11-vi-du-6-kiem-tra-chuoi-startswith-endswith.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Các phương thức cơ bản | slice, trim, split... | [📄 `06-...ban.js`](examples/06-vi-du-1-cac-phuong-thuc-co-ban.js) |
+| 2 | Template string — chèn biến và expression | Backtick + `${...}` | [📄 `07-...va.js`](examples/07-vi-du-2-template-string-chen-bien-va.js) |
+| 3 | Tìm kiếm và thay thế | indexOf, replace, regex | [📄 `08-...the.js`](examples/08-vi-du-3-tim-kiem-va-thay-the.js) |
+| 4 | Cắt và tách chuỗi | slice, substring, split | [📄 `09-...chuoi.js`](examples/09-vi-du-4-cat-va-tach-chuoi.js) |
+| 5 | Chuẩn hóa và format | toLowerCase, padStart, toFixed | [📄 `10-...mat.js`](examples/10-vi-du-5-chuan-hoa-va-format.js) |
+| 6 | Kiểm tra chuỗi — startsWith, endsWith, includes | Kiểm tra nhanh không cần indexOf | [📄 `11-...endswith.js`](examples/11-vi-du-6-kiem-tra-chuoi-startswith-endswith.js) |
 
 ## 🔬 So sánh với alternatives
 

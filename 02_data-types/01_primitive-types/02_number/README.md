@@ -122,25 +122,13 @@ Mục này gom các việc đời thực với number — đọc để biết h�
 
 Mục này là phòng tập 5 ví dụ: từ Math cơ bản đến bẫy floating point — làm tuần tự để "nhìn thấy" các lỗi số bằng mắt.
 
-### Ví dụ 1: Các hàm Math cơ bản
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-cac-ham-math-co-ban.js`](examples/07-vi-du-1-cac-ham-math-co-ban.js)
-
-### Ví dụ 2: Random number trong khoảng [min, max]
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-random-number-trong-khoang-min.js`](examples/08-vi-du-2-random-number-trong-khoang-min.js)
-
-### Ví dụ 3: Kiểm tra NaN và giá trị đặc biệt
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-kiem-tra-nan-va-gia.js`](examples/09-vi-du-3-kiem-tra-nan-va-gia.js)
-
-### Ví dụ 4: Floating point precision — bẫy kinh điển
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-floating-point-precision-bay-kinh.js`](examples/10-vi-du-4-floating-point-precision-bay-kinh.js)
-
-### Ví dụ 5: Chuyển số thành chuỗi có định dạng
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-chuyen-so-thanh-chuoi-co.js`](examples/11-vi-du-5-chuyen-so-thanh-chuoi-co.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Các hàm Math cơ bản | round, ceil, floor, abs... | [📄 `07-...ban.js`](examples/07-vi-du-1-cac-ham-math-co-ban.js) |
+| 2 | Random number trong khoảng [min, max] | Công thức random range | [📄 `08-...min.js`](examples/08-vi-du-2-random-number-trong-khoang-min.js) |
+| 3 | Kiểm tra NaN và giá trị đặc biệt | Number.isNaN, isFinite | [📄 `09-...gia.js`](examples/09-vi-du-3-kiem-tra-nan-va-gia.js) |
+| 4 | Floating point precision — bẫy kinh điển | 0.1 + 0.2 ≠ 0.3 | [📄 `10-...kinh.js`](examples/10-vi-du-4-floating-point-precision-bay-kinh.js) |
+| 5 | Chuyển số thành chuỗi có định dạng | toFixed, padStart | [📄 `11-...co.js`](examples/11-vi-du-5-chuyen-so-thanh-chuoi-co.js) |
 
 ## 🔬 So sánh với alternatives
 

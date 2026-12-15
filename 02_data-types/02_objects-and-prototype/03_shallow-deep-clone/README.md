@@ -105,29 +105,14 @@ Mục này liệt kê 7 bối cảnh thật mà clone xuất hiện hằng ngày
 
 6 ví dụ dưới đây chạy theo đúng trình tự "lỗi → nhận ra → sửa": đầu tiên là demo sai lầm, sau đó là các giải pháp từng bước.
 
-### Ví dụ 1: Reference assignment — NOT cloning
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-reference-assignment-not-cloning.js`](examples/04-vi-du-1-reference-assignment-not-cloning.js)
-
-### Ví dụ 2: Shallow copy — nested objects still shared
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-shallow-copy-nested-objects-still.js`](examples/05-vi-du-2-shallow-copy-nested-objects-still.js)
-
-### Ví dụ 3: JSON deep copy — simple but with pitfalls
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-json-deep-copy-simple-but.js`](examples/06-vi-du-3-json-deep-copy-simple-but.js)
-
-### Ví dụ 4: `structuredClone` — the modern solution
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-structuredclone-the-modern-solution.js`](examples/07-vi-du-4-structuredclone-the-modern-solution.js)
-
-### Ví dụ 5: Lodash cloneDeep — library approach
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-lodash-clonedeep-library-approach.js`](examples/08-vi-du-5-lodash-clonedeep-library-approach.js)
-
-### Ví dụ 6: Performance comparison — khi nào dùng cách nào
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-performance-comparison-khi-nao-dung.js`](examples/09-vi-du-6-performance-comparison-khi-nao-dung.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Reference assignment — NOT cloning | Gán `b = a` chỉ tạo alias cùng vùng nhớ, không phải clone | [📄 `04-...ning.js`](examples/04-vi-du-1-reference-assignment-not-cloning.js) |
+| 2 | Shallow copy — nested objects still shared | `{...obj}` copy tầng đầu, nested objects vẫn shared với gốc | [📄 `05-...till.js`](examples/05-vi-du-2-shallow-copy-nested-objects-still.js) |
+| 3 | JSON deep copy — simple but with pitfalls | `JSON.parse/stringify` deep copy đơn giản nhưng mất Date/NaN/function | [📄 `06-...but.js`](examples/06-vi-du-3-json-deep-copy-simple-but.js) |
+| 4 | `structuredClone` — the modern solution | Giải pháp hiện đại ES2022, deep copy chính xác Date/NaN/Map/Set | [📄 `07-...tion.js`](examples/07-vi-du-4-structuredclone-the-modern-solution.js) |
+| 5 | Lodash cloneDeep — library approach | Cách tiếp cận bằng library, xử lý edge cases phức tạp | [📄 `08-...ach.js`](examples/08-vi-du-5-lodash-clonedeep-library-approach.js) |
+| 6 | Performance comparison — khi nào dùng cách nào | So sánh hiệu năng từng cách copy và khi nào nên dùng | [📄 `09-...dung.js`](examples/09-vi-du-6-performance-comparison-khi-nao-dung.js) |
 
 ## 🔬 So sánh với alternatives
 

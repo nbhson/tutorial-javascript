@@ -104,25 +104,13 @@ Mục này gom các việc đời thực JS đảm nhiệm tốt — đọc đ�
 
 Mục này là phòng tập 5 ví dụ, mỗi ví dụ "diễn lại" một tính chất đã nêu ở phần khái niệm — làm tuần tự để thấy lý thuyết sống dần.
 
-### Ví dụ 1: First-class function — hàm là giá trị
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-first-class-function-ham-la.js`](examples/03-vi-du-1-first-class-function-ham-la.js)
-
-### Ví dụ 2: Dynamic typing — đổi kiểu linh hoạt
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-dynamic-typing-oi-kieu-linh.js`](examples/04-vi-du-2-dynamic-typing-oi-kieu-linh.js)
-
-### Ví dụ 3: Prototype inheritance — kế thừa qua prototype
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-prototype-inheritance-ke-thua-qua.js`](examples/05-vi-du-3-prototype-inheritance-ke-thua-qua.js)
-
-### Ví dụ 4: Đa mô hình — imperative + functional
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-a-mo-hinh-imperative-functional.js`](examples/06-vi-du-4-a-mo-hinh-imperative-functional.js)
-
-### Ví dụ 5: Kết hợp nhiều tính chất
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-ket-hop-nhieu-tinh-chat.js`](examples/07-vi-du-5-ket-hop-nhieu-tinh-chat.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | First-class function — hàm là giá trị | Gán, truyền, trả về hàm | [📄 `03-...la.js`](examples/03-vi-du-1-first-class-function-ham-la.js) |
+| 2 | Dynamic typing — đổi kiểu linh hoạt | Một biến nhiều kiểu | [📄 `04-...linh.js`](examples/04-vi-du-2-dynamic-typing-oi-kieu-linh.js) |
+| 3 | Prototype inheritance | Kế thừa qua prototype chain | [📄 `05-...qua.js`](examples/05-vi-du-3-prototype-inheritance-ke-thua-qua.js) |
+| 4 | Đa mô hình — imperative + functional | Hai phong cách trong cùng file | [📄 `06-...tional.js`](examples/06-vi-du-4-a-mo-hinh-imperative-functional.js) |
+| 5 | Kết hợp nhiều tính chất | Tổng hợp các tính chất của JS | [📄 `07-...chat.js`](examples/07-vi-du-5-ket-hop-nhieu-tinh-chat.js) |
 
 ## 🔬 So sánh với alternatives
 

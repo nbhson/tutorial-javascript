@@ -115,25 +115,13 @@ Mục này gom tình huống chọn kiểu dữ liệu — đọc để biết d
 
 Mục này là phòng tập 5 ví dụ: từ typeof check đến null vs undefined — làm tuần tự để thấy từng kiểu "sống" trong code.
 
-### Ví dụ 1: 7 primitive types — typeof check
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-7-primitive-types-typeof-check.js`](examples/02-vi-du-1-7-primitive-types-typeof-check.js)
-
-### Ví dụ 2: Value copy — primitive assignment
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-value-copy-primitive-assignment.js`](examples/03-vi-du-2-value-copy-primitive-assignment.js)
-
-### Ví dụ 3: Primitive so sánh theo giá trị
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-primitive-so-sanh-theo-gia.js`](examples/04-vi-du-3-primitive-so-sanh-theo-gia.js)
-
-### Ví dụ 4: Boxing — primitive "có" phương thức
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-boxing-primitive-co-phuong-thuc.js`](examples/05-vi-du-4-boxing-primitive-co-phuong-thuc.js)
-
-### Ví dụ 5: Null vs Undefined — hai trạng thái "không có"
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-null-vs-undefined-hai-trang.js`](examples/06-vi-du-5-null-vs-undefined-hai-trang.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | 7 primitive types — typeof check | Kiểm tra kiểu của cả 7 primitive bằng `typeof` | [📄 `02-...ck.js`](examples/02-vi-du-1-7-primitive-types-typeof-check.js) |
+| 2 | Value copy — primitive assignment | Gán primitive sao chép giá trị, không chia sẻ tham chiếu | [📄 `03-...nt.js`](examples/03-vi-du-2-value-copy-primitive-assignment.js) |
+| 3 | Primitive so sánh theo giá trị | `===` so sánh nội dung của primitive | [📄 `04-...ia.js`](examples/04-vi-du-3-primitive-so-sanh-theo-gia.js) |
+| 4 | Boxing — primitive "có" phương thức | Auto-boxing cho phép gọi method trên primitive | [📄 `05-...uc.js`](examples/05-vi-du-4-boxing-primitive-co-phuong-thuc.js) |
+| 5 | Null vs Undefined — hai trạng thái "không có" | Phân biệt `null` (chủ đích) và `undefined` (engine đặt) | [📄 `06-...g.js`](examples/06-vi-du-5-null-vs-undefined-hai-trang.js) |
 
 ## 🔬 So sánh với alternatives
 

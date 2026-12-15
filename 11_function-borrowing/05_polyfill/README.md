@@ -69,31 +69,14 @@ Mục này nói về giá trị của việc tự viết polyfill. Đọc để 
 
 Mục này nói về 6 bẫy khi viết polyfill. Đọc để tránh làm "bẩn" object và đè lên method native.
 
-### Bẫy 1: Không được dùng chính `call`/`apply`/`bind` trong polyfill
-
-Ví von: viết polyfill bằng chính hàm đang polyfill giống như dạy bơi bằng cách ném người học xuống hồ — nó chỉ hoạt động nếu thứ đang "vá" đã tồn tại sẵn.
-
-> 📄 **Code ví dụ:** [`examples/04-bay-1-khong-uoc-dung-chinh-call-apply.js`](examples/04-bay-1-khong-uoc-dung-chinh-call-apply.js)
-
-### Bẫy 2: Property tạm đụng tên có sẵn
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-property-tam-ung-ten-co-san.js`](examples/05-bay-2-property-tam-ung-ten-co-san.js)
-
-### Bẫy 3: Quên `delete` — rò rỉ property
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-quen-delete-ro-ri-property.js`](examples/06-bay-3-quen-delete-ro-ri-property.js)
-
-### Bẫy 4: `bind` trong polyfill phải trả về hàm mới
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-bind-trong-polyfill-phai-tra-ve.js`](examples/07-bay-4-bind-trong-polyfill-phai-tra-ve.js)
-
-### Bẫy 5: Polyfill chỉ nên thêm khi chưa tồn tại
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-polyfill-chi-nen-them-khi-chua.js`](examples/08-bay-5-polyfill-chi-nen-them-khi-chua.js)
-
-### Bẫy 6: Arrow function không hoạt động với polyfill call/apply
-
-> 📄 **Code ví dụ:** [`examples/09-bay-6-arrow-function-khong-hoat-ong-voi.js`](examples/09-bay-6-arrow-function-khong-hoat-ong-voi.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Không được dùng chính `call`/`apply`/`bind` trong polyfill | Viết polyfill bằng chính hàm đang polyfill giống như dạy bơi bằng cách ném người học xuống hồ — nó chỉ hoạt động nếu thứ đang "vá" đã tồn tại sẵn. | Dùng `Function.prototype.call.call(...)` hoặc kỹ thuật attach-property thủ công. ([📄 `04-...apply.js`](examples/04-bay-1-khong-uoc-dung-chinh-call-apply.js)) |
+| 2 | Property tạm đụng tên có sẵn | Gắn `ctx.fn = this` có thể đè mất property `fn` thật của object. | Dùng key Symbol hoặc tên rất ngẫu nhiên, rồi xóa sạch. ([📄 `05-...san.js`](examples/05-bay-2-property-tam-ung-ten-co-san.js)) |
+| 3 | Quên `delete` — rò rỉ property | Property tạm vẫn nằm lại trên object sau khi gọi, làm "bẩn" object. | Luôn `delete ctx.fn` (kể cả khi fn ném lỗi — dùng try/finally). ([📄 `06-...erty.js`](examples/06-bay-3-quen-delete-ro-ri-property.js)) |
+| 4 | `bind` trong polyfill phải trả về hàm mới | myBind trả về kết quả gọi hàm thay vì một hàm đã khóa `this`. | Trả về `function(...args) { return fn.call(ctx, ...args); }`. ([📄 `07-...ve.js`](examples/07-bay-4-bind-trong-polyfill-phai-tra-ve.js)) |
+| 5 | Polyfill chỉ nên thêm khi chưa tồn tại | Gắn đè lên method native làm mất behavior gốc và phá code khác. | Kiểm tra `if (!Proto.method)` trước khi define. ([📄 `08-...chua.js`](examples/08-bay-5-polyfill-chi-nen-them-khi-chua.js)) |
+| 6 | Arrow function không hoạt động với polyfill call/apply | Arrow function không có `this` riêng nên `call`/`apply`/`bind` không thay được `this`. | Không polyfill cho arrow function — dùng closure hoặc method thường. ([📄 `09-...voi.js`](examples/09-bay-6-arrow-function-khong-hoat-ong-voi.js)) |
 
 > **Tóm gọn 1 câu:** Polyfill phải "sạch tay": property tạm nhớ xóa, check method chưa có mới gắn, và đừng mơ polyfill cho arrow function.
 
@@ -114,33 +97,15 @@ Mục này nói về "địa bàn" thật của polyfill. Đọc để biết kh
 
 Mục này là "xưởng lắp ráp" 7 ví dụ từ myCall đến myBind phức tạp. Đọc kèm file code để tự tay viết lại từng bước.
 
-### Ví dụ 1: myCall cơ bản
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-mycall-co-ban.js`](examples/10-vi-du-1-mycall-co-ban.js)
-
-### Ví dụ 2: myApply cơ bản
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-myapply-co-ban.js`](examples/11-vi-du-2-myapply-co-ban.js)
-
-### Ví dụ 3: myBind cơ bản
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-mybind-co-ban.js`](examples/12-vi-du-3-mybind-co-ban.js)
-
-### Ví dụ 4: Polyfill cho String.prototype.includes
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-polyfill-cho-string-prototype-includes.js`](examples/13-vi-du-4-polyfill-cho-string-prototype-includes.js)
-
-### Ví dụ 5: Polyfill cho Array.prototype.forEach
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-polyfill-cho-array-prototype-foreach.js`](examples/14-vi-du-5-polyfill-cho-array-prototype-foreach.js)
-
-### Ví dụ 6: Polyfill cho Array.prototype.map
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-polyfill-cho-array-prototype-map.js`](examples/15-vi-du-6-polyfill-cho-array-prototype-map.js)
-
-### Ví dụ 7: Complex — myBind với partial application
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-complex-mybind-voi-partial-application.js`](examples/16-vi-du-7-complex-mybind-voi-partial-application.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | myCall cơ bản | Tự viết lại `call` bằng attach-property tạm lên context. | [📄 `10-...ban.js`](examples/10-vi-du-1-mycall-co-ban.js) |
+| 2 | myApply cơ bản | Tự viết lại `apply` nhận mảng đối số rồi spread vào fn. | [📄 `11-...ban.js`](examples/11-vi-du-2-myapply-co-ban.js) |
+| 3 | myBind cơ bản | Tự viết lại `bind` trả về hàm mới đã khóa `this`. | [📄 `12-...ban.js`](examples/12-vi-du-3-mybind-co-ban.js) |
+| 4 | Polyfill cho String.prototype.includes | Vá method `includes` cho String trên môi trường cũ. | [📄 `13-...udes.js`](examples/13-vi-du-4-polyfill-cho-string-prototype-includes.js) |
+| 5 | Polyfill cho Array.prototype.forEach | Vá method `forEach` cho Array với callback + thisArg. | [📄 `14-...each.js`](examples/14-vi-du-5-polyfill-cho-array-prototype-foreach.js) |
+| 6 | Polyfill cho Array.prototype.map | Vá method `map` trả về mảng kết quả mới. | [📄 `15-...map.js`](examples/15-vi-du-6-polyfill-cho-array-prototype-map.js) |
+| 7 | Complex — myBind với partial application | myBind nâng cao: gom đối số bind trước, nối với đối số gọi sau. | [📄 `16-...tion.js`](examples/16-vi-du-7-complex-mybind-voi-partial-application.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -105,21 +105,12 @@ Mục này chuyển lý thuyết thành 7 "kèo" thực chiến — mỗi dòng 
 
 4 ví dụ dưới đây là "trạm dừng chân" của nhóm: mỗi cái minh họa đúng một bài con phía trên.
 
-### Ví dụ 1: Object literal cơ bản
-
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-object-literal-co-ban.js`](examples/01-vi-du-1-object-literal-co-ban.js)
-
-### Ví dụ 2: Prototype — chia sẻ phương thức
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-prototype-chia-se-phuong-thuc.js`](examples/02-vi-du-2-prototype-chia-se-phuong-thuc.js)
-
-### Ví dụ 3: Kế thừa qua prototype chain
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-ke-thua-qua-prototype-chain.js`](examples/03-vi-du-3-ke-thua-qua-prototype-chain.js)
-
-### Ví dụ 4: Deep clone — structuredClone
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-deep-clone-structuredclone.js`](examples/04-vi-du-4-deep-clone-structuredclone.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Object literal cơ bản | Tạo object bằng `{}` và thao tác property cơ bản | [📄 `01-...ban.js`](examples/01-vi-du-1-object-literal-co-ban.js) |
+| 2 | Prototype — chia sẻ phương thức | Gắn method trên prototype để nhiều instance dùng chung | [📄 `02-...thuc.js`](examples/02-vi-du-2-prototype-chia-se-phuong-thuc.js) |
+| 3 | Kế thừa qua prototype chain | Object kế thừa thuộc tính/method qua chuỗi prototype | [📄 `03-...chain.js`](examples/03-vi-du-3-ke-thua-qua-prototype-chain.js) |
+| 4 | Deep clone — structuredClone | Copy object sâu độc lập bằng `structuredClone()` | [📄 `04-...clone.js`](examples/04-vi-du-4-deep-clone-structuredclone.js) |
 
 ## 🔬 So sánh với alternatives
 

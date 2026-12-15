@@ -55,20 +55,15 @@ Mục này tóm lại giá trị của `arguments` — chủ yếu nằm ở vi�
 
 Mục này là "bản đồ mìn" của `arguments` — đọc để biết vì sao nó không phải mảng thật và khi nào nó "rục rịch đổi giá trị" sau lưng bạn.
 
-1. **Không có các phương thức mảng**: gọi `arguments.map(...)` sẽ lỗi — phải chuyển bằng `Array.from`/`...spread` trước.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-2. **Không tồn tại trong arrow function** — dùng `...args` thay thế.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-3. **`arguments` bị liên kết với tham số khi không dùng strict mode** — thay đổi tham số ảnh hưởng `arguments` và ngược lại — dễ gây bug.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-4. **Khái niệm cũ, khó đọc hơn so với rest parameter hiện đại** — codebase mới nên dùng rest.
-5. **Arguments object được tạo ngầm** — overhead nhỏ mỗi khi gọi hàm, negligible trong practice.
-6. **Không thể dùng destructuring trực tiếp trên arguments** — phải convert sang array trước.
-7. **Arrow function kế thừa arguments từ outer scope** — nếu outer là regular function, arrow sẽ thấy arguments của outer.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Không có các phương thức mảng | Gọi `arguments.map(...)` sẽ lỗi | Chuyển bằng `Array.from`/`...spread` trước — [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 2 | Không tồn tại trong arrow function | Arrow function không có `arguments` riêng | Dùng `...args` thay thế — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 3 | Liên kết với tham số khi không dùng strict mode | Thay đổi tham số ảnh hưởng `arguments` và ngược lại — dễ gây bug | Dùng `"use strict"` hoặc rest parameter — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 4 | Khái niệm cũ, khó đọc | Khó đọc hơn so với rest parameter hiện đại | Codebase mới nên dùng rest |
+| 5 | Arguments object được tạo ngầm | Overhead nhỏ mỗi khi gọi hàm | Negligible trong practice |
+| 6 | Không thể destructuring trực tiếp | Phải convert sang array trước | `Array.from` / `...spread` rồi destructuring |
+| 7 | Arrow kế thừa arguments từ outer scope | Nếu outer là regular function, arrow sẽ thấy arguments của outer | Cẩn trọng với scope — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Ba bẫy lớn: `arguments` không có method mảng, không tồn tại trong arrow, và "ràng buộc sống" với tham số khi không strict mode — đổi sang rest parameter là gọn hết.
 
@@ -89,35 +84,18 @@ Mục này là thực đơn tình huống — chủ yếu xoay quanh code legacy
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ `arguments` thuần đến wrapper pattern.
 
-### Ví dụ 1: Cơ bản — arguments object (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-arguments-object-file.js`](examples/09-vi-du-1-co-ban-arguments-object-file.js)
-
-### Ví dụ 2: Rest parameter trong arrow (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-rest-parameter-trong-arrow-file.js`](examples/10-vi-du-2-rest-parameter-trong-arrow-file.js)
-
-### Ví dụ 3: Cộng mọi đối số không cần khai báo (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-cong-moi-oi-so-khong.js`](examples/11-vi-du-3-cong-moi-oi-so-khong.js)
-
-### Ví dụ 4: Convert arguments sang mảng thật
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-convert-arguments-sang-mang-that.js`](examples/12-vi-du-4-convert-arguments-sang-mang-that.js)
-
-### Ví dụ 5: Arguments với named parameters — synchronization
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-arguments-voi-named-parameters-synchronization.js`](examples/13-vi-du-5-arguments-voi-named-parameters-synchronization.js)
-
-### Ví dụ 6: Rest parameter — modern replacement
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-rest-parameter-modern-replacement.js`](examples/14-vi-du-6-rest-parameter-modern-replacement.js)
-
-### Ví dụ 7: Argument forwarding — wrapper pattern
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-argument-forwarding-wrapper-pattern.js`](examples/15-vi-du-7-argument-forwarding-wrapper-pattern.js)
-
-### Ví dụ 8: Arguments trong nested function
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-arguments-trong-nested-function.js`](examples/16-vi-du-8-arguments-trong-nested-function.js)
-
-### Ví dụ 9: Validator với arguments length check
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-validator-voi-arguments-length-check.js`](examples/17-vi-du-9-validator-voi-arguments-length-check.js)
-
-### Ví dụ 10: Math.max với arguments vs spread
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-math-max-voi-arguments-vs.js`](examples/18-vi-du-10-math-max-voi-arguments-vs.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản — arguments object (file `app.js`) | Demo arguments object cơ bản trong hàm thường | [📄 `09-...file.js`](examples/09-vi-du-1-co-ban-arguments-object-file.js) |
+| 2 | Rest parameter trong arrow (file `app.js`) | Rest parameter hoạt động trong arrow function | [📄 `10-...file.js`](examples/10-vi-du-2-rest-parameter-trong-arrow-file.js) |
+| 3 | Cộng mọi đối số không cần khai báo (file `app.js`) | Hàm cộng mọi đối số mà không cần khai báo tham số | [📄 `11-...hong.js`](examples/11-vi-du-3-cong-moi-oi-so-khong.js) |
+| 4 | Convert arguments sang mảng thật | `Array.from` / `...spread` chuyển arguments thành mảng thật | [📄 `12-...hat.js`](examples/12-vi-du-4-convert-arguments-sang-mang-that.js) |
+| 5 | Arguments với named parameters — synchronization | Named parameters và arguments đồng bộ trong non-strict mode | [📄 `13-...tion.js`](examples/13-vi-du-5-arguments-voi-named-parameters-synchronization.js) |
+| 6 | Rest parameter — modern replacement | Rest parameter thay thế hiện đại cho arguments | [📄 `14-...ment.js`](examples/14-vi-du-6-rest-parameter-modern-replacement.js) |
+| 7 | Argument forwarding — wrapper pattern | Chuyển tiếp arguments qua wrapper bằng `apply` | [📄 `15-...tern.js`](examples/15-vi-du-7-argument-forwarding-wrapper-pattern.js) |
+| 8 | Arguments trong nested function | Arguments trong nested function và scope | [📄 `16-...tion.js`](examples/16-vi-du-8-arguments-trong-nested-function.js) |
+| 9 | Validator với arguments length check | Validator kiểm tra số đối số bằng `arguments.length` | [📄 `17-...eck.js`](examples/17-vi-du-9-validator-voi-arguments-length-check.js) |
+| 10 | Math.max với arguments vs spread | `Math.max.apply` với arguments vs spread | [📄 `18-...ents.js`](examples/18-vi-du-10-math-max-voi-arguments-vs.js) |
 
 > **Tóm gọn 1 câu:** Từ "cái giỏ tự động" đến rest parameter — mỗi ví dụ là một lần so và một bước tiến về cách viết hiện đại.
 

@@ -110,29 +110,14 @@ Mục này liệt kê 7 việc text hằng ngày mà regex làm trong một dòn
 
 6 ví dụ đi từ method cơ bản tới tối ưu hiệu năng — ví dụ 5 (compile once, reuse many) là mẹo đáng nhớ nhất.
 
-### Ví dụ 1: Các method cơ bản
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-cac-method-co-ban.js`](examples/03-vi-du-1-cac-method-co-ban.js)
-
-### Ví dụ 2: Capture groups — trích xuất có cấu trúc
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-capture-groups-trich-xuat-co.js`](examples/04-vi-du-2-capture-groups-trich-xuat-co.js)
-
-### Ví dụ 3: Validation — real-world patterns
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-validation-real-world-patterns.js`](examples/05-vi-du-3-validation-real-world-patterns.js)
-
-### Ví dụ 4: Text processing patterns
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-text-processing-patterns.js`](examples/06-vi-du-4-text-processing-patterns.js)
-
-### Ví dụ 5: Performance — compile once, reuse many
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-performance-compile-once-reuse-many.js`](examples/07-vi-du-5-performance-compile-once-reuse-many.js)
-
-### Ví dụ 6: Regex flags — khi nào dùng cái nào
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-6-regex-flags-khi-nao-dung.js`](examples/08-vi-du-6-regex-flags-khi-nao-dung.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Các method cơ bản | Thực hành các method cơ bản: `test`, `match`, `replace`, `split` | [📄 `03-...ban.js`](examples/03-vi-du-1-cac-method-co-ban.js) |
+| 2 | Capture groups — trích xuất có cấu trúc | Dùng capture groups để trích xuất dữ liệu có cấu trúc từ chuỗi | [📄 `04-...co.js`](examples/04-vi-du-2-capture-groups-trich-xuat-co.js) |
+| 3 | Validation — real-world patterns | Các pattern validation thực tế: email, phone, zip code | [📄 `05-...rns.js`](examples/05-vi-du-3-validation-real-world-patterns.js) |
+| 4 | Text processing patterns | Pattern xử lý text: chuẩn hóa format, tách token, censor | [📄 `06-...rns.js`](examples/06-vi-du-4-text-processing-patterns.js) |
+| 5 | Performance — compile once, reuse many | Mẹo hiệu năng: compile regex một lần, tái sử dụng nhiều lần | [📄 `07-...many.js`](examples/07-vi-du-5-performance-compile-once-reuse-many.js) |
+| 6 | Regex flags — khi nào dùng cái nào | Khi nào dùng cờ nào: `g`, `i`, `m`, `s`, `u`, `y` | [📄 `08-...ung.js`](examples/08-vi-du-6-regex-flags-khi-nao-dung.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -59,25 +59,15 @@ Mục này tóm lại vì sao cần hiểu `this` ở global — đó là "sàn"
 
 Mục này là "bản đồ mìn" của `this` global — đọc để không bất ngờ khi đổi môi trường hay bật strict mode.
 
-### Bẫy 1: `this` khác nhau giữa browser và Node
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | `this` khác nhau giữa browser và Node | Browser: `this === window`; Node: `this` là `module.exports`/`global` | Dùng `globalThis` — đồng nhất mọi môi trường |
+| 2 | `window` không tồn tại trong Node.js | Gán/đọc `window` ở Node gây ReferenceError | Kiểm tra `typeof window !== "undefined"` hoặc dùng `globalThis` |
+| 3 | Strict mode đổi hoàn toàn hành vi | Default binding trả `undefined` thay vì global object | Luôn bật strict mode; không dựa vào `this` ở global |
+| 4 | Gán biến global qua `this` — naming clash | Biến âm thầm gắn vào global, dễ trùng tên, khó maintain | Khai báo tường minh bằng `let`/`const`, không gán qua `this` |
+| 5 | `this` trong top-level arrow function | Arrow function không có `this` riêng — kế thừa từ scope ngoài | Dùng `globalThis` thay cho `this` trong arrow function |
 
-> 📄 **Code ví dụ:** [`examples/01-bay-1-this-khac-nhau-giua-browser-va.js`](examples/01-bay-1-this-khac-nhau-giua-browser-va.js)
-
-### Bẫy 2: `window` không tồn tại trong Node.js
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-window-khong-ton-tai-trong-node.js`](examples/02-bay-2-window-khong-ton-tai-trong-node.js)
-
-### Bẫy 3: Strict mode đổi hoàn toàn hành vi
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-strict-mode-oi-hoan-toan-hanh.js`](examples/03-bay-3-strict-mode-oi-hoan-toan-hanh.js)
-
-### Bẫy 4: Gán biến global qua `this` — naming clash
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-gan-bien-global-qua-this-naming.js`](examples/04-bay-4-gan-bien-global-qua-this-naming.js)
-
-### Bẫy 5: `this` trong top-level arrow function
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-this-trong-top-level-arrow-function.js`](examples/05-bay-5-this-trong-top-level-arrow-function.js)
+> 📄 **Code ví dụ:** [📄 `01-...va.js`](examples/01-bay-1-this-khac-nhau-giua-browser-va.js) · [📄 `02-...node.js`](examples/02-bay-2-window-khong-ton-tai-trong-node.js) · [📄 `03-...hanh.js`](examples/03-bay-3-strict-mode-oi-hoan-toan-hanh.js) · [📄 `04-...ming.js`](examples/04-bay-4-gan-bien-global-qua-this-naming.js) · [📄 `05-...tion.js`](examples/05-bay-5-this-trong-top-level-arrow-function.js)
 
 > **Tóm gọn 1 câu:** Bẫy chính là "mỗi môi trường một `this`": `window` chỉ có ở browser, `global` chỉ có ở Node — và strict mode làm cả hai biến `undefined`.
 
@@ -97,29 +87,14 @@ Mục này là thực đơn tình huống — chủ yếu xoay quanh code đa m�
 
 Mục này gồm 6 ví dụ đi từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được khác biệt browser/Node và strict/non-strict.
 
-### Ví dụ 1: `this` tại global scope trong browser
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-this-tai-global-scope-trong.js`](examples/06-vi-du-1-this-tai-global-scope-trong.js)
-
-### Ví dụ 2: Khác biệt browser vs Node
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-khac-biet-browser-vs-node.js`](examples/07-vi-du-2-khac-biet-browser-vs-node.js)
-
-### Ví dụ 3: Default binding trong hàm trần
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-default-binding-trong-ham-tran.js`](examples/08-vi-du-3-default-binding-trong-ham-tran.js)
-
-### Ví dụ 4: Dùng `globalThis` cross-platform
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-dung-globalthis-cross-platform.js`](examples/09-vi-du-4-dung-globalthis-cross-platform.js)
-
-### Ví dụ 5: So sánh strict vs non-strict
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-so-sanh-strict-vs-non.js`](examples/10-vi-du-5-so-sanh-strict-vs-non.js)
-
-### Ví dụ 6: Cảnh báo — global pollution
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-canh-bao-global-pollution.js`](examples/11-vi-du-6-canh-bao-global-pollution.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | `this` tại global scope trong browser | Quan sát `this === window` ở top-level trong browser | [📄 `06-...rong.js`](examples/06-vi-du-1-this-tai-global-scope-trong.js) |
+| 2 | Khác biệt browser vs Node | So sánh `this`/`window`/`global` giữa hai môi trường | [📄 `07-...node.js`](examples/07-vi-du-2-khac-biet-browser-vs-node.js) |
+| 3 | Default binding trong hàm trần | Hàm trần non-strict có `this` rơi về global object | [📄 `08-...tran.js`](examples/08-vi-du-3-default-binding-trong-ham-tran.js) |
+| 4 | Dùng `globalThis` cross-platform | Truy cập global object đồng nhất ở cả browser và Node | [📄 `09-...form.js`](examples/09-vi-du-4-dung-globalthis-cross-platform.js) |
+| 5 | So sánh strict vs non-strict | `this` trong hàm trần: global (non-strict) vs `undefined` (strict) | [📄 `10-...non.js`](examples/10-vi-du-5-so-sanh-strict-vs-non.js) |
+| 6 | Cảnh báo — global pollution | Tránh vô tình gán biến vào `window`/global | [📄 `11-...tion.js`](examples/11-vi-du-6-canh-bao-global-pollution.js) |
 
 > **Tóm gọn 1 câu:** Từ soi `this` ở sảnh đến cảnh báo pollution — mỗi ví dụ là một bài học "đừng xả rác vào phòng chung".
 

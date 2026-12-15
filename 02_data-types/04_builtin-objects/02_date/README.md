@@ -101,29 +101,14 @@ Mục này liệt kê 7 tình huống thời gian đời thường — hiển th
 
 6 ví dụ đi từ "tạo và đọc" tới "pattern hoàn chỉnh" — ví dụ 6 (countdown timer) là đích đến của bài này.
 
-### Ví dụ 1: Tạo và đọc Date
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-tao-va-oc-date.js`](examples/03-vi-du-1-tao-va-oc-date.js)
-
-### Ví dụ 2: Date từ các nguồn khác nhau
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-date-tu-cac-nguon-khac.js`](examples/04-vi-du-2-date-tu-cac-nguon-khac.js)
-
-### Ví dụ 3: Tính chênh lệch — đúng cách
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-tinh-chenh-lech-ung-cach.js`](examples/05-vi-du-3-tinh-chenh-lech-ung-cach.js)
-
-### Ví dụ 4: Clone và add ngày — tránh mutate
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-clone-va-add-ngay-tranh.js`](examples/06-vi-du-4-clone-va-add-ngay-tranh.js)
-
-### Ví dụ 5: So sánh và sorting dates
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-so-sanh-va-sorting-dates.js`](examples/07-vi-du-5-so-sanh-va-sorting-dates.js)
-
-### Ví dụ 6: Countdown timer — pattern hoàn chỉnh
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-6-countdown-timer-pattern-hoan-chinh.js`](examples/08-vi-du-6-countdown-timer-pattern-hoan-chinh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Tạo và đọc Date | Khởi tạo Date và đọc các thành phần ngày/giờ | [📄 `03-...date.js`](examples/03-vi-du-1-tao-va-oc-date.js) |
+| 2 | Date từ các nguồn khác nhau | Tạo Date từ timestamp, chuỗi ISO, các tham số rời | [📄 `04-...khac.js`](examples/04-vi-du-2-date-tu-cac-nguon-khac.js) |
+| 3 | Tính chênh lệch — đúng cách | Tính khoảng cách giữa 2 Date bằng timestamp | [📄 `05-...cach.js`](examples/05-vi-du-3-tinh-chenh-lech-ung-cach.js) |
+| 4 | Clone và add ngày — tránh mutate | Clone Date trước khi cộng/trừ ngày để không sửa object gốc | [📄 `06-...ranh.js`](examples/06-vi-du-4-clone-va-add-ngay-tranh.js) |
+| 5 | So sánh và sorting dates | So sánh và sắp xếp mảng Date đúng cách | [📄 `07-...ates.js`](examples/07-vi-du-5-so-sanh-va-sorting-dates.js) |
+| 6 | Countdown timer — pattern hoàn chỉnh | Pattern countdown timer đầy đủ với setInterval | [📄 `08-...hinh.js`](examples/08-vi-du-6-countdown-timer-pattern-hoan-chinh.js) |
 
 ## 🔬 So sánh với alternatives
 

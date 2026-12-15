@@ -69,27 +69,13 @@ Mục này nói về những lợi ích khi tận dụng lexical `this`. Đọc 
 
 Mục này nói về 5 cái bẫy khi lexical `this` không hành động như bạn tưởng. Đọc để tránh những "cú lừa" kinh điển.
 
-### Bẫy 1: `this` bị "chốt" từ scope khai báo — không đổi được
-
-Ví von: arrow giống người ký hợp đồng lao động trọn đời — dù chủ cũ có kéo cũng không đổi sếp được. Tiện khi muốn giữ context, phiền khi cần `this` động.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-this-bi-chot-tu-scope-khai.js`](examples/02-bay-1-this-bi-chot-tu-scope-khai.js)
-
-### Bẫy 2: Arrow trong object literal — `this` là global, không phải object
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-arrow-trong-object-literal-this-la.js`](examples/03-bay-2-arrow-trong-object-literal-this-la.js)
-
-### Bẫy 3: Deeply nested arrows — khó theo dõi `this`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-deeply-nested-arrows-kho-theo-doi.js`](examples/04-bay-3-deeply-nested-arrows-kho-theo-doi.js)
-
-### Bẫy 4: Không dùng được làm method cần `this` động
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-khong-dung-uoc-lam-method-can.js`](examples/05-bay-4-khong-dung-uoc-lam-method-can.js)
-
-### Bẫy 5: Scope bên ngoài là global → arrow `this` = global
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-scope-ben-ngoai-la-global-arrow.js`](examples/06-bay-5-scope-ben-ngoai-la-global-arrow.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | `this` bị "chốt" từ scope khai báo — không đổi được ([📄 code](examples/02-bay-1-this-bi-chot-tu-scope-khai.js)) | Arrow giống hợp đồng trọn đời — dù chủ cũ kéo cũng không đổi sếp; tiện khi giữ context, phiền khi cần `this` động | Chọn function thường + `.bind(this)` nếu thực sự cần `this` động |
+| 2 | Arrow trong object literal — `this` là global, không phải object ([📄 code](examples/03-bay-2-arrow-trong-object-literal-this-la.js)) | Arrow "đóng mộc" ở scope ngoài object nên `this` trỏ về global | Dùng method thường (`method() {}`) cho property của object |
+| 3 | Deeply nested arrows — khó theo dõi `this` ([📄 code](examples/04-bay-3-deeply-nested-arrows-kho-theo-doi.js)) | Nhiều tầng arrow lồng nhau khiến không rõ `this` đến từ scope nào | Giới hạn nesting ≤ 3 cấp, tách logic thành hàm riêng |
+| 4 | Không dùng được làm method cần `this` động ([📄 code](examples/05-bay-4-khong-dung-uoc-lam-method-can.js)) | Arrow không có `this` riêng nên không làm method động được | Dùng function thường hoặc class method khi cần `this` theo call-site |
+| 5 | Scope bên ngoài là global → arrow `this` = global ([📄 code](examples/06-bay-5-scope-ben-ngoai-la-global-arrow.js)) | Khi scope cha là global, arrow kế thừa `global` chứ không phải object nào khác | Khai báo arrow bên trong function/method để "nhìn lên" đúng scope |
 
 > **Tóm gọn 1 câu:** Bẫy lexical này nằm ở chỗ "kế thừa nhưng không phải thứ bạn muốn" — khi scope cha là global, arrow cũng kế thừa `global` chứ không phải object nào khác.
 
@@ -112,33 +98,15 @@ Mục này nói về các tình huống thực chiến mà lexical `this` tỏa 
 
 Mục này là "phòng tập" 7 ví dụ từ lexical cơ bản đến React pattern. Đọc file code kèm theo để thấy rõ `this` ở từng tầng scope.
 
-### Ví dụ 1: Lexical this cơ bản
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-lexical-this-co-ban.js`](examples/07-vi-du-1-lexical-this-co-ban.js)
-
-### Ví dụ 2: setTimeout giữ context
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-settimeout-giu-context.js`](examples/08-vi-du-2-settimeout-giu-context.js)
-
-### Ví dụ 3: So sánh với function thường (sai)
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-so-sanh-voi-function-thuong.js`](examples/09-vi-du-3-so-sanh-voi-function-thuong.js)
-
-### Ví dụ 4: Promise chain với lexical this
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-promise-chain-voi-lexical-this.js`](examples/10-vi-du-4-promise-chain-voi-lexical-this.js)
-
-### Ví dụ 5: Deep nesting — tất cả arrow đều cùng one this
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-deep-nesting-tat-ca-arrow.js`](examples/11-vi-du-5-deep-nesting-tat-ca-arrow.js)
-
-### Ví dụ 6: Thực tế — React-style component pattern
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-thuc-te-react-style-component.js`](examples/12-vi-du-6-thuc-te-react-style-component.js)
-
-### Ví dụ 7: Arrow trong object method — khi nào đúng, khi nào sai
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-arrow-trong-object-method-khi.js`](examples/13-vi-du-7-arrow-trong-object-method-khi.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Lexical this cơ bản | Arrow kế thừa `this` từ scope khai báo — ví dụ nền tảng | [📄 `07-...ban.js`](examples/07-vi-du-1-lexical-this-co-ban.js) |
+| 2 | setTimeout giữ context | Callback arrow trong `setTimeout` không mất `this` | [📄 `08-...ext.js`](examples/08-vi-du-2-settimeout-giu-context.js) |
+| 3 | So sánh với function thường (sai) | Function thường trong callback mất `this` — minh họa phần sai | [📄 `09-...ong.js`](examples/09-vi-du-3-so-sanh-voi-function-thuong.js) |
+| 4 | Promise chain với lexical this | `.then()` arrow giữ `this` xuyên suốt chuỗi Promise | [📄 `10-...his.js`](examples/10-vi-du-4-promise-chain-voi-lexical-this.js) |
+| 5 | Deep nesting — tất cả arrow đều cùng one this | Nhiều tầng arrow lồng nhau vẫn chung một `this` | [📄 `11-...row.js`](examples/11-vi-du-5-deep-nesting-tat-ca-arrow.js) |
+| 6 | Thực tế — React-style component pattern | Pattern component giữ context với arrow method | [📄 `12-...ent.js`](examples/12-vi-du-6-thuc-te-react-style-component.js) |
+| 7 | Arrow trong object method — khi nào đúng, khi nào sai | Khi nào arrow trong method là đúng, khi nào là sai | [📄 `13-...khi.js`](examples/13-vi-du-7-arrow-trong-object-method-khi.js) |
 
 ## 🔬 So sánh với alternatives
 

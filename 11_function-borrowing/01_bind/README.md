@@ -62,31 +62,14 @@ Mục này nói về lợi thế của bind so với cách giữ `this` thủ c�
 
 Mục này nói về 6 cái bẫy của bind. Đọc để tránh quên gọi hàm mới — bug số một của người mới học bind.
 
-### Bẫy 1: Quên gọi hàm mới — bug phổ biến nhất
-
-Ví von: bind giống rót trà vào ấm mới — quên rót ra chén (thêm `()`) thì cả bàn vẫn chưa ai uống được gì.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-goi-ham-moi-bug-pho.js`](examples/02-bay-1-quen-goi-ham-moi-bug-pho.js)
-
-### Bẫy 2: Bind permanent — không thể override sau đó
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-bind-permanent-khong-the-override-sau.js`](examples/03-bay-2-bind-permanent-khong-the-override-sau.js)
-
-### Bẫy 3: Bind arrow function = vô dụng
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-bind-arrow-function-vo-dung.js`](examples/04-bay-3-bind-arrow-function-vo-dung.js)
-
-### Bẫy 4: Bind không hoạt động với method cần `this` động
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-bind-khong-hoat-ong-voi-method.js`](examples/05-bay-4-bind-khong-hoat-ong-voi-method.js)
-
-### Bẫy 5: Mượn method cho object không tương thích
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-muon-method-cho-object-khong-tuong.js`](examples/06-bay-5-muon-method-cho-object-khong-tuong.js)
-
-### Bẫy 6: Bind trong loop — tạo nhiều function object
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-bind-trong-loop-tao-nhieu-function.js`](examples/07-bay-6-bind-trong-loop-tao-nhieu-function.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Quên gọi hàm mới — bug phổ biến nhất | `bind` chỉ trả về hàm mới; thiếu `()` thì hàm gốc không bao giờ chạy (ví von: rót trà vào ấm mới nhưng quên rót ra chén) | Luôn gọi hàm trả về bằng `()` — [📄 `02-...pho.js`](examples/02-bay-1-quen-goi-ham-moi-bug-pho.js) |
+| 2 | Bind permanent — không thể override sau đó | `this` đã khóa vĩnh viễn, `call`/`apply`/`bind` sau đó không ghi đè được | Chỉ bind khi thật sự cần khóa vĩnh viễn; ngược lại dùng `call`/`apply` — [📄 `03-...e-sau.js`](examples/03-bay-2-bind-permanent-khong-the-override-sau.js) |
+| 3 | Bind arrow function = vô dụng | Arrow function bỏ qua `thisArg` của bind, `this` vẫn là lexical | Không bind arrow function; dùng function thường hoặc tận dụng lexical scope — [📄 `04-...dung.js`](examples/04-bay-3-bind-arrow-function-vo-dung.js) |
+| 4 | Bind không hoạt động với method cần `this` động | Khóa `this` làm hỏng method phụ thuộc vào context thay đổi lúc gọi | Chỉ bind method không cần `this` động — [📄 `05-...thod.js`](examples/05-bay-4-bind-khong-hoat-ong-voi-method.js) |
+| 5 | Mượn method cho object không tương thích | Method mượn về lỗi khi object đích thiếu cấu trúc/dữ liệu nó cần | Kiểm tra tương thích trước khi mượn method — [📄 `06-...uong.js`](examples/06-bay-5-muon-method-cho-object-khong-tuong.js) |
+| 6 | Bind trong loop — tạo nhiều function object | Mỗi vòng lặp tạo một function object mới, tốn bộ nhớ | Bind một lần ngoài loop hoặc dùng arrow wrapper — [📄 `07-...tion.js`](examples/07-bay-6-bind-trong-loop-tao-nhieu-function.js) |
 
 > **Tóm gọn 1 câu:** Bẫy bind: quên `()` thì hàm không chạy, bind lại không đổi được this, và bind arrow thì như gói quà đã niêm phong.
 
@@ -108,33 +91,15 @@ Mục này nói về các tình huống "đáng tiền" của bind trong dự á
 
 Mục này là "phòng tập" 7 ví dụ từ bind this cơ bản đến class method field. Đọc kèm file code để thấy hàm mới hành xử thế nào.
 
-### Ví dụ 1: Cơ bản — bind this
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-co-ban-bind-this.js`](examples/08-vi-du-1-co-ban-bind-this.js)
-
-### Ví dụ 2: Partial application — chốt đối số
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-partial-application-chot-oi-so.js`](examples/09-vi-du-2-partial-application-chot-oi-so.js)
-
-### Ví dụ 3: Event handler với bind
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-event-handler-voi-bind.js`](examples/10-vi-du-3-event-handler-voi-bind.js)
-
-### Ví dụ 4: Method borrowing với bind
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-method-borrowing-voi-bind.js`](examples/11-vi-du-4-method-borrowing-voi-bind.js)
-
-### Ví dụ 5: currying với bind
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-currying-voi-bind.js`](examples/12-vi-du-5-currying-voi-bind.js)
-
-### Ví dụ 6: DOM shortcut với bind
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-dom-shortcut-voi-bind.js`](examples/13-vi-du-6-dom-shortcut-voi-bind.js)
-
-### Ví dụ 7: Bind trong class method field (modern pattern)
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-bind-trong-class-method-field.js`](examples/14-vi-du-7-bind-trong-class-method-field.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cơ bản — bind this | Khóa `this` vào object và gọi hàm mới trả về | [📄 `08-...his.js`](examples/08-vi-du-1-co-ban-bind-this.js) |
+| 2 | Partial application — chốt đối số | Chốt trước một phần đối số lúc bind, truyền phần còn lại lúc gọi | [📄 `09-...i-so.js`](examples/09-vi-du-2-partial-application-chot-oi-so.js) |
+| 3 | Event handler với bind | Giữ context object khi gán method làm callback/event handler | [📄 `10-...bind.js`](examples/10-vi-du-3-event-handler-voi-bind.js) |
+| 4 | Method borrowing với bind | Mượn method của object này để dùng cho object khác | [📄 `11-...bind.js`](examples/11-vi-du-4-method-borrowing-voi-bind.js) |
+| 5 | currying với bind | Chốt đối số từng bước để xây dựng hàm chuyên biệt | [📄 `12-...bind.js`](examples/12-vi-du-5-currying-voi-bind.js) |
+| 6 | DOM shortcut với bind | Rút gọn gọi DOM, ví dụ `querySelector.bind(document)` | [📄 `13-...bind.js`](examples/13-vi-du-6-dom-shortcut-voi-bind.js) |
+| 7 | Bind trong class method field (modern pattern) | Arrow class field tự bind `this` — pattern hiện đại thay bind thủ công | [📄 `14-...ield.js`](examples/14-vi-du-7-bind-trong-class-method-field.js) |
 
 ## 🔬 So sánh với alternatives
 

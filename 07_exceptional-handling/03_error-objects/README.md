@@ -69,21 +69,16 @@ Mục này kể 10 "sở trường" của hệ thống error chuẩn — từ st
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 7 hiểu lầm và hạn chế với error objects: nhầm TypeError, lỗi cú pháp không bắt được, stack bị cắt ngắn...
-1. **Nhầm lẫn `TypeError`**: là do **thao tác trên giá trị sai kiểu** (như `null.f()`, gọi số như hàm), chứ không phải "kiểu dữ liệu sai khi so sánh".
-   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
 
-2. **Lỗi cú pháp của chương trình** (file JS bị sai cú pháp) không bắt được bằng `try...catch` — nó xảy ra lúc parse, không phải lúc chạy.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-3. **Dùng `instanceof` đáng tin hơn** so với đọc chuỗi `message` — vì message có thể được tùy biến, còn `instanceof` dựa vào prototype chain.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-4. **Khi phải handle mọi kiểu lỗi**, đừng chỉ dựa vào `TypeError` — có cả `EvalError`, `URIError`, lỗi custom, lỗi từ third-party library.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-5. **`stack` trace có thể bị truncate** trong browser nếu error được tạo sớm (trước khi throw).
-6. **Error objects tạo overhead** — không nên tạo quá nhiều trong vòng lặp tight.
-7. **Một số lỗi không có `stack`** — ví dụ lỗi từ `eval()` trong một số environment.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Nhầm lẫn `TypeError` | Nghĩ là "kiểu dữ liệu sai khi so sánh" | TypeError là do **thao tác trên giá trị sai kiểu** (như `null.f()`, gọi số như hàm) — [📄 `04-...che.js`](examples/04-bay-thuong-gap-han-che.js) |
+| 2 | Lỗi cú pháp của chương trình | `try...catch` không bắt được | Lỗi parse xảy ra lúc parse, không phải lúc chạy — [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 3 | Đọc chuỗi `message` để phân loại | Message có thể bị tùy biến, dễ sai | Dùng `instanceof` (dựa vào prototype chain) đáng tin hơn — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 4 | Chỉ dựa vào `TypeError` khi handle mọi lỗi | Bỏ sót `EvalError`, `URIError`, lỗi custom, lỗi third-party | Bắt theo nhiều loại lỗi, kể cả custom error — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 5 | `stack` trace bị truncate | Browser cắt ngắn stack nếu error được tạo sớm (trước khi throw) | Tạo/throw error tại đúng chỗ cần truy vết |
+| 6 | Error objects tạo overhead | Chậm trong vòng lặp tight | Không tạo quá nhiều Error trong vòng lặp tight |
+| 7 | Một số lỗi không có `stack` | Ví dụ lỗi từ `eval()` trong một số environment | Kiểm tra `e.stack` tồn tại trước khi đọc |
 
 > **Tóm gọn 1 câu:** Error object chuẩn là công cụ debug mạnh nhưng không toàn năng — nhớ được "TypeError là thao tác sai kiểu" và "lỗi parse không try/catch được" là tránh được phần lớn hiểu lầm.
 
@@ -103,35 +98,18 @@ Mục này là "7 tình huống tận dụng họ lỗi chuẩn" — từ hiển
 
 Mục này là "phòng triển lãm từng họ lỗi" — mỗi họ một ví dụ thật (TypeError, SyntaxError, RangeError...), rồi nâng dần lên custom subclass và error cause.
 
-### Ví dụ 1: TypeError — null.f() (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-typeerror-null-f-file-app.js`](examples/08-vi-du-1-typeerror-null-f-file-app.js)
-
-### Ví dụ 2: SyntaxError — eval chuỗi sai (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-syntaxerror-eval-chuoi-sai-file.js`](examples/09-vi-du-2-syntaxerror-eval-chuoi-sai-file.js)
-
-### Ví dụ 3: RangeError — constructor mảng âm (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-rangeerror-constructor-mang-am-file.js`](examples/10-vi-du-3-rangeerror-constructor-mang-am-file.js)
-
-### Ví dụ 4: ReferenceError — biến chưa khai báo
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-referenceerror-bien-chua-khai-bao.js`](examples/11-vi-du-4-referenceerror-bien-chua-khai-bao.js)
-
-### Ví dụ 5: URIError — decodeURIComponent chuỗi sai
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-urierror-decodeuricomponent-chuoi-sai.js`](examples/12-vi-du-5-urierror-decodeuricomponent-chuoi-sai.js)
-
-### Ví dụ 6: Custom Error subclass
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-custom-error-subclass.js`](examples/13-vi-du-6-custom-error-subclass.js)
-
-### Ví dụ 7: Phân loại lỗi bằng instanceof trong catch
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-phan-loai-loi-bang-instanceof.js`](examples/14-vi-du-7-phan-loai-loi-bang-instanceof.js)
-
-### Ví dụ 8: Error cause chaining (ES2022)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-8-error-cause-chaining-es2022.js`](examples/15-vi-du-8-error-cause-chaining-es2022.js)
-
-### Ví dụ 9: Map lỗi sang HTTP status
-> 📄 **Code ví dụ:** [`examples/16-vi-du-9-map-loi-sang-http-status.js`](examples/16-vi-du-9-map-loi-sang-http-status.js)
-
-### Ví dụ 10: Logger errors with context
-> 📄 **Code ví dụ:** [`examples/17-vi-du-10-logger-errors-with-context.js`](examples/17-vi-du-10-logger-errors-with-context.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | TypeError — null.f() (file `app.js`) | Gọi phương thức trên `null` → TypeError, kiểm tra bằng `instanceof` | [📄 `08-...app.js`](examples/08-vi-du-1-typeerror-null-f-file-app.js) |
+| 2 | SyntaxError — eval chuỗi sai (file `app.js`) | `eval` chuỗi không hợp lệ → SyntaxError bắt được bằng try/catch | [📄 `09-...file.js`](examples/09-vi-du-2-syntaxerror-eval-chuoi-sai-file.js) |
+| 3 | RangeError — constructor mảng âm (file `app.js`) | `new Array(-1)` → RangeError vì số ngoài phạm vi hợp lệ | [📄 `10-...file.js`](examples/10-vi-du-3-rangeerror-constructor-mang-am-file.js) |
+| 4 | ReferenceError — biến chưa khai báo | Truy cập biến chưa khai báo → ReferenceError | [📄 `11-...bao.js`](examples/11-vi-du-4-referenceerror-bien-chua-khai-bao.js) |
+| 5 | URIError — decodeURIComponent chuỗi sai | Decode chuỗi URI sai quy tắc → URIError | [📄 `12-...sai.js`](examples/12-vi-du-5-urierror-decodeuricomponent-chuoi-sai.js) |
+| 6 | Custom Error subclass | Tự tạo subclass của Error cho lỗi nghiệp vụ | [📄 `13-...class.js`](examples/13-vi-du-6-custom-error-subclass.js) |
+| 7 | Phân loại lỗi bằng instanceof trong catch | Dùng `instanceof` để bắt và xử lý từng loại lỗi riêng | [📄 `14-...ceof.js`](examples/14-vi-du-7-phan-loai-loi-bang-instanceof.js) |
+| 8 | Error cause chaining (ES2022) | Giữ chain lỗi gốc bằng `{ cause: innerError }` | [📄 `15-...2022.js`](examples/15-vi-du-8-error-cause-chaining-es2022.js) |
+| 9 | Map lỗi sang HTTP status | Map error type sang HTTP status code trong API layer | [📄 `16-...atus.js`](examples/16-vi-du-9-map-loi-sang-http-status.js) |
+| 10 | Logger errors with context | Log lỗi kèm context để giám sát sản phẩm | [📄 `17-...text.js`](examples/17-vi-du-10-logger-errors-with-context.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -77,31 +77,18 @@ Mục này kể 10 lý do vòng lặp là "vũ khí cơ bản nhưng mạnh nh�
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 8 bẫy khiến vòng lặp treo máy, rò rỉ biến hoặc chạy sai kết quả, kèm code tái hiện từng lỗi.
 
-1. **Vòng lặp vô hạn**: quên điều kiện dừng hoặc quên tăng biến đếm → treo browser.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Vòng lặp vô hạn** | Quên điều kiện dừng hoặc quên tăng biến đếm → treo browser | Luôn kiểm tra điều kiện dừng, đặt counter tăng trong thân vòng |
+| 2 | **`for...in` duyệt cả prototype** | Thuộc tính kế thừa từ prototype chain cũng xuất hiện | Dùng `for...of` cho mảng, hoặc lọc bằng `hasOwnProperty` |
+| 3 | **`for...in` trên mảng với ô trống** | Chỉ lặp qua ô có giá trị thực, bỏ qua ô `empty` | Dùng `for...of` hoặc `forEach` cho mảng |
+| 4 | **Nhầm `for...in` vs `for...of`** | `for...in` trả key (chuỗi), `for...of` trả value | `for...of` cho giá trị, `for...in` chỉ cho key object |
+| 5 | **`let` trong vòng `for` bị closure bắt hold** | `var` chia sẻ cùng 1 biến trên các lần lặp | Dùng `let` trong `for` — mỗi lần lặp một binding riêng |
+| 6 | **Dùng `break` trước `continue` trong cùng iter** | `continue` bị bỏ qua vì vòng đã exit | Kiểm tra kỹ luồng điều kiện trước khi rẽ nhánh |
+| 7 | **`for...of` không hoạt động trên plain object** | Object thường không phải iterable → `TypeError` | Dùng `Object.entries()` / `Object.keys()` kết hợp `for...of` |
+| 8 | **Nested loop O(n²)** | Lồng quá nhiều vòng lặp với dữ liệu lớn sẽ chậm nghiêm trọng | Giảm độ phức tạp: Map/Set lookup O(1), thuật toán tốt hơn |
 
-2. **`for...in` duyệt cả prototype**: thuộc tính kế thừa từ prototype chain cũng xuất hiện.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-3. **`for...in` trên mảng với ô trống**: chỉ lặp qua ô có giá trị thực, bỏ qua ô `empty`.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-4. **Nhầm `for...in` vs `for...of`**: `for...in` trả key (chuỗi), `for...of` trả value.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-5. **`let` trong vòng `for` bị closure bắt hold**: `var` chia sẻ cùng 1 biến trên các lần lặp.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-6. **Dùng `break` trước `continue` trong cùng iter**: `continue` bị bỏ qua vì vòng đã exit.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-7. **`for...of` không hoạt động trên plain object**: object thường không phải iterable.
-   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
-
-8. **Nested loop O(n²)**: lồng quá nhiều vòng lặp với dữ liệu lớn sẽ chậm nghiêm trọng.
-   > 📄 **Code ví dụ:** [`examples/15-bay-thuong-gap-han-che.js`](examples/15-bay-thuong-gap-han-che.js)
-
-> **Tóm gọn 1 câu:** Đa số bẫy của loop đều chung gốc: điều kiện dừng sai hoặc chọn sai loại loop — kiểm soát được hai thứ đó là gần như vô địch.
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/08-bay-thuong-gap-han-che.js) · [Bẫy 2](examples/09-bay-thuong-gap-han-che.js) · [Bẫy 3](examples/10-bay-thuong-gap-han-che.js) · [Bẫy 4](examples/11-bay-thuong-gap-han-che.js) · [Bẫy 5](examples/12-bay-thuong-gap-han-che.js) · [Bẫy 6](examples/13-bay-thuong-gap-han-che.js) · [Bẫy 7](examples/14-bay-thuong-gap-han-che.js) · [Bẫy 8](examples/15-bay-thuong-gap-han-che.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -120,35 +107,18 @@ Mục này là "8 tình huống đời thực" — mỗi dòng một bài toán 
 
 Mục này là "phòng tập 10 bài" — mỗi bài demo một loại loop với dữ liệu thực tế, mở file code kèm theo để chạy và tự tay sửa.
 
-### Ví dụ 1: `for` cơ bản — In 5 số
-> 📄 **Code ví dụ:** [`examples/16-vi-du-1-for-co-ban-in-5.js`](examples/16-vi-du-1-for-co-ban-in-5.js)
-
-### Ví dụ 2: `for...in` duyệt object
-> 📄 **Code ví dụ:** [`examples/17-vi-du-2-for-in-duyet-object.js`](examples/17-vi-du-2-for-in-duyet-object.js)
-
-### Ví dụ 3: `for...of` duyệt mảng
-> 📄 **Code ví dụ:** [`examples/18-vi-du-3-for-of-duyet-mang.js`](examples/18-vi-du-3-for-of-duyet-mang.js)
-
-### Ví dụ 4: `while` với điều kiện thay đổi
-> 📄 **Code ví dụ:** [`examples/19-vi-du-4-while-voi-ieu-kien-thay.js`](examples/19-vi-du-4-while-voi-ieu-kien-thay.js)
-
-### Ví dụ 5: `do...while` — menu luôn hiện ít nhất 1 lần
-> 📄 **Code ví dụ:** [`examples/20-vi-du-5-do-while-menu-luon-hien.js`](examples/20-vi-du-5-do-while-menu-luon-hien.js)
-
-### Ví dụ 6: `for...in` với `hasOwnProperty` lọc prototype
-> 📄 **Code ví dụ:** [`examples/21-vi-du-6-for-in-voi-hasownproperty-loc.js`](examples/21-vi-du-6-for-in-voi-hasownproperty-loc.js)
-
-### Ví dụ 7: `break` và `continue` kết hợp
-> 📄 **Code ví dụ:** [`examples/22-vi-du-7-break-va-continue-ket-hop.js`](examples/22-vi-du-7-break-va-continue-ket-hop.js)
-
-### Ví dụ 8: Vòng lặp lồng nhau — ma trận 3×3
-> 📄 **Code ví dụ:** [`examples/23-vi-du-8-vong-lap-long-nhau-ma.js`](examples/23-vi-du-8-vong-lap-long-nhau-ma.js)
-
-### Ví dụ 9: Duyệt string bằng `for...of`
-> 📄 **Code ví dụ:** [`examples/24-vi-du-9-duyet-string-bang-for-of.js`](examples/24-vi-du-9-duyet-string-bang-for-of.js)
-
-### Ví dụ 10: Tìm phần tử đầu tiên thỏa điều kiện (early exit)
-> 📄 **Code ví dụ:** [`examples/25-vi-du-10-tim-phan-tu-au-tien.js`](examples/25-vi-du-10-tim-phan-tu-au-tien.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | `for` cơ bản — in 5 số | Vòng lặp for kinh điển | [📄 `16-...5.js`](examples/16-vi-du-1-for-co-ban-in-5.js) |
+| 2 | `for...in` duyệt object | Lặp qua key của object | [📄 `17-...object.js`](examples/17-vi-du-2-for-in-duyet-object.js) |
+| 3 | `for...of` duyệt mảng | Lặp qua value của mảng | [📄 `18-...mang.js`](examples/18-vi-du-3-for-of-duyet-mang.js) |
+| 4 | `while` với điều kiện thay đổi | Lặp đến khi điều kiện đổi | [📄 `19-...thay.js`](examples/19-vi-du-4-while-voi-ieu-kien-thay.js) |
+| 5 | `do...while` — menu luôn hiện ít nhất 1 lần | Bắt buộc chạy thân vòng 1 lần | [📄 `20-...hien.js`](examples/20-vi-du-5-do-while-menu-luon-hien.js) |
+| 6 | `for...in` với `hasOwnProperty` lọc prototype | Chỉ lấy key của chính object | [📄 `21-...loc.js`](examples/21-vi-du-6-for-in-voi-hasownproperty-loc.js) |
+| 7 | `break` và `continue` kết hợp | Điều khiển luồng trong vòng lặp | [📄 `22-...hop.js`](examples/22-vi-du-7-break-va-continue-ket-hop.js) |
+| 8 | Vòng lặp lồng nhau — ma trận 3×3 | Duyệt dữ liệu 2 chiều | [📄 `23-...ma.js`](examples/23-vi-du-8-vong-lap-long-nhau-ma.js) |
+| 9 | Duyệt string bằng `for...of` | String cũng là iterable | [📄 `24-...for-of.js`](examples/24-vi-du-9-duyet-string-bang-for-of.js) |
+| 10 | Tìm phần tử đầu tiên thỏa điều kiện (early exit) | Dừng ngay khi tìm thấy | [📄 `25-...tien.js`](examples/25-vi-du-10-tim-phan-tu-au-tien.js) |
 
 ## 🔬 So sánh với alternatives
 

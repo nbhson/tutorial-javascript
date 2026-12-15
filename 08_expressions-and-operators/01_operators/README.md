@@ -85,23 +85,14 @@ Mục này tóm tắt vì sao bộ demo này học hiệu quả — 10 lý do t�
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 6 bẫy kinh điển của toán tử: `+` hai nghĩa, ép kiểu ngầm, `==` lạ lùng, NaN không tự bằng...
 
-1. **`+` có hai nghĩa**: cộng số hoặc nối chuỗi, phụ thuộc vào kiểu toán hạng.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Với `- * / %`, chuỗi số sẽ được ép thành số**:
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **`==` với `null`/`undefined` và object** dễ gây kết quả bất ngờ — dùng `===` để an toàn.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **Quên thứ tự `a++`/`++a` khi kẹp trong biểu thức lớn** sẽ cho kết quả sai mà khó tìm.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **`==` có những cặp "lạ"** như `true == "1"` → `true`, `[] == ![]` → `true` — rất dễ hiểu nhầm nếu chỉ đọc lướt.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **`NaN === NaN` là `false`** — phải dùng `Number.isNaN()` để kiểm tra.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | `+` có hai nghĩa | Cộng số hoặc nối chuỗi, phụ thuộc vào kiểu toán hạng | Xác định kiểu trước khi dùng `+` — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | `- * / %` ép chuỗi số | `"5" - 1 === 4` — chuỗi số được ép thành số ngầm | Dùng `Number()` rõ ràng khi cần — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | `==` với `null`/`undefined` và object | Quy tắc đặc biệt của `==` gây kết quả bất ngờ | Luôn dùng `===` để an toàn — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | Nhầm `a++`/`++a` trong biểu thức lớn | Kết quả sai khó tìm do thứ tự trả giá trị | Tách dòng riêng, dùng `()` rõ ràng — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | Cặp `==` "lạ" | `true == "1"` → `true`, `[] == ![]` → `true` — dễ hiểu nhầm | Chỉ đọc kỹ hoặc tránh hẳn, dùng `===`/`!==` — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 6 | `NaN === NaN` là `false` | NaN không tự bằng chính nó | Dùng `Number.isNaN()` để kiểm tra — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Tất cả bẫy đều xuất phát từ ép kiểu ngầm — hiểu quy tắc của `+` và dùng `===` là hóa giải được gần hết.
 
@@ -122,35 +113,18 @@ Mục này là "8 tình huống sử dụng hằng ngày" — từ điều kiệ
 
 Mục này là "phòng tập 10 bài" — đi từ ép kiểu ngầm, so sánh `==` vs `===` cho tới NaN, unary `+` và template literal.
 
-### Ví dụ 1: Arithmetic — ép kiểu ngầm (file `1_toan-tu-so-hoc.js`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-1-arithmetic-ep-kieu-ngam-file.js`](examples/12-vi-du-1-arithmetic-ep-kieu-ngam-file.js)
-
-### Ví dụ 2: Comparison — `==` vs `===` (file `4_toan-tu-so-sanh.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-2-comparison-vs-file-4-toan.js`](examples/13-vi-du-2-comparison-vs-file-4-toan.js)
-
-### Ví dụ 3: 7 Falsy Values — kiểm tra trong if
-> 📄 **Code ví dụ:** [`examples/14-vi-du-3-7-falsy-values-kiem-tra.js`](examples/14-vi-du-3-7-falsy-values-kiem-tra.js)
-
-### Ví dụ 4: Logical short-circuit (file `5_toan-tu-logical.js`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-4-logical-short-circuit-file-5.js`](examples/15-vi-du-4-logical-short-circuit-file-5.js)
-
-### Ví dụ 5: Prefix vs Postfix (file `6_toan-tu-prefix-postfix.js`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-5-prefix-vs-postfix-file-6.js`](examples/16-vi-du-5-prefix-vs-postfix-file-6.js)
-
-### Ví dụ 6: Assignment operators (file `3_toan-tu-gan.js`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-6-assignment-operators-file-3-toan.js`](examples/17-vi-du-6-assignment-operators-file-3-toan.js)
-
-### Ví dụ 7: String concatenation (file `2_toan-tu-chuoi.js`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-7-string-concatenation-file-2-toan.js`](examples/18-vi-du-7-string-concatenation-file-2-toan.js)
-
-### Ví dụ 8: NaN — đặc biệt của JavaScript
-> 📄 **Code ví dụ:** [`examples/19-vi-du-8-nan-ac-biet-cua-javascript.js`](examples/19-vi-du-8-nan-ac-biet-cua-javascript.js)
-
-### Ví dụ 9: Ép kiểu kỳ lạ với `==`
-> 📄 **Code ví dụ:** [`examples/20-vi-du-9-ep-kieu-ky-la-voi.js`](examples/20-vi-du-9-ep-kieu-ky-la-voi.js)
-
-### Ví dụ 10: Unary `+` ép kiểu nhanh
-> 📄 **Code ví dụ:** [`examples/21-vi-du-10-unary-ep-kieu-nhanh.js`](examples/21-vi-du-10-unary-ep-kieu-nhanh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Arithmetic — ép kiểu ngầm | `+` với string nối chuỗi, `- * / %` ép string thành số (`1 + "5" === "15"`) | [📄 `12-...file.js`](examples/12-vi-du-1-arithmetic-ep-kieu-ngam-file.js) |
+| 2 | Comparison — `==` vs `===` | `==` ép kiểu trước khi so sánh, `===` so cả kiểu lẫn giá trị | [📄 `13-...toan.js`](examples/13-vi-du-2-comparison-vs-file-4-toan.js) |
+| 3 | 7 Falsy Values — kiểm tra trong if | 7 giá trị đánh giá `false` trong `if`: `0`, `NaN`, `""`, `false`, `null`, `undefined` | [📄 `14-...tra.js`](examples/14-vi-du-3-7-falsy-values-kiem-tra.js) |
+| 4 | Logical short-circuit | `&&` `||` dừng sớm — dùng để gán giá trị mặc định | [📄 `15-...le-5.js`](examples/15-vi-du-4-logical-short-circuit-file-5.js) |
+| 5 | Prefix vs Postfix | `n++` trả giá trị cũ, `++n` trả giá trị mới | [📄 `16-...le-6.js`](examples/16-vi-du-5-prefix-vs-postfix-file-6.js) |
+| 6 | Assignment operators | `= += -= *= /= **=` — gán có điều kiện | [📄 `17-...toan.js`](examples/17-vi-du-6-assignment-operators-file-3-toan.js) |
+| 7 | String concatenation | Nối chuỗi bằng `+` và template literal | [📄 `18-...toan.js`](examples/18-vi-du-7-string-concatenation-file-2-toan.js) |
+| 8 | NaN — đặc biệt của JavaScript | `NaN !== NaN` — kiểm tra bằng `Number.isNaN()` | [📄 `19-...ript.js`](examples/19-vi-du-8-nan-ac-biet-cua-javascript.js) |
+| 9 | Ép kiểu kỳ lạ với `==` | `true == "1"` → `true`, `[] == ![]` → `true` | [📄 `20-...voi.js`](examples/20-vi-du-9-ep-kieu-ky-la-voi.js) |
+| 10 | Unary `+` ép kiểu nhanh | `+"42"` chuyển string thành số gọn hơn `Number("42")` | [📄 `21-...anh.js`](examples/21-vi-du-10-unary-ep-kieu-nhanh.js) |
 
 ## 🔬 So sánh với alternatives
 

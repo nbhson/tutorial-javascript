@@ -82,23 +82,14 @@ Mục này tóm lại vì sao mô hình non-blocking là "vũ khí" của JavaSc
 
 Mục này là "bản đồ mìn" của async — đọc để biết việc gì làm "đứng hình" cả luồng và lỗi nào dễ rơi khi code bất đồng bộ.
 
-1. **Đơn luồng + không chặn nghĩa là một tác vụ nặng** (tính toán lớn, vòng lặp dài) **sẽ "chiếm" luồng** và làm mọi thứ khác đứng hình — phải chia nhỏ hoặc dùng Worker.
-   > 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
-
-2. **Tư duy bất đồng bộ khó hơn** — dễ viết gián đoạn logic, thiếu await, quên xử lý lỗi.
-   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
-
-3. **Thứ tự thực thi không theo thứ tự viết code** — cần hiểu event loop để predict behavior.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-4. **Không phải "đa luồng thật sự"** như C++/Java — song song CPU-bound không tốt, cần Web Worker hoặc child_process.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-5. **Callback sâu gây callback hell** nếu không dùng Promise/async — code khó đọc, khó error handle.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-6. **Unhandled promise rejection** — lỗi không bắt gây crash trong Node.js, warning trong browser.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Tác vụ nặng trên luồng đơn | Tính toán lớn, vòng lặp dài "chiếm" luồng — mọi thứ khác đứng hình | Chia nhỏ công việc hoặc dùng Worker — [📄 `03-...che.js`](examples/03-bay-thuong-gap-han-che.js) |
+| 2 | Tư duy bất đồng bộ khó | Logic gián đoạn, thiếu `await`, quên xử lý lỗi | Luôn `await` đúng chỗ, dùng `try/catch` — [📄 `04-...che.js`](examples/04-bay-thuong-gap-han-che.js) |
+| 3 | Thứ tự thực thi ≠ thứ tự viết | Behavior khó predict | Hiểu event loop để đoán thứ tự chạy — [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 4 | Không phải "đa luồng thật sự" | Song song CPU-bound không tốt như C++/Java | Dùng Web Worker hoặc `child_process` — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 5 | Callback sâu → callback hell | Code khó đọc, khó error handle | Dùng Promise/async-await để flatten — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 6 | Unhandled promise rejection | Crash trong Node.js, warning trong browser | Luôn `.catch()` hoặc `try/catch` — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Bẫy số một là "quên rằng chỉ có một luồng": việc nặng chặn cả quán, còn promise không catch là khách giận bỏ về — luôn chia nhỏ và luôn `.catch()`.
 
@@ -121,35 +112,18 @@ Mục này là thực đơn tình huống — mọi thao tác "phải chờ bên
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ setTimeout đến chunking CPU-bound.
 
-### Ví dụ 1: setTimeout non-blocking demonstration
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-settimeout-non-blocking-demonstration.js`](examples/09-vi-du-1-settimeout-non-blocking-demonstration.js)
-
-### Ví dụ 2: Promise chain — sequential async
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-promise-chain-sequential-async.js`](examples/10-vi-du-2-promise-chain-sequential-async.js)
-
-### Ví dụ 3: Async/await — sequential, looks synchronous
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-async-await-sequential-looks-synchronous.js`](examples/11-vi-du-3-async-await-sequential-looks-synchronous.js)
-
-### Ví dụ 4: Event loop order — microtask vs macrotask
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-event-loop-order-microtask-vs.js`](examples/12-vi-du-4-event-loop-order-microtask-vs.js)
-
-### Ví dụ 5: Error handling in async — try/catch với await
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-error-handling-in-async-try.js`](examples/13-vi-du-5-error-handling-in-async-try.js)
-
-### Ví dụ 6: Parallel vs Sequential — performance comparison
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-parallel-vs-sequential-performance-comparison.js`](examples/14-vi-du-6-parallel-vs-sequential-performance-comparison.js)
-
-### Ví dụ 7: Retry with exponential backoff
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-retry-with-exponential-backoff.js`](examples/15-vi-du-7-retry-with-exponential-backoff.js)
-
-### Ví dụ 8: Async iterator — stream processing
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-async-iterator-stream-processing.js`](examples/16-vi-du-8-async-iterator-stream-processing.js)
-
-### Ví dụ 9: Debounce — non-blocking user input
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-debounce-non-blocking-user-input.js`](examples/17-vi-du-9-debounce-non-blocking-user-input.js)
-
-### Ví dụ 10: CPU-bound work — chunking to avoid blocking
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-cpu-bound-work-chunking-to.js`](examples/18-vi-du-10-cpu-bound-work-chunking-to.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | setTimeout non-blocking demonstration | Chứng minh `setTimeout` không chặn main thread | [📄 `09-...tion.js`](examples/09-vi-du-1-settimeout-non-blocking-demonstration.js) |
+| 2 | Promise chain — sequential async | Chain Promise để chạy các tác vụ async tuần tự | [📄 `10-...sync.js`](examples/10-vi-du-2-promise-chain-sequential-async.js) |
+| 3 | Async/await — sequential, looks synchronous | `async/await`: code tuần tự nhưng trông như đồng bộ | [📄 `11-...nous.js`](examples/11-vi-du-3-async-await-sequential-looks-synchronous.js) |
+| 4 | Event loop order — microtask vs macrotask | Thứ tự thực thi: microtask chạy trước macrotask | [📄 `12-...vs.js`](examples/12-vi-du-4-event-loop-order-microtask-vs.js) |
+| 5 | Error handling in async — try/catch với await | Bắt lỗi async bằng `try/catch` với `await` | [📄 `13-...try.js`](examples/13-vi-du-5-error-handling-in-async-try.js) |
+| 6 | Parallel vs Sequential — performance comparison | So sánh hiệu năng chạy song song vs tuần tự | [📄 `14-...ison.js`](examples/14-vi-du-6-parallel-vs-sequential-performance-comparison.js) |
+| 7 | Retry with exponential backoff | Thử lại với backoff tăng dần khi thất bại | [📄 `15-...koff.js`](examples/15-vi-du-7-retry-with-exponential-backoff.js) |
+| 8 | Async iterator — stream processing | Xử lý stream bằng async iterator | [📄 `16-...sing.js`](examples/16-vi-du-8-async-iterator-stream-processing.js) |
+| 9 | Debounce — non-blocking user input | Debounce input người dùng mà không chặn luồng | [📄 `17-...nput.js`](examples/17-vi-du-9-debounce-non-blocking-user-input.js) |
+| 10 | CPU-bound work — chunking to avoid blocking | Chia nhỏ việc CPU-bound để tránh block event loop | [📄 `18-...to.js`](examples/18-vi-du-10-cpu-bound-work-chunking-to.js) |
 
 > **Tóm gọn 1 câu:** Từ setTimeout đến chunking — 10 ví dụ là 10 bài học "đừng chặn quán": việc chờ thì giao đi, việc nặng thì chia nhỏ.
 

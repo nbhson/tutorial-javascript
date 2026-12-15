@@ -105,25 +105,13 @@ Mục này là "công thức chọn từ khóa" theo từng loại biến — đ
 
 Mục này là phòng tập 5 ví dụ: từ so sánh ba từ khóa đến strict mode — làm tuần tự để thấy lý thuyết sống dần.
 
-### Ví dụ 1: So sánh var, let, const trong cùng scenario
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-so-sanh-var-let-const.js`](examples/06-vi-du-1-so-sanh-var-let-const.js)
-
-### Ví dụ 2: const với object và array
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-const-voi-object-va-array.js`](examples/07-vi-du-2-const-voi-object-va-array.js)
-
-### Ví dụ 3: Dynamic typing — biến đổi kiểu tự do
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-dynamic-typing-bien-oi-kieu.js`](examples/08-vi-du-3-dynamic-typing-bien-oi-kieu.js)
-
-### Ví dụ 4: Strict mode — bảo vệ khỏi accidental globals
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-strict-mode-bao-ve-khoi.js`](examples/09-vi-du-4-strict-mode-bao-ve-khoi.js)
-
-### Ví dụ 5: Kiểm tra tồn tại biến với typeof
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-kiem-tra-ton-tai-bien.js`](examples/10-vi-du-5-kiem-tra-ton-tai-bien.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | So sánh var, let, const trong cùng scenario | Ba từ khóa nhìn qua code | [📄 `06-...const.js`](examples/06-vi-du-1-so-sanh-var-let-const.js) |
+| 2 | const với object và array | Khóa tham chiếu, không khóa nội dung | [📄 `07-...array.js`](examples/07-vi-du-2-const-voi-object-va-array.js) |
+| 3 | Dynamic typing — biến đổi kiểu tự do | Một biến nhiều kiểu | [📄 `08-...kieu.js`](examples/08-vi-du-3-dynamic-typing-bien-oi-kieu.js) |
+| 4 | Strict mode — bảo vệ khỏi accidental globals | `"use strict"` thực chiến | [📄 `09-...khoi.js`](examples/09-vi-du-4-strict-mode-bao-ve-khoi.js) |
+| 5 | Kiểm tra tồn tại biến với typeof | Hỏi thăm biến an toàn | [📄 `10-...bien.js`](examples/10-vi-du-5-kiem-tra-ton-tai-bien.js) |
 
 ## 🔬 So sánh với alternatives
 

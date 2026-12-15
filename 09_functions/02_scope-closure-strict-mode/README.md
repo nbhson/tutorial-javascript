@@ -69,21 +69,16 @@ Mục này tóm lại vì sao nhóm kiến thức này "đắt giá" — nó là
 
 Mục này là "bản đồ mìn" chung của cả nhóm — đọc để biết bẫy nào thuộc về closure, IIFE hay strict mode.
 
-1. **Closure giữ tham chiếu biến nên không được dọn** — có thể gây memory leak nếu không kiểm soát.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **IIFE phải có dấu `;` trước đó** — nếu dòng trước kết thúc bằng biểu thức (tự động chèn `;` bị bỏ qua), dễ gây lỗi ghép hai câu lệnh.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Strict mode áp dụng cho toàn file hoặc toàn hàm** — khai báo giữa chừng sẽ không có tác dụng với phần trước.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **`04_non-blocking-io` chỉ có lý thuyết** (không có file code) — nên tự tìm thêm demo event loop.
-5. **Call stack có giới hạn độ sâu** — đệ quy không kiểm soát sẽ "tràn ngăn xếp".
-6. **Closure trong vòng lặp** — biến bị share across iterations nếu dùng `var` thay `let`.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-7. **IIFE không giải quyết hoàn toàn việc chia module lớn** — hiện đại nên dùng ES modules (`import`/`export`).
-8. **Strict mode có thể "vỡ" code cũ** — viết theo kiểu "xả láng" sẽ gặp lỗi khi bật strict.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Closure giữ tham chiếu biến nên không được dọn | Memory leak nếu không kiểm soát | Thả tham chiếu khi không cần state nữa — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | IIFE phải có dấu `;` trước đó | Dòng trước kết thúc bằng biểu thức (ASI bỏ qua `;`) dễ gây lỗi ghép hai câu lệnh | Luôn đặt `;` trước `(function...` — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | Strict mode áp dụng cho toàn file hoặc toàn hàm | Khai báo giữa chừng không có tác dụng với phần trước | Đặt `"use strict"` ở đầu file/hàm — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | `04_non-blocking-io` chỉ có lý thuyết | Không có file code để chạy thử | Tự tìm thêm demo event loop |
+| 5 | Call stack có giới hạn độ sâu | Đệ quy không kiểm soát sẽ "tràn ngăn xếp" | Giới hạn depth, dùng vòng lặp thay đệ quy |
+| 6 | Closure trong vòng lặp | Biến bị share across iterations nếu dùng `var` thay `let` | Dùng `let` trong loop — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 7 | IIFE không giải quyết hoàn toàn việc chia module lớn | Khó maintain khi module phình to | Hiện đại nên dùng ES modules (`import`/`export`) |
+| 8 | Strict mode có thể "vỡ" code cũ | Viết theo kiểu "xả láng" sẽ gặp lỗi khi bật strict | Kiểm tra và sửa code trước khi bật strict |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của cả nhóm là "giữ tham chiếu quá lâu": closure, IIFE hay biến var trong loop đều rơi vào họ hàng này — nhớ `let`, nhớ thả tham chiếu.
 
@@ -106,35 +101,18 @@ Mục này là thực đơn tình huống — đóng gói, ghi nhớ trạng th�
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là ôn lại toàn bộ nhóm bằng thực hành.
 
-### Ví dụ 1: Closure — biến đếm nhớ trạng thái (file `app.js` trong `03_closure/`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-closure-bien-em-nho-trang.js`](examples/10-vi-du-1-closure-bien-em-nho-trang.js)
-
-### Ví dụ 2: IIFE — module private (file `app.js` trong `02_iife/`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-iife-module-private-file-app.js`](examples/11-vi-du-2-iife-module-private-file-app.js)
-
-### Ví dụ 3: Strict mode — this behavior (file `app.js` trong `01_strict-mode/`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-strict-mode-this-behavior-file.js`](examples/12-vi-du-3-strict-mode-this-behavior-file.js)
-
-### Ví dụ 4: Call stack trace (file `app.js` trong `05_function-stack/`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-call-stack-trace-file-app.js`](examples/13-vi-du-4-call-stack-trace-file-app.js)
-
-### Ví dụ 5: Non-blocking I/O — setTimeout concept (file `04_non-blocking-io/` README)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-non-blocking-i-o-settimeout.js`](examples/14-vi-du-5-non-blocking-i-o-settimeout.js)
-
-### Ví dụ 6: Closure factory — createLogger
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-closure-factory-createlogger.js`](examples/15-vi-du-6-closure-factory-createlogger.js)
-
-### Ví dụ 7: Closure memory leak pattern
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-closure-memory-leak-pattern.js`](examples/16-vi-du-7-closure-memory-leak-pattern.js)
-
-### Ví dụ 8: IIFE với tham số — module factory
-> 📄 **Code ví dụ:** [`examples/17-vi-du-8-iife-voi-tham-so-module.js`](examples/17-vi-du-8-iife-voi-tham-so-module.js)
-
-### Ví dụ 9: Scope chain — biến tìm từ trong ra ngoài
-> 📄 **Code ví dụ:** [`examples/18-vi-du-9-scope-chain-bien-tim-tu.js`](examples/18-vi-du-9-scope-chain-bien-tim-tu.js)
-
-### Ví dụ 10: Strict mode — các hành vi bị cấm
-> 📄 **Code ví dụ:** [`examples/19-vi-du-10-strict-mode-cac-hanh-vi.js`](examples/19-vi-du-10-strict-mode-cac-hanh-vi.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Closure — biến đếm nhớ trạng thái | Closure giữ biến đếm giữa các lần gọi (`app.js` trong `03_closure/`) | [📄 `10-...trang.js`](examples/10-vi-du-1-closure-bien-em-nho-trang.js) |
+| 2 | IIFE — module private | IIFE tạo private scope, tránh xung đột biến toàn cục (`app.js` trong `02_iife/`) | [📄 `11-...app.js`](examples/11-vi-du-2-iife-module-private-file-app.js) |
+| 3 | Strict mode — this behavior | `this` trong hàm thông thường vs strict mode (`app.js` trong `01_strict-mode/`) | [📄 `12-...file.js`](examples/12-vi-du-3-strict-mode-this-behavior-file.js) |
+| 4 | Call stack trace | Xem thứ tự lời gọi hàm bằng `console.trace()` (`app.js` trong `05_function-stack/`) | [📄 `13-...app.js`](examples/13-vi-du-4-call-stack-trace-file-app.js) |
+| 5 | Non-blocking I/O — setTimeout concept | setTimeout không chặn main thread — event loop concept (`04_non-blocking-io/` README) | [📄 `14-...out.js`](examples/14-vi-du-5-non-blocking-i-o-settimeout.js) |
+| 6 | Closure factory — createLogger | Hàm factory trả về hàm nhớ prefix qua closure | [📄 `15-...gger.js`](examples/15-vi-du-6-closure-factory-createlogger.js) |
+| 7 | Closure memory leak pattern | Closure giữ tham chiếu quá lâu gây memory leak | [📄 `16-...tern.js`](examples/16-vi-du-7-closure-memory-leak-pattern.js) |
+| 8 | IIFE với tham số — module factory | IIFE nhận tham số, trả về object public API | [📄 `17-...dule.js`](examples/17-vi-du-8-iife-voi-tham-so-module.js) |
+| 9 | Scope chain — biến tìm từ trong ra ngoài | Biến được tìm dần từ scope trong ra ngoài | [📄 `18-...tu.js`](examples/18-vi-du-9-scope-chain-bien-tim-tu.js) |
+| 10 | Strict mode — các hành vi bị cấm | Những hành vi "xả láng" bị strict mode cấm | [📄 `19-...vi.js`](examples/19-vi-du-10-strict-mode-cac-hanh-vi.js) |
 
 > **Tóm gọn 1 câu:** 10 ví dụ là 10 trạm dừng trên bản đồ năm thư mục — đi hết là nắm trọn vòng đời của hàm.
 

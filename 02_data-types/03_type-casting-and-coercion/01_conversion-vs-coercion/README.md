@@ -94,25 +94,13 @@ Mục này chỉ ra 5 tình huống "dùng cái nào, khi nào" — chia làm 2 
 
 5 ví dụ dưới đây đi từ "kiểm soát" sang "thử thách": ví dụ 1 là thế giới tường minh, ví dụ 4–5 là những case study debug thật.
 
-### Ví dụ 1: Explicit conversion — kiểm soát 100%
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-explicit-conversion-kiem-soat-100.js`](examples/06-vi-du-1-explicit-conversion-kiem-soat-100.js)
-
-### Ví dụ 2: Implicit coercion — engine tự động
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-implicit-coercion-engine-tu-ong.js`](examples/07-vi-du-2-implicit-coercion-engine-tu-ong.js)
-
-### Ví dụ 3: Truthy/Falsy context — implicit boolean coercion
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-truthy-falsy-context-implicit-boolean.js`](examples/08-vi-du-3-truthy-falsy-context-implicit-boolean.js)
-
-### Ví dụ 4: Phân biệt rõ ràng — cùng giá trị, kết quả khác nhau
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-phan-biet-ro-rang-cung.js`](examples/09-vi-du-4-phan-biet-ro-rang-cung.js)
-
-### Ví dụ 5: Debug coercion bug — case study thực tế
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-debug-coercion-bug-case-study.js`](examples/10-vi-du-5-debug-coercion-bug-case-study.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Explicit conversion — kiểm soát 100% | Tự gọi `String()`/`Number()` để quyết định kiểu đích, kết quả đoán trước được | [📄 `06-...100.js`](examples/06-vi-du-1-explicit-conversion-kiem-soat-100.js) |
+| 2 | Implicit coercion — engine tự động | Engine tự ép kiểu trong phép tính/điều kiện mà bạn không ra lệnh | [📄 `07-...ong.js`](examples/07-vi-du-2-implicit-coercion-engine-tu-ong.js) |
+| 3 | Truthy/Falsy context — implicit boolean coercion | Giá trị bị quy về boolean theo truthy/falsy trong `if`, `&&`, `||`, `!` | [📄 `08-...boolean.js`](examples/08-vi-du-3-truthy-falsy-context-implicit-boolean.js) |
+| 4 | Phân biệt rõ ràng — cùng giá trị, kết quả khác nhau | Cùng toán hạng nhưng khác toán tử cho kết quả khác nhau (ví dụ `+` vs `-`) | [📄 `09-...cung.js`](examples/09-vi-du-4-phan-biet-ro-rang-cung.js) |
+| 5 | Debug coercion bug — case study thực tế | Case study truy vết bug do coercion ngầm gây ra trong code thật | [📄 `10-...study.js`](examples/10-vi-du-5-debug-coercion-bug-case-study.js) |
 
 ## 🔬 So sánh với alternatives
 

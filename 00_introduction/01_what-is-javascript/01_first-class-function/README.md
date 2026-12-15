@@ -73,29 +73,14 @@ Mục này gom các tình huống đời thực mà bạn sẽ tay nghề dùng 
 
 Mục này là "phòng tập": 6 ví dụ đi từ gán hàm cho biến đến debounce thực tế — làm tuần tự sẽ thấy từng khái niệm ở trên "sống" dần.
 
-### Ví dụ 1: Gán hàm cho biến + gọi qua biến
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-gan-ham-cho-bien-goi.js`](examples/02-vi-du-1-gan-ham-cho-bien-goi.js)
-
-### Ví dụ 2: Truyền hàm làm đối số (callback)
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-truyen-ham-lam-oi-so.js`](examples/03-vi-du-2-truyen-ham-lam-oi-so.js)
-
-### Ví dụ 3: Trả về hàm từ hàm (closure cơ bản)
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-tra-ve-ham-tu-ham.js`](examples/04-vi-du-3-tra-ve-ham-tu-ham.js)
-
-### Ví dụ 4: Higher-order function — map / filter / reduce
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-higher-order-function-map-filter.js`](examples/05-vi-du-4-higher-order-function-map-filter.js)
-
-### Ví dụ 5: Promise callback — real-world example
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-promise-callback-real-world-example.js`](examples/06-vi-du-5-promise-callback-real-world-example.js)
-
-### Ví dụ 6: Debounce — hạn chế tần suất gọi hàm
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-6-debounce-han-che-tan-suat.js`](examples/07-vi-du-6-debounce-han-che-tan-suat.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Gán hàm cho biến + gọi qua biến | Hàm là giá trị hạng nhất | [📄 `02-...goi.js`](examples/02-vi-du-1-gan-ham-cho-bien-goi.js) |
+| 2 | Truyền hàm làm đối số (callback) | Gửi "hành vi" thay vì dữ liệu | [📄 `03-...oi-so.js`](examples/03-vi-du-2-truyen-ham-lam-oi-so.js) |
+| 3 | Trả về hàm từ hàm (closure cơ bản) | Hàm "ghi nhớ" scope ngoài | [📄 `04-...ham.js`](examples/04-vi-du-3-tra-ve-ham-tu-ham.js) |
+| 4 | Higher-order function — map / filter / reduce | Nhận hàm làm đối số | [📄 `05-...filter.js`](examples/05-vi-du-4-higher-order-function-map-filter.js) |
+| 5 | Promise callback — real-world example | Callback trong thực tế | [📄 `06-...example.js`](examples/06-vi-du-5-promise-callback-real-world-example.js) |
+| 6 | Debounce — hạn chế tần suất gọi hàm | Pattern thực dụng | [📄 `07-...uat.js`](examples/07-vi-du-6-debounce-han-che-tan-suat.js) |
 
 ## 🔬 So sánh với alternatives
 

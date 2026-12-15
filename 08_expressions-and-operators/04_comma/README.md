@@ -52,22 +52,14 @@ Mục này kể 8 "sở trường" của comma operator — dù ít dùng, nó v
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 6 bẫy và hạn chế: nhầm với dấu phẩy ngăn cách, lạm dụng làm code khó đọc, linter warning...
 
-1. **Rất dễ nhầm với dấu phẩy ngăn cách** (khai báo, mảng, tham số hàm) — chúng hoàn toàn khác nhau.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-2. **"Nó trả về giá trị cuối" dễ khiến người đọc nhầm rằng các biểu thức trước vô nghĩa** — thực tế chúng vẫn chạy (side-effects vẫn xảy ra).
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-3. **Lạm dụng làm code khó đọc, khó bảo trì** — không nên dùng trong code nghiệp vụ production.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-4. **Trong `for`, dùng nhiều `,` để nhồi quá nhiều bước** làm vòng lặp mất tính tự nhiên, khó debug.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-5. **Không dùng được trong arrow function body shorthand** — `() => (a, b)` trả về `b`, không phải `[a, b]`.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-6. **Linters thường warning** — nhiều style guide (Airbnb, Standard) cấm hoặc hạn chế comma operator.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Rất dễ nhầm với dấu phẩy ngăn cách ([📄 code](examples/07-bay-thuong-gap-han-che.js)) | Dấu phẩy trong khai báo, mảng, tham số hàm trông giống comma operator nhưng hoàn toàn khác | Phân biệt theo bối cảnh: chỉ là operator khi đứng trong `()` của một expression context |
+| 2 | "Trả về giá trị cuối" gây hiểu lầm ([📄 code](examples/08-bay-thuong-gap-han-che.js)) | Người đọc nhầm rằng các biểu thức trước vô nghĩa — thực tế chúng vẫn chạy (side-effects vẫn xảy ra) | Tách thành các câu lệnh riêng khi side-effects quan trọng |
+| 3 | Lạm dụng làm code khó đọc, khó bảo trì ([📄 code](examples/09-bay-thuong-gap-han-che.js)) | Code trở nên khó đọc, khó bảo trì | Không dùng trong code nghiệp vụ production |
+| 4 | Nhồi quá nhiều bước vào `for` ([📄 code](examples/10-bay-thuong-gap-han-che.js)) | Vòng lặp mất tính tự nhiên, khó debug | Chỉ gộp tối đa vài biến đếm; tách bước nhảy phức tạp ra hàm riêng |
+| 5 | Arrow function body shorthand ([📄 code](examples/11-bay-thuong-gap-han-che.js)) | `() => (a, b)` trả về `b`, không phải `[a, b]` | Bọc `[a, b]` hoặc dùng block body `{ ... }` nếu cần trả cả hai giá trị |
+| 6 | Linter warning | Nhiều style guide (Airbnb, Standard) cấm hoặc hạn chế comma operator | Kiểm tra ESLint config; refactor hoặc chấp nhận warning có chủ đích |
 
 > **Tóm gọn 1 câu:** Bẫy số một là "hai dấu phẩy trông giống nhau": ngăn cách thì vô hại, còn operator thì trả giá trị cuối — dùng sai bối cảnh là code thành cú lừa.
 
@@ -85,35 +77,18 @@ Mục này là "5 tình huống chính đáng" — nơi comma operator vẫn đ�
 
 Mục này là "phòng tập 10 bài" — từ demo cơ bản, for loop hai biến, cho tới các pattern hiếm gặp trong reduce, switch-case và ternary.
 
-### Ví dụ 1: Cơ bản — comma operator trả về giá trị cuối (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-1-co-ban-comma-operator-tra.js`](examples/12-vi-du-1-co-ban-comma-operator-tra.js)
-
-### Ví dụ 2: For loop hai biến chạy ngược chiều (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-2-for-loop-hai-bien-chay.js`](examples/13-vi-du-2-for-loop-hai-bien-chay.js)
-
-### Ví dụ 3: Comma operator với side-effects
-> 📄 **Code ví dụ:** [`examples/14-vi-du-3-comma-operator-voi-side-effects.js`](examples/14-vi-du-3-comma-operator-voi-side-effects.js)
-
-### Ví dụ 4: Reverse array traversal với comma
-> 📄 **Code ví dụ:** [`examples/15-vi-du-4-reverse-array-traversal-voi-comma.js`](examples/15-vi-du-4-reverse-array-traversal-voi-comma.js)
-
-### Ví dụ 5: Comma trong arrow function (cần `()`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-5-comma-trong-arrow-function-can.js`](examples/16-vi-du-5-comma-trong-arrow-function-can.js)
-
-### Ví dụ 6: Comma operator trong IIFE setup
-> 📄 **Code ví dụ:** [`examples/17-vi-du-6-comma-operator-trong-iife-setup.js`](examples/17-vi-du-6-comma-operator-trong-iife-setup.js)
-
-### Ví dụ 7: Comma vs khai báo biến — phân biệt rõ
-> 📄 **Code ví dụ:** [`examples/18-vi-du-7-comma-vs-khai-bao-bien.js`](examples/18-vi-du-7-comma-vs-khai-bao-bien.js)
-
-### Ví dụ 8: Comma operator trong reduce (pattern hiếm)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-8-comma-operator-trong-reduce-pattern.js`](examples/19-vi-du-8-comma-operator-trong-reduce-pattern.js)
-
-### Ví dụ 9: Switch-case với comma (trick hiếm)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-9-switch-case-voi-comma-trick.js`](examples/20-vi-du-9-switch-case-voi-comma-trick.js)
-
-### Ví dụ 10: Comma trong ternary (pattern advanced)
-> 📄 **Code ví dụ:** [`examples/21-vi-du-10-comma-trong-ternary-pattern-advanced.js`](examples/21-vi-du-10-comma-trong-ternary-pattern-advanced.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản — comma operator trả về giá trị cuối | Demo comma operator đánh giá lần lượt và trả về giá trị expression cuối cùng | [📄 `12-...tra.js`](examples/12-vi-du-1-co-ban-comma-operator-tra.js) |
+| 2 | For loop hai biến chạy ngược chiều | `for` với `i++` / `j--` chạy hai biến từ hai đầu | [📄 `13-...hay.js`](examples/13-vi-du-2-for-loop-hai-bien-chay.js) |
+| 3 | Comma operator với side-effects | Các expression trước vẫn chạy side-effects dù chỉ giá trị cuối được trả về | [📄 `14-...ects.js`](examples/14-vi-du-3-comma-operator-voi-side-effects.js) |
+| 4 | Reverse array traversal với comma | Duyệt mảng ngược chiều bằng comma trong `for` | [📄 `15-...mma.js`](examples/15-vi-du-4-reverse-array-traversal-voi-comma.js) |
+| 5 | Comma trong arrow function (cần `()`) | Dùng comma trong arrow body phải bọc trong `()` | [📄 `16-...can.js`](examples/16-vi-du-5-comma-trong-arrow-function-can.js) |
+| 6 | Comma operator trong IIFE setup | Gộp nhiều bước setup trong IIFE bằng comma | [📄 `17-...tup.js`](examples/17-vi-du-6-comma-operator-trong-iife-setup.js) |
+| 7 | Comma vs khai báo biến — phân biệt rõ | Phân biệt comma operator với dấu phẩy trong khai báo biến | [📄 `18-...ien.js`](examples/18-vi-du-7-comma-vs-khai-bao-bien.js) |
+| 8 | Comma operator trong reduce (pattern hiếm) | Pattern hiếm dùng comma bên trong reduce | [📄 `19-...ern.js`](examples/19-vi-du-8-comma-operator-trong-reduce-pattern.js) |
+| 9 | Switch-case với comma (trick hiếm) | Trick dùng comma trong switch-case | [📄 `20-...rick.js`](examples/20-vi-du-9-switch-case-voi-comma-trick.js) |
+| 10 | Comma trong ternary (pattern advanced) | Pattern advanced dùng comma trong ternary | [📄 `21-...ced.js`](examples/21-vi-du-10-comma-trong-ternary-pattern-advanced.js) |
 
 ## 🔬 So sánh với alternatives
 

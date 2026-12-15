@@ -100,29 +100,14 @@ Mục này gom "công thức chọn từ khóa" — đọc để hình thành th
 
 Mục này là phòng tập 6 ví dụ: từ const với DOM đến Object.freeze — làm tuần tự để thấy từng bẫy "sống dần".
 
-### Ví dụ 1: const với DOM element — tham chiếu cố định, nội dung thay đổi
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-const-voi-dom-element-tham.js`](examples/05-vi-du-1-const-voi-dom-element-tham.js)
-
-### Ví dụ 2: let cho biến thay đổi — bộ đếm
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-let-cho-bien-thay-oi.js`](examples/06-vi-du-2-let-cho-bien-thay-oi.js)
-
-### Ví dụ 3: const + object — sửa thuộc tính được, gán lại biến thì không
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-const-object-sua-thuoc-tinh.js`](examples/07-vi-du-3-const-object-sua-thuoc-tinh.js)
-
-### Ví dụ 4: Block scope trong if/loop — so sánh var vs let
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-block-scope-trong-if-loop.js`](examples/08-vi-du-4-block-scope-trong-if-loop.js)
-
-### Ví dụ 5: TDZ — thời điểm khai báo quan trọng
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-tdz-thoi-iem-khai-bao.js`](examples/09-vi-du-5-tdz-thoi-iem-khai-bao.js)
-
-### Ví dụ 6: Object.freeze — khi nào thực sự cần immutable
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-6-object-freeze-khi-nao-thuc.js`](examples/10-vi-du-6-object-freeze-khi-nao-thuc.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | const với DOM element — tham chiếu cố định, nội dung thay đổi | const + querySelector | [📄 `05-...tham.js`](examples/05-vi-du-1-const-voi-dom-element-tham.js) |
+| 2 | let cho biến thay đổi — bộ đếm | Khi nào cần gán lại | [📄 `06-...doi.js`](examples/06-vi-du-2-let-cho-bien-thay-oi.js) |
+| 3 | const + object — sửa thuộc tính được, gán lại biến thì không | const khóa tham chiếu | [📄 `07-...tinh.js`](examples/07-vi-du-3-const-object-sua-thuoc-tinh.js) |
+| 4 | Block scope trong if/loop — so sánh var vs let | Biến không "rò rỉ" ra ngoài | [📄 `08-...loop.js`](examples/08-vi-du-4-block-scope-trong-if-loop.js) |
+| 5 | TDZ — thời điểm khai báo quan trọng | Dùng biến trước khai báo | [📄 `09-...bao.js`](examples/09-vi-du-5-tdz-thoi-iem-khai-bao.js) |
+| 6 | Object.freeze — khi nào thực sự cần immutable | Bất biến thật sự | [📄 `10-...thuc.js`](examples/10-vi-du-6-object-freeze-khi-nao-thuc.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -84,26 +84,15 @@ Mục này liệt kê lý do nên dùng nhóm toán tử này — đọc nhanh �
 
 Mục này là "bản đồ mìn" — đọc để biết chỗ nào dễ sảy chân, đặc biệt là vụ `typeof null` kinh điển.
 
-1. **`typeof null` trả về `"object"`** — một "bug lịch sử" của JavaScript, đừng dùng nó để kiểm tra null.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-2. **`typeof [] === "object"`** — mảng cũng là object trong JS.
-   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
-
-3. **`delete` chỉ xóa thuộc tính của object** — không dùng để xóa biến, và không ảnh hưởng đến biến local.
-   > 📄 **Code ví dụ:** [`examples/15-bay-thuong-gap-han-che.js`](examples/15-bay-thuong-gap-han-che.js)
-
-4. **`+""` → `0`, `+[]` → `0`, `+null` → `0`** — ép với giá trị "rỗng" dễ ra số 0 không ngờ.
-   > 📄 **Code ví dụ:** [`examples/16-bay-thuong-gap-han-che.js`](examples/16-bay-thuong-gap-han-che.js)
-
-5. **`++`/`--` có sự khác nhau prefix (trả giá trị mới) và postfix (trả giá trị cũ)** — xem chi tiết `01_operators/6_toan-tu-prefix-postfix.js`.
-   > 📄 **Code ví dụ:** [`examples/17-bay-thuong-gap-han-che.js`](examples/17-bay-thuong-gap-han-che.js)
-
-6. **`~` là đảo bit, đừng nhầm với phủ định logic `!`** — `~5 = -6`, `!5 = false`.
-   > 📄 **Code ví dụ:** [`examples/18-bay-thuong-gap-han-che.js`](examples/18-bay-thuong-gap-han-che.js)
-
-7. **Unary `+` với object/array phức tạp** — có thể ra kết quả không mong đợi.
-   > 📄 **Code ví dụ:** [`examples/19-bay-thuong-gap-han-che.js`](examples/19-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | `typeof null` | Trả về `"object"` — "bug lịch sử" của JavaScript | Đừng dùng nó để kiểm tra null; dùng `value === null` — [📄 `13-bay...h-che.js`](examples/13-bay-thuong-gap-han-che.js) |
+| 2 | `typeof []` | `typeof [] === "object"` — mảng cũng là object trong JS | Dùng `Array.isArray(x)` để check mảng — [📄 `14-bay...h-che.js`](examples/14-bay-thuong-gap-han-che.js) |
+| 3 | `delete` | Chỉ xóa thuộc tính của object, không xóa biến, không ảnh hưởng biến local | Xóa property object thôi; dọn dữ liệu bằng spread/copy — [📄 `15-bay...h-che.js`](examples/15-bay-thuong-gap-han-che.js) |
+| 4 | Unary `+` với giá trị rỗng | `+""` → `0`, `+[]` → `0`, `+null` → `0` — ra số 0 không ngờ | Tránh ép kiểu với giá trị "rỗng"; kiểm tra kỹ trước khi cộng — [📄 `16-bay...h-che.js`](examples/16-bay-thuong-gap-han-che.js) |
+| 5 | `++`/`--` prefix vs postfix | Prefix trả giá trị mới, postfix trả giá trị cũ | Xem chi tiết `01_operators/6_toan-tu-prefix-postfix.js` — [📄 `17-bay...h-che.js`](examples/17-bay-thuong-gap-han-che.js) |
+| 6 | `~` bị nhầm với `!` | `~` là đảo bit: `~5 = -6`; `!` là phủ định logic: `!5 = false` | Nhớ công thức `~x = -(x + 1)` — [📄 `18-bay...h-che.js`](examples/18-bay-thuong-gap-han-che.js) |
+| 7 | Unary `+` với object/array phức tạp | Kết quả có thể không mong đợi | Hạn chế `+` với object/array phức tạp — [📄 `19-bay...h-che.js`](examples/19-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất nằm ở việc ép kiểu "âm thầm": `typeof null`, mảng là object, `+[]` ra 0 — đừng tin mù quáng vào kết quả.
 
@@ -126,35 +115,18 @@ Mục này là thực đơn gợi ý theo tình huống — khi gặp việc tư
 
 Mục này là 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code mẫu theo thứ tự là thấy được lộ trình học.
 
-### Ví dụ 1: typeof — kiểm tra kiểu (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-1-typeof-kiem-tra-kieu-file.js`](examples/20-vi-du-1-typeof-kiem-tra-kieu-file.js)
-
-### Ví dụ 2: void — ép thành undefined
-> 📄 **Code ví dụ:** [`examples/21-vi-du-2-void-ep-thanh-undefined.js`](examples/21-vi-du-2-void-ep-thanh-undefined.js)
-
-### Ví dụ 3: delete — xóa property
-> 📄 **Code ví dụ:** [`examples/22-vi-du-3-delete-xoa-property.js`](examples/22-vi-du-3-delete-xoa-property.js)
-
-### Ví dụ 4: Unary + và - — ép kiểu
-> 📄 **Code ví dụ:** [`examples/23-vi-du-4-unary-va-ep-kieu.js`](examples/23-vi-du-4-unary-va-ep-kieu.js)
-
-### Ví dụ 5: ! và !! — ép boolean
-> 📄 **Code ví dụ:** [`examples/24-vi-du-5-va-ep-boolean.js`](examples/24-vi-du-5-va-ep-boolean.js)
-
-### Ví dụ 6: typeof với biến chưa khai báo — an toàn
-> 📄 **Code ví dụ:** [`examples/25-vi-du-6-typeof-voi-bien-chua-khai.js`](examples/25-vi-du-6-typeof-voi-bien-chua-khai.js)
-
-### Ví dụ 7: Delete trong object cleanup before API
-> 📄 **Code ví dụ:** [`examples/26-vi-du-7-delete-trong-object-cleanup-before.js`](examples/26-vi-du-7-delete-trong-object-cleanup-before.js)
-
-### Ví dụ 8: Void trong HTML attribute
-> 📄 **Code ví dụ:** [`examples/27-vi-du-8-void-trong-html-attribute.js`](examples/27-vi-du-8-void-trong-html-attribute.js)
-
-### Ví dụ 9: Combine typeof + !! — safe type check
-> 📄 **Code ví dụ:** [`examples/28-vi-du-9-combine-typeof-safe-type-check.js`](examples/28-vi-du-9-combine-typeof-safe-type-check.js)
-
-### Ví dụ 10: Unary operators trong real-world pattern
-> 📄 **Code ví dụ:** [`examples/29-vi-du-10-unary-operators-trong-real-world.js`](examples/29-vi-du-10-unary-operators-trong-real-world.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | typeof — kiểm tra kiểu (file `app.js`) | Kiểm tra kiểu dữ liệu của giá trị bằng `typeof` | [📄 `20-...file.js`](examples/20-vi-du-1-typeof-kiem-tra-kieu-file.js) |
+| 2 | void — ép thành undefined | Dùng `void` để bỏ qua giá trị trả về, đảm bảo `undefined` | [📄 `21-...ined.js`](examples/21-vi-du-2-void-ep-thanh-undefined.js) |
+| 3 | delete — xóa property | Xóa thuộc tính của object bằng `delete` | [📄 `22-...erty.js`](examples/22-vi-du-3-delete-xoa-property.js) |
+| 4 | Unary + và - — ép kiểu | Ép kiểu giá trị sang Number bằng unary `+`/`-` | [📄 `23-...ieu.js`](examples/23-vi-du-4-unary-va-ep-kieu.js) |
+| 5 | ! và !! — ép boolean | Phủ định và ép bất kỳ giá trị nào thành boolean | [📄 `24-...lean.js`](examples/24-vi-du-5-va-ep-boolean.js) |
+| 6 | typeof với biến chưa khai báo — an toàn | `typeof` không throw với biến chưa khai báo | [📄 `25-...khai.js`](examples/25-vi-du-6-typeof-voi-bien-chua-khai.js) |
+| 7 | Delete trong object cleanup before API | Dọn field không cần thiết khỏi object trước khi gửi API | [📄 `26-...fore.js`](examples/26-vi-du-7-delete-trong-object-cleanup-before.js) |
+| 8 | Void trong HTML attribute | Dùng `void 0` trong HTML attribute như `href="javascript:void(0)"` | [📄 `27-...bute.js`](examples/27-vi-du-8-void-trong-html-attribute.js) |
+| 9 | Combine typeof + !! — safe type check | Kết hợp `typeof` và `!!` để kiểm tra kiểu an toàn | [📄 `28-...heck.js`](examples/28-vi-du-9-combine-typeof-safe-type-check.js) |
+| 10 | Unary operators trong real-world pattern | Áp dụng unary operators trong pattern thực tế | [📄 `29-...orld.js`](examples/29-vi-du-10-unary-operators-trong-real-world.js) |
 
 > **Tóm gọn 1 câu:** 10 ví dụ như 10 buổi tập gym: từ bài đơn cử `typeof` đến bài tổng hợp real-world.
 

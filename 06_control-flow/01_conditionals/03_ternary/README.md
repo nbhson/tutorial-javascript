@@ -69,25 +69,15 @@ Mục này kể 8 "sở trường" của ternary — từ tiết kiệm dòng co
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy khi lạm dụng ternary, từ lồng quá sâu cho tới side-effect ẩn trong nhánh.
 
-1. **Không dùng để chạy nhiều câu lệnh** — ternary sinh ra để **trả về giá trị**, không phải để **thực thi hành động phức tạp**.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Ternary lồng ternary rất khó đọc** — 3 nhánh trở lên nên chuyển sang `if...else`.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Dễ nhầm do thiếu dấu ngoặc** khi kết hợp nhiều toán tử — đặt `()` rõ ràng nếu cần.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **Side-effect trong nhánh ternary** — gọi hàm có tác dụng phụ gây khó kiểm tra và bảo trì.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **Nếu cả hai nhánh cùng công việc khá dài** — ternary không còn "gọn" nữa mà chỉ là rối.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **Quên dấu `:` phân cách** — SyntaxError.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-7. **Ternary trong object property** — cú pháp `{ key: condition ? a : b }` dễ nhầm với `{ condition ? a : b }` (sai cú pháp).
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | **Không dùng để chạy nhiều câu lệnh** — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) | Ternary sinh ra để **trả về giá trị**, không phải để **thực thi hành động phức tạp** | Chỉ dùng cho expression ngắn; nhiều câu lệnh → `if/else` |
+| 2 | **Ternary lồng ternary rất khó đọc** — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) | 3 nhánh trở lên thành chuỗi `? :` chồng chéo | Từ 3 nhánh trở lên nên chuyển sang `if...else` |
+| 3 | **Dễ nhầm do thiếu dấu ngoặc** — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) | Kết hợp nhiều toán tử gây sai thứ tự đánh giá | Đặt `()` rõ ràng nếu cần |
+| 4 | **Side-effect trong nhánh ternary** — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) | Gọi hàm có tác dụng phụ gây khó kiểm tra và bảo trì | Giữ nhánh pure, tránh side-effect |
+| 5 | **Cả hai nhánh cùng công việc khá dài** — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) | Ternary không còn "gọn" nữa mà chỉ là rối | Nhánh dài → chuyển sang `if/else` |
+| 6 | **Quên dấu `:` phân cách** — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) | SyntaxError | Luôn đủ 3 vế `? :` |
+| 7 | **Ternary trong object property** | Cú pháp `{ key: condition ? a : b }` dễ nhầm với `{ condition ? a : b }` (sai cú pháp) | Luôn ghi rõ `key:` trước điều kiện |
 
 > **Tóm gọn 1 câu:** Ternary là dao gọt trái cây — tỉa đẹp những lựa chọn nhỏ hai nhánh, còn công việc chặt cây (nhiều nhánh, nhiều dòng) thì hãy cầm rìu `if/else`.
 
@@ -108,35 +98,18 @@ Mục này là "8 tình huống vàng" để ternary tỏa sáng — từ gán g
 
 Mục này là "phòng tập 10 bài" — đi từ gán biến đơn giản tới ternary trong array method và nullish coalescing.
 
-### Ví dụ 1: Cơ bản — gán biến (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-1-co-ban-gan-bien-file.js`](examples/12-vi-du-1-co-ban-gan-bien-file.js)
-
-### Ví dụ 2: Kiểm tra độ dài tên (file `3_toan-tu-3-ngoi.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-2-kiem-tra-o-dai-ten.js`](examples/13-vi-du-2-kiem-tra-o-dai-ten.js)
-
-### Ví dụ 3: Kiểm tra chẵn/lẻ
-> 📄 **Code ví dụ:** [`examples/14-vi-du-3-kiem-tra-chan-le.js`](examples/14-vi-du-3-kiem-tra-chan-le.js)
-
-### Ví dụ 4: Gán giá trị mặc định
-> 📄 **Code ví dụ:** [`examples/15-vi-du-4-gan-gia-tri-mac-inh.js`](examples/15-vi-du-4-gan-gia-tri-mac-inh.js)
-
-### Ví dụ 5: Trong template literal
-> 📄 **Code ví dụ:** [`examples/16-vi-du-5-trong-template-literal.js`](examples/16-vi-du-5-trong-template-literal.js)
-
-### Ví dụ 6: Hàm một biểu thức với ternary
-> 📄 **Code ví dụ:** [`examples/17-vi-du-6-ham-mot-bieu-thuc-voi.js`](examples/17-vi-du-6-ham-mot-bieu-thuc-voi.js)
-
-### Ví dụ 7: Ternary với object return (cần `()`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-7-ternary-voi-object-return-can.js`](examples/18-vi-du-7-ternary-voi-object-return-can.js)
-
-### Ví dụ 8: Ternary trong array method
-> 📄 **Code ví dụ:** [`examples/19-vi-du-8-ternary-trong-array-method.js`](examples/19-vi-du-8-ternary-trong-array-method.js)
-
-### Ví dụ 9: Safe navigation với ternary
-> 📄 **Code ví dụ:** [`examples/20-vi-du-9-safe-navigation-voi-ternary.js`](examples/20-vi-du-9-safe-navigation-voi-ternary.js)
-
-### Ví dụ 10: Nullish coalescing (ES2020) — thay thế ternary cho default value
-> 📄 **Code ví dụ:** [`examples/21-vi-du-10-nullish-coalescing-es2020-thay-the.js`](examples/21-vi-du-10-nullish-coalescing-es2020-thay-the.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản — gán biến (file `app.js`) | Gán kết quả ternary cho biến — bài cơ bản nhất | [📄 `12-...file.js`](examples/12-vi-du-1-co-ban-gan-bien-file.js) |
+| 2 | Kiểm tra độ dài tên (file `3_toan-tu-3-ngoi.js`) | Kiểm tra độ dài tên bằng ternary | [📄 `13-...ten.js`](examples/13-vi-du-2-kiem-tra-o-dai-ten.js) |
+| 3 | Kiểm tra chẵn/lẻ | Phân loại số chẵn/lẻ | [📄 `14-...n-le.js`](examples/14-vi-du-3-kiem-tra-chan-le.js) |
+| 4 | Gán giá trị mặc định | Gán giá trị mặc định khi thiếu dữ liệu | [📄 `15-...c-inh.js`](examples/15-vi-du-4-gan-gia-tri-mac-inh.js) |
+| 5 | Trong template literal | Nhúng ternary vào template literal | [📄 `16-...eral.js`](examples/16-vi-du-5-trong-template-literal.js) |
+| 6 | Hàm một biểu thức với ternary | Arrow function một biểu thức trả về ternary | [📄 `17-...voi.js`](examples/17-vi-du-6-ham-mot-bieu-thuc-voi.js) |
+| 7 | Ternary với object return (cần `()`) | Return object từ ternary — bắt buộc bọc `()` | [📄 `18-...can.js`](examples/18-vi-du-7-ternary-voi-object-return-can.js) |
+| 8 | Ternary trong array method | Ternary bên trong array method (map/filter) | [📄 `19-...thod.js`](examples/19-vi-du-8-ternary-trong-array-method.js) |
+| 9 | Safe navigation với ternary | Safe navigation kết hợp ternary | [📄 `20-...nary.js`](examples/20-vi-du-9-safe-navigation-voi-ternary.js) |
+| 10 | Nullish coalescing (ES2020) — thay thế ternary cho default value | Dùng `??` thay ternary cho default value (ES2020) | [📄 `21-...the.js`](examples/21-vi-du-10-nullish-coalescing-es2020-thay-the.js) |
 
 ## 🔬 So sánh với alternatives
 

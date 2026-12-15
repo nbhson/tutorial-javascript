@@ -71,23 +71,15 @@ Mục này kể 10 "sở trường" của try/catch/finally — từ dọn tài 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 6 bẫy với try/catch: lỗi async lọt lưới, finally che lỗi gốc, swallow lỗi im lặng...
-1. **Chỉ bắt được lỗi đồng bộ trong `try`** — lỗi bên trong callback, `setTimeout`, promise không bị bắt trực tiếp.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
 
-2. **Nếu `finally` tự ném lỗi, lỗi đó sẽ che lỗi gốc của `try`** — khó debug vì mất stack trace ban đầu.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-3. **`return` trong `try` không ngăn được `finally` chạy** — nhưng giá trị return của `try` vẫn được giữ (trừ khi finally có return).
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-4. **Quá nhiều `try...catch` lồng nhau** làm code khó theo dõi — hãy để lỗi "nổi lên" tầng xử lý cao nhất.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-5. **Swallow lỗi im lặng** — `catch` không log không re-throw khiến bug khó phát hiện trong production.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-6. **Catch quá rộng** — bắt mọi lỗi chung chung thay vì phân biệt `instanceof`.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Chỉ bắt được lỗi đồng bộ trong `try` | Lỗi bên trong callback, `setTimeout`, promise không bị bắt trực tiếp | Dùng `.catch()` cho promise hoặc `try/catch` bên trong `async` function — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 2 | `finally` tự ném lỗi | Lỗi mới che lỗi gốc của `try`, khó debug vì mất stack trace ban đầu | Không throw trong `finally` — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 3 | `return` trong `try` không ngăn `finally` chạy | Giá trị return của `try` vẫn được giữ, trừ khi `finally` có return riêng | Hiểu rõ thứ tự ưu tiên; tránh return trong `finally` — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 4 | Quá nhiều `try...catch` lồng nhau | Code khó theo dõi, luồng lỗi rối rắm | Để lỗi "nổi lên" tầng xử lý cao nhất, tối đa 2 cấp — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 5 | Swallow lỗi im lặng | `catch` không log không re-throw khiến bug khó phát hiện trong production | Luôn log lỗi hoặc re-throw — [📄 `12-...che.js`](examples/12-bay-thuong-gap-han-che.js) |
+| 6 | Catch quá rộng | Bắt mọi lỗi chung chung thay vì phân biệt loại | Dùng `instanceof` để phân loại lỗi — [📄 `13-...che.js`](examples/13-bay-thuong-gap-han-che.js) |
 
 > **Tóm gọn 1 câu:** Đừng tin mạng an toàn bắt được mọi thứ — lỗi async, lỗi trong callback, và lỗi bị finally che lấp đều lọt ngoài tầm; bắt có chọn lọc và luôn log.
 
@@ -108,35 +100,18 @@ Mục này là "8 tình huống nên trải mạng an toàn" — từ gọi API,
 
 Mục này là "phòng tập 10 bài" — từ demo cơ bản tới các pattern đời thực: JSON fallback, DB transaction, retry với backoff.
 
-### Ví dụ 1: Try/Catch/Finally cơ bản (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-1-try-catch-finally-co-ban.js`](examples/14-vi-du-1-try-catch-finally-co-ban.js)
-
-### Ví dụ 2: Finally lồng trong Finally (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-2-finally-long-trong-finally-file.js`](examples/15-vi-du-2-finally-long-trong-finally-file.js)
-
-### Ví dụ 3: Return trong try, finally vẫn chạy
-> 📄 **Code ví dụ:** [`examples/16-vi-du-3-return-trong-try-finally-van.js`](examples/16-vi-du-3-return-trong-try-finally-van.js)
-
-### Ví dụ 4: Finally có return — override try/catch return
-> 📄 **Code ví dụ:** [`examples/17-vi-du-4-finally-co-return-override-try.js`](examples/17-vi-du-4-finally-co-return-override-try.js)
-
-### Ví dụ 5: JSON.parse với fallback
-> 📄 **Code ví dụ:** [`examples/18-vi-du-5-json-parse-voi-fallback.js`](examples/18-vi-du-5-json-parse-voi-fallback.js)
-
-### Ví dụ 6: Database transaction pattern
-> 📄 **Code ví dụ:** [`examples/19-vi-du-6-database-transaction-pattern.js`](examples/19-vi-du-6-database-transaction-pattern.js)
-
-### Ví dụ 7: Retry với exponential backoff
-> 📄 **Code ví dụ:** [`examples/20-vi-du-7-retry-voi-exponential-backoff.js`](examples/20-vi-du-7-retry-voi-exponential-backoff.js)
-
-### Ví dụ 8: ES2019 — catch không tham số
-> 📄 **Code ví dụ:** [`examples/21-vi-du-8-es2019-catch-khong-tham-so.js`](examples/21-vi-du-8-es2019-catch-khong-tham-so.js)
-
-### Ví dụ 9: Multiple catch tiers — phân loại lỗi
-> 📄 **Code ví dụ:** [`examples/22-vi-du-9-multiple-catch-tiers-phan-loai.js`](examples/22-vi-du-9-multiple-catch-tiers-phan-loai.js)
-
-### Ví dụ 10: finally luôn chạy dù có return sớm
-> 📄 **Code ví dụ:** [`examples/23-vi-du-10-finally-luon-chay-du-co.js`](examples/23-vi-du-10-finally-luon-chay-du-co.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Try/Catch/Finally cơ bản (file `app.js`) | Demo bộ ba try/catch/finally: chạy thử, bắt lỗi, dọn dẹp | [📄 `14-...ban.js`](examples/14-vi-du-1-try-catch-finally-co-ban.js) |
+| 2 | Finally lồng trong Finally (file `app.js`) | Finally lồng nhiều cấp — cấp trong chạy trước, lỗi mới lên cấp ngoài | [📄 `15-...file.js`](examples/15-vi-du-2-finally-long-trong-finally-file.js) |
+| 3 | Return trong try, finally vẫn chạy | `return` trong `try` không chặn `finally` — cleanup vẫn xảy ra | [📄 `16-...van.js`](examples/16-vi-du-3-return-trong-try-finally-van.js) |
+| 4 | Finally có return — override try/catch return | `return` trong `finally` ghi đè kết quả từ `try`/`catch` | [📄 `17-...try.js`](examples/17-vi-du-4-finally-co-return-override-try.js) |
+| 5 | JSON.parse với fallback | Parse JSON rủi ro với giá trị fallback an toàn khi lỗi | [📄 `18-...back.js`](examples/18-vi-du-5-json-parse-voi-fallback.js) |
+| 6 | Database transaction pattern | Commit nếu OK, rollback nếu lỗi, đóng connection trong `finally` | [📄 `19-...tern.js`](examples/19-vi-du-6-database-transaction-pattern.js) |
+| 7 | Retry với exponential backoff | Thử lại N lần với thời gian chờ tăng dần khi lỗi mạng | [📄 `20-...back.js`](examples/20-vi-du-7-retry-voi-exponential-backoff.js) |
+| 8 | ES2019 — catch không tham số | Dùng `catch { }` không cần error object khi chỉ cần xử lý hậu kỳ | [📄 `21-...so.js`](examples/21-vi-du-8-es2019-catch-khong-tham-so.js) |
+| 9 | Multiple catch tiers — phân loại lỗi | Nhiều khối catch theo tầng, phân loại lỗi bằng `instanceof` | [📄 `22-...ai.js`](examples/22-vi-du-9-multiple-catch-tiers-phan-loai.js) |
+| 10 | finally luôn chạy dù có return sớm | `finally` vẫn chạy kể cả khi có return sớm trong `try` | [📄 `23-...co.js`](examples/23-vi-du-10-finally-luon-chay-du-co.js) |
 
 ## 🔬 So sánh với alternatives
 

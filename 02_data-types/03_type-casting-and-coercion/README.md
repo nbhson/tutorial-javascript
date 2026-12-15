@@ -80,25 +80,13 @@ Mục này là "sổ tay công việc": 6 tình huống thật bạn sẽ xử l
 
 5 ví dụ đi từ phân biệt hai "hình thức" ép kiểu tới case study validate form thật.
 
-### Ví dụ 1: Explicit vs Implicit — khác nhau ở "ai quyết định"
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-explicit-vs-implicit-khac-nhau.js`](examples/03-vi-du-1-explicit-vs-implicit-khac-nhau.js)
-
-### Ví dụ 2: Toán tử quyết định hướng ép kiểu
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-toan-tu-quyet-inh-huong.js`](examples/04-vi-du-2-toan-tu-quyet-inh-huong.js)
-
-### Ví dụ 3: Bẫy kinh điển — kết quả không đoán trước
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-bay-kinh-ien-ket-qua.js`](examples/05-vi-du-3-bay-kinh-ien-ket-qua.js)
-
-### Ví dụ 4: Thực hành thực tế — validate form input
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-thuc-hanh-thuc-te-validate.js`](examples/06-vi-du-4-thuc-hanh-thuc-te-validate.js)
-
-### Ví dụ 5: Coercion với đối tượng — valueOf vs toString
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-coercion-voi-oi-tuong-valueof.js`](examples/07-vi-du-5-coercion-voi-oi-tuong-valueof.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Explicit vs Implicit — khác nhau ở "ai quyết định" | Phân biệt lập trình viên chủ động ép kiểu vs engine tự ép kiểu | [📄 `03-...hau.js`](examples/03-vi-du-1-explicit-vs-implicit-khac-nhau.js) |
+| 2 | Toán tử quyết định hướng ép kiểu | Cùng toán hạng nhưng mỗi toán tử ép kiểu theo hướng khác (`+` nối chuỗi, `-` về số) | [📄 `04-...uong.js`](examples/04-vi-du-2-toan-tu-quyet-inh-huong.js) |
+| 3 | Bẫy kinh điển — kết quả không đoán trước | Các case coercion dễ gây bug nhất (`[] + []`, `{} + []`...) | [📄 `05-...qua.js`](examples/05-vi-du-3-bay-kinh-ien-ket-qua.js) |
+| 4 | Thực hành thực tế — validate form input | Case study validate input form thật trước khi ép kiểu | [📄 `06-...date.js`](examples/06-vi-du-4-thuc-hanh-thuc-te-validate.js) |
+| 5 | Coercion với đối tượng — valueOf vs toString | Object ép kiểu qua `valueOf`/`toString` khi tham gia phép toán | [📄 `07-...alue.js`](examples/07-vi-du-5-coercion-voi-oi-tuong-valueof.js) |
 
 ## 🔬 So sánh với alternatives
 

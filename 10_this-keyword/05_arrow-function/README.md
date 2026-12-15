@@ -57,31 +57,14 @@ Mục này liệt kê các "điểm cộng" khi chọn arrow function. Đọc đ
 
 Mục này nói về 6 cái bẫy kinh điển khi dùng arrow function sai chỗ. Đọc để tránh "dính đòn" trước khi gặp lỗi ngoài đời.
 
-### Bẫy 1: Arrow làm method — `this` là global/undefined
-
-Ví von: arrow làm method giống như thuê bảo vệ của tòa nhà bên cạnh trông nhà bạn — "làm việc" trong nhà bạn nhưng vẫn trung thành với chủ cũ.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-arrow-lam-method-this-la-global.js`](examples/02-bay-1-arrow-lam-method-this-la-global.js)
-
-### Bẫy 2: Call/Apply/Bind vô dụng với arrow
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-call-apply-bind-vo-dung-voi.js`](examples/03-bay-2-call-apply-bind-vo-dung-voi.js)
-
-### Bẫy 3: Arrow trong object method — kế thừa từ method, không từ object
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-trong-object-method-ke-thua.js`](examples/04-bay-3-arrow-trong-object-method-ke-thua.js)
-
-### Bẫy 4: Không dùng được `new` với arrow
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-khong-dung-uoc-new-voi-arrow.js`](examples/05-bay-4-khong-dung-uoc-new-voi-arrow.js)
-
-### Bẫy 5: Mất `arguments` object
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-mat-arguments-object.js`](examples/06-bay-5-mat-arguments-object.js)
-
-### Bẫy 6: Arrow trong event handler — `this` không phải element
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-arrow-trong-event-handler-this-khong.js`](examples/07-bay-6-arrow-trong-event-handler-this-khong.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Arrow làm method — `this` là global/undefined ([📄 code](examples/02-bay-1-arrow-lam-method-this-la-global.js)) | Arrow làm method giống như thuê bảo vệ tòa nhà bên cạnh trông nhà bạn — "làm việc" trong nhà bạn nhưng vẫn trung thành với chủ cũ: `this` không trỏ object mà là global/undefined | Dùng function thường khi cần method có `this` đúng |
+| 2 | Call/Apply/Bind vô dụng với arrow ([📄 code](examples/03-bay-2-call-apply-bind-vo-dung-voi.js)) | `call`/`apply`/`bind` bị bỏ qua hoàn toàn — không đổi được `this` | Dùng function thường nếu cần explicit binding |
+| 3 | Arrow trong object method — kế thừa từ method, không từ object ([📄 code](examples/04-bay-3-arrow-trong-object-method-ke-thua.js)) | Arrow kế thừa `this` từ scope khai báo method, không phải từ object | Không dùng arrow làm method của object |
+| 4 | Không dùng được `new` với arrow ([📄 code](examples/05-bay-4-khong-dung-uoc-new-voi-arrow.js)) | Gọi `new ArrowFn()` gây TypeError | Dùng constructor function hoặc class |
+| 5 | Mất `arguments` object ([📄 code](examples/06-bay-5-mat-arguments-object.js)) | Arrow không có `arguments` riêng | Dùng rest params `...args` |
+| 6 | Arrow trong event handler — `this` không phải element ([📄 code](examples/07-bay-6-arrow-trong-event-handler-this-khong.js)) | `this` trong handler không trỏ element được gắn sự kiện | Dùng function thường cho event handler cần `this` là element |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của arrow là dùng nó ở nơi cần `this` động (method, event handler) — lúc đó `this` không phải object bạn đang nghĩ.
 
@@ -103,29 +86,14 @@ Mục này nói về "địa bàn hoạt động" của arrow function. Đọc �
 
 Mục này là "phòng tập thực hành" với 6 ví dụ đi từ dễ đến khó. Đọc kết hợp file code để thấy `this` hành xử thế nào trong từng case.
 
-### Ví dụ 1: Arrow không đổi bằng call/apply/bind
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-arrow-khong-oi-bang-call.js`](examples/08-vi-du-1-arrow-khong-oi-bang-call.js)
-
-### Ví dụ 2: Arrow làm method — sai kết quả
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-arrow-lam-method-sai-ket.js`](examples/09-vi-du-2-arrow-lam-method-sai-ket.js)
-
-### Ví dụ 3: Arrow giữ context trong setTimeout
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-arrow-giu-context-trong-settimeout.js`](examples/10-vi-du-3-arrow-giu-context-trong-settimeout.js)
-
-### Ví dụ 4: So sánh function thường vs arrow trong setTimeout
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-so-sanh-function-thuong-vs.js`](examples/11-vi-du-4-so-sanh-function-thuong-vs.js)
-
-### Ví dụ 5: Arrow trong Array methods
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-arrow-trong-array-methods.js`](examples/12-vi-du-5-arrow-trong-array-methods.js)
-
-### Ví dụ 6: Arrow trong object method — trường hợp hợp lệ
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-arrow-trong-object-method-truong.js`](examples/13-vi-du-6-arrow-trong-object-method-truong.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Arrow không đổi bằng call/apply/bind | Demo explicit binding không thay đổi được `this` của arrow | [📄 `08-...call.js`](examples/08-vi-du-1-arrow-khong-oi-bang-call.js) |
+| 2 | Arrow làm method — sai kết quả | `this` không trỏ object nên kết quả sai khi dùng arrow làm method | [📄 `09-...ket.js`](examples/09-vi-du-2-arrow-lam-method-sai-ket.js) |
+| 3 | Arrow giữ context trong setTimeout | Callback arrow giữ `this` của scope ngoài trong setTimeout | [📄 `10-...out.js`](examples/10-vi-du-3-arrow-giu-context-trong-settimeout.js) |
+| 4 | So sánh function thường vs arrow trong setTimeout | Đối chiếu hành vi `this` giữa function thường và arrow | [📄 `11-...vs.js`](examples/11-vi-du-4-so-sanh-function-thuong-vs.js) |
+| 5 | Arrow trong Array methods | Dùng arrow với map/filter/reduce không lo `this` conflict | [📄 `12-...ods.js`](examples/12-vi-du-5-arrow-trong-array-methods.js) |
+| 6 | Arrow trong object method — trường hợp hợp lệ | Khi nào dùng arrow bên trong method là hợp lệ | [📄 `13-...ong.js`](examples/13-vi-du-6-arrow-trong-object-method-truong.js) |
 
 ## 🔬 So sánh với alternatives
 

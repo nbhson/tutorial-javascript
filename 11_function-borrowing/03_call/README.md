@@ -68,25 +68,13 @@ Mục này nói về các lợi thế của call. Đọc để thấy call phù 
 
 Mục này nói về 5 bẫy của call. Đọc để tránh nhầm call với bind và hiểu giới hạn của kế thừa qua call.
 
-### Bẫy 1: Quên `call` — method chạy với wrong `this`
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-call-method-chay-voi-wrong.js`](examples/02-bay-1-quen-call-method-chay-voi-wrong.js)
-
-### Bẫy 2: Không truyền `thisArg` trong strict mode
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-khong-truyen-thisarg-trong-strict-mode.js`](examples/03-bay-2-khong-truyen-thisarg-trong-strict-mode.js)
-
-### Bẫy 3: `call` gọi ngay — không dùng được cho callback
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-call-goi-ngay-khong-dung-uoc.js`](examples/04-bay-3-call-goi-ngay-khong-dung-uoc.js)
-
-### Bẫy 4: Kế thừa qua `call` chỉ copy property, không nối prototype
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-ke-thua-qua-call-chi-copy.js`](examples/05-bay-4-ke-thua-qua-call-chi-copy.js)
-
-### Bẫy 5: Mượn method cho object không có cấu trúc phù hợp
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-muon-method-cho-object-khong-co.js`](examples/06-bay-5-muon-method-cho-object-khong-co.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Quên `call` — method chạy với wrong `this` | Gọi method của object khác mà không ép `this` → `this` trỏ sai, method lỗi hoặc đọc dữ liệu sai | Luôn gọi `method.call(obj, ...)` để ép `this` tường minh — [📄 `02-...rong.js`](examples/02-bay-1-quen-call-method-chay-voi-wrong.js) |
+| 2 | Không truyền `thisArg` trong strict mode | `this` thành `undefined` thay vì global → lỗi khi truy cập property | Truyền `thisArg` tường minh, đặc biệt trong strict mode — [📄 `03-...mode.js`](examples/03-bay-2-khong-truyen-thisarg-trong-strict-mode.js) |
+| 3 | `call` gọi ngay — không dùng được cho callback | `fn.call(obj)` gán vào event handler nghĩa là hàm đã chạy lúc gán, handler chỉ nhận kết quả | Dùng `bind` (hoặc arrow function) khi cần chạy hàm sau — [📄 `04-...uoc.js`](examples/04-bay-3-call-goi-ngay-khong-dung-uoc.js) |
+| 4 | Kế thừa qua `call` chỉ copy property, không nối prototype | `Parent.call(this)` copy property nhưng mất method nằm trên prototype của cha | Kế thừa chuẩn bằng ES6 `class ... extends` hoặc `Object.create` — [📄 `05-...copy.js`](examples/05-bay-4-ke-thua-qua-call-chi-copy.js) |
+| 5 | Mượn method cho object không có cấu trúc phù hợp | Method giả định cấu trúc mảng/iterator → kết quả sai trên object thường | Chỉ mượn method cho object "array-like" (có `length`, index) — [📄 `06-...co.js`](examples/06-bay-5-muon-method-cho-object-khong-co.js) |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của call là quên nó "chạy liền" — gán `fn.call(obj)` vào event handler nghĩa là hàm đã chạy xong từ lúc gán, handler nhận chỉ có kết quả.
 
@@ -108,33 +96,15 @@ Mục này nói về các tình huống thật của call. Đọc để nhận d
 
 Mục này là "phòng tập" 7 ví dụ từ mượn method đến mixin pattern. Đọc kèm file code để xem call vận hành trong từng case.
 
-### Ví dụ 1: Basic call — mượn method
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-basic-call-muon-method.js`](examples/07-vi-du-1-basic-call-muon-method.js)
-
-### Ví dụ 2: Inheritance qua call
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-inheritance-qua-call.js`](examples/08-vi-du-2-inheritance-qua-call.js)
-
-### Ví dụ 3: Mượn Array method cho arguments
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-muon-array-method-cho-arguments.js`](examples/09-vi-du-3-muon-array-method-cho-arguments.js)
-
-### Ví dụ 4: Mượn Array method cho string
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-muon-array-method-cho-string.js`](examples/10-vi-du-4-muon-array-method-cho-string.js)
-
-### Ví dụ 5: Mượn Math method cho array
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-muon-math-method-cho-array.js`](examples/11-vi-du-5-muon-math-method-cho-array.js)
-
-### Ví dụ 6: Mixin pattern
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-mixin-pattern.js`](examples/12-vi-du-6-mixin-pattern.js)
-
-### Ví dụ 7: Call với primitive thisArg
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-call-voi-primitive-thisarg.js`](examples/13-vi-du-7-call-voi-primitive-thisarg.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic call — mượn method | Gọi method của object khác với `this` được ép tường minh | [📄 `07-...thod.js`](examples/07-vi-du-1-basic-call-muon-method.js) |
+| 2 | Inheritance qua call | `Parent.call(this, ...)` để constructor con nhận property của cha | [📄 `08-...call.js`](examples/08-vi-du-2-inheritance-qua-call.js) |
+| 3 | Mượn Array method cho arguments | `[].forEach.call(arguments, fn)` xử lý `arguments` như mảng | [📄 `09-...ents.js`](examples/09-vi-du-3-muon-array-method-cho-arguments.js) |
+| 4 | Mượn Array method cho string | Dùng array method trên string qua `call` | [📄 `10-...ring.js`](examples/10-vi-du-4-muon-array-method-cho-string.js) |
+| 5 | Mượn Math method cho array | Áp dụng Math method lên từng phần tử của array | [📄 `11-...ray.js`](examples/11-vi-du-5-muon-math-method-cho-array.js) |
+| 6 | Mixin pattern | Gán method của object này sang instance object khác | [📄 `12-...tern.js`](examples/12-vi-du-6-mixin-pattern.js) |
+| 7 | Call với primitive thisArg | Xem `this` ứng xử khi `thisArg` là primitive (string, number) | [📄 `13-...arg.js`](examples/13-vi-du-7-call-voi-primitive-thisarg.js) |
 
 ## 🔬 So sánh với alternatives
 

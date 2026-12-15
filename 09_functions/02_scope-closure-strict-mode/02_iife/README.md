@@ -57,19 +57,16 @@ Mục này tóm lại vì sao IIFE từng là "vua đóng gói" trước thời 
 
 Mục này là "bản đồ mìn" của IIFE — đọc để biết dấu `;` và dấu `()` gọi là hai chỗ dễ mất ngủ nhất.
 
-1. **Phải có dấu `;` trước IIFE** — nếu dòng trước kết thúc bằng biểu thức (tự động chèn `;` bị bỏ qua), dễ gây lỗi ghép hai câu lệnh lại với nhau.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Có thể ép bằng toán tử khác** thay `()` như `!function(){...}()`, `+`, `-`... nhưng kém đọc — không khuyến khích.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **IIFE tạo ra một phạm vi qua mỗi lần gọi** — tạo quá nhiều thì tốn bộ nhớ như các hàm thường (mỗi execution context tốn memory).
-4. **Bản thân nó không giải quyết hoàn toàn việc chia module lớn** — hiện đại nên dùng ES modules (`import`/`export`) thay IIFE.
-5. **Cú pháp dễ quên dấu `()` gọi** — viết sai thành khai báo thường (function declaration) thay vì expression.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-6. **IIFE không có tên** — khó debug, stack trace sẽ hiện `anonymous`.
-7. **Cannot be hoisted** — phải định nghĩa trước khi gọi (nhưng vì gọi ngay nên không có vấn đề).
-8. **Return value lost if not assigned** — `(function(){ return 42; })(); // 42 lost!`
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Thiếu dấu `;` trước IIFE | Dòng trước kết thúc bằng biểu thức → ASI bỏ qua, hai câu lệnh bị ghép lại, lỗi syntax | Luôn đặt `;` trước IIFE — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | Ép bằng toán tử khác (`!`, `+`, `-`) thay `()` | Hoạt động nhưng kém đọc, khó bảo trì | Dùng cách bọc `()` chuẩn — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | Tạo phạm vi qua mỗi lần gọi | Quá nhiều IIFE → tốn memory như các hàm thường (mỗi execution context tốn memory) | Dùng tiết chế, chỉ khi thực sự cần privacy |
+| 4 | Không giải quyết xong việc chia module lớn | IIFE chỉ là giải pháp thủ công, thiếu tooling | Code mới nên dùng ES modules (`import`/`export`) |
+| 5 | Quên dấu `()` gọi | Viết thành function declaration thay vì expression → không chạy | Luôn thêm `()` sau phần bọc — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 6 | IIFE không có tên | Khó debug, stack trace hiện `anonymous` | Gán kết quả vào biến có tên |
+| 7 | Cannot be hoisted | Phải định nghĩa trước khi gọi | Không thành vấn đề vì IIFE được gọi ngay |
+| 8 | Return value lost if not assigned | `(function(){ return 42; })(); // 42 lost!` | Gán kết quả vào constant: `const x = (function(){...})();` |
 
 > **Tóm gọn 1 câu:** Bẫy số một của IIFE là "quên `;` phía trước" — dòng code ngay trên nó có thể nuốt luôn cả IIFE.
 
@@ -91,35 +88,18 @@ Mục này là thực đơn tình huống — chủ yếu xoay quanh code một 
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ IIFE thuần đến security sandbox.
 
-### Ví dụ 1: Cơ bản IIFE (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-iife-file-app.js`](examples/09-vi-du-1-co-ban-iife-file-app.js)
-
-### Ví dụ 2: Module private bằng IIFE (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-module-private-bang-iife-file.js`](examples/10-vi-du-2-module-private-bang-iife-file.js)
-
-### Ví dụ 3: IIFE so sánh với regular object — privacy
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-iife-so-sanh-voi-regular.js`](examples/11-vi-du-3-iife-so-sanh-voi-regular.js)
-
-### Ví dụ 4: IIFE với params — module factory
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-iife-voi-params-module-factory.js`](examples/12-vi-du-4-iife-voi-params-module-factory.js)
-
-### Ví dụ 5: IIFE return function — counter pattern
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-iife-return-function-counter-pattern.js`](examples/13-vi-du-5-iife-return-function-counter-pattern.js)
-
-### Ví dụ 6: IIFE — one-time setup
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-iife-one-time-setup.js`](examples/14-vi-du-6-iife-one-time-setup.js)
-
-### Ví dụ 7: IIFE với arrow function
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-iife-voi-arrow-function.js`](examples/15-vi-du-7-iife-voi-arrow-function.js)
-
-### Ví dụ 8: IIFE — avoiding global pollution
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-iife-avoiding-global-pollution.js`](examples/16-vi-du-8-iife-avoiding-global-pollution.js)
-
-### Ví dụ 9: IIFE với AMD/UMD pattern (legacy module systems)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-iife-voi-amd-umd-pattern.js`](examples/17-vi-du-9-iife-voi-amd-umd-pattern.js)
-
-### Ví dụ 10: IIFE — security sandbox
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-iife-security-sandbox.js`](examples/18-vi-du-10-iife-security-sandbox.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản IIFE (file `app.js`) | IIFE cơ bản nhất — định nghĩa và gọi ngay trong một biểu thức | [📄 `09-...app.js`](examples/09-vi-du-1-co-ban-iife-file-app.js) |
+| 2 | Module private bằng IIFE (file `app.js`) | Giấu trạng thái nội bộ, chỉ lộ public API qua object trả về | [📄 `10-...file.js`](examples/10-vi-du-2-module-private-bang-iife-file.js) |
+| 3 | IIFE so sánh với regular object — privacy | Chứng minh IIFE giữ private thật sự, object thường thì không | [📄 `11-...regular.js`](examples/11-vi-du-3-iife-so-sanh-voi-regular.js) |
+| 4 | IIFE với params — module factory | Nhận tham số để tạo module factory với cấu hình khác nhau | [📄 `12-...factory.js`](examples/12-vi-du-4-iife-voi-params-module-factory.js) |
+| 5 | IIFE return function — counter pattern | Trả về hàm closure để tạo counter giữ state nội bộ | [📄 `13-...pattern.js`](examples/13-vi-du-5-iife-return-function-counter-pattern.js) |
+| 6 | IIFE — one-time setup | Gom logic khởi tạo một lần: gắn sự kiện, init state | [📄 `14-...setup.js`](examples/14-vi-du-6-iife-one-time-setup.js) |
+| 7 | IIFE với arrow function | Variant ngắn gọn dùng arrow function cho one-liner | [📄 `15-...function.js`](examples/15-vi-du-7-iife-voi-arrow-function.js) |
+| 8 | IIFE — avoiding global pollution | Mỗi thư viện nằm trong IIFE riêng, không xung đột biến global | [📄 `16-...pollution.js`](examples/16-vi-du-8-iife-avoiding-global-pollution.js) |
+| 9 | IIFE với AMD/UMD pattern (legacy module systems) | Cách các module system cũ (AMD/UMD) bọc IIFE để hỗ trợ nhiều môi trường | [📄 `17-...pattern.js`](examples/17-vi-du-9-iife-voi-amd-umd-pattern.js) |
+| 10 | IIFE — security sandbox | Dùng phạm vi IIFE làm sandbox cách ly code không tin cậy | [📄 `18-...sandbox.js`](examples/18-vi-du-10-iife-security-sandbox.js) |
 
 > **Tóm gọn 1 câu:** Từ "nồi cơm nấu ngay" đến security sandbox — mỗi ví dụ là một cách tận dụng phạm vi kín của IIFE.
 

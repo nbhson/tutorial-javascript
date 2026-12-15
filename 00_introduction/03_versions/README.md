@@ -131,21 +131,12 @@ Mục này gom các tình huống công việc mà kiến thức versions "đổ
 
 Mục này là phòng tập 4 ví dụ: từ so sánh "thế hệ cú pháp" đến feature detection kiểu professional — làm tuần tự để thấy lý thuyết sống dần.
 
-### Ví dụ 1: Các "thế hệ" cú pháp khác nhau
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-cac-the-he-cu-phap.js`](examples/02-vi-du-1-cac-the-he-cu-phap.js)
-
-### Ví dụ 2: Feature detection — cách professional check compatibility
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-feature-detection-cach-professional-check.js`](examples/03-vi-du-2-feature-detection-cach-professional-check.js)
-
-### Ví dụ 3: So sánh behavior giữa ES5 và ES6+
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-so-sanh-behavior-giua-es5.js`](examples/04-vi-du-3-so-sanh-behavior-giua-es5.js)
-
-### Ví dụ 4: Timeline — xác định version của một method
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-timeline-xac-inh-version-cua.js`](examples/05-vi-du-4-timeline-xac-inh-version-cua.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Các "thế hệ" cú pháp khác nhau | ES5 vs ES6+ nhìn qua code | [📄 `02-...phap.js`](examples/02-vi-du-1-cac-the-he-cu-phap.js) |
+| 2 | Feature detection — cách professional check | Kiểm tra tính năng thay vì sniff UA | [📄 `03-...check.js`](examples/03-vi-du-2-feature-detection-cach-professional-check.js) |
+| 3 | So sánh behavior giữa ES5 và ES6+ | Khác biệt hành vi thực tế | [📄 `04-...es5.js`](examples/04-vi-du-3-so-sanh-behavior-giua-es5.js) |
+| 4 | Timeline — xác định version của một method | Method này ra đời từ ES nào | [📄 `05-...cua.js`](examples/05-vi-du-4-timeline-xac-inh-version-cua.js) |
 
 ## 🔬 So sánh với alternatives
 

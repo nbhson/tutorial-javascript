@@ -100,29 +100,14 @@ Mục này đếm 5 "kèo" mà dùng coercion một cách có chủ đích là �
 
 6 ví dụ được thiết kế như "câu đố tăng dần độ khó" — chạy từng file trong console, đoán trước khi xem kết quả.
 
-### Ví dụ 1: `+` operator — concat vs arithmetic
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-operator-concat-vs-arithmetic.js`](examples/06-vi-du-1-operator-concat-vs-arithmetic.js)
-
-### Ví dụ 2: `==` vs `===` — sự khác biệt lớn nhất
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-vs-su-khac-biet-lon.js`](examples/07-vi-du-2-vs-su-khac-biet-lon.js)
-
-### Ví dụ 3: Truthy/Falsy trong thực tế
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-truthy-falsy-trong-thuc-te.js`](examples/08-vi-du-3-truthy-falsy-trong-thuc-te.js)
-
-### Ví dụ 4: Bẫy kinh điển — kết quả không đoán trước
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-bay-kinh-ien-ket-qua.js`](examples/09-vi-du-4-bay-kinh-ien-ket-qua.js)
-
-### Ví dụ 5: Ứng dụng thực tế — default value pattern
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-ung-dung-thuc-te-default.js`](examples/10-vi-du-5-ung-dung-thuc-te-default.js)
-
-### Ví dụ 6: Coercion trong điều kiện — pattern phổ biến
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-coercion-trong-ieu-kien-pattern.js`](examples/11-vi-du-6-coercion-trong-ieu-kien-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | `+` operator — concat vs arithmetic | Operator `+` nối string hay cộng số tùy operand | [📄 `06-...etic.js`](examples/06-vi-du-1-operator-concat-vs-arithmetic.js) |
+| 2 | `==` vs `===` — sự khác biệt lớn nhất | So sánh loose ép kiểu trước, strict thì không | [📄 `07-...lon.js`](examples/07-vi-du-2-vs-su-khac-biet-lon.js) |
+| 3 | Truthy/Falsy trong thực tế | Áp dụng bảng truthy/falsy vào code thực tế | [📄 `08-...te.js`](examples/08-vi-du-3-truthy-falsy-trong-thuc-te.js) |
+| 4 | Bẫy kinh điển — kết quả không đoán trước | Những expression cho kết quả gây sốc cho người mới | [📄 `09-...qua.js`](examples/09-vi-du-4-bay-kinh-ien-ket-qua.js) |
+| 5 | Ứng dụng thực tế — default value pattern | Dùng coercion có chủ đích cho default value | [📄 `10-...ult.js`](examples/10-vi-du-5-ung-dung-thuc-te-default.js) |
+| 6 | Coercion trong điều kiện — pattern phổ biến | Pattern `if (value)` phổ biến trong codebase | [📄 `11-...tern.js`](examples/11-vi-du-6-coercion-trong-ieu-kien-pattern.js) |
 
 ## 🔬 So sánh với alternatives
 

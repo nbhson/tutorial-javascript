@@ -121,17 +121,11 @@ Mục này gom các tình huống công việc mà kiến thức lịch sử "đ
 
 Mục này là 3 ví dụ "cầm về chạy ngay": xem cú pháp đổi thế nào qua các thời kỳ, và cách kiểm tra trình duyệt có hỗ trợ không.
 
-### Ví dụ 1: Cú pháp qua các thời kỳ
-
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-cu-phap-qua-cac-thoi.js`](examples/01-vi-du-1-cu-phap-qua-cac-thoi.js)
-
-### Ví dụ 2: Minh họa sự tiến hóa của Array methods
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-minh-hoa-su-tien-hoa.js`](examples/02-vi-du-2-minh-hoa-su-tien-hoa.js)
-
-### Ví dụ 3: Kiểm tra hỗ trợ trình duyệt
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-kiem-tra-ho-tro-trinh.js`](examples/03-vi-du-3-kiem-tra-ho-tro-trinh.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cú pháp qua các thời kỳ | ES5 → ES6+ nhìn qua code | [📄 `01-...thoi.js`](examples/01-vi-du-1-cu-phap-qua-cac-thoi.js) |
+| 2 | Minh họa sự tiến hóa của Array methods | Method mới xuất hiện từ version nào | [📄 `02-...hoa.js`](examples/02-vi-du-2-minh-hoa-su-tien-hoa.js) |
+| 3 | Kiểm tra hỗ trợ trình duyệt | Feature detection thực tế | [📄 `03-...trinh.js`](examples/03-vi-du-3-kiem-tra-ho-tro-trinh.js) |
 
 ## 🔬 So sánh với alternatives
 

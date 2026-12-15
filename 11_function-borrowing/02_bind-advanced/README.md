@@ -55,25 +55,13 @@ Mục này liệt kê lợi ích của bind nâng cao. Đọc để thấy bind 
 
 Mục này nói về 5 bẫy của bind nâng cao. Đọc để tránh lạm dụng currying và quên bind ở chỗ cần.
 
-### Bẫy 1: Quên bind — this rơi về global
-
-> 📄 **Code ví dụ:** [`examples/04-bay-1-quen-bind-this-roi-ve-global.js`](examples/04-bay-1-quen-bind-this-roi-ve-global.js)
-
-### Bẫy 2: Delegate + bind nhầm context
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-delegate-bind-nham-context.js`](examples/05-bay-2-delegate-bind-nham-context.js)
-
-### Bẫy 3: Currying quá nhiều đối số — khó đọc
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-currying-qua-nhieu-oi-so-kho.js`](examples/06-bay-3-currying-qua-nhieu-oi-so-kho.js)
-
-### Bẫy 4: Bind lại không được — permanent binding
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-bind-lai-khong-uoc-permanent-binding.js`](examples/07-bay-4-bind-lai-khong-uoc-permanent-binding.js)
-
-### Bẫy 5: Bind method không có `this` (static/utility)
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-bind-method-khong-co-this-static.js`](examples/08-bay-5-bind-method-khong-co-this-static.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Quên bind — this rơi về global ([📄 `04-...bal.js`](examples/04-bay-1-quen-bind-this-roi-ve-global.js)) | Method được truyền đi mà không bind, `this` mất context và rơi về global/undefined | Luôn bind method khi truyền qua callback hoặc gán vào biến khác |
+| 2 | Delegate + bind nhầm context ([📄 `05-...ext.js`](examples/05-bay-2-delegate-bind-nham-context.js)) | Event delegation bind handler vào sai object, `this` không trỏ về object quản lý | Bind handler vào đúng object sở hữu logic xử lý event |
+| 3 | Currying quá nhiều đối số — khó đọc ([📄 `06-...kho.js`](examples/06-bay-3-currying-qua-nhieu-oi-so-kho.js)) | Chuỗi bind/curry nhiều tầng khiến code khó đọc và khó debug | Giữ curry tối đa ~3 tầng, thay bằng helper function khi cần sâu hơn |
+| 4 | Bind lại không được — permanent binding ([📄 `07-...ing.js`](examples/07-bay-4-bind-lai-khong-uoc-permanent-binding.js)) | Hàm đã bind `this` không thể đổi `this` về object khác khi gọi lại | Chấp nhận bind là "cố định" hoặc dùng wrapper nhận `this` động nếu cần linh hoạt |
+| 5 | Bind method không có `this` (static/utility) ([📄 `08-...tic.js`](examples/08-bay-5-bind-method-khong-co-this-static.js)) | Bind `this` cho hàm static/utility không dùng `this` là vô nghĩa, gây hiểu nhầm | Kiểm tra hàm có thực sự dùng `this` không; nếu không thì gọi trực tiếp |
 
 > **Tóm gọn 1 câu:** Bind nâng cao càng mạnh thì bẫy càng tinh vi: quên bind mất this, curry quá sâu mất đọc — dùng vừa đủ, đừng "phô trương kỹ thuật".
 
@@ -95,33 +83,15 @@ Mục này nói về "địa bàn" thực chiến của bind nâng cao. Đọc �
 
 Mục này là "phòng tập" 7 ví dụ từ DOM shortcut đến edge case. Đọc kèm file code để thấy pattern vận hành ra sao.
 
-### Ví dụ 1: DOM shortcut — $ và $$
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-dom-shortcut-va.js`](examples/09-vi-du-1-dom-shortcut-va.js)
-
-### Ví dụ 2: Currying với bind
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-currying-voi-bind.js`](examples/10-vi-du-2-currying-voi-bind.js)
-
-### Ví dụ 3: Event delegation với bind
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-event-delegation-voi-bind.js`](examples/11-vi-du-3-event-delegation-voi-bind.js)
-
-### Ví dụ 4: Partial application — calculator
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-partial-application-calculator.js`](examples/12-vi-du-4-partial-application-calculator.js)
-
-### Ví dụ 5: Multi-level binding (deep currying)
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-multi-level-binding-deep-currying.js`](examples/13-vi-du-5-multi-level-binding-deep-currying.js)
-
-### Ví dụ 6: Array method borrowing với bind
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-array-method-borrowing-voi-bind.js`](examples/14-vi-du-6-array-method-borrowing-voi-bind.js)
-
-### Ví dụ 7: Binding với NaN/undefined edge cases
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-binding-voi-nan-undefined-edge.js`](examples/15-vi-du-7-binding-voi-nan-undefined-edge.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | DOM shortcut — $ và $$ | Tạo alias `$`/`$$` từ `querySelector`/`querySelectorAll` bind vào `document` | [📄 `09-...va.js`](examples/09-vi-du-1-dom-shortcut-va.js) |
+| 2 | Currying với bind | Chốt trước một phần đối số bằng bind để tạo hàm chuyên biệt | [📄 `10-...bind.js`](examples/10-vi-du-2-currying-voi-bind.js) |
+| 3 | Event delegation với bind | Một listener duy nhất trên container, `this` bind về object quản lý | [📄 `11-...bind.js`](examples/11-vi-du-3-event-delegation-voi-bind.js) |
+| 4 | Partial application — calculator | Xây calculator chốt sẵn toán tử, chỉ truyền số khi gọi | [📄 `12-...ator.js`](examples/12-vi-du-4-partial-application-calculator.js) |
+| 5 | Multi-level binding (deep currying) | Bind nhiều tầng đối số liên tiếp để tạo hàm chuyên sâu | [📄 `13-...ying.js`](examples/13-vi-du-5-multi-level-binding-deep-currying.js) |
+| 6 | Array method borrowing với bind | Mượn method của array (vd `map`) cho object array-like qua bind | [📄 `14-...bind.js`](examples/14-vi-du-6-array-method-borrowing-voi-bind.js) |
+| 7 | Binding với NaN/undefined edge cases | Xử lý các giá trị biên NaN/undefined khi bind và gọi hàm | [📄 `15-...edge.js`](examples/15-vi-du-7-binding-voi-nan-undefined-edge.js) |
 
 ## 🔬 So sánh với alternatives
 

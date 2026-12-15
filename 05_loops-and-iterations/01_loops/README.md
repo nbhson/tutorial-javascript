@@ -77,25 +77,15 @@ Mục này tóm tắt vì sao bộ thực hành này được "bày" như vậy 
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy kinh điển với vòng lặp, kèm file code tái hiện lỗi để bạn nhìn thấy tận mắt.
 
-1. **Quên `let` trong `for`** — dùng `var` khiến biến đếm rò rỉ ra ngoài scope.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-2. **`for...in` trên mảng có ô trống** — chỉ lặp qua ô có giá trị thực, bỏ qua ô `empty`.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-3. **`for...in` duyệt prototype chain** — thuộc tính thêm vào prototype cũng xuất hiện.
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-4. **Dùng `for...of` trực tiếp trên object thường** — throw TypeError.
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-5. **Nested loop O(n²)** — dữ liệu lớn khiến chương trình chậm nghiêm trọng.
-   > 📄 **Code ví dụ:** [`examples/13-bay-thuong-gap-han-che.js`](examples/13-bay-thuong-gap-han-che.js)
-
-6. **Nhầm `break` và `continue`** — `break` thoát hoàn toàn, `continue` chỉ bỏ qua iter hiện tại. Đặt `continue` sau `break` trong cùng iter là dead code.
-
-7. **Vòng `while` vô hạn do quên cập nhật biến** — điều kiện luôn luôn đúng.
-   > 📄 **Code ví dụ:** [`examples/14-bay-thuong-gap-han-che.js`](examples/14-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Quên `let` trong `for` | Dùng `var` khiến biến đếm rò rỉ ra ngoài scope | Dùng `let`/`const` khai báo biến đếm — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 2 | `for...in` trên mảng có ô trống | Chỉ lặp qua ô có giá trị thực, bỏ qua ô `empty` | Dùng `for...of` hoặc `Object.keys()` — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 3 | `for...in` duyệt prototype chain | Thuộc tính thêm vào prototype cũng xuất hiện | Kiểm tra `hasOwnProperty()` hoặc dùng `Object.keys()` — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 4 | Dùng `for...of` trực tiếp trên object thường | Throw TypeError | Convert trước bằng `Object.values()`/`Object.entries()` — [📄 `12-...che.js`](examples/12-bay-thuong-gap-han-che.js) |
+| 5 | Nested loop O(n²) | Dữ liệu lớn khiến chương trình chậm nghiêm trọng | Giới hạn 2-3 tầng; với >10k phần tử cân nhắc Map/Set — [📄 `13-...che.js`](examples/13-bay-thuong-gap-han-che.js) |
+| 6 | Nhầm `break` và `continue` | `break` thoát hoàn toàn, `continue` chỉ bỏ qua iter hiện tại; đặt `continue` sau `break` là dead code | Nắm rõ khác biệt, không đặt `continue` sau `break` trong cùng iter |
+| 7 | Vòng `while` vô hạn do quên cập nhật biến | Điều kiện luôn luôn đúng | Luôn cập nhật biến điều kiện trong thân vòng lặp — [📄 `14-...che.js`](examples/14-bay-thuong-gap-han-che.js) |
 
 ## 💡 Khi nào dùng
 
@@ -115,35 +105,18 @@ Mục này là "la bàn chọn loop" — mỗi dòng ghép một loại vòng l�
 
 Mục này là "phòng tập 10 bài" — đi từ in 5 số đơn giản tới ma trận và bảng cửu chương, mỗi bài một file code mở chạy ngay.
 
-### Ví dụ 1: `for` — In 5 số (file `1_for.js`)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-1-for-in-5-so-file.js`](examples/15-vi-du-1-for-in-5-so-file.js)
-
-### Ví dụ 2: `for...in` — Duyệt object (file `2_for-in.js`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-2-for-in-duyet-object-file.js`](examples/16-vi-du-2-for-in-duyet-object-file.js)
-
-### Ví dụ 3: `for...in` trên string (file `2_for-in.js`)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-3-for-in-tren-string-file.js`](examples/17-vi-du-3-for-in-tren-string-file.js)
-
-### Ví dụ 4: `for...of` — Duyệt value của mảng (file `3_for-of.js`)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-4-for-of-duyet-value-cua.js`](examples/18-vi-du-4-for-of-duyet-value-cua.js)
-
-### Ví dụ 5: `for...of` trên object (phải convert trước) (file `3_for-of.js`)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-5-for-of-tren-object-phai.js`](examples/19-vi-du-5-for-of-tren-object-phai.js)
-
-### Ví dụ 6: `while` (file `4_while.js`)
-> 📄 **Code ví dụ:** [`examples/20-vi-du-6-while-file-4-while-js.js`](examples/20-vi-du-6-while-file-4-while-js.js)
-
-### Ví dụ 7: `do...while` (file `5_do-while.js`)
-> 📄 **Code ví dụ:** [`examples/21-vi-du-7-do-while-file-5-do.js`](examples/21-vi-du-7-do-while-file-5-do.js)
-
-### Ví dụ 8: `break` và `continue` (file `6_break-continue.js`)
-> 📄 **Code ví dụ:** [`examples/22-vi-du-8-break-va-continue-file-6.js`](examples/22-vi-du-8-break-va-continue-file-6.js)
-
-### Ví dụ 9: Nested loop — duyệt ma trận 3×3 (file `7_lap-long-nhau.js`)
-> 📄 **Code ví dụ:** [`examples/23-vi-du-9-nested-loop-duyet-ma-tran.js`](examples/23-vi-du-9-nested-loop-duyet-ma-tran.js)
-
-### Ví dụ 10: In bảng cửu chương với nested loop (tự mở rộng)
-> 📄 **Code ví dụ:** [`examples/24-vi-du-10-in-bang-cuu-chuong-voi.js`](examples/24-vi-du-10-in-bang-cuu-chuong-voi.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | `for` — In 5 số (file `1_for.js`) | Vòng lặp `for` kinh điển, đếm từ 0 đến 4 | [📄 `15-...file.js`](examples/15-vi-du-1-for-in-5-so-file.js) |
+| 2 | `for...in` — Duyệt object (file `2_for-in.js`) | Dùng `for...in` để duyệt key của object | [📄 `16-...file.js`](examples/16-vi-du-2-for-in-duyet-object-file.js) |
+| 3 | `for...in` trên string (file `2_for-in.js`) | Dùng `for...in` để duyệt vị trí ký tự của string | [📄 `17-...file.js`](examples/17-vi-du-3-for-in-tren-string-file.js) |
+| 4 | `for...of` — Duyệt value của mảng (file `3_for-of.js`) | Dùng `for...of` để lấy từng value của mảng | [📄 `18-...cua.js`](examples/18-vi-du-4-for-of-duyet-value-cua.js) |
+| 5 | `for...of` trên object (phải convert trước) (file `3_for-of.js`) | `for...of` trên object sau khi convert bằng `Object.values()` | [📄 `19-...phai.js`](examples/19-vi-du-5-for-of-tren-object-phai.js) |
+| 6 | `while` (file `4_while.js`) | Vòng lặp `while` khi chưa biết trước số lần lặp | [📄 `20-...e-js.js`](examples/20-vi-du-6-while-file-4-while-js.js) |
+| 7 | `do...while` (file `5_do-while.js`) | Vòng lặp `do...while` luôn chạy ít nhất 1 lần | [📄 `21-...5-do.js`](examples/21-vi-du-7-do-while-file-5-do.js) |
+| 8 | `break` và `continue` (file `6_break-continue.js`) | Điều khiển luồng với `break` và `continue` | [📄 `22-...e-6.js`](examples/22-vi-du-8-break-va-continue-file-6.js) |
+| 9 | Nested loop — duyệt ma trận 3×3 (file `7_lap-long-nhau.js`) | Vòng lặp lồng nhau duyệt ma trận 3×3 | [📄 `23-...tran.js`](examples/23-vi-du-9-nested-loop-duyet-ma-tran.js) |
+| 10 | In bảng cửu chương với nested loop (tự mở rộng) | In bảng cửu chương bằng nested loop | [📄 `24-...voi.js`](examples/24-vi-du-10-in-bang-cuu-chuong-voi.js) |
 
 ## 🔬 So sánh với alternatives
 

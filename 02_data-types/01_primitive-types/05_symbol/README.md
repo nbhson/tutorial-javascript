@@ -108,29 +108,14 @@ Mục này gom các tình huống Symbol phát huy tác dụng — đọc để 
 
 Mục này là phòng tập 6 ví dụ: từ uniqueness đến Symbol.toStringTag — làm tuần tự để thấy Symbol "sống" trong code thật.
 
-### Ví dụ 1: Symbol uniqueness — foundational concept
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-symbol-uniqueness-foundational-concept.js`](examples/06-vi-du-1-symbol-uniqueness-foundational-concept.js)
-
-### Ví dụ 2: Symbol làm hidden key trong object
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-symbol-lam-hidden-key-trong.js`](examples/07-vi-du-2-symbol-lam-hidden-key-trong.js)
-
-### Ví dụ 3: Well-known Symbol — Symbol.iterator
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-well-known-symbol-symbol-iterator.js`](examples/08-vi-du-3-well-known-symbol-symbol-iterator.js)
-
-### Ví dụ 4: Custom iterator với Symbol.iterator
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-custom-iterator-voi-symbol-iterator.js`](examples/09-vi-du-4-custom-iterator-voi-symbol-iterator.js)
-
-### Ví dụ 5: Symbol.for — global symbol registry
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-symbol-for-global-symbol-registry.js`](examples/10-vi-du-5-symbol-for-global-symbol-registry.js)
-
-### Ví dụ 6: Symbol.toStringTag — customize object inspection
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-symbol-tostringtag-customize-object-inspection.js`](examples/11-vi-du-6-symbol-tostringtag-customize-object-inspection.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Symbol uniqueness — foundational concept | Mỗi lần gọi `Symbol()` trả về một instance duy nhất, không bao giờ trùng | [📄 `06-...cept.js`](examples/06-vi-du-1-symbol-uniqueness-foundational-concept.js) |
+| 2 | Symbol làm hidden key trong object | Dùng symbol key làm "private field" không hiện trong `Object.keys()` | [📄 `07-...rong.js`](examples/07-vi-du-2-symbol-lam-hidden-key-trong.js) |
+| 3 | Well-known Symbol — Symbol.iterator | Gắn `Symbol.iterator` để object chạy được trong `for...of` | [📄 `08-...tor.js`](examples/08-vi-du-3-well-known-symbol-symbol-iterator.js) |
+| 4 | Custom iterator với Symbol.iterator | Tự viết iterator cho object của mình theo iterator protocol | [📄 `09-...tor.js`](examples/09-vi-du-4-custom-iterator-voi-symbol-iterator.js) |
+| 5 | Symbol.for — global symbol registry | `Symbol.for()` chia sẻ symbol qua global registry theo string key | [📄 `10-...try.js`](examples/10-vi-du-5-symbol-for-global-symbol-registry.js) |
+| 6 | Symbol.toStringTag — customize object inspection | Tùy biến kết quả `Object.prototype.toString` qua `Symbol.toStringTag` | [📄 `11-...ion.js`](examples/11-vi-du-6-symbol-tostringtag-customize-object-inspection.js) |
 
 ## 🔬 So sánh với alternatives
 

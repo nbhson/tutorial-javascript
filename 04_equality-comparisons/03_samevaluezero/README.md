@@ -60,18 +60,12 @@ Mục này kể "công lao thầm lặng" của SameValueZero — những việc
 
 Mục này là "các tình huống bất ngờ" — khi hành vi SameValueZero của Map/Set/indexOf khác với trực giác của bạn.
 
-### Bẫy 1: indexOf không tìm được NaN
-> 📄 **Code ví dụ:** [`examples/01-bay-1-indexof-khong-tim-uoc-nan.js`](examples/01-bay-1-indexof-khong-tim-uoc-nan.js)
-**Thực tế:** `indexOf` dùng SameValueZero, nên NaN không tìm được. Dùng `findIndex` + `Object.is` thay thế.
-
-### Bẫy 2: Map key NaN hoạt động
-> 📄 **Code ví dụ:** [`examples/02-bay-2-map-key-nan-hoat-ong.js`](examples/02-bay-2-map-key-nan-hoat-ong.js)
-
-### Bẫy 3: Set chứa NaN multiple lần?
-> 📄 **Code ví dụ:** [`examples/03-bay-3-set-chua-nan-multiple-lan.js`](examples/03-bay-3-set-chua-nan-multiple-lan.js)
-
-### Bẫy 4: -0 và +0 trong Set
-> 📄 **Code ví dụ:** [`examples/04-bay-4-0-va-0-trong-set.js`](examples/04-bay-4-0-va-0-trong-set.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | indexOf không tìm được NaN ([📄 `01-...nan.js`](examples/01-bay-1-indexof-khong-tim-uoc-nan.js)) | `indexOf` dùng SameValueZero, nên NaN không tìm được | Dùng `findIndex` + `Object.is` thay thế |
+| 2 | Map key NaN hoạt động ([📄 `02-...ong.js`](examples/02-bay-2-map-key-nan-hoat-ong.js)) | Map nhận NaN làm key hợp lệ (SameValueZero coi NaN === NaN) | Không cần tránh — thoải mái dùng NaN làm key |
+| 3 | Set chứa NaN multiple lần? ([📄 `03-...lan.js`](examples/03-bay-3-set-chua-nan-multiple-lan.js)) | Set chỉ giữ MỘT NaN dù add nhiều lần (SameValueZero dedup) | Hiểu rằng đây là hành vi đúng, không phải bug |
+| 4 | -0 và +0 trong Set ([📄 `04-...set.js`](examples/04-bay-4-0-va-0-trong-set.js)) | `-0` và `+0` bị coi là giống nhau, Set hợp nhất lại | Chấp nhận hành vi mặc định của SameValueZero |
 
 > **Tóm gọn 1 câu:** Bẫy xuất phát từ chỗ engine "tự quyết" thuật toán — biết Map/Set/indexOf dùng SameValueZero là đoán được hành vi của chúng.
 
@@ -90,14 +84,11 @@ Mục này là "bảng liễu giải" — bạn không gọi SameValueZero trự
 
 Mục này là "phòng tập" — 3 ví dụ thực chiến về tìm NaN, Map đa dạng key, và Set dedup, chạy thử ngay được.
 
-### Tìm NaN trong array (pattern thường gặp)
-> 📄 **Code ví dụ:** [`examples/05-tim-nan-trong-array-pattern-thuong-gap.js`](examples/05-tim-nan-trong-array-pattern-thuong-gap.js)
-
-### Map với nhiều loại key
-> 📄 **Code ví dụ:** [`examples/06-map-voi-nhieu-loai-key.js`](examples/06-map-voi-nhieu-loai-key.js)
-
-### Set deduplication với đối tượng
-> 📄 **Code ví dụ:** [`examples/07-set-deduplication-voi-oi-tuong.js`](examples/07-set-deduplication-voi-oi-tuong.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Tìm NaN trong array (pattern thường gặp) | Pattern tìm NaN trong array bằng `findIndex` + `Object.is` | [📄 `05-...gap.js`](examples/05-tim-nan-trong-array-pattern-thuong-gap.js) |
+| 2 | Map với nhiều loại key | Map dùng nhiều loại key khác nhau (kể cả NaN, ±0) | [📄 `06-...key.js`](examples/06-map-voi-nhieu-loai-key.js) |
+| 3 | Set deduplication với đối tượng | Set loại trùng lặp với đối tượng theo SameValueZero | [📄 `07-...uong.js`](examples/07-set-deduplication-voi-oi-tuong.js) |
 
 ## 🔬 Performance
 

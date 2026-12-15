@@ -98,21 +98,12 @@ Mục này là "la bàn" chọn Typed Array — nếu dự án của bạn nằm
 
 Mục này là "phòng thí nghiệm" — mỗi ví dụ demo một tình huống thực tế, mở file code kèm theo để chạy thử và tự tay sửa.
 
-### Ví dụ 1: ArrayBuffer + TypedArray basic
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-arraybuffer-typedarray-basic.js`](examples/03-vi-du-1-arraybuffer-typedarray-basic.js)
-
-### Ví dụ 2: DataView — precise byte access
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-dataview-precise-byte-access.js`](examples/04-vi-du-2-dataview-precise-byte-access.js)
-
-### Ví dụ 3: Real use case — image pixel manipulation
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-real-use-case-image-pixel.js`](examples/05-vi-du-3-real-use-case-image-pixel.js)
-
-### Ví dụ 4: File read as TypedArray
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-file-read-as-typedarray.js`](examples/06-vi-du-4-file-read-as-typedarray.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | ArrayBuffer + TypedArray basic | Tạo ArrayBuffer và view TypedArray cơ bản trên cùng bộ nhớ | [📄 `03-...asic.js`](examples/03-vi-du-1-arraybuffer-typedarray-basic.js) |
+| 2 | DataView — precise byte access | Đọc/ghi từng byte với endianness kiểm soát đầy đủ qua DataView | [📄 `04-...cess.js`](examples/04-vi-du-2-dataview-precise-byte-access.js) |
+| 3 | Real use case — image pixel manipulation | Thao tác pixel ảnh thực tế qua Uint8ClampedArray | [📄 `05-...ixel.js`](examples/05-vi-du-3-real-use-case-image-pixel.js) |
+| 4 | File read as TypedArray | Đọc file thành ArrayBuffer rồi dùng TypedArray xử lý | [📄 `06-...ray.js`](examples/06-vi-du-4-file-read-as-typedarray.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -51,21 +51,16 @@ Mục này kể 10 "sở trường" của throw — từ fail-fast, stack trace 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 7 bẫy với throw: throw string mất stack trace, lỗi không ai bắt, code sau throw thành dead code...
-1. **`throw "string"` / `throw {code}` bị mất thông tin**: không có `stack`, khó biết lỗi từ đâu ra — tránh trong code thật.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
 
-2. **Ném ngầm một giá trị không phải Error** khiến `catch(e)` khó nhận biết loại lỗi.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-3. **`throw` luôn dừng hàm hiện tại** — code phía sau `throw` trong cùng khối không bao giờ chạy.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-4. **Lỗi `throw` không được bắt** sẽ làm chương trình chết — luôn đi kèm `try...catch` ở tầng phù hợp.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-5. **Throw trong constructor có thể phá hủy object** — object partially constructed sẽ leak memory.
-6. **Throw từ getter/setter** có thể gây khó hiểu cho người dùng API.
-7. **Nhiều throw trong cùng một hàm** — khó theo dõi flow, nên gom logic throw vào đầu hàm (guard clause).
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | `throw "string"` / `throw {code}` | Mất thông tin: không có `stack`, khó biết lỗi từ đâu ra | Tránh trong code thật — luôn throw Error object ([📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js)) |
+| 2 | Ném ngầm giá trị không phải Error | `catch(e)` khó nhận biết loại lỗi | Chỉ ném Error object ([📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js)) |
+| 3 | `throw` luôn dừng hàm hiện tại | Code phía sau `throw` trong cùng khối không bao giờ chạy (dead code) | Đặt `throw` cuối nhánh lỗi ([📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js)) |
+| 4 | Lỗi `throw` không được bắt | Chương trình chết | Luôn đi kèm `try...catch` ở tầng phù hợp ([📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js)) |
+| 5 | Throw trong constructor | Object partially constructed sẽ leak memory | Khởi tạo xong rồi mới throw, hoặc cleanup trước khi throw |
+| 6 | Throw từ getter/setter | Gây khó hiểu cho người dùng API | Hạn chế; ưu tiên throw ở nơi rõ ngữ cảnh |
+| 7 | Nhiều throw trong cùng một hàm | Khó theo dõi flow | Gom logic throw vào đầu hàm (guard clause) |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của throw là "ném sai đồ": ném string thì mất dấu vết, ném mà không ai bắt thì chương trình chết — luôn ném Error và luôn có người hứng.
 
@@ -85,35 +80,18 @@ Mục này là "7 tình huống nên vươn tay nhấn nút báo đỏ" — từ
 
 Mục này là "phòng tập 10 bài" — từ chia cho 0 kinh điển tới rethrow, callback và Error Cause (ES2022).
 
-### Ví dụ 1: Throw cơ bản — chia cho 0 (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-throw-co-ban-chia-cho.js`](examples/09-vi-du-1-throw-co-ban-chia-cho.js)
-
-### Ví dụ 2: Throw không có try/catch — program crashes
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-throw-khong-co-try-catch.js`](examples/10-vi-du-2-throw-khong-co-try-catch.js)
-
-### Ví dụ 3: Throw string vs Error object — so sánh thông tin
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-throw-string-vs-error-object.js`](examples/11-vi-du-3-throw-string-vs-error-object.js)
-
-### Ví dụ 4: Throw trong hàm validate
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-throw-trong-ham-validate.js`](examples/12-vi-du-4-throw-trong-ham-validate.js)
-
-### Ví dụ 5: Throw với custom error code
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-throw-voi-custom-error-code.js`](examples/13-vi-du-5-throw-voi-custom-error-code.js)
-
-### Ví dụ 6: Guard clause — throw sớm trước khi xử lý
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-guard-clause-throw-som-truoc.js`](examples/14-vi-du-6-guard-clause-throw-som-truoc.js)
-
-### Ví dụ 7: Throw trong class constructor
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-throw-trong-class-constructor.js`](examples/15-vi-du-7-throw-trong-class-constructor.js)
-
-### Ví dụ 8: Rethrow — bắt lỗi rồi ném lại
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-rethrow-bat-loi-roi-nem.js`](examples/16-vi-du-8-rethrow-bat-loi-roi-nem.js)
-
-### Ví dụ 9: Throw trong callback (phải try/catch trong callback)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-throw-trong-callback-phai-try.js`](examples/17-vi-du-9-throw-trong-callback-phai-try.js)
-
-### Ví dụ 10: Throw + Error Cause (ES2022)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-throw-error-cause-es2022.js`](examples/18-vi-du-10-throw-error-cause-es2022.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Throw cơ bản — chia cho 0 (file `app.js`) | Demo throw kinh điển khi mẫu số bằng 0 | [📄 `09-...cho.js`](examples/09-vi-du-1-throw-co-ban-chia-cho.js) |
+| 2 | Throw không có try/catch — program crashes | Không có try/catch → chương trình crash | [📄 `10-...atch.js`](examples/10-vi-du-2-throw-khong-co-try-catch.js) |
+| 3 | Throw string vs Error object — so sánh thông tin | So sánh thông tin bị mất khi throw string so với Error | [📄 `11-...ject.js`](examples/11-vi-du-3-throw-string-vs-error-object.js) |
+| 4 | Throw trong hàm validate | Throw trong hàm validate input | [📄 `12-...date.js`](examples/12-vi-du-4-throw-trong-ham-validate.js) |
+| 5 | Throw với custom error code | Gắn custom error code vào Error để xử lý programmatic | [📄 `13-...code.js`](examples/13-vi-du-5-throw-voi-custom-error-code.js) |
+| 6 | Guard clause — throw sớm trước khi xử lý | Throw sớm ngay khi phát hiện input sai | [📄 `14-...ruoc.js`](examples/14-vi-du-6-guard-clause-throw-som-truoc.js) |
+| 7 | Throw trong class constructor | Throw khi object không thể khởi tạo hợp lệ | [📄 `15-...ctor.js`](examples/15-vi-du-7-throw-trong-class-constructor.js) |
+| 8 | Rethrow — bắt lỗi rồi ném lại | Bắt lỗi rồi rethrow lên tầng cao hơn | [📄 `16-...nem.js`](examples/16-vi-du-8-rethrow-bat-loi-roi-nem.js) |
+| 9 | Throw trong callback (phải try/catch trong callback) | Throw trong callback — phải try/catch bên trong callback | [📄 `17-...try.js`](examples/17-vi-du-9-throw-trong-callback-phai-try.js) |
+| 10 | Throw + Error Cause (ES2022) | Dùng Error Cause (ES2022) để chain nguyên nhân gốc | [📄 `18-...2022.js`](examples/18-vi-du-10-throw-error-cause-es2022.js) |
 
 ## 🔬 So sánh với alternatives
 

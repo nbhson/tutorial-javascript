@@ -107,25 +107,13 @@ Mục này là "cẩm nang phong cách" theo từng loại biến — đọc đ�
 
 Mục này là phòng tập 5 ví dụ: từ "tên tốt vs tên kém" đến ESLint config — làm tuần tự để rèn mắt nhìn tên đẹp.
 
-### Ví dụ 1: Tên tốt vs tên kém
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-ten-tot-vs-ten-kem.js`](examples/02-vi-du-1-ten-tot-vs-ten-kem.js)
-
-### Ví dụ 2: camelCase vs PascalCase vs UPPER_SNAKE
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-camelcase-vs-pascalcase-vs-upper.js`](examples/03-vi-du-2-camelcase-vs-pascalcase-vs-upper.js)
-
-### Ví dụ 3: Prefix conventions
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-prefix-conventions.js`](examples/04-vi-du-3-prefix-conventions.js)
-
-### Ví dụ 4: Quy tắc hợp lệ — thử các trường hợp
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-quy-tac-hop-le-thu.js`](examples/05-vi-du-4-quy-tac-hop-le-thu.js)
-
-### Ví dụ 5: ESLint config enforcement
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-eslint-config-enforcement.json`](examples/06-vi-du-5-eslint-config-enforcement.json)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Tên tốt vs tên kém | Đối chiếu trực quan | [📄 `02-...kem.js`](examples/02-vi-du-1-ten-tot-vs-ten-kem.js) |
+| 2 | camelCase vs PascalCase vs UPPER_SNAKE | Ba convention phổ biến nhất | [📄 `03-...pper.js`](examples/03-vi-du-2-camelcase-vs-pascalcase-vs-upper.js) |
+| 3 | Prefix conventions | `is/has/can`, `get/set` | [📄 `04-...ions.js`](examples/04-vi-du-3-prefix-conventions.js) |
+| 4 | Quy tắc hợp lệ — thử các trường hợp | Tên hợp lệ vs SyntaxError | [📄 `05-...thu.js`](examples/05-vi-du-4-quy-tac-hop-le-thu.js) |
+| 5 | ESLint config enforcement | Tự động enforce naming rules | [📄 `06-...json`](examples/06-vi-du-5-eslint-config-enforcement.json) |
 
 ## 🔬 So sánh với alternatives
 

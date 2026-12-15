@@ -66,33 +66,17 @@ Mục này nói về giá trị của function borrowing. Đọc để thấy n�
 
 Mục này nói về 7 bẫy chung của call/apply/bind. Đọc để tránh các lỗi "kinh điển" khi mượn hàm.
 
-### Bẫy 1: `bind` không gọi hàm ngay — quên `()`
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`bind` không gọi hàm ngay — quên `()`** | `obj.method.bind(obj)` trả hàm mới, không thực thi | Thêm `()` để gọi: `obj.method.bind(obj)()` |
+| 2 | **`call` vs `apply` nhầm cách truyền đối số** | `call` nhận danh sách, `apply` nhận mảng | Nhớ: `call(a, b, c)` — `apply([a, b, c])` |
+| 3 | **Arrow function + `call`/`apply`/`bind` = vô dụng** | `thisArg` bị bỏ qua, `this` vẫn là scope ngoài | Không mượn hàm cho arrow function |
+| 4 | **`thisArg` là `null`/`undefined` trong strict mode** | `this` giữ nguyên `null`/`undefined` thay vì global | Truyền object hợp lệ làm `thisArg` |
+| 5 | **`bind` chỉ ràng buộc `this` lần đầu — không gỡ được** | Đã bind rồi thì `call`/`apply` không đổi được `this` nữa | Chọn `this` cẩn thận trước khi bind |
+| 6 | **Mượn method cho object không có cấu trúc tương thích** | Method giả định có property nội bộ → lỗi runtime | Chỉ mượn khi object có đủ cấu trúc (`length`, index...) |
+| 7 | **`arguments` object không phải array thật** | Không có `map`, `forEach`... trên `arguments` | Chuyển thành array: `Array.from(arguments)` hoặc `[...arguments]` |
 
-> 📄 **Code ví dụ:** [`examples/02-bay-1-bind-khong-goi-ham-ngay-quen.js`](examples/02-bay-1-bind-khong-goi-ham-ngay-quen.js)
-
-### Bẫy 2: `call` vs `apply` nhầm cách truyền đối số
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-call-vs-apply-nham-cach-truyen.js`](examples/03-bay-2-call-vs-apply-nham-cach-truyen.js)
-
-### Bẫy 3: Arrow function + `call`/`apply`/`bind` = vô dụng
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-arrow-function-call-apply-bind-vo.js`](examples/04-bay-3-arrow-function-call-apply-bind-vo.js)
-
-### Bẫy 4: `thisArg` là `null`/`undefined` trong strict mode
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-thisarg-la-null-undefined-trong-strict.js`](examples/05-bay-4-thisarg-la-null-undefined-trong-strict.js)
-
-### Bẫy 5: `bind` chỉ ràng buộc `this` lần đầu — không gỡ được
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-bind-chi-rang-buoc-this-lan.js`](examples/06-bay-5-bind-chi-rang-buoc-this-lan.js)
-
-### Bẫy 6: Mượn method cho object không có cấu trúc tương thích
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-muon-method-cho-object-khong-co.js`](examples/07-bay-6-muon-method-cho-object-khong-co.js)
-
-### Bẫy 7: `arguments` object không phải array thật
-
-> 📄 **Code ví dụ:** [`examples/08-bay-7-arguments-object-khong-phai-array-that.js`](examples/08-bay-7-arguments-object-khong-phai-array-that.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-bind-khong-goi-ham-ngay-quen.js) · [Bẫy 2](examples/03-bay-2-call-vs-apply-nham-cach-truyen.js) · [Bẫy 3](examples/04-bay-3-arrow-function-call-apply-bind-vo.js) · [Bẫy 4](examples/05-bay-4-thisarg-la-null-undefined-trong-strict.js) · [Bẫy 5](examples/06-bay-5-bind-chi-rang-buoc-this-lan.js) · [Bẫy 6](examples/07-bay-6-muon-method-cho-object-khong-co.js) · [Bẫy 7](examples/08-bay-7-arguments-object-khong-phai-array-that.js)
 
 > **Tóm gọn 1 câu:** Bẫy của borrowing xoay quanh 3 chữ: "quên gọi" (bind), "sai định dạng" (call/apply), "mượn sai người" (arrow, object không tương thích).
 
@@ -115,33 +99,15 @@ Mục này nói về "địa bàn" thật của function borrowing. Đọc để
 
 Mục này là "phòng tập" 7 ví dụ so sánh cả ba phương thức. Đọc kèm file code để thấy chúng "phân công" thế nào.
 
-### Ví dụ 1: Cơ bản — call, apply, bind so sánh
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-co-ban-call-apply-bind.js`](examples/09-vi-du-1-co-ban-call-apply-bind.js)
-
-### Ví dụ 2: Inheritance qua call
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-inheritance-qua-call.js`](examples/10-vi-du-2-inheritance-qua-call.js)
-
-### Ví dụ 3: Mượn array method cho arguments
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-muon-array-method-cho-arguments.js`](examples/11-vi-du-3-muon-array-method-cho-arguments.js)
-
-### Ví dụ 4: Math.max với apply
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-math-max-voi-apply.js`](examples/12-vi-du-4-math-max-voi-apply.js)
-
-### Ví dụ 5: Partial application với bind
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-partial-application-voi-bind.js`](examples/13-vi-du-5-partial-application-voi-bind.js)
-
-### Ví dụ 6: Event handler với bind
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-event-handler-voi-bind.js`](examples/14-vi-du-6-event-handler-voi-bind.js)
-
-### Ví dụ 7: Polyfill pattern — self-implemented call
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-polyfill-pattern-self-implemented-call.js`](examples/15-vi-du-7-polyfill-pattern-self-implemented-call.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cơ bản — call, apply, bind so sánh | Ba phương thức cùng một hàm | [📄 `09-...bind.js`](examples/09-vi-du-1-co-ban-call-apply-bind.js) |
+| 2 | Inheritance qua call | Gọi constructor cha với `this` con | [📄 `10-...call.js`](examples/10-vi-du-2-inheritance-qua-call.js) |
+| 3 | Mượn array method cho arguments | Biến `arguments` thành array thật | [📄 `11-...ents.js`](examples/11-vi-du-3-muon-array-method-cho-arguments.js) |
+| 4 | Math.max với apply | Tìm max của mảng động | [📄 `12-...apply.js`](examples/12-vi-du-4-math-max-voi-apply.js) |
+| 5 | Partial application với bind | Tiền xử lý tham số cho hàm | [📄 `13-...bind.js`](examples/13-vi-du-5-partial-application-voi-bind.js) |
+| 6 | Event handler với bind | Khóa `this` cho callback DOM | [📄 `14-...bind.js`](examples/14-vi-du-6-event-handler-voi-bind.js) |
+| 7 | Polyfill pattern — self-implemented call | Tự viết lại `call` để hiểu cơ chế | [📄 `15-...call.js`](examples/15-vi-du-7-polyfill-pattern-self-implemented-call.js) |
 
 ## 🔬 So sánh với alternatives
 

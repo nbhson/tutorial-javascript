@@ -66,39 +66,18 @@ Mục này nói về giá trị mà `this` mang lại: khả năng tái sử d�
 
 Mục này nói về 8 cái bẫy khiến `this` "đổi lòng" ngoài ý muốn. Đọc để nhận diện sớm bug mất context — nguyên nhân hàng đầu của developer mới.
 
-### Bẫy 1: Mất context khi tách method khỏi object
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Mất context khi tách method khỏi object** | `const fn = obj.method; fn()` → `this` = `undefined`/global | Dùng `bind`, arrow wrapper, hoặc gọi `obj.method()` |
+| 2 | **Arrow function không có `this` riêng** | `this` kế thừa từ scope ngoài, không trỏ object gọi | Dùng function thường khi cần `this` động |
+| 3 | **`new` binding ép `this` thành instance mới** | Gọi hàm không có `new` mà `this` bất ngờ là instance | Nhớ quy tắc: `new` luôn tạo object mới |
+| 4 | **Arrow function không bind được bằng `call`/`apply`/`bind`** | Truyền `thisArg` vào arrow bị bỏ qua | Không dùng arrow khi cần bind `this` tường minh |
+| 5 | **Event handler là function thường, `this` = element; arrow thì sai** | Arrow trong `addEventListener` mất `this` element | Dùng function thường cho DOM handler |
+| 6 | **Strict mode khiến default binding trả về `undefined`** | `fn()` không có context → `this` = `undefined` thay vì global | Bật strict mode và luôn gọi method qua object |
+| 7 | **Nested object — `this` là object trực tiếp chứa method** | `this` không trỏ object cha lồng ngoài | Trỏ tường minh hoặc dùng closure |
+| 8 | **Callback truyền vào array method mất `this`** | `arr.map(this.method)` → `this` mất context | Dùng `arr.map(this.method.bind(this))` hoặc arrow |
 
-Ví von: tách method khỏi object giống như rút dây điện khỏi ổ cắm — máy vẫn còn đó nhưng không còn "nguồn" (`this`) để chạy đúng nữa.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-mat-context-khi-tach-method-khoi.js`](examples/01-bay-1-mat-context-khi-tach-method-khoi.js)
-
-### Bẫy 2: Arrow function không có `this` riêng
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-arrow-function-khong-co-this-rieng.js`](examples/02-bay-2-arrow-function-khong-co-this-rieng.js)
-
-### Bẫy 3: `new` binding ép `this` thành instance mới
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-new-binding-ep-this-thanh-instance.js`](examples/03-bay-3-new-binding-ep-this-thanh-instance.js)
-
-### Bẫy 4: Arrow function không bind được bằng `call`/`apply`/`bind`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-arrow-function-khong-bind-uoc-bang.js`](examples/04-bay-4-arrow-function-khong-bind-uoc-bang.js)
-
-### Bẫy 5: Event handler là function thường, `this` = element; arrow thì sai
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-event-handler-la-function-thuong-this.js`](examples/05-bay-5-event-handler-la-function-thuong-this.js)
-
-### Bẫy 6: Strict mode khiến default binding trả về `undefined`
-
-> 📄 **Code ví dụ:** [`examples/06-bay-6-strict-mode-khien-default-binding-tra.js`](examples/06-bay-6-strict-mode-khien-default-binding-tra.js)
-
-### Bẫy 7: Nested object — `this` là object trực tiếp chứa method
-
-> 📄 **Code ví dụ:** [`examples/07-bay-7-nested-object-this-la-object-truc.js`](examples/07-bay-7-nested-object-this-la-object-truc.js)
-
-### Bẫy 8: Callback truyền vào array method mất `this`
-
-> 📄 **Code ví dụ:** [`examples/08-bay-8-callback-truyen-vao-array-method-mat.js`](examples/08-bay-8-callback-truyen-vao-array-method-mat.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-mat-context-khi-tach-method-khoi.js) · [Bẫy 2](examples/02-bay-2-arrow-function-khong-co-this-rieng.js) · [Bẫy 3](examples/03-bay-3-new-binding-ep-this-thanh-instance.js) · [Bẫy 4](examples/04-bay-4-arrow-function-khong-bind-uoc-bang.js) · [Bẫy 5](examples/05-bay-5-event-handler-la-function-thuong-this.js) · [Bẫy 6](examples/06-bay-6-strict-mode-khien-default-binding-tra.js) · [Bẫy 7](examples/07-bay-7-nested-object-this-la-object-truc.js) · [Bẫy 8](examples/08-bay-8-callback-truyen-vao-array-method-mat.js)
 
 > **Tóm gọn 1 câu:** `this` mất context ở mọi chỗ hàm bị "tách khỏi chủ" — tách method, truyền callback, hoặc rơi vào strict mode; nhớ quy tắc 4 bước để bắt bệnh.
 
@@ -121,37 +100,16 @@ Mục này nói về các tình huống thật nơi `this` được dùng đúng
 
 Mục này là "phòng tập" 8 ví dụ, mỗi ví dụ thắp sáng một quy tắc binding. Đọc kèm file code để tự tay in `this` ra và quan sát.
 
-### Ví dụ 1: Default binding (hàm trần)
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-default-binding-ham-tran.js`](examples/09-vi-du-1-default-binding-ham-tran.js)
-
-### Ví dụ 2: Implicit binding (method call)
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-implicit-binding-method-call.js`](examples/10-vi-du-2-implicit-binding-method-call.js)
-
-### Ví dụ 3: Explicit binding — call và apply
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-explicit-binding-call-va-apply.js`](examples/11-vi-du-3-explicit-binding-call-va-apply.js)
-
-### Ví dụ 4: Explicit binding — bind (tạo hàm mới)
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-explicit-binding-bind-tao-ham.js`](examples/12-vi-du-4-explicit-binding-bind-tao-ham.js)
-
-### Ví dụ 5: New binding (constructor)
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-new-binding-constructor.js`](examples/13-vi-du-5-new-binding-constructor.js)
-
-### Ví dụ 6: Arrow function kế thừa lexical this
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-arrow-function-ke-thua-lexical.js`](examples/14-vi-du-6-arrow-function-ke-thua-lexical.js)
-
-### Ví dụ 7: this trong event handler
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-this-trong-event-handler.js`](examples/15-vi-du-7-this-trong-event-handler.js)
-
-### Ví dụ 8: Priority test — tất cả 4 quy tắc cùng lúc
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-priority-test-tat-ca-4.js`](examples/16-vi-du-8-priority-test-tat-ca-4.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Default binding (hàm trần) | `this` mặc định khi gọi hàm độc lập | [📄 `09-...tran.js`](examples/09-vi-du-1-default-binding-ham-tran.js) |
+| 2 | Implicit binding (method call) | `this` trỏ object gọi method | [📄 `10-...call.js`](examples/10-vi-du-2-implicit-binding-method-call.js) |
+| 3 | Explicit binding — call và apply | Truyền `this` tường minh | [📄 `11-...apply.js`](examples/11-vi-du-3-explicit-binding-call-va-apply.js) |
+| 4 | Explicit binding — bind (tạo hàm mới) | Ràng buộc `this` vĩnh viễn | [📄 `12-...ham.js`](examples/12-vi-du-4-explicit-binding-bind-tao-ham.js) |
+| 5 | New binding (constructor) | `new` tạo instance với `this` mới | [📄 `13-...ctor.js`](examples/13-vi-du-5-new-binding-constructor.js) |
+| 6 | Arrow function kế thừa lexical this | Arrow không có `this` riêng | [📄 `14-...this.js`](examples/14-vi-du-6-arrow-function-ke-thua-lexical.js) |
+| 7 | this trong event handler | `this` trỏ element DOM | [📄 `15-...andler.js`](examples/15-vi-du-7-this-trong-event-handler.js) |
+| 8 | Priority test — tất cả 4 quy tắc cùng lúc | Phân biệt binding nào thắng | [📄 `16-...4.js`](examples/16-vi-du-8-priority-test-tat-ca-4.js) |
 
 ## 🔬 So sánh với alternatives
 

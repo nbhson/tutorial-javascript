@@ -67,28 +67,16 @@ Mục này tóm lại vì sao arrow trở thành chuẩn viết hiện đại �
 
 Mục này là "bản đồ mìn" của arrow — đọc để biết arrow không thay thế được function thường ở những vai trò nào.
 
-1. **Không có `this`, `arguments`, `new.target` riêng** — không phù hợp làm method của object, constructor, hoặc cần dynamic `this`.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-2. **Implicit return đôi khi gây nhầm**: muốn trả object mà quên `()` → lỗi `SyntaxError`.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-3. **Không hoisted** như function declaration — phải khai báo trước khi dùng.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-4. **Không dùng được với `new`** — arrow không phải constructor.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-5. **Không dùng được làm method trong object literal** nếu cần `this` trỏ object.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-
-6. **Arrow trong object property** — `this` trỏ outer scope, thường là `undefined` (strict mode) hoặc `window` (non-strict).
-   > 📄 **Code ví dụ:** [`examples/11-bay-thuong-gap-han-che.js`](examples/11-bay-thuong-gap-han-che.js)
-
-7. **Khó debug stack trace** — arrow function không có tên trong stack (trừ khi gán cho variable có tên).
-   > 📄 **Code ví dụ:** [`examples/12-bay-thuong-gap-han-che.js`](examples/12-bay-thuong-gap-han-che.js)
-
-8. **Không thể dùng `yield`** — arrow không thể là generator function.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Không có `this`, `arguments`, `new.target` riêng | `this` trỏ về outer scope; không phù hợp làm method, constructor, hoặc khi cần dynamic `this` | Dùng function thường cho method/constructor — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 2 | Implicit return gây nhầm lẫn | Muốn trả object mà quên `()` → lỗi `SyntaxError` | Luôn bọc object trong `()`: `() => ({ key: value })` — [📄 `07-...che.js`](examples/07-bay-thuong-gap-han-che.js) |
+| 3 | Không hoisted như function declaration | Dùng arrow trước khi khai báo → lỗi | Khai báo arrow trước khi gọi — [📄 `08-...che.js`](examples/08-bay-thuong-gap-han-che.js) |
+| 4 | Không dùng được với `new` | `new arrowFn()` → `TypeError: not a constructor` | Dùng function declaration hoặc class — [📄 `09-...che.js`](examples/09-bay-thuong-gap-han-che.js) |
+| 5 | Không dùng làm method trong object literal nếu cần `this` | `this` không trỏ về object chứa nó | Dùng method shorthand của object — [📄 `10-...che.js`](examples/10-bay-thuong-gap-han-che.js) |
+| 6 | Arrow trong object property | `this` trỏ outer scope — `undefined` (strict) hoặc `window` (non-strict) | Tránh hoặc `.bind(this)` — [📄 `11-...che.js`](examples/11-bay-thuong-gap-han-che.js) |
+| 7 | Khó debug stack trace | Arrow không có tên trong stack (trừ khi gán cho variable có tên) | Gán cho biến có tên hoặc dùng named function — [📄 `12-...che.js`](examples/12-bay-thuong-gap-han-che.js) |
+| 8 | Không thể dùng `yield` | Arrow không thể là generator function | Dùng `function*` generator thường |
 
 > **Tóm gọn 1 câu:** Arrow "được một thứ, mất nhiều thứ": mất `this` riêng, `arguments`, `new`, hoisting và generator — dùng nhầm vai trò là lỗi ngay.
 
@@ -111,35 +99,18 @@ Mục này là thực đơn tình huống — arrow tỏa sáng ở callback, v�
 
 Mục này gồm 10 ví dụ xếp từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được lộ trình từ cú pháp đến curry và IIFE.
 
-### Ví dụ 1: Ba cách viết hàm (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-1-ba-cach-viet-ham-file.js`](examples/13-vi-du-1-ba-cach-viet-ham-file.js)
-
-### Ví dụ 2: Implicit return (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-2-implicit-return-file-app-js.js`](examples/14-vi-du-2-implicit-return-file-app-js.js)
-
-### Ví dụ 3: Arrow trong array methods
-> 📄 **Code ví dụ:** [`examples/15-vi-du-3-arrow-trong-array-methods.js`](examples/15-vi-du-3-arrow-trong-array-methods.js)
-
-### Ví dụ 4: this trong arrow — lexical binding (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-4-this-trong-arrow-lexical-binding.js`](examples/16-vi-du-4-this-trong-arrow-lexical-binding.js)
-
-### Ví dụ 5: Arrow không dùng được làm constructor
-> 📄 **Code ví dụ:** [`examples/17-vi-du-5-arrow-khong-dung-uoc-lam.js`](examples/17-vi-du-5-arrow-khong-dung-uoc-lam.js)
-
-### Ví dụ 6: Object return với () — trick quan trọng
-> 📄 **Code ví dụ:** [`examples/18-vi-du-6-object-return-voi-trick-quan.js`](examples/18-vi-du-6-object-return-voi-trick-quan.js)
-
-### Ví dụ 7: this trong object method — so sánh
-> 📄 **Code ví dụ:** [`examples/19-vi-du-7-this-trong-object-method-so.js`](examples/19-vi-du-7-this-trong-object-method-so.js)
-
-### Ví dụ 8: Arrow với default + rest parameters
-> 📄 **Code ví dụ:** [`examples/20-vi-du-8-arrow-voi-default-rest-parameters.js`](examples/20-vi-du-8-arrow-voi-default-rest-parameters.js)
-
-### Ví dụ 9: Curry với arrow function
-> 📄 **Code ví dụ:** [`examples/21-vi-du-9-curry-voi-arrow-function.js`](examples/21-vi-du-9-curry-voi-arrow-function.js)
-
-### Ví dụ 10: IIFE với arrow
-> 📄 **Code ví dụ:** [`examples/22-vi-du-10-iife-voi-arrow.js`](examples/22-vi-du-10-iife-voi-arrow.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Ba cách viết hàm (file `app.js`) | Function expression, named function và arrow function cho cùng một việc | [📄 `13-...file.js`](examples/13-vi-du-1-ba-cach-viet-ham-file.js) |
+| 2 | Implicit return (file `app.js`) | Arrow tự trả về biểu thức không cần từ khóa `return` | [📄 `14-...js.js`](examples/14-vi-du-2-implicit-return-file-app-js.js) |
+| 3 | Arrow trong array methods | Callback arrow cho `map`, `filter`, `reduce` | [📄 `15-...methods.js`](examples/15-vi-du-3-arrow-trong-array-methods.js) |
+| 4 | this trong arrow — lexical binding (file `app.js`) | `this` trong arrow giữ nguyên từ outer scope nơi hàm được định nghĩa | [📄 `16-...binding.js`](examples/16-vi-du-4-this-trong-arrow-lexical-binding.js) |
+| 5 | Arrow không dùng được làm constructor | `new` với arrow function gây `TypeError` | [📄 `17-...lam.js`](examples/17-vi-du-5-arrow-khong-dung-uoc-lam.js) |
+| 6 | Object return với () — trick quan trọng | Phải bọc object trong `()` khi implicit return | [📄 `18-...quan.js`](examples/18-vi-du-6-object-return-voi-trick-quan.js) |
+| 7 | this trong object method — so sánh | So sánh `this` của method thường vs arrow property | [📄 `19-...so.js`](examples/19-vi-du-7-this-trong-object-method-so.js) |
+| 8 | Arrow với default + rest parameters | Arrow hỗ trợ tham số mặc định và rest đầy đủ | [📄 `20-...parameters.js`](examples/20-vi-du-8-arrow-voi-default-rest-parameters.js) |
+| 9 | Curry với arrow function | Curry hóa hàm bằng arrow function lồng nhau | [📄 `21-...function.js`](examples/21-vi-du-9-curry-voi-arrow-function.js) |
+| 10 | IIFE với arrow | Immediately-invoked arrow function `(a, b) => a + b` | [📄 `22-...arrow.js`](examples/22-vi-du-10-iife-voi-arrow.js) |
 
 > **Tóm gọn 1 câu:** Từ ba cách viết hàm đến IIFE arrow — mỗi ví dụ là một nấc thang trên đường "định hình" arrow function.
 

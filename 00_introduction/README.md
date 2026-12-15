@@ -53,8 +53,8 @@ Mục này nêu lợi ích của việc học nền tảng trước — đọc �
 
 Mục này tổng hợp sẵn những hiểu lầm phổ biến nhất của người mới — đọc trước để "tiêm phòng" từ đầu.
 
-| # | Bẫy | Ví dụ | Cách tránh |
-|---|-----|-------|-----------|
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
 | 1 | **JavaScript ≠ Java** — chỉ trùng tên vì marketing | `typeof null === "object"` là bug lịch sử | Hiểu rõ lịch sử, tránh so sánh sai |
 | 2 | **Tính năng stage 0–2 chưa ổn định** | Dùng `Array.groupBy` (Stage 3) có thể đổi cú pháp | Kiểm tra caniuse trước khi dùng |
 | 3 | **"ESNext" không phải bản release cụ thể** | Chỉ là tên gọi động | Tránh nói "tôi dùng ESNext" — gọi chính xác version |
@@ -83,31 +83,14 @@ Mục này gom các tình huống mà nền tảng nhóm 00 phát huy tác dụn
 
 Mục này là phòng tập 6 ví dụ "chạm tay vào" từng chủ đề của nhóm — mỗi ví dụ là mồi cho một bài con chi tiết hơn.
 
-### Ví dụ 1: Chạy JavaScript đầu tiên (Hello World)
-
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-chay-javascript-au-tien-hello.js`](examples/01-vi-du-1-chay-javascript-au-tien-hello.js)
-
-### Ví dụ 2: Ba cách chèn JS vào HTML
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-ba-cach-chen-js-vao.html`](examples/02-vi-du-2-ba-cach-chen-js-vao.html)
-
-### Ví dụ 3: Phân biệt var / let / const (preview từ nhóm 01)
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-phan-biet-var-let-const.js`](examples/03-vi-du-3-phan-biet-var-let-const.js)
-
-### Ví dụ 4: Prototype chain đơn giản
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-prototype-chain-on-gian.js`](examples/04-vi-du-4-prototype-chain-on-gian.js)
-
-### Ví dụ 5: Browser caching — quan sát trong DevTools
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-5-browser-caching-quan-sat-trong.html`](examples/05-vi-du-5-browser-caching-quan-sat-trong.html)
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-browser-caching-quan-sat-trong.js`](examples/06-vi-du-5-browser-caching-quan-sat-trong.js)
-
-### Ví dụ 6: TC39 stages — ví dụ về optional chaining
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-6-tc39-stages-vi-du-ve.js`](examples/07-vi-du-6-tc39-stages-vi-du-ve.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Chạy JavaScript đầu tiên | Hello World — file `.js` chạy ngay bằng Node.js | [📄 `01-...hello.js`](examples/01-vi-du-1-chay-javascript-au-tien-hello.js) |
+| 2 | Ba cách chèn JS vào HTML | Inline head, inline cuối body, file ngoài | [📄 `02-...vao.html`](examples/02-vi-du-2-ba-cach-chen-js-vao.html) |
+| 3 | Phân biệt var / let / const | Preview từ nhóm 01 — khác biệt scope | [📄 `03-...const.js`](examples/03-vi-du-3-phan-biet-var-let-const.js) |
+| 4 | Prototype chain đơn giản | Kế thừa qua prototype chain | [📄 `04-...gian.js`](examples/04-vi-du-4-prototype-chain-on-gian.js) |
+| 5 | Browser caching trong DevTools | Quan sát cache qua Network panel | [📄 `05-...trong.html`](examples/05-vi-du-5-browser-caching-quan-sat-trong.html) · [📄 `06-...trong.js`](examples/06-vi-du-5-browser-caching-quan-sat-trong.js) |
+| 6 | TC39 stages — optional chaining | Ví dụ về tính năng theo stage | [📄 `07-...chaining.js`](examples/07-vi-du-6-tc39-stages-vi-du-ve.js) |
 
 ## 🔬 So sánh với alternatives
 

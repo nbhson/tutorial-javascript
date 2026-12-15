@@ -60,23 +60,16 @@ Mục này kể 10 lợi ích khi xử lý lỗi bài bản — từ "app không
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 6 bẫy kinh điển: throw string mất stack, lỗi async lọt lưới, nuốt lỗi im lặng...
 
-1. **Ném string/object thay vì Error object** — mất `stack` trace, khó debug.
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Ném string/object thay vì Error object** | Mất `stack` trace, khó debug | Luôn `throw new Error("...")` |
+| 2 | **`try...catch` chỉ bắt lỗi đồng bộ** | Lỗi trong callback, promise, `setTimeout` không bị bắt trực tiếp | Dùng `.catch()` cho promise, `try/catch` bên trong async callback |
+| 3 | **`finally` có thể che lấp lỗi gốc** | Nếu `finally` tự ném lỗi, lỗi đó override lỗi từ `try` | Không ném lỗi trong `finally`, chỉ dọn dẹp |
+| 4 | **Lạm dụng `try...catch` để "nuốt" lỗi** | Bỏ `console.error` trong `catch` khiến debug sau này cực khó | Log hoặc re-throw, không catch rỗng |
+| 5 | **Overhead performance** | `try...catch` có chi phí nhỏ khi không có lỗi, đáng kể trong vòng lặp tight | Tránh đặt try/catch trong hot path, validate trước |
+| 6 | **Catch tất cả lỗi chung chung** | Không phân biệt loại lỗi, khó xử lý đúng cách | Kiểm tra `err instanceof TypeError`... và xử lý theo loại |
 
-2. **`try...catch` chỉ bắt lỗi đồng bộ** — lỗi trong callback, promise, `setTimeout` không bị bắt trực tiếp.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-3. **`finally` có thể che lấp lỗi gốc** — nếu `finally` tự ném lỗi, lỗi đó sẽ override lỗi từ `try`.
-   > 📄 **Code ví dụ:** [`examples/07-bay-thuong-gap-han-che.js`](examples/07-bay-thuong-gap-han-che.js)
-
-4. **Lạm dụng `try...catch` để "nuốt" lỗi** — bỏ `console.error` trong `catch` khiến việc debug sau này cực kỳ khó.
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-
-5. **Overhead performance** — `try...catch` có chi phí nhỏ khi không có lỗi, nhưng đáng kể trong vòng lặp tight.
-   > 📄 **Code ví dụ:** [`examples/09-bay-thuong-gap-han-che.js`](examples/09-bay-thuong-gap-han-che.js)
-
-6. **Catch tất cả lỗi chung chung** — không phân biệt loại lỗi, khó xử lý đúng cách.
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/05-bay-thuong-gap-han-che.js) · [Bẫy 2](examples/06-bay-thuong-gap-han-che.js) · [Bẫy 3](examples/07-bay-thuong-gap-han-che.js) · [Bẫy 4](examples/08-bay-thuong-gap-han-che.js) · [Bẫy 5](examples/09-bay-thuong-gap-han-che.js) · [Bẫy 6](examples/10-bay-thuong-gap-han-che.js)
 
 > **Tóm gọn 1 câu:** Bẫy xử lý lỗi đều xoay quanh hai chữ: "ném sai" (string thay Error) và "bắt sai" (bắt nhầm chỗ, nuốt lỗi im lặng).
 
@@ -97,35 +90,18 @@ Mục này là "8 tình huống nên trải mạng an toàn" — từ validate i
 
 Mục này là "phòng tập 10 bài" — gom ví dụ từ cả 3 bài con (throw, try/catch, error objects) cộng thêm pattern thực chiến như retry và JSON fallback.
 
-### Ví dụ 1: `throw` cơ bản (file `app.js` trong `01_throw/`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-throw-co-ban-file-app.js`](examples/11-vi-du-1-throw-co-ban-file-app.js)
-
-### Ví dụ 2: `try...catch...finally` (file `app.js` trong `02_try-catch-finally/`)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-try-catch-finally-file-app.js`](examples/12-vi-du-2-try-catch-finally-file-app.js)
-
-### Ví dụ 3: Finally lồng trong finally (file `app.js` trong `02_try-catch-finally/`)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-finally-long-trong-finally-file.js`](examples/13-vi-du-3-finally-long-trong-finally-file.js)
-
-### Ví dụ 4: Error objects — phân biệt TypeError, SyntaxError, RangeError (file `app.js` trong `03_error-objects/`)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-error-objects-phan-biet-typeerror.js`](examples/14-vi-du-4-error-objects-phan-biet-typeerror.js)
-
-### Ví dụ 5: Custom Error subclass
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-custom-error-subclass.js`](examples/15-vi-du-5-custom-error-subclass.js)
-
-### Ví dụ 6: Retry logic với try/catch
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-retry-logic-voi-try-catch.js`](examples/16-vi-du-6-retry-logic-voi-try-catch.js)
-
-### Ví dụ 7: Finally đảm bảo cleanup
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-finally-am-bao-cleanup.js`](examples/17-vi-du-7-finally-am-bao-cleanup.js)
-
-### Ví dụ 8: JSON.parse với fallback
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-json-parse-voi-fallback.js`](examples/18-vi-du-8-json-parse-voi-fallback.js)
-
-### Ví dụ 9: Error handling trong callback (phải dùng try/catch bên trong)
-> 📄 **Code ví dụ:** [`examples/19-vi-du-9-error-handling-trong-callback-phai.js`](examples/19-vi-du-9-error-handling-trong-callback-phai.js)
-
-### Ví dụ 10: Không bắt lỗi async trong try đồng bộ
-> 📄 **Code ví dụ:** [`examples/20-vi-du-10-khong-bat-loi-async-trong.js`](examples/20-vi-du-10-khong-bat-loi-async-trong.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | `throw` cơ bản | Ném lỗi chủ động | [📄 `11-...ban.js`](examples/11-vi-du-1-throw-co-ban-file-app.js) |
+| 2 | `try...catch...finally` | Bộ ba xử lý lỗi chuẩn | [📄 `12-...app.js`](examples/12-vi-du-2-try-catch-finally-file-app.js) |
+| 3 | Finally lồng trong finally | Edge case khi cleanup ném lỗi | [📄 `13-...app.js`](examples/13-vi-du-3-finally-long-trong-finally-file.js) |
+| 4 | Error objects — phân biệt TypeError, SyntaxError, RangeError | Nhận diện loại lỗi | [📄 `14-...typeerror.js`](examples/14-vi-du-4-error-objects-phan-biet-typeerror.js) |
+| 5 | Custom Error subclass | Tự định nghĩa loại lỗi riêng | [📄 `15-...subclass.js`](examples/15-vi-du-5-custom-error-subclass.js) |
+| 6 | Retry logic với try/catch | Thử lại N lần trước khi fail | [📄 `16-...catch.js`](examples/16-vi-du-6-retry-logic-voi-try-catch.js) |
+| 7 | Finally đảm bảo cleanup | Đóng tài nguyên dù thành hay bại | [📄 `17-...cleanup.js`](examples/17-vi-du-7-finally-am-bao-cleanup.js) |
+| 8 | JSON.parse với fallback | Parse an toàn không crash | [📄 `18-...fallback.js`](examples/18-vi-du-8-json-parse-voi-fallback.js) |
+| 9 | Error handling trong callback | Phải try/catch bên trong callback | [📄 `19-...phai.js`](examples/19-vi-du-9-error-handling-trong-callback-phai.js) |
+| 10 | Không bắt lỗi async trong try đồng bộ | Lỗi promise lọt lưới try/catch | [📄 `20-...dong.js`](examples/20-vi-du-10-khong-bat-loi-async-trong.js) |
 
 ## 🔬 So sánh với alternatives
 

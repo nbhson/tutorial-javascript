@@ -98,29 +98,14 @@ Mục này là "tình huống gọi báo động": 7 chỗ nên chủ động th
 
 6 ví dụ đi từ throw/catch cơ bản tới pattern production (error chaining, defensive programming, finally).
 
-### Ví dụ 1: Error basics — throw và catch
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-error-basics-throw-va-catch.js`](examples/04-vi-du-1-error-basics-throw-va-catch.js)
-
-### Ví dụ 2: Throw custom Error subclass
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-throw-custom-error-subclass.js`](examples/05-vi-du-2-throw-custom-error-subclass.js)
-
-### Ví dụ 3: Async error handling — Promise và Async/Await
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-async-error-handling-promise-va.js`](examples/06-vi-du-3-async-error-handling-promise-va.js)
-
-### Ví dụ 4: Error chaining — cause property (ES2022)
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-error-chaining-cause-property-es2022.js`](examples/07-vi-du-4-error-chaining-cause-property-es2022.js)
-
-### Ví dụ 5: Defensive programming — validate before act
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-defensive-programming-validate-before-act.js`](examples/08-vi-du-5-defensive-programming-validate-before-act.js)
-
-### Ví dụ 6: Finally — luôn chạy, bất kể error
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-finally-luon-chay-bat-ke.js`](examples/09-vi-du-6-finally-luon-chay-bat-ke.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Error basics — throw và catch | Ném và bắt lỗi cơ bản với `throw`/`try/catch` | [📄 `04-...tch.js`](examples/04-vi-du-1-error-basics-throw-va-catch.js) |
+| 2 | Throw custom Error subclass | Tạo custom error bằng `class extends Error` | [📄 `05-...ass.js`](examples/05-vi-du-2-throw-custom-error-subclass.js) |
+| 3 | Async error handling — Promise và Async/Await | Bắt lỗi async với `.catch()` và `try/await` | [📄 `06-...va.js`](examples/06-vi-du-3-async-error-handling-promise-va.js) |
+| 4 | Error chaining — cause property (ES2022) | Gắn lỗi gốc qua `cause` để trace nguyên nhân sâu | [📄 `07-...22.js`](examples/07-vi-du-4-error-chaining-cause-property-es2022.js) |
+| 5 | Defensive programming — validate before act | Validate input trước khi thực thi để tránh lỗi | [📄 `08-...act.js`](examples/08-vi-du-5-defensive-programming-validate-before-act.js) |
+| 6 | Finally — luôn chạy, bất kể error | Khối `finally` chạy dù có hay không có lỗi | [📄 `09-...ke.js`](examples/09-vi-du-6-finally-luon-chay-bat-ke.js) |
 
 ## 🔬 So sánh với alternatives
 

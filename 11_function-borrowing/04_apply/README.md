@@ -71,35 +71,15 @@ Mục này liệt kê lợi thế của apply. Đọc để thấy apply tỏa s
 
 Mục này nói về 7 bẫy của apply. Đọc để tránh nhầm dạng đối số và hiểu giới hạn kích thước mảng.
 
-### Bẫy 1: Truyền sai dạng đối số — call vs apply nhầm
-
-Ví von: nhầm call với apply giống như đưa thùng hàng vào cửa "giao kiện lẻ" — cửa từ chối vì sai định dạng.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-1-truyen-sai-dang-oi-so-call.js`](examples/03-bay-1-truyen-sai-dang-oi-so-call.js)
-
-### Bẫy 2: `arguments` không phải array thật
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-arguments-khong-phai-array-that.js`](examples/04-bay-2-arguments-khong-phai-array-that.js)
-
-### Bẫy 3: Mảng quá lớn — stack overflow
-
-> 📄 **Code ví dụ:** [`examples/05-bay-3-mang-qua-lon-stack-overflow.js`](examples/05-bay-3-mang-qua-lon-stack-overflow.js)
-
-### Bẫy 4: `null` thisArg trong strict mode
-
-> 📄 **Code ví dụ:** [`examples/06-bay-4-null-thisarg-trong-strict-mode.js`](examples/06-bay-4-null-thisarg-trong-strict-mode.js)
-
-### Bẫy 5: Quên `apply` gọi ngay — nhầm với `bind`
-
-> 📄 **Code ví dụ:** [`examples/07-bay-5-quen-apply-goi-ngay-nham-voi.js`](examples/07-bay-5-quen-apply-goi-ngay-nham-voi.js)
-
-### Bẫy 6: Apply với thisArg là primitive
-
-> 📄 **Code ví dụ:** [`examples/08-bay-6-apply-voi-thisarg-la-primitive.js`](examples/08-bay-6-apply-voi-thisarg-la-primitive.js)
-
-### Bẫy 7: Apply không hoạt động với arrow function
-
-> 📄 **Code ví dụ:** [`examples/09-bay-7-apply-khong-hoat-ong-voi-arrow.js`](examples/09-bay-7-apply-khong-hoat-ong-voi-arrow.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Truyền sai dạng đối số — call vs apply nhầm | Nhầm call với apply giống như đưa thùng hàng vào cửa "giao kiện lẻ" — cửa từ chối vì sai định dạng | `apply` nhận mảng `[a, b, c]`, `call` nhận từng đối số lẻ — xem [📄 `03-...call.js`](examples/03-bay-1-truyen-sai-dang-oi-so-call.js) |
+| 2 | `arguments` không phải array thật | `arguments` không có method mảng (`map`, `slice`...) nên gọi trực tiếp sẽ lỗi | Convert trước: `Array.prototype.slice.apply(arguments)` hoặc `[...arguments]` — [📄 `04-...that.js`](examples/04-bay-2-arguments-khong-phai-array-that.js) |
+| 3 | Mảng quá lớn — stack overflow | Đổ mảng rất lớn (> ~100k phần tử) vào apply một lần có thể vỡ stack | Chia nhỏ hoặc dùng loop thủ công — [📄 `05-...flow.js`](examples/05-bay-3-mang-qua-lon-stack-overflow.js) |
+| 4 | `null` thisArg trong strict mode | Strict mode giữ `this` = `null` thay vì "dịch chuyển" sang global như non-strict | Truyền object thật làm thisArg, hoặc hiểu rõ hành vi strict mode — [📄 `06-...mode.js`](examples/06-bay-4-null-thisarg-trong-strict-mode.js) |
+| 5 | Quên `apply` gọi ngay — nhầm với `bind` | `apply` thực thi hàm ngay lập tức, không tạo hàm mới như `bind` | Muốn hàm mới thì dùng `bind`; `apply` là để gọi ngay — [📄 `07-...voi.js`](examples/07-bay-5-quen-apply-goi-ngay-nham-voi.js) |
+| 6 | Apply với thisArg là primitive | Primitive bị boxed (non-strict) hoặc giữ nguyên (strict) — `this` không như mong đợi | Luôn truyền object thật làm thisArg — [📄 `08-...tive.js`](examples/08-bay-6-apply-voi-thisarg-la-primitive.js) |
+| 7 | Apply không hoạt động với arrow function | Arrow function không có `this` riêng nên apply không thể đổi `this` | Dùng function thường khi cần mượn hàm thay đổi `this` — [📄 `09-...row.js`](examples/09-bay-7-apply-khong-hoat-ong-voi-arrow.js) |
 
 > **Tóm gọn 1 câu:** Bẫy apply: sai dạng đối số, mảng quá lớn vỡ stack, và arrow function "không nhận hàng" — nhớ 3 điều này là an toàn phần lớn.
 
@@ -122,45 +102,18 @@ Mục này nói về các tình huống thật của apply. Đọc để nhận 
 
 Mục này là "phòng tập" 10 ví dụ từ apply cơ bản đến matrix operations. Đọc kèm file code để thấy mảng được "đổ" vào hàm thế nào.
 
-### Ví dụ 1: Cơ bản — apply với mảng đối số
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-co-ban-apply-voi-mang.js`](examples/10-vi-du-1-co-ban-apply-voi-mang.js)
-
-### Ví dụ 2: Kế thừa qua arguments
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-ke-thua-qua-arguments.js`](examples/11-vi-du-2-ke-thua-qua-arguments.js)
-
-### Ví dụ 3: Math.max với array
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-math-max-voi-array.js`](examples/12-vi-du-3-math-max-voi-array.js)
-
-### Ví dụ 4: Gộp array với push.apply
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-gop-array-voi-push-apply.js`](examples/13-vi-du-4-gop-array-voi-push-apply.js)
-
-### Ví dụ 5: Convert arguments to array
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-convert-arguments-to-array.js`](examples/14-vi-du-5-convert-arguments-to-array.js)
-
-### Ví dụ 6: Min/Max trên dynamic data
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-min-max-tren-dynamic-data.js`](examples/15-vi-du-6-min-max-tren-dynamic-data.js)
-
-### Ví dụ 7: Check if value in array (pre-ES6 includes)
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-check-if-value-in-array.js`](examples/16-vi-du-7-check-if-value-in-array.js)
-
-### Ví dụ 8: Apply với function nhận nhiều đối số
-
-> 📄 **Code ví dụ:** [`examples/17-vi-du-8-apply-voi-function-nhan-nhieu.js`](examples/17-vi-du-8-apply-voi-function-nhan-nhieu.js)
-
-### Ví dụ 9: Matrix operations với apply
-
-> 📄 **Code ví dụ:** [`examples/18-vi-du-9-matrix-operations-voi-apply.js`](examples/18-vi-du-9-matrix-operations-voi-apply.js)
-
-### Ví dụ 10: Binding methods with pre-filled args
-
-> 📄 **Code ví dụ:** [`examples/19-vi-du-10-binding-methods-with-pre-filled.js`](examples/19-vi-du-10-binding-methods-with-pre-filled.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cơ bản — apply với mảng đối số | Gọi hàm với `this` và đối số truyền dưới dạng mảng | [📄 `10-...mang.js`](examples/10-vi-du-1-co-ban-apply-voi-mang.js) |
+| 2 | Kế thừa qua arguments | Mượn hàm constructor cha để kế thừa qua `arguments` | [📄 `11-...ents.js`](examples/11-vi-du-2-ke-thua-qua-arguments.js) |
+| 3 | Math.max với array | Tìm max của mảng không biết trước độ dài bằng `Math.max.apply` | [📄 `12-...ray.js`](examples/12-vi-du-3-math-max-voi-array.js) |
+| 4 | Gộp array với push.apply | Gộp hai mảng bằng `Array.prototype.push.apply` | [📄 `13-...pply.js`](examples/13-vi-du-4-gop-array-voi-push-apply.js) |
+| 5 | Convert arguments to array | Chuyển `arguments` object thành array thật bằng `slice.apply` | [📄 `14-...ray.js`](examples/14-vi-du-5-convert-arguments-to-array.js) |
+| 6 | Min/Max trên dynamic data | Tìm min/max trên dữ liệu mảng động được build lúc runtime | [📄 `15-...data.js`](examples/15-vi-du-6-min-max-tren-dynamic-data.js) |
+| 7 | Check if value in array (pre-ES6 includes) | Kiểm tra giá trị có trong mảng bằng `indexOf.call` trước ES6 | [📄 `16-...ray.js`](examples/16-vi-du-7-check-if-value-in-array.js) |
+| 8 | Apply với function nhận nhiều đối số | Đổ mảng đối số động vào hàm nhận nhiều tham số | [📄 `17-...hieu.js`](examples/17-vi-du-8-apply-voi-function-nhan-nhieu.js) |
+| 9 | Matrix operations với apply | Thực hiện phép toán trên ma trận bằng apply | [📄 `18-...pply.js`](examples/18-vi-du-9-matrix-operations-voi-apply.js) |
+| 10 | Binding methods with pre-filled args | Gắn sẵn đối số cho method bằng apply | [📄 `19-...lled.js`](examples/19-vi-du-10-binding-methods-with-pre-filled.js) |
 
 ## 🔬 So sánh với alternatives
 

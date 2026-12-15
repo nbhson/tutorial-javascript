@@ -52,25 +52,13 @@ Mục này tóm lại vì sao hiểu default binding đáng công sức — nó 
 
 Mục này là "bản đồ mìn" của `this` trong hàm trần — đọc để không bất ngờ khi strict mode đổi hành vi hay callback nuốt mất context.
 
-### Bẫy 1: Strict mode khiến `this` = `undefined`
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-strict-mode-khien-this-undefined.js`](examples/02-bay-1-strict-mode-khien-this-undefined.js)
-
-### Bẫy 2: Tách method khỏi object — silent failure
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-tach-method-khoi-object-silent-failure.js`](examples/03-bay-2-tach-method-khoi-object-silent-failure.js)
-
-### Bẫy 3: Callback nhận method — mất context
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-callback-nhan-method-mat-context.js`](examples/04-bay-3-callback-nhan-method-mat-context.js)
-
-### Bẫy 4: `new` không được gọi — constructor hoạt động như hàm thường
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-new-khong-uoc-goi-constructor-hoat.js`](examples/05-bay-4-new-khong-uoc-goi-constructor-hoat.js)
-
-### Bẫy 5: Arrow function trong function thường vẫn kế thừa đúng
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-arrow-function-trong-function-thuong-van.js`](examples/06-bay-5-arrow-function-trong-function-thuong-van.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Strict mode khiến `this` = `undefined` | Gọi hàm trần trong strict mode: `this` là `undefined` thay vì `window`, truy cập property gây TypeError | Bật strict mode để lỗi hiện sớm; khi cần `this` thì dùng `bind` hoặc arrow function. Code: [📄 `02-...ined.js`](examples/02-bay-1-strict-mode-khien-this-undefined.js) |
+| 2 | Tách method khỏi object — silent failure | `const fn = obj.hi; fn()` làm mất object, `this` rơi về default binding và method fail trong im lặng | Gọi qua object (`obj.hi()`) hoặc dùng `bind`/arrow wrapper. Code: [📄 `03-...lure.js`](examples/03-bay-2-tach-method-khoi-object-silent-failure.js) |
+| 3 | Callback nhận method — mất context | Method được truyền làm callback sẽ bị gọi trần, `this` không còn là object gốc | Dùng `method.bind(obj)` hoặc arrow wrapper khi truyền callback. Code: [📄 `04-...text.js`](examples/04-bay-3-callback-nhan-method-mat-context.js) |
+| 4 | `new` không được gọi — constructor hoạt động như hàm thường | `Car("Ford")` thiếu `new`: `this` rơi về `window`/`undefined`, không trả về instance | Luôn dùng `new`; kiểm tra `new.target` để bắt lỗi gọi trần. Code: [📄 `05-...hoat.js`](examples/05-bay-4-new-khong-uoc-goi-constructor-hoat.js) |
+| 5 | Arrow function trong function thường vẫn kế thừa đúng | Arrow function không có `this` riêng — kế thừa từ outer scope, nên an toàn chứ không phải bẫy | Dùng arrow function khi muốn giữ nguyên `this` của scope ngoài. Code: [📄 `06-...van.js`](examples/06-bay-5-arrow-function-trong-function-thuong-van.js) |
 
 > **Tóm gọn 1 câu:** Ba bẫy chính: strict mode cho `undefined`, tách method mất context, quên `new` — nhưng arrow function thì an toàn vì kế thừa `this` từ outer scope.
 
@@ -90,29 +78,14 @@ Mục này là thực đơn tình huống — hiểu default binding chủ yếu
 
 Mục này gồm 6 ví dụ đi từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được cả non-strict lẫn strict hành xử thế nào.
 
-### Ví dụ 1: Default binding — non-strict
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-default-binding-non-strict.js`](examples/07-vi-du-1-default-binding-non-strict.js)
-
-### Ví dụ 2: Default binding — strict mode
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-default-binding-strict-mode.js`](examples/08-vi-du-2-default-binding-strict-mode.js)
-
-### Ví dụ 3: Detached method — so sánh rõ ràng
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-detached-method-so-sanh-ro.js`](examples/09-vi-du-3-detached-method-so-sanh-ro.js)
-
-### Ví dụ 4: Constructor gọi không có `new` — hậu quả
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-constructor-goi-khong-co-new.js`](examples/10-vi-du-4-constructor-goi-khong-co-new.js)
-
-### Ví dụ 5: Strict mode + constructor — lỗi sớm hơn
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-strict-mode-constructor-loi-som.js`](examples/11-vi-du-5-strict-mode-constructor-loi-som.js)
-
-### Ví dụ 6: Nested function — từng scope có `this` riêng
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-nested-function-tung-scope-co.js`](examples/12-vi-du-6-nested-function-tung-scope-co.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Default binding — non-strict | Gọi hàm trần trong non-strict: `this` = `window`/`globalThis` | [📄 `07-...rict.js`](examples/07-vi-du-1-default-binding-non-strict.js) |
+| 2 | Default binding — strict mode | Gọi hàm trần trong strict: `this` = `undefined` | [📄 `08-...mode.js`](examples/08-vi-du-2-default-binding-strict-mode.js) |
+| 3 | Detached method — so sánh rõ ràng | So sánh gọi qua object vs gọi qua biến đã tách | [📄 `09-...h-ro.js`](examples/09-vi-du-3-detached-method-so-sanh-ro.js) |
+| 4 | Constructor gọi không có `new` — hậu quả | Quên `new`: `this` rơi về default, không có instance | [📄 `10-...-new.js`](examples/10-vi-du-4-constructor-goi-khong-co-new.js) |
+| 5 | Strict mode + constructor — lỗi sớm hơn | Strict mode giúp lỗi thiếu `new` throw sớm thay vì im lặng | [📄 `11-...-som.js`](examples/11-vi-du-5-strict-mode-constructor-loi-som.js) |
+| 6 | Nested function — từng scope có `this` riêng | Mỗi hàm lồng có `this` riêng, xác định tại thời điểm gọi | [📄 `12-...e-co.js`](examples/12-vi-du-6-nested-function-tung-scope-co.js) |
 
 > **Tóm gọn 1 câu:** Từ gọi trần đến nested function — mỗi ví dụ là một lần kiểm chứng "chủ ngữ nào thì `this` nấy".
 

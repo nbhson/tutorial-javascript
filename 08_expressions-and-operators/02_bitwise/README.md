@@ -64,22 +64,16 @@ Mục này kể 10 "sở trường" của bitwise — từ tiết kiệm bộ nh
 
 Mục này là "ghi chú từ hiện trường tai nạn" — 8 bẫy và hạn chế: giới hạn 32-bit, `~` không phải phủ định logic, code khó đọc...
 
-1. **Chỉ an toàn với số nguyên 32-bit**; số thực bị cắt phần thập phân, số vượt quá 32-bit cho kết quả bất ngờ.
-   > 📄 **Code ví dụ:** [`examples/03-bay-thuong-gap-han-che.js`](examples/03-bay-thuong-gap-han-che.js)
-
-2. **`~` là phép đảo bit, không phải phép phủ định "logic"** — `~5` không phải "không có 5".
-   > 📄 **Code ví dụ:** [`examples/04-bay-thuong-gap-han-che.js`](examples/04-bay-thuong-gap-han-che.js)
-
-3. **`~` hay dùng để phát hiện index không tìm thấy**: `~arr.indexOf(x)` là `true` khi không có (vì `-1` đảo thành `0`).
-   > 📄 **Code ví dụ:** [`examples/05-bay-thuong-gap-han-che.js`](examples/05-bay-thuong-gap-han-che.js)
-
-4. **`>>>` với số âm cho số rất lớn**, dễ nhầm nếu không hiểu số không dấu.
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-
-5. **Ít dùng trong code nghiệp vụ thường ngày** nên dễ bị lãng quên — cần ôn lại khi gặp.
-6. **Kết quả luôn là số 32-bit có dấu** — overflow âm silently xảy ra.
-7. **Không dùng được cho BigInt** — BigInt không hỗ trợ bitwise operators.
-8. **Code bitwise khó đọc** với người mới — cần comment giải thích intent.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|---|---|---|
+| 1 | Chỉ an toàn với số nguyên 32-bit | Số thực bị cắt phần thập phân, số vượt 32-bit cho kết quả bất ngờ | Chỉ dùng với số nguyên, kiểm tra range trước khi thao tác — [📄 `03-...che.js`](examples/03-bay-thuong-gap-han-che.js) |
+| 2 | `~` là phép đảo bit, không phải phủ định "logic" | `~5` không phải "không có 5" | Nhớ công thức `~x = -(x + 1)` — [📄 `04-...che.js`](examples/04-bay-thuong-gap-han-che.js) |
+| 3 | `~arr.indexOf(x)` phát hiện index không tìm thấy | `-1` đảo thành `0` (falsy) nên `~indexOf` là `true` khi không có | Dùng `includes()` cho rõ ràng — [📄 `05-...che.js`](examples/05-bay-thuong-gap-han-che.js) |
+| 4 | `>>>` với số âm cho số rất lớn | Dịch phải không dấu fill 0, kết quả dương khổng lồ | Hiểu số không dấu trước khi dùng `>>>` — [📄 `06-...che.js`](examples/06-bay-thuong-gap-han-che.js) |
+| 5 | Ít dùng trong code nghiệp vụ thường ngày | Dễ bị lãng quên | Ôn lại khi gặp trong thư viện/code cũ |
+| 6 | Kết quả luôn là số 32-bit có dấu | Overflow âm xảy ra silently | Cẩn trọng với số lớn, kiểm tra kết quả |
+| 7 | Không dùng được cho BigInt | BigInt không hỗ trợ bitwise operators | Dùng toán tử BigInt riêng (xem `03_bigint-operators`) |
+| 8 | Code bitwise khó đọc với người mới | Người mới không hiểu intent | Thêm comment giải thích từng bitmask |
 
 > **Tóm gọn 1 câu:** Bitwise mạnh nhưng "dễ trúng số phận 32-bit": float bị cắt, số âm bất ngờ, code khó đọc — nhớ ba điều này trước khi dùng.
 
@@ -100,35 +94,18 @@ Mục này là "8 tình huống bitwise tỏa sáng" — từ permission systems
 
 Mục này là "phòng tập 10 bài" — đi từ 7 toán tử cơ bản tới bit flags, XOR toggle, color encoding và swap không biến trung gian.
 
-### Ví dụ 1: Cơ bản — 7 toán tử (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-co-ban-7-toan-tu.js`](examples/07-vi-du-1-co-ban-7-toan-tu.js)
-
-### Ví dụ 2: Bit flags — quyền đọc ghi (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-bit-flags-quyen-oc-ghi.js`](examples/08-vi-du-2-bit-flags-quyen-oc-ghi.js)
-
-### Ví dụ 3: Dịch bit — nhân/chia lũy thừa 2
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-dich-bit-nhan-chia-luy.js`](examples/09-vi-du-3-dich-bit-nhan-chia-luy.js)
-
-### Ví dụ 4: XOR toggle pattern
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-xor-toggle-pattern.js`](examples/10-vi-du-4-xor-toggle-pattern.js)
-
-### Ví dụ 5: AND mask — kiểm tra nhiều bit cùng lúc
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-and-mask-kiem-tra-nhieu.js`](examples/11-vi-du-5-and-mask-kiem-tra-nhieu.js)
-
-### Ví dụ 6: Color encoding — RGB thành số nguyên
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-color-encoding-rgb-thanh-so.js`](examples/12-vi-du-6-color-encoding-rgb-thanh-so.js)
-
-### Ví dụ 7: Dùng `!` thay `~` để check existence (hiện đại hơn)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-dung-thay-e-check-existence.js`](examples/13-vi-du-7-dung-thay-e-check-existence.js)
-
-### Ví dụ 8: Bitwise với số âm — two's complement
-> 📄 **Code ví dụ:** [`examples/14-vi-du-8-bitwise-voi-so-am-two.js`](examples/14-vi-du-8-bitwise-voi-so-am-two.js)
-
-### Ví dụ 9: Sử dụng trong algorithm — đếm số bit 1
-> 📄 **Code ví dụ:** [`examples/15-vi-du-9-su-dung-trong-algorithm-em.js`](examples/15-vi-du-9-su-dung-trong-algorithm-em.js)
-
-### Ví dụ 10: Swap hai số không cần biến trung gian
-> 📄 **Code ví dụ:** [`examples/16-vi-du-10-swap-hai-so-khong-can.js`](examples/16-vi-du-10-swap-hai-so-khong-can.js)
+| # | Ví dụ | Nội dung | Code |
+|---|---|---|---|
+| 1 | Cơ bản — 7 toán tử (file `app.js`) | Thực hành cả 7 toán tử bitwise: `&`, `\|`, `^`, `~`, `<<`, `>>`, `>>>` | [📄 `07-...tu.js`](examples/07-vi-du-1-co-ban-7-toan-tu.js) |
+| 2 | Bit flags — quyền đọc ghi (file `app.js`) | Gói quyền READ/WRITE/EXEC thành bit flags trong một số | [📄 `08-...ghi.js`](examples/08-vi-du-2-bit-flags-quyen-oc-ghi.js) |
+| 3 | Dịch bit — nhân/chia lũy thừa 2 | Dùng `<<`/`>>` để nhân/chia nhanh cho lũy thừa 2 | [📄 `09-...luy.js`](examples/09-vi-du-3-dich-bit-nhan-chia-luy.js) |
+| 4 | XOR toggle pattern | Bật/tắt flag bằng `perm ^ FLAG` không cần điều kiện | [📄 `10-...tern.js`](examples/10-vi-du-4-xor-toggle-pattern.js) |
+| 5 | AND mask — kiểm tra nhiều bit cùng lúc | Mask nhiều flags đồng thời: `perm & (READ \| WRITE)` | [📄 `11-...hieu.js`](examples/11-vi-du-5-and-mask-kiem-tra-nhieu.js) |
+| 6 | Color encoding — RGB thành số nguyên | Encode màu RGB thành một số nguyên bằng dịch bit | [📄 `12-...so.js`](examples/12-vi-du-6-color-encoding-rgb-thanh-so.js) |
+| 7 | Dùng `!` thay `~` để check existence (hiện đại hơn) | Cách hiện đại kiểm tra phần tử tồn tại thay cho `~indexOf` | [📄 `13-...ence.js`](examples/13-vi-du-7-dung-thay-e-check-existence.js) |
+| 8 | Bitwise với số âm — two's complement | Hành vi bitwise với số âm qua two's complement | [📄 `14-...two.js`](examples/14-vi-du-8-bitwise-voi-so-am-two.js) |
+| 9 | Sử dụng trong algorithm — đếm số bit 1 | Đếm số bit 1 trong một số bằng vòng lặp dịch bit | [📄 `15-...em.js`](examples/15-vi-du-9-su-dung-trong-algorithm-em.js) |
+| 10 | Swap hai số không cần biến trung gian | Đổi chỗ hai số bằng XOR không cần biến trung gian | [📄 `16-...can.js`](examples/16-vi-du-10-swap-hai-so-khong-can.js) |
 
 ## 🔬 So sánh với alternatives
 

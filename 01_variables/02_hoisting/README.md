@@ -102,29 +102,14 @@ Mục này gom các tình huống hoisting phát huy tác dụng — đọc đ�
 
 Mục này là phòng tập 6 ví dụ: từ var vs let đến thực nghiệm trong DevTools — làm tuần tự để "nhìn thấy" hoisting bằng mắt.
 
-### Ví dụ 1: var vs let hoisting difference
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-var-vs-let-hoisting-difference.js`](examples/06-vi-du-1-var-vs-let-hoisting-difference.js)
-
-### Ví dụ 2: Function declaration vs function expression hoisting
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-function-declaration-vs-function-expression.js`](examples/07-vi-du-2-function-declaration-vs-function-expression.js)
-
-### Ví dụ 3: TDZ trong block scope
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-tdz-trong-block-scope.js`](examples/08-vi-du-3-tdz-trong-block-scope.js)
-
-### Ví dụ 4: Closure + hoisting
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-closure-hoisting.js`](examples/09-vi-du-4-closure-hoisting.js)
-
-### Ví dụ 5: Class TDZ — class cũng có TDZ như let/const
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-class-tdz-class-cung-co.js`](examples/10-vi-du-5-class-tdz-class-cung-co.js)
-
-### Ví dụ 6: Thực nghiệm hoisting trong devtools
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-thuc-nghiem-hoisting-trong-devtools.js`](examples/11-vi-du-6-thuc-nghiem-hoisting-trong-devtools.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | var vs let hoisting difference | undefined im lặng vs ReferenceError | [📄 `06-...ence.js`](examples/06-vi-du-1-var-vs-let-hoisting-difference.js) |
+| 2 | Function declaration vs function expression hoisting | Loại nào được kéo lên trọn vẹn | [📄 `07-...ion.js`](examples/07-vi-du-2-function-declaration-vs-function-expression.js) |
+| 3 | TDZ trong block scope | Vùng chết tạm thời thực chiến | [📄 `08-...cope.js`](examples/08-vi-du-3-tdz-trong-block-scope.js) |
+| 4 | Closure + hoisting | Hoisting bên trong closure | [📄 `09-...ting.js`](examples/09-vi-du-4-closure-hoisting.js) |
+| 5 | Class TDZ — class cũng có TDZ như let/const | new trước khai báo class | [📄 `10-...co.js`](examples/10-vi-du-5-class-tdz-class-cung-co.js) |
+| 6 | Thực nghiệm hoisting trong devtools | Nhìn thấy hoisting bằng mắt | [📄 `11-...ools.js`](examples/11-vi-du-6-thuc-nghiem-hoisting-trong-devtools.js) |
 
 ## 🔬 So sánh với alternatives
 

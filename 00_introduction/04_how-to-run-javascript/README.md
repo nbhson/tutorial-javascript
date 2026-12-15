@@ -154,29 +154,13 @@ Mục này gom các tình huống đời thực nên chọn cách chèn nào —
 
 Mục này là phòng tập 5 ví dụ: từ cách chuẩn hiện đại đến debug script lỗi — làm tuần tự để luyện phản xạ chọn cách chèn.
 
-### Ví dụ 1: Cách chuẩn hiện đại (defer + external file)
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-cach-chuan-hien-ai-defer.html`](examples/05-vi-du-1-cach-chuan-hien-ai-defer.html)
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-cach-chuan-hien-ai-defer.js`](examples/06-vi-du-1-cach-chuan-hien-ai-defer.js)
-
-### Ví dụ 2: So sánh defer vs async
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-so-sanh-defer-vs-async.html`](examples/07-vi-du-2-so-sanh-defer-vs-async.html)
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-so-sanh-defer-vs-async.js`](examples/08-vi-du-2-so-sanh-defer-vs-async.js)
-
-### Ví dụ 3: Inline script cuối body (acceptable cho script nhỏ)
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-inline-script-cuoi-body-acceptable.html`](examples/09-vi-du-3-inline-script-cuoi-body-acceptable.html)
-
-### Ví dụ 4: Quan sát browser caching trong DevTools
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-quan-sat-browser-caching-trong.js`](examples/10-vi-du-4-quan-sat-browser-caching-trong.js)
-
-### Ví dụ 5: Error handling — debug script lỗi
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-error-handling-debug-script-loi.js`](examples/11-vi-du-5-error-handling-debug-script-loi.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cách chuẩn hiện đại (defer + external file) | Best practice đặt script | [📄 `05-...defer.html`](examples/05-vi-du-1-cach-chuan-hien-ai-defer.html) · [📄 `06-...defer.js`](examples/06-vi-du-1-cach-chuan-hien-ai-defer.js) |
+| 2 | So sánh defer vs async | Hai chế độ tải script | [📄 `07-...async.html`](examples/07-vi-du-2-so-sanh-defer-vs-async.html) · [📄 `08-...async.js`](examples/08-vi-du-2-so-sanh-defer-vs-async.js) |
+| 3 | Inline script cuối body | Chấp nhận được cho script nhỏ | [📄 `09-...body.html`](examples/09-vi-du-3-inline-script-cuoi-body-acceptable.html) |
+| 4 | Quan sát browser caching trong DevTools | Xem cache hoạt động thực tế | [📄 `10-...trong.js`](examples/10-vi-du-4-quan-sat-browser-caching-trong.js) |
+| 5 | Error handling — debug script lỗi | Quy trình truy lỗi script | [📄 `11-...loi.js`](examples/11-vi-du-5-error-handling-debug-script-loi.js) |
 
 ## 🔬 So sánh với alternatives
 

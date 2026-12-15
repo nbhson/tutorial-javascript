@@ -56,26 +56,13 @@ Mục này tóm lại vì sao dùng `this` trong event handler thuận tiện �
 
 Mục này là "bản đồ mìn" của `this` trong event handler — đọc để biết arrow function, inline handler và bubbling làm "chìa khóa" đổi tay lúc nào.
 
-### Bẫy 1: Arrow function trong event handler — `this` sai
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-arrow-function-trong-event-handler-this.js`](examples/02-bay-1-arrow-function-trong-event-handler-this.js)
-
-### Bẫy 2: Method của object làm handler — mất context nếu không bind
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-method-cua-object-lam-handler-mat.js`](examples/03-bay-2-method-cua-object-lam-handler-mat.js)
-
-### Bẫy 3: `this` trong bubbling phase
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-this-trong-bubbling-phase.js`](examples/04-bay-3-this-trong-bubbling-phase.js)
-
-### Bẫy 4: Inline handler `onclick="..."` — `this` là global
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-inline-handler-onclick-this-la-global.html`](examples/05-bay-4-inline-handler-onclick-this-la-global.html)
-> 📄 **Code ví dụ:** [`examples/06-bay-4-inline-handler-onclick-this-la-global.js`](examples/06-bay-4-inline-handler-onclick-this-la-global.js)
-
-### Bẫy 5: `removeEventListener` cần cùng function reference
-
-> 📄 **Code ví dụ:** [`examples/07-bay-5-removeeventlistener-can-cung-function-reference.js`](examples/07-bay-5-removeeventlistener-can-cung-function-reference.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | Arrow function trong event handler | `this` sai — kế thừa scope ngoài, không phải element | Dùng function thường khi cần element — [📄 `02-...his.js`](examples/02-bay-1-arrow-function-trong-event-handler-this.js) |
+| 2 | Method của object làm handler | Mất context nếu không bind — `this` thành element | Bind method hoặc dùng arrow closure — [📄 `03-...mat.js`](examples/03-bay-2-method-cua-object-lam-handler-mat.js) |
+| 3 | `this` trong bubbling phase | `this` trỏ element có listener, không phải element gốc bị click | Phân biệt `this` / `event.target` / `event.currentTarget` — [📄 `04-...ase.js`](examples/04-bay-3-this-trong-bubbling-phase.js) |
+| 4 | Inline handler `onclick="..."` | `this` là global, không phải element | Không dùng inline handler; gán qua `addEventListener` — [📄 `05-...bal.html`](examples/05-bay-4-inline-handler-onclick-this-la-global.html), [📄 `06-...bal.js`](examples/06-bay-4-inline-handler-onclick-this-la-global.js) |
+| 5 | `removeEventListener` cần cùng function reference | Gán function mới (kể cả arrow) sẽ không remove được listener cũ | Lưu reference function ban đầu để remove đúng — [📄 `07-...nce.js`](examples/07-bay-5-removeeventlistener-can-cung-function-reference.js) |
 
 > **Tóm gọn 1 câu:** Bẫy nhiều nhất là arrow function (từ chối nhận element) và inline handler (`this` nhảy về global) — nhớ quy tắc: cần element thì dùng function thường.
 
@@ -96,29 +83,14 @@ Mục này là thực đơn tình huống — những thao tác UI quen thuộc 
 
 Mục này gồm 6 ví dụ đi từ cơ bản đến nâng cao — đọc code theo thứ tự là thấy được cả phần "đúng tay" lẫn phần bind cho object method.
 
-### Ví dụ 1: Basic event handler với `this`
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-event-handler-voi-this.js`](examples/08-vi-du-1-basic-event-handler-voi-this.js)
-
-### Ví dụ 2: Real DOM — function thường vs arrow
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-real-dom-function-thuong-vs.js`](examples/09-vi-du-2-real-dom-function-thuong-vs.js)
-
-### Ví dụ 3: Event delegation — một listener xử lý nhiều phần tử
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-event-delegation-mot-listener-xu.js`](examples/10-vi-du-3-event-delegation-mot-listener-xu.js)
-
-### Ví dụ 4: Object method + bind cho event handler
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-object-method-bind-cho-event.js`](examples/11-vi-du-4-object-method-bind-cho-event.js)
-
-### Ví dụ 5: Multiple listeners với khác `this`
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-multiple-listeners-voi-khac-this.js`](examples/12-vi-du-5-multiple-listeners-voi-khac-this.js)
-
-### Ví dụ 6: Form handler — lấy `this.value`
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-form-handler-lay-this-value.js`](examples/13-vi-du-6-form-handler-lay-this-value.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic event handler với `this` | Handler cơ bản: `this` trỏ đúng element kích hoạt sự kiện | [📄 `08-...his.js`](examples/08-vi-du-1-basic-event-handler-voi-this.js) |
+| 2 | Real DOM — function thường vs arrow | So sánh trên DOM thật: function thường nhận element, arrow thì không | [📄 `09-...vs.js`](examples/09-vi-du-2-real-dom-function-thuong-vs.js) |
+| 3 | Event delegation — một listener xử lý nhiều phần tử | Một listener trên container, `this` xác định phần tử được click | [📄 `10-...xu.js`](examples/10-vi-du-3-event-delegation-mot-listener-xu.js) |
+| 4 | Object method + bind cho event handler | Dùng method của object làm handler và bind để giữ context | [📄 `11-...ent.js`](examples/11-vi-du-4-object-method-bind-cho-event.js) |
+| 5 | Multiple listeners với khác `this` | Nhiều listener trên cùng element, mỗi handler có `this` khác nhau | [📄 `12-...his.js`](examples/12-vi-du-5-multiple-listeners-voi-khac-this.js) |
+| 6 | Form handler — lấy `this.value` | Handler form: đọc `this.value` trực tiếp trên input | [📄 `13-...ue.js`](examples/13-vi-du-6-form-handler-lay-this-value.js) |
 
 > **Tóm gọn 1 câu:** Từ toggle class đến form handler — mỗi ví dụ là một lần kiểm chứng "chìa khóa đang cầm trong tay ai".
 

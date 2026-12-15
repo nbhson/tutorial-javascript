@@ -101,25 +101,13 @@ Mục này gom các việc đời thực nên nhớ đến prototype — đọc 
 
 Mục này là phòng tập 5 ví dụ: từ tạo object rỗng đến nhận ra `class` ES6 cũng chỉ là prototype — làm tuần tự để theo dõi chuỗi hiểu nối tiếp nhau.
 
-### Ví dụ 1: Tạo đối tượng từ object rỗng
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-tao-oi-tuong-tu-object.js`](examples/02-vi-du-1-tao-oi-tuong-tu-object.js)
-
-### Ví dụ 2: Object.create — kế thừa tường minh
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-object-create-ke-thua-tuong.js`](examples/03-vi-du-2-object-create-ke-thua-tuong.js)
-
-### Ví dụ 3: Constructor function + prototype (OOP kiểu cũ)
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-constructor-function-prototype-oop-kieu.js`](examples/04-vi-du-3-constructor-function-prototype-oop-kieu.js)
-
-### Ví dụ 4: Kiểm tra prototype chain
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-kiem-tra-prototype-chain.js`](examples/05-vi-du-4-kiem-tra-prototype-chain.js)
-
-### Ví dụ 5: ES6 class — bản chất vẫn là prototype
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-es6-class-ban-chat-van.js`](examples/06-vi-du-5-es6-class-ban-chat-van.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Tạo đối tượng từ object rỗng | Khởi tạo object không kế thừa | [📄 `02-...object.js`](examples/02-vi-du-1-tao-oi-tuong-tu-object.js) |
+| 2 | Object.create — kế thừa tường minh | Chỉ định prototype trực tiếp | [📄 `03-...tuong.js`](examples/03-vi-du-2-object-create-ke-thua-tuong.js) |
+| 3 | Constructor function + prototype (OOP kiểu cũ) | Pattern OOP trước ES6 | [📄 `04-...kieu.js`](examples/04-vi-du-3-constructor-function-prototype-oop-kieu.js) |
+| 4 | Kiểm tra prototype chain | Leo chuỗi prototype thực tế | [📄 `05-...chain.js`](examples/05-vi-du-4-kiem-tra-prototype-chain.js) |
+| 5 | ES6 class — bản chất vẫn là prototype | Syntactic sugar trên prototype | [📄 `06-...van.js`](examples/06-vi-du-5-es6-class-ban-chat-van.js) |
 
 ## 🔬 So sánh với alternatives
 

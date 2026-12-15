@@ -81,25 +81,13 @@ Mục này là "la bàn" — liệt kê các tình huống JSON là lựa chọn
 
 Mục này là "phòng tập" — 5 ví dụ đi từ cơ bản đến các tình huống đời thực (localStorage, circular reference, error handling). Mỗi ví dụ có file code kèm theo để chạy thử.
 
-### Ví dụ 1: Basic parse and stringify
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-basic-parse-and-stringify.js`](examples/03-vi-du-1-basic-parse-and-stringify.js)
-
-### Ví dụ 2: Replacer và Reviver — transform data
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-replacer-va-reviver-transform-data.js`](examples/04-vi-du-2-replacer-va-reviver-transform-data.js)
-
-### Ví dụ 3: localStorage với JSON — pattern hoàn chỉnh
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-localstorage-voi-json-pattern-hoan.js`](examples/05-vi-du-3-localstorage-voi-json-pattern-hoan.js)
-
-### Ví dụ 4: Circular reference — xử lý thế nào
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-circular-reference-xu-ly-the.js`](examples/06-vi-du-4-circular-reference-xu-ly-the.js)
-
-### Ví dụ 5: Error handling khi parse
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-error-handling-khi-parse.js`](examples/07-vi-du-5-error-handling-khi-parse.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic parse and stringify | Nền tảng: chuyển object ↔ JSON string với `JSON.parse`/`stringify` | [📄 `03-...tify.js`](examples/03-vi-du-1-basic-parse-and-stringify.js) |
+| 2 | Replacer và Reviver — transform data | Biến đổi dữ liệu khi stringify/parse bằng replacer & reviver | [📄 `04-...data.js`](examples/04-vi-du-2-replacer-va-reviver-transform-data.js) |
+| 3 | localStorage với JSON — pattern hoàn chỉnh | Pattern lưu/đọc object vào `localStorage` qua JSON string | [📄 `05-...hoan.js`](examples/05-vi-du-3-localstorage-voi-json-pattern-hoan.js) |
+| 4 | Circular reference — xử lý thế nào | Xử lý object tự tham chiếu khi stringify (replacer/flatted) | [📄 `06-...the.js`](examples/06-vi-du-4-circular-reference-xu-ly-the.js) |
+| 5 | Error handling khi parse | Bọc `JSON.parse` trong try/catch để không sập với JSON lỗi | [📄 `07-...arse.js`](examples/07-vi-du-5-error-handling-khi-parse.js) |
 
 ## 🔬 So sánh với alternatives
 

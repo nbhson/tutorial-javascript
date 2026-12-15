@@ -90,21 +90,12 @@ Mục này là "cây phân nhánh" giữa 4 cấu trúc keyed collection — đ�
 
 4 ví dụ đi từ basic usage tới request cache thật — ví dụ 2 (frequency counter) là pattern interview kinh điển.
 
-### Ví dụ 1: Basic usage
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-basic-usage.js`](examples/05-vi-du-1-basic-usage.js)
-
-### Ví dụ 2: Frequency counter pattern
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-frequency-counter-pattern.js`](examples/06-vi-du-2-frequency-counter-pattern.js)
-
-### Ví dụ 3: Iterator with early exit
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-iterator-with-early-exit.js`](examples/07-vi-du-3-iterator-with-early-exit.js)
-
-### Ví dụ 4: Real-world use — request cache
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-real-world-use-request-cache.js`](examples/08-vi-du-4-real-world-use-request-cache.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic usage | Set/get/has/delete — thao tác cơ bản nhất của Map | [📄 `05-...sage.js`](examples/05-vi-du-1-basic-usage.js) |
+| 2 | Frequency counter pattern | Đếm tần suất phần tử bằng Map — pattern interview kinh điển | [📄 `06-...tern.js`](examples/06-vi-du-2-frequency-counter-pattern.js) |
+| 3 | Iterator with early exit | Duyệt Map bằng iterator và dừng sớm khi cần | [📄 `07-...exit.js`](examples/07-vi-du-3-iterator-with-early-exit.js) |
+| 4 | Real-world use — request cache | Cache kết quả request bằng Map để tránh gọi lặp | [📄 `08-...ache.js`](examples/08-vi-du-4-real-world-use-request-cache.js) |
 
 ## 🔗 Liên kết chéo
 

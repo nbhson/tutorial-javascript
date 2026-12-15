@@ -109,25 +109,13 @@ Mục này chuyển lý thuyết sang thực chiến: 7 tình huống đời th�
 
 5 ví dụ dưới đây xếp từ dễ đến khó — mỗi cái là một "bài tập mở rộng" của section phía trên. Chạy thử từng file, đừng chỉ đọc.
 
-### Ví dụ 1: Object literal cơ bản + dot/bracket notation
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-object-literal-co-ban-dot.js`](examples/07-vi-du-1-object-literal-co-ban-dot.js)
-
-### Ví dụ 2: Constructor function + prototype method
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-constructor-function-prototype-method.js`](examples/08-vi-du-2-constructor-function-prototype-method.js)
-
-### Ví dụ 3: Object.create — prototype kế thừa trực tiếp
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-object-create-prototype-ke-thua.js`](examples/09-vi-du-3-object-create-prototype-ke-thua.js)
-
-### Ví dụ 4: Property descriptors
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-property-descriptors.js`](examples/10-vi-du-4-property-descriptors.js)
-
-### Ví dụ 5: Object.keys/values/entries
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-object-keys-values-entries.js`](examples/11-vi-du-5-object-keys-values-entries.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Object literal cơ bản + dot/bracket notation | Tạo object literal và truy cập property bằng cả hai cách | [📄 `07-...dot.js`](examples/07-vi-du-1-object-literal-co-ban-dot.js) |
+| 2 | Constructor function + prototype method | Tạo nhiều instance bằng constructor, method đặt trên prototype | [📄 `08-...hod.js`](examples/08-vi-du-2-constructor-function-prototype-method.js) |
+| 3 | Object.create — prototype kế thừa trực tiếp | Kế thừa prototype trực tiếp không cần constructor | [📄 `09-...hua.js`](examples/09-vi-du-3-object-create-prototype-ke-thua.js) |
+| 4 | Property descriptors | Kiểm soát hành vi property qua descriptors (writable, enumerable...) | [📄 `10-...tors.js`](examples/10-vi-du-4-property-descriptors.js) |
+| 5 | Object.keys/values/entries | Duyệt object bằng các API trích xuất key/value | [📄 `11-...ries.js`](examples/11-vi-du-5-object-keys-values-entries.js) |
 
 ## 🔬 So sánh với alternatives
 

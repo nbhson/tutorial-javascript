@@ -86,25 +86,13 @@ Mục này gom các tình huống hằng ngày mà bạn chọn từ khóa khai 
 
 Mục này là phòng tập 5 ví dụ: từ khai báo cơ bản đến TDZ — làm tuần tự để thấy lý thuyết sống dần.
 
-### Ví dụ 1: Khai báo + khởi tạo + gán lại
-
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-khai-bao-khoi-tao-gan.js`](examples/02-vi-du-1-khai-bao-khoi-tao-gan.js)
-
-### Ví dụ 2: const với object — hiểu rõ "tham chiếu" vs "giá trị"
-
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-const-voi-object-hieu-ro.js`](examples/03-vi-du-2-const-voi-object-hieu-ro.js)
-
-### Ví dụ 3: var vs let — block scope difference
-
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-var-vs-let-block-scope.js`](examples/04-vi-du-3-var-vs-let-block-scope.js)
-
-### Ví dụ 4: Dynamic typing — biến đổi kiểu linh hoạt
-
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-dynamic-typing-bien-oi-kieu.js`](examples/05-vi-du-4-dynamic-typing-bien-oi-kieu.js)
-
-### Ví dụ 5: TDZ — Temporal Dead Zone
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-tdz-temporal-dead-zone.js`](examples/06-vi-du-5-tdz-temporal-dead-zone.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Khai báo + khởi tạo + gán lại | Ba bước cơ bản của biến | [📄 `02-...gan.js`](examples/02-vi-du-1-khai-bao-khoi-tao-gan.js) |
+| 2 | const với object | Hiểu rõ "tham chiếu" vs "giá trị" | [📄 `03-...hieu-ro.js`](examples/03-vi-du-2-const-voi-object-hieu-ro.js) |
+| 3 | var vs let | Khác biệt block scope | [📄 `04-...scope.js`](examples/04-vi-du-3-var-vs-let-block-scope.js) |
+| 4 | Dynamic typing | Biến đổi kiểu linh hoạt | [📄 `05-...oi-kieu.js`](examples/05-vi-du-4-dynamic-typing-bien-oi-kieu.js) |
+| 5 | TDZ — Temporal Dead Zone | Khoảng "chết" trước khai báo | [📄 `06-...zone.js`](examples/06-vi-du-5-tdz-temporal-dead-zone.js) |
 
 ## 🔬 So sánh với alternatives
 
