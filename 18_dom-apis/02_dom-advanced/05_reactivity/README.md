@@ -74,14 +74,16 @@ Mục này tóm lợi ích của reactivity: UI luôn khớp state mà bạn kh�
 
 Mục này cảnh báo: "tự động" không có nghĩa là "miễn phí" — Proxy có overhead, có chỗ không trap được, và debug còn khó hơn thao tác tay.
 
-1. **Proxy có overhead nhỏ** mỗi lần truy cập và `set` phải `return true` (nếu `false` → gán coi như thất bại).
-2. **`Array` qua Proxy cũng bắt được nhưng cần xử lý riêng** (chỉ số, push) — dễ bỏ sót.
-3. **Reactivity không miễn phí** — việc re-render quá rộng (diff cả cây) vẫn tốn chi phí ở app lớn.
-4. **Khó gỡ lỗi** khi "tự cập nhật" vô hình trung — cần tooling như Vue devtools để nhìn nguồn.
-5. **Đừng nhầm reactivity "tự cập nhật" với hiệu năng tự nhiên** — vẫn phải tối ưu đúng chỗ.
-6. **Proxy không work với primitive direct** — phải wrap trong object: `new Proxy({ value: 0 }, ...)` not `new Proxy(0, ...)`.
-7. **Nested object requires deep proxy** — proxy chỉ trap ở top-level, nested object cần recursive proxy.
-8. **Serialization issues** — `JSON.stringify(proxy)` không stringify trap properly — cần `.toJSON()` method.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Proxy có overhead nhỏ** mỗi lần truy cập | Mỗi lần access/set qua Proxy tốn overhead; quên `return true` khiến gán thất bại âm thầm | Luôn `return true` trong trap `set`; tránh dùng Proxy trong hot loop |
+| 2 | **`Array` qua Proxy cũng bắt được nhưng cần xử lý riêng** (chỉ số, push) | Thao tác array (chỉ số, push) qua Proxy cần xử lý riêng — dễ bỏ sót | Xử lý explicit case chỉ số/push; test kỹ thao tác array qua proxy |
+| 3 | **Reactivity không miễn phí** | Re-render quá rộng (diff cả cây) vẫn tốn chi phí ở app lớn | Giữ re-render hẹp — chỉ update DOM phụ thuộc dữ liệu vừa đổi |
+| 4 | **Khó gỡ lỗi** khi "tự cập nhật" vô hình trung | Updates implicit khó trace ngược về nguồn thay đổi | Dùng tooling như Vue devtools; log state change trong trap |
+| 5 | **Đừng nhầm reactivity "tự cập nhật" với hiệu năng tự nhiên** | "Tự động" không có nghĩa là nhanh miễn phí — vẫn phải tối ưu đúng chỗ | Profile trước khi tối ưu; tránh Proxy trong vòng lặp nặng |
+| 6 | **Proxy không work với primitive direct** | `new Proxy(0, ...)` không work — Proxy chỉ wrap được object | Wrap primitive trong object: `new Proxy({ value: 0 }, ...)` |
+| 7 | **Nested object requires deep proxy** | Proxy chỉ trap ở top-level — nested object không fire trap | Tạo deep proxy đệ quy cho object lồng nhau; lưu ý chi phí |
+| 8 | **Serialization issues** | `JSON.stringify(proxy)` không stringify trap properly | Thêm method `.toJSON()`, hoặc stringify target gốc |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của Proxy reactivity là "ma thuật vô hình": cập nhật tự chạy thì lỗi cũng tự chạy âm thầm — nhớ `return true` trong trap và wrap primitive trong object.
 
@@ -102,29 +104,16 @@ Mục này chỉ ra các tình huống reactivity đáng giá: nhiều state li�
 
 Mục này gồm tám ví dụ từ counter cơ bản đến form state và so sánh với Virtual DOM — đọc theo thứ tự để thấy Proxy "gác cổng" cho mọi loại dữ liệu.
 
-### Ví dụ 1: Reactive counter cơ bản
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-reactive-counter-co-ban.js`](examples/04-vi-du-1-reactive-counter-co-ban.js)
-
-### Ví dụ 2: Multi-target reactive state
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-multi-target-reactive-state.js`](examples/05-vi-du-2-multi-target-reactive-state.js)
-
-### Ví dụ 3: Validation via proxy set trap
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-validation-via-proxy-set-trap.js`](examples/06-vi-du-3-validation-via-proxy-set-trap.js)
-
-### Ví dụ 4: Computed property proxy
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-computed-property-proxy.js`](examples/07-vi-du-4-computed-property-proxy.js)
-
-### Ví dụ 5: Observable pattern với Proxy
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-observable-pattern-voi-proxy.js`](examples/08-vi-du-5-observable-pattern-voi-proxy.js)
-
-### Ví dụ 6: Reactive list
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-reactive-list.js`](examples/09-vi-du-6-reactive-list.js)
-
-### Ví dụ 7: Form reactive state
-> 📄 **Code ví dụ:** [`examples/10-vi-du-7-form-reactive-state.js`](examples/10-vi-du-7-form-reactive-state.js)
-
-### Ví dụ 8: So sánh với Virtual DOM approach
-> 📄 **Code ví dụ:** [`examples/11-vi-du-8-so-sanh-voi-virtual-dom.js`](examples/11-vi-du-8-so-sanh-voi-virtual-dom.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Reactive counter cơ bản | Trap `set` trên Proxy — `state.count += 1` tự cập nhật UI | [📄 `04-...ban.js`](examples/04-vi-du-1-reactive-counter-co-ban.js) |
+| 2 | Multi-target reactive state | Một state cập nhật nhiều phần tử DOM cùng lúc | [📄 `05-...state.js`](examples/05-vi-du-2-multi-target-reactive-state.js) |
+| 3 | Validation via proxy set trap | Trap `set` validate email/password, throw khi sai | [📄 `06-...trap.js`](examples/06-vi-du-3-validation-via-proxy-set-trap.js) |
+| 4 | Computed property proxy | Trap `get` trả `fullName`/`isAdult` tính từ fields gốc | [📄 `07-...proxy.js`](examples/07-vi-du-4-computed-property-proxy.js) |
+| 5 | Observable pattern với Proxy | `subscribe` + trap `set` thông báo key/value đổi cho subscribers | [📄 `08-...proxy.js`](examples/08-vi-du-5-observable-pattern-voi-proxy.js) |
+| 6 | Reactive list | Gán `items` array mới → trap tự render lại `<ul>` | [📄 `09-...list.js`](examples/09-vi-du-6-reactive-list.js) |
+| 7 | Form reactive state | Trap `set` validate username/email, cập nhật error display | [📄 `10-...state.js`](examples/10-vi-du-7-form-reactive-state.js) |
+| 8 | So sánh với Virtual DOM approach | Proxy: 1 DOM operation vs VDOM: create VNode → diff → patch | [📄 `11-...dom.js`](examples/11-vi-du-8-so-sanh-voi-virtual-dom.js) |
 
 ## 🔬 So sánh với alternatives
 

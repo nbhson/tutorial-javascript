@@ -69,12 +69,14 @@ Mục này hướng dẫn cách quan sát GC đang làm việc qua DevTools và 
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. GC **tự động, không thể điều khiển trực tiếp** — `gc()` chỉ chạy khi có cờ đặc biệt (`--expose-gc`). Không có standard API.
-2. **Trễ và không tức thời** — memory giảm sau vài giây (thường khi rảnh), hoặc chờ "Take Heap Snapshot" mới thấy rõ. Đừng đoán timing.
-3. `performance.memory` **không tiêu chuẩn** — Firefox/Safari không có API này. Code phụ thuộc sẽ break trên các browser khác.
-4. Chính GC cũng **tốn CPU** — cấp phát rác nhiều (allocation spawn trong loops) làm giật màn hình (GC pause) → cần hạn chế tạo object thừa.
-5. **Detached DOM leak** — node bị `remove()` khỏi DOM nhưng JS vẫn giữ reference → GC không dọn được.
-6. **Closure capture** — hàm inner giữ biến scope cha → biến không bị GC dù function scope đã kết thúc.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **GC tự động, không thể điều khiển trực tiếp** | Không gọi GC được trực tiếp — `gc()` chỉ chạy với cờ `--expose-gc`, không có API chuẩn | Thay vì ép GC, viết code ít sinh rác; dùng DevTools khi cần quan sát |
+| 2 | **Trễ và không tức thời** | Memory không giảm ngay khi cắt reference — chờ vài giây hoặc đến heap snapshot | Đừng đoán timing GC; đo bằng heap snapshot hoặc `performance.memory` |
+| 3 | **`performance.memory` không tiêu chuẩn** | Chỉ Chrome có API này — code phụ thuộc break trên Firefox/Safari | Feature-detect trước khi dùng; fallback `v8.getHeapStatistics()` khi ở Node |
+| 4 | **Chính GC cũng tốn CPU** | Tạo nhiều rác object trong loop gây GC pause — giật UI | Giảm cấp phát object trong hot path; dùng typed array hoặc object pooling |
+| 5 | **Detached DOM leak** | Node đã `remove()` khỏi DOM nhưng JS còn giữ reference — GC không dọn | Cắt hết reference (listener, closure, cache) khi gỡ node khỏi DOM |
+| 6 | **Closure capture** | Hàm inner giữ biến scope cha — biến không bị GC dù function scope đã kết thúc | Không closure giữ dữ liệu lớn không cần; giải phóng reference khi dùng xong |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -88,29 +90,16 @@ Mục này hướng dẫn cách quan sát GC đang làm việc qua DevTools và 
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Basic reference — hiểu reachability
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-basic-reference-hieu-reachability.js`](examples/07-vi-du-1-basic-reference-hieu-reachability.js)
-
-### Ví dụ 2: Circular reference — Mark & Sweep xử lý được
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-circular-reference-mark-sweep-xu.js`](examples/08-vi-du-2-circular-reference-mark-sweep-xu.js)
-
-### Ví dụ 3: Scope tự cleanup (không cần null)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-scope-tu-cleanup-khong-can.js`](examples/09-vi-du-3-scope-tu-cleanup-khong-can.js)
-
-### Ví dụ 4: WeakMap — cache tự GC
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-weakmap-cache-tu-gc.js`](examples/10-vi-du-4-weakmap-cache-tu-gc.js)
-
-### Ví dụ 5: Leak qua closure — hiểu cơ chế
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-leak-qua-closure-hieu-co.js`](examples/11-vi-du-5-leak-qua-closure-hieu-co.js)
-
-### Ví dụ 6: Object pooling — giảm GC pressure
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-object-pooling-giam-gc-pressure.js`](examples/12-vi-du-6-object-pooling-giam-gc-pressure.js)
-
-### Ví dụ 7: Monitor heap trong loop
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-monitor-heap-trong-loop.js`](examples/13-vi-du-7-monitor-heap-trong-loop.js)
-
-### Ví dụ 8: Detached DOM detection
-> 📄 **Code ví dụ:** [`examples/14-vi-du-8-detached-dom-detection.js`](examples/14-vi-du-8-detached-dom-detection.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic reference — hiểu reachability | Hai tham chiếu cùng object — chỉ GC khi cả hai cắt | [📄 `07-...reachability.js`](examples/07-vi-du-1-basic-reference-hieu-reachability.js) |
+| 2 | Circular reference — Mark & Sweep xử lý được | Vòng a↔b — Mark & Sweep thu hồi, reference counting thì không | [📄 `08-...xu.js`](examples/08-vi-du-2-circular-reference-mark-sweep-xu.js) |
+| 3 | Scope tự cleanup (không cần null) | Biến cục bộ tự unreachable khi hàm return — không cần gán null | [📄 `09-...can.js`](examples/09-vi-du-3-scope-tu-cleanup-khong-can.js) |
+| 4 | WeakMap — cache tự GC | Cache theo DOM element — entry tự GC khi element gone | [📄 `10-...gc.js`](examples/10-vi-du-4-weakmap-cache-tu-gc.js) |
+| 5 | Leak qua closure — hiểu cơ chế | Closure giữ buffer 10MB — handler sống là buffer sống | [📄 `11-...co.js`](examples/11-vi-du-5-leak-qua-closure-hieu-co.js) |
+| 6 | Object pooling — giảm GC pressure | Tái sử dụng object qua pool thay vì alloc liên tục | [📄 `12-...pressure.js`](examples/12-vi-du-6-object-pooling-giam-gc-pressure.js) |
+| 7 | Monitor heap trong loop | Đo heap trước/sau vòng lặp cấp phát lớn bằng `performance.memory` | [📄 `13-...loop.js`](examples/13-vi-du-7-monitor-heap-trong-loop.js) |
+| 8 | Detached DOM detection | Tạo node detached rồi giữ reference — phát hiện qua heap snapshot | [📄 `14-...detection.js`](examples/14-vi-du-8-detached-dom-detection.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -61,27 +61,15 @@ Mục này nói về lợi thế của promise so với callback thuần. Đọc
 
 Mục này nói về 5 bẫy của promise. Đọc để tránh unhandled rejection và promise "treo" vĩnh viễn.
 
-### Bẫy 1: Quên `.catch()` — unhandled rejection
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Quên `.catch()` — unhandled rejection** | Promise reject không có `.catch()` → `UnhandledPromiseRejection` — lỗi "mất tích" | Luôn thêm `.catch()` cuối chain, hoặc `try/catch` khi dùng await |
+| 2 | **Promise treo vĩnh viễn (memory leak)** | Không gọi resolve/reject → promise pending mãi, callback không bao giờ chạy | Đảm bảo mọi nhánh đều settle; thêm timeout pattern bằng `Promise.race` |
+| 3 | **Promise chỉ settle một lần — call resolve nhiều lần chỉ lần đầu có effect** | `resolve(2)`, `resolve(3)` sau đó bị ignore — chỉ lần settle đầu được ghi nhận | Xem resolve/reject là sự kiện một lần; không phụ thuộc vào gọi lặp lại |
+| 4 | **Fetch không throw khi HTTP error — phải tự check `response.ok`** | 404 vẫn resolved — `.then` vẫn chạy với `res.status` 404 | Kiểm tra `res.ok` trong `.then` rồi `throw new Error` thủ công |
+| 5 | **`.then()` luôn trả về promise mới — chain không tự động await** | `p1 === p2` là false — mỗi `.then` tạo promise object mới | Hiểu chain nối tiếp qua promise trả về; đừng so sánh reference |
 
-Ví von: promise không `.catch()` như gửi hàng không ghi địa chỉ — khi có sự cố, kiện hàng "mất tích" không ai chịu trách nhiệm.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-1-quen-catch-unhandled-rejection.js`](examples/03-bay-1-quen-catch-unhandled-rejection.js)
-
-### Bẫy 2: Promise treo vĩnh viễn (memory leak)
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-promise-treo-vinh-vien-memory-leak.js`](examples/04-bay-2-promise-treo-vinh-vien-memory-leak.js)
-
-### Bẫy 3: Promise chỉ settle một lần — call resolve nhiều lần chỉ lần đầu có effect
-
-> 📄 **Code ví dụ:** [`examples/05-bay-3-promise-chi-settle-mot-lan-call.js`](examples/05-bay-3-promise-chi-settle-mot-lan-call.js)
-
-### Bẫy 4: Fetch không throw khi HTTP error — phải tự check `response.ok`
-
-> 📄 **Code ví dụ:** [`examples/06-bay-4-fetch-khong-throw-khi-http-error.js`](examples/06-bay-4-fetch-khong-throw-khi-http-error.js)
-
-### Bẫy 5: `.then()` luôn trả về promise mới — chain không tự động await
-
-> 📄 **Code ví dụ:** [`examples/07-bay-5-then-luon-tra-ve-promise-moi.js`](examples/07-bay-5-then-luon-tra-ve-promise-moi.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-quen-catch-unhandled-rejection.js) · [Bẫy 2](examples/04-bay-2-promise-treo-vinh-vien-memory-leak.js) · [Bẫy 3](examples/05-bay-3-promise-chi-settle-mot-lan-call.js) · [Bẫy 4](examples/06-bay-4-fetch-khong-throw-khi-http-error.js) · [Bẫy 5](examples/07-bay-5-then-luon-tra-ve-promise-moi.js)
 
 > **Tóm gọn 1 câu:** Bẫy promise: quên catch lỗi "mất tích", quên settle phiếu treo, và tưởng fetch tự throw khi 404 — cả ba đều chữa được bằng thói quen đúng.
 
@@ -101,29 +89,14 @@ Mục này nói về các tình huống thật của promise. Đọc để thấ
 
 Mục này là "phòng tập" 6 ví dụ từ tạo promise đến Promise.all. Đọc kèm file code để xem "phiếu gửi đồ" vận hành thật.
 
-### Ví dụ 1: Basic promise create and consume
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-promise-create-and-consume.js`](examples/08-vi-du-1-basic-promise-create-and-consume.js)
-
-### Ví dụ 2: Promise with resolve/reject
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-promise-with-resolve-reject.js`](examples/09-vi-du-2-promise-with-resolve-reject.js)
-
-### Ví dụ 3: Promise chain với fetch
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-promise-chain-voi-fetch.js`](examples/10-vi-du-3-promise-chain-voi-fetch.js)
-
-### Ví dụ 4: Promise.finally — cleanup luôn chạy
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-promise-finally-cleanup-luon-chay.js`](examples/11-vi-du-4-promise-finally-cleanup-luon-chay.js)
-
-### Ví dụ 5: Convert callback to promise (wrapping)
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-convert-callback-to-promise-wrapping.js`](examples/12-vi-du-5-convert-callback-to-promise-wrapping.js)
-
-### Ví dụ 6: Promise.all error behavior — fail fast
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-promise-all-error-behavior-fail.js`](examples/13-vi-du-6-promise-all-error-behavior-fail.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic promise create and consume | Wrap `setTimeout` thành promise — chờ 1s rồi `.then` | [📄 `08-...consume.js`](examples/08-vi-du-1-basic-promise-create-and-consume.js) |
+| 2 | Promise with resolve/reject | Resolve/reject theo điều kiện — checkAge 20 được, 15 bị denial | [📄 `09-...reject.js`](examples/09-vi-du-2-promise-with-resolve-reject.js) |
+| 3 | Promise chain với fetch | fetch → check ok → json → log title, có `.catch` | [📄 `10-...fetch.js`](examples/10-vi-du-3-promise-chain-voi-fetch.js) |
+| 4 | Promise.finally — cleanup luôn chạy | `finally` chạy dù thành hay lỗi — tắt isLoading | [📄 `11-...chay.js`](examples/11-vi-du-4-promise-finally-cleanup-luon-chay.js) |
+| 5 | Convert callback to promise (wrapping) | Wrap callback `fs.readFile` thành promise hiện đại | [📄 `12-...wrapping.js`](examples/12-vi-du-5-convert-callback-to-promise-wrapping.js) |
+| 6 | Promise.all error behavior — fail fast | Một promise reject → `Promise.all` reject ngay với lỗi đó | [📄 `13-...fail.js`](examples/13-vi-du-6-promise-all-error-behavior-fail.js) |
 
 ## 🔬 So sánh với alternatives
 

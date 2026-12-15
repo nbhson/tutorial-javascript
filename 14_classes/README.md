@@ -66,25 +66,15 @@ Mục này tổng hợp lý do dùng class — đọc để thấy nó gom bao n
 
 Mục này là "bản đồ mìn" — năm bẫy đều bắt nguồn từ tính chất syntactic sugar của class.
 
-### Bẫy 1: Class không được hoisting — phải khai báo trước khi dùng
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Class không được hoisting — phải khai báo trước khi dùng** | Dùng class trước khai báo → `ReferenceError` (khác function declaration) | Khai báo class trước khi dùng trong code |
+| 2 | **Thân class luôn chạy strict mode** | Strict mode không thể tắt trong class — code sloppy sẽ lỗi | Viết code chuẩn strict mode: khai báo biến, không dùng `with` |
+| 3 | **Method không tự bind `this`** | Tách method khỏi instance (`const fn = btn.click`) làm mất `this` | Dùng `.bind(instance)` hoặc arrow field method khi cần truyền callback |
+| 4 | **`super()` bắt buộc trước `this` trong subclass constructor** | Chạm `this` trước `super()` → `ReferenceError` | Đặt `super()` là statement đầu tiên trong subclass constructor |
+| 5 | **Class methods không tự động bind trong React** | Truyền `this.handleClick` vào `onClick` làm mất `this` — undefined khi gọi | Bind trong constructor hoặc dùng arrow method |
 
-> 📄 **Code ví dụ:** [`examples/05-bay-1-class-khong-uoc-hoisting-phai-khai.js`](examples/05-bay-1-class-khong-uoc-hoisting-phai-khai.js)
-
-### Bẫy 2: Thân class luôn chạy strict mode
-
-> 📄 **Code ví dụ:** [`examples/06-bay-2-than-class-luon-chay-strict-mode.js`](examples/06-bay-2-than-class-luon-chay-strict-mode.js)
-
-### Bẫy 3: Method không tự bind `this`
-
-> 📄 **Code ví dụ:** [`examples/07-bay-3-method-khong-tu-bind-this.js`](examples/07-bay-3-method-khong-tu-bind-this.js)
-
-### Bẫy 4: `super()` bắt buộc trước `this` trong subclass constructor
-
-> 📄 **Code ví dụ:** [`examples/08-bay-4-super-bat-buoc-truoc-this-trong.js`](examples/08-bay-4-super-bat-buoc-truoc-this-trong.js)
-
-### Bẫy 5: Class methods không tự động bind trong React
-
-> 📄 **Code ví dụ:** [`examples/09-bay-5-class-methods-khong-tu-ong-bind.jsx`](examples/09-bay-5-class-methods-khong-tu-ong-bind.jsx)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/05-bay-1-class-khong-uoc-hoisting-phai-khai.js) · [Bẫy 2](examples/06-bay-2-than-class-luon-chay-strict-mode.js) · [Bẫy 3](examples/07-bay-3-method-khong-tu-bind-this.js) · [Bẫy 4](examples/08-bay-4-super-bat-buoc-truoc-this-trong.js) · [Bẫy 5](examples/09-bay-5-class-methods-khong-tu-ong-bind.jsx)
 
 > **Tóm gọn 1 câu:** Không hoisting, strict mode ngầm, `this` không tự gắn — ba tính chất "lặng lẽ" này là nguồn gốc của mọi bẫy class.
 
@@ -105,33 +95,15 @@ Mục này chỉ chỗ nào class tỏa sáng — quy tắc ngón tay: cần "kh
 
 Mục này là "phòng tập" 7 ví dụ — từ class cơ bản đến mixin và pattern giả abstract.
 
-### Ví dụ 1: Basic class
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-basic-class.js`](examples/10-vi-du-1-basic-class.js)
-
-### Ví dụ 2: Class với getter/setter
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-class-voi-getter-setter.js`](examples/11-vi-du-2-class-voi-getter-setter.js)
-
-### Ví dụ 3: Static methods và fields
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-static-methods-va-fields.js`](examples/12-vi-du-3-static-methods-va-fields.js)
-
-### Ví dụ 4: Private fields encapsulation
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-private-fields-encapsulation.js`](examples/13-vi-du-4-private-fields-encapsulation.js)
-
-### Ví dụ 5: Class với array of instances
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-class-voi-array-of-instances.js`](examples/14-vi-du-5-class-voi-array-of-instances.js)
-
-### Ví dụ 6: Mixin pattern với class
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-mixin-pattern-voi-class.js`](examples/15-vi-du-6-mixin-pattern-voi-class.js)
-
-### Ví dụ 7: Abstract-like class pattern
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-abstract-like-class-pattern.js`](examples/16-vi-du-7-abstract-like-class-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic class | Animal/Dog kế thừa — override `speak()` gọi `super.speak()` | [📄 `10-...class.js`](examples/10-vi-du-1-basic-class.js) |
+| 2 | Class với getter/setter | BankAccount: private field + getter, validate deposit/withdraw | [📄 `11-...setter.js`](examples/11-vi-du-2-class-voi-getter-setter.js) |
+| 3 | Static methods và fields | Static counter `count` với `increment()`/`reset()` gọi qua class | [📄 `12-...fields.js`](examples/12-vi-du-3-static-methods-va-fields.js) |
+| 4 | Private fields encapsulation | SecureStorage: `#data`, `#encryptionKey`, private encrypt/decrypt | [📄 `13-...encapsulation.js`](examples/13-vi-du-4-private-fields-encapsulation.js) |
+| 5 | Class với array of instances | Mảng static `all` gom mọi instance — `count()` trả số lượng | [📄 `14-...instances.js`](examples/14-vi-du-5-class-voi-array-of-instances.js) |
+| 6 | Mixin pattern với class | Mixin Flyable/Swimmable gắn vào prototype bằng `Object.assign` | [📄 `15-...class.js`](examples/15-vi-du-6-mixin-pattern-voi-class.js) |
+| 7 | Abstract-like class pattern | `new.target` cấm khởi tạo trực tiếp — subclass phải triển khai `area()` | [📄 `16-...pattern.js`](examples/16-vi-du-7-abstract-like-class-pattern.js) |
 
 ## 🔬 So sánh với alternatives
 

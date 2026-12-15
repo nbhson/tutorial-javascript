@@ -86,31 +86,16 @@ Mục này nói về lợi ích của bất đồng bộ. Đọc để hiểu v�
 
 Mục này nói về 6 bẫy của lập trình bất đồng bộ. Đọc để không bị bất ngờ khi kết quả "đến không đúng lúc".
 
-### Bẫy 1: Kết quả in ra không theo thứ tự khai báo
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Kết quả in ra không theo thứ tự khai báo** | `fetch` là async — callback vào microtask queue nên "Data" đến sau "End", không nằm giữa | Đừng suy kết quả theo thứ tự khai báo; chờ kết quả bằng `.then()`/`await` |
+| 2 | **Code đồng bộ đơn giản nhưng nguy hiểm khi tác vụ lâu** | Lời gọi blocking (sync XHR) đóng băng browser — UI đơ đến khi xong | Dùng bản async (fetch, async API) cho mọi tác vụ mạng/I/O |
+| 3 | **Callback hell — code lồng nhau thành kim tự tháp** | Callback lồng nhiều cấp — pyramid of doom, khó đọc, debug, test | Refactor sang promise chain hoặc async/await cho phẳng code |
+| 4 | **`await` chỉ dùng được trong hàm `async`** | Đặt `await` ngoài hàm async → `SyntaxError` | Bọc code trong `async function` hoặc async IIFE |
+| 5 | **Async function luôn trả về Promise** | Nhận về `Promise { 'hello' }` chứ không phải giá trị thô | Lấy giá trị bằng `await` hoặc `.then()` |
+| 6 | **Race condition — thứ tự không đảm bảo** | Hai fetch chạy song song — thứ tự log phụ thuộc network latency, không chắc | Kiểm soát thứ tự bằng `Promise.all`/`await` hoặc logic nối tiếp |
 
-Ví von: async giống gửi thư — bạn gửi thư A trước, nhưng thư A đi máy bay, thư B đi tàu hỏa... không chắc thư nào đến trước, dù thứ tự gửi rõ ràng.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-ket-qua-in-ra-khong-theo.js`](examples/01-bay-1-ket-qua-in-ra-khong-theo.js)
-
-### Bẫy 2: Code đồng bộ đơn giản nhưng nguy hiểm khi tác vụ lâu
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-code-ong-bo-on-gian-nhung.js`](examples/02-bay-2-code-ong-bo-on-gian-nhung.js)
-
-### Bẫy 3: Callback hell — code lồng nhau thành kim tự tháp
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-callback-hell-code-long-nhau-thanh.js`](examples/03-bay-3-callback-hell-code-long-nhau-thanh.js)
-
-### Bẫy 4: `await` chỉ dùng được trong hàm `async`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-await-chi-dung-uoc-trong-ham.js`](examples/04-bay-4-await-chi-dung-uoc-trong-ham.js)
-
-### Bẫy 5: Async function luôn trả về Promise
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-async-function-luon-tra-ve-promise.js`](examples/05-bay-5-async-function-luon-tra-ve-promise.js)
-
-### Bẫy 6: Race condition — thứ tự không đảm bảo
-
-> 📄 **Code ví dụ:** [`examples/06-bay-6-race-condition-thu-tu-khong-am.js`](examples/06-bay-6-race-condition-thu-tu-khong-am.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-ket-qua-in-ra-khong-theo.js) · [Bẫy 2](examples/02-bay-2-code-ong-bo-on-gian-nhung.js) · [Bẫy 3](examples/03-bay-3-callback-hell-code-long-nhau-thanh.js) · [Bẫy 4](examples/04-bay-4-await-chi-dung-uoc-trong-ham.js) · [Bẫy 5](examples/05-bay-5-async-function-luon-tra-ve-promise.js) · [Bẫy 6](examples/06-bay-6-race-condition-thu-tu-khong-am.js)
 
 > **Tóm gọn 1 câu:** Bẫy async: thứ tự không chắc (race), lỗi lọt lưới (unhandled rejection), và callback lồng như kim tự tháp — cả ba đều chữa được bằng promise/await.
 
@@ -133,37 +118,16 @@ Mục này nói về các tình huống thật cần async. Đọc để biết 
 
 Mục này là "phòng tập" 8 ví dụ từ sync thuần đến debounce. Đọc kèm file code và tự chạy console để "nhìn thấy" thứ tự bất đồng bộ.
 
-### Ví dụ 1: Synchronous — chạy tuần tự
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-synchronous-chay-tuan-tu.js`](examples/07-vi-du-1-synchronous-chay-tuan-tu.js)
-
-### Ví dụ 2: Asynchronous với Promise — kết quả đến sau
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-asynchronous-voi-promise-ket-qua.js`](examples/08-vi-du-2-asynchronous-voi-promise-ket-qua.js)
-
-### Ví dụ 3: Asynchronous với setTimeout — macrotask
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-asynchronous-voi-settimeout-macrotask.js`](examples/09-vi-du-3-asynchronous-voi-settimeout-macrotask.js)
-
-### Ví dụ 4: Async/await — đọc như synchronous
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-async-await-oc-nhu-synchronous.js`](examples/10-vi-du-4-async-await-oc-nhu-synchronous.js)
-
-### Ví dụ 5: Parallel async operations — Promise.all
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-parallel-async-operations-promise-all.js`](examples/11-vi-du-5-parallel-async-operations-promise-all.js)
-
-### Ví dụ 6: So sánh sequential vs parallel
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-so-sanh-sequential-vs-parallel.js`](examples/12-vi-du-6-so-sanh-sequential-vs-parallel.js)
-
-### Ví dụ 7: Event handler — async tự nhiên
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-event-handler-async-tu-nhien.js`](examples/13-vi-du-7-event-handler-async-tu-nhien.js)
-
-### Ví dụ 8: Debounce pattern — async utility
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-8-debounce-pattern-async-utility.js`](examples/14-vi-du-8-debounce-pattern-async-utility.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Synchronous — chạy tuần tự | Mỗi dòng xong mới đến dòng sau — thứ tự dễ dự đoán | [📄 `07-...tu.js`](examples/07-vi-du-1-synchronous-chay-tuan-tu.js) |
+| 2 | Asynchronous với Promise — kết quả đến sau | `fetch` không chặn; kết quả đến sau sync code qua `.then()` | [📄 `08-...qua.js`](examples/08-vi-du-2-asynchronous-voi-promise-ket-qua.js) |
+| 3 | Asynchronous với setTimeout — macrotask | Timer là macrotask — chạy sau toàn bộ microtask | [📄 `09-...macrotask.js`](examples/09-vi-du-3-asynchronous-voi-settimeout-macrotask.js) |
+| 4 | Async/await — đọc như synchronous | Code trông như sync nhưng thực chất vẫn async, không chặn | [📄 `10-...synchronous.js`](examples/10-vi-du-4-async-await-oc-nhu-synchronous.js) |
+| 5 | Parallel async operations — Promise.all | 3 request độc lập chạy song song, chờ tất cả rồi render | [📄 `11-...all.js`](examples/11-vi-du-5-parallel-async-operations-promise-all.js) |
+| 6 | So sánh sequential vs parallel | Sequential 6s vs parallel 3s — `Promise.all` tiết kiệm thời gian | [📄 `12-...parallel.js`](examples/12-vi-du-6-so-sanh-sequential-vs-parallel.js) |
+| 7 | Event handler — async tự nhiên | `await` trong handler không chặn — user vẫn click tiếp | [📄 `13-...nhien.js`](examples/13-vi-du-7-event-handler-async-tu-nhien.js) |
+| 8 | Debounce pattern — async utility | Hủy timer cũ, chỉ gọi fn sau keystroke cuối — search không spam | [📄 `14-...utility.js`](examples/14-vi-du-8-debounce-pattern-async-utility.js) |
 
 ## 🔬 So sánh với alternatives
 

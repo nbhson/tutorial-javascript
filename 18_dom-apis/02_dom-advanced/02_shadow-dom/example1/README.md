@@ -56,12 +56,14 @@ Mục này tóm lợi ích cốt lõi của encapsulation — đọc để hiể
 
 Mục này nhắc bạn không đặt niềm tin sai chỗ: `closed` không phải khóa bảo mật, và query từ ngoài không vào được shadow.
 
-1. **`closed` không tuyệt đối** — vẫn có thể leak qua `inspect()` DevTools. Đừng dựa vào closed mode cho security.
-2. **Shadow DOM không share CSS variables từ host** trừ khi define `:host` — CSS custom properties vẫn inherited.
-3. **Debug khó hơn** một chút vì element bị "ẩn" trong shadow boundary — cần mở DevTools Elements panel.
-4. **Không được iframe sandbox nếu không cho `allow-same-origin`** — shadow DOM trong iframe có restrictions.
-5. **`computedStyle` từ ngoài không đọc được shadow internals** — `getComputedStyle(host)` không hiện shadow styles.
-6. **JavaScript query từ ngoài không vào được shadow** — `host.querySelector('.box')` không tìm thấy element trong shadow.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`closed` không tuyệt đối** | `closed` mode vẫn leak qua `inspect()` DevTools — không phải security | Đừng dựa vào `closed` mode cho security; không đặt bí mật trong shadow |
+| 2 | **Shadow DOM không share CSS variables từ host** trừ khi define `:host` | CSS custom properties từ host vẫn được inherited vào shadow — cách ly không tuyệt đối | Define style qua context `:host` trong shadow root |
+| 3 | **Debug khó hơn** | Element bị "ẩn" trong shadow boundary — soi xét phức tạp hơn DOM thường | Dùng mode `open` khi development; mở DevTools Elements panel để xem shadow tree |
+| 4 | **Không được iframe sandbox nếu không cho `allow-same-origin`** | Shadow DOM trong iframe gặp restrictions khi thiếu `allow-same-origin` | Cấu hình sandbox flags của iframe phù hợp khi nhúng |
+| 5 | **`computedStyle` từ ngoài không đọc được shadow internals** | `getComputedStyle(host)` từ bên ngoài không hiển thị styles trong shadow | Đọc styles qua `shadowRoot` (chỉ khả thi với mode `open`) |
+| 6 | **JavaScript query từ ngoài không vào được shadow** | `host.querySelector('.box')` không tìm thấy element trong shadow tree | Query qua `shadowRoot.querySelector` (cần mode `open`) |
 
 > **Tóm gọn 1 câu:** Bẫy số một: `closed` chỉ là "đóng cửa từ API", không phải két sắt — DevTools vẫn soi được, nên đừng đặt bí mật gì trong đó.
 
@@ -79,14 +81,11 @@ Mục này chỉ ra lúc nào encapsulation kiểu shadow là lựa chọn đún
 
 Mục này gồm ba ví dụ tăng dần: shadow DOM basic, modal đóng gói, và component nhận theme.
 
-### Ví dụ 1: Shadow DOM basic
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-shadow-dom-basic.js`](examples/05-vi-du-1-shadow-dom-basic.js)
-
-### Ví dụ 2: Encapsulated modal component
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-encapsulated-modal-component.js`](examples/06-vi-du-2-encapsulated-modal-component.js)
-
-### Ví dụ 3: Theme-aware shadow component
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-theme-aware-shadow-component.js`](examples/07-vi-du-3-theme-aware-shadow-component.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Shadow DOM basic | `attachShadow({ mode: 'open' })` + style scoped — CSS global không ảnh hưởng | [📄 `05-...basic.js`](examples/05-vi-du-1-shadow-dom-basic.js) |
+| 2 | Encapsulated modal component | Custom element `<app-modal>` đóng gói hoàn toàn, đóng/mở qua attribute | [📄 `06-...component.js`](examples/06-vi-du-2-encapsulated-modal-component.js) |
+| 3 | Theme-aware shadow component | Card dùng `:host` đọc CSS variables từ ngoài + named slot | [📄 `07-...component.js`](examples/07-vi-du-3-theme-aware-shadow-component.js) |
 
 ## 🔗 Liên kết chéo
 

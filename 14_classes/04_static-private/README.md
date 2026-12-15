@@ -58,29 +58,16 @@ Mục này gồm ba code mẫu: static riêng, private riêng, và cách kết h
 
 Mục này là "bản đồ mìn" của static/private — chú ý bẫy 3 và 4: private không kế thừa được, và vẫn có "chẽn hẹp" qua reflection.
 
-### Bẫy 1: Static method không truy cập được instance properties
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Static method không truy cập được instance properties** | Trong static method `this` là class — `this.x` trả `undefined` | Chỉ dùng static properties; nếu cần instance thì truyền vào tham số |
+| 2 | **Private field truy cập từ ngoài → SyntaxError** | `f.#x` từ ngoài class ném `SyntaxError` ngay lúc parse | Chỉ truy cập private qua public method/getter bên trong class |
+| 3 | **Private fields không kế thừa được** | Subclass chạm `this.#secret` của parent → `ReferenceError` — không visible | Truy cập dữ liệu private của cha qua public method của cha |
+| 4 | **Reflection có thể access private field qua String** | Private không hiện trong `Object.keys`/`Reflect.ownKeys`, nhưng có WeakMap workaround | Xem private là "khóa trong class", không phải security tuyệt đối |
+| 5 | **Static fields không share giữa subclass và parent** | `Child.count` là namespace riêng — `Parent.increment()` không làm nó đổi | Gọi/ghi static field qua đúng tên class sở hữu nó |
+| 6 | **ES2022 support — browser/Node cũ không chạy được** | Private fields cần Chrome 74+/Firefox 90+/Node 12+ — môi trường cũ fail | Kiểm tra support trước khi dùng; polyfill hoặc module closure cho target cũ |
 
-> 📄 **Code ví dụ:** [`examples/04-bay-1-static-method-khong-truy-cap-uoc.js`](examples/04-bay-1-static-method-khong-truy-cap-uoc.js)
-
-### Bẫy 2: Private field truy cập từ ngoài → SyntaxError
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-private-field-truy-cap-tu-ngoai.js`](examples/05-bay-2-private-field-truy-cap-tu-ngoai.js)
-
-### Bẫy 3: Private fields không kế thừa được
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-private-fields-khong-ke-thua-uoc.js`](examples/06-bay-3-private-fields-khong-ke-thua-uoc.js)
-
-### Bẫy 4: Reflection có thể access private field qua String
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-reflection-co-the-access-private-field.js`](examples/07-bay-4-reflection-co-the-access-private-field.js)
-
-### Bẫy 5: Static fields không share giữa subclass và parent
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-static-fields-khong-share-giua-subclass.js`](examples/08-bay-5-static-fields-khong-share-giua-subclass.js)
-
-### Bẫy 6: ES2022 support — browser/Node cũ không chạy được
-
-> 📄 **Code ví dụ:** [`examples/09-bay-6-es2022-support-browser-node-cu-khong.js`](examples/09-bay-6-es2022-support-browser-node-cu-khong.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-static-method-khong-truy-cap-uoc.js) · [Bẫy 2](examples/05-bay-2-private-field-truy-cap-tu-ngoai.js) · [Bẫy 3](examples/06-bay-3-private-fields-khong-ke-thua-uoc.js) · [Bẫy 4](examples/07-bay-4-reflection-co-the-access-private-field.js) · [Bẫy 5](examples/08-bay-5-static-fields-khong-share-giua-subclass.js) · [Bẫy 6](examples/09-bay-6-es2022-support-browser-node-cu-khong.js)
 
 > **Tóm gọn 1 câu:** Static không chạm được instance, private không chạm được từ ngoài (và không kế thừa) — nhớ hai "không" này là né được nửa bẫy.
 
@@ -101,33 +88,15 @@ Mục này ghép từng tính năng với đúng tình huống — đọc để 
 
 Mục này là "phòng tập" 7 ví dụ — từ static counter đến singleton và private method pattern.
 
-### Ví dụ 1: Static method cơ bản
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-static-method-co-ban.js`](examples/10-vi-du-1-static-method-co-ban.js)
-
-### Ví dụ 2: Static counter
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-static-counter.js`](examples/11-vi-du-2-static-counter.js)
-
-### Ví dụ 3: Private field với getter/setter
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-private-field-voi-getter-setter.js`](examples/12-vi-du-3-private-field-voi-getter-setter.js)
-
-### Ví dụ 4: Full example — Static + Private combined
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-full-example-static-private-combined.js`](examples/13-vi-du-4-full-example-static-private-combined.js)
-
-### Ví dụ 5: Singleton pattern
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-singleton-pattern.js`](examples/14-vi-du-5-singleton-pattern.js)
-
-### Ví dụ 6: Private method pattern
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-private-method-pattern.js`](examples/15-vi-du-6-private-method-pattern.js)
-
-### Ví dụ 7: Static vs Instance behavior
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-static-vs-instance-behavior.js`](examples/16-vi-du-7-static-vs-instance-behavior.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Static method cơ bản | Static method + static field — gọi trực tiếp qua tên class | [📄 `10-...ban.js`](examples/10-vi-du-1-static-method-co-ban.js) |
+| 2 | Static counter | Bộ đếm static tăng mỗi lần `new` — dùng chung cho mọi instance | [📄 `11-...counter.js`](examples/11-vi-du-2-static-counter.js) |
+| 3 | Private field với getter/setter | `#value` + getter/setter validate kiểu + private method nội bộ | [📄 `12-...setter.js`](examples/12-vi-du-3-private-field-voi-getter-setter.js) |
+| 4 | Full example — Static + Private combined | BankAccount: static `#nextId`, private balance, getter kiểm soát đọc | [📄 `13-...combined.js`](examples/13-vi-du-4-full-example-static-private-combined.js) |
+| 5 | Singleton pattern | `static #instance` + `getInstance()` — luôn trả cùng một instance | [📄 `14-...pattern.js`](examples/14-vi-du-5-singleton-pattern.js) |
+| 6 | Private method pattern | `#encrypt`/`#decrypt` private — chỉ expose qua `encode`/`decode` | [📄 `15-...pattern.js`](examples/15-vi-du-6-private-method-pattern.js) |
+| 7 | Static vs Instance behavior | Static `totalBuilt`/`info()` vs instance `describe()` — gọi lộn là lỗi | [📄 `16-...behavior.js`](examples/16-vi-du-7-static-vs-instance-behavior.js) |
 
 ## 🔬 So sánh với alternatives
 

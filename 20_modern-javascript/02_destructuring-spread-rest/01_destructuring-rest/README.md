@@ -30,14 +30,13 @@ Mục này tóm ưu điểm của destructuring qua từng ví dụ cú pháp ng
 
 ## ⚠️ Bẫy thường gặp
 
-### Bẫy 1: Statement context cần parens
-> 📄 **Code ví dụ:** [`examples/03-bay-1-statement-context-can-parens.js`](examples/03-bay-1-statement-context-can-parens.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Statement context cần parens** | `{ a } = obj;` đứng một mình gây SyntaxError vì `{` được hiểu là block | Bọc trong parens: `({ a } = obj);` khi gán ở statement context |
+| 2 | **Rest phải cuối cùng** | `const [first, ...rest, last]` hay `{ a, ...rest, b }` gây SyntaxError | Đặt `...rest` ở vị trí cuối cùng trong pattern |
+| 3 | **Undefined vs missing** | Default values chỉ kích hoạt khi missing hoặc `undefined` — `null` giữ nguyên | Nhớ rằng `null ≠ undefined`; dùng `??` nếu muốn bắt cả null |
 
-### Bẫy 2: Rest phải cuối cùng
-> 📄 **Code ví dụ:** [`examples/04-bau-2-rest-phai-cuoi-cung.js`](examples/04-bau-2-rest-phai-cuoi-cung.js)
-
-### Bẫy 3: Undefined vs missing
-> 📄 **Code ví dụ:** [`examples/05-bay-3-undefined-vs-missing.js`](examples/05-bay-3-undefined-vs-missing.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-statement-context-can-parens.js) · [Bẫy 2](examples/04-bau-2-rest-phai-cuoi-cung.js) · [Bẫy 3](examples/05-bay-3-undefined-vs-missing.js)
 
 ## 💡 Khi nào dùng
 

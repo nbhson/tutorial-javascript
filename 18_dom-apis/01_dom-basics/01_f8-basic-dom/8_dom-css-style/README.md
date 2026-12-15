@@ -58,13 +58,15 @@ Mục này đi kèm code ví dụ cho từng tình huống style — đọc đ�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`style.prop` trả về string rỗng `""` nếu value đến từ CSS class/file** — không phải từ inline style. Phải dùng `getComputedStyle` để đọc giá trị thực.
-2. **Đơn vị `px` phải thêm vào khi gán** — `el.style.width = "100px"` (không chỉ `"100"`). Trừ khi property không cần unit (opacity, zIndex).
-3. **`getComputedStyle` là đọc-only** — không thể dùng để set style. Muốn set phải dùng `element.style.prop`.
-4. **Gọi `getComputedStyle` nhiều lần trong loop** → chậm (browser phải tính lại cascade mỗi lần). Cache result.
-5. **Computed value được normalize** — `#ff7f50` → `"rgb(255, 127, 80)"`, `2em` → `"32px"` (depending on font-size).
-6. **`style.cssText`** — read/write toàn bộ inline style như string: `el.style.cssText = 'color:red;width:100px;'`.
-7. **CSS custom properties (variables)** — `getComputedStyle` đọc `--my-var`, set qua `style.setProperty('--my-var', 'value')`.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`style.prop` trả về string rỗng `""` nếu value đến từ CSS class/file** | Không đọc được giá trị từ inline style vì value đến từ CSS class/file | Dùng `getComputedStyle` để đọc giá trị thực |
+| 2 | **Đơn vị `px` phải thêm vào khi gán** | `el.style.width = "100"` không có hiệu lực | Thêm unit: `"100px"` — trừ property không cần unit (opacity, zIndex) |
+| 3 | **`getComputedStyle` là đọc-only** | Không thể dùng để set style | Muốn set phải dùng `element.style.prop` |
+| 4 | **Gọi `getComputedStyle` nhiều lần trong loop** | Browser phải tính lại cascade mỗi lần → chậm | Cache result vào biến rồi dùng lại |
+| 5 | **Computed value được normalize** | `#ff7f50` → `"rgb(255, 127, 80)"`, `2em` → `"32px"` | Nhớ rằng giá trị đọc về đã bị chuẩn hóa; parse nếu cần số |
+| 6 | **`style.cssText`** | Read/write toàn bộ inline style như string, dễ ghi đè mất style cũ | Dùng khi cần set nhiều property cùng lúc; cân nhắc kỹ vì nó overwrite |
+| 7 | **CSS custom properties (variables)** | `getComputedStyle` đọc `--my-var` khác với property thường | Set qua `style.setProperty('--my-var', 'value')`, đọc qua `getPropertyValue` |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -78,26 +80,15 @@ Mục này đi kèm code ví dụ cho từng tình huống style — đọc đ�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Đổi inline style cơ bản
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-oi-inline-style-co-ban.js`](examples/07-vi-du-1-oi-inline-style-co-ban.js)
-
-### Ví dụ 2: Đọc computed style
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-oc-computed-style.js`](examples/08-vi-du-2-oc-computed-style.js)
-
-### Ví dụ 3: Hover effect động (read-compute-set)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-hover-effect-ong-read-compute.js`](examples/09-vi-du-3-hover-effect-ong-read-compute.js)
-
-### Ví dụ 4: Batch style với Object.assign
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-batch-style-voi-object-assign.js`](examples/10-vi-du-4-batch-style-voi-object-assign.js)
-
-### Ví dụ 5: Dynamic CSS variable
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-dynamic-css-variable.js`](examples/11-vi-du-5-dynamic-css-variable.js)
-
-### Ví dụ 6: Scroll-based parallax
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-scroll-based-parallax.js`](examples/12-vi-du-6-scroll-based-parallax.js)
-
-### Ví dụ 7: Read all computed styles (debug)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-read-all-computed-styles-debug.js`](examples/13-vi-du-7-read-all-computed-styles-debug.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Đổi inline style cơ bản | Set width/height/màu/border qua `element.style`, nhớ unit `px` | [📄 `07-...ban.js`](examples/07-vi-du-1-oi-inline-style-co-ban.js) |
+| 2 | Đọc computed style | `getComputedStyle` đọc giá trị thực kể cả từ CSS class | [📄 `08-...style.js`](examples/08-vi-du-2-oc-computed-style.js) |
+| 3 | Hover effect động (read-compute-set) | Đọc width hiện tại rồi scale bằng `calc()` khi hover | [📄 `09-...compute.js`](examples/09-vi-du-3-hover-effect-ong-read-compute.js) |
+| 4 | Batch style với Object.assign | Set nhiều property cùng lúc qua `Object.assign(box.style, ...)` | [📄 `10-...assign.js`](examples/10-vi-du-4-batch-style-voi-object-assign.js) |
+| 5 | Dynamic CSS variable | Set/đọc CSS custom property trên `:root` bằng `setProperty` | [📄 `11-...variable.js`](examples/11-vi-du-5-dynamic-css-variable.js) |
+| 6 | Scroll-based parallax | Dịch hero theo `pageYOffset` khi scroll | [📄 `12-...parallax.js`](examples/12-vi-du-6-scroll-based-parallax.js) |
+| 7 | Read all computed styles (debug) | Log nhiều computed properties của element để debug | [📄 `13-...debug.js`](examples/13-vi-du-7-read-all-computed-styles-debug.js) |
 
 ## 🔬 So sánh với alternatives
 

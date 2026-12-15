@@ -87,13 +87,15 @@ Mục này đi kèm code ví dụ cho các cặp event hay nhầm — đọc đ�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`keypress` đã deprecated** — dùng `keydown`/`keyup` thay thế. `keypress` không consistent giữa browsers.
-2. **`scroll` event fires rất nhiều lần** → dùng `{ passive: true }` hoặc debounce/throttle.
-3. **`resize` cũng fire nhiều** → debounce/throttle bắt buộc để tránh performance issue.
-4. **`focus/blur` không bubble** — dùng `focusin`/`focusout` nếu cần bubble lên parent.
-5. **`input` vs `change`** — `input` fire mọi khi value đổi (keystroke, paste, dropdown); `change` chỉ fire khi blur hoặc enter.
-6. **`load` event trên window** — chỉ fire một lần, sau khi tất cả tài nguyên xong. Không dùng cho DOM init.
-7. **`DOMContentLoaded` không đảm bảo CSS loaded** — nếu cần đo computed style, đợi `load` hoặc `DOMContentLoaded` + CSS ready check.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`keypress` đã deprecated** | Không consistent giữa browsers | Dùng `keydown`/`keyup` thay thế |
+| 2 | **`scroll` event fires rất nhiều lần** | Handler chạy liên tục gây lag trang | Dùng `{ passive: true }` hoặc debounce/throttle |
+| 3 | **`resize` cũng fire nhiều** | Performance issue nếu xử lý nặng mỗi lần fire | Debounce/throttle bắt buộc |
+| 4 | **`focus/blur` không bubble** | Không nghe được từ parent qua delegation | Dùng `focusin`/`focusout` nếu cần bubble lên parent |
+| 5 | **`input` vs `change`** | `input` fire mọi khi value đổi; `change` chỉ fire khi blur hoặc enter | Chọn đúng event theo nhu cầu: real-time thì `input`, xác nhận thì `change` |
+| 6 | **`load` event trên window** | Chỉ fire một lần, sau khi tất cả tài nguyên xong | Không dùng `load` cho DOM init — dùng `DOMContentLoaded` |
+| 7 | **`DOMContentLoaded` không đảm bảo CSS loaded** | Đo computed style sớm có thể sai | Đợi `load` hoặc CSS ready check nếu cần đo style |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -108,29 +110,16 @@ Mục này đi kèm code ví dụ cho các cặp event hay nhầm — đọc đ�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Debounce search input
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-debounce-search-input.js`](examples/06-vi-du-1-debounce-search-input.js)
-
-### Ví dụ 2: Tab visibility — pause video
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-tab-visibility-pause-video.js`](examples/07-vi-du-2-tab-visibility-pause-video.js)
-
-### Ví dụ 3: DOMContentLoaded vs load
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-domcontentloaded-vs-load.js`](examples/08-vi-du-3-domcontentloaded-vs-load.js)
-
-### Ví dụ 4: Input vs Change comparison
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-input-vs-change-comparison.js`](examples/09-vi-du-4-input-vs-change-comparison.js)
-
-### Ví dụ 5: Infinite scroll
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-infinite-scroll.js`](examples/10-vi-du-5-infinite-scroll.js)
-
-### Ví dụ 6: Beforeunload — warn unsaved changes
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-beforeunload-warn-unsaved-changes.js`](examples/11-vi-du-6-beforeunload-warn-unsaved-changes.js)
-
-### Ví dụ 7: Hash-based routing
-> 📄 **Code ví dụ:** [`examples/12-vi-du-7-hash-based-routing.js`](examples/12-vi-du-7-hash-based-routing.js)
-
-### Ví dụ 8: Resize debounce
-> 📄 **Code ví dụ:** [`examples/13-vi-du-8-resize-debounce.js`](examples/13-vi-du-8-resize-debounce.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Debounce search input | Debounce `input` event để search không gọi liên tục | [📄 `06-...input.js`](examples/06-vi-du-1-debounce-search-input.js) |
+| 2 | Tab visibility — pause video | `visibilitychange` để pause/play video khi ẩn/hiện tab | [📄 `07-...video.js`](examples/07-vi-du-2-tab-visibility-pause-video.js) |
+| 3 | DOMContentLoaded vs load | DOM ready để init, `load` để đo ảnh/lazy load | [📄 `08-...load.js`](examples/08-vi-du-3-domcontentloaded-vs-load.js) |
+| 4 | Input vs Change comparison | `input` fire mỗi keystroke, `change` chỉ khi blur/enter | [📄 `09-...comparison.js`](examples/09-vi-du-4-input-vs-change-comparison.js) |
+| 5 | Infinite scroll | Load thêm khi scroll gần đáy, `{ passive: true }` | [📄 `10-...scroll.js`](examples/10-vi-du-5-infinite-scroll.js) |
+| 6 | Beforeunload — warn unsaved changes | Cảnh báo khi rời trang nếu chưa lưu (`returnValue`) | [📄 `11-...changes.js`](examples/11-vi-du-6-beforeunload-warn-unsaved-changes.js) |
+| 7 | Hash-based routing | `hashchange` để render trang theo hash, chạy cả lần đầu | [📄 `12-...routing.js`](examples/12-vi-du-7-hash-based-routing.js) |
+| 8 | Resize debounce | Debounce `resize` 150ms trước khi re-layout | [📄 `13-...debounce.js`](examples/13-vi-du-8-resize-debounce.js) |
 
 ## 🔬 So sánh với alternatives
 

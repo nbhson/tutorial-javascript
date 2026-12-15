@@ -98,27 +98,15 @@ Mục này nói về lợi ích khi hiểu runtime sâu. Đọc để thấy ki�
 
 Mục này nói về 5 bẫy ở tầng runtime — sâu hơn mức code bề mặt. Đọc để chẩn đoán đúng bệnh khi app chậm, treo, hoặc "ăn" RAM.
 
-### Bẫy 1: Stack overflow — đệ quy vô hạn
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Stack overflow — đệ quy vô hạn** | Đệ quy không điểm dừng chồng frame lên stack — vọt `RangeError: Maximum call stack size exceeded` | Đổi sang vòng lặp iterative, hoặc giới hạn độ sâu đệ quy bằng điều kiện dừng |
+| 2 | **Memory leak — global variable rò rỉ** | Gán biến chưa khai báo tạo property trên `globalThis` — không bao giờ được GC thu gom | Luôn khai báo `var`/`let`/`const`; bật strict mode để bắt global vô tình |
+| 3 | **Closure giữ reference — GC không thu gom được** | Closure mang theo mảng lớn nên `bigArray` vẫn sống dù hàm đã return — chiếm bộ nhớ | Gỡ reference khi không dùng, hoặc dùng `WeakMap`/`WeakRef` cho cache tạm |
+| 4 | **Dangling reference — object bị giữ bởi event listener** | Listener giữ element nên element không bị GC dù đã bỏ khỏi DOM | Gọi `removeEventListener` khi component unmount hoặc không còn cần |
+| 5 | **setInterval không clear — chạy mãi** | Timer tiếp tục fire mãi mãi — tốn CPU và RAM, log tràn màn hình | Lưu id và gọi `clearInterval(id)` khi không còn cần thiết |
 
-Ví von: đệ quy vô hạn như chồng đĩa không ngừng xếp lên — tủ (stack) chỉ cao có mấy ngàn tầng, xếp quá là sập.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-stack-overflow-e-quy-vo-han.js`](examples/01-bay-1-stack-overflow-e-quy-vo-han.js)
-
-### Bẫy 2: Memory leak — global variable rò rỉ
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-memory-leak-global-variable-ro-ri.js`](examples/02-bay-2-memory-leak-global-variable-ro-ri.js)
-
-### Bẫy 3: Closure giữ reference — GC không thu gom được
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-closure-giu-reference-gc-khong-thu.js`](examples/03-bay-3-closure-giu-reference-gc-khong-thu.js)
-
-### Bẫy 4: Dangling reference — object bị giữ bởi event listener
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-dangling-reference-object-bi-giu-boi.js`](examples/04-bay-4-dangling-reference-object-bi-giu-boi.js)
-
-### Bẫy 5: setInterval không clear — chạy mãi
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-setinterval-khong-clear-chay-mai.js`](examples/05-bay-5-setinterval-khong-clear-chay-mai.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-stack-overflow-e-quy-vo-han.js) · [Bẫy 2](examples/02-bay-2-memory-leak-global-variable-ro-ri.js) · [Bẫy 3](examples/03-bay-3-closure-giu-reference-gc-khong-thu.js) · [Bẫy 4](examples/04-bay-4-dangling-reference-object-bi-giu-boi.js) · [Bẫy 5](examples/05-bay-5-setinterval-khong-clear-chay-mai.js)
 
 > **Tóm gọn 1 câu:** Bẫy runtime đều xoay quanh "giữ quá nhiều": stack giữ frame quá sâu, bộ nhớ giữ reference không cần, timer giữ vòng lặp không dứt.
 
@@ -138,29 +126,14 @@ Mục này nói về khi nào kiến thức runtime cứu cánh. Đọc để bi
 
 Mục này là "phòng thí nghiệm" 6 ví dụ quan sát runtime bằng code. Đọc kèm file code để tự chạy và nhìn stack/heap bằng mắt.
 
-### Ví dụ 1: Call Stack trace
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-call-stack-trace.js`](examples/06-vi-du-1-call-stack-trace.js)
-
-### Ví dụ 2: Stack overflow demonstration
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-stack-overflow-demonstration.js`](examples/07-vi-du-2-stack-overflow-demonstration.js)
-
-### Ví dụ 3: Heap allocation
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-heap-allocation.js`](examples/08-vi-du-3-heap-allocation.js)
-
-### Ví dụ 4: Garbage Collection demo
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-garbage-collection-demo.js`](examples/09-vi-du-4-garbage-collection-demo.js)
-
-### Ví dụ 5: Event Loop trong action
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-event-loop-trong-action.js`](examples/10-vi-du-5-event-loop-trong-action.js)
-
-### Ví dụ 6: Memory usage monitoring
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-memory-usage-monitoring.js`](examples/11-vi-du-6-memory-usage-monitoring.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Call Stack trace | Quan sát frame push/pop khi các hàm gọi lồng nhau | [📄 `06-...trace.js`](examples/06-vi-du-1-call-stack-trace.js) |
+| 2 | Stack overflow demonstration | Đệ quy sâu làm stack tràn — lỗi RangeError | [📄 `07-...demonstration.js`](examples/07-vi-du-2-stack-overflow-demonstration.js) |
+| 3 | Heap allocation | Object/array sống trên heap — gán chỉ copy reference | [📄 `08-...allocation.js`](examples/08-vi-du-3-heap-allocation.js) |
+| 4 | Garbage Collection demo | Closure của setTimeout giữ data — ví dụ memory leak | [📄 `09-...demo.js`](examples/09-vi-du-4-garbage-collection-demo.js) |
+| 5 | Event Loop trong action | Sync → microtask → macrotask: thứ tự log A→D→C→B | [📄 `10-...action.js`](examples/10-vi-du-5-event-loop-trong-action.js) |
+| 6 | Memory usage monitoring | Đọc heap size bằng `performance.memory` (Chrome/Node) | [📄 `11-...monitoring.js`](examples/11-vi-du-6-memory-usage-monitoring.js) |
 
 ## 🔬 So sánh với alternatives
 

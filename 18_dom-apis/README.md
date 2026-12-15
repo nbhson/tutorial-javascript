@@ -102,14 +102,16 @@ Mục này tóm ưu điểm của DOM API: chuẩn Web, zero dependency, và là
 
 Mục này là tập bẫy nổi tiếng của DOM: reflow giật lag, null quên check, XSS qua innerHTML, và listener leak.
 
-1. **Hiệu năng**: sửa DOM quá nhiều (trong vòng lặp) gây **reflow/render lại** → giật. Hãy batch changes hoặc dùng DocumentFragment.
-2. **Cần kiểm tra tồn tại**: `querySelector` trả `null` nếu không tìm thấy — quên check dễ lỗi "Cannot read properties of null".
-3. `nodeList` từ `querySelectorAll` **không phải array** — cần `Array.from` hoặc `[...nodes]` trước khi dùng `map/filter`.
-4. **XSS qua innerHTML** — gán HTML từ user input chưa sanitize → hacker chèn `<script>`. Luôn dùng `textContent` cho user content.
-5. **innerText vs textContent** — `innerText` trigger layout recalculation → chậm hơn; `textContent` nhanh hơn nhưng không xử lý CSS visibility.
-6. **Event listener leak** — quên `removeEventListener` khi unmount → closure giữ reference → memory leak.
-7. **classList vs className** — `className += ' new'` dễ duplicate; `classList.add()` an toàn hơn.
-8. **Virtual DOM overhead** — với app nhỏ, sửa DOM trực tiếp nhanh hơn tạo/diff VNode.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Hiệu năng** | Sửa DOM quá nhiều trong vòng lặp gây reflow/render lại → giật | Batch changes hoặc dùng `DocumentFragment` |
+| 2 | **Cần kiểm tra tồn tại** | `querySelector` trả `null` nếu không tìm thấy — quên check dễ lỗi "Cannot read properties of null" | Luôn check `null` trước khi dùng kết quả query |
+| 3 | **`nodeList` từ `querySelectorAll` không phải array** | `nodeList` không phải array — không dùng được `map/filter` trực tiếp | Convert bằng `Array.from(nodes)` hoặc `[...nodes]` trước khi dùng |
+| 4 | **XSS qua innerHTML** | Gán HTML từ user input chưa sanitize → hacker chèn `<script>` | Dùng `textContent` cho user content; escape trước khi vào `innerHTML` |
+| 5 | **innerText vs textContent** | `innerText` trigger layout recalculation → chậm; `textContent` không xử lý CSS visibility | Dùng `textContent` khi không cần rendered text; `innerText` chỉ khi thật sự cần |
+| 6 | **Event listener leak** | Quên `removeEventListener` khi unmount → closure giữ reference → memory leak | Gỡ listener khi unmount; lưu reference handler để gỡ được |
+| 7 | **classList vs className** | `className += ' new'` dễ duplicate class | Dùng `classList.add/remove/toggle` — an toàn hơn `className` |
+| 8 | **Virtual DOM overhead** | Tạo/diff VNode có overhead — app nhỏ sửa DOM trực tiếp còn nhanh hơn | App nhỏ sửa DOM trực tiếp; chỉ dùng VDOM khi app phức tạp |
 
 > **Tóm gọn 1 câu:** Ba chữ vàng tránh bẫy DOM: **batch** (gộp thao tác), **check null** (tra trước khi dùng), **textContent** (chống XSS cho nội dung người dùng).
 
@@ -130,29 +132,16 @@ Mục này chỉ ra DOM API dùng được ở đâu: từ prototype nhanh, widg
 
 Mục này gồm tám ví dụ theo thứ tự tăng dần: chọn/sửa phần tử, batch, delegation, cho tới Shadow DOM và Proxy reactivity.
 
-### Ví dụ 1: Tìm → đổi nội dung → gắn sự kiện
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-tim-oi-noi-dung-gan.js`](examples/01-vi-du-1-tim-oi-noi-dung-gan.js)
-
-### Ví dụ 2: Node vs Element — hiểu khác biệt
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-node-vs-element-hieu-khac.js`](examples/02-vi-du-2-node-vs-element-hieu-khac.js)
-
-### Ví dụ 3: Batch DOM changes — DocumentFragment
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-batch-dom-changes-documentfragment.js`](examples/03-vi-du-3-batch-dom-changes-documentfragment.js)
-
-### Ví dụ 4: Event delegation — 1 listener cho N items
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-event-delegation-1-listener-cho.js`](examples/04-vi-du-4-event-delegation-1-listener-cho.js)
-
-### Ví dụ 5: CSS style qua JS
-> 📄 **Code ví dụ:** [`examples/05-vi-du-5-css-style-qua-js.js`](examples/05-vi-du-5-css-style-qua-js.js)
-
-### Ví dụ 6: Safe innerHTML với escape
-> 📄 **Code ví dụ:** [`examples/06-vi-du-6-safe-innerhtml-voi-escape.js`](examples/06-vi-du-6-safe-innerhtml-voi-escape.js)
-
-### Ví dụ 7: Shadow DOM encapsulation
-> 📄 **Code ví dụ:** [`examples/07-vi-du-7-shadow-dom-encapsulation.js`](examples/07-vi-du-7-shadow-dom-encapsulation.js)
-
-### Ví dụ 8: Proxy reactivity cơ bản
-> 📄 **Code ví dụ:** [`examples/08-vi-du-8-proxy-reactivity-co-ban.js`](examples/08-vi-du-8-proxy-reactivity-co-ban.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Tìm → đổi nội dung → gắn sự kiện | Query, check null, đổi `textContent`, gắn click listener | [📄 `01-...gan.js`](examples/01-vi-du-1-tim-oi-noi-dung-gan.js) |
+| 2 | Node vs Element — hiểu khác biệt | `childNodes` kể cả text node vs `children` chỉ đếm element | [📄 `02-...khac.js`](examples/02-vi-du-2-node-vs-element-hieu-khac.js) |
+| 3 | Batch DOM changes — DocumentFragment | Thêm 1000 node qua fragment — 1 reflow thay vì 1000 | [📄 `03-...documentfragment.js`](examples/03-vi-du-3-batch-dom-changes-documentfragment.js) |
+| 4 | Event delegation — 1 listener cho N items | 1 listener ở cha xóa `<li>` khi click — con mới vẫn được lo | [📄 `04-...cho.js`](examples/04-vi-du-4-event-delegation-1-listener-cho.js) |
+| 5 | CSS style qua JS | Inline `style` + `classList.toggle/add/remove` (preferred) | [📄 `05-...js.js`](examples/05-vi-du-5-css-style-qua-js.js) |
+| 6 | Safe innerHTML với escape | `escapeHtml` qua `textContent` rồi render list an toàn | [📄 `06-...escape.js`](examples/06-vi-du-6-safe-innerhtml-voi-escape.js) |
+| 7 | Shadow DOM encapsulation | `attachShadow` — CSS trong shadow không bị CSS ngoài ảnh hưởng | [📄 `07-...encapsulation.js`](examples/07-vi-du-7-shadow-dom-encapsulation.js) |
+| 8 | Proxy reactivity cơ bản | Trap `set` — `proxy.count++` tự cập nhật UI | [📄 `08-...ban.js`](examples/08-vi-du-8-proxy-reactivity-co-ban.js) |
 
 ## 🔬 So sánh với alternatives
 

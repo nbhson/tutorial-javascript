@@ -26,9 +26,11 @@ Mục này tóm lý do tagged template hữu ích: tạo DSL, tự động escap
 
 Mục này nhắc ba chỗ dễ sảy chân: thứ tự định nghĩa, cách chia mảng `strings`, và ý nghĩa của `strings.raw`.
 
-- Phải định nghĩa function tag trước
-- Index 0 là text trước `${}` đầu, index cuối là text sau `${}` cuối
-- `strings.raw` giữ escape sequences nguyên bản
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Phải định nghĩa function tag trước** | Dùng tag chưa định nghĩa gây ReferenceError | Định nghĩa function tag trước khi dùng trong template literal |
+| 2 | **Index của mảng `strings`** | `strings` có n+1 phần tử: index 0 là text trước `${}` đầu tiên, index cuối là text sau `${}` cuối cùng | Duyệt `strings` theo index và ghép xen `values[i]`, cẩn thận off-by-one |
+| 3 | **`strings.raw` giữ escape sequences nguyên bản** | `strings` đã qua xử lý escape; dùng nhầm mất backslash gốc | Dùng `strings.raw` khi cần văn bản thô (regex, path, code) |
 
 ## Khi nào dùng
 

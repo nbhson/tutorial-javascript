@@ -75,13 +75,15 @@ Mục này đi kèm code ví dụ cho từng nhóm thao tác — đọc để th
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`getElementById` trả null nếu không tìm thấy** — gọi `.xxx` tiếp theo sẽ lỗi "Cannot read properties of null". Luôn check null trước.
-2. **DOM manipulation đồng bộ** — nếu quá nhiều lần đổi DOM liên tiếp gây reflow/render lại → giật. Batch changes.
-3. **`document` chỉ tồn tại trong browser** — không có trong Node.js (dùng `jsdom` thay thế khi test).
-4. **`document.URL` có encode `%20`** — dùng `document.location.href` cho URL đã decode.
-5. **`document.cookie` không hiện HttpOnly cookies** — security restriction của browser.
-6. **`document.lastModified` có thể sai** — nếu server cache không cập nhật timestamp.
-7. **DOMContentLoaded vs load** — `document` object tồn tại sớm, nhưng children có thể chưa fully parsed. Dùng `DOMContentLoaded` event để đảm bảo.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`getElementById` trả null nếu không tìm thấy** | Gọi `.xxx` tiếp theo sẽ lỗi "Cannot read properties of null" | Luôn check null trước khi thao tác |
+| 2 | **DOM manipulation đồng bộ** | Quá nhiều lần đổi DOM liên tiếp gây reflow/render lại → giật | Batch changes — gộp nhiều thay đổi rồi mới render |
+| 3 | **`document` chỉ tồn tại trong browser** | Không có trong Node.js nên code test fail | Dùng `jsdom` thay thế khi test |
+| 4 | **`document.URL` có encode `%20`** | URL hiển thị dạng encoded thay vì decode | Dùng `document.location.href` cho URL đã decode |
+| 5 | **`document.cookie` không hiện HttpOnly cookies** | Browser chặn đọc cookie HttpOnly (security restriction) | Accept đây là giới hạn bảo mật; đọc cookie đó ở phía server |
+| 6 | **`document.lastModified` có thể sai** | Nếu server cache không cập nhật timestamp thì giá trị cũ | Không tin `lastModified` làm nguồn dữ liệu thời gian thực |
+| 7 | **DOMContentLoaded vs load** | `document` object tồn tại sớm, nhưng children có thể chưa fully parsed | Dùng `DOMContentLoaded` event để đảm bảo DOM đã sẵn sàng |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -95,23 +97,14 @@ Mục này đi kèm code ví dụ cho từng nhóm thao tác — đọc để th
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Lấy và kiểm tra các phần tử root
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-lay-va-kiem-tra-cac.js`](examples/04-vi-du-1-lay-va-kiem-tra-cac.js)
-
-### Ví dụ 2: Tránh lỗi null phổ biến
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-tranh-loi-null-pho-bien.js`](examples/05-vi-du-2-tranh-loi-null-pho-bien.js)
-
-### Ví dụ 3: Sử dụng trong thực tế — trang info dashboard
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-su-dung-trong-thuc-te.js`](examples/06-vi-du-3-su-dung-trong-thuc-te.js)
-
-### Ví dụ 4: Redirect dựa trên điều kiện
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-redirect-dua-tren-ieu-kien.js`](examples/07-vi-du-4-redirect-dua-tren-ieu-kien.js)
-
-### Ví dụ 5: Set cookie và đọc lại
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-set-cookie-va-oc-lai.js`](examples/08-vi-du-5-set-cookie-va-oc-lai.js)
-
-### Ví dụ 6: Kiểm tra DOM readiness
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-kiem-tra-dom-readiness.js`](examples/09-vi-du-6-kiem-tra-dom-readiness.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Lấy và kiểm tra các phần tử root | Đọc `documentElement`, `head`, `body` và đổi `document.title` | [📄 `04-...cac.js`](examples/04-vi-du-1-lay-va-kiem-tra-cac.js) |
+| 2 | Tránh lỗi null phổ biến | Check null sau `getElementById` trước khi thao tác, có fallback | [📄 `05-...bien.js`](examples/05-vi-du-2-tranh-loi-null-pho-bien.js) |
+| 3 | Sử dụng trong thực tế — trang info dashboard | Log thông tin trang: URL, domain, title, kích thước, referrer | [📄 `06-...te.js`](examples/06-vi-du-3-su-dung-trong-thuc-te.js) |
+| 4 | Redirect dựa trên điều kiện | Đổi `document.location.href` theo giờ trong ngày | [📄 `07-...kien.js`](examples/07-vi-du-4-redirect-dua-tren-ieu-kien.js) |
+| 5 | Set cookie và đọc lại | Ghi cookie `theme` rồi parse lại từ `document.cookie` | [📄 `08-...lai.js`](examples/08-vi-du-5-set-cookie-va-oc-lai.js) |
+| 6 | Kiểm tra DOM readiness | Đợi `DOMContentLoaded` và `load` trước khi thao tác DOM | [📄 `09-...ness.js`](examples/09-vi-du-6-kiem-tra-dom-readiness.js) |
 
 > **Tóm gọn 1 câu:** `document` là cánh cửa duy nhất vào cây DOM — nhớ cấu trúc cây và luôn kiểm tra null trước khi dùng là bạn đã vượt qua 80% lỗi DOM của người mới.
 

@@ -67,29 +67,16 @@ Mục này liệt kê lợi ích của timer. Đọc để thấy debounce, thro
 
 Mục này nói về 6 bẫy của timer. Đọc để tránh quên clear và hiểu vì sao timer không chính xác tuyệt đối.
 
-### Bẫy 1: `setTimeout(fn, 0)` không chạy ngay
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`setTimeout(fn, 0)` không chạy ngay** | Hẹn 0ms nhưng callback vẫn chờ — chạy sau toàn bộ sync code (A → C → B) | Nhớ rằng 0ms là "sớm nhất có thể sau lượt hiện tại", không phải "chạy ngay" |
+| 2 | **`setInterval` chạy mãi nếu không `clearInterval`** | Quên clear → timer fire mãi: tốn CPU, memory leak, UI lag | Lưu timer id và gọi `clearInterval(id)` khi không còn cần |
+| 3 | **Callback dồn chồng khi task nặng hơn interval** | fetch mất 2s mà interval 1s — requests chồng đống, server quá tải | Dùng recursive `setTimeout` sau khi task xong, hoặc guard cờ "đang chạy" |
+| 4 | **`setTimeout(0)` chạy sau tất cả microtask** | Promise chạy trước dù `setTimeout` khai báo trước — macrotask luôn sau | Nhớ quy tắc ưu tiên: microtask dọn hết trước macrotask |
+| 5 | **Timer accuracy không đảm bảo** | `setTimeout(fn, 100)` có thể chạy sau 150-500ms tùy stack load | Đừng dùng timer để đo thời gian chính xác; cần chuẩn thì dùng `Date.now()` |
+| 6 | **Arrow function trong timer — `this` kế thừa outer scope** | Arrow giữ `this` của scope ngoài; dùng `function` thường sẽ mất `this` object | Dùng arrow function để giữ `this` = object, hoặc `.bind(this)` nếu cần |
 
-> 📄 **Code ví dụ:** [`examples/02-bay-1-settimeout-fn-0-khong-chay-ngay.js`](examples/02-bay-1-settimeout-fn-0-khong-chay-ngay.js)
-
-### Bẫy 2: `setInterval` chạy mãi nếu không `clearInterval`
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-setinterval-chay-mai-neu-khong-clearinterval.js`](examples/03-bay-2-setinterval-chay-mai-neu-khong-clearinterval.js)
-
-### Bẫy 3: Callback dồn chồng khi task nặng hơn interval
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-callback-don-chong-khi-task-nang.js`](examples/04-bay-3-callback-don-chong-khi-task-nang.js)
-
-### Bẫy 4: `setTimeout(0)` chạy sau tất cả microtask
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-settimeout-0-chay-sau-tat-ca.js`](examples/05-bay-4-settimeout-0-chay-sau-tat-ca.js)
-
-### Bẫy 5: Timer accuracy không đảm bảo
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-timer-accuracy-khong-am-bao.js`](examples/06-bay-5-timer-accuracy-khong-am-bao.js)
-
-### Bẫy 6: Arrow function trong timer — `this` kế thừa outer scope
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-arrow-function-trong-timer-this-ke.js`](examples/07-bay-6-arrow-function-trong-timer-this-ke.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-settimeout-fn-0-khong-chay-ngay.js) · [Bẫy 2](examples/03-bay-2-setinterval-chay-mai-neu-khong-clearinterval.js) · [Bẫy 3](examples/04-bay-3-callback-don-chong-khi-task-nang.js) · [Bẫy 4](examples/05-bay-4-settimeout-0-chay-sau-tat-ca.js) · [Bẫy 5](examples/06-bay-5-timer-accuracy-khong-am-bao.js) · [Bẫy 6](examples/07-bay-6-arrow-function-trong-timer-this-ke.js)
 
 > **Tóm gọn 1 câu:** Bẫy timer: 0ms vẫn chờ, interval quên clear chạy mãi, và callback dồn chồng khi task nặng hơn nhịp hẹn.
 
@@ -111,33 +98,15 @@ Mục này nói về các tình huống thật của timer. Đọc để nhận 
 
 Mục này là "phòng tập" 7 ví dụ từ timer cơ bản đến lazy loading. Đọc kèm file code để tự lắp các pattern nổi tiếng từ hai hàm cơ bản.
 
-### Ví dụ 1: Basic setTimeout
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-settimeout.js`](examples/08-vi-du-1-basic-settimeout.js)
-
-### Ví dụ 2: Basic setInterval
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-basic-setinterval.js`](examples/09-vi-du-2-basic-setinterval.js)
-
-### Ví dụ 3: Debounce pattern
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-debounce-pattern.js`](examples/10-vi-du-3-debounce-pattern.js)
-
-### Ví dụ 4: Throttle pattern
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-throttle-pattern.js`](examples/11-vi-du-4-throttle-pattern.js)
-
-### Ví dụ 5: Retry với exponential backoff
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-retry-voi-exponential-backoff.js`](examples/12-vi-du-5-retry-voi-exponential-backoff.js)
-
-### Ví dụ 6: Countdown timer
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-countdown-timer.js`](examples/13-vi-du-6-countdown-timer.js)
-
-### Ví dụ 7: Lazy image loading
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-lazy-image-loading.js`](examples/14-vi-du-7-lazy-image-loading.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic setTimeout | Hẹn chạy sau 0ms — macrotask chạy sau sync code | [📄 `08-...settimeout.js`](examples/08-vi-du-1-basic-settimeout.js) |
+| 2 | Basic setInterval | Lặp lại mỗi khoảng thời gian, tự clear sau N lần | [📄 `09-...setinterval.js`](examples/09-vi-du-2-basic-setinterval.js) |
+| 3 | Debounce pattern | Hủy timer cũ, chỉ chạy sau khi user ngừng gõ | [📄 `10-...pattern.js`](examples/10-vi-du-3-debounce-pattern.js) |
+| 4 | Throttle pattern | Giới hạn tần suất chạy — scroll chỉ log mỗi 200ms | [📄 `11-...pattern.js`](examples/11-vi-du-4-throttle-pattern.js) |
+| 5 | Retry với exponential backoff | Retry request thất bại, thời gian chờ nhân đôi mỗi lần | [📄 `12-...backoff.js`](examples/12-vi-du-5-retry-voi-exponential-backoff.js) |
+| 6 | Countdown timer | Đếm ngược mỗi giây, tự clear khi hết, trả id để hủy | [📄 `13-...timer.js`](examples/13-vi-du-6-countdown-timer.js) |
+| 7 | Lazy image loading | IntersectionObserver + delay — chỉ load ảnh khi vào viewport | [📄 `14-...loading.js`](examples/14-vi-du-7-lazy-image-loading.js) |
 
 ## 🔬 So sánh với alternatives
 

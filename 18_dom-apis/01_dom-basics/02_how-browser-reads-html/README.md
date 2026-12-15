@@ -87,27 +87,15 @@ Mục này chỉ ra bạn sẽ gặp pipeline ở đâu trong công việc thậ
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Script placement impact
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-script-placement-impact.html`](examples/04-vi-du-1-script-placement-impact.html)
-
-### Ví dụ 2: Event timing trong pipeline
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-event-timing-trong-pipeline.html`](examples/05-vi-du-2-event-timing-trong-pipeline.html)
-
-### Ví dụ 3: Batch DOM changes để tránh nhiều reflow
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-batch-dom-changes-e-tranh.js`](examples/06-vi-du-3-batch-dom-changes-e-tranh.js)
-
-### Ví dụ 4: Avoid layout thrashing
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-avoid-layout-thrashing.js`](examples/07-vi-du-4-avoid-layout-thrashing.js)
-
-### Ví dụ 5: Critical CSS inline
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-critical-css-inline.html`](examples/08-vi-du-5-critical-css-inline.html)
-
-### Ví dụ 6: Measure rendering performance
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-measure-rendering-performance.js`](examples/09-vi-du-6-measure-rendering-performance.js)
-
-### Ví dụ 7: Understanding FOUC
-> 📄 **Code ví dụ:** [`examples/10-vi-du-7-understanding-fouc.css`](examples/10-vi-du-7-understanding-fouc.css)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-7-understanding-fouc.js`](examples/11-vi-du-7-understanding-fouc.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Script placement impact | So sánh script chặn parse với `defer`/`async` trong `<head>` | [📄 `04-...impact.html`](examples/04-vi-du-1-script-placement-impact.html) |
+| 2 | Event timing trong pipeline | Thứ tự inline script → `DOMContentLoaded` → `load` | [📄 `05-...pipeline.html`](examples/05-vi-du-2-event-timing-trong-pipeline.html) |
+| 3 | Batch DOM changes để tránh nhiều reflow | 1000 lần append vs DocumentFragment — 1 lần reflow | [📄 `06-...tranh.js`](examples/06-vi-du-3-batch-dom-changes-e-tranh.js) |
+| 4 | Avoid layout thrashing | Gộp reads trước rồi mới writes thay vì xen kẽ trong loop | [📄 `07-...thrashing.js`](examples/07-vi-du-4-avoid-layout-thrashing.js) |
+| 5 | Critical CSS inline | Inline CSS above-the-fold, non-critical load async | [📄 `08-...inline.html`](examples/08-vi-du-5-critical-css-inline.html) |
+| 6 | Measure rendering performance | `performance.mark`/`measure` và phát hiện long task | [📄 `09-...performance.js`](examples/09-vi-du-6-measure-rendering-performance.js) |
+| 7 | Understanding FOUC | Nội dung hiện trước khi CSS tải xong — che đến khi ready | [📄 `10-...fouc.css`](examples/10-vi-du-7-understanding-fouc.css) · [📄 `11-...fouc.js`](examples/11-vi-du-7-understanding-fouc.js) |
 
 ## 🔬 So sánh với alternatives
 

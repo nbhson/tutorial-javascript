@@ -74,14 +74,16 @@ Mục này tóm lý do bộ 12 bài đáng học theo thứ tự — từ cách 
 
 Mục này là "tập bẫy" của người đi trước: chỗ nào dễ sai, chỗ nào tốn thời gian debug nhất khi mới học DOM.
 
-1. **`innerHTML` với dữ liệu người dùng gốc = lỗ hổng XSS** — nên dùng `textContent` khi chỉ cần text.
-2. **`querySelectorAll` trả NodeList tĩnh, không phải array** — muốn dùng `map` cần `Array.from` hoặc `[...nodes]`.
-3. **`innerText` (theo những gì hiển thị) khác `textContent` (theo nguồn HTML)** — dễ nhầm. `innerText` trigger layout recalculation → chậm hơn.
-4. **`classList.toggle/add/remove` an toàn hơn sửa trực tiếp `className`** khi có nhiều class — tránh duplicate.
-5. **`getElementsByClassName`/`getElementsByTagName` trả HTMLCollection sống** — tự cập nhật khi DOM đổi; `querySelectorAll` trả NodeList tĩnh.
-6. **`setAttribute(name, value)` mới cho phép attribute không chuẩn** — các thuộc tính hợp lệ thì buộc qua setter trực tiếp (`link.href = ...`).
-7. **Quên `event.stopPropagation()`** trong bài 11 khiến sự kiện vẫn lan lên phần tử cha.
-8. **`onclick` chỉ giữ được 1 handler** — nhiều handler cần `addEventListener`.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`innerHTML` với dữ liệu người dùng gốc = lỗ hổng XSS** | HTML độc hại từ user được parse và execute | Dùng `textContent` khi chỉ cần text |
+| 2 | **`querySelectorAll` trả NodeList tĩnh, không phải array** | Muốn dùng `map` sẽ lỗi vì NodeList không có array methods | Dùng `Array.from` hoặc `[...nodes]` để chuyển thành array |
+| 3 | **`innerText` khác `textContent`** | `innerText` theo những gì hiển thị, `textContent` theo nguồn HTML — dễ nhầm | Nhớ sự khác biệt; `innerText` trigger layout recalculation → chậm hơn, tránh trong loop |
+| 4 | **Sửa trực tiếp `className` khi có nhiều class** | Dễ duplicate class và parse sai | Dùng `classList.toggle/add/remove` an toàn hơn |
+| 5 | **`getElementsByClassName`/`getElementsByTagName` trả HTMLCollection sống** | Tự cập nhật khi DOM đổi; `querySelectorAll` trả NodeList tĩnh — dễ nhầm khi dùng `length` | Nhớ live vs static; chọn đúng loại theo nhu cầu |
+| 6 | **`setAttribute(name, value)` mới cho phép attribute không chuẩn** | Các thuộc tính hợp lệ thì buộc qua setter trực tiếp | Dùng setter trực tiếp cho thuộc tính chuẩn (ví dụ `link.href = ...`) |
+| 7 | **Quên `event.stopPropagation()`** | Sự kiện vẫn lan lên phần tử cha | Gọi `stopPropagation()` khi cần chặn bubble |
+| 8 | **`onclick` chỉ giữ được 1 handler** | Gán handler sau sẽ ghi đè handler trước | Nhiều handler thì dùng `addEventListener` |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất của DOM cơ bản nằm ở chỗ "có vẻ giống nhau": `innerText` khác `textContent`, NodeList khác array, sống (live) khác tĩnh — nhớ 1 câu là tránh được nửa đường.
 
@@ -100,29 +102,16 @@ Mục này chỉ ra lúc nào bạn sẽ nhờ tới DOM API trong công việc 
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Chọn + đổi text (bài 5)
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-chon-oi-text-bai-5.js`](examples/06-vi-du-1-chon-oi-text-bai-5.js)
-
-### Ví dụ 2: Node vs Element (bài 7)
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-node-vs-element-bai-7.js`](examples/07-vi-du-2-node-vs-element-bai-7.js)
-
-### Ví dụ 3: Sự kiện qua property (bài 10)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-su-kien-qua-property-bai.js`](examples/08-vi-du-3-su-kien-qua-property-bai.js)
-
-### Ví dụ 4: PreventDefault (bài 11)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-preventdefault-bai-11.js`](examples/09-vi-du-4-preventdefault-bai-11.js)
-
-### Ví dụ 5: Multiple listeners + gỡ listener (bài 12)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-multiple-listeners-go-listener-bai.js`](examples/10-vi-du-5-multiple-listeners-go-listener-bai.js)
-
-### Ví dụ 6: Batch DOM change với DocumentFragment
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-batch-dom-change-voi-documentfragment.js`](examples/11-vi-du-6-batch-dom-change-voi-documentfragment.js)
-
-### Ví dụ 7: Event delegation pattern
-> 📄 **Code ví dụ:** [`examples/12-vi-du-7-event-delegation-pattern.js`](examples/12-vi-du-7-event-delegation-pattern.js)
-
-### Ví dụ 8: Render pipeline awareness
-> 📄 **Code ví dụ:** [`examples/13-vi-du-8-render-pipeline-awareness.js`](examples/13-vi-du-8-render-pipeline-awareness.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Chọn + đổi text (bài 5) | Chọn h1, đọc/ghi `innerText` — so sánh với `innerHTML` | [📄 `06-...bai-5.js`](examples/06-vi-du-1-chon-oi-text-bai-5.js) |
+| 2 | Node vs Element (bài 7) | `childNodes` kể cả text node, `children` chỉ element | [📄 `07-...bai-7.js`](examples/07-vi-du-2-node-vs-element-bai-7.js) |
+| 3 | Sự kiện qua property (bài 10) | Gán `onclick` — chỉ giữ 1 handler, gán sau ghi đè trước | [📄 `08-...bai.js`](examples/08-vi-du-3-su-kien-qua-property-bai.js) |
+| 4 | PreventDefault (bài 11) | Chặn navigate mặc định của link, trừ link được phép | [📄 `09-...bai-11.js`](examples/09-vi-du-4-preventdefault-bai-11.js) |
+| 5 | Multiple listeners + gỡ listener (bài 12) | Gắn nhiều handler, `removeEventListener` sau 5s | [📄 `10-...bai.js`](examples/10-vi-du-5-multiple-listeners-go-listener-bai.js) |
+| 6 | Batch DOM change với DocumentFragment | 100 lần append qua fragment — 1 reflow thay vì 100 | [📄 `11-...documentfragment.js`](examples/11-vi-du-6-batch-dom-change-voi-documentfragment.js) |
+| 7 | Event delegation pattern | 1 listener ở table lo mọi td, kể cả td thêm mới | [📄 `12-...pattern.js`](examples/12-vi-du-7-event-delegation-pattern.js) |
+| 8 | Render pipeline awareness | `DOMContentLoaded` để init, `load` cho code cần ảnh | [📄 `13-...awareness.js`](examples/13-vi-du-8-render-pipeline-awareness.js) |
 
 ## 🔬 So sánh với alternatives
 

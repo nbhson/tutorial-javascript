@@ -74,26 +74,17 @@ Mục này tổng hợp 10 lợi ích — đọc để thấy iterator/generator
 
 Mục này là "bản đồ mìn" — 7 bẫy, trong đó "duyệt một lần" là bản chất thiết kế chứ không phải lỗi.
 
-### Bẫy 1: Quên gọi `next()` đầu tiên
-> 📄 **Code ví dụ:** [`examples/03-bay-1-quen-goi-next-au-tien.js`](examples/03-bay-1-quen-goi-next-au-tien.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Quên gọi `next()` đầu tiên** | Gọi `gen()` thân hàm chưa chạy — phải `next()` đầu tiên mới bắt đầu | Luôn gọi `g.next()` lần đầu (hoặc `for...of`) để chạy thân hàm |
+| 2 | **Iterator dùng một lần — không duyệt lại được** | Duyệt hết là iterator `done` — lần hai trả về rỗng | Lấy iterator mới bằng gọi `arr[Symbol.iterator]()` lần nữa |
+| 3 | **Generator không thể quay ngược (backward)** | Generator chỉ tiến tới — không cách nào quay lại giá trị đã nhả | Cần quay lại thì dùng array; generator chỉ hợp cho luồng một chiều |
+| 4 | **`yield` chỉ hợp lệ trong `function*`** | Viết `yield` trong arrow function gây SyntaxError | Khai báo generator bằng `function*` hoặc function expression |
+| 5 | **`yield*` cần iterable, không phải iterator thô** | `yield* 42` ném `TypeError: 42 is not iterable` | Truyền iterable (array, string, object iterable) vào `yield*` |
+| 6 | **Gửi giá trị vào generator qua `next(data)`** | `next()` đầu luôn trả `value: undefined` — dữ liệu chỉ vào từ lần sau | Pattern `const x = yield ...`: gửi giá trị bằng `next(value)` ở lần gọi kế |
+| 7 | **Infinite loop nếu không check `done`** | `for...of` trên generator vô hạn (`while(true)`) chạy mãi không dừng | Đặt điều kiện dừng và `break` chủ động khi đủ dữ liệu |
 
-### Bẫy 2: Iterator dùng một lần — không duyệt lại được
-> 📄 **Code ví dụ:** [`examples/04-bay-2-iterator-dung-mot-lan-khong-duyet.js`](examples/04-bay-2-iterator-dung-mot-lan-khong-duyet.js)
-
-### Bẫy 3: Generator không thể quay ngược (backward)
-> 📄 **Code ví dụ:** [`examples/05-bay-3-generator-khong-the-quay-nguoc-backward.js`](examples/05-bay-3-generator-khong-the-quay-nguoc-backward.js)
-
-### Bẫy 4: `yield` chỉ hợp lệ trong `function*`
-> 📄 **Code ví dụ:** [`examples/06-bay-4-yield-chi-hop-le-trong-function.js`](examples/06-bay-4-yield-chi-hop-le-trong-function.js)
-
-### Bẫy 5: `yield*` cần iterable, không phải iterator thô
-> 📄 **Code ví dụ:** [`examples/07-bay-5-yield-can-iterable-khong-phai-iterator.js`](examples/07-bay-5-yield-can-iterable-khong-phai-iterator.js)
-
-### Bẫy 6: Gửi giá trị vào generator qua `next(data)`
-> 📄 **Code ví dụ:** [`examples/08-bay-6-gui-gia-tri-vao-generator-qua.js`](examples/08-bay-6-gui-gia-tri-vao-generator-qua.js)
-
-### Bẫy 7: Infinite loop nếu không check `done`
-> 📄 **Code ví dụ:** [`examples/09-bay-7-infinite-loop-neu-khong-check-done.js`](examples/09-bay-7-infinite-loop-neu-khong-check-done.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-quen-goi-next-au-tien.js) · [Bẫy 2](examples/04-bay-2-iterator-dung-mot-lan-khong-duyet.js) · [Bẫy 3](examples/05-bay-3-generator-khong-the-quay-nguoc-backward.js) · [Bẫy 4](examples/06-bay-4-yield-chi-hop-le-trong-function.js) · [Bẫy 5](examples/07-bay-5-yield-can-iterable-khong-phai-iterator.js) · [Bẫy 6](examples/08-bay-6-gui-gia-tri-vao-generator-qua.js) · [Bẫy 7](examples/09-bay-7-infinite-loop-neu-khong-check-done.js)
 
 > **Tóm gọn 1 câu:** Iterator là "thìa một chiều": dùng xong là hết, quên check `done` là vòm trời vô hạn nuốt luôn vòng lặp của bạn.
 
@@ -116,29 +107,16 @@ Mục này liệt kê 8 tình huống — hầu hết xoay quanh hai chữ: "vô
 
 Mục này là "phòng tập" 8 ví dụ — từ Fibonacci vô hạn đến finite state machine và async generator.
 
-### Ví dụ 1: Generator tạo chuỗi Fibonacci vô hạn
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-generator-tao-chuoi-fibonacci-vo.js`](examples/10-vi-du-1-generator-tao-chuoi-fibonacci-vo.js)
-
-### Ví dụ 2: Object tự định nghĩa Iterator (không dùng generator)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-object-tu-inh-nghia-iterator.js`](examples/11-vi-du-2-object-tu-inh-nghia-iterator.js)
-
-### Ví dụ 3: Generator với `yield*` delegate
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-generator-voi-yield-delegate.js`](examples/12-vi-du-3-generator-voi-yield-delegate.js)
-
-### Ví dụ 4: Gửi dữ liệu vào generator (hai chiều)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-gui-du-lieu-vao-generator.js`](examples/13-vi-du-4-gui-du-lieu-vao-generator.js)
-
-### Ví dụ 5: Async generator — đọc dữ liệu phân trang
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-async-generator-oc-du-lieu.js`](examples/14-vi-du-5-async-generator-oc-du-lieu.js)
-
-### Ví dụ 6: Duyệt cây DOM bằng generator đệ quy
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-duyet-cay-dom-bang-generator.js`](examples/15-vi-du-6-duyet-cay-dom-bang-generator.js)
-
-### Ví dụ 7: Finite State Machine với generator
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-finite-state-machine-voi-generator.js`](examples/16-vi-du-7-finite-state-machine-voi-generator.js)
-
-### Ví dụ 8: Chunk dữ liệu (chia mảng thành khối)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-8-chunk-du-lieu-chia-mang.js`](examples/17-vi-du-8-chunk-du-lieu-chia-mang.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Generator tạo chuỗi Fibonacci vô hạn | Dãy Fibonacci vô hạn qua `while(true)` + `yield` | [📄 `10-...vo.js`](examples/10-vi-du-1-generator-tao-chuoi-fibonacci-vo.js) |
+| 2 | Object tự định nghĩa Iterator (không dùng generator) | Object iterable — duyệt dải số bằng `for...of` và spread | [📄 `11-...iterator.js`](examples/11-vi-du-2-object-tu-inh-nghia-iterator.js) |
+| 3 | Generator với `yield*` delegate | `yield*` delegate sang string và array | [📄 `12-...delegate.js`](examples/12-vi-du-3-generator-voi-yield-delegate.js) |
+| 4 | Gửi dữ liệu vào generator (hai chiều) | Hội thoại hai chiều: `yield` hỏi, `next(value)` trả lời | [📄 `13-...generator.js`](examples/13-vi-du-4-gui-du-lieu-vao-generator.js) |
+| 5 | Async generator — đọc dữ liệu phân trang | `async function*` + `for await...of` đọc API phân trang | [📄 `14-...du-lieu.js`](examples/14-vi-du-5-async-generator-oc-du-lieu.js) |
+| 6 | Duyệt cây DOM bằng generator đệ quy | Duyệt cây DOM pre-order bằng `yield*` đệ quy | [📄 `15-...generator.js`](examples/15-vi-du-6-duyet-cay-dom-bang-generator.js) |
+| 7 | Finite State Machine với generator | FSM đèn giao thông — mỗi `yield` là một state | [📄 `16-...generator.js`](examples/16-vi-du-7-finite-state-machine-voi-generator.js) |
+| 8 | Chunk dữ liệu (chia mảng thành khối) | Chia mảng thành các khối cỡ cố định | [📄 `17-...mang.js`](examples/17-vi-du-8-chunk-du-lieu-chia-mang.js) |
 
 ## 🔬 So sánh với alternatives
 

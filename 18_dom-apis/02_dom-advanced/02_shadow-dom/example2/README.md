@@ -54,12 +54,14 @@ Mục này tóm vì sao slot khiến component "mở cửa thông minh": kín st
 
 Mục này là tập bẫy của slot: nội dung ai sở hữu, style ai áp, và những gì slot không làm được.
 
-1. **Slot không có `name` = default slot** — chứa content không đánh dấu `slot`.
-2. **Nhiều default slot cùng tên sẽ được hợp nhất (merged)** thành 1 slot — tất cả unlabeled content vào cùng default slot.
-3. **`::slotted(selector)`** chỉ áp dụng cho element trực tiếp trong slot, không recursive.
-4. **Light DOM CSS vẫn ảnh hưởng** đến slotted content trước khi vào shadow — shadow CSS override sau.
-5. **Slot chỉ project element, không project text trực tiếp** — text phải nằm trong element wrapper.
-6. **Dynamic slot content** — thêm/bớt slotted element sau khi component render cần manual update.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Slot không có `name` = default slot** | Slot không `name` nhận mọi content không đánh dấu `slot` từ light DOM | Đánh dấu content bằng `slot="name"` khi cần hướng vào named slot |
+| 2 | **Nhiều default slot cùng tên sẽ được hợp nhất (merged)** | Nhiều default slot bị merge — toàn bộ unlabeled content vào cùng một slot | Dùng named slot khi cần tách các vùng content riêng biệt |
+| 3 | **`::slotted(selector)`** chỉ áp dụng cho element trực tiếp trong slot, không recursive | `::slotted()` chỉ style element trực tiếp trong slot, không chạm descendents sâu hơn | Style element trực tiếp của slot; style sâu hơn để cho CSS light DOM |
+| 4 | **Light DOM CSS vẫn ảnh hưởng** đến slotted content trước khi vào shadow | Slotted content giữ style từ light DOM — shadow CSS chỉ override sau | Chú ý style phía light DOM; dùng `::slotted()` để target đúng |
+| 5 | **Slot chỉ project element, không project text trực tiếp** | Slot không project text thô trực tiếp — text phải nằm trong element | Wrap text trong element (vd `<span>`) trước khi project vào slot |
+| 6 | **Dynamic slot content** | Thêm/bớt slotted element sau khi render cần update thủ công | Manual update khi thêm/xóa slotted element, hoặc re-render component |
 
 > **Tóm gọn 1 câu:** Nhớ nguyên tắc "nội dung của khách, khung của chủ": slot chỉ project element và giữ nguyên style của light DOM — muốn chỉnh phải qua `::slotted` và chỉ được một tầng sâu.
 
@@ -78,23 +80,13 @@ Mục này liệt kê các component hay dùng slot: card, modal, layout wrapper
 
 Mục này gồm năm ví dụ từ card component đến dashboard layout nhiều slot — mỗi ví dụ có cả file `.js` và `.html` để mở chạy ngay.
 
-### Ví dụ 1: Card component với slot
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-card-component-voi-slot.js`](examples/08-vi-du-1-card-component-voi-slot.js)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-card-component-voi-slot.html`](examples/09-vi-du-1-card-component-voi-slot.html)
-
-### Ví dụ 2: Modal với slots
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-modal-voi-slots.js`](examples/10-vi-du-2-modal-voi-slots.js)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-modal-voi-slots.html`](examples/11-vi-du-2-modal-voi-slots.html)
-
-### Ví dụ 3: Button với icon slot
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-button-voi-icon-slot.js`](examples/12-vi-du-3-button-voi-icon-slot.js)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-button-voi-icon-slot.html`](examples/13-vi-du-3-button-voi-icon-slot.html)
-
-### Ví dụ 4: Fallback content trong slot
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-fallback-content-trong-slot.js`](examples/14-vi-du-4-fallback-content-trong-slot.js)
-
-### Ví dụ 5: Multiple named slots — Dashboard layout
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-multiple-named-slots-dashboard-layout.js`](examples/15-vi-du-5-multiple-named-slots-dashboard-layout.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Card component với slot | `<my-card>` với named slot `media` + default slot, `::slotted(img)` | [📄 `08-...slot.js`](examples/08-vi-du-1-card-component-voi-slot.js) · [📄 `09-...slot.html`](examples/09-vi-du-1-card-component-voi-slot.html) |
+| 2 | Modal với slots | `<app-modal>` slots `title`/`footer` + default body, nút đóng | [📄 `10-...slots.js`](examples/10-vi-du-2-modal-voi-slots.js) · [📄 `11-...slots.html`](examples/11-vi-du-2-modal-voi-slots.html) |
+| 3 | Button với icon slot | `<icon-btn>` slot `icon` + default label, `::slotted(svg)` resize icon | [📄 `12-...slot.js`](examples/12-vi-du-3-button-voi-icon-slot.js) · [📄 `13-...slot.html`](examples/13-vi-du-3-button-voi-icon-slot.html) |
+| 4 | Fallback content trong slot | `<panel>` hiện empty state khi slot không có content | [📄 `14-...slot.js`](examples/14-vi-du-4-fallback-content-trong-slot.js) |
+| 5 | Multiple named slots — Dashboard layout | `<dashboard-layout>` grid với slots `header`, `sidebar`, `footer` | [📄 `15-...layout.js`](examples/15-vi-du-5-multiple-named-slots-dashboard-layout.js) |
 
 ## 🔗 Liên kết chéo
 

@@ -71,29 +71,16 @@ Mục này tổng hợp lý do fetch trở thành tiêu chuẩn — đọc để
 
 Mục này tập hợp 6 bẫy kinh điển của fetch — bẫy số 1 (HTTP error không throw) là bẫy nổi tiếng nhất, gặp ở hầu hết developer lần đầu dùng fetch.
 
-### Bẫy 1: Fetch không throw với HTTP error
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Fetch không throw với HTTP error** | 404/500 vẫn resolve — chỉ network error mới vào `.catch()` | Tự check `res.ok` rồi `throw` ngay trong `.then()` |
+| 2 | **Phải chờ `res.json()` (chính nó là promise) trước khi dùng dữ liệu** | Quên `await`/`return` thì `data` chỉ là `Promise { <pending> }` | Luôn `return res.json()` hoặc `await` trước khi dùng dữ liệu |
+| 3 | **Default không gửi cookie trên cross-origin** | Request cross-origin không kèm cookie — mất phiên đăng nhập | Thêm `credentials: "include"` khi cần gửi cookie |
+| 4 | **POST body phải stringify** | Đưa object thẳng vào `body` thành `"[object Object]"` | `JSON.stringify(data)` + header `Content-Type: application/json` |
+| 5 | **Redirect automatic — `res.url` là final URL** | `res.url` là URL sau redirect, không phải URL ban đầu | Cần URL gốc thì lưu lại trước, hoặc dùng `redirect: "manual"` |
+| 6 | **Network error chỉ bắt được bằng `.catch()`, không phải by status** | Offline/mất mạng mới trigger `.catch()` — 404 không bao giờ | Bắt cả hai lớp: check `res.ok` + `.catch()` cho network |
 
-> 📄 **Code ví dụ:** [`examples/03-bay-1-fetch-khong-throw-voi-http-error.js`](examples/03-bay-1-fetch-khong-throw-voi-http-error.js)
-
-### Bẫy 2: Phải chờ `res.json()` (chính nó là promise) trước khi dùng dữ liệu
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-phai-cho-res-json-chinh-no.js`](examples/04-bay-2-phai-cho-res-json-chinh-no.js)
-
-### Bẫy 3: Default không gửi cookie trên cross-origin
-
-> 📄 **Code ví dụ:** [`examples/05-bay-3-default-khong-gui-cookie-tren-cross.js`](examples/05-bay-3-default-khong-gui-cookie-tren-cross.js)
-
-### Bẫy 4: POST body phải stringify
-
-> 📄 **Code ví dụ:** [`examples/06-bay-4-post-body-phai-stringify.js`](examples/06-bay-4-post-body-phai-stringify.js)
-
-### Bẫy 5: Redirect automatic — `res.url` là final URL
-
-> 📄 **Code ví dụ:** [`examples/07-bay-5-redirect-automatic-res-url-la-final.js`](examples/07-bay-5-redirect-automatic-res-url-la-final.js)
-
-### Bẫy 6: Network error chỉ bắt được bằng `.catch()`, không phải by status
-
-> 📄 **Code ví dụ:** [`examples/08-bay-6-network-error-chi-bat-uoc-bang.js`](examples/08-bay-6-network-error-chi-bat-uoc-bang.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-fetch-khong-throw-voi-http-error.js) · [Bẫy 2](examples/04-bay-2-phai-cho-res-json-chinh-no.js) · [Bẫy 3](examples/05-bay-3-default-khong-gui-cookie-tren-cross.js) · [Bẫy 4](examples/06-bay-4-post-body-phai-stringify.js) · [Bẫy 5](examples/07-bay-5-redirect-automatic-res-url-la-final.js) · [Bẫy 6](examples/08-bay-6-network-error-chi-bat-uoc-bang.js)
 
 > **Tóm gọn 1 câu:** Fetch dễ dùng nhưng "lười báo động" — lỗi HTTP thì phải tự check `res.ok`, lỗi mạng phải tự `.catch()`, thiếu một trong hai là lỗi lọt lưới.
 
@@ -115,45 +102,18 @@ Mục này liệt kê các kịch bản phổ biến — đọc để thấy fet
 
 Mục này là "phòng tập" 10 ví dụ chạy được, xếp từ GET cơ bản đến fetch wrapper dùng chung cho cả project.
 
-### Ví dụ 1: Basic GET
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-basic-get.js`](examples/09-vi-du-1-basic-get.js)
-
-### Ví dụ 2: Multi-fetch bằng Promise.all
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-multi-fetch-bang-promise-all.js`](examples/10-vi-du-2-multi-fetch-bang-promise-all.js)
-
-### Ví dụ 3: GET with async/await
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-get-with-async-await.js`](examples/11-vi-du-3-get-with-async-await.js)
-
-### Ví dụ 4: POST create
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-post-create.js`](examples/12-vi-du-4-post-create.js)
-
-### Ví dụ 5: PUT/PATCH update
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-put-patch-update.js`](examples/13-vi-du-5-put-patch-update.js)
-
-### Ví dụ 6: DELETE
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-delete.js`](examples/14-vi-du-6-delete.js)
-
-### Ví dụ 7: AbortController — timeout/cancel
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-abortcontroller-timeout-cancel.js`](examples/15-vi-du-7-abortcontroller-timeout-cancel.js)
-
-### Ví dụ 8: File upload với FormData
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-file-upload-voi-formdata.js`](examples/16-vi-du-8-file-upload-voi-formdata.js)
-
-### Ví dụ 9: Streaming response body
-
-> 📄 **Code ví dụ:** [`examples/17-vi-du-9-streaming-response-body.js`](examples/17-vi-du-9-streaming-response-body.js)
-
-### Ví dụ 10: Generic fetch wrapper
-
-> 📄 **Code ví dụ:** [`examples/18-vi-du-10-generic-fetch-wrapper.js`](examples/18-vi-du-10-generic-fetch-wrapper.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic GET | Fetch cơ bản — check `res.ok` rồi parse JSON bằng `.json()` | [📄 `09-...get.js`](examples/09-vi-du-1-basic-get.js) |
+| 2 | Multi-fetch bằng Promise.all | Gọi 2 endpoint song song, gộp kết quả với `Promise.all` | [📄 `10-...all.js`](examples/10-vi-du-2-multi-fetch-bang-promise-all.js) |
+| 3 | GET with async/await | GET dùng `async/await` thay `.then()` chain cho dễ đọc | [📄 `11-...await.js`](examples/11-vi-du-3-get-with-async-await.js) |
+| 4 | POST create | POST tạo resource mới — stringify body + header JSON | [📄 `12-...create.js`](examples/12-vi-du-4-post-create.js) |
+| 5 | PUT/PATCH update | PUT thay thế toàn bộ resource, PATCH chỉ cập nhật một phần | [📄 `13-...update.js`](examples/13-vi-du-5-put-patch-update.js) |
+| 6 | DELETE | Xóa resource qua `method: "DELETE"` — chỉ cần check `res.ok` | [📄 `14-...delete.js`](examples/14-vi-du-6-delete.js) |
+| 7 | AbortController — timeout/cancel | Hủy request quá hạn bằng `AbortController` + `signal` | [📄 `15-...cancel.js`](examples/15-vi-du-7-abortcontroller-timeout-cancel.js) |
+| 8 | File upload với FormData | Upload file bằng `FormData` — browser tự thêm boundary | [📄 `16-...formdata.js`](examples/16-vi-du-8-file-upload-voi-formdata.js) |
+| 9 | Streaming response body | Đọc response từng chunk qua `res.body.getReader()` | [📄 `17-...body.js`](examples/17-vi-du-9-streaming-response-body.js) |
+| 10 | Generic fetch wrapper | Object `api.get/post/delete` tái sử dụng cho cả project | [📄 `18-...wrapper.js`](examples/18-vi-du-10-generic-fetch-wrapper.js) |
 
 ## 🔬 So sánh với alternatives
 

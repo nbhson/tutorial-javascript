@@ -69,29 +69,16 @@ Mục này công bằng với "tiền bối": XHR vẫn có vài món độc quy
 
 Mục này là "bản đồ mìn" của XHR — đặc biệt chú ý hai bẫy đầu về `onload`/`onerror`, vì chúng đánh lừa đúng kiểu mà fetch cũng hay đánh lừa.
 
-### Bẫy 1: `onload` chạy cả với HTTP error (404, 500)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`onload` chạy cả với HTTP error (404, 500)** | `onload` kích hoạt kể cả khi server trả 404/500 — không phải lỗi thành công | Luôn check `xhr.status` (200-299) bên trong `onload` |
+| 2 | **`onerror` chỉ bắt network error, KHÔNG bắt HTTP error** | `onerror` chỉ chạy khi mất mạng/CORS/abort — 404, 500 không bao giờ trigger | Kiểm tra `xhr.status` trong `onload` để bắt lỗi HTTP riêng |
+| 3 | **`setRequestHeader` phải gọi sau `open()`, trước `send()`** | Gọi `setRequestHeader` trước `open()` gây lỗi `InvalidStateError` | tuân thủ đúng thứ tự: `open()` → `setRequestHeader()` → `send()` |
+| 4 | **`send()` không tự stringify body — phải tự làm** | Đưa object vào `send()` thành `"[object Object]"` — server không nhận được gì | Dùng `send(JSON.stringify(data))` + header `Content-Type: application/json` |
+| 5 | **`async=false` bị deprecate — không nên dùng** | XHR đồng bộ chặn main thread — browser hiện đại cảnh báo/deprecate | Luôn để `open(method, url)` mặc định async; dùng callback hoặc Promise |
+| 6 | **Response type mặc định là text — cần set cho binary** | Download ảnh/file binary với `responseType` text sẽ bị hỏng dữ liệu | Set `xhr.responseType = "blob" \| "arraybuffer" \| "json"` khi cần |
 
-> 📄 **Code ví dụ:** [`examples/02-bay-1-onload-chay-ca-voi-http-error.js`](examples/02-bay-1-onload-chay-ca-voi-http-error.js)
-
-### Bẫy 2: `onerror` chỉ bắt network error, KHÔNG bắt HTTP error
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-onerror-chi-bat-network-error-khong.js`](examples/03-bay-2-onerror-chi-bat-network-error-khong.js)
-
-### Bẫy 3: `setRequestHeader` phải gọi sau `open()`, trước `send()`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-setrequestheader-phai-goi-sau-open-truoc.js`](examples/04-bay-3-setrequestheader-phai-goi-sau-open-truoc.js)
-
-### Bẫy 4: `send()` không tự stringify body — phải tự làm
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-send-khong-tu-stringify-body-phai.js`](examples/05-bay-4-send-khong-tu-stringify-body-phai.js)
-
-### Bẫy 5: Async=false bị deprecate — không nên dùng
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-async-false-bi-deprecate-khong-nen.js`](examples/06-bay-5-async-false-bi-deprecate-khong-nen.js)
-
-### Bẫy 6: Response type mặc định là text — cần set cho binary
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-response-type-mac-inh-la-text.js`](examples/07-bay-6-response-type-mac-inh-la-text.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-onload-chay-ca-voi-http-error.js) · [Bẫy 2](examples/03-bay-2-onerror-chi-bat-network-error-khong.js) · [Bẫy 3](examples/04-bay-3-setrequestheader-phai-goi-sau-open-truoc.js) · [Bẫy 4](examples/05-bay-4-send-khong-tu-stringify-body-phai.js) · [Bẫy 5](examples/06-bay-5-async-false-bi-deprecate-khong-nen.js) · [Bẫy 6](examples/07-bay-6-response-type-mac-inh-la-text.js)
 
 > **Tóm gọn 1 câu:** XHR "lười báo động" y hệt fetch — `onload` không phân biệt lỗi HTTP, bạn phải tự check `xhr.status` trong handler.
 
@@ -111,41 +98,17 @@ Mục này chỉ chỗ nào XHR vẫn là lựa chọn hợp lệ — ngắn g�
 
 Mục này là "phòng tập" 9 ví dụ — từ GET cơ bản đến wrap XHR trong Promise để "cầu nối" sang API hiện đại.
 
-### Ví dụ 1: Basic GET với XHR
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-basic-get-voi-xhr.js`](examples/08-vi-du-1-basic-get-voi-xhr.js)
-
-### Ví dụ 2: XHR vs Fetch — cùng endpoint
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-xhr-vs-fetch-cung-endpoint.js`](examples/09-vi-du-2-xhr-vs-fetch-cung-endpoint.js)
-
-### Ví dụ 3: POST với XHR
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-post-voi-xhr.js`](examples/10-vi-du-3-post-voi-xhr.js)
-
-### Ví dụ 4: Progress tracking (download)
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-progress-tracking-download.js`](examples/11-vi-du-4-progress-tracking-download.js)
-
-### Ví dụ 5: Upload với progress
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-upload-voi-progress.js`](examples/12-vi-du-5-upload-voi-progress.js)
-
-### Ví dụ 6: Timeout handling
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-timeout-handling.js`](examples/13-vi-du-6-timeout-handling.js)
-
-### Ví dụ 7: Abort XHR
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-abort-xhr.js`](examples/14-vi-du-7-abort-xhr.js)
-
-### Ví dụ 8: XHR với JSON responseType
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-8-xhr-voi-json-responsetype.js`](examples/15-vi-du-8-xhr-voi-json-responsetype.js)
-
-### Ví dụ 9: Wrap XHR in Promise (bridge to modern API)
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-9-wrap-xhr-in-promise-bridge.js`](examples/16-vi-du-9-wrap-xhr-in-promise-bridge.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic GET với XHR | GET cơ bản — check `xhr.status` trong `onload`, tự `JSON.parse` | [📄 `08-...xhr.js`](examples/08-vi-du-1-basic-get-voi-xhr.js) |
+| 2 | XHR vs Fetch — cùng endpoint | Cùng một request viết bằng XHR callback và fetch promise | [📄 `09-...endpoint.js`](examples/09-vi-du-2-xhr-vs-fetch-cung-endpoint.js) |
+| 3 | POST với XHR | POST JSON — set header, stringify body, check status khi xong | [📄 `10-...xhr.js`](examples/10-vi-du-3-post-voi-xhr.js) |
+| 4 | Progress tracking (download) | `onprogress` báo % dữ liệu tải về theo từng chunk | [📄 `11-...download.js`](examples/11-vi-du-4-progress-tracking-download.js) |
+| 5 | Upload với progress | `upload.onprogress` theo dõi tiến độ upload file | [📄 `12-...progress.js`](examples/12-vi-du-5-upload-voi-progress.js) |
+| 6 | Timeout handling | `xhr.timeout` + `ontimeout` xử lý request trả lời chậm | [📄 `13-...handling.js`](examples/13-vi-du-6-timeout-handling.js) |
+| 7 | Abort XHR | Hủy request đang chạy bằng `xhr.abort()` sau một khoảng thời gian | [📄 `14-...xhr.js`](examples/14-vi-du-7-abort-xhr.js) |
+| 8 | XHR với JSON responseType | `responseType = "json"` tự parse — không cần `JSON.parse` thủ công | [📄 `15-...responsetype.js`](examples/15-vi-du-8-xhr-voi-json-responsetype.js) |
+| 9 | Wrap XHR in Promise (bridge to modern API) | Bọc callback XHR trong Promise để dùng được async/await | [📄 `16-...bridge.js`](examples/16-vi-du-9-wrap-xhr-in-promise-bridge.js) |
 
 ## 🔬 So sánh với alternatives
 

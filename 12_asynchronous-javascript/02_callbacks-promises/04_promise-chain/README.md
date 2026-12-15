@@ -56,23 +56,14 @@ Mục này nói về lợi thế của chain. Đọc để thấy một `.catch(
 
 Mục này nói về 4 bẫy của chain. Đọc để tránh quên return — bẫy số một — và biết khi nào nên chuyển sang async/await.
 
-### Bẫy 1: Quên `return` — bước sau nhận `undefined`
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Quên `return` — bước sau nhận `undefined`** | Không return → `.then` sau nhận `undefined` → TypeError khi truy cập thuộc tính | Luôn `return` giá trị hoặc promise ở cuối mỗi `.then` |
+| 2 | **`.then` không return promise sẽ không chờ bất đồng bộ** | Gọi `res.json()` mà không return — bước sau nhận `undefined` ngay lập tức | Return promise từ `.then` để chain tự động chờ kết quả |
+| 3 | **Một mắt xích reject bỏ qua mọi `.then()` sau** | `throw` giữa chain → mọi `.then` sau bị bỏ qua — chỉ `.catch` chạy | Đặt `.catch` cuối chain; chèn `.catch` giữa nếu cần recovery |
+| 4 | **Chain quá dài khó đọc — cân nhắc async/await** | Chain hơn 5 mắt xích — khó đọc, khó debug, khó giữ luồng | Chuyển sang async/await với `try/catch` cho code dài |
 
-Ví von: quên return trong `.then()` như công đoạn cuối dây chuyền quên đưa sản phẩm sang — trạm kế tiếp nhận thùng rỗng (undefined).
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-return-buoc-sau-nhan-undefined.js`](examples/02-bay-1-quen-return-buoc-sau-nhan-undefined.js)
-
-### Bẫy 2: `.then` không return promise sẽ không chờ bất đồng bộ
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-then-khong-return-promise-se-khong.js`](examples/03-bay-2-then-khong-return-promise-se-khong.js)
-
-### Bẫy 3: Một mắt xích reject bỏ qua mọi `.then()` sau
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-mot-mat-xich-reject-bo-qua.js`](examples/04-bay-3-mot-mat-xich-reject-bo-qua.js)
-
-### Bẫy 4: Chain quá dài khó đọc — cân nhắc async/await
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-chain-qua-dai-kho-oc-can.js`](examples/05-bay-4-chain-qua-dai-kho-oc-can.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-quen-return-buoc-sau-nhan-undefined.js) · [Bẫy 2](examples/03-bay-2-then-khong-return-promise-se-khong.js) · [Bẫy 3](examples/04-bay-3-mot-mat-xich-reject-bo-qua.js) · [Bẫy 4](examples/05-bay-4-chain-qua-dai-kho-oc-can.js)
 
 > **Tóm gọn 1 câu:** Bẫy chain: quên return là mất dữ liệu, reject làm rơi hết then phía sau, và chain hơn 5 mắt xích thì nên đổi sang await.
 
@@ -91,29 +82,14 @@ Mục này nói về các tình huống thật của chain. Đọc để nhận 
 
 Mục này là "phòng tập" 6 ví dụ từ basic chain đến error recovery. Đọc kèm file code để thấy dữ liệu chảy qua từng mắt xích.
 
-### Ví dụ 1: Basic chain
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-basic-chain.js`](examples/06-vi-du-1-basic-chain.js)
-
-### Ví dụ 2: Fetch chain thực tế
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-fetch-chain-thuc-te.js`](examples/07-vi-du-2-fetch-chain-thuc-te.js)
-
-### Ví dụ 3: Chained with intermediate validation
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-chained-with-intermediate-validation.js`](examples/08-vi-du-3-chained-with-intermediate-validation.js)
-
-### Ví dụ 4: Error recovery in chain
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-error-recovery-in-chain.js`](examples/09-vi-du-4-error-recovery-in-chain.js)
-
-### Ví dụ 5: Map + Promise chain
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-map-promise-chain.js`](examples/10-vi-du-5-map-promise-chain.js)
-
-### Ví dụ 6: Sequential dependent chains
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-sequential-dependent-chains.js`](examples/11-vi-du-6-sequential-dependent-chains.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic chain | Chain giá trị + promise — `.finally` luôn chạy | [📄 `06-...chain.js`](examples/06-vi-du-1-basic-chain.js) |
+| 2 | Fetch chain thực tế | fetch post → fetch tác giả → log thông tin, có `.catch` | [📄 `07-...te.js`](examples/07-vi-du-2-fetch-chain-thuc-te.js) |
+| 3 | Chained with intermediate validation | Validate dữ liệu giữa chain — throw nếu rỗng | [📄 `08-...validation.js`](examples/08-vi-du-3-chained-with-intermediate-validation.js) |
+| 4 | Error recovery in chain | `.catch` trả fallback data — chain tiếp tục chạy | [📄 `09-...chain.js`](examples/09-vi-du-4-error-recovery-in-chain.js) |
+| 5 | Map + Promise chain | `urls.map(fetch)` + `Promise.all` — chạy song song | [📄 `10-...chain.js`](examples/10-vi-du-5-map-promise-chain.js) |
+| 6 | Sequential dependent chains | fetch users → posts từng user → render, phụ thuộc nhau | [📄 `11-...chains.js`](examples/11-vi-du-6-sequential-dependent-chains.js) |
 
 ## 🔬 So sánh với alternatives
 

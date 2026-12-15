@@ -86,46 +86,13 @@ Mục này nêu 8 lý do Postman xứng đáng có mặt trong bộ đồ nghề
 
 Mục này là 5 cái bẫy người mới hay dính. Đọc trước để khỏi mất giờ ngồi thắc mắc "sao request không chạy?".
 
-### Bẫy 1: Chỉ kiểm thử thủ công — chưa tự động hóa
-
-```
-// Postman GUI = manual testing
-// Muốn automated? Cần Newman (CLI) hoặc script riêng
-newman run collection.json -e environment.json
-```
-
-### Bẫy 2: Không thay thế được frontend fetch code
-
-```
-// Postman test server OK
-// Nhưng frontend vẫn có thể fail vì:
-// - CORS policy
-// - Auth token missing
-// - Network issues
-// - Frontend parsing error
-```
-
-### Bẫy 3: Phải nhớ đúng method/body — gõ sai gây hiểu lầm
-
-```
-// POST nhưng body để empty → server trả 400 Bad Request
-// PUT nhưng send PATCH body → partial update thay vì full replace
-```
-
-### Bẫy 4: Server chưa chạy → connection refused
-
-```
-// Phải chạy json-server trước:
-npx json-server --watch server.json --port 3000
-// Sau đó mới mở Postman gửi request
-```
-
-### Bẫy 5: Environment variables chưa set đúng
-
-```
-// Dùng {{baseUrl}} nhưng environment chưa chọn → request fail
-// Check: góc trên bên phải environment selector → chọn "Local"
-```
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Chỉ kiểm thử thủ công — chưa tự động hóa** | GUI Postman là manual testing — không chạy tự động trong CI/CD | Dùng Newman (CLI): `newman run collection.json` hoặc script riêng |
+| 2 | **Không thay thế được frontend fetch code** | Postman pass nhưng frontend vẫn fail: CORS, thiếu token, lỗi parse | Test từ frontend thật; kiểm tra CORS, auth token, parse riêng |
+| 3 | **Phải nhớ đúng method/body — gõ sai gây hiểu lầm** | POST thiếu body → 400 Bad Request; gửi body PATCH cho PUT → update sai | Đối chiếu method với body: POST/PUT/PATCH cần JSON, GET/DELETE không |
+| 4 | **Server chưa chạy → connection refused** | Gửi request khi json-server chưa chạy → lỗi kết nối | Chạy `npx json-server --watch server.json --port 3000` trước |
+| 5 | **Environment variables chưa set đúng** | Dùng `{{baseUrl}}` nhưng chưa chọn environment → request fail | Chọn environment "Local" ở góc trên bên phải trước khi gửi |
 
 > **Tóm gọn 1 câu:** Năm bẫy lớn: chỉ test tay, Postman không thay được frontend, gõ sai method/body, quên chạy server, và quên chọn environment — biết trước là tránh hết.
 
@@ -146,131 +113,17 @@ Mục này liệt kê 6 tình huống đời thực mà bạn sẽ móc Postman 
 
 Mục này là chuỗi 9 ví dụ từ GET đơn giản đến test script. Làm lần lượt từng ví dụ với JSON Server đang chạy là nắm hết CRUD.
 
-### Ví dụ 1: GET all courses
-
-```
-Method: GET
-URL: http://localhost:3000/courses
-Headers: (none needed)
-Body: (none)
-
-Expected: 200 OK
-Response: [{"id":1,"name":"HTML",...}, ...]
-```
-
-### Ví dụ 2: GET course by id
-
-```
-Method: GET
-URL: http://localhost:3000/courses/1
-Headers: (none)
-Body: (none)
-
-Expected: 200 OK
-Response: {"id":1,"name":"HTML","description":"Free","level":"beginner"}
-
-// Test invalid id
-URL: http://localhost:3000/courses/999
-Expected: 404 Not Found
-Response: {} (empty object)
-```
-
-### Ví dụ 3: POST create course
-
-```
-Method: POST
-URL: http://localhost:3000/courses
-Headers: Content-Type: application/json
-Body (raw JSON):
-{
-  "name": "React",
-  "description": "Frontend library",
-  "level": "intermediate"
-}
-
-Expected: 201 Created
-Response: {"id":4,"name":"React","description":"Frontend library","level":"intermediate"}
-// id tự sinh
-```
-
-### Ví dụ 4: PUT full update
-
-```
-Method: PUT
-URL: http://localhost:3000/courses/1
-Headers: Content-Type: application/json
-Body (raw JSON):
-{
-  "id": 1,
-  "name": "HTML nâng cao",
-  "description": "Advanced HTML course",
-  "level": "advanced"
-}
-
-Expected: 200 OK
-Response: updated course object
-```
-
-### Ví dụ 5: PATCH partial update
-
-```
-Method: PATCH
-URL: http://localhost:3000/courses/1
-Headers: Content-Type: application/json
-Body (raw JSON):
-{
-  "description": "đã sửa mô tả"
-}
-
-Expected: 200 OK
-Response: course với description mới, các field khác giữ nguyên
-```
-
-### Ví dụ 6: DELETE course
-
-```
-Method: DELETE
-URL: http://localhost:3000/courses/1
-Headers: (none)
-Body: (none)
-
-Expected: 200 OK hoặc 204 No Content
-Server.json file sẽ bị update (course id=1 bị xóa)
-```
-
-### Ví dụ 7: Test query parameters
-
-```
-// Filter by level
-GET http://localhost:3000/courses?level=beginner
-Expected: chỉ courses có level = "beginner"
-
-// Sort by name ascending
-GET http://localhost:3000/courses?_sort=name&_order=asc
-Expected: array sorted by name A→Z
-
-// Paginate
-GET http://localhost:3000/courses?_page=1&_limit=2
-Expected: 2 courses đầu tiên
-```
-
-### Ví dụ 8: Thunder Client (VS Code extension alternative)
-
-```
-// Install: VS Code Extensions → search "Thunder Client"
-// Tạo request:
-{
-  "name": "GET Courses",
-  "url": "http://localhost:3000/courses",
-  "method": "GET",
-  "headers": {}
-}
-// Sent directly from VS Code — no separate app needed
-```
-
-### Ví dụ 9: Collection với tests (Postman script)
-
-> 📄 **Code ví dụ:** [`examples/01-vi-du-9-collection-voi-tests-postman-script.js`](examples/01-vi-du-9-collection-voi-tests-postman-script.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | GET all courses | GET toàn bộ courses qua `http://localhost:3000/courses` — mong đợi 200 OK | — |
+| 2 | GET course by id | GET theo id; thử id sai (999) để xem 404 Not Found | — |
+| 3 | POST create course | POST raw JSON body — server trả 201 Created, id tự sinh | — |
+| 4 | PUT full update | PUT thay thế toàn bộ course id=1 — 200 OK | — |
+| 5 | PATCH partial update | PATCH chỉ sửa description — các field khác giữ nguyên | — |
+| 6 | DELETE course | DELETE xóa course id=1 — 200/204, server.json được cập nhật | — |
+| 7 | Test query parameters | Filter `level`, sort `_sort`, paginate `_page` + `_limit` | — |
+| 8 | Thunder Client (VS Code extension alternative) | Gửi request ngay trong VS Code — không cần app riêng | — |
+| 9 | Collection với tests (Postman script) | Collection kèm test script tự động kiểm tra response | [📄 `01-...script.js`](examples/01-vi-du-9-collection-voi-tests-postman-script.js) |
 
 > **Tóm gọn 1 câu:** Chín ví dụ đi từ GET/POST/PUT/PATCH/DELETE đến query params, Thunder Client và collection có test script — làm tuần tự là thành thạo.
 

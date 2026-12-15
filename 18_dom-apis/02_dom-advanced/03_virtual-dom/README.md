@@ -56,13 +56,15 @@ Mục này tóm ưu điểm của Virtual DOM — từ hiệu năng đến kiể
 
 Mục này phá myth "Virtual DOM luôn nhanh": nó có phí overhead riêng, và sai `key` còn làm diff đi sai đường.
 
-1. **Overhead thêm** — tạo + diff cây ảo tốn CPU/memory — với UI nhỏ, sửa DOM trực tiếp nhanh hơn.
-2. **Diff không phải "miễn phí"** — cây càng lớn, so sánh càng tốn; sai `key` làm React render lại nhầm nhánh.
-3. **Không thay được quản lý state** — vẫn cần công cụ khác (useState, Vuex, domain state) phía trên.
-4. **Code vanilla kiểu này khó đọc** hơn so với tách framework ra cho đúng bài toán.
-5. **Key prop quan trọng** — list diff tanpa stable key → performance degradation + wrong updates.
-6. **False sharing** — VNode recreate unnecessary nếu state object reference change (React shallow compare).
-7. **Debug abstraction leak** — khó trace từ DOM behavior ngược về VNode code.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Overhead thêm** | Tạo + diff cây ảo tốn CPU/memory — UI nhỏ thì sửa DOM trực tiếp còn nhanh hơn | UI nhỏ thì thao tác DOM trực tiếp; chỉ dùng VDOM khi UI lớn, phức tạp |
+| 2 | **Diff không phải "miễn phí"** | Cây càng lớn diff càng tốn; sai `key` khiến framework render lại nhầm nhánh | Giữ cây nhỏ; dùng `key` ổn định cho list |
+| 3 | **Không thay được quản lý state** | VDOM chỉ là lớp cập nhật UI — không giải quyết việc quản lý state | Dùng công cụ quản lý state phía trên (useState, Vuex, domain state) |
+| 4 | **Code vanilla kiểu này khó đọc** | Code VDOM tự viết khó đọc và bảo trì hơn | Dùng framework có sẵn cho đúng bài toán thay vì tự viết VDOM |
+| 5 | **Key prop quan trọng** | List diff thiếu key ổn định → performance degradation + wrong updates | Luôn khai báo `key` stable, unique cho list (không dùng index khi reorder) |
+| 6 | **False sharing** | VNode recreate không cần thiết khi state object reference thay đổi (React shallow compare) | Tránh mutate state object; giữ reference ổn định khi dữ liệu không đổi |
+| 7 | **Debug abstraction leak** | Khó trace từ DOM behavior ngược về code VNode | Trace qua DevTools Components; log state tại mỗi lần render |
 
 > **Tóm gọn 1 câu:** Virtual DOM là phép đánh đổi: trả phí CPU/memory cho bản nháp + diff để đổi lấy code declarative dễ quản lý — app nhỏ có khi trả trực tiếp DOM còn nhanh hơn.
 
@@ -82,23 +84,14 @@ Mục này chỉ ra lúc nào Virtual DOM phát huy tác dụng: app nhiều tr�
 
 Mục này mổ xẻ từng khâu của mini virtual-dom: render, diff, key, patch — đọc theo thứ tự để tự lắp được một VDOM tí hon.
 
-### Ví dụ 1: Mini Virtual DOM — State & Render (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-mini-virtual-dom-state-render.js`](examples/04-vi-du-1-mini-virtual-dom-state-render.js)
-
-### Ví dụ 2: Diff algorithm cơ bản
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-diff-algorithm-co-ban.js`](examples/05-vi-du-2-diff-algorithm-co-ban.js)
-
-### Ví dụ 3: Key-based list diff
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-key-based-list-diff.js`](examples/06-vi-du-3-key-based-list-diff.js)
-
-### Ví dụ 4: createElementFromVNode
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-createelementfromvnode.js`](examples/07-vi-du-4-createelementfromvnode.js)
-
-### Ví dụ 5: applyPatch
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-applypatch.js`](examples/08-vi-du-5-applypatch.js)
-
-### Ví dụ 6: Full example — counter app
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-full-example-counter-app.js`](examples/09-vi-du-6-full-example-counter-app.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Mini Virtual DOM — State & Render (file `app.js`) | State counter → dựng lại VNode → chỉ patch text `<p>` khi bấm | [📄 `04-...render.js`](examples/04-vi-du-1-mini-virtual-dom-state-render.js) |
+| 2 | Diff algorithm cơ bản | So tag/props/children hai VNode, sinh patch MOUNT/REPLACE | [📄 `05-...ban.js`](examples/05-vi-du-2-diff-algorithm-co-ban.js) |
+| 3 | Key-based list diff | `keyMap` map key → index, sinh patch INSERT/MOVE chính xác | [📄 `06-...diff.js`](examples/06-vi-du-3-key-based-list-diff.js) |
+| 4 | createElementFromVNode | Chuyển VNode → DOM thật; props `on*` thành event listener | [📄 `07-...createelementfromvnode.js`](examples/07-vi-du-4-createelementfromvnode.js) |
+| 5 | applyPatch | Áp patch lên container: MOUNT, REPLACE, SET_TEXT, SET_PROP | [📄 `08-...applypatch.js`](examples/08-vi-du-5-applypatch.js) |
+| 6 | Full example — counter app | trọn bộ helper + app: createVNode, diff, patch cho counter | [📄 `09-...app.js`](examples/09-vi-du-6-full-example-counter-app.js) |
 
 ## 🔬 So sánh với alternatives
 

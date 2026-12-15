@@ -78,12 +78,14 @@ Source Code
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Deoptimization** — khi hidden class/IC đoán sai (object shape thay đổi bất ngờ), engine phải **quay về bytecode chậm hơn**, tốn thời gian vá lại. Hiện tượng này gọi là **deopt**.
-2. **Cấu trúc object không nhất quán** — thêm property chỗ này, xóa chỗ kia → nhiều nhánh hidden class → mất lợi ích tối ưu.
-3. **`Object.freeze` / thiết lập property động** có thể khóa shape, ngăn V8 tạo hidden class mới → performance drop.
-4. **Hiểu sâu V8 giúp viết code nhanh nhưng không nên "ép" tối ưu quá mức** để chống lại engine — đo bằng profiler trước khi can thiệp.
-5. **Micro-optimization có thể phản tác dụng** — viết code "hiệu quả" theo cách khác với engine expectation → deopt.
-6. **Machine code cache miss** — khi cùng function gọi với object shape khác nhau nhiều lần → IC miss nhiều → chậm.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Deoptimization** | Engine đoán sai hidden class/IC (shape đổi bất ngờ) — quay về bytecode chậm hơn | Giữ shape object nhất quán; phát hiện deopt bằng `--trace-deopt` |
+| 2 | **Cấu trúc object không nhất quán** | Thêm/xóa property theo thứ tự khác nhau — nhiều nhánh hidden class, mất tối ưu | Khai báo property cùng thứ tự ngay khi tạo object |
+| 3 | **`Object.freeze` / thiết lập property động** | Freeze khóa shape, ngăn V8 tạo hidden class mới — performance drop | Tránh freeze trên object hot path; nếu cần, chốt shape sẵn từ đầu |
+| 4 | **Hiểu sâu V8 giúp viết code nhanh nhưng không nên "ép" tối ưu quá mức** | Can thiệp chống lại kỳ vọng của engine — dễ gây deopt | Đo bằng profiler trước khi can thiệp; không fight the engine |
+| 5 | **Micro-optimization có thể phản tác dụng** | Code "hiệu quả" viết khác kỳ vọng của engine — kết quả chậm hơn | Benchmark before/after; chỉ giữ thay đổi nào thực sự đo được lợi |
+| 6 | **Machine code cache miss** | Cùng function gọi với nhiều object shape khác nhau — IC miss liên tục | Giữ call site monomorphic — chỉ truyền object cùng shape |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -97,30 +99,15 @@ Source Code
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Tạo object đồng dạng → shared hidden class
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-tao-object-ong-dang-shared.js`](examples/03-vi-du-1-tao-object-ong-dang-shared.js)
-
-### Ví dụ 2: Hỏng shape → hidden class branch → deopt
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-hong-shape-hidden-class-branch.js`](examples/04-vi-du-2-hong-shape-hidden-class-branch.js)
-
-### Ví dụ 3: Monomorphic vs Polymorphic vs Megamorphic
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-monomorphic-vs-polymorphic-vs-megamorphic.js`](examples/05-vi-du-3-monomorphic-vs-polymorphic-vs-megamorphic.js)
-
-### Ví dụ 4: Avoid dictionary mode
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-avoid-dictionary-mode.js`](examples/06-vi-du-4-avoid-dictionary-mode.js)
-
-### Ví dụ 5: Type feedback warm-up
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-type-feedback-warm-up.js`](examples/07-vi-du-5-type-feedback-warm-up.js)
-
-### Ví dụ 6: Benchmark với --trace-opt và --trace-deopt
-> 📄 **Code ví dụ:** [`examples/08-vi-du-6-benchmark-voi-trace-opt-va.sh`](examples/08-vi-du-6-benchmark-voi-trace-opt-va.sh)
-Output sẽ hiện:
-- `[Marking optimized: ...]` — hàm được compile thành optimized code
-- `[Deoptimizing ...]` — hàm bị deopt vì type mismatch
-- `[Failed to optimize ...]` — hàm không đủ "hot" để optimize
-
-### Ví dụ 7: Inline cache visualized
-> 📄 **Code ví dụ:** [`examples/09-vi-du-7-inline-cache-visualized.js`](examples/09-vi-du-7-inline-cache-visualized.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Tạo object đồng dạng → shared hidden class | Cùng shape — chia sẻ hidden class, property access nhanh | [📄 `03-...shared.js`](examples/03-vi-du-1-tao-object-ong-dang-shared.js) |
+| 2 | Hỏng shape → hidden class branch → deopt | Thứ tự property khác nhau — nhánh hidden class riêng, IC miss | [📄 `04-...branch.js`](examples/04-vi-du-2-hong-shape-hidden-class-branch.js) |
+| 3 | Monomorphic vs Polymorphic vs Megamorphic | Ba trạng thái IC — tốc độ giảm dần theo số shape | [📄 `05-...megamorphic.js`](examples/05-vi-du-3-monomorphic-vs-polymorphic-vs-megamorphic.js) |
+| 4 | Avoid dictionary mode | Khai báo property cùng lúc — tránh dictionary mode | [📄 `06-...mode.js`](examples/06-vi-du-4-avoid-dictionary-mode.js) |
+| 5 | Type feedback warm-up | TurboFan compile specialized sau khi thu thập type feedback | [📄 `07-...warm-up.js`](examples/07-vi-du-5-type-feedback-warm-up.js) |
+| 6 | Benchmark với --trace-opt và --trace-deopt | Trace flags hiện hàm được optimize, deopt, hoặc không đủ hot | [📄 `08-...va.sh`](examples/08-vi-du-6-benchmark-voi-trace-opt-va.sh) |
+| 7 | Inline cache visualized | IC hit/miss tại mỗi điểm truy cập property | [📄 `09-...visualized.js`](examples/09-vi-du-7-inline-cache-visualized.js) |
 
 ## 🔬 So sánh với alternatives
 

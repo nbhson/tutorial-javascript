@@ -68,14 +68,17 @@ Mục này hướng dẫn cách phát hiện và sửa leak bằng DevTools cùn
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Leak khó thấy**: không có lỗi gì ngay, chỉ RAM tăng chậm — cần **heap snapshot trước/sau** để đo.
-2. **`clearInterval` không tự nhớ**: bạn phải "nhớ" handle mình đã tạo — tốt nhất lưu vào biến component-level.
-3. **`removeEventListener` chỉ hiệu quả với đúng hàm reference** — dùng anonymous function thì không gỡ được:
-   > 📄 **Code ví dụ:** [`examples/08-bay-thuong-gap-han-che.js`](examples/08-bay-thuong-gap-han-che.js)
-4. **Closure vô hại ở mức nhỏ**, nguy hiểm khi bao quanh **dữ liệu lớn / DOM**. Đừng tin giá trị "chắc GC dọn" khi scope vẫn sống.
-5. **Gán `= null` giúp cắt tham chiếu** để GC dọn sớm, nhưng nếu object vẫn còn root tham chiếu thì vô dụng.
-6. **SPA route change** — component unmount nhưng listener/timer không được cleanup → leak tích lũy qua nhiều lần navigate.
-7. **Third-party library leak** — thư viện bên thứ 3 có thể không cleanup đúng — cần tự gọi dispose/cleanup method.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Leak khó thấy** | Không có lỗi ngay, chỉ RAM tăng chậm — rất khó nhận biết | Đo bằng heap snapshot trước/sau action để thấy object tăng bất thường |
+| 2 | **`clearInterval` không tự nhớ** | Không nhớ handle timer đã tạo — không thể `clearInterval` về sau | Lưu handle vào biến component-level và clear trong unmount |
+| 3 | **`removeEventListener` chỉ hiệu quả với đúng hàm reference** | Anonymous function không gỡ được — listener sống mãi sau unmount | Lưu handler vào biến, truyền cùng reference cho cả add lẫn remove |
+| 4 | **Closure vô hại ở mức nhỏ, nguy hiểm khi bao quanh dữ liệu lớn / DOM** | Closure giữ dữ liệu lớn/DOM sống suốt khi scope còn sống | Không để closure giữ dữ liệu lớn; cắt reference khi không cần nữa |
+| 5 | **Gán `= null` giúp cắt tham chiếu** | Null mà object vẫn còn root reference thì GC không dọn — vô dụng | Cắt mọi đường tham chiếu trước khi kỳ vọng GC thu hồi |
+| 6 | **SPA route change** | Component unmount nhưng listener/timer không cleanup — leak tích lũy qua mỗi lần navigate | Cleanup trong lifecycle unmount: listener, timer, observer |
+| 7 | **Third-party library leak** | Thư viện bên thứ ba có thể không cleanup đúng — giữ tài nguyên | Chủ động gọi dispose/cleanup method của thư viện khi dùng xong |
+
+> 📄 **Xem code từng bẫy:** [Bẫy 3](examples/08-bay-thuong-gap-han-che.js)
 
 ## 💡 Khi nào dùng (điểm áp dụng)
 
@@ -89,29 +92,16 @@ Mục này hướng dẫn cách phát hiện và sửa leak bằng DevTools cùn
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Global variable leak
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-global-variable-leak.js`](examples/09-vi-du-1-global-variable-leak.js)
-
-### Ví dụ 2: Event listener leak
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-event-listener-leak.js`](examples/10-vi-du-2-event-listener-leak.js)
-
-### Ví dụ 3: Closure giữ data lớn
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-closure-giu-data-lon.js`](examples/11-vi-du-3-closure-giu-data-lon.js)
-
-### Ví dụ 4: Timer leak
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-timer-leak.js`](examples/12-vi-du-4-timer-leak.js)
-
-### Ví dụ 5: Detached DOM node leak
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-detached-dom-node-leak.js`](examples/13-vi-du-5-detached-dom-node-leak.js)
-
-### Ví dụ 6: SPA route change leak pattern
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-spa-route-change-leak-pattern.js`](examples/14-vi-du-6-spa-route-change-leak-pattern.js)
-
-### Ví dụ 7: IntersectionObserver leak
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-intersectionobserver-leak.js`](examples/15-vi-du-7-intersectionobserver-leak.js)
-
-### Ví dụ 8: WeakMap cache (không leak)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-weakmap-cache-khong-leak.js`](examples/16-vi-du-8-weakmap-cache-khong-leak.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Global variable leak | Quên `let/const` — biến thành global, sống mãi | [📄 `09-...leak.js`](examples/09-vi-du-1-global-variable-leak.js) |
+| 2 | Event listener leak | Không remove listener khi unmount — closure sống tiếp | [📄 `10-...leak.js`](examples/10-vi-du-2-event-listener-leak.js) |
+| 3 | Closure giữ data lớn | Closure giữ mảng 1 triệu phần tử — tách data cần dùng ra | [📄 `11-...lon.js`](examples/11-vi-du-3-closure-giu-data-lon.js) |
+| 4 | Timer leak | Quên `clearInterval` — interval chạy mãi sau unmount | [📄 `12-...leak.js`](examples/12-vi-du-4-timer-leak.js) |
+| 5 | Detached DOM node leak | Node đã remove khỏi DOM nhưng JS còn giữ reference | [📄 `13-...leak.js`](examples/13-vi-du-5-detached-dom-node-leak.js) |
+| 6 | SPA route change leak pattern | Cleanup function chạy khi chuyển route — gỡ listener/timer | [📄 `14-...pattern.js`](examples/14-vi-du-6-spa-route-change-leak-pattern.js) |
+| 7 | IntersectionObserver leak | Quên `disconnect()` — observer giữ reference đến node | [📄 `15-...leak.js`](examples/15-vi-du-7-intersectionobserver-leak.js) |
+| 8 | WeakMap cache (không leak) | Cache bằng WeakMap — entry tự GC khi key hết reference | [📄 `16-...leak.js`](examples/16-vi-du-8-weakmap-cache-khong-leak.js) |
 
 ## 🔬 So sánh với alternatives
 

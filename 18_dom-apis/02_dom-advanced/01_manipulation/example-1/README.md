@@ -56,11 +56,13 @@ Mục này tóm ưu điểm của bộ method thao tác node — đọc nhanh đ
 
 Mục này là tập bẫy của người đi trước — đặc biệt bẫy số 1 (di chuyển thay vì copy) khiến rất nhiều người mới bất ngờ.
 
-1. **Append node đã tồn tại → di chuyển chứ không copy** — nếu muốn copy, dùng `cloneNode(true)` trước.
-2. **`removeChild` cần reference đến node con** — nếu chỉ có selector phải query lại.
-3. **`cloneNode(false)` chỉ clone node itself, không clone children** — thường không phải cái bạn muốn.
-4. **Clone giữ event listeners?** — `cloneNode(true)` clone DOM structure nhưng NOT event listeners (trừ khi dùng `{ capture: true }` special case).
-5. **insertBefore với ref=null** — tương đương appendChild (thêm vào cuối).
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Append node đã tồn tại → di chuyển chứ không copy** | Append node đang có trong DOM khiến nó biến khỏi vị trí cũ (di chuyển, không copy) | Muốn copy thì gọi `cloneNode(true)` trước khi append |
+| 2 | **`removeChild` cần reference đến node con** | `removeChild` yêu cầu reference tới node cần xóa — chỉ có selector thì không gọi được | Query lại node bằng `querySelector` trước khi gọi `removeChild` |
+| 3 | **`cloneNode(false)` chỉ clone node itself, không clone children** | `cloneNode(false)` chỉ copy node gốc, bỏ qua toàn bộ children | Dùng `cloneNode(true)` khi muốn copy nguyên subtree |
+| 4 | **Clone giữ event listeners?** | Clone không mang theo event listeners — node mới không có sự kiện đã gắn | Gắn lại `addEventListener` cho node clone sau khi append |
+| 5 | **insertBefore với ref=null** | `insertBefore(node, null)` hoạt động y hệt `appendChild` (thêm vào cuối) | Khi thêm vào cuối, dùng `appendChild` cho rõ ý định |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất: append node đang tồn tại là "dọn nhà" chứ không phải "photocopy" — muốn bản sao phải `cloneNode` trước.
 
@@ -79,20 +81,13 @@ Mục này chỉ ra các tình huống công việc thật cần thao tác node:
 
 Mục này tăng dần độ khó từ CRUD cơ bản đến các method DOM Level 4 — mỗi ví dụ một file chạy được.
 
-### Ví dụ 1: Todo list CRUD hoàn chỉnh
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-todo-list-crud-hoan-chinh.js`](examples/05-vi-du-1-todo-list-crud-hoan-chinh.js)
-
-### Ví dụ 2: Clone template
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-clone-template.js`](examples/06-vi-du-2-clone-template.js)
-
-### Ví dụ 3: Move to top
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-move-to-top.js`](examples/07-vi-du-3-move-to-top.js)
-
-### Ví dụ 4: Replace entire list
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-replace-entire-list.js`](examples/08-vi-du-4-replace-entire-list.js)
-
-### Ví dụ 5: DOM Level 4 methods (modern)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-dom-level-4-methods-modern.js`](examples/09-vi-du-5-dom-level-4-methods-modern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Todo list CRUD hoàn chỉnh | Thêm todo kèm nút xóa — `createElement`, `appendChild`, `remove()` | [📄 `05-...chinh.js`](examples/05-vi-du-1-todo-list-crud-hoan-chinh.js) |
+| 2 | Clone template | `cloneNode(true)` template rồi fill data rồi append vào list | [📄 `06-...template.js`](examples/06-vi-du-2-clone-template.js) |
+| 3 | Move to top | Đưa node lên đầu bằng `insertBefore(item, parent.firstChild)` | [📄 `07-...top.js`](examples/07-vi-du-3-move-to-top.js) |
+| 4 | Replace entire list | Xóa `innerHTML` rồi build lại toàn bộ danh sách từ dữ liệu mới | [📄 `08-...list.js`](examples/08-vi-du-4-replace-entire-list.js) |
+| 5 | DOM Level 4 methods (modern) | `prepend`, `append`, `before`, `after`, `replaceWith` — accept strings | [📄 `09-...modern.js`](examples/09-vi-du-5-dom-level-4-methods-modern.js) |
 
 ## 🔗 Liên kết chéo
 

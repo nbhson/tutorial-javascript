@@ -63,25 +63,15 @@ Mục này tổng hợp lý do nên viết code mới bằng class thay vì cons
 
 Mục này là "bản đồ mìn" của class — năm bẫy đều bắt nguồn từ chính đặc điểm "syntactic sugar" ở mục đầu.
 
-### Bẫy 1: Class không được hoisting
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Class không được hoisting** | Dùng class trước khi khai báo → `ReferenceError: Cannot access before initialization` | Khai báo class trước khi dùng — class không hoisting như function declaration |
+| 2 | **Thân class luôn strict mode** | Code kiểu sloppy (gán biến chưa khai báo) ném `TypeError` trong class | Viết code chuẩn strict mode ngay từ đầu (khai báo `let`/`const`) |
+| 3 | **Method không tự bind `this`** | Tách method khỏi instance (`const fn = btn.click`) làm mất `this` → undefined | Dùng `.bind(instance)` hoặc arrow function khi truyền method làm callback |
+| 4 | **Thêm method vào prototype từ ngoài vẫn hoạt động** | `Class.prototype.method = ...` vẫn chạy — class không cô lập với prototype | Với code mới, định nghĩa method trong class; prototype ngoài chỉ cho code cũ |
+| 5 | **`new` bỏ qua nếu quên — this = window/undefined** | Quên `new` khi gọi constructor → `this` trỏ globalThis, làm bẩn global scope | Luôn dùng `new Class(...)` khi tạo instance |
 
-> 📄 **Code ví dụ:** [`examples/04-bay-1-class-khong-uoc-hoisting.js`](examples/04-bay-1-class-khong-uoc-hoisting.js)
-
-### Bẫy 2: Thân class luôn strict mode
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-than-class-luon-strict-mode.js`](examples/05-bay-2-than-class-luon-strict-mode.js)
-
-### Bẫy 3: Method không tự bind `this`
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-method-khong-tu-bind-this.js`](examples/06-bay-3-method-khong-tu-bind-this.js)
-
-### Bẫy 4: Thêm method vào prototype từ ngoài vẫn hoạt động
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-them-method-vao-prototype-tu-ngoai.js`](examples/07-bay-4-them-method-vao-prototype-tu-ngoai.js)
-
-### Bẫy 5: `new` bỏ qua nếu quên — this = window/undefined
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-new-bo-qua-neu-quen-this.js`](examples/08-bay-5-new-bo-qua-neu-quen-this.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-class-khong-uoc-hoisting.js) · [Bẫy 2](examples/05-bay-2-than-class-luon-strict-mode.js) · [Bẫy 3](examples/06-bay-3-method-khong-tu-bind-this.js) · [Bẫy 4](examples/07-bay-4-them-method-vao-prototype-tu-ngoai.js) · [Bẫy 5](examples/08-bay-5-new-bo-qua-neu-quen-this.js)
 
 > **Tóm gọn 1 câu:** Class không hoisting, luôn strict mode, và không tự bind `this` — ba điểm nhớ này né được gần hết bẫy.
 
@@ -102,33 +92,15 @@ Mục này chỉ chỗ nào class là lựa chọn đúng — quy tắc ngón ta
 
 Mục này là "phòng tập" 7 ví dụ — từ class cơ bản, getter/setter, đến validate trong constructor.
 
-### Ví dụ 1: Basic class với constructor
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-basic-class-voi-constructor.js`](examples/09-vi-du-1-basic-class-voi-constructor.js)
-
-### Ví dụ 2: Thêm method vào prototype từ ngoài
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-them-method-vao-prototype-tu.js`](examples/10-vi-du-2-them-method-vao-prototype-tu.js)
-
-### Ví dụ 3: Getter và Setter
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-getter-va-setter.js`](examples/11-vi-du-3-getter-va-setter.js)
-
-### Ví dụ 4: Class với array storage (static)
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-class-voi-array-storage-static.js`](examples/12-vi-du-4-class-voi-array-storage-static.js)
-
-### Ví dụ 5: So sánh class vs constructor
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-so-sanh-class-vs-constructor.js`](examples/13-vi-du-5-so-sanh-class-vs-constructor.js)
-
-### Ví dụ 6: Class với default parameters
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-class-voi-default-parameters.js`](examples/14-vi-du-6-class-voi-default-parameters.js)
-
-### Ví dụ 7: Validate in constructor
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-validate-in-constructor.js`](examples/15-vi-du-7-validate-in-constructor.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic class với constructor | Class với constructor + method; tạo instance bằng `new` | [📄 `09-...constructor.js`](examples/09-vi-du-1-basic-class-voi-constructor.js) |
+| 2 | Thêm method vào prototype từ ngoài | Gắn method vào `Course.prototype` từ bên ngoài class definition | [📄 `10-...tu.js`](examples/10-vi-du-2-them-method-vao-prototype-tu.js) |
+| 3 | Getter và Setter | `get area` / `set scale` — truy cập tính chất như field thường | [📄 `11-...setter.js`](examples/11-vi-du-3-getter-va-setter.js) |
+| 4 | Class với array storage (static) | Mảng static gom mọi instance; `getMembers()` trả tên tất cả | [📄 `12-...static.js`](examples/12-vi-du-4-class-voi-array-storage-static.js) |
+| 5 | So sánh class vs constructor | Hai cách viết tương đương: class syntax và constructor function | [📄 `13-...constructor.js`](examples/13-vi-du-5-so-sanh-class-vs-constructor.js) |
+| 6 | Class với default parameters | Constructor có tham số mặc định (`role = "user"`, `active = true`) | [📄 `14-...parameters.js`](examples/14-vi-du-6-class-voi-default-parameters.js) |
+| 7 | Validate in constructor | Kiểm tra input ngay trong constructor — throw lỗi nếu sai | [📄 `15-...constructor.js`](examples/15-vi-du-7-validate-in-constructor.js) |
 
 ## 🔬 So sánh với alternatives
 

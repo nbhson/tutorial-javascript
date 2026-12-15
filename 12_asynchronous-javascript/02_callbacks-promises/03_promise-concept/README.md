@@ -73,23 +73,14 @@ Mục này liệt kê lợi thế của promise so với callback. Đọc để 
 
 Mục này nói về 4 bẫy ở tầng khái niệm promise. Đọc để tránh pending vĩnh viễn và hiểu executor chạy ngay.
 
-### Bẫy 1: Không gọi resolve/reject → pending forever (memory leak)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Không gọi resolve/reject → pending forever (memory leak)** | Promise pending mãi — `.then`/`.catch` không bao giờ chạy, bộ nhớ đầy dần | Đảm bảo mọi nhánh đều gọi resolve/reject; thêm timeout khi cần |
+| 2 | **Gọi cả resolve lẫn reject — chỉ lần đầu có effect** | `reject(2)` sau `resolve(1)` bị bỏ qua — chỉ lần settle đầu được tính | Dùng if/else hoặc early return để chỉ gọi một trong hai |
+| 3 | **Executor chạy đồng bộ ngay** | Executor chạy ngay lúc `new Promise` — in ra trước dòng code kế tiếp | Nhớ executor chạy tức thì; kết quả mới đến sau qua microtask |
+| 4 | **`.then()` luôn trả về promise mới** | `p1 === p2` là false — mỗi `.then` tạo promise object mới | Chain qua promise trả về; đừng so sánh reference giữa các promise |
 
-Ví von: promise không bao giờ settle như kiện hàng bó ở kho mãi mãi — kho (bộ nhớ) dần đầy vì không ai nhận, cũng không ai trả về.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-khong-goi-resolve-reject-pending-forever.js`](examples/02-bay-1-khong-goi-resolve-reject-pending-forever.js)
-
-### Bẫy 2: Gọi cả resolve lẫn reject — chỉ lần đầu có effect
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-goi-ca-resolve-lan-reject-chi.js`](examples/03-bay-2-goi-ca-resolve-lan-reject-chi.js)
-
-### Bẫy 3: Executor chạy đồng bộ ngay
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-executor-chay-ong-bo-ngay.js`](examples/04-bay-3-executor-chay-ong-bo-ngay.js)
-
-### Bẫy 4: `.then()` luôn trả về promise mới
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-then-luon-tra-ve-promise-moi.js`](examples/05-bay-4-then-luon-tra-ve-promise-moi.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-khong-goi-resolve-reject-pending-forever.js) · [Bẫy 2](examples/03-bay-2-goi-ca-resolve-lan-reject-chi.js) · [Bẫy 3](examples/04-bay-3-executor-chay-ong-bo-ngay.js) · [Bẫy 4](examples/05-bay-4-then-luon-tra-ve-promise-moi.js)
 
 > **Tóm gọn 1 câu:** Bẫy khái niệm: quên settle = leak, settle hai lần = chỉ lần đầu được tính, executor chạy đồng bộ ngay lúc `new Promise`.
 
@@ -108,29 +99,14 @@ Mục này nói về các tình huống thật dùng promise. Đọc để nhậ
 
 Mục này là "phòng tập" 6 ví dụ từ setTimeout đến fetch. Đọc kèm file code để thấy resolve/reject hoạt động thật.
 
-### Ví dụ 1: Basic promise với setTimeout
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-basic-promise-voi-settimeout.js`](examples/06-vi-du-1-basic-promise-voi-settimeout.js)
-
-### Ví dụ 2: Resolve vs Reject
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-resolve-vs-reject.js`](examples/07-vi-du-2-resolve-vs-reject.js)
-
-### Ví dụ 3: Promise wrapping XMLHttpRequest
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-promise-wrapping-xmlhttprequest.js`](examples/08-vi-du-3-promise-wrapping-xmlhttprequest.js)
-
-### Ví dụ 4: Promise wrapping setInterval (custom)
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-promise-wrapping-setinterval-custom.js`](examples/09-vi-du-4-promise-wrapping-setinterval-custom.js)
-
-### Ví dụ 5: Promise với fetch
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-promise-voi-fetch.js`](examples/10-vi-du-5-promise-voi-fetch.js)
-
-### Ví dụ 6: Promise animation frame
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-promise-animation-frame.js`](examples/11-vi-du-6-promise-animation-frame.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic promise với setTimeout | Wrap `setTimeout` thành promise delay — `.then` sau 1s | [📄 `06-...settimeout.js`](examples/06-vi-du-1-basic-promise-voi-settimeout.js) |
+| 2 | Resolve vs Reject | `reject("404")` → `.catch` chạy; `.finally` luôn chạy | [📄 `07-...reject.js`](examples/07-vi-du-2-resolve-vs-reject.js) |
+| 3 | Promise wrapping XMLHttpRequest | Wrap XHR thành promise — resolve/reject theo status | [📄 `08-...xmlhttprequest.js`](examples/08-vi-du-3-promise-wrapping-xmlhttprequest.js) |
+| 4 | Promise wrapping setInterval (custom) | `periodicTask` — lặp fn, resolve khi đủ maxCalls | [📄 `09-...custom.js`](examples/09-vi-du-4-promise-wrapping-setinterval-custom.js) |
+| 5 | Promise với fetch | Wrap fetch thành `fetchJSON` — reject khi HTTP lỗi | [📄 `10-...fetch.js`](examples/10-vi-du-5-promise-voi-fetch.js) |
+| 6 | Promise animation frame | Wrap `requestAnimationFrame` — resolve khi animation xong | [📄 `11-...frame.js`](examples/11-vi-du-6-promise-animation-frame.js) |
 
 ## 🔬 So sánh với alternatives
 

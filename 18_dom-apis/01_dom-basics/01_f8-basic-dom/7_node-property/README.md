@@ -58,13 +58,15 @@ Mục này đi kèm code ví dụ cho các thao tác duyệt cây — đọc đ�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`childNodes` bao gồm text node** (dấu cách/newline giữa các thẻ) → length lớn hơn mong đợi. Đây là bẫy phổ biến nhất.
-2. **`children` bỏ qua text node** → độ dài chính xác số element con — dùng khi chỉ quan tâm element.
-3. **Thuộc tính này là đọc-only** — không thể gán lại `el.childNodes = ...`.
-4. **`firstChild` có thể là text node** — whitespace/newline giữa tags tạo text node. Dùng `firstElementChild` để an toàn.
-5. **`nodeValue` của element luôn null** — chỉ text/comment node có nodeValue.
-6. **`childNodes` là NodeList static** — không tự update khi DOM đổi (khác `children` là HTMLCollection live).
-7. **Whitespace text nodes** — browser tạo text node cho mỗi xuống dòng trong HTML source. Cần `.trim()` khi đọc text.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`childNodes` bao gồm text node** | Text node (dấu cách/newline giữa các thẻ) tính vào length → lớn hơn mong đợi | Muốn đếm element thì dùng `children` thay `childNodes` |
+| 2 | **`children` bỏ qua text node** | Độ dài chính xác số element con — dễ nhầm nếu cần cả text node | Dùng `children` khi chỉ quan tâm element |
+| 3 | **Thuộc tính này là đọc-only** | Không thể gán lại `el.childNodes = ...` | Muốn sửa cây DOM thì dùng phương thức append/removeChild |
+| 4 | **`firstChild` có thể là text node** | Whitespace/newline giữa tags tạo text node "ma" | Dùng `firstElementChild` để an toàn |
+| 5 | **`nodeValue` của element luôn null** | Chỉ text/comment node có nodeValue | Check `nodeType` trước khi đọc `nodeValue` |
+| 6 | **`childNodes` là NodeList static** | Không tự update khi DOM đổi (khác `children` là HTMLCollection live) | Query lại khi DOM thay đổi; dùng `children` nếu cần live |
+| 7 | **Whitespace text nodes** | Browser tạo text node cho mỗi xuống dòng trong HTML source | `.trim()` khi đọc text; filter nodeType trước khi xử lý |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -78,26 +80,15 @@ Mục này đi kèm code ví dụ cho các thao tác duyệt cây — đọc đ�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Kiểm tra nodeType cơ bản
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-kiem-tra-nodetype-co-ban.js`](examples/07-vi-du-1-kiem-tra-nodetype-co-ban.js)
-
-### Ví dụ 2: childNodes vs children
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-childnodes-vs-children.js`](examples/08-vi-du-2-childnodes-vs-children.js)
-
-### Ví dụ 3: Duyệt siblings an toàn
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-duyet-siblings-an-toan.js`](examples/09-vi-du-3-duyet-siblings-an-toan.js)
-
-### Ví dụ 4: Recursive DOM walker
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-recursive-dom-walker.js`](examples/10-vi-du-4-recursive-dom-walker.js)
-
-### Ví dụ 5: Tìm và xử lý comment nodes
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-tim-va-xu-ly-comment.js`](examples/11-vi-du-5-tim-va-xu-ly-comment.js)
-
-### Ví dụ 6: Extract all text (ignore tags)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-extract-all-text-ignore-tags.js`](examples/12-vi-du-6-extract-all-text-ignore-tags.js)
-
-### Ví dụ 7: Node relationship chain
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-node-relationship-chain.js`](examples/13-vi-du-7-node-relationship-chain.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Kiểm tra nodeType cơ bản | Phân biệt element/text node qua `nodeType`, `nodeName`, `nodeValue` | [📄 `07-...ban.js`](examples/07-vi-du-1-kiem-tra-nodetype-co-ban.js) |
+| 2 | childNodes vs children | `childNodes` đếm cả whitespace text node, `children` chỉ element | [📄 `08-...children.js`](examples/08-vi-du-2-childnodes-vs-children.js) |
+| 3 | Duyệt siblings an toàn | Dùng `*ElementSibling` để bỏ qua whitespace text node | [📄 `09-...an-toan.js`](examples/09-vi-du-3-duyet-siblings-an-toan.js) |
+| 4 | Recursive DOM walker | Duyệt đệ quy cây DOM, in theo depth và loại node | [📄 `10-...walker.js`](examples/10-vi-du-4-recursive-dom-walker.js) |
+| 5 | Tìm và xử lý comment nodes | Recursive tìm node `COMMENT_NODE` và thu thập nội dung comment | [📄 `11-...comment.js`](examples/11-vi-du-5-tim-va-xu-ly-comment.js) |
+| 6 | Extract all text (ignore tags) | Đệ quy gom toàn bộ text trong article, bỏ qua tag | [📄 `12-...tags.js`](examples/12-vi-du-6-extract-all-text-ignore-tags.js) |
+| 7 | Node relationship chain | Đi qua chuỗi quan hệ: parent, sibling, ownerDocument của một node | [📄 `13-...chain.js`](examples/13-vi-du-7-node-relationship-chain.js) |
 
 ## 🔬 So sánh với alternatives
 

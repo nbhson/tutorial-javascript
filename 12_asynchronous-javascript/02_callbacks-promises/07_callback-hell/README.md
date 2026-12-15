@@ -56,21 +56,14 @@ Mục này nói về vì sao cần học về một "thứ xấu" như callback 
 
 Mục này nói về 4 hệ lụy cụ thể của callback hell. Đọc để hiểu vì sao nó "tội nghiệp" đến mức cả một thế hệ công cụ ra đời để diệt nó.
 
-### Bẫy 1: Mỗi cấp lồng làm tăng biến cục bộ khó quản lý
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Mỗi cấp lồng làm tăng biến cục bộ khó quản lý** | Biến a, b, c chỉ sống trong scope lồng nhau — muốn dùng ra ngoài phải lift thủ công | Flatten code bằng promise/await — biến tuyến tính, truy cập tự nhiên |
+| 2 | **Lỗi phải truyền bằng tay qua từng callback — dễ bỏ sót** | Quên xử lý `err` ở một cấp — lỗi lọt lưới, không ai bắt | Dùng một `.catch()`/try-catch duy nhất cho cả chain |
+| 3 | **Luồng rẽ nhánh, lỗi, hay thoát sớm rất khó viết** | `if (err) return` lặp ở mọi cấp — early exit quanh co khó đọc | Với await, dùng `return`/`if` tự nhiên như code đồng bộ |
+| 4 | **Debug stack trace bị mất thông tin** | Lỗi trong callback sâu khó trace — nhiều tầng che mất nguồn gốc | Migrate sang promise/await — stack trace trực tiếp hơn |
 
-> 📄 **Code ví dụ:** [`examples/05-bay-1-moi-cap-long-lam-tang-bien.js`](examples/05-bay-1-moi-cap-long-lam-tang-bien.js)
-
-### Bẫy 2: Lỗi phải truyền bằng tay qua từng callback — dễ bỏ sót
-
-> 📄 **Code ví dụ:** [`examples/06-bay-2-loi-phai-truyen-bang-tay-qua.js`](examples/06-bay-2-loi-phai-truyen-bang-tay-qua.js)
-
-### Bẫy 3: Luồng rẽ nhánh, lỗi, hay thoát sớm rất khó viết
-
-> 📄 **Code ví dụ:** [`examples/07-bay-3-luong-re-nhanh-loi-hay-thoat.js`](examples/07-bay-3-luong-re-nhanh-loi-hay-thoat.js)
-
-### Bẫy 4: Debug stack trace bị mất thông tin
-
-> 📄 **Code ví dụ:** [`examples/08-bay-4-debug-stack-trace-bi-mat-thong.js`](examples/08-bay-4-debug-stack-trace-bi-mat-thong.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/05-bay-1-moi-cap-long-lam-tang-bien.js) · [Bẫy 2](examples/06-bay-2-loi-phai-truyen-bang-tay-qua.js) · [Bẫy 3](examples/07-bay-3-luong-re-nhanh-loi-hay-thoat.js) · [Bẫy 4](examples/08-bay-4-debug-stack-trace-bi-mat-thong.js)
 
 > **Tóm gọn 1 câu:** Bẫy của hell: biến phình theo tầng, lỗi truyền tay dễ sót, stack trace mất dấu — cả bốn đều chữa được bằng promise/await.
 
@@ -89,33 +82,15 @@ Mục này nói về các tình huống thật mà bạn sẽ "gặp" callback h
 
 Mục này là "phòng tập" 7 ví dụ so sánh ba phiên bản của cùng một logic. Đọc ví dụ 1→3 liền tay để cảm nhận "san phẳng kim tự tháp" rõ nhất.
 
-### Ví dụ 1: Callback hell — đọc 3 file tuần tự
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-callback-hell-oc-3-file.js`](examples/09-vi-du-1-callback-hell-oc-3-file.js)
-
-### Ví dụ 2: Same logic với Promise chain
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-same-logic-voi-promise-chain.js`](examples/10-vi-du-2-same-logic-voi-promise-chain.js)
-
-### Ví dụ 3: Same logic với async/await
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-same-logic-voi-async-await.js`](examples/11-vi-du-3-same-logic-voi-async-await.js)
-
-### Ví dụ 4: API call cascade — callback vs promise
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-api-call-cascade-callback-vs.js`](examples/12-vi-du-4-api-call-cascade-callback-vs.js)
-
-### Ví dụ 5: Real-world — authentication flow
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-real-world-authentication-flow.js`](examples/13-vi-du-5-real-world-authentication-flow.js)
-
-### Ví dụ 6: Turning callback into promise (util function)
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-turning-callback-into-promise-util.js`](examples/14-vi-du-6-turning-callback-into-promise-util.js)
-
-### Ví dụ 7: So sánh readability
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-so-sanh-readability.js`](examples/15-vi-du-7-so-sanh-readability.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Callback hell — đọc 3 file tuần tự | 3 cấp lồng `fs.readFile` — pyramid of doom | [📄 `09-...file.js`](examples/09-vi-du-1-callback-hell-oc-3-file.js) |
+| 2 | Same logic với Promise chain | Cùng logic đọc file — chain phẳng, một `.catch` | [📄 `10-...chain.js`](examples/10-vi-du-2-same-logic-voi-promise-chain.js) |
+| 3 | Same logic với async/await | Cùng logic viết bằng await — dễ đọc nhất | [📄 `11-...await.js`](examples/11-vi-du-3-same-logic-voi-async-await.js) |
+| 4 | API call cascade — callback vs promise | post → comments: bản callback lồng vs bản promise | [📄 `12-...vs.js`](examples/12-vi-du-4-api-call-cascade-callback-vs.js) |
+| 5 | Real-world — authentication flow | login → getUser → getPreferences: hell vs promise | [📄 `13-...flow.js`](examples/13-vi-du-5-real-world-authentication-flow.js) |
+| 6 | Turning callback into promise (util function) | Utility `promisify` — đổi hàm callback thành promise | [📄 `14-...util.js`](examples/14-vi-du-6-turning-callback-into-promise-util.js) |
+| 7 | So sánh readability | So sánh: 7 cấp indent vs 4-5 dòng phẳng | [📄 `15-...readability.js`](examples/15-vi-du-7-so-sanh-readability.js) |
 
 ## 🔬 So sánh với alternatives
 

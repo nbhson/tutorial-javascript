@@ -92,13 +92,15 @@ Mục này tóm ưu điểm của DevTools: nhìn trong ruột không cần sử
 
 Mục này cảnh báo về độ tin cậy của số liệu đo: việc đo itself làm thay đổi kết quả — như bạn soi gương thì gương cũng phải "gắng sức".
 
-1. **Đo trên Chrome là chính**: một số metric (như `performance.memory`) chỉ đáng tin ở Chrome/Chromium.
-2. **Giá trị bộ nhớ đổi lệch nhỏ giữa các lần đo** (GC trễ) — cần chạy lặp và so sánh tương đối, không tuyệt đối.
-3. **Record Performance bị ảnh hưởng bởi máy đang tải** — đóng bớt tab, phần cứng ổn định để số liệu sạch.
-4. **"Take Heap Snapshot" thường kích hoạt GC** nên số liệu nhảy — đừng ngạc nhiên khi usedJSHeapSize giảm sau khi chụp.
-5. **Performance recording có overhead** — chính việc record làm chậm trang, số liệu có thể không hoàn toàn chính xác.
-6. **Memory tab chậm với heap lớn** — snapshot heap > 500MB có thể tốn nhiều giây, browser có thể freeze tạm.
-7. **DevTools có thể bị crash** trên trang rất nặng — dùng Task Manager của browser (`Shift+Esc`) để kill tab.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Đo trên Chrome là chính** | Một số metric (như `performance.memory`) chỉ đáng tin ở Chrome/Chromium | Dùng Chrome/Chromium để đo; trình duyệt khác chỉ tham khảo |
+| 2 | **Giá trị bộ nhớ đổi lệch nhỏ giữa các lần đo** | GC trễ khiến số liệu thay đổi mỗi lần — không so tuyệt đối được | Chạy lặp và so sánh tương đối, không tin một con số tuyệt đối |
+| 3 | **Record Performance bị ảnh hưởng bởi máy đang tải** | Máy busy hoặc tab khác chạy làm dữ liệu record bị nhiễu | Đóng bớt tab, giữ phần cứng ổn định trước khi record |
+| 4 | **"Take Heap Snapshot" thường kích hoạt GC** | `usedJSHeapSize` giảm ngay sau khi chụp — số liệu "nhảy" | Đừng ngạc nhiên — dùng Comparison giữa 2 snapshot để so đúng |
+| 5 | **Performance recording có overhead** | Chính việc record làm chậm trang — số liệu không hoàn toàn chính xác | Nhớ overhead này và so sánh tương đối giữa các lần record |
+| 6 | **Memory tab chậm với heap lớn** | Snapshot heap >500MB tốn nhiều giây, browser có thể freeze tạm | Chờ đợi, hoặc lọc theo constructor để giảm khối lượng snapshot |
+| 7 | **DevTools có thể bị crash** | Trên trang rất nặng, DevTools có thể crash khiến không inspect được | Dùng Task Manager của browser (`Shift+Esc`) để kill tab |
 
 > **Tóm gọn 1 câu:** Nguyên tắc "observer effect": chính việc đo làm thay đổi kết quả — luôn đo nhiều lần, so sánh tương đối, và đừng tin tuyệt đối một con số duy nhất.
 
@@ -119,48 +121,14 @@ Mục này ghép triệu chứng với tab phù hợp: app chậm dần → Memo
 
 Mục này là các "buổi khám bệnh" mẫu với workflow từng bước: tìm leak, tìm task nặng, tìm node detached.
 
-### Ví dụ 1: Memory leak demo (01_devtools-memory/app.js)
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-memory-leak-demo-01-devtools.js`](examples/01-vi-du-1-memory-leak-demo-01-devtools.js)
-Workflow:
-1. Mở `index.html` → Memory tab → Take snapshot (baseline).
-2. Console: gọi `leak()` 5-10 lần.
-3. Take snapshot lần 2 → Summary → tìm `Array` với retained size tăng.
-4. Click vào Array → Retainers column → thấy `(global) arr` giữ mảng.
-
-### Ví dụ 2: Performance heavy task demo (02_devtools-performance/app.js)
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-performance-heavy-task-demo-02.js`](examples/02-vi-du-2-performance-heavy-task-demo-02.js)
-Workflow:
-1. Mở `index.html` → Performance tab → Record.
-2. Chờ `heavy()` chạy (~100ms sau load).
-3. Stop record → tìm task >50ms (đỏ) → click để xem call stack = `heavy`.
-
-### Ví dụ 3: Debug DOM leak — detached nodes
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-debug-dom-leak-detached-nodes.js`](examples/03-vi-du-3-debug-dom-leak-detached-nodes.js)
-
-### Ví dụ 4: Layout thrashing detection
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-layout-thrashing-detection.js`](examples/04-vi-du-4-layout-thrashing-detection.js)
-
-### Ví dụ 5: Network waterfall analysis
-```
-Network tab → xem waterfall:
-- DNS Lookup: thời gian phân giải tên miền
-- Initial Connection: thời gian kết nối TCP
-- SSL: thời gian handshake mã hóa
-- Wait (TTFB): thời gian server phản hồi
-- Content Download: thời gian tải về
-- Total: tổng thời gian
-
- tối ưu: giảm TTFB (server optimization), nén nội dung (gzip/brotli)
-```
-
-### Ví dụ 6: Coverage tab — find unused code
-```
-DevTools → More tools → Coverage
-1. Click "Start collecting coverage"
-2. Interact with page
-3. Stop → see % unused JS/CSS
-4. Reduce bundle size by removing unused code
-```
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Memory leak demo (01_devtools-memory/app.js) | Gọi `leak()` 5-10 lần, retained size của `Array` tăng — Retainers trỏ về `(global) arr` | [📄 `01-...devtools.js`](examples/01-vi-du-1-memory-leak-demo-01-devtools.js) |
+| 2 | Performance heavy task demo (02_devtools-performance/app.js) | Record, tìm task >50ms — call stack chỉ về `heavy()` gây chặn thread | [📄 `02-...02.js`](examples/02-vi-du-2-performance-heavy-task-demo-02.js) |
+| 3 | Debug DOM leak — detached nodes | Node đã remove nhưng còn reference — filter "Detached" thấy node leak | [📄 `03-...nodes.js`](examples/03-vi-du-3-debug-dom-leak-detached-nodes.js) |
+| 4 | Layout thrashing detection | Vòng đọc/ghi xen kẽ — hiện nhiều "Recalculate Style" + "Layout" bars liên tiếp | [📄 `04-...detection.js`](examples/04-vi-du-4-layout-thrashing-detection.js) |
+| 5 | Network waterfall analysis | Đọc waterfall: DNS, connection, TTFB, download — giảm TTFB, nén nội dung | — |
+| 6 | Coverage tab — find unused code | Coverage chỉ % JS/CSS không dùng — cắt bỏ để giảm bundle size | — |
 
 ## 🔬 So sánh với alternatives
 

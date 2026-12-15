@@ -52,27 +52,15 @@ Mục này nói về lợi thế của static methods. Đọc để thấy chún
 
 Mục này nói về 5 bẫy của static methods. Đọc để tránh fail-fast ngoài ý muốn và unhandled rejection.
 
-### Bẫy 1: `Promise.all` từ chối toàn bộ nếu một promise reject
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`Promise.all` từ chối toàn bộ nếu một promise reject** | Một reject → cả `all` reject — kết quả các promise kia bị discard | Dùng `allSettled` khi chấp nhận lỗi một phần, hoặc catch riêng từng promise |
+| 2 | **`race` có thể thắng bằng reject** | Promise reject nhanh nhất → `race` reject, bất kể promise khác đang chạy | Xử lý cả hai nhánh; khi làm timeout, thiết kế sẵn nhánh reject |
+| 3 | **`Promise.reject` không có `.catch` → unhandled rejection** | `Promise.reject("Oops")` không ai bắt → cảnh báo unhandled rejection | Gắn `.catch()` ngay, hoặc đảm bảo phía gọi xử lý promise trả về |
+| 4 | **Thứ tự kết quả `all` theo thứ tự mảng, không theo thứ tự hoàn thành** | Kết quả về `["slow", "fast"]` — theo mảng đầu vào, không theo thời gian xong | Đừng giả định thứ tự theo completion; tự sort theo timestamp nếu cần |
+| 5 | **`Promise.any` throws AggregateError khi all reject** | Tất cả reject → `AggregateError: All promises were rejected` | Bắt `AggregateError` và xử lý danh sách lỗi từng nguồn |
 
-Ví von: `Promise.all` giống hợp đồng "tất cả hoặc không có gì" — một bên đổ bể là cả hợp đồng vô hiệu, dù các bên kia vẫn đang chạy ngầm.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-promise-all-tu-choi-toan-bo.js`](examples/02-bay-1-promise-all-tu-choi-toan-bo.js)
-
-### Bẫy 2: `race` có thể thắng bằng reject
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-race-co-the-thang-bang-reject.js`](examples/03-bay-2-race-co-the-thang-bang-reject.js)
-
-### Bẫy 3: `Promise.reject` không có `.catch` → unhandled rejection
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-promise-reject-khong-co-catch-unhandled.js`](examples/04-bay-3-promise-reject-khong-co-catch-unhandled.js)
-
-### Bẫy 4: Thứ tự kết quả `all` theo thứự mảng, không theo thứ tự hoàn thành
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-thu-tu-ket-qua-all-theo.js`](examples/05-bay-4-thu-tu-ket-qua-all-theo.js)
-
-### Bẫy 5: `Promise.any` throws AggregateError khi all reject
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-promise-any-throws-aggregateerror-khi-all.js`](examples/06-bay-5-promise-any-throws-aggregateerror-khi-all.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-promise-all-tu-choi-toan-bo.js) · [Bẫy 2](examples/03-bay-2-race-co-the-thang-bang-reject.js) · [Bẫy 3](examples/04-bay-3-promise-reject-khong-co-catch-unhandled.js) · [Bẫy 4](examples/05-bay-4-thu-tu-ket-qua-all-theo.js) · [Bẫy 5](examples/06-bay-5-promise-any-throws-aggregateerror-khi-all.js)
 
 > **Tóm gọn 1 câu:** Bẫy static methods: all là "all-or-nothing", race có thể thắng bằng reject, và thứ tự kết quả all theo mảng chứ không theo thời gian xong.
 
@@ -93,33 +81,15 @@ Mục này nói về các tình huống thật của static methods. Đọc đ�
 
 Mục này là "phòng tập" 7 ví dụ từ resolve/reject đến combining methods. Đọc kèm file code để thấy các phương thức ghép nhóm hoạt động thật.
 
-### Ví dụ 1: Promise.resolve và reject
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-promise-resolve-va-reject.js`](examples/07-vi-du-1-promise-resolve-va-reject.js)
-
-### Ví dụ 2: Promise.all — parallel fetch
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-promise-all-parallel-fetch.js`](examples/08-vi-du-2-promise-all-parallel-fetch.js)
-
-### Ví dụ 3: Promise.race — timeout pattern
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-promise-race-timeout-pattern.js`](examples/09-vi-du-3-promise-race-timeout-pattern.js)
-
-### Ví dụ 4: Promise.allSettled — partial failure handling
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-promise-allsettled-partial-failure-handling.js`](examples/10-vi-du-4-promise-allsettled-partial-failure-handling.js)
-
-### Ví dụ 5: Promise.any — first successful response
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-promise-any-first-successful-response.js`](examples/11-vi-du-5-promise-any-first-successful-response.js)
-
-### Ví dụ 6: Parallel upload with progress
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-parallel-upload-with-progress.js`](examples/12-vi-du-6-parallel-upload-with-progress.js)
-
-### Ví dụ 7: Combining all methods
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-combining-all-methods.js`](examples/13-vi-du-7-combining-all-methods.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Promise.resolve và reject | Fulfilled/rejected ngay — wrap value đồng bộ thành promise | [📄 `07-...reject.js`](examples/07-vi-du-1-promise-resolve-va-reject.js) |
+| 2 | Promise.all — parallel fetch | Chờ cả hai promise xong rồi gộp kết quả | [📄 `08-...fetch.js`](examples/08-vi-du-2-promise-all-parallel-fetch.js) |
+| 3 | Promise.race — timeout pattern | Đua fetch với timeout promise — reject khi hết giờ | [📄 `09-...pattern.js`](examples/09-vi-du-3-promise-race-timeout-pattern.js) |
+| 4 | Promise.allSettled — partial failure handling | Không fail-fast — log status fulfilled/rejected từng endpoint | [📄 `10-...handling.js`](examples/10-vi-du-4-promise-allsettled-partial-failure-handling.js) |
+| 5 | Promise.any — first successful response | Lấy response hợp lệ đầu tiên từ nguồn primary/backup | [📄 `11-...response.js`](examples/11-vi-du-5-promise-any-first-successful-response.js) |
+| 6 | Parallel upload with progress | Upload nhiều file song song bằng `Promise.all` — giữ thứ tự | [📄 `12-...progress.js`](examples/12-vi-du-6-parallel-upload-with-progress.js) |
+| 7 | Combining all methods | Kết hợp `Promise.all` + map/reduce dựng object dashboard | [📄 `13-...methods.js`](examples/13-vi-du-7-combining-all-methods.js) |
 
 ## 🔬 So sánh với alternatives
 

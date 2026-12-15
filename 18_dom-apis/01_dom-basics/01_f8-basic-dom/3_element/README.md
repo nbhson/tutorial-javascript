@@ -58,13 +58,15 @@ Mục này đi kèm code ví dụ cho các tình huống truy vấn — đọc �
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`getElementsByClassName` nhận space-separated nhiều class** — `.el.getElementsByClassName("btn primary")` yêu cầu element có CẢ hai class, không phải "btn HOẶC primary".
-2. **`getElementsByTagName` không phân biệt hoa/thường** — `DIV` = `div` = `DiV`.
-3. **`querySelector` chỉ trả phần tử đầu tiên** — cần `querySelectorAll` để lấy tất cả.
-4. **DOM lookup mỗi lần gọi** — `document.querySelectorAll(...).length` trong loop condition gây lookup lặp. Gán biến trước.
-5. **`querySelectorAll` trả NodeList static** — nếu DOM đổi sau khi query, NodeList không update.
-6. **ID phải unique** — `getElementById` chỉ trả element đầu tiên nếu có nhiều id trùng (invalid HTML).
-7. **Selector invalid → SyntaxError** — `querySelector("[invalid")` throw error ngay.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`getElementsByClassName` nhận space-separated nhiều class** | `"btn primary"` yêu cầu element có CẢ hai class, không phải "btn HOẶC primary" | Mỗi class một lần gọi riêng, hoặc dùng `querySelector` với selector `.btn.primary` |
+| 2 | **`getElementsByTagName` không phân biệt hoa/thường** | `DIV` = `div` = `DiV` — dễ bất ngờ khi quen CSS case-sensitive | Thống nhất viết thường tên tag |
+| 3 | **`querySelector` chỉ trả phần tử đầu tiên** | Cần `querySelectorAll` để lấy tất cả | Dùng `querySelectorAll` khi cần nhiều phần tử |
+| 4 | **DOM lookup mỗi lần gọi** | `document.querySelectorAll(...).length` trong loop condition gây lookup lặp | Gán biến trước rồi mới dùng trong loop |
+| 5 | **`querySelectorAll` trả NodeList static** | Nếu DOM đổi sau khi query, NodeList không update | Dùng live HTMLCollection (`getElementsBy*`) khi cần auto-update |
+| 6 | **ID phải unique** | `getElementById` chỉ trả element đầu tiên nếu có nhiều id trùng (invalid HTML) | Đảm bảo id không trùng lặp trong trang |
+| 7 | **Selector invalid → SyntaxError** | `querySelector("[invalid")` throw error ngay | Validate selector; wrap try/catch nếu selector là dynamic |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -77,26 +79,15 @@ Mục này đi kèm code ví dụ cho các tình huống truy vấn — đọc �
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: 4 cách truy vấn cơ bản
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-4-cach-truy-van-co.js`](examples/05-vi-du-1-4-cach-truy-van-co.js)
-
-### Ví dụ 2: Lặp qua NodeList an toàn
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-lap-qua-nodelist-an-toan.js`](examples/06-vi-du-2-lap-qua-nodelist-an-toan.js)
-
-### Ví dụ 3: Spread NodeList thành mảng + array methods
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-spread-nodelist-thanh-mang-array.js`](examples/07-vi-du-3-spread-nodelist-thanh-mang-array.js)
-
-### Ví dụ 4: Complex CSS selector
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-complex-css-selector.js`](examples/08-vi-du-4-complex-css-selector.js)
-
-### Ví dụ 5: Live vs Static behavior demo
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-live-vs-static-behavior-demo.js`](examples/09-vi-du-5-live-vs-static-behavior-demo.js)
-
-### Ví dụ 6: Cache query results in loop
-> 📄 **Code ví dụ:** [`examples/10-vi-du-6-cache-query-results-in-loop.js`](examples/10-vi-du-6-cache-query-results-in-loop.js)
-
-### Ví dụ 7: Safe query with null check
-> 📄 **Code ví dụ:** [`examples/11-vi-du-7-safe-query-with-null-check.js`](examples/11-vi-du-7-safe-query-with-null-check.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | 4 cách truy vấn cơ bản | So sánh `getElementById`, `getElementsBy*`, `querySelector(All)` | [📄 `05-...co.js`](examples/05-vi-du-1-4-cach-truy-van-co.js) |
+| 2 | Lặp qua NodeList an toàn | Duyệt NodeList bằng `for...of`, `Array.from`, hoặc spread | [📄 `06-...an-toan.js`](examples/06-vi-du-2-lap-qua-nodelist-an-toan.js) |
+| 3 | Spread NodeList thành mảng + array methods | Chuyển NodeList thành mảng để dùng `map`/`filter`/`reverse` | [📄 `07-...array.js`](examples/07-vi-du-3-spread-nodelist-thanh-mang-array.js) |
+| 4 | Complex CSS selector | Selector nâng cao: attribute, pseudo-class, nesting | [📄 `08-...selector.js`](examples/08-vi-du-4-complex-css-selector.js) |
+| 5 | Live vs Static behavior demo | HTMLCollection tự update khi DOM đổi, NodeList thì không | [📄 `09-...demo.js`](examples/09-vi-du-5-live-vs-static-behavior-demo.js) |
+| 6 | Cache query results in loop | Query một lần trước loop thay vì query mỗi iteration | [📄 `10-...loop.js`](examples/10-vi-du-6-cache-query-results-in-loop.js) |
+| 7 | Safe query with null check | Wrapper `safeQuery` check null trước khi dùng element | [📄 `11-...check.js`](examples/11-vi-du-7-safe-query-with-null-check.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -56,20 +56,15 @@ Mục này đi kèm code ví dụ cho từng công cụ — đọc để thấy 
 
 ## ⚠️ Bẫy thường gặp & Hạn chế — QUAN TRỌNG
 
-### Bẫy 1: XSS Vulnerability — NGUY HIỂM NHẤT
-> 📄 **Code ví dụ:** [`examples/05-bay-1-xss-vulnerability-nguy-hiem-nhat.js`](examples/05-bay-1-xss-vulnerability-nguy-hiem-nhat.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **XSS Vulnerability — NGUY HIỂM NHẤT** | Gán user input vào `innerHTML` sẽ parse và execute HTML độc hại | Escape trước khi render, hoặc dùng `textContent` thay `innerHTML` |
+| 2 | **innerHTML thay thế toàn bộ children → mất event listeners** | `list.innerHTML = ...` destroy toàn bộ `<li>` cũ và event listeners trên chúng | Dùng `insertAdjacentHTML('beforeend', ...)` thay vì gán `innerHTML` |
+| 3 | **outerHTML thay thế chính element → DOM reference biến mất** | Biến cũ vẫn trỏ element detached; `querySelector('#box')` trả element mới | Query lại element sau khi thay bằng `outerHTML` |
+| 4 | **innerHTML không self-closing cho SVG/MathML** | `<circle .../>` trong SVG context có thể gây vấn đề | Dùng `createElementNS` cho SVG/MathML |
+| 5 | **Performance — innerHTML parse HTML string tốn CPU** | `innerHTML +=` trong loop parse + reflow mỗi iteration | Dùng `DocumentFragment` + `createElement`, gộp thành 1 lần append |
 
-### Bẫy 2: innerHTML thay thế toàn bộ children → mất event listeners
-> 📄 **Code ví dụ:** [`examples/06-bay-2-innerhtml-thay-the-toan-bo-children.js`](examples/06-bay-2-innerhtml-thay-the-toan-bo-children.js)
-
-### Bẫy 3: outerHTML thay thế chính element → DOM reference biến mất
-> 📄 **Code ví dụ:** [`examples/07-bay-3-outerhtml-thay-the-chinh-element-dom.js`](examples/07-bay-3-outerhtml-thay-the-chinh-element-dom.js)
-
-### Bẫy 4: innerHTML không self-closing cho SVG/MathML
-> 📄 **Code ví dụ:** [`examples/08-bay-4-innerhtml-khong-self-closing-cho-svg.js`](examples/08-bay-4-innerhtml-khong-self-closing-cho-svg.js)
-
-### Bẫy 5: Performance — innerHTML parse HTML string tốn CPU
-> 📄 **Code ví dụ:** [`examples/09-bay-5-performance-innerhtml-parse-html-string-ton.js`](examples/09-bay-5-performance-innerhtml-parse-html-string-ton.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/05-bay-1-xss-vulnerability-nguy-hiem-nhat.js) · [Bẫy 2](examples/06-bay-2-innerhtml-thay-the-toan-bo-children.js) · [Bẫy 3](examples/07-bay-3-outerhtml-thay-the-chinh-element-dom.js) · [Bẫy 4](examples/08-bay-4-innerhtml-khong-self-closing-cho-svg.js) · [Bẫy 5](examples/09-bay-5-performance-innerhtml-parse-html-string-ton.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -82,26 +77,15 @@ Mục này đi kèm code ví dụ cho từng công cụ — đọc để thấy 
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: innerHTML cơ bản
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-innerhtml-co-ban.js`](examples/10-vi-du-1-innerhtml-co-ban.js)
-
-### Ví dụ 2: insertAdjacentHTML — giữ event listener
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-insertadjacenthtml-giu-event-listener.js`](examples/11-vi-du-2-insertadjacenthtml-giu-event-listener.js)
-
-### Ví dụ 3: Render danh sách động an toàn
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-render-danh-sach-ong-an.js`](examples/12-vi-du-3-render-danh-sach-ong-an.js)
-
-### Ví dụ 4: outerHTML thay thế element
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-outerhtml-thay-the-element.js`](examples/13-vi-du-4-outerhtml-thay-the-element.js)
-
-### Ví dụ 5: Loading state pattern
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-loading-state-pattern.js`](examples/14-vi-du-5-loading-state-pattern.js)
-
-### Ví dụ 6: Avoid innerHTML in loop — use DocumentFragment
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-avoid-innerhtml-in-loop-use.js`](examples/15-vi-du-6-avoid-innerhtml-in-loop-use.js)
-
-### Ví dụ 7: Template literal với data binding
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-template-literal-voi-data-binding.js`](examples/16-vi-du-7-template-literal-voi-data-binding.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | innerHTML cơ bản | Chèn danh sách `<li>` vào container bằng template literal | [📄 `10-...ban.js`](examples/10-vi-du-1-innerhtml-co-ban.js) |
+| 2 | insertAdjacentHTML — giữ event listener | Thêm nội dung vào 4 vị trí mà không destroy children cũ | [📄 `11-...listener.js`](examples/11-vi-du-2-insertadjacenthtml-giu-event-listener.js) |
+| 3 | Render danh sách động an toàn | Render users với `escapeHtml` chống XSS | [📄 `12-...an.js`](examples/12-vi-du-3-render-danh-sach-ong-an.js) |
+| 4 | outerHTML thay thế element | Thay div#box bằng span mới; reference cũ vẫn detached | [📄 `13-...element.js`](examples/13-vi-du-4-outerhtml-thay-the-element.js) |
+| 5 | Loading state pattern | Hiện loading → fetch → render data, escape nội dung | [📄 `14-...pattern.js`](examples/14-vi-du-5-loading-state-pattern.js) |
+| 6 | Avoid innerHTML in loop — use DocumentFragment | `innerHTML +=` trong loop vs DocumentFragment — 1 lần reflow | [📄 `15-...use.js`](examples/15-vi-du-6-avoid-innerhtml-in-loop-use.js) |
+| 7 | Template literal với data binding | Render product card từ object, escape dữ liệu động | [📄 `16-...binding.js`](examples/16-vi-du-7-template-literal-voi-data-binding.js) |
 
 ## 🔬 So sánh với alternatives
 

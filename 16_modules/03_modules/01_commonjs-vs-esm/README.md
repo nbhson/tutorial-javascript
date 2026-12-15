@@ -85,25 +85,16 @@ Mục này công bằng với cả hai hệ — mỗi bên có sân riêng, đ�
 
 Mục này là "bản đồ mìn" khi hai hệ va nhau — hầu hết bẫy đều do trộn CJS/ESM trong cùng một file hoặc thiếu khai báo `"type"`.
 
-### Bẫy 1: Không dán code CommonJS vào file ESM
-> 📄 **Code ví dụ:** [`examples/01-bay-1-khong-dan-code-commonjs-vao-file.js`](examples/01-bay-1-khong-dan-code-commonjs-vao-file.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Không dán code CommonJS vào file ESM** | `require` không tồn tại trong ESM — `ReferenceError: require is not defined` | Dùng `import`; nếu buộc phải `require` thì tạo bằng `createRequire` |
+| 2 | **`require` trong ESM báo lỗi `ERR_REQUIRE_ESM`** | `require` một package ESM ném lỗi `ERR_REQUIRE_ESM` | Chuyển sang `import`, hoặc dùng `createRequire` từ module `node:module` |
+| 3 | **`import` không gọi được động trong điều kiện** | `import` tĩnh đặt trong nhánh `if` gây SyntaxError | Dùng dynamic `await import('./...')` bên trong điều kiện |
+| 4 | **Node dùng trường `"type"` trong `package.json` để phân biệt** | Không có `"type": "module"` thì `.js` bị hiểu là CommonJS — `import`/`export` lỗi cú pháp | Thêm `"type": "module"` vào `package.json`, hoặc dùng đuôi `.mjs` |
+| 5 | **Relative path trong ESM bắt buộc có đuôi `.js`** | `import logger from './logger'` thiếu đuôi — browser/Node báo lỗi không tìm thấy | Luôn ghi đủ đuôi trong path: `./logger.js` |
+| 6 | **Circular dependency khác nhau giữa hai hệ** | CJS gán export sau nên circular nhẹ hơn; ESM live binding có thể `undefined` tạm thời | Thiết kế dependency graph một chiều; nếu unavoidable, truy cập sau khi init xong |
 
-### Bẫy 2: `require` trong ESM báo lỗi `ERR_REQUIRE_ESM`
-> 📄 **Code ví dụ:** [`examples/02-bay-2-require-trong-esm-bao-loi-err.js`](examples/02-bay-2-require-trong-esm-bao-loi-err.js)
-
-### Bẫy 3: `import` không gọi được động trong điều kiện
-> 📄 **Code ví dụ:** [`examples/03-bay-3-import-khong-goi-uoc-ong-trong.js`](examples/03-bay-3-import-khong-goi-uoc-ong-trong.js)
-
-### Bẫy 4: Node dùng trường `"type"` trong `package.json` để phân biệt
-> 📄 **Code ví dụ:** [`examples/04-bay-4-node-dung-truong-type-trong-package.json`](examples/04-bay-4-node-dung-truong-type-trong-package.json)
-Nếu không có field này, `.js` được hiểu là **CommonJS** — `import`/`export` sẽ lỗi cú pháp.
-
-### Bippy 5: Relative path trong ESM bắt buộc có đuôi `.js`
-> 📄 **Code ví dụ:** [`examples/05-bippy-5-relative-path-trong-esm-bat-buoc.js`](examples/05-bippy-5-relative-path-trong-esm-bat-buoc.js)
-
-### Bẫy 6: Circular dependency khác nhau giữa hai hệ
-- CJS: module.exports là object, có thể gán sau — circular ít nghiêm trọng hơn.
-- ESM: import là binding sống (live binding), circular có thể gây `undefined` tạm thời.
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-khong-dan-code-commonjs-vao-file.js) · [Bẫy 2](examples/02-bay-2-require-trong-esm-bao-loi-err.js) · [Bẫy 3](examples/03-bay-3-import-khong-goi-uoc-ong-trong.js) · [Bẫy 4](examples/04-bay-4-node-dung-truong-type-trong-package.json) · [Bẫy 5](examples/05-bippy-5-relative-path-trong-esm-bat-buoc.js)
 
 > **Tóm gọn 1 câu:** Hai hệ không trộn được trực tiếp — dán code CJS vào file ESM là báo lỗi ngay, còn `"type": "module"` là "giấy khai sinh" quyết định file `.js` thuộc hệ nào.
 
@@ -126,23 +117,14 @@ Mục này là "kim chỉ nam" chọn hệ module theo từng tình huống — 
 
 Mục này là "phòng tập" 6 ví dụ — từ demo ESM/CJS đến dynamic import và workaround tạo require trong ESM.
 
-### Ví dụ 1: ESM demo (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-esm-demo-file-app-js.js`](examples/06-vi-du-1-esm-demo-file-app-js.js)
-
-### Ví dụ 2: CommonJS demo (file `app.cjs`)
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-commonjs-demo-file-app-cjs.js`](examples/07-vi-du-2-commonjs-demo-file-app-cjs.js)
-
-### Ví dụ 3: Dynamic import trong ESM (lazy load)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-dynamic-import-trong-esm-lazy.js`](examples/08-vi-du-3-dynamic-import-trong-esm-lazy.js)
-
-### Ví dụ 4: Mixed project (`.mjs` + `.cjs`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-mixed-project-mjs-cjs.js`](examples/09-vi-du-4-mixed-project-mjs-cjs.js)
-
-### Ví dụ 5: Tạo require trong ESM (workaround)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-tao-require-trong-esm-workaround.js`](examples/10-vi-du-5-tao-require-trong-esm-workaround.js)
-
-### Ví dụ 6: Package.json config
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-package-json-config.json`](examples/11-vi-du-6-package-json-config.json)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | ESM demo (file `app.js`) | `import` + gọi `log` — chạy với `<script type="module">` hoặc Node "type":"module" | [📄 `06-...app-js.js`](examples/06-vi-du-1-esm-demo-file-app-js.js) |
+| 2 | CommonJS demo (file `app.cjs`) | `require` + gọi `log` — chỉ chạy trong Node không có "type":"module" | [📄 `07-...app-cjs.js`](examples/07-vi-du-2-commonjs-demo-file-app-cjs.js) |
+| 3 | Dynamic import trong ESM (lazy load) | `await import()` — load module theo điều kiện runtime | [📄 `08-...lazy.js`](examples/08-vi-du-3-dynamic-import-trong-esm-lazy.js) |
+| 4 | Mixed project (`.mjs` + `.cjs`) | ESM `.mjs` và CJS `.cjs` cùng tồn tại trong một project | [📄 `09-...cjs.js`](examples/09-vi-du-4-mixed-project-mjs-cjs.js) |
+| 5 | Tạo require trong ESM (workaround) | `createRequire(import.meta.url)` tạo `require` trong ESM | [📄 `10-...workaround.js`](examples/10-vi-du-5-tao-require-trong-esm-workaround.js) |
+| 6 | Package.json config | Config `"type": "module"` + `exports` map trong `package.json` | [📄 `11-...config.json`](examples/11-vi-du-6-package-json-config.json) |
 
 ## 🔬 So sánh với alternatives
 

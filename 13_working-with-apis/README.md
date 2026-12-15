@@ -68,29 +68,16 @@ Mục này tổng hợp lợi ích của cả hệ sinh thái API trong chương
 
 Mục này là "bản đồ mìn" chung của cả chương — bẫy fetch không throw với HTTP error xuất hiện ở đây lần đầu, và sẽ đeo bạn suốt mọi bài con.
 
-### Bẫy 1: Fetch không throw với HTTP error
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Fetch không throw với HTTP error** | 404/500 vẫn resolve — chỉ network error mới reject promise | Tự check `res.ok` rồi `throw` ngay bên trong `.then()` |
+| 2 | **CORS blocking cross-origin requests** | Server thiếu `Access-Control-Allow-Origin` → request bị trình duyệt chặn | Cấu hình CORS header phía server, hoặc dùng proxy khi dev |
+| 3 | **XHR verbose và callback-based** | Code XHR dài dòng, lồng callback — khó đọc và bảo trì | Dùng fetch promise-based; giữ XHR chỉ khi cần progress/legacy |
+| 4 | **JSON Server chỉ là giả lập** | Chỉ chạy localhost, data lưu trong file — không production-ready | Chỉ dùng khi prototype/học — chuyển sang API thật khi sẵn sàng |
+| 5 | **Fetch mặc định không send cookie cross-origin** | Request cross-origin không kèm cookie — mất phiên đăng nhập | Chỉ định `credentials: "include"` khi cần gửi cookie |
+| 6 | **Không abort fetch request — memory leak** | Request chậm vẫn chạy sau khi rời trang — phí tài nguyên, memory | Dùng `AbortController` + `signal`; hủy khi timeout hoặc không cần |
 
-> 📄 **Code ví dụ:** [`examples/02-bay-1-fetch-khong-throw-voi-http-error.js`](examples/02-bay-1-fetch-khong-throw-voi-http-error.js)
-
-### Bẫy 2: CORS blocking cross-origin requests
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-cors-blocking-cross-origin-requests.js`](examples/03-bay-2-cors-blocking-cross-origin-requests.js)
-
-### Bẫy 3: XHR verbose và callback-based
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-xhr-verbose-va-callback-based.js`](examples/04-bay-3-xhr-verbose-va-callback-based.js)
-
-### Bẫy 4: JSON Server chỉ là giả lập
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-json-server-chi-la-gia-lap.sh`](examples/05-bay-4-json-server-chi-la-gia-lap.sh)
-
-### Bẫy 5: Fetch mặc định không send cookie cross-origin
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-fetch-mac-inh-khong-send-cookie.js`](examples/06-bay-5-fetch-mac-inh-khong-send-cookie.js)
-
-### Bẫy 6: Không abort fetch request — memory leak
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-khong-abort-fetch-request-memory-leak.js`](examples/07-bay-6-khong-abort-fetch-request-memory-leak.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-fetch-khong-throw-voi-http-error.js) · [Bẫy 2](examples/03-bay-2-cors-blocking-cross-origin-requests.js) · [Bẫy 3](examples/04-bay-3-xhr-verbose-va-callback-based.js) · [Bẫy 4](examples/05-bay-4-json-server-chi-la-gia-lap.sh) · [Bẫy 5](examples/06-bay-5-fetch-mac-inh-khong-send-cookie.js) · [Bẫy 6](examples/07-bay-6-khong-abort-fetch-request-memory-leak.js)
 
 > **Tóm gọn 1 câu:** Ba nguồn lỗi lớn nhất: HTTP error không tự throw, CORS chặn cross-origin, và request không được hủy — kiểm soát được cả ba là bạn an toàn.
 
@@ -112,33 +99,15 @@ Mục này chỉ "lối ra" từ chương này vào các bài con và tình hu�
 
 Mục này là "phòng tập" 7 ví dụ phủ đủ vòng đời request: GET → POST → DELETE → song song → form → timeout.
 
-### Ví dụ 1: GET đơn giản với fetch
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-get-on-gian-voi-fetch.js`](examples/08-vi-du-1-get-on-gian-voi-fetch.js)
-
-### Ví dụ 2: GET với async/await
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-get-voi-async-await.js`](examples/09-vi-du-2-get-voi-async-await.js)
-
-### Ví dụ 3: POST tạo mới
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-post-tao-moi.js`](examples/10-vi-du-3-post-tao-moi.js)
-
-### Ví dụ 4: DELETE resource
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-delete-resource.js`](examples/11-vi-du-4-delete-resource.js)
-
-### Ví dụ 5: Multiple parallel requests
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-multiple-parallel-requests.js`](examples/12-vi-du-5-multiple-parallel-requests.js)
-
-### Ví dụ 6: Form submission với FormData
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-form-submission-voi-formdata.js`](examples/13-vi-du-6-form-submission-voi-formdata.js)
-
-### Ví dụ 7: Request với timeout (AbortController)
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-request-voi-timeout-abortcontroller.js`](examples/14-vi-du-7-request-voi-timeout-abortcontroller.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | GET đơn giản với fetch | GET cơ bản — check `res.ok`, parse JSON, log số lượng | [📄 `08-...fetch.js`](examples/08-vi-du-1-get-on-gian-voi-fetch.js) |
+| 2 | GET với async/await | GET trong hàm async — `await` response rồi parse JSON | [📄 `09-...await.js`](examples/09-vi-du-2-get-voi-async-await.js) |
+| 3 | POST tạo mới | POST resource mới kèm header JSON và stringify body | [📄 `10-...moi.js`](examples/10-vi-du-3-post-tao-moi.js) |
+| 4 | DELETE resource | DELETE theo id — kiểm tra `res.ok` để xác nhận | [📄 `11-...resource.js`](examples/11-vi-du-4-delete-resource.js) |
+| 5 | Multiple parallel requests | Chạy 3 endpoint song song với `Promise.all` rồi gộp kết quả | [📄 `12-...requests.js`](examples/12-vi-du-5-multiple-parallel-requests.js) |
+| 6 | Form submission với FormData | Upload file qua FormData — browser tự set boundary | [📄 `13-...formdata.js`](examples/13-vi-du-6-form-submission-voi-formdata.js) |
+| 7 | Request với timeout (AbortController) | Hủy request quá timeout bằng `AbortController` + `signal` | [📄 `14-...abortcontroller.js`](examples/14-vi-du-7-request-voi-timeout-abortcontroller.js) |
 
 ## 🔬 So sánh với alternatives
 

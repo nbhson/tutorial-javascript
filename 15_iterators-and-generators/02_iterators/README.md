@@ -78,23 +78,16 @@ Mục này tổng hợp 10 lợi ích của iterable protocol — đọc để t
 
 Mục này là "bản đồ mìn" của iterator — bẫy số 1 (dùng một lần) là bản chất của thiết kế, không phải lỗi, nhưng đánh lừa rất nhiều người.
 
-### Bẫy 1: Iterator "dùng một lần" — phải lấy lại
-> 📄 **Code ví dụ:** [`examples/04-bay-1-iterator-dung-mot-lan-phai-lay.js`](examples/04-bay-1-iterator-dung-mot-lan-phai-lay.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Iterator "dùng một lần" — phải lấy lại** | Duyệt hết là iterator `done` — lần duyệt thứ hai trả về rỗng | Gọi `arr[Symbol.iterator]()` lần nữa để lấy iterator mới |
+| 2 | **Thiếu `Symbol.iterator` → "not iterable"** | `for...of` trên object thường ném `TypeError: obj is not iterable` | Thêm method generator `*[Symbol.iterator]()` để object thành iterable |
+| 3 | **Gọi `next()` sau khi `done` vẫn hợp lệ (không lỗi nhưng vô nghĩa)** | `next()` sau `done` vẫn trả `{ value: undefined, done: true }` — không lỗi, không giá trị | Kiểm tra `done === true` trước khi dùng `value` |
+| 4 | **Nhầm Iterator vs Iterable** | Iterator có `next()`, iterable có `Symbol.iterator` — nhầm là `for...of` không chạy | Iterable "phát ra" iterator khi được hỏi; chỉ iterable dùng trực tiếp trong `for...of` |
+| 5 | **NodeList không phải Array — không có `map/filter`** | `nodes.map(...)` ném `TypeError: nodes.map is not a function` | Chuyển sang array trước: `[...nodes]` hoặc `Array.from(nodes)` |
+| 6 | **HTMLCollection (live) vs NodeList (static) — khác nhau khi DOM đổi** | Thêm element thì `getElementsByTagName` (live) thay đổi, còn `querySelectorAll` (static) không | Chọn theo ý đồ: live đi theo DOM, static là ảnh chụp tại thời điểm gọi |
 
-### Bẫy 2: Thiếu `Symbol.iterator` → "not iterable"
-> 📄 **Code ví dụ:** [`examples/05-bay-2-thieu-symbol-iterator-not-iterable.js`](examples/05-bay-2-thieu-symbol-iterator-not-iterable.js)
-
-### Bẫy 3: Gọi `next()` sau khi `done` vẫn hợp lệ (không lỗi nhưng vô nghĩa)
-> 📄 **Code ví dụ:** [`examples/06-bay-3-goi-next-sau-khi-done-van.js`](examples/06-bay-3-goi-next-sau-khi-done-van.js)
-
-### Bẫy 4: Nhầm Iterator vs Iterable
-> 📄 **Code ví dụ:** [`examples/07-bay-4-nham-iterator-vs-iterable.js`](examples/07-bay-4-nham-iterator-vs-iterable.js)
-
-### Bẫy 5: NodeList không phải Array — không có `map/filter`
-> 📄 **Code ví dụ:** [`examples/08-bay-5-nodelist-khong-phai-array-khong-co.js`](examples/08-bay-5-nodelist-khong-phai-array-khong-co.js)
-
-### Bẫy 6: HTMLCollection (live) vs NodeList (static) — khác nhau khi DOM đổi
-> 📄 **Code ví dụ:** [`examples/09-bay-6-htmlcollection-live-vs-nodelist-static-khac.js`](examples/09-bay-6-htmlcollection-live-vs-nodelist-static-khac.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-iterator-dung-mot-lan-phai-lay.js) · [Bẫy 2](examples/05-bay-2-thieu-symbol-iterator-not-iterable.js) · [Bẫy 3](examples/06-bay-3-goi-next-sau-khi-done-van.js) · [Bẫy 4](examples/07-bay-4-nham-iterator-vs-iterable.js) · [Bẫy 5](examples/08-bay-5-nodelist-khong-phai-array-khong-co.js) · [Bẫy 6](examples/09-bay-6-htmlcollection-live-vs-nodelist-static-khac.js)
 
 > **Tóm gọn 1 câu:** Iterator là "người dẫn tour một chiều" — hết tour phải thuê lại, thiếu `Symbol.iterator` là không mời được ai, và NodeList ≠ Array nên không có map/filter.
 
@@ -117,29 +110,16 @@ Mục này liệt kê các tình huống đáng "ký hợp đồng" iterable cho
 
 Mục này là "phòng tập" 8 ví dụ — từ object tự định nghĩa iterator đến linked list và utility skip-take.
 
-### Ví dụ 1: Object tự định nghĩa Iterator (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-object-tu-inh-nghia-iterator.js`](examples/10-vi-du-1-object-tu-inh-nghia-iterator.js)
-
-### Ví dụ 2: Range class — số từ start đến end
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-range-class-so-tu-start.js`](examples/11-vi-du-2-range-class-so-tu-start.js)
-
-### Ví dụ 3: Fibonacci iterable
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-fibonacci-iterable.js`](examples/12-vi-du-3-fibonacci-iterable.js)
-
-### Ví dụ 4: Duyệt đối tượng (object entries iterable)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-duyet-oi-tuong-object-entries.js`](examples/13-vi-du-4-duyet-oi-tuong-object-entries.js)
-
-### Ví dụ 5: String iterable — duyệt ký tự
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-string-iterable-duyet-ky-tu.js`](examples/14-vi-du-5-string-iterable-duyet-ky-tu.js)
-
-### Ví dụ 6: Linked List iterable
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-linked-list-iterable.js`](examples/15-vi-du-6-linked-list-iterable.js)
-
-### Ví dụ 7: Custom Map iterable (pairs)
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-custom-map-iterable-pairs.js`](examples/16-vi-du-7-custom-map-iterable-pairs.js)
-
-### Ví dụ 8: Skip-take utility (lấy N phần tử, bỏ M phần tử)
-> 📄 **Code ví dụ:** [`examples/17-vi-du-8-skip-take-utility-lay-n.js`](examples/17-vi-du-8-skip-take-utility-lay-n.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Object tự định nghĩa Iterator (file `app.js`) | Generator shorthand `*[Symbol.iterator]()` cho `for...of` và `next()` tay | [📄 `10-...iterator.js`](examples/10-vi-du-1-object-tu-inh-nghia-iterator.js) |
+| 2 | Range class — số từ start đến end | Class iterable duyệt dải số từ start đến end | [📄 `11-...start.js`](examples/11-vi-du-2-range-class-so-tu-start.js) |
+| 3 | Fibonacci iterable | Duyệt 10 số Fibonacci đầu tiên qua `for...of` | [📄 `12-...iterable.js`](examples/12-vi-du-3-fibonacci-iterable.js) |
+| 4 | Duyệt đối tượng (object entries iterable) | `Object.entries` — duyệt cặp key-value bằng `for...of` | [📄 `13-...entries.js`](examples/13-vi-du-4-duyet-oi-tuong-object-entries.js) |
+| 5 | String iterable — duyệt ký tự | Duyệt từng ký tự, spread string thành array | [📄 `14-...tu.js`](examples/14-vi-du-5-string-iterable-duyet-ky-tu.js) |
+| 6 | Linked List iterable | LinkedList tùy chỉnh trở thành iterable | [📄 `15-...iterable.js`](examples/15-vi-du-6-linked-list-iterable.js) |
+| 7 | Custom Map iterable (pairs) | `Map` — duyệt cặp `[key, value]` và chuyển sang object | [📄 `16-...pairs.js`](examples/16-vi-du-7-custom-map-iterable-pairs.js) |
+| 8 | Skip-take utility (lấy N phần tử, bỏ M phần tử) | Generator bỏ M phần tử đầu, lấy N phần tử kế tiếp | [📄 `17-...n.js`](examples/17-vi-du-8-skip-take-utility-lay-n.js) |
 
 ## 🔬 So sánh với alternatives
 

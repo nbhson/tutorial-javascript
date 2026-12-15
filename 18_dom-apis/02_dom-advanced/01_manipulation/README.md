@@ -67,14 +67,16 @@ Mục này tóm ưu điểm của cách thao tác DOM trực tiếp — từ đ�
 
 Mục này là mặt trái của "tự tay làm mọi thứ": hiệu năng, bảo trì và bảo mật — đọc để biết lúc nào nên nhờ framework.
 
-1. **Hiệu suất** — nhiều lần thay đổi trong vòng lặp / quá nhiều listener → reflow, render lại, giật.
-2. **Bảo trì khó khi to** — cây DOM lớn, ít cấu trúc — việc quản lý code thao tác tay trở nên phức tạp.
-3. **Rò rỉ bộ nhớ** — quên `removeEventListener`, giữ ref tới node đã gỡ → detached DOM, memory leak.
-4. **Khác biệt trình duyệt nhỏ** trong vài API/khoảng trắng text node — thường phải tinh chỉnh.
-5. **innerHTML với user input = XSS risk** — luôn escape hoặc dùng textContent.
-6. **No state management** — phải tự track state và sync với DOM (framework làm việc này auto).
-7. **Tight coupling** — DOM logic trộn với business logic, khó test unit.
-8. **Scalability limit** — app lớn với nhiều DOM interactions khó maintain hơn so với declarative approach.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Hiệu suất** | Nhiều lần thay đổi trong vòng lặp / quá nhiều listener → reflow, render lại, giật | Gộp thao tác DOM bằng `DocumentFragment`, delegate sự kiện về parent |
+| 2 | **Bảo trì khó khi to** | Cây DOM lớn, ít cấu trúc — việc quản lý code thao tác tay trở nên phức tạp | Cân nhắc declarative approach (framework) khi app lớn |
+| 3 | **Rò rỉ bộ nhớ** | Quên `removeEventListener`, giữ ref tới node đã gỡ → detached DOM, memory leak | Luôn `removeEventListener` khi gỡ node; bỏ reference tới node đã remove |
+| 4 | **Khác biệt trình duyệt nhỏ** | Vài API/khoảng trắng text node lệch nhẹ giữa các trình duyệt | Kiểm tra cross-browser và tinh chỉnh cần thiết |
+| 5 | **innerHTML với user input = XSS risk** | Chèn input người dùng thô vào `innerHTML` có thể tiêm script | Luôn escape input hoặc dùng `textContent` |
+| 6 | **No state management** | Phải tự track state và sync thủ công với DOM (framework làm việc này auto) | Tổ chức code theo pattern state rõ ràng, hoặc dùng framework |
+| 7 | **Tight coupling** | DOM logic trộn với business logic, khó test unit | Tách DOM logic và business logic ra module riêng |
+| 8 | **Scalability limit** | App lớn với nhiều DOM interactions khó maintain hơn declarative approach | Ưu tiên declarative approach cho ứng dụng quy mô lớn |
 
 > **Tóm gọn 1 câu:** Sức mạnh của thao tác trực tiếp chính là điểm yếu của nó: tự do tối đa nhưng mọi thứ — hiệu năng, state, cleanup — đều tự bạn gánh.
 
@@ -93,29 +95,16 @@ Mục này chỉ ra lúc nào thao tác DOM trực tiếp là lựa chọn đún
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: DOM Manipulation cơ bản (example-1 pattern)
-> 📄 **Code ví dụ:** [`examples/04-vi-du-1-dom-manipulation-co-ban-example.js`](examples/04-vi-du-1-dom-manipulation-co-ban-example.js)
-
-### Ví dụ 2: To-do list CRUD (example-2 pattern)
-> 📄 **Code ví dụ:** [`examples/05-vi-du-2-to-do-list-crud-example.js`](examples/05-vi-du-2-to-do-list-crud-example.js)
-
-### Ví dụ 3: Event delegation — scalable to-do
-> 📄 **Code ví dụ:** [`examples/06-vi-du-3-event-delegation-scalable-to-do.js`](examples/06-vi-du-3-event-delegation-scalable-to-do.js)
-
-### Ví dụ 4: Dynamic list rendering
-> 📄 **Code ví dụ:** [`examples/07-vi-du-4-dynamic-list-rendering.js`](examples/07-vi-du-4-dynamic-list-rendering.js)
-
-### Ví dụ 5: Batch DOM changes — DocumentFragment
-> 📄 **Code ví dụ:** [`examples/08-vi-du-5-batch-dom-changes-documentfragment.js`](examples/08-vi-du-5-batch-dom-changes-documentfragment.js)
-
-### Ví dụ 6: Accordion pattern
-> 📄 **Code ví dụ:** [`examples/09-vi-du-6-accordion-pattern.js`](examples/09-vi-du-6-accordion-pattern.js)
-
-### Ví dụ 7: Modal with lifecycle events
-> 📄 **Code ví dụ:** [`examples/10-vi-du-7-modal-with-lifecycle-events.js`](examples/10-vi-du-7-modal-with-lifecycle-events.js)
-
-### Ví dụ 8: Infinite scroll pattern
-> 📄 **Code ví dụ:** [`examples/11-vi-du-8-infinite-scroll-pattern.js`](examples/11-vi-du-8-infinite-scroll-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | DOM Manipulation cơ bản (example-1 pattern) | Click nút: đổi `innerText`, `setAttribute` style, thay `outerHTML` | [📄 `04-...example.js`](examples/04-vi-du-1-dom-manipulation-co-ban-example.js) |
+| 2 | To-do list CRUD (example-2 pattern) | Thêm task bằng `createElement('li')`, click để `remove()` task | [📄 `05-...example.js`](examples/05-vi-du-2-to-do-list-crud-example.js) |
+| 3 | Event delegation — scalable to-do | 1 listener ở `ul` lo mọi action: toggle completed, xóa task | [📄 `06-...to.js`](examples/06-vi-du-3-event-delegation-scalable-to-do.js) |
+| 4 | Dynamic list rendering | Render danh sách từ dữ liệu bằng template string + escape HTML an toàn | [📄 `07-...rendering.js`](examples/07-vi-du-4-dynamic-list-rendering.js) |
+| 5 | Batch DOM changes — DocumentFragment | Thêm nhiều node qua `DocumentFragment` — 1 reflow thay vì N reflow | [📄 `08-...documentfragment.js`](examples/08-vi-du-5-batch-dom-changes-documentfragment.js) |
+| 6 | Accordion pattern | Bấm header toggle panel bằng `maxHeight`, đóng các panel khác | [📄 `09-...pattern.js`](examples/09-vi-du-6-accordion-pattern.js) |
+| 7 | Modal with lifecycle events | Mở modal gắn listener overlay/Escape; đóng gỡ hết listener | [📄 `10-...events.js`](examples/10-vi-du-7-modal-with-lifecycle-events.js) |
+| 8 | Infinite scroll pattern | Scroll đến cuối trang thì fetch thêm dữ liệu, dùng fragment batch append | [📄 `11-...pattern.js`](examples/11-vi-du-8-infinite-scroll-pattern.js) |
 
 ## 🔬 So sánh với alternatives
 

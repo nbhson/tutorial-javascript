@@ -99,13 +99,15 @@ Mục này tóm ưu điểm của Memory tab: chỉ đúng hung thủ, định l
 
 Mục này cảnh báo về độ tin cậy của phép đo bộ nhớ: con số nhảy vì GC, khác nhau giữa các lần chạy — đừng vội kết luận từ một snapshot.
 
-1. **Take snapshot kích hoạt GC** làm con số nhảy — muốn so sánh công bằng hãy chụp **đúng 2 thời điểm** cùng kiểu thao tác.
-2. **Số liệu khác nhau giữa lần chạy** — nên chạy lại vài lần lấy xu hướng, không tin 1 lần duy nhất.
-3. **Chỉ phân tích JS heap** — không thấy hết native memory, GPU, cache ảnh (đó là nhiệm vụ của Performance/Memory dạng khác).
-4. **Snapshot với heap rất lớn tốn dung lượng và chậm** — lọc theo constructor hay "All objects" để giảm.
-5. **Retainers path dài** — đôi khi khó trace từ object về root, cần click nhiều lần để mở rộng tree.
-6. **True leak vs expected growth** — một số memory growth là normal (cache, buffer pre-allocation).
-7. **Chrome-specific** — Firefox/Safari có Memory tools nhưng UI và metric khác.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Take snapshot kích hoạt GC** | Chụp snapshot tự kích hoạt GC khiến con số nhảy — so sánh giữa hai lần dễ sai lệch | Chụp đúng 2 thời điểm cùng kiểu thao tác để so sánh công bằng |
+| 2 | **Số liệu khác nhau giữa các lần chạy** | Mỗi lần chạy cho số liệu khác nhau — một snapshot đơn lẻ dễ gây kết luận nhầm | Chạy lại vài lần lấy xu hướng, không tin 1 lần duy nhất |
+| 3 | **Chỉ phân tích JS heap** | Không thấy hết native memory, GPU, cache ảnh | Dùng Performance/Memory dạng khác để bao phủ phần còn thiếu |
+| 4 | **Snapshot heap lớn tốn dung lượng và chậm** | Heap càng lớn thì chụp snapshot càng chậm và nặng máy | Lọc theo constructor hay "All objects" để giảm khối lượng |
+| 5 | **Retainers path dài** | Đường tham chiếu từ object về root có thể rất dài, khó truy vết | Click nhiều lần để mở rộng tree Retainers từng bước |
+| 6 | **True leak vs expected growth** | Một số memory growth là bình thường (cache, buffer pre-allocation) | Đối chiếu xu hướng trước khi kết luận leak thật sự |
+| 7 | **Chrome-specific** | Firefox/Safari có Memory tools nhưng UI và metric khác nhau | Kiểm tra công cụ Memory tương đương trên trình duyệt đang dùng |
 
 > **Tóm gọn 1 câu:** Đo bộ nhớ như cân ong kiếm mật: chụp đúng thời điểm, chạy lặp lấy xu hướng — một snapshot đơn lẻ chưa đủ kết tội ai cả.
 
@@ -125,56 +127,15 @@ Mục này liệt kê các "triệu chứng" cần mở Memory tab: RAM phình d
 
 Mục này là các buổi "săn leak" mẫu: từ leak pattern kinh điển (global array) đến listener, closure, và cách truy ngược về GC root.
 
-### Ví dụ 1: Demo leak pattern (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-demo-leak-pattern-file-app.js`](examples/01-vi-du-1-demo-leak-pattern-file-app.js)
-
-**Quy trình 4 bước:**
-1. Mở `index.html` → mở **Memory tab**.
-2. Chụp snapshot 1 (khởi điểm).
-3. Trên Console gõ `leak()` 5 lần.
-4. Chụp snapshot 2 → trong dòng `Array`, thấy **retained size tăng**; click để xem Retainers trỏ về `(global) arr`.
-
-### Ví dụ 2: Detached DOM node leak
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-detached-dom-node-leak.js`](examples/02-vi-du-2-detached-dom-node-leak.js)
-
-### Ví dụ 3: Event listener leak
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-event-listener-leak.js`](examples/03-vi-du-3-event-listener-leak.js)
-
-### Ví dụ 4: Closure leak
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-closure-leak.js`](examples/04-vi-du-4-closure-leak.js)
-
-### Ví dụ 5: Allocation timeline — find allocation source
-```
-Memory → Allocation instrumentation on timeline → Record
-// Trong lúc record, gọi leak() nhiều lần
-// Timeline hiện các peak — click vào peak
-// Bottom panel hiện call stack:
-//   leak() at app.js:2
-//   <anonymous> at console:1
-// → Biết leak() là nguồn cấp phát
-```
-
-### Ví dụ 6: So sánh snapshot — diff view
-```
-1. Snapshot A (before)
-2. Action: click button 10 lần
-3. Snapshot B (after)
-4. Chọn Snapshot B → Dropdown: "Comparison"
-5. Chọn "Objects allocated between snapshot A and B"
-6. Sort by "Retained size" DESC
-7. Objects top list = potential leaks
-```
-
-### Ví dụ 7: Finding the GC root
-```
-Heap snapshot → Chọn object nghi ngờ → Click "Retainers"
-→ Xem tree:
-  Global
-    └── arr (global variable)
-          └── Array [100000]  ← object của chúng ta
-→ Root là global variable `arr`
-→ Fix: arr = null; hoặc dùng WeakMap thay Map
-```
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Demo leak pattern (file `app.js`) | Global `arr` giữ mảng mới mỗi lần gọi `leak()` — retained size tăng, Retainers trỏ về global | [📄 `01-...app.js`](examples/01-vi-du-1-demo-leak-pattern-file-app.js) |
+| 2 | Detached DOM node leak | Node đã `remove()` khỏi DOM nhưng vẫn còn reference — filter "Detached" sẽ thấy | [📄 `02-...leak.js`](examples/02-vi-du-2-detached-dom-node-leak.js) |
+| 3 | Event listener leak | Listener vẫn sống sau khi btn bị remove — closure giữ nguyên component | [📄 `03-...leak.js`](examples/03-vi-du-3-event-listener-leak.js) |
+| 4 | Closure leak | Closure giữ `bigData` 8MB mãi mãi dù hàm cha đã return | [📄 `04-...leak.js`](examples/04-vi-du-4-closure-leak.js) |
+| 5 | Allocation timeline — find allocation source | Record khi gọi `leak()`, click peak xem call stack — biết hàm nào cấp phát | — |
+| 6 | So sánh snapshot — diff view | Snapshot A/B quanh action, dùng Comparison + sort Retained size tìm leak | — |
+| 7 | Finding the GC root | Lần theo tree Retainers về root — fix bằng `arr = null` hoặc WeakMap | — |
 
 ## 🔬 So sánh với alternatives
 

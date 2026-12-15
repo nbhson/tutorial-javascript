@@ -97,26 +97,15 @@ Mục này tổng hợp các công cụ theo dõi và kiểm soát bộ nhớ �
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Basic reference — hiểu reachability
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-basic-reference-hieu-reachability.js`](examples/05-vi-du-1-basic-reference-hieu-reachability.js)
-
-### Ví dụ 2: Circular reference — Mark & Sweep xử lý được
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-circular-reference-mark-sweep-xu.js`](examples/06-vi-du-2-circular-reference-mark-sweep-xu.js)
-
-### Ví dụ 3: WeakMap — cache an toàn với GC
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-weakmap-cache-an-toan-voi.js`](examples/07-vi-du-3-weakmap-cache-an-toan-voi.js)
-
-### Ví dụ 4: Monitor heap over time
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-monitor-heap-over-time.js`](examples/08-vi-du-4-monitor-heap-over-time.js)
-
-### Ví dụ 5: Object pooling pattern
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-object-pooling-pattern.js`](examples/09-vi-du-5-object-pooling-pattern.js)
-
-### Ví dụ 6: Leak qua closure — hiểu scope chain
-> 📄 **Code ví dụ:** [`examples/10-vi-du-6-leak-qua-closure-hieu-scope.js`](examples/10-vi-du-6-leak-qua-closure-hieu-scope.js)
-
-### Ví dụ 7: Detached DOM node leak
-> 📄 **Code ví dụ:** [`examples/11-vi-du-7-detached-dom-node-leak.js`](examples/11-vi-du-7-detached-dom-node-leak.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic reference — hiểu reachability | Hai tham chiếu cùng object — GC chỉ dọn khi hết cả hai | [📄 `05-...reachability.js`](examples/05-vi-du-1-basic-reference-hieu-reachability.js) |
+| 2 | Circular reference — Mark & Sweep xử lý được | Vòng tham chiếu obj1↔obj2 — Mark & Sweep thu hồi được | [📄 `06-...xu.js`](examples/06-vi-du-2-circular-reference-mark-sweep-xu.js) |
+| 3 | WeakMap — cache an toàn với GC | Cache theo element — entry tự GC khi key hết reference | [📄 `07-...voi.js`](examples/07-vi-du-3-weakmap-cache-an-toan-voi.js) |
+| 4 | Monitor heap over time | Đo `performance.memory` trước/sau action để so sánh | [📄 `08-...time.js`](examples/08-vi-du-4-monitor-heap-over-time.js) |
+| 5 | Object pooling pattern | Pool class — acquire/release tái sử dụng object | [📄 `09-...pattern.js`](examples/09-vi-du-5-object-pooling-pattern.js) |
+| 6 | Leak qua closure — hiểu scope chain | Closure giữ buffer 10MB — hiểu scope chain để sửa | [📄 `10-...scope.js`](examples/10-vi-du-6-leak-qua-closure-hieu-scope.js) |
+| 7 | Detached DOM node leak | Node detached nhưng JS giữ reference — GC không dọn | [📄 `11-...leak.js`](examples/11-vi-du-7-detached-dom-node-leak.js) |
 
 ## 🔬 So sánh với alternatives
 

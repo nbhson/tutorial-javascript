@@ -94,26 +94,17 @@ Mục này tổng hợp 10 lợi ích của module system — đọc để thấ
 
 Mục này là "bản đồ mìn" — 7 bẫy, đa số xoay quanh việc trộn hai hệ và thiếu khai báo môi trường.
 
-### Bẫy 1: Trộn ESM và CommonJS
-> 📄 **Code ví dụ:** [`examples/03-bay-1-tron-esm-va-commonjs.js`](examples/03-bay-1-tron-esm-va-commonjs.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Trộn ESM và CommonJS** | `require` trong ESM ném `TypeError: require is not defined` | Dùng `import`; nếu buộc phải `require` thì dùng `createRequire` từ `node:module` |
+| 2 | **`import` không gọi được trong điều kiện** | `import` tĩnh đặt trong `if` gây SyntaxError | Dùng dynamic `import()` — trả về Promise, gọi được mọi nơi |
+| 3 | **Quên `"type": "module"` trong Node.js** | `node app.js` báo `SyntaxError: Cannot use import statement outside a module` | Thêm `"type": "module"` vào `package.json`, hoặc đổi đuôi sang `.mjs` |
+| 4 | **Default export vs named export nhầm lẫn** | Import sai kiểu so với export nguồn — nhận `undefined` | Đối chiếu export của file nguồn và dùng đúng cú pháp `import` tương ứng |
+| 5 | **Circular dependency** | a.js và b.js import nhau — binding `undefined` tạm thời theo load order | Tách phần dùng chung ra module thứ ba để phá vòng |
+| 6 | **Relative path phải có đuôi `.js`** | ESM bắt buộc đủ đuôi — `./logger` không resolve được | Luôn ghi đủ đuôi trong path: `./logger.js` |
+| 7 | **`export default` chỉ được một cái mỗi file** | Dòng `export default` thứ hai gây SyntaxError | Các export còn lại chuyển sang named export |
 
-### Bẫy 2: `import` không gọi được trong điều kiện
-> 📄 **Code ví dụ:** [`examples/04-bay-2-import-khong-goi-uoc-trong-ieu.js`](examples/04-bay-2-import-khong-goi-uoc-trong-ieu.js)
-
-### Bẫy 3: Quên `"type": "module"` trong Node.js
-> 📄 **Code ví dụ:** [`examples/05-bay-3-quen-type-module-trong-node-js.sh`](examples/05-bay-3-quen-type-module-trong-node-js.sh)
-
-### Bẫy 4: Default export vs named export nhầm lẫn
-> 📄 **Code ví dụ:** [`examples/06-bay-4-default-export-vs-named-export-nham.js`](examples/06-bay-4-default-export-vs-named-export-nham.js)
-
-### Bẫy 5: Circular dependency
-> 📄 **Code ví dụ:** [`examples/07-bay-5-circular-dependency.js`](examples/07-bay-5-circular-dependency.js)
-
-### Bẫy 6: Relative path phải có đuôi `.js`
-> 📄 **Code ví dụ:** [`examples/08-bay-6-relative-path-phai-co-uoi-js.js`](examples/08-bay-6-relative-path-phai-co-uoi-js.js)
-
-### Bẫy 7: `export default` chỉ được một cái mỗi file
-> 📄 **Code ví dụ:** [`examples/09-bay-7-export-default-chi-uoc-mot-cai.js`](examples/09-bay-7-export-default-chi-uoc-mot-cai.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-tron-esm-va-commonjs.js) · [Bẫy 2](examples/04-bay-2-import-khong-goi-uoc-trong-ieu.js) · [Bẫy 3](examples/05-bay-3-quen-type-module-trong-node-js.sh) · [Bẫy 4](examples/06-bay-4-default-export-vs-named-export-nham.js) · [Bẫy 5](examples/07-bay-5-circular-dependency.js) · [Bẫy 6](examples/08-bay-6-relative-path-phai-co-uoi-js.js) · [Bẫy 7](examples/09-bay-7-export-default-chi-uoc-mot-cai.js)
 
 > **Tóm gọn 1 câu:** Hai hệ không trộn, môi trường phải khai báo, path phải đủ đuôi — ba nguyên tắc này né được gần hết bẫy module.
 
@@ -136,37 +127,16 @@ Mục này là "kim chỉ nam" 8 tình huống — đọc để chọn hệ modu
 
 Mục này là "phòng tập" 8 ví dụ — từ cấu trúc logger đến module graph của bundler.
 
-### Ví dụ 1: Cấu trúc module logger (file `logger/`)
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-cau-truc-module-logger-file.js`](examples/10-vi-du-1-cau-truc-module-logger-file.js)
-
-### Ví dụ 2: Import trong app.js (file `03_modules/app.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-import-trong-app-js-file.js`](examples/11-vi-du-2-import-trong-app-js-file.js)
-
-### Ví dụ 3: Dynamic import (lazy loading)
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-dynamic-import-lazy-loading.js`](examples/12-vi-du-3-dynamic-import-lazy-loading.js)
-
-### Ví dụ 4: Barrel file pattern (tập trung export)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-barrel-file-pattern-tap-trung.js`](examples/13-vi-du-4-barrel-file-pattern-tap-trung.js)
-
-### Ví dụ 5: ESM trong browser (index.html)
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-esm-trong-browser-index-html.html`](examples/14-vi-du-5-esm-trong-browser-index-html.html)
-
-### Ví dụ 6: Re-export với alias
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-re-export-voi-alias.js`](examples/15-vi-du-6-re-export-voi-alias.js)
-
-### Ví dụ 7: So sánh import/default vs import/named
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-so-sanh-import-default-vs.js`](examples/16-vi-du-7-so-sanh-import-default-vs.js)
-
-### Ví dụ 8: Module graph — đồ thị phụ thuộc
-```
-app.js
-  ├── logger/index.js  (barrel)
-  │     └── logger.js (default)
-  │           └── const.js (TYPE_LOG)
-  ├── logger/function.js (func_1)
-  └── logger/const.js (TYPE_ERROR namespace)
-```
-Nhờ ESM tĩnh, bundler có thể hiển thị đồ thị này và tree-shake phần không dùng.
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cấu trúc module logger (file `logger/`) | 4 file: constants, utils, core logic, barrel re-export | [📄 `10-...file.js`](examples/10-vi-du-1-cau-truc-module-logger-file.js) |
+| 2 | Import trong app.js (file `03_modules/app.js`) | Named, namespace và default import cùng lúc | [📄 `11-...file.js`](examples/11-vi-du-2-import-trong-app-js-file.js) |
+| 3 | Dynamic import (lazy loading) | `await import()` — chỉ load khi user click | [📄 `12-...loading.js`](examples/12-vi-du-3-dynamic-import-lazy-loading.js) |
+| 4 | Barrel file pattern (tập trung export) | `index.js` re-export mọi export về một điểm | [📄 `13-...trung.js`](examples/13-vi-du-4-barrel-file-pattern-tap-trung.js) |
+| 5 | ESM trong browser (index.html) | `<script type="module">` — entry ESM cho browser | [📄 `14-...html.html`](examples/14-vi-du-5-esm-trong-browser-index-html.html) |
+| 6 | Re-export với alias | Re-export default + named alias từ cùng file | [📄 `15-...alias.js`](examples/15-vi-du-6-re-export-voi-alias.js) |
+| 7 | So sánh import/default vs import/named | Default, named và namespace import đối chiếu | [📄 `16-...vs.js`](examples/16-vi-du-7-so-sanh-import-default-vs.js) |
+| 8 | Module graph — đồ thị phụ thuộc | ESM tĩnh cho bundler vẽ đồ thị và tree-shake | — |
 
 ## 🔬 So sánh với alternatives
 

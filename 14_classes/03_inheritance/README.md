@@ -69,29 +69,16 @@ Mục này tổng hợp lợi ích của kế thừa — và những giới hạ
 
 Mục này là "bản đồ mìn" của kế thừa — bẫy về `super()` lặp lại từ bài constructor vì đây là chỗ sai nhiều nhất, cộng thêm các bẫy riêng như kế thừa sâu hay cross-realm.
 
-### Bẫy 1: Constructor subclass phải gọi `super()` trước `this`
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Constructor subclass phải gọi `super()` trước `this`** | Chạm `this` trước `super()` → `ReferenceError: must call super first` | Luôn đặt `super(...)` làm statement đầu tiên trong subclass constructor |
+| 2 | **Nếu subclass không có constructor — JS tự gọi `super(...arguments)`** | Không phải lỗi — JS tự sinh `constructor(...args) { super(...args); }` | Chỉ khai báo constructor khi subclass cần thêm field riêng của mình |
+| 3 | **Kế thừa nhiều tầng sâu gây khó đọc** | Chuỗi A→B→C→D quá sâu — khó dò behavior, khó maintain | Giới hạn kế thừa 2-3 tầng; ưu tiên composition |
+| 4 | **`instanceof` có thể sai với cross-realm (iframe)** | `iframeWindow.Array instanceof window.Array` trả `false` dù cùng loại | Dùng `Array.isArray()` hoặc `Object.prototype.toString.call()` |
+| 5 | **Method không tự bind — khi tách ra callback vẫn mất this** | Truyền `app.increment` vào `setTimeout` làm mất `this` → lỗi | Dùng `app.increment.bind(app)` hoặc arrow function |
+| 6 | **Static methods không kế thừa qua instance** | `Child.staticMethod()` chạy, nhưng `(new Child()).staticMethod()` → TypeError | Gọi static method qua tên class, không qua instance |
 
-> 📄 **Code ví dụ:** [`examples/03-bay-1-constructor-subclass-phai-goi-super-truoc.js`](examples/03-bay-1-constructor-subclass-phai-goi-super-truoc.js)
-
-### Bẫy 2: Nếu subclass không có constructor — JS tự gọi `super(...arguments)`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-neu-subclass-khong-co-constructor-js.js`](examples/04-bay-2-neu-subclass-khong-co-constructor-js.js)
-
-### Bẫy 3: Kế thừa nhiều tầng sâu gây khó đọc
-
-> 📄 **Code ví dụ:** [`examples/05-bay-3-ke-thua-nhieu-tang-sau-gay.js`](examples/05-bay-3-ke-thua-nhieu-tang-sau-gay.js)
-
-### Bẫy 4: `instanceof` có thể sai với cross-realm (iframe)
-
-> 📄 **Code ví dụ:** [`examples/06-bay-4-instanceof-co-the-sai-voi-cross.js`](examples/06-bay-4-instanceof-co-the-sai-voi-cross.js)
-
-### Bẫy 5: Method không tự bind — khi tách ra callback vẫn mất this
-
-> 📄 **Code ví dụ:** [`examples/07-bay-5-method-khong-tu-bind-khi-tach.js`](examples/07-bay-5-method-khong-tu-bind-khi-tach.js)
-
-### Bẫy 6: Static methods không kế thừa qua instance
-
-> 📄 **Code ví dụ:** [`examples/08-bay-6-static-methods-khong-ke-thua-qua.js`](examples/08-bay-6-static-methods-khong-ke-thua-qua.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-constructor-subclass-phai-goi-super-truoc.js) · [Bẫy 2](examples/04-bay-2-neu-subclass-khong-co-constructor-js.js) · [Bẫy 3](examples/05-bay-3-ke-thua-nhieu-tang-sau-gay.js) · [Bẫy 4](examples/06-bay-4-instanceof-co-the-sai-voi-cross.js) · [Bẫy 5](examples/07-bay-5-method-khong-tu-bind-khi-tach.js) · [Bẫy 6](examples/08-bay-6-static-methods-khong-ke-thua-qua.js)
 
 > **Tóm gọn 1 câu:** Kế thừa có "luật gia phả" riêng: `super()` trước `this`, static không qua instance, `instanceof` không tin được qua frame khác — và gia phả càng sâu càng khó dò.
 
@@ -112,37 +99,16 @@ Mục này chỉ "dòng họ" nào đáng xây — từ Animal/Dog kinh điển 
 
 Mục này là "phòng tập" 8 ví dụ — từ super.speak() kinh điển đến mixin, polymorphism và giới hạn private field trong kế thừa.
 
-### Ví dụ 1: Basic inheritance với super.speak()
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-basic-inheritance-voi-super-speak.js`](examples/09-vi-du-1-basic-inheritance-voi-super-speak.js)
-
-### Ví dụ 2: instanceof kiểm tra
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-instanceof-kiem-tra.js`](examples/10-vi-du-2-instanceof-kiem-tra.js)
-
-### Ví dụ 3: Multiple levels inheritance
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-multiple-levels-inheritance.js`](examples/11-vi-du-3-multiple-levels-inheritance.js)
-
-### Ví dụ 4: Override với super() trong constructor
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-override-voi-super-trong-constructor.js`](examples/12-vi-du-4-override-voi-super-trong-constructor.js)
-
-### Ví dụ 5: Error class hierarchy
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-error-class-hierarchy.js`](examples/13-vi-du-5-error-class-hierarchy.js)
-
-### Ví dụ 6: Polymorphism — same interface, different behavior
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-polymorphism-same-interface-different-behavior.js`](examples/14-vi-du-6-polymorphism-same-interface-different-behavior.js)
-
-### Ví dụ 7: Mixin + extends kết hợp
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-mixin-extends-ket-hop.js`](examples/15-vi-du-7-mixin-extends-ket-hop.js)
-
-### Ví dụ 8: Private field inheritance limitation
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-private-field-inheritance-limitation.js`](examples/16-vi-du-8-private-field-inheritance-limitation.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic inheritance với super.speak() | Override `speak()` — gọi `super.speak()` rồi thêm hành vi riêng | [📄 `09-...speak.js`](examples/09-vi-du-1-basic-inheritance-voi-super-speak.js) |
+| 2 | instanceof kiểm tra | `instanceof` dò theo prototype chain: Dog, Animal, Object đều true | [📄 `10-...kiem-tra.js`](examples/10-vi-du-2-instanceof-kiem-tra.js) |
+| 3 | Multiple levels inheritance | Chuỗi 3 tầng Creature → Animal → Dog, method kế thừa mỗi tầng | [📄 `11-...inheritance.js`](examples/11-vi-du-3-multiple-levels-inheritance.js) |
+| 4 | Override với super() trong constructor | Car nhận brand/wheels qua `super(brand)`, thêm doors riêng | [📄 `12-...constructor.js`](examples/12-vi-du-4-override-voi-super-trong-constructor.js) |
+| 5 | Error class hierarchy | AppError/NotFoundError/ValidationError extends Error kèm code | [📄 `13-...hierarchy.js`](examples/13-vi-du-5-error-class-hierarchy.js) |
+| 6 | Polymorphism — same interface, different behavior | Circle/Rectangle cùng interface `area()`/`perimeter()` nhưng khác behavior | [📄 `14-...behavior.js`](examples/14-vi-du-6-polymorphism-same-interface-different-behavior.js) |
+| 7 | Mixin + extends kết hợp | Mixin `Serializable` gắn vào prototype bằng `Object.assign` | [📄 `15-...hop.js`](examples/15-vi-du-7-mixin-extends-ket-hop.js) |
+| 8 | Private field inheritance limitation | `#secret` của cha không truy cập trực tiếp từ subclass — chỉ qua public method | [📄 `16-...limitation.js`](examples/16-vi-du-8-private-field-inheritance-limitation.js) |
 
 ## 🔬 So sánh với alternatives
 

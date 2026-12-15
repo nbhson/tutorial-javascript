@@ -52,11 +52,13 @@ Mục này tóm lý do mẫu to-do list này đáng học: tối giản, vanilla
 
 Mục này liệt kê những chỗ dễ sảy chân khi làm việc với sự kiện vòng đời — đặc biệt là tin tưởng `unload` quá mức.
 
-1. **`DOMContentLoaded` ≠ `load`** — gắn handler vào `load` sau khi DOM xong khiến trang **phản ứng chậm** hơn với user.
-2. **`unload`/`beforeunload` không đáng tin để lưu state quan trọng** — có thể bị cancel, chạy không đủ hoàn tất — nên lưu qua `pagehide`/`visibilitychange`.
-3. **Listener remove gắn trực tiếp vào từng `<li>`** — list nhiều thêm sẽ nhiều listener; nên dùng **event delegation** (gắn một listener ở `taskList`) khi scale.
-4. **`resize`/`hashchange` thường xuyên kích hoạt** — nếu callback nặng nên **debounce/throttle**.
-5. **Closure trong listener giữ reference** — mỗi `<li>` listener giữ closure scope → memory overhead khi list dài.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`DOMContentLoaded` ≠ `load`** | Gắn handler vào `load` khiến trang đợi đủ mọi tài nguyên, phản ứng chậm với user | Gắn handler vào `DOMContentLoaded` — DOM ready là thời điểm an toàn nhất |
+| 2 | **`unload`/`beforeunload` không đáng tin để lưu state quan trọng** | Hai event này có thể bị cancel hoặc chạy không đủ hoàn tất — mất dữ liệu chưa lưu | Lưu state qua `pagehide`/`visibilitychange` |
+| 3 | **Listener remove gắn trực tiếp vào từng `<li>`** | List càng dài càng nhiều listener — tốn memory, khó quản lý | Dùng event delegation — 1 listener ở parent `taskList` |
+| 4 | **`resize`/`hashchange` thường xuyên kích hoạt** | Callback nặng chạy liên tục khi resize/đổi hash làm chậm trang | Debounce/throttle callback |
+| 5 | **Closure trong listener giữ reference** | Mỗi listener `<li>` giữ closure scope → memory overhead khi list dài | Dùng delegation 1 listener, tránh giữ closure per node |
 
 > **Tóm gọn 1 câu:** Bẫy số một: `DOMContentLoaded` ≠ `load` — gắn handler "thức dậy" sớm để trang phản ứng nhanh, đừng đợi mọi tài nguyên về đủ.
 
@@ -75,23 +77,14 @@ Mục này chỉ ra các tình huống thật sẽ dùng tới sự kiện vòng
 
 Mục này mở rộng dần mẫu to-do list: delegation, localStorage, phím Enter — mỗi ví dụ một bước tiến.
 
-### Ví dụ 1: To-do list cơ bản
-> 📄 **Code ví dụ:** [`examples/03-vi-du-1-to-do-list-co-ban.js`](examples/03-vi-du-1-to-do-list-co-ban.js)
-
-### Ví dụ 2: Event delegation version (better for scale)
-> 📄 **Code ví dụ:** [`examples/04-vi-du-2-event-delegation-version-better-for.js`](examples/04-vi-du-2-event-delegation-version-better-for.js)
-
-### Ví dụ 3: Lifecycle events đầy đủ
-> 📄 **Code ví dụ:** [`examples/05-vi-du-3-lifecycle-events-ay-u.js`](examples/05-vi-du-3-lifecycle-events-ay-u.js)
-
-### Ví dụ 4: Add "Clear All" button
-> 📄 **Code ví dụ:** [`examples/06-vi-du-4-add-clear-all-button.js`](examples/06-vi-du-4-add-clear-all-button.js)
-
-### Ví dụ 5: Enter key to add task
-> 📄 **Code ví dụ:** [`examples/07-vi-du-5-enter-key-to-add-task.js`](examples/07-vi-du-5-enter-key-to-add-task.js)
-
-### Ví dụ 6: Persist tasks to localStorage
-> 📄 **Code ví dụ:** [`examples/08-vi-du-6-persist-tasks-to-localstorage.js`](examples/08-vi-du-6-persist-tasks-to-localstorage.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | To-do list cơ bản | Thêm task bằng `createElement('li')`, click để `remove()` | [📄 `03-...ban.js`](examples/03-vi-du-1-to-do-list-co-ban.js) |
+| 2 | Event delegation version (better for scale) | 1 listener ở `taskList` lo mọi click xóa — tiết kiệm listener khi list lớn | [📄 `04-...for.js`](examples/04-vi-du-2-event-delegation-version-better-for.js) |
+| 3 | Lifecycle events đầy đủ | `DOMContentLoaded`, `load`, `beforeunload`, `hashchange`, `resize` + debounce | [📄 `05-...u.js`](examples/05-vi-du-3-lifecycle-events-ay-u.js) |
+| 4 | Add "Clear All" button | Nút xóa sạch toàn bộ task bằng `taskList.innerHTML = ''` | [📄 `06-...button.js`](examples/06-vi-du-4-add-clear-all-button.js) |
+| 5 | Enter key to add task | Bấm Enter trong input kích hoạt thêm task | [📄 `07-...task.js`](examples/07-vi-du-5-enter-key-to-add-task.js) |
+| 6 | Persist tasks to localStorage | Lưu tasks vào `localStorage` mỗi thay đổi, load lại khi khởi động | [📄 `08-...localstorage.js`](examples/08-vi-du-6-persist-tasks-to-localstorage.js) |
 
 ## 🔗 Liên kết chéo
 

@@ -87,14 +87,17 @@ Mục này tóm ưu điểm của hệ thống sự kiện DOM: phong phú, linh
 
 Mục này là tập bẫy kinh điển của events: listener không gỡ được, memory leak, và nhầm `preventDefault` với `stopPropagation`.
 
-1. **`removeEventListener` chỉ gỡ được khi truyền đúng cùng hàm đã add** — dùng anonymous thì không gỡ:
-   > 📄 **Code ví dụ:** [`examples/06-bay-thuong-gap-han-che.js`](examples/06-bay-thuong-gap-han-che.js)
-2. **Quên gỡ listener (hoặc giữ ref node đã gỡ) → memory leak / detached DOM** (SPA chuyển trang).
-3. **`stopPropagation` chăn cả đường lan truyền** — nếu code khác cùng nhánh phụ thuộc bubbling sẽ bị ảnh hưởng.
-4. **`preventDefault` chỉ chặn hành vi mặc định, không dừng sự lan truyền** — đừng nhầm với `stopPropagation`.
-5. **Nhiều listener nhiều nơi (không delegation) dễ chậm và khó gỡ lỗi** khi app phình to.
-6. **Event bubbling qua shadow boundary** — cần `composed: true` để event vượt qua shadow DOM.
-7. **Passive listener + preventDefault conflict** — `{ passive: true }` khiến preventDefault bị ignore.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`removeEventListener` chỉ gỡ được khi truyền đúng cùng hàm đã add** | Truyền hàm ẩn danh vào `removeEventListener` không work — khác function reference | Lưu handler vào biến trước khi add/remove; không dùng hàm ẩn danh |
+| 2 | **Quên gỡ listener (hoặc giữ ref node đã gỡ) → memory leak / detached DOM** | Quên gỡ listener hoặc giữ reference tới node đã gỡ → memory leak / detached DOM | Gỡ listener khi unmount; bỏ reference tới node đã remove |
+| 3 | **`stopPropagation` chặn cả đường lan truyền** | `stopPropagation` chặn cả đường bubbling — code khác cùng nhánh phụ thuộc bubble sẽ bị ảnh hưởng | Chỉ dùng khi thật sự cần dừng lan truyền; cân nhắc ảnh hưởng tới listener khác |
+| 4 | **`preventDefault` chỉ chặn hành vi mặc định, không dừng sự lan truyền** | Nhầm `preventDefault` (chặn hành vi mặc định) với `stopPropagation` (dừng lan truyền) | Nhớ rõ: `preventDefault` chặn default; `stopPropagation` dừng propagation |
+| 5 | **Nhiều listener nhiều nơi (không delegation) dễ chậm và khó gỡ lỗi** khi app phình to | Listener rải rác nhiều nơi chậm và khó debug khi app phình to | Dùng event delegation — 1 listener ở parent thay cho N listeners |
+| 6 | **Event bubbling qua shadow boundary** | Event không tự vượt qua shadow boundary lên document | Đặt `composed: true` cho event cần vượt qua shadow DOM |
+| 7 | **Passive listener + preventDefault conflict** | `{ passive: true }` khiến `preventDefault()` bị ignore | Chỉ dùng `passive: true` khi handler không cần preventDefault |
+
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/06-bay-thuong-gap-han-che.js)
 
 > **Tóm gọn 1 câu:** Bẫy số một của events: `removeEventListener` chỉ gỡ đúng "cùng một con người" (tham chiếu hàm) — dùng hàm ẩn danh là như gọi bảo vệ gỡ chuông mà không nói phòng nào.
 
@@ -115,29 +118,16 @@ Mục này liệt kê mọi tình huống tương tác người dùng — gần 
 
 Mục này gồm tám ví dụ từ multiple handlers đến keyboard shortcuts — mỗi ví dụ một kỹ thuật sự kiện hay gặp trong dự án thật.
 
-### Ví dụ 1: Multiple handlers + removal
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-multiple-handlers-removal.js`](examples/07-vi-du-1-multiple-handlers-removal.js)
-
-### Ví dụ 2: preventDefault + stopPropagation
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-preventdefault-stoppropagation.js`](examples/08-vi-du-2-preventdefault-stoppropagation.js)
-
-### Ví dụ 3: Event delegation
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-event-delegation.js`](examples/09-vi-du-3-event-delegation.js)
-
-### Ví dụ 4: Capture vs Bubble
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-capture-vs-bubble.js`](examples/10-vi-du-4-capture-vs-bubble.js)
-
-### Ví dụ 5: Custom event communication
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-custom-event-communication.js`](examples/11-vi-du-5-custom-event-communication.js)
-
-### Ví dụ 6: Form validation với events
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-form-validation-voi-events.js`](examples/12-vi-du-6-form-validation-voi-events.js)
-
-### Ví dụ 7: Infinite scroll với debounce
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-infinite-scroll-voi-debounce.js`](examples/13-vi-du-7-infinite-scroll-voi-debounce.js)
-
-### Ví dụ 8: Keyboard shortcuts
-> 📄 **Code ví dụ:** [`examples/14-vi-du-8-keyboard-shortcuts.js`](examples/14-vi-du-8-keyboard-shortcuts.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Multiple handlers + removal | Nhiều handler cùng element; gỡ đúng bằng reference hàm | [📄 `07-...removal.js`](examples/07-vi-du-1-multiple-handlers-removal.js) |
+| 2 | preventDefault + stopPropagation | Chặn bubble lên div; `preventDefault` link ngoài facebook.com | [📄 `08-...stoppropagation.js`](examples/08-vi-du-2-preventdefault-stoppropagation.js) |
+| 3 | Event delegation | 1 listener ở `taskList` lo mọi `<li>` — LI mới vẫn hoạt động | [📄 `09-...delegation.js`](examples/09-vi-du-3-event-delegation.js) |
+| 4 | Capture vs Bubble | Thứ tự log: document capture → button → div → document bubble | [📄 `10-...bubble.js`](examples/10-vi-du-4-capture-vs-bubble.js) |
+| 5 | Custom event communication | `CustomEvent` `bubbles + composed` — component B nghe qua boundary | [📄 `11-...communication.js`](examples/11-vi-du-5-custom-event-communication.js) |
+| 6 | Form validation với events | Validate email qua `input`, `submit` preventDefault rồi fetch | [📄 `12-...events.js`](examples/12-vi-du-6-form-validation-voi-events.js) |
+| 7 | Infinite scroll với debounce | Scroll listener debounce 100ms + `passive: true`, load khi đáy | [📄 `13-...debounce.js`](examples/13-vi-du-7-infinite-scroll-voi-debounce.js) |
+| 8 | Keyboard shortcuts | `Ctrl+S` save, Escape đóng modal, mũi tên chuyển slide | [📄 `14-...shortcuts.js`](examples/14-vi-du-8-keyboard-shortcuts.js) |
 
 ## 🔬 So sánh với alternatives
 

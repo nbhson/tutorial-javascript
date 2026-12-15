@@ -83,29 +83,16 @@ Mục này gom lại những gì promise và async/await mang lại — đọc �
 
 Mục này là "bản đồ mìn" — từng bẫy đều có code ví dụ kèm theo, đọc trước để khỏi sập sau khi code chạy được vài ngày.
 
-### Bẫy 1: Quên `return` trong `.then()` — chain break
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Quên `return` trong `.then()` — chain break** | Không return → bước sau nhận `undefined` — mất dữ liệu giữa chain | Luôn `return` giá trị hoặc promise ở cuối mỗi `.then` |
+| 2 | **Promise chỉ settle một lần** | `resolve(2)` thứ hai bị bỏ qua — chỉ lần settle đầu có hiệu lực | Xem resolve/reject là sự kiện một lần; không gọi lặp lại |
+| 3 | **`await` ngoài async function → SyntaxError** | Đặt `await` ngoài hàm async → `SyntaxError` | Bọc trong `async function`, hoặc top-level await trong module |
+| 4 | **Await tuần tự nhiều task độc lập — chậm không cần** | Chờ từng fetch lần lượt — tổng thời gian cộng dồn thay vì chạy song song | Gom các task độc lập vào `Promise.all` rồi mới await |
+| 5 | **Fetch không throw với HTTP error** | 404 không throw — `.then` vẫn chạy như bình thường | Kiểm tra `res.ok` rồi tự `throw new Error` khi status lỗi |
+| 6 | **Unhandled rejection — quên `.catch()`** | Promise reject không ai bắt → cảnh báo unhandled rejection | Thêm `.catch()` cuối chain hoặc try/catch quanh await |
 
-> 📄 **Code ví dụ:** [`examples/02-bay-1-quen-return-trong-then-chain-break.js`](examples/02-bay-1-quen-return-trong-then-chain-break.js)
-
-### Bẫy 2: Promise chỉ settle một lần
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-promise-chi-settle-mot-lan.js`](examples/03-bay-2-promise-chi-settle-mot-lan.js)
-
-### Bẫy 3: `await` ngoài async function → SyntaxError
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-await-ngoai-async-function-syntaxerror.js`](examples/04-bay-3-await-ngoai-async-function-syntaxerror.js)
-
-### Bẫy 4: Await tuần tự nhiều task độc lập — chậm không cần
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-await-tuan-tu-nhieu-task-oc.js`](examples/05-bay-4-await-tuan-tu-nhieu-task-oc.js)
-
-### Bẫy 5: Fetch không throw với HTTP error
-
-> 📄 **Code ví dụ:** [`examples/06-bay-5-fetch-khong-throw-voi-http-error.js`](examples/06-bay-5-fetch-khong-throw-voi-http-error.js)
-
-### Bẫy 6: Unhandled rejection — quên `.catch()`
-
-> 📄 **Code ví dụ:** [`examples/07-bay-6-unhandled-rejection-quen-catch.js`](examples/07-bay-6-unhandled-rejection-quen-catch.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-quen-return-trong-then-chain-break.js) · [Bẫy 2](examples/03-bay-2-promise-chi-settle-mot-lan.js) · [Bẫy 3](examples/04-bay-3-await-ngoai-async-function-syntaxerror.js) · [Bẫy 4](examples/05-bay-4-await-tuan-tu-nhieu-task-oc.js) · [Bẫy 5](examples/06-bay-5-fetch-khong-throw-voi-http-error.js) · [Bẫy 6](examples/07-bay-6-unhandled-rejection-quen-catch.js)
 
 > **Tóm gọn 1 câu:** Promise không tự độn thổ khi lỗi xảy ra — quên `return`, quên `.catch()`, quên `res.ok` là bạn tự đào bẫy cho mình.
 
@@ -126,33 +113,15 @@ Mục này chỉ ra chỗ nào nên bấm "nút bật" bất đồng bộ — đ
 
 Mục này là "phòng tập thực hành": 7 ví dụ xếp từ promise đơn giản đến retry pattern, mỗi ví dụ một file chạy được.
 
-### Ví dụ 1: Promise cơ bản
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-promise-co-ban.js`](examples/08-vi-du-1-promise-co-ban.js)
-
-### Ví dụ 2: Promise chain — sequential dependency
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-promise-chain-sequential-dependency.js`](examples/09-vi-du-2-promise-chain-sequential-dependency.js)
-
-### Ví dụ 3: Promise.all — parallel operations
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-promise-all-parallel-operations.js`](examples/10-vi-du-3-promise-all-parallel-operations.js)
-
-### Ví dụ 4: Promise.race — timeout pattern
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-promise-race-timeout-pattern.js`](examples/11-vi-du-4-promise-race-timeout-pattern.js)
-
-### Ví dụ 5: Async/await cơ bản
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-async-await-co-ban.js`](examples/12-vi-du-5-async-await-co-ban.js)
-
-### Ví dụ 6: Multiple await — đúng vs sai
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-multiple-await-ung-vs-sai.js`](examples/13-vi-du-6-multiple-await-ung-vs-sai.js)
-
-### Ví dụ 7: Retry pattern với async/await
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-7-retry-pattern-voi-async-await.js`](examples/14-vi-du-7-retry-pattern-voi-async-await.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Promise cơ bản | Tạo promise với `setTimeout` — `.then`/`.catch`/`.finally` | [📄 `08-...ban.js`](examples/08-vi-du-1-promise-co-ban.js) |
+| 2 | Promise chain — sequential dependency | posts → fetch từng user — chain có `.catch` | [📄 `09-...dependency.js`](examples/09-vi-du-2-promise-chain-sequential-dependency.js) |
+| 3 | Promise.all — parallel operations | 3 endpoint chạy song song rồi render dashboard | [📄 `10-...operations.js`](examples/10-vi-du-3-promise-all-parallel-operations.js) |
+| 4 | Promise.race — timeout pattern | Đua fetch với timeout promise — reject khi hết giờ | [📄 `11-...pattern.js`](examples/11-vi-du-4-promise-race-timeout-pattern.js) |
+| 5 | Async/await cơ bản | `await` fetch + check `res.ok` + try/catch | [📄 `12-...ban.js`](examples/12-vi-du-5-async-await-co-ban.js) |
+| 6 | Multiple await — đúng vs sai | Await tuần tự chậm vs `Promise.all` song song nhanh | [📄 `13-...sai.js`](examples/13-vi-du-6-multiple-await-ung-vs-sai.js) |
+| 7 | Retry pattern với async/await | Retry 3 lần với exponential backoff khi fetch lỗi | [📄 `14-...await.js`](examples/14-vi-du-7-retry-pattern-voi-async-await.js) |
 
 ## 🔬 So sánh với alternatives
 

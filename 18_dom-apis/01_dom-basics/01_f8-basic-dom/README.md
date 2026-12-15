@@ -88,14 +88,16 @@ Mục này gom code ví dụ theo từng bài — đọc khi muốn tra nhanh c�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`getElementsByClassName`/`getElementsByTagName` trả HTMLCollection sống**; `querySelectorAll` trả **NodeList tĩnh** — đừng nhầm khi dùng `length` hay `map`.
-2. **`setAttribute(name, value)` mới cho phép attribute không chuẩn**; các thuộc tính hợp lệ thì buộc qua setter trực tiếp (`link.href = ...`).
-3. **`innerText` đọc theo cái hiển thị**, còn setter `innerText` lại hoạt động như đặt text — sự lệch này hay bẫy người mới.
-4. **Quên `event.stopPropagation()`** trong bài 11 khiến sự kiện vẫn lan lên phần tử cha.
-5. **`innerHTML` với user input = XSS risk** — luôn escape hoặc dùng `textContent` cho dữ liệu người dùng.
-6. **Anonymous function không remove được** bằng `removeEventListener` — phải lưu reference.
-7. **`nodeType === 3` (text node)** thường gây nhầm lẫn khi đếm `childNodes.length`.
-8. **`getComputedStyle` là read-only** — không thể dùng để set style.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`getElementsByClassName`/`getElementsByTagName` trả HTMLCollection sống** | `querySelectorAll` trả NodeList tĩnh — đừng nhầm khi dùng `length` hay `map` | Nhớ sự khác biệt live/static; chọn đúng loại theo nhu cầu |
+| 2 | **`setAttribute(name, value)` mới cho phép attribute không chuẩn** | Các thuộc tính hợp lệ thì buộc qua setter trực tiếp | Dùng setter trực tiếp cho thuộc tính chuẩn (ví dụ `link.href = ...`) |
+| 3 | **`innerText` đọc theo cái hiển thị** | Setter `innerText` lại hoạt động như đặt text — sự lệch này hay bẫy người mới | Phân biệt hành vi đọc vs ghi của `innerText`; cân nhắc `textContent` |
+| 4 | **Quên `event.stopPropagation()`** | Sự kiện vẫn lan lên phần tử cha | Gọi `stopPropagation()` khi cần chặn bubble |
+| 5 | **`innerHTML` với user input = XSS risk** | HTML độc hại từ user được parse và execute | Luôn escape hoặc dùng `textContent` cho dữ liệu người dùng |
+| 6 | **Anonymous function không remove được** | `removeEventListener` cần đúng reference — anonymous không có | Lưu handler vào biến để có reference khi remove |
+| 7 | **`nodeType === 3` (text node)** | Thường gây nhầm lẫn khi đếm `childNodes.length` | Dùng `children.length` khi chỉ đếm element |
+| 8 | **`getComputedStyle` là read-only** | Không thể dùng để set style | Set style qua `element.style` hoặc CSS class |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -110,20 +112,13 @@ Mục này gom code ví dụ theo từng bài — đọc khi muốn tra nhanh c�
 
 ## 🎯 Ví dụ minh họa — Tổng hợp từ 12 bài
 
-### Từ bài 3: Chọn element linh hoạt
-> 📄 **Code ví dụ:** [`examples/12-tu-bai-3-chon-element-linh-hoat.js`](examples/12-tu-bai-3-chon-element-linh-hoat.js)
-
-### Từ bài 5-6: Text vs HTML
-> 📄 **Code ví dụ:** [`examples/13-tu-bai-5-6-text-vs-html.js`](examples/13-tu-bai-5-6-text-vs-html.js)
-
-### Từ bài 7: Node vs Element
-> 📄 **Code ví dụ:** [`examples/14-tu-bai-7-node-vs-element.js`](examples/14-tu-bai-7-node-vs-element.js)
-
-### Từ bài 10-12: Event system
-> 📄 **Code ví dụ:** [`examples/15-tu-bai-10-12-event-system.js`](examples/15-tu-bai-10-12-event-system.js)
-
-### Tổng hợp: Mini to-do list (kết hợp nhiều bài)
-> 📄 **Code ví dụ:** [`examples/16-tong-hop-mini-to-do-list-ket-hop.js`](examples/16-tong-hop-mini-to-do-list-ket-hop.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Từ bài 3: Chọn element linh hoạt | Tổng hợp cách chọn element: id, class, tag, CSS selector, spread NodeList | [📄 `12-...hoat.js`](examples/12-tu-bai-3-chon-element-linh-hoat.js) |
+| 2 | Từ bài 5-6: Text vs HTML | So sánh `textContent`, `innerHTML` và `insertAdjacentHTML` | [📄 `13-...html.js`](examples/13-tu-bai-5-6-text-vs-html.js) |
+| 3 | Từ bài 7: Node vs Element | Phân biệt `childNodes` (kể cả text node) và `children` | [📄 `14-...element.js`](examples/14-tu-bai-7-node-vs-element.js) |
+| 4 | Từ bài 10-12: Event system | onclick, `preventDefault`, `stopPropagation`, addEventListener | [📄 `15-...system.js`](examples/15-tu-bai-10-12-event-system.js) |
+| 5 | Tổng hợp: Mini to-do list (kết hợp nhiều bài) | Mini to-do list: thêm task, classList, remove, DOMContentLoaded | [📄 `16-...hop.js`](examples/16-tong-hop-mini-to-do-list-ket-hop.js) |
 
 ## 🔬 So sánh với alternatives
 

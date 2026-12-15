@@ -81,23 +81,16 @@ Mục này liệt kê các trap phổ biến và pattern thực dụng — đọ
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-### Bẫy 1: Hiệu năng — mỗi truy cập qua proxy tốn thêm trap
-> 📄 **Code ví dụ:** [`examples/03-bay-1-hieu-nang-moi-truy-cap-qua.js`](examples/03-bay-1-hieu-nang-moi-truy-cap-qua.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Hiệu năng — mỗi truy cập qua proxy tốn thêm trap** | Mỗi lần access đi qua trap + `Reflect` — hot loop chậm hơn 5-10x | Đừng bọc proxy vào hot path; chỉ bọc object ở boundary |
+| 2 | **Khó gỡ lỗi** | Lỗi trong proxy khó trace — stack trace không hiển thị proxy | Giữ handler mỏng; log trong trap khi debug để "nhìn xuyên proxy" |
+| 3 | **Ma thuật quá mức** | Proxy lồng proxy — code khó đọc, khó suy đoán | Giới hạn proxy đúng chỗ cần — không bọc mọi object |
+| 4 | **`Reflect.set` trả false khi không thể set** | Set vào property non-writable trả `false` im lặng — không throw | Check return value của `set` trap, hoặc throw lỗi tường minh |
+| 5 | **Proxy không clone được bằng structuredClone** | `structuredClone(proxy)` ném `TypeError: Could not create a cloned copy of a Proxy object` | Clone target thật thay vì clone proxy |
+| 6 | **` instanceof Proxy` không hoạt động** | `instanceof` forward sang target — kết quả khó đoán khi handler đụng prototype | Không dựa vào `instanceof` với proxy; kiểm tra target hoặc marker tường minh |
 
-### Bẫy 2: Khó gỡ lỗi
-> 📄 **Code ví dụ:** [`examples/04-bay-2-kho-go-loi.js`](examples/04-bay-2-kho-go-loi.js)
-
-### Bẫy 3: Ma thuật quá mức
-> 📄 **Code ví dụ:** [`examples/05-bay-3-ma-thuat-qua-muc.js`](examples/05-bay-3-ma-thuat-qua-muc.js)
-
-### Bẫy 4: `Reflect.set` trả false khi không thể set
-> 📄 **Code ví dụ:** [`examples/06-bay-4-reflect-set-tra-false-khi-khong.js`](examples/06-bay-4-reflect-set-tra-false-khi-khong.js)
-
-### Bẫy 5: Proxy không clone được bằng structuredClone
-> 📄 **Code ví dụ:** [`examples/07-bay-5-proxy-khong-clone-uoc-bang-structuredclone.js`](examples/07-bay-5-proxy-khong-clone-uoc-bang-structuredclone.js)
-
-### Bẫy 6: ` instanceof Proxy` không hoạt động
-> 📄 **Code ví dụ:** [`examples/08-bay-6-instanceof-proxy-khong-hoat-ong.js`](examples/08-bay-6-instanceof-proxy-khong-hoat-ong.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-hieu-nang-moi-truy-cap-qua.js) · [Bẫy 2](examples/04-bay-2-kho-go-loi.js) · [Bẫy 3](examples/05-bay-3-ma-thuat-qua-muc.js) · [Bẫy 4](examples/06-bay-4-reflect-set-tra-false-khi-khong.js) · [Bẫy 5](examples/07-bay-5-proxy-khong-clone-uoc-bang-structuredclone.js) · [Bẫy 6](examples/08-bay-6-instanceof-proxy-khong-hoat-ong.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -112,29 +105,16 @@ Mục này liệt kê các trap phổ biến và pattern thực dụng — đọ
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Log proxy cơ bản (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-log-proxy-co-ban-file.js`](examples/09-vi-du-1-log-proxy-co-ban-file.js)
-
-### Ví dụ 2: Validation proxy
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-validation-proxy.js`](examples/10-vi-du-2-validation-proxy.js)
-
-### Ví dụ 3: Computed property proxy
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-computed-property-proxy.js`](examples/11-vi-du-3-computed-property-proxy.js)
-
-### Ví dụ 4: Default value proxy
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-default-value-proxy.js`](examples/12-vi-du-4-default-value-proxy.js)
-
-### Ví dụ 5: Read-only proxy (immutable)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-read-only-proxy-immutable.js`](examples/13-vi-du-5-read-only-proxy-immutable.js)
-
-### Ví dụ 6: Trapping `in` operator
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-trapping-in-operator.js`](examples/14-vi-du-6-trapping-in-operator.js)
-
-### Ví dụ 7: Function proxy (trap apply)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-function-proxy-trap-apply.js`](examples/15-vi-du-7-function-proxy-trap-apply.js)
-
-### Ví dụ 8: Array proxy — track changes
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-array-proxy-track-changes.js`](examples/16-vi-du-8-array-proxy-track-changes.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Log proxy cơ bản (file `app.js`) | Log mọi GET/SET trên object, forward qua `Reflect` | [📄 `09-...file.js`](examples/09-vi-du-1-log-proxy-co-ban-file.js) |
+| 2 | Validation proxy | Trap `set` validate age/email — throw khi sai | [📄 `10-...proxy.js`](examples/10-vi-du-2-validation-proxy.js) |
+| 3 | Computed property proxy | `fullName` tính on-the-fly tại trap `get` | [📄 `11-...proxy.js`](examples/11-vi-du-3-computed-property-proxy.js) |
+| 4 | Default value proxy | Property không tồn tại trả default thay vì `undefined` | [📄 `12-...proxy.js`](examples/12-vi-du-4-default-value-proxy.js) |
+| 5 | Read-only proxy (immutable) | Trap `set` throw error — object read-only từ ngoài | [📄 `13-...immutable.js`](examples/13-vi-du-5-read-only-proxy-immutable.js) |
+| 6 | Trapping `in` operator | Trap `has` chặn toán tử `in`, có thể thay logic | [📄 `14-...operator.js`](examples/14-vi-du-6-trapping-in-operator.js) |
+| 7 | Function proxy (trap apply) | Trap `apply` log mỗi lần gọi hàm, forward qua `Reflect.apply` | [📄 `15-...apply.js`](examples/15-vi-du-7-function-proxy-trap-apply.js) |
+| 8 | Array proxy — track changes | Trap `set`/`deleteProperty` log thay đổi phần tử array | [📄 `16-...changes.js`](examples/16-vi-du-8-array-proxy-track-changes.js) |
 
 ## 🔬 So sánh với alternatives
 

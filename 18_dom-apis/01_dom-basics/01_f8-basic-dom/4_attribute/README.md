@@ -56,13 +56,15 @@ Mục này tổng hợp các pattern thao tác attribute thường gặp — đ�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Thuộc tính HTML ≠ property DOM** — `el.getAttribute("checked")` ≠ `el.checked`. Sau này là state JS, trước là HTML source. Với boolean attributes (checked, disabled, selected), luôn dùng property.
-2. **`classList` (bài sau) ưu tiên hơn `className += " ..."`** — tránh duplicate và parse sai.
-3. **`setAttribute` với giá trị không phải string sẽ bị convert ngầm** — `el.setAttribute("data-num", 42)` → `"42"` (string). Luôn dùng string.
-4. **`dataset` chỉ làm việc với `data-*`** — không áp dụng cho `id`/`class`/`name`.
-5. **Dataset key là camelCase** — `data-user-id` → `dataset.userId`, `data-is-active` → `dataset.isActive`. Dấu gạch ngang thành chữ thường sau dấu.
-6. **`getAttribute` trả null chứ không throw** — nếu attribute không tồn tại, nhận null, không lỗi. Nhưng null check vẫn cần.
-7. **SVG attributes khác HTML** — `getAttribute("cx")` trên SVG circle trả number string, không phải qua DOM property.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Thuộc tính HTML ≠ property DOM** | `el.getAttribute("checked")` ≠ `el.checked` — attribute là HTML source, property là state JS | Với boolean attributes (checked, disabled, selected) luôn dùng property |
+| 2 | **`classList` ưu tiên hơn `className += " ..."`** | `className +=` dễ gây duplicate class và parse sai | Dùng `classList` (add/remove/toggle) thay vì nối chuỗi `className` |
+| 3 | **`setAttribute` với giá trị không phải string sẽ bị convert ngầm** | `el.setAttribute("data-num", 42)` → `"42"` (string) | Luôn truyền string vào `setAttribute` |
+| 4 | **`dataset` chỉ làm việc với `data-*`** | Không áp dụng cho `id`/`class`/`name` | Dùng `getAttribute`/property trực tiếp cho các attribute đó |
+| 5 | **Dataset key là camelCase** | `data-user-id` → `dataset.userId`; gạch ngang thành chữ thường sau dấu | Nhớ quy đổi camelCase khi đọc/ghi dataset |
+| 6 | **`getAttribute` trả null chứ không throw** | Attribute không tồn tại → nhận null, không lỗi | Vẫn cần null check trước khi dùng giá trị |
+| 7 | **SVG attributes khác HTML** | `getAttribute("cx")` trên SVG circle trả number string, không qua DOM property | Đọc SVG attributes qua `getAttribute`, đừng đoán theo HTML |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -76,24 +78,14 @@ Mục này tổng hợp các pattern thao tác attribute thường gặp — đ�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: CRUD attribute cơ bản
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-crud-attribute-co-ban.js`](examples/09-vi-du-1-crud-attribute-co-ban.js)
-
-### Ví dụ 2: Dataset — data-* attributes
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-dataset-data-attributes.html`](examples/10-vi-du-2-dataset-data-attributes.html)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-dataset-data-attributes.js`](examples/11-vi-du-2-dataset-data-attributes.js)
-
-### Ví dụ 3: Lazy loading ảnh
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-lazy-loading-anh.js`](examples/12-vi-du-3-lazy-loading-anh.js)
-
-### Ví dụ 4: Toggle button state với attributes
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-toggle-button-state-voi-attributes.js`](examples/13-vi-du-4-toggle-button-state-voi-attributes.js)
-
-### Ví dụ 5: Read all dataset keys dynamically
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-read-all-dataset-keys-dynamically.js`](examples/14-vi-du-5-read-all-dataset-keys-dynamically.js)
-
-### Ví dụ 6: Attribute vs Property divergence
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-attribute-vs-property-divergence.js`](examples/15-vi-du-6-attribute-vs-property-divergence.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | CRUD attribute cơ bản | Đọc/ghi/xóa attribute với `getAttribute`/`setAttribute`/`removeAttribute` | [📄 `09-...ban.js`](examples/09-vi-du-1-crud-attribute-co-ban.js) |
+| 2 | Dataset — data-* attributes | Đọc/ghi/xóa `data-*` qua `dataset`, nhớ parse giá trị string | [📄 `10-...attributes.html`](examples/10-vi-du-2-dataset-data-attributes.html) · [📄 `11-...attributes.js`](examples/11-vi-du-2-dataset-data-attributes.js) |
+| 3 | Lazy loading ảnh | Dùng `IntersectionObserver` + `data-src` để load ảnh khi hiện | [📄 `12-...anh.js`](examples/12-vi-du-3-lazy-loading-anh.js) |
+| 4 | Toggle button state với attributes | Set `disabled`/`aria-busy` khi submit, restore sau khi xong | [📄 `13-...attributes.js`](examples/13-vi-du-4-toggle-button-state-voi-attributes.js) |
+| 5 | Read all dataset keys dynamically | Duyệt mọi `[data-*]` và gom dataset vào object | [📄 `14-...dynamically.js`](examples/14-vi-du-5-read-all-dataset-keys-dynamically.js) |
+| 6 | Attribute vs Property divergence | State checkbox đổi qua property nhưng attribute không tự cập nhật | [📄 `15-...divergence.js`](examples/15-vi-du-6-attribute-vs-property-divergence.js) |
 
 ## 🔬 So sánh với alternatives
 

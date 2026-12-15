@@ -51,26 +51,15 @@ Mục này cho xem chữ ký các hàm CRUD và cấu trúc HTML tương ứng �
 
 Mục này nhắc năm chỗ dễ trượt chân khi tự dựng CRUD — bẫy số 1 (bỏ qua Update) là bẫy của chính bài học này, vì Update để dành làm bài tập.
 
-### Bẫy 1: Update (PUT/PATCH) hay bị bỏ qua — đừng dừng ở Create/Read/Delete
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Update (PUT/PATCH) hay bị bỏ qua — đừng dừng ở Create/Read/Delete** | Bản demo tối giản thường chỉ có Create/Read/Delete — không sửa được dữ liệu | Làm Update theo Ví dụ 4: bấm Sửa, đánh dấu `editingId`, submit chạy PUT |
+| 2 | **`server.json` cần resource đúng tên — `courses` ≠ `coures`** | Key trong server.json lệch URL trong app.js → fetch trả 404 | Khớp key resource trong `server.json` với URL trong `coursesAPI` |
+| 3 | **Input `name` attribute phải khớp `document.querySelector`** | Sai `name` → selector trả `undefined` → submit không hoạt động | Khớp `name` trong HTML với selector, ví dụ `input[name="name"]` |
+| 4 | **Chưa có error handling chi tiết** | Server chưa chạy thì mọi fetch reject — người dùng không thấy báo lỗi | Thêm try/catch và phản hồi người dùng (alert, toast) cho từng fetch |
+| 5 | **Thứ tự chạy — phải khởi động JSON Server trước** | Mở index.html trước khi server chạy → fetch fail | Chạy `npx json-server --watch server.json --port 3000` trước, rồi mở trang |
 
-> 📄 **Code ví dụ:** [`examples/03-bay-1-update-put-patch-hay-bi-bo.js`](examples/03-bay-1-update-put-patch-hay-bi-bo.js)
-
-### Bẫy 2: `server.json` cần resource đúng tên — `courses` ≠ `coures`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-2-server-json-can-resource-ung-ten.json`](examples/04-bay-2-server-json-can-resource-ung-ten.json)
-> 📄 **Code ví dụ:** [`examples/05-bay-2-server-json-can-resource-ung-ten.js`](examples/05-bay-2-server-json-can-resource-ung-ten.js)
-
-### Bẫy 3: Input `name` attribute phải khớp `document.querySelector`
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-input-name-attribute-phai-khop-document.js`](examples/06-bay-3-input-name-attribute-phai-khop-document.js)
-
-### Bẫy 4: Chưa có error handling chi tiết
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-chua-co-error-handling-chi-tiet.js`](examples/07-bay-4-chua-co-error-handling-chi-tiet.js)
-
-### Bẫy 5: Thứ tự chạy — phải khởi động JSON Server trước
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-thu-tu-chay-phai-khoi-ong.sh`](examples/08-bay-5-thu-tu-chay-phai-khoi-ong.sh)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-update-put-patch-hay-bi-bo.js) · [Bẫy 2](examples/04-bay-2-server-json-can-resource-ung-ten.json) · [Bẫy 2](examples/05-bay-2-server-json-can-resource-ung-ten.js) · [Bẫy 3](examples/06-bay-3-input-name-attribute-phai-khop-document.js) · [Bẫy 4](examples/07-bay-4-chua-co-error-handling-chi-tiet.js) · [Bẫy 5](examples/08-bay-5-thu-tu-chay-phai-khoi-ong.sh)
 
 > **Tóm gọn 1 câu:** Mọi lỗi "không hiểu vì sao" của CRUD đều quy về ba chữ: tên sai, server chưa bật, hoặc thiếu header/JSON.stringify.
 
@@ -90,21 +79,12 @@ Mục này chỉ chỗ nào mẫu CRUD này dùng được ngay — gần như m
 
 Mục này đi từ bản CRUD gốc (callback) đến các bản nâng cấp: async/await, loading state, và ví dụ Update hoàn chỉnh — bổ khuyết đúng phần bài tập để lại.
 
-### Ví dụ 1: Full CRUD flow (có sẵn trong file)
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-full-crud-flow-co-san.js`](examples/09-vi-du-1-full-crud-flow-co-san.js)
-
-### Ví dụ 2: Async/await version (modern)
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-async-await-version-modern.js`](examples/10-vi-du-2-async-await-version-modern.js)
-
-### Ví dụ 3: With loading state và error handling
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-with-loading-state-va-error.js`](examples/11-vi-du-3-with-loading-state-va-error.js)
-
-### Ví dụ 4: Update (PUT) — triển khai hoàn chỉnh
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-update-put-trien-khai-hoan.js`](examples/12-vi-du-4-update-put-trien-khai-hoan.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Full CRUD flow (có sẵn trong file) | App CRUD đầy đủ bằng callback: GET, POST, DELETE + render DOM | [📄 `09-...co-san.js`](examples/09-vi-du-1-full-crud-flow-co-san.js) |
+| 2 | Async/await version (modern) | Cùng CRUD viết lại bằng async/await, check `res.ok` | [📄 `10-...modern.js`](examples/10-vi-du-2-async-await-version-modern.js) |
+| 3 | With loading state và error handling | Trạng thái "Loading...", try/catch, empty state và báo lỗi | [📄 `11-...error.js`](examples/11-vi-du-3-with-loading-state-va-error.js) |
+| 4 | Update (PUT) — triển khai hoàn chỉnh | Bấm Sửa → điền form → chạy PUT; re-render sau mutation | [📄 `12-...hoan.js`](examples/12-vi-du-4-update-put-trien-khai-hoan.js) |
 
 Điểm cần nhớ: `PUT` thay **toàn bộ** object (bỏ trống field = mất data cũ trên server); muốn chỉ đổi vài field dùng `PATCH` với `JSON.stringify` object chứa đúng field đó. Sau PUT luôn re-render hoặc load lại list — đừng mò sửa DOM khi server chưa xác nhận.
 

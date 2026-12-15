@@ -30,14 +30,13 @@ Mục này tóm ưu điểm của template string so với nối chuỗi truyề
 
 ## ⚠️ Bẫy thường gặp
 
-### Bẫy 1: Backtick trong template
-> 📄 **Code ví dụ:** [`examples/01-bay-1-backtick-trong-template.js`](examples/01-bay-1-backtick-trong-template.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Backtick trong template** | Backtick không escape bên trong template gây SyntaxError | Escape bằng `` \` `` hoặc dùng String.fromCharCode(96) |
+| 2 | **Nested template priority** | Template lồng nhau — `${}` bên trong được evaluate trước, dễ nhầm thứ tự | Tách logic lồng nhau thành biến riêng thay vì lồng `${...}` sâu |
+| 3 | **Tagged template performance** | Tagged template chậm hơn plain literal ~10x — đáng ngại trong tight loop | Tránh dùng tagged template trong hot path / vòng lặp lớn |
 
-### Bẫy 2: Nested template priority
-> 📄 **Code ví dụ:** [`examples/02-bay-2-nested-template-priority.js`](examples/02-bay-2-nested-template-priority.js)
-
-### Bẫy 3: Tagged template performance
-> 📄 **Code ví dụ:** [`examples/03-bay-3-tagged-template-performance.js`](examples/03-bay-3-tagged-template-performance.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-backtick-trong-template.js) · [Bẫy 2](examples/02-bay-2-nested-template-priority.js) · [Bẫy 3](examples/03-bay-3-tagged-template-performance.js)
 
 ## 💡 Khi nào dùng
 

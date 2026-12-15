@@ -67,13 +67,15 @@ Mục này tóm lợi ích của encapsulation kiểu Shadow DOM — từ cô l�
 
 Mục này nói về cái giá của "hộp kín": khi tường quá dày, chính bạn cũng khó gửi dữ liệu, sự kiện và debug qua nó.
 
-1. **Giao tiếp ngoài-trong khó hơn** — cần cẩn thận để truyền dữ liệu/sự kiện qua boundary (thường qua attributes, events, hoặc `composed: true`).
-2. **Mode `closed` hạn chế debug** — DevTools và code ngoài không "mở khóa" được shadowRoot để xem bên trong.
-3. **Style slider/các pseudo-class** trình duyệt bên trong shadow tree hoạt động giới hạn hơn.
-4. **Đúng một mình Shadow DOM (không kèm `customElements`)** vẫn chỉ là cách cô lập — chưa phải "component đầy đủ".
-5. **CSS variables inheritance** — CSS custom properties từ host vẫn inherited vào shadow, cần `:host` context.
-6. **Event composed** — sự kiện không composed mặc định không vượt qua shadow boundary lên document.
-7. **Third-party library integration** — một số thư viện (chart, map) không hoạt động tốt bên trong shadow DOM.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Giao tiếp ngoài-trong khó hơn** | Truyền dữ liệu/sự kiện qua shadow boundary không tự động — dễ "kẹt" bên ngoài | Truyền qua attributes, events, hoặc `composed: true` |
+| 2 | **Mode `closed` hạn chế debug** | DevTools và code ngoài không mở được `shadowRoot` để xem bên trong | Prefer `mode: 'open'` khi development, chỉ cân nhắc `closed` khi production |
+| 3 | **Style slider/các pseudo-class** | Một số style/pseudo-class bên trong shadow tree hoạt động giới hạn hơn | Kiểm tra kỹ hành vi style trong shadow; dùng `:host`/`::slotted()` đúng chỗ |
+| 4 | **Đúng một mình Shadow DOM (không kèm `customElements`)** | Chỉ là cách cô lập — chưa phải "component đầy đủ" | Kết hợp Shadow DOM với `customElements.define` để có Web Components đầy đủ |
+| 5 | **CSS variables inheritance** | CSS custom properties từ host vẫn inherited vào shadow — dễ gây nhầm lẫn scope | Đặt style qua context `:host` trong shadow root |
+| 6 | **Event composed** | Sự kiện không composed mặc định không vượt qua shadow boundary lên document | Đặt `composed: true` (và `bubbles: true`) cho CustomEvent cần vượt boundary |
+| 7 | **Third-party library integration** | Một số thư viện (chart, map) không hoạt động tốt bên trong shadow DOM | Test thư viện bên trong shadow trước khi tích hợp; cân nhắc render ngoài shadow |
 
 > **Tóm gọn 1 câu:** Shadow DOM đóng càng kín càng an toàn — nhưng event, style và thư viện bên ngoài muốn "qua cửa" thì phải đi đúng lối (composed event, `:host`, slot).
 
@@ -93,23 +95,14 @@ Mục này chỉ ra các tình huống cần cách ly style thật sự: widget 
 
 Mục này đi từ shadow DOM cơ bản đến custom element, slot và so sánh open/closed — mỗi ví dụ một file chạy được.
 
-### Ví dụ 1: Shadow DOM basic (example1 pattern)
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-shadow-dom-basic-example1-pattern.js`](examples/06-vi-du-1-shadow-dom-basic-example1-pattern.js)
-
-### Ví dụ 2: Custom element (example2 pattern)
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-custom-element-example2-pattern.js`](examples/07-vi-du-2-custom-element-example2-pattern.js)
-
-### Ví dụ 3: Slot content projection
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-slot-content-projection.js`](examples/08-vi-du-3-slot-content-projection.js)
-
-### Ví dụ 4: Read attribute in custom element
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-read-attribute-in-custom-element.js`](examples/09-vi-du-4-read-attribute-in-custom-element.js)
-
-### Ví dụ 5: Open vs Closed mode comparison
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-open-vs-closed-mode-comparison.js`](examples/10-vi-du-5-open-vs-closed-mode-comparison.js)
-
-### Ví dụ 6: Event passing through shadow boundary
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-event-passing-through-shadow-boundary.js`](examples/11-vi-du-6-event-passing-through-shadow-boundary.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Shadow DOM basic (example1 pattern) | `attachShadow({ mode: 'closed' })` + thêm div — ngoài không truy cập được | [📄 `06-...pattern.js`](examples/06-vi-du-1-shadow-dom-basic-example1-pattern.js) |
+| 2 | Custom element (example2 pattern) | `CustomWidget extends HTMLElement`, style qua `:host`, `customElements.define` | [📄 `07-...pattern.js`](examples/07-vi-du-2-custom-element-example2-pattern.js) |
+| 3 | Slot content projection | `<slot>` nhận content từ light DOM + `::slotted(*)`, theme theo attribute | [📄 `08-...projection.js`](examples/08-vi-du-3-slot-content-projection.js) |
+| 4 | Read attribute in custom element | `connectedCallback` đọc `getAttribute('name')` rồi render vào shadow | [📄 `09-...element.js`](examples/09-vi-du-4-read-attribute-in-custom-element.js) |
+| 5 | Open vs Closed mode comparison | `open` cho `shadowRoot` truy cập được; `closed` trả `null` từ bên ngoài | [📄 `10-...comparison.js`](examples/10-vi-du-5-open-vs-closed-mode-comparison.js) |
+| 6 | Event passing through shadow boundary | CustomEvent `composed: true, bubbles: true` vượt boundary ra document | [📄 `11-...boundary.js`](examples/11-vi-du-6-event-passing-through-shadow-boundary.js) |
 
 ## 🔬 So sánh với alternatives
 

@@ -86,33 +86,17 @@ Mục này liệt kê những gì bất đồng bộ mua lại cho bạn — đ�
 
 Mục này là "bản đồ mìn" của bất đồng bộ — 7 bẫy kinh điển, mỗi bẫy có code ví dụ để bạn tự tái hiện và tự nhớ lâu hơn.
 
-### Bẫy 1: Thứ tự thực thi không theo thứ tự khai báo
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Thứ tự thực thi không theo thứ tự khai báo** | `setTimeout(0)` vẫn chạy cuối — output 1 → 3 → 2, không như thứ tự viết | Nhớ timer là macrotask — chỉ chạy khi Call Stack trống |
+| 2 | **Promise microtask chạy trước setTimeout macrotask** | Promise chạy trước timeout dù `setTimeout` khai báo trước | Nhớ quy tắc ưu tiên: microtask dọn hết trước, macrotask mỗi lượt một cái |
+| 3 | **Callback hell — code lồng nhau khó đọc** | Callback lồng kim tự tháp — khó đọc, debug, test | Refactor sang promise chain hoặc async/await |
+| 4 | **`await` chỉ hợp lệ trong hàm `async`** | `await` top-level ngoài hàm async → `SyntaxError` | Bọc trong `async function`, hoặc top-level await trong module |
+| 5 | **Fetch không throw khi HTTP error — chỉ throw khi mạng hỏng** | 404 không throw — `.catch` không chạy, `.then` vẫn nhận response | Kiểm tra `res.ok` rồi tự `throw new Error` khi status lỗi |
+| 6 | **Unhandled promise rejection** | `Promise.reject` không có `.catch` → lỗi ngầm, unhandled rejection | Luôn gắn `.catch()`; có thể bắt sự kiện `unhandledrejection` |
+| 7 | **Await tuần tự nhiều tác vụ độc lập — chậm không cần thiết** | Chờ từng fetch lần lượt — thời gian cộng dồn thay vì song song | Gom các tác vụ độc lập vào `Promise.all` rồi mới await |
 
-> 📄 **Code ví dụ:** [`examples/01-bay-1-thu-tu-thuc-thi-khong-theo.js`](examples/01-bay-1-thu-tu-thuc-thi-khong-theo.js)
-
-### Bẫy 2: Promise microtask chạy trước setTimeout macrotask
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-promise-microtask-chay-truoc-settimeout-macrotask.js`](examples/02-bay-2-promise-microtask-chay-truoc-settimeout-macrotask.js)
-
-### Bẫy 3: Callback hell — code lồng nhau khó đọc
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-callback-hell-code-long-nhau-kho.js`](examples/03-bay-3-callback-hell-code-long-nhau-kho.js)
-
-### Bẫy 4: `await` chỉ hợp lệ trong hàm `async`
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-await-chi-hop-le-trong-ham.js`](examples/04-bay-4-await-chi-hop-le-trong-ham.js)
-
-### Bẫy 5: Fetch không throw khi HTTP error — chỉ throw khi mạng hỏng
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-fetch-khong-throw-khi-http-error.js`](examples/05-bay-5-fetch-khong-throw-khi-http-error.js)
-
-### Bẫy 6: Unhandled promise rejection
-
-> 📄 **Code ví dụ:** [`examples/06-bay-6-unhandled-promise-rejection.js`](examples/06-bay-6-unhandled-promise-rejection.js)
-
-### Bẫy 7: Await tuần tự nhiều tác vụ độc lập — chậm không cần thiết
-
-> 📄 **Code ví dụ:** [`examples/07-bay-7-await-tuan-tu-nhieu-tac-vu.js`](examples/07-bay-7-await-tuan-tu-nhieu-tac-vu.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-thu-tu-thuc-thi-khong-theo.js) · [Bẫy 2](examples/02-bay-2-promise-microtask-chay-truoc-settimeout-macrotask.js) · [Bẫy 3](examples/03-bay-3-callback-hell-code-long-nhau-kho.js) · [Bẫy 4](examples/04-bay-4-await-chi-hop-le-trong-ham.js) · [Bẫy 5](examples/05-bay-5-fetch-khong-throw-khi-http-error.js) · [Bẫy 6](examples/06-bay-6-unhandled-promise-rejection.js) · [Bẫy 7](examples/07-bay-7-await-tuan-tu-nhieu-tac-vu.js)
 
 > **Tóm gọn 1 câu:** Cái giá của bất đồng bộ là thứ tự chạy không như code viết — hiểu ưu tiên microtask/macrotask và luôn xử lý lỗi là bạn né được gần hết bẫy.
 
@@ -134,29 +118,14 @@ Mục này chỉ chỗ nào nên bật chế độ bất đồng bộ — gợi 
 
 Mục này là "phòng tập": từ thứ tự chạy event loop đến Promise.all/timeout — mỗi ví dụ một file chạy được.
 
-### Ví dụ 1: Event loop basic order
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-1-event-loop-basic-order.js`](examples/08-vi-du-1-event-loop-basic-order.js)
-
-### Ví dụ 2: Promise chain
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-2-promise-chain.js`](examples/09-vi-du-2-promise-chain.js)
-
-### Ví dụ 3: Async/await với try/catch
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-3-async-await-voi-try-catch.js`](examples/10-vi-du-3-async-await-voi-try-catch.js)
-
-### Ví dụ 4: Promise.all — parallel fetch
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-4-promise-all-parallel-fetch.js`](examples/11-vi-du-4-promise-all-parallel-fetch.js)
-
-### Ví dụ 5: Promise.race — timeout pattern
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-5-promise-race-timeout-pattern.js`](examples/12-vi-du-5-promise-race-timeout-pattern.js)
-
-### Ví dụ 6: Sequential dependency với async/await
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-6-sequential-dependency-voi-async-await.js`](examples/13-vi-du-6-sequential-dependency-voi-async-await.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Event loop basic order | Sync → microtask → macrotask: output 1→4→3→2 | [📄 `08-...order.js`](examples/08-vi-du-1-event-loop-basic-order.js) |
+| 2 | Promise chain | fetch post → check ok → log title, có `.catch` | [📄 `09-...chain.js`](examples/09-vi-du-2-promise-chain.js) |
+| 3 | Async/await với try/catch | `await` fetch trong try/catch — bắt lỗi HTTP | [📄 `10-...catch.js`](examples/10-vi-du-3-async-await-voi-try-catch.js) |
+| 4 | Promise.all — parallel fetch | Fetch posts + users song song — log số lượng | [📄 `11-...fetch.js`](examples/11-vi-du-4-promise-all-parallel-fetch.js) |
+| 5 | Promise.race — timeout pattern | Đua fetch với timeout promise — reject khi hết giờ | [📄 `12-...pattern.js`](examples/12-vi-du-5-promise-race-timeout-pattern.js) |
+| 6 | Sequential dependency với async/await | comments → lấy userIds → fetch users, phụ thuộc nhau | [📄 `13-...await.js`](examples/13-vi-du-6-sequential-dependency-voi-async-await.js) |
 
 ## 🔬 So sánh với alternatives
 

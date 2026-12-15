@@ -67,13 +67,15 @@ Mục này tóm lý do phần nâng cao đáng học: đúng thứ framework c�
 
 Mục này nhắc bạn đừng "tôn thờ" công cụ nào: mỗi kỹ thuật có overhead riêng và không hoán đổi cho nhau được.
 
-1. **Virtual DOM có overhead** (tạo/diff cây ảo) — với ứng dụng nhỏ, sửa DOM trực tiếp nhanh hơn.
-2. **Shadow DOM làm truyền dữ liệu/events giữa ngoài-trong phức tạp hơn** — cần cẩn thận với composed events.
-3. **Reactivity (Proxy) đọc/ghi qua proxy chậm hơn một chút** và khó gỡ lỗi hơn direct access.
-4. **Có ba loại DOM với mục đích khác nhau** — đừng coi chúng là "hoán đổi cho nhau". Mỗi loại giải quyết bài toán khác.
-5. **Virtual DOM không free** — diff tree vẫn tốn CPU, đặc biệt với cây rất lớn.
-6. **Shadow DOM closed mode** — không thể truy cập shadowRoot từ bên ngoài, khó debug.
-7. **Proxy không work với primitive values** — chỉ wrap object/array, không wrap number/string trực tiếp.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Virtual DOM có overhead** (tạo/diff cây ảo) | Tạo/diff cây ảo tốn overhead — app nhỏ thì sửa DOM trực tiếp còn nhanh hơn | App nhỏ sửa DOM trực tiếp; để dành VDOM cho UI phức tạp |
+| 2 | **Shadow DOM làm truyền dữ liệu/events giữa ngoài-trong phức tạp hơn** | Truyền dữ liệu/sự kiện giữa ngoài và trong shadow phức tạp hơn | Dùng composed events và slot để truyền qua boundary |
+| 3 | **Reactivity (Proxy) đọc/ghi qua proxy chậm hơn một chút** | Đọc/ghi qua Proxy chậm hơn direct access một chút và khó debug hơn | Chỉ wrap state cần reactivity; tránh Proxy trong hot loop |
+| 4 | **Có ba loại DOM với mục đích khác nhau** | Ba loại DOM giải ba bài toán khác nhau — không hoán đổi cho nhau | Chọn loại theo bài toán: tối ưu cập nhật, cô lập, hay reactivity |
+| 5 | **Virtual DOM không free** | Diff tree vẫn tốn CPU — đặc biệt với cây rất lớn | Key ổn định, giữ cây nhỏ, tránh re-render không cần |
+| 6 | **Shadow DOM closed mode** | Mode `closed` không cho truy cập `shadowRoot` từ bên ngoài — khó debug | Dùng mode `open` khi development; chỉ cân nhắc `closed` ở production |
+| 7 | **Proxy không work với primitive values** | Proxy không wrap được number/string trực tiếp | Wrap primitive trong object rồi mới đưa vào Proxy |
 
 > **Tóm gọn 1 câu:** Bẫy lớn nhất phần này là "một công cụ cho mọi việc": Virtual DOM có phí diff, Shadow DOM có phí giao tiếp, Proxy có phí truy cập — chọn sai bài toán là trả thừa tiền.
 
@@ -93,29 +95,16 @@ Mục này ghép từng kỹ thuật với từng tình huống: SPA, widget dù
 
 Mục này gồm tám ví dụ phủ đủ các pattern — từ state-to-DOM đến reactive state nhiều property.
 
-### Ví dụ 1: Virtual DOM spirit — state to DOM
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-virtual-dom-spirit-state-to.js`](examples/05-vi-du-1-virtual-dom-spirit-state-to.js)
-
-### Ví dụ 2: Shadow DOM encapsulation
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-shadow-dom-encapsulation.js`](examples/06-vi-du-2-shadow-dom-encapsulation.js)
-
-### Ví dụ 3: Proxy reactivity cơ bản
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-proxy-reactivity-co-ban.js`](examples/07-vi-du-3-proxy-reactivity-co-ban.js)
-
-### Ví dụ 4: DOM Manipulation — to-do list
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-dom-manipulation-to-do-list.js`](examples/08-vi-du-4-dom-manipulation-to-do-list.js)
-
-### Ví dụ 5: Event delegation trong manipulation
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-event-delegation-trong-manipulation.js`](examples/09-vi-du-5-event-delegation-trong-manipulation.js)
-
-### Ví dụ 6: Shadow DOM + Slot content projection
-> 📄 **Code ví dụ:** [`examples/10-vi-du-6-shadow-dom-slot-content-projection.js`](examples/10-vi-du-6-shadow-dom-slot-content-projection.js)
-
-### Ví dụ 7: Combination — Virtual DOM + Shadow DOM
-> 📄 **Code ví dụ:** [`examples/11-vi-du-7-combination-virtual-dom-shadow-dom.js`](examples/11-vi-du-7-combination-virtual-dom-shadow-dom.js)
-
-### Ví dụ 8: Reactive state with multiple properties
-> 📄 **Code ví dụ:** [`examples/12-vi-du-8-reactive-state-with-multiple-properties.js`](examples/12-vi-du-8-reactive-state-with-multiple-properties.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Virtual DOM spirit — state to DOM | State đổi → render lại DOM theo tinh thần state-to-DOM | [📄 `05-...to.js`](examples/05-vi-du-1-virtual-dom-spirit-state-to.js) |
+| 2 | Shadow DOM encapsulation | `attachShadow` mode `open` — style trong shadow không bị CSS ngoài ghi đè | [📄 `06-...encapsulation.js`](examples/06-vi-du-2-shadow-dom-encapsulation.js) |
+| 3 | Proxy reactivity cơ bản | Trap `set` — `state.count += 1` tự cập nhật UI qua Proxy | [📄 `07-...ban.js`](examples/07-vi-du-3-proxy-reactivity-co-ban.js) |
+| 4 | DOM Manipulation — to-do list | To-do list thuần DOM: thêm task, click để xóa | [📄 `08-...list.js`](examples/08-vi-du-4-dom-manipulation-to-do-list.js) |
+| 5 | Event delegation trong manipulation | 1 listener ở parent xử lý mọi `<li>` — LI mới vẫn được xử lý | [📄 `09-...manipulation.js`](examples/09-vi-du-5-event-delegation-trong-manipulation.js) |
+| 6 | Shadow DOM + Slot content projection | `<my-card>` với slot `media` + default, `::slotted(img)` | [📄 `10-...projection.js`](examples/10-vi-du-6-shadow-dom-slot-content-projection.js) |
+| 7 | Combination — Virtual DOM + Shadow DOM | VDOM quản lý state/clicks + Shadow DOM component cô lập cạnh đó | [📄 `11-...dom.js`](examples/11-vi-du-7-combination-virtual-dom-shadow-dom.js) |
+| 8 | Reactive state with multiple properties | Proxy cập nhật nhiều phần tử DOM khi `count`/`name` đổi | [📄 `12-...properties.js`](examples/12-vi-du-8-reactive-state-with-multiple-properties.js) |
 
 ## 🔬 So sánh với alternatives
 

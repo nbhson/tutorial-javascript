@@ -94,27 +94,15 @@ Mục này nói về giá trị của việc am hiểu event loop. Đọc để 
 
 Mục này nói về 5 bẫy của event loop ở mức chi tiết. Đọc để không bị "gạt" bởi thứ tự chạy và timing của timer.
 
-### Bẫy 1: `setTimeout(fn, 0)` không chạy ngay
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`setTimeout(fn, 0)` không chạy ngay** | Hẹn 0ms nhưng "B" vẫn chạy sau cùng — phải chờ Call Stack trống | Nhớ rằng 0ms = "sớm nhất có thể sau lượt hiện tại", không phải "chạy ngay" |
+| 2 | **Microtask "bỏ đói" macrotask** | Vòng `queueMicrotask` tự reinvoke — macrotask bị delay vô hạn, UI đứng | Giới hạn microtask mỗi lượt; xen `setTimeout` để nhường lượt cho macrotask |
+| 3 | **Task nặng trong stack chặn mọi callback** | Vòng lặp 10 giây chiếm stack — callback timer chỉ chạy sau khi loop xong | Đẩy việc nặng sang Web Worker, hoặc chia nhỏ xen kẽ lượt sự kiện |
+| 4 | **Thứ tự microtask không theo thứ tự khai báo** | P1, P2 chạy ngay sau sync code — thứ tự theo enqueue order (FIFO), không theo suy đoán | Muốn thứ tự chắc chắn thì nối tiếp bằng `await` thay vì xếp song song |
+| 5 | **Hiểu sai `setTimeout` timing** | Callback 500ms không chắc chạy đúng 500ms — chỉ là minimum delay | Đừng dùng timer đo thời gian chính xác; stack bận thì callback chờ |
 
-Ví von: setTimeout 0 như "gửi tin nhắn ngay lập tức" — tin đi ngay, nhưng người nhận chỉ đọc khi rảnh tay (stack trống), không phải lúc bạn bấm gửi.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-settimeout-fn-0-khong-chay-ngay.js`](examples/01-bay-1-settimeout-fn-0-khong-chay-ngay.js)
-
-### Bẫy 2: Microtask "bỏ đói" macrotask
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-microtask-bo-oi-macrotask.js`](examples/02-bay-2-microtask-bo-oi-macrotask.js)
-
-### Bẫy 3: Task nặng trong stack chặn mọi callback
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-task-nang-trong-stack-chan-moi.js`](examples/03-bay-3-task-nang-trong-stack-chan-moi.js)
-
-### Bẫy 4: Thứ tự microtask không theo thứ tự khai báo
-
-> 📄 **Code ví dụ:** [`examples/04-bay-4-thu-tu-microtask-khong-theo-thu.js`](examples/04-bay-4-thu-tu-microtask-khong-theo-thu.js)
-
-### Bẫy 5: Hiểu sai `setTimeout` timing
-
-> 📄 **Code ví dụ:** [`examples/05-bay-5-hieu-sai-settimeout-timing.js`](examples/05-bay-5-hieu-sai-settimeout-timing.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-settimeout-fn-0-khong-chay-ngay.js) · [Bẫy 2](examples/02-bay-2-microtask-bo-oi-macrotask.js) · [Bẫy 3](examples/03-bay-3-task-nang-trong-stack-chan-moi.js) · [Bẫy 4](examples/04-bay-4-thu-tu-microtask-khong-theo-thu.js) · [Bẫy 5](examples/05-bay-5-hieu-sai-settimeout-timing.js)
 
 > **Tóm gọn 1 câu:** Bẫy event loop đều là "đọc nhầm lịch": tưởng 0ms là ngay, tưởng promise chờ timer, tưởng task nặng không ảnh hưởng callback.
 
@@ -135,29 +123,14 @@ Mục này nói về "địa bàn" của kiến thức event loop trong công vi
 
 Mục này là "phòng tập" 6 ví dụ đoán thứ tự log, từ basic đến polling pattern. Đọc kèm file code — đoán trước, chạy sau.
 
-### Ví dụ 1: Basic event loop order
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-basic-event-loop-order.js`](examples/06-vi-du-1-basic-event-loop-order.js)
-
-### Ví dụ 2: Nested promise + timeout
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-nested-promise-timeout.js`](examples/07-vi-du-2-nested-promise-timeout.js)
-
-### Ví dụ 3: Multiple microtasks in chain
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-multiple-microtasks-in-chain.js`](examples/08-vi-du-3-multiple-microtasks-in-chain.js)
-
-### Ví dụ 4: Macro + microtask interleaving
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-macro-microtask-interleaving.js`](examples/09-vi-du-4-macro-microtask-interleaving.js)
-
-### Ví dụ 5: Real-world — polling pattern
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-real-world-polling-pattern.js`](examples/10-vi-du-5-real-world-polling-pattern.js)
-
-### Ví dụ 6: Debounce với setTimeout
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-debounce-voi-settimeout.js`](examples/11-vi-du-6-debounce-voi-settimeout.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic event loop order | Sync → microtask → macrotask: đoán thứ tự 5 dòng log | [📄 `06-...order.js`](examples/06-vi-du-1-basic-event-loop-order.js) |
+| 2 | Nested promise + timeout | Promise lồng nhau chạy trước macrotask — thứ tự A→E→C→D→B | [📄 `07-...timeout.js`](examples/07-vi-du-2-nested-promise-timeout.js) |
+| 3 | Multiple microtasks in chain | Nhiều microtask + timer — P1→P2→T1→T2 theo hàng đợi | [📄 `08-...chain.js`](examples/08-vi-du-3-multiple-microtasks-in-chain.js) |
+| 4 | Macro + microtask interleaving | Microtask sinh trong macrotask chạy ngay sau nó — 1→5→4→2→3 | [📄 `09-...interleaving.js`](examples/09-vi-du-4-macro-microtask-interleaving.js) |
+| 5 | Real-world — polling pattern | Poll API mỗi interval bằng `await` + setTimeout | [📄 `10-...pattern.js`](examples/10-vi-du-5-real-world-polling-pattern.js) |
+| 6 | Debounce với setTimeout | Hủy timer cũ, chỉ chạy sau keystroke cuối — search 300ms | [📄 `11-...settimeout.js`](examples/11-vi-du-6-debounce-voi-settimeout.js) |
 
 ## 🔬 So sánh với alternatives
 

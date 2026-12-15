@@ -59,23 +59,14 @@ Mục này nói về giá trị của pattern ví dụ này. Đọc để thấy
 
 Mục này nói về 4 bẫy khi áp dụng pattern. Đọc để tránh then lồng then và quên xử lý dữ liệu trống.
 
-### Bẫy 1: `.then` lồng trong `.then` — chain phức tạp
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`.then` lồng trong `.then` — chain phức tạp** | Then lồng nhau — luồng dữ liệu rối, khó đọc và bảo trì | Flatten bằng `Promise.all`, hoặc chuyển sang async/await |
+| 2 | **userId không tồn tại trong users → `find()` returns undefined** | `find()` trả undefined → truy cập `c.content` gây TypeError | Thêm null check trước khi truy cập (`if (!u) return ...`) |
+| 3 | **Dữ liệu mẫu cứng (hard-code) trong file** | Mock data hard-code trong file — phải sửa tay khi có backend | Tách mock thành layer thay thế được bằng fetch thật |
+| 4 | **Chưa xử lý khi dữ liệu trống** | comments rỗng → HTML rỗng → render danh sách trống không báo gì | Thêm message "No comments" cho trường hợp dữ liệu rỗng |
 
-Ví von: then lồng trong then giống như phải đi qua 3 cửa có 3 người gác, mỗi người lại giữ chìa khóa cửa tiếp — vẫn đi được, nhưng nhìn circuit càng lúc càng rối. Lót phẳng thành chuỗi (chain) thì chỉ cần "dẫn tuyến" một đường thẳng.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-then-long-trong-then-chain-phuc.js`](examples/02-bay-1-then-long-trong-then-chain-phuc.js)
-
-### Bẫy 2: userId không tồn tại trong users → `find()` returns undefined
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-userid-khong-ton-tai-trong-users.js`](examples/03-bay-2-userid-khong-ton-tai-trong-users.js)
-
-### Bẫy 3: Dữ liệu mẫu cứng (hard-code) trong file
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-du-lieu-mau-cung-hard-code.js`](examples/04-bay-3-du-lieu-mau-cung-hard-code.js)
-
-### Bẫy 4: Chưa xử lý khi dữ liệu trống
-
-> 📄 **Code ví dụ:** [`examples/05-bay-4-chua-xu-ly-khi-du-lieu.js`](examples/05-bay-4-chua-xu-ly-khi-du-lieu.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-then-long-trong-then-chain-phuc.js) · [Bẫy 2](examples/03-bay-2-userid-khong-ton-tai-trong-users.js) · [Bẫy 3](examples/04-bay-3-du-lieu-mau-cung-hard-code.js) · [Bẫy 4](examples/05-bay-4-chua-xu-ly-khi-du-lieu.js)
 
 > **Tóm gọn 1 câu:** Bẫy pattern thực tế: then lồng nhau, `find()` trả undefined khi không match, và dữ liệu trống chưa được chào đón tử tế.
 
@@ -95,25 +86,13 @@ Mục này nói về các tình huống thật dùng pattern này. Đọc để 
 
 Mục này là "phòng tập" 5 ví dụ đi từ base implementation đến loading state. Đọc theo thứ tự để thấy pattern "lột xác" dần qua từng phiên bản.
 
-### Ví dụ 1: Base implementation
-
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-base-implementation.js`](examples/06-vi-du-1-base-implementation.js)
-
-### Ví dụ 2: Refactored with Promise.all
-
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-refactored-with-promise-all.js`](examples/07-vi-du-2-refactored-with-promise-all.js)
-
-### Ví dụ 3: Async/await version
-
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-async-await-version.js`](examples/08-vi-du-3-async-await-version.js)
-
-### Ví dụ 4: With real fetch API
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-with-real-fetch-api.js`](examples/09-vi-du-4-with-real-fetch-api.js)
-
-### Ví dụ 5: Loading state management
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-loading-state-management.js`](examples/10-vi-du-5-loading-state-management.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Base implementation | Pattern cơ bản: comments → userIds → users → render HTML | [📄 `06-...implementation.js`](examples/06-vi-du-1-base-implementation.js) |
+| 2 | Refactored with Promise.all | Flatten then lồng bằng `Promise.all`, dedupe userIds | [📄 `07-...all.js`](examples/07-vi-du-2-refactored-with-promise-all.js) |
+| 3 | Async/await version | Viết lại bằng async/await + try/catch, xử lý case trống | [📄 `08-...version.js`](examples/08-vi-du-3-async-await-version.js) |
+| 4 | With real fetch API | Fetch thật từ jsonplaceholder — render 10 comments đầu | [📄 `09-...api.js`](examples/09-vi-du-4-with-real-fetch-api.js) |
+| 5 | Loading state management | Trạng thái loading → data → error, hiện "Loading..." khi chờ | [📄 `10-...management.js`](examples/10-vi-du-5-loading-state-management.js) |
 
 ## 🔬 So sánh với alternatives
 

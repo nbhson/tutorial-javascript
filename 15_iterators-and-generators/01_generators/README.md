@@ -66,29 +66,18 @@ Mục này tổng hợp 10 lợi ích của generator — đọc để thấy n�
 
 Mục này là "bản đồ mìn" của generator — 8 bẫy, trong đó "gọi gen() không chạy code" và "duệt một lần" là hai bẫy gặp ngay ngày đầu.
 
-### Bẫy 1: Gọi `gen()` không chạy code
-> 📄 **Code ví dụ:** [`examples/03-bay-1-goi-gen-khong-chay-code.js`](examples/03-bay-1-goi-gen-khong-chay-code.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Gọi `gen()` không chạy code** | Gọi `gen()` chỉ tạo iterator, thân hàm chưa chạy; phải `next()` mới chạy và nhả `yield` đầu tiên | Luôn gọi `g.next()` hoặc duyệt bằng `for...of` để thân hàm thực thi |
+| 2 | **Generator chỉ duyệt một chiều, một lần** | Sau khi duyệt hết, generator đã `done` — duyệt lần hai trả về mảng rỗng | Muốn dùng lại thì tạo generator mới bằng `gen()` |
+| 3 | **Không thể "quay ngược" (no seek/back)** | Generator chỉ tiến tới; không cách nào lấy lại giá trị đã nhả trước đó | Cần random-access thì dùng array; generator chỉ hợp cho streaming |
+| 4 | **`yield` ngoài `function*` là SyntaxError** | Viết `yield` trong arrow function/hàm thường gây lỗi cú pháp | Khai báo generator bằng `function*`; arrow function không thể là generator |
+| 5 | **`yield*` cần iterable, không phải value vô hướng** | `yield* 42` ném `TypeError: 42 is not iterable` | Value đơn lẻ dùng `yield`; iterable (mảng, string, generator) dùng `yield*` |
+| 6 | **Quên `return` khi generator xong việc** | Lần `next()` cuối trả `{ value: undefined, done: true }` — giá trị kết thúc không rõ ràng | Thêm `return value` tường minh để giá trị cuối rõ ràng |
+| 7 | **Gửi dữ liệu vào generator qua `next()`** | `next()` đầu tiên luôn trả `value: undefined`; dữ liệu chỉ vào qua lần gọi sau | Pattern `const x = yield ...`: chạy thân hàm bằng `next()` trước, rồi `next(value)` |
+| 8 | **Infinite loop nếu không break** | Duyệt generator `while(true)` không điều kiện dừng — chương trình treo | Luôn đặt điều kiện dừng và `break` khi đủ dữ liệu |
 
-### Bẫy 2: Generator chỉ duyệt một chiều, một lần
-> 📄 **Code ví dụ:** [`examples/04-bay-2-generator-chi-duyet-mot-chieu-mot.js`](examples/04-bay-2-generator-chi-duyet-mot-chieu-mot.js)
-
-### Bẫy 3: Không thể "quay ngược" (no seek/back)
-> 📄 **Code ví dụ:** [`examples/05-bay-3-khong-the-quay-nguoc-no-seek.js`](examples/05-bay-3-khong-the-quay-nguoc-no-seek.js)
-
-### Bẫy 4: `yield` ngoài `function*` là SyntaxError
-> 📄 **Code ví dụ:** [`examples/06-bay-4-yield-ngoai-function-la-syntaxerror.js`](examples/06-bay-4-yield-ngoai-function-la-syntaxerror.js)
-
-### Bẫy 5: `yield*` cần iterable, không phải value vô hướng
-> 📄 **Code ví dụ:** [`examples/07-bay-5-yield-can-iterable-khong-phai-value.js`](examples/07-bay-5-yield-can-iterable-khong-phai-value.js)
-
-### Bẫy 6: Quên `return` khi generator xong việc
-> 📄 **Code ví dụ:** [`examples/08-bay-6-quen-return-khi-generator-xong-viec.js`](examples/08-bay-6-quen-return-khi-generator-xong-viec.js)
-
-### Bẫy 7: Gửi dữ liệu vào generator qua `next()`
-> 📄 **Code ví dụ:** [`examples/09-bay-7-gui-du-lieu-vao-generator-qua.js`](examples/09-bay-7-gui-du-lieu-vao-generator-qua.js)
-
-### Bẫy 8: Infinite loop nếu không break
-> 📄 **Code ví dụ:** [`examples/10-bay-8-infinite-loop-neu-khong-break.js`](examples/10-bay-8-infinite-loop-neu-khong-break.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/03-bay-1-goi-gen-khong-chay-code.js) · [Bẫy 2](examples/04-bay-2-generator-chi-duyet-mot-chieu-mot.js) · [Bẫy 3](examples/05-bay-3-khong-the-quay-nguoc-no-seek.js) · [Bẫy 4](examples/06-bay-4-yield-ngoai-function-la-syntaxerror.js) · [Bẫy 5](examples/07-bay-5-yield-can-iterable-khong-phai-value.js) · [Bẫy 6](examples/08-bay-6-quen-return-khi-generator-xong-viec.js) · [Bẫy 7](examples/09-bay-7-gui-du-lieu-vao-generator-qua.js) · [Bẫy 8](examples/10-bay-8-infinite-loop-neu-khong-break.js)
 
 > **Tóm gọn 1 câu:** Generator là "chiếc thang máy một chiều": gọi `gen()` chưa chạy gì, đi hết một lượt là hết — muốn lại từ đầu phải xin thang mới.
 
@@ -111,29 +100,16 @@ Mục này liệt kê 8 tình huống phát huy tối đa generator — hầu h�
 
 Mục này là "phòng tập" 8 ví dụ — từ chuỗi ID vô hạn kinh điển đến async generator đọc API phân trang.
 
-### Ví dụ 1: Generator cơ bản — chuỗi ID vô hạn (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-generator-co-ban-chuoi-id.js`](examples/11-vi-du-1-generator-co-ban-chuoi-id.js)
-
-### Ví dụ 2: Fibonacci vô hạn
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-fibonacci-vo-han.js`](examples/12-vi-du-2-fibonacci-vo-han.js)
-
-### Ví dụ 3: Filter generator (pipeline lazy)
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-filter-generator-pipeline-lazy.js`](examples/13-vi-du-3-filter-generator-pipeline-lazy.js)
-
-### Ví dụ 4: Duyệt cây DOM đệ quy
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-duyet-cay-dom-e-quy.js`](examples/14-vi-du-4-duyet-cay-dom-e-quy.js)
-
-### Ví dụ 5: Generator nhận dữ liệu từ caller
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-generator-nhan-du-lieu-tu.js`](examples/15-vi-du-5-generator-nhan-du-lieu-tu.js)
-
-### Ví dụ 6: Chunk array thành khối
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-chunk-array-thanh-khoi.js`](examples/16-vi-du-6-chunk-array-thanh-khoi.js)
-
-### Ví dụ 7: Async generator đọc API phân trang
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-async-generator-oc-api-phan.js`](examples/17-vi-du-7-async-generator-oc-api-phan.js)
-
-### Ví dụ 8: Repeat generator (lặp lại N lần)
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-repeat-generator-lap-lai-n.js`](examples/18-vi-du-8-repeat-generator-lap-lai-n.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Generator cơ bản — chuỗi ID vô hạn (file `app.js`) | Chuỗi số nguyên vô hạn, trạng thái giữ nguyên giữa các lần `next()` | [📄 `11-...id.js`](examples/11-vi-du-1-generator-co-ban-chuoi-id.js) |
+| 2 | Fibonacci vô hạn | Dãy Fibonacci sinh vô hạn bằng cách hoán đổi trạng thái | [📄 `12-...han.js`](examples/12-vi-du-2-fibonacci-vo-han.js) |
+| 3 | Filter generator (pipeline lazy) | Lọc qua generator — pipeline lazy, không sinh mảng trung gian | [📄 `13-...lazy.js`](examples/13-vi-du-3-filter-generator-pipeline-lazy.js) |
+| 4 | Duyệt cây DOM đệ quy | Duyệt cây DOM theo pre-order bằng `yield*` đệ quy | [📄 `14-...quy.js`](examples/14-vi-du-4-duyet-cay-dom-e-quy.js) |
+| 5 | Generator nhận dữ liệu từ caller | Hai chiều giao tiếp: `yield` hỏi, `next(value)` trả lời | [📄 `15-...caller.js`](examples/15-vi-du-5-generator-nhan-du-lieu-tu.js) |
+| 6 | Chunk array thành khối | Chia mảng thành các khối cỡ cố định một cách lazy | [📄 `16-...khoi.js`](examples/16-vi-du-6-chunk-array-thanh-khoi.js) |
+| 7 | Async generator đọc API phân trang | `async function*` + `for await...of` stream API phân trang | [📄 `17-...phan.js`](examples/17-vi-du-7-async-generator-oc-api-phan.js) |
+| 8 | Repeat generator (lặp lại N lần) | Nhả lại một giá trị đúng N lần | [📄 `18-...n.js`](examples/18-vi-du-8-repeat-generator-lap-lai-n.js) |
 
 ## 🔬 So sánh với alternatives
 

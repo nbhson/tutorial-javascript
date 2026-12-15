@@ -26,17 +26,12 @@ Mục này tổng hợp lợi ích cụ thể của `??` — đọc để biết
 
 Hai bẫy dưới đây xoay quanh thứ tự tính toán và phạm vi áp dụng. Đọc để không đặt `??` sai chỗ.
 
-### Bẫy 1: Precedence thấp hơn && / ||
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Precedence thấp hơn && / \|\|** | `??` có độ ưu tiên thấp — trộn với `&&`/`\|\|` không có ngoặc gây lỗi cú pháp | Dùng ngoặc rõ ràng khi trộn `??` với `&&`/`\|\|` |
+| 2 | **Không thay thế \|\| cho mọi trường hợp** | `??` không phải "bản nâng cấp" — khi muốn coi mọi falsy là "trống" thì `\|\|` mới đúng | Chọn theo ngữ cảnh: `\|\|` khi mọi falsy đều fallback, `??` chỉ khi nullish |
 
-`??` có độ ưu tiên thấp — giống như người xếp hàng cuối cùng, muốn đi trước phải "xếp lịch" bằng ngoặc rõ ràng, nếu không JS sẽ thẳng tay báo lỗi cú pháp khi trộn lẫn với `&&`/`||` mà không có ngoặc.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-precedence-thap-hon.js`](examples/02-bay-1-precedence-thap-hon.js)
-
-### Bẫy 2: Không thay thế || cho mọi trường hợp
-
-`??` không phải "bản nâng cấp" thay thế được `||` mọi nơi — khi bạn chủ động muốn coi mọi falsy đều là "không có" (ví dụ rỗng string thì fallback), `||` vẫn là đúng người đúng việc.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-khong-thay-the-cho-moi-truong.js`](examples/03-bay-2-khong-thay-the-cho-moi-truong.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-precedence-thap-hon.js) · [Bẫy 2](examples/03-bay-2-khong-thay-the-cho-moi-truong.js)
 
 > **Tóm gọn 1 câu:** `??` không phải viên đạn bạc — nhớ precedence thấp (dùng ngoặc) và biết lúc nào `||` vẫn là lựa chọn đúng.
 

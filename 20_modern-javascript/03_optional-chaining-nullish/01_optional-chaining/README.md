@@ -35,23 +35,13 @@ Mục này điểm lại những lợi ích cụ thể của `?.` — đọc đ�
 
 Ba cái bẫy dưới đây đều xuất phát từ việc hiểu sai `?.` "kiểm tra được gì". Đọc để không dùng nhầm chỗ.
 
-### Bẫy 1: Chỉ check nullish, không check falsy
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Chỉ check nullish, không check falsy** | `?.` chỉ dừng ở `null`/`undefined` — `0`, `""`, `false` vẫn đi tiếp bình thường | Muốn chặn cả falsy thì dùng `??`/`\|\|` hoặc check tường minh |
+| 2 | **Optional call với không phải function** | `fn?.()` vẫn throw nếu `fn` tồn tại nhưng không phải hàm | Kiểm tra `typeof fn === 'function'` trước khi gọi |
+| 3 | **Không dùng thay thế && cho điều kiện** | Dùng `?.` viết điều kiện khiến code khó đọc hơn chứ không an toàn hơn | Chỉ dùng `?.` để truy cập property an toàn; điều kiện thì dùng `&&`/`if` |
 
-`?.` chỉ quan tâm `null`/`undefined`, không hề quan tâm `0`, `""`, `false` — giống như bảo vệ chỉ chặn đúng hai gương mặt cấm cửa, còn những vị khách khác vẫn được vào kể cả khi "hơi đáng ngờ".
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-chi-check-nullish-khong-check-falsy.js`](examples/02-bay-1-chi-check-nullish-khong-check-falsy.js)
-
-### Bẫy 2: Optional call với không phải function
-
-`fn?.()` vẫn bùng nổ nếu `fn` tồn tại nhưng không phải hàm — người có mặt ở nhà không có nghĩa là họ biết trả lời điện thoại.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-optional-call-voi-khong-phai-function.js`](examples/03-bay-2-optional-call-voi-khong-phai-function.js)
-
-### Bẫy 3: Không dùng thay thế && cho điều kiện
-
-`?.` sinh ra để truy cập an toàn, không phải để viết điều kiện — dùng sai chỗ là code đọc khó hiểu hơn chứ không an toàn hơn.
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-khong-dung-thay-the-cho-ieu.js`](examples/04-bay-3-khong-dung-thay-the-cho-ieu.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-chi-check-nullish-khong-check-falsy.js) · [Bẫy 2](examples/03-bay-2-optional-call-voi-khong-phai-function.js) · [Bẫy 3](examples/04-bay-3-khong-dung-thay-the-cho-ieu.js)
 
 > **Tóm gọn 1 câu:** `?.` chỉ cúp electric khi gặp `null`/`undefined` — ngoài ra mọi giá trị (kể cả falsy) vẫn đi tiếp bình thường.
 

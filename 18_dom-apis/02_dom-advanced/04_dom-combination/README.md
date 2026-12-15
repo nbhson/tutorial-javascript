@@ -72,13 +72,15 @@ Mục này tóm lợi ích khi phối hợp các tầng DOM đúng vai — "best
 
 Mục này cảnh báo chi phí của việc "gom nhiều tầng": mỗi tầng có phí riêng, và hai tầng chồng sai chỗ còn tốn gấp đôi.
 
-1. **Đừng "cắm" Virtual DOM chồng Shadow DOM cùng chỗ một cách dư thừa** — trong trang demo, mỗi phần dùng đúng loại phù hợp.
-2. **Shadow DOM cản trở diff của framework** nếu framework định vẽ trực tiếp vào bên trong — cần qua slot/composed khéo léo.
-3. **Virtual DOM render toàn bộ bằng `innerHTML`** (như demo) làm mất focus/đổi state form — không đúng bản chất "patch từng phần". Về sau nên diff như `example1/helper.js`.
-4. **Tăng độ phức tạp codebase** khi phối hai hệ — cần architecture rõ ràng.
-5. **Debug phức tạp hơn** — phải hiểu cả two layers để trace issue.
-6. **Performance overhead compound** — cả diff + shadow boundary có chi phí riêng.
-7. **Event communication across boundary** — cần `composed: true` để event vượt qua shadow boundary.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Đừng "cắm" Virtual DOM chồng Shadow DOM cùng chỗ một cách dư thừa** | Chồng Virtual DOM vào Shadow DOM cùng chỗ chỉ thêm overhead không cần thiết | Mỗi phần dùng đúng một tầng phù hợp vai trò của nó |
+| 2 | **Shadow DOM cản trở diff của framework** nếu framework định vẽ trực tiếp vào bên trong | Framework không diff được khi vẽ trực tiếp vào trong Shadow DOM | Truyền content qua slot/composed, không để framework render trực tiếp vào shadow |
+| 3 | **Virtual DOM render toàn bộ bằng `innerHTML`** (như demo) | Ghi lại toàn bộ bằng `innerHTML` làm mất focus/state form — sai bản chất "patch từng phần" | Diff và patch từng phần như `example1/helper.js` thay vì ghi lại toàn bộ |
+| 4 | **Tăng độ phức tạp codebase** khi phối hai hệ | Phối hợp hai hệ VDOM + Shadow DOM làm codebase phức tạp hơn | Define architecture rõ ràng: tầng nào sở hữu phần UI nào |
+| 5 | **Debug phức tạp hơn** | Trace issue phải hiểu cả hai tầng VDOM và Shadow DOM | Làm rõ ranh giới tầng; inspect từng layer bằng DevTools |
+| 6 | **Performance overhead compound** | diff và shadow boundary mỗi cái có chi phí riêng — cộng dồn | Profile combined overhead để đảm bảo không hại performance |
+| 7 | **Event communication across boundary** | Event không tự vượt qua shadow boundary lên document | Đặt `composed: true` (kèm `bubbles: true`) cho event vượt boundary |
 
 > **Tóm gọn 1 câu:** Kết hợp nhiều tầng DOM như ăn mặc nhiều lớp áo: đúng thời tiết thì ấm, mặc chồng lung tung thì nặng và khó cử động — mỗi tầng chỉ giữ đúng vai của nó.
 
@@ -98,20 +100,13 @@ Mục này liệt kê các kịch bản thực chiến: micro-frontend, widget t
 
 Mục này gồm năm ví dụ từ combo demo cơ bản đến micro-frontend — mỗi ví dụ một tình huống phối hợp khác nhau.
 
-### Ví dụ 1: Combo demo — Virtual DOM area + Shadow DOM area
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-combo-demo-virtual-dom-area.js`](examples/02-vi-du-1-combo-demo-virtual-dom-area.js)
-
-### Ví dụ 2: Shadow DOM component inside Virtual DOM app
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-shadow-dom-component-inside-virtual.js`](examples/03-vi-du-2-shadow-dom-component-inside-virtual.js)
-
-### Ví dụ 3: Event communication across shadow boundary
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-event-communication-across-shadow-boundary.js`](examples/04-vi-du-3-event-communication-across-shadow-boundary.js)
-
-### Ví dụ 4: Avoid redundant Virtual DOM inside Shadow DOM
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-avoid-redundant-virtual-dom-inside.js`](examples/05-vi-du-4-avoid-redundant-virtual-dom-inside.js)
-
-### Ví dụ 5: Micro-frontend with Shadow DOM
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-micro-frontend-with-shadow-dom.js`](examples/06-vi-du-5-micro-frontend-with-shadow-dom.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Combo demo — Virtual DOM area + Shadow DOM area | Một trang có vùng VDOM-style render cạnh vùng Shadow DOM cô lập | [📄 `02-...area.js`](examples/02-vi-du-1-combo-demo-virtual-dom-area.js) |
+| 2 | Shadow DOM component inside Virtual DOM app | `<stat-card>` Web Component nhúng trong dashboard render bằng innerHTML | [📄 `03-...virtual.js`](examples/03-vi-du-2-shadow-dom-component-inside-virtual.js) |
+| 3 | Event communication across shadow boundary | `<counter-widget>` dispatch `count-change` composed ra parent | [📄 `04-...boundary.js`](examples/04-vi-du-3-event-communication-across-shadow-boundary.js) |
+| 4 | Avoid redundant Virtual DOM inside Shadow DOM | ❌ ghi lại `innerHTML` vs ✅ targeted update trong Shadow DOM | [📄 `05-...inside.js`](examples/05-vi-du-4-avoid-redundant-virtual-dom-inside.js) |
+| 5 | Micro-frontend with Shadow DOM | `<auth-micro-frontend>` là Shadow DOM component gắn vào app chính | [📄 `06-...dom.js`](examples/06-vi-du-5-micro-frontend-with-shadow-dom.js) |
 
 ## 🔬 So sánh với alternatives
 

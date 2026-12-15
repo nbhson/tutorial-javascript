@@ -285,22 +285,14 @@ Các method **copy-on-write** — trả mảng mới, không mutate mảng gốc
 
 Signpost: 4 bẫy dưới đây khiến nhiều người viết code sai dù hiểu tính năng — đọc kỹ trước khi dùng production.
 
-### Bẫy 1: Tính năng nhầm phiên bản
-- `Object.groupBy`/`Map.groupBy` → **ES2024**, không phải ES2025.
-- `Promise.withResolvers` → **ES2024**.
-- Iterator Helpers, Set Methods, `Promise.try`, `RegExp.escape` → **ES2025** thật.
-- Temporal → **ES2027** (đang Stage 3).
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Tính năng nhầm phiên bản** | `Object.groupBy`/`Map.groupBy` và `Promise.withResolvers` là ES2024, Temporal là ES2027 — dễ gán nhầm "hộ chiếu" phiên bản | Ghi nhớ: Iterator Helpers, Set Methods, `Promise.try`, `RegExp.escape` mới là ES2025 thật |
+| 2 | **Quên kiểm tra feature detection** | Dùng thẳng method mới trên trình duyệt cũ → lỗi runtime khi chạy | Feature-detect trước (`typeof X !== 'undefined'`), kèm fallback hoặc polyfill |
+| 3 | **Object.groupBy key coercion** | Key number bị ép thành string — `Object.keys(byId)` cho ra `['1', '2']` | Dùng `Map.groupBy` khi cần giữ nguyên key gốc (number, object) |
+| 4 | **Iterator helper one-shot** | Iterator đã tiêu thụ không dùng lại được — lần `toArray()` thứ hai trả về `[]` | Mỗi pipeline chỉ consume một lần; cần lặp lại thì tạo iterator mới từ đầu |
 
-> **Tóm gọn 1 câu:** Ghi đúng "hộ chiếu phiên bản" của từng tính năng — nhiều cái hay bị gán nhầm ES2025.
-
-### Bẫy 2: Quên kiểm tra feature detection
-> 📄 **Code ví dụ:** [`examples/24-bay-2-quen-kiem-tra-feature-detection.js`](examples/24-bay-2-quen-kiem-tra-feature-detection.js)
-
-### Bẫy 3: Object.groupBy key coercion
-> 📄 **Code ví dụ:** [`examples/25-bay-3-object-groupby-key-coercion.js`](examples/25-bay-3-object-groupby-key-coercion.js)
-
-### Bẫy 4: Iterator helper one-shot
-> 📄 **Code ví dụ:** [`examples/26-bay-4-iterator-helper-one-shot.js`](examples/26-bay-4-iterator-helper-one-shot.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 2](examples/24-bay-2-quen-kiem-tra-feature-detection.js) · [Bẫy 3](examples/25-bay-3-object-groupby-key-coercion.js) · [Bẫy 4](examples/26-bay-4-iterator-helper-one-shot.js)
 
 ## 📊 Polyfill / Compatibility
 

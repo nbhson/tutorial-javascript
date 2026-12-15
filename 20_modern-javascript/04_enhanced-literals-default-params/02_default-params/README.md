@@ -29,23 +29,13 @@ Mục này điểm lại những gì default parameter thay thế được — �
 
 Ba bẫy dưới đây đều quanh câu hỏi "khi nào default được dùng". Đọc để không nhầm `null` với "không có gì".
 
-### Bẫy 1: null KHÔNG trigger default
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **null KHÔNG trigger default** | Default chỉ kích hoạt khi `undefined`/thiếu tham số — truyền `null` vẫn giữ `null` | Nhớ `null` là giá trị có chủ ý; muốn bắt cả null dùng `??` |
+| 2 | **Default eval mỗi lần** | Default là biểu thức thì được tính lại mỗi lần gọi hàm, không cache | Tính trước giá trị đắt đỏ ở ngoài hàm nếu cần tái sử dụng |
+| 3 | **Rest parameter không có default** | `...args` luôn là mảng (trống khi không có gì) — không gán default được | Accept rằng rest luôn là array; check `args.length` nếu cần |
 
-Đây là bẫy số một: JS phân biệt rất rõ "bạn quên mang" (`undefined`) và "bạn mang hụt" (`null`) — chỉ trường hợp đầu mới được tủ dự phòng chu cấp. Ai từng viết code chờ `null` kích hoạt default đều đã trượt chân ở đây ít nhất một lần.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-1-null-khong-trigger-default.js`](examples/02-bay-1-null-khong-trigger-default.js)
-
-### Bẫy 2: Default eval mỗi lần
-
-Mặc định là biểu thức thì biểu thức được tính **mỗi lần gọi hàm**, không cache — giống như đầu bếp nấu nước sốt mới cho từng phần ăn, không dùng lại phần cũ.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-2-default-eval-moi-lan.js`](examples/03-bay-2-default-eval-moi-lan.js)
-
-### Bẫy 3: Rest parameter không có default
-
-Rest parameter `...args` gom "phần còn lại" nên không thể có giá trị dự phòng — như chiếc túi hứng đồ thừa: túi luôn trống khi không có gì rơi vào, không cần "đồ dự phòng có sẵn".
-
-> 📄 **Code ví dụ:** [`examples/04-bay-3-rest-parameter-khong-co-default.js`](examples/04-bay-3-rest-parameter-khong-co-default.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/02-bay-1-null-khong-trigger-default.js) · [Bẫy 2](examples/03-bay-2-default-eval-moi-lan.js) · [Bẫy 3](examples/04-bay-3-rest-parameter-khong-co-default.js)
 
 > **Tóm gọn 1 câu:** `null` không kích hoạt default, biểu thức default tính lại mỗi lần gọi, và rest parameter thì không có default — ba bẫy cần nhớ.
 

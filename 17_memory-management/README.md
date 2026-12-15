@@ -51,12 +51,14 @@ Cấu trúc thư mục:
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Không có API JS thống nhất để ép GC** — chỉ đoán được qua snapshot, `performance.memory` (Chrome), `--expose-gc` (Node).
-2. **Chỉ dùng `performance.memory` được trên Chrome/Chromium** — không tiêu chuẩn, không có trên Firefox/Safari.
-3. **`used ≤ total ≤ limit`** — `usedJSHeapSize` giảm chậm (GC trễ đến lúc idle), `totalJSHeapSize` thường giữ capacity.
-4. **Proxy làm úp mở hành vi** — gỡ lỗi khó; hidden class mất ổn định (deopt) khi thêm/xóa property không nhất quán.
-5. **GC không chạy ngay** — memory giảm sau vài giây, hoặc chờ "Take Heap Snapshot" mới thấy rõ.
-6. **Circular reference không phải lúc nào cũng leak** — mark & sweep xử lý được, chỉ leak khi vẫn còn đường từ root.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Không có API JS thống nhất để ép GC** | Không cách chuẩn nào ép GC — chỉ đoán qua snapshot, `performance.memory`, `--expose-gc` | Đo bằng heap snapshot thay vì ép GC; `--expose-gc` chỉ dùng trong test |
+| 2 | **Chỉ dùng `performance.memory` được trên Chrome/Chromium** | API không tiêu chuẩn — Firefox/Safari không có, code phụ thuộc sẽ break | Feature-detect trước khi dùng; fallback `v8.getHeapStatistics()` khi ở Node |
+| 3 | **`used ≤ total ≤ limit`** | `usedJSHeapSize` giảm chậm (GC trễ đến idle), `totalJSHeapSize` giữ capacity | Đừng suy ra leak từ một số đo; so sánh snapshot trước/sau action |
+| 4 | **Proxy làm úp mở hành vi** | Gỡ lỗi khó; hidden class mất ổn định (deopt) khi thêm/xóa property không nhất quán | Giữ handler mỏng; giữ shape object nhất quán khi dùng proxy |
+| 5 | **GC không chạy ngay** | Memory giảm sau vài giây, hoặc phải chờ heap snapshot mới thấy rõ | Đừng đoán timing GC; chụp heap snapshot before/after để đo |
+| 6 | **Circular reference không phải lúc nào cũng leak** | Mark & sweep xử lý được circular — chỉ leak khi còn đường từ root | Đừng lo circular ref; kiểm tra còn đường tham chiếu từ root không |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -70,29 +72,16 @@ Cấu trúc thư mục:
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Leak qua global variable (quên let/const)
-> 📄 **Code ví dụ:** [`examples/02-vi-du-1-leak-qua-global-variable-quen.js`](examples/02-vi-du-1-leak-qua-global-variable-quen.js)
-
-### Ví dụ 2: GC dọn được circular reference
-> 📄 **Code ví dụ:** [`examples/03-vi-du-2-gc-don-uoc-circular-reference.js`](examples/03-vi-du-2-gc-don-uoc-circular-reference.js)
-
-### Ví dụ 3: WeakMap — cache an toàn
-> 📄 **Code ví dụ:** [`examples/04-vi-du-3-weakmap-cache-an-toan.js`](examples/04-vi-du-3-weakmap-cache-an-toan.js)
-
-### Ví dụ 4: Event listener leak
-> 📄 **Code ví dụ:** [`examples/05-vi-du-4-event-listener-leak.js`](examples/05-vi-du-4-event-listener-leak.js)
-
-### Ví dụ 5: Closure giữ data lớn
-> 📄 **Code ví dụ:** [`examples/06-vi-du-5-closure-giu-data-lon.js`](examples/06-vi-du-5-closure-giu-data-lon.js)
-
-### Ví dụ 6: Timer leak
-> 📄 **Code ví dụ:** [`examples/07-vi-du-6-timer-leak.js`](examples/07-vi-du-6-timer-leak.js)
-
-### Ví dụ 7: Hidden class pattern (V8 optimization)
-> 📄 **Code ví dụ:** [`examples/08-vi-du-7-hidden-class-pattern-v8-optimization.js`](examples/08-vi-du-7-hidden-class-pattern-v8-optimization.js)
-
-### Ví dụ 8: Proxy reactivity cơ bản
-> 📄 **Code ví dụ:** [`examples/09-vi-du-8-proxy-reactivity-co-ban.js`](examples/09-vi-du-8-proxy-reactivity-co-ban.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Leak qua global variable (quên let/const) | Quên `let/const` — biến global sống mãi, GC không dọn | [📄 `02-...quen.js`](examples/02-vi-du-1-leak-qua-global-variable-quen.js) |
+| 2 | GC dọn được circular reference | Vòng a↔b — Mark & Sweep thu hồi cả hai khi hết ref từ root | [📄 `03-...reference.js`](examples/03-vi-du-2-gc-don-uoc-circular-reference.js) |
+| 3 | WeakMap — cache an toàn | Key yếu trong WeakMap — entry tự GC khi key hết reference | [📄 `04-...an-toan.js`](examples/04-vi-du-3-weakmap-cache-an-toan.js) |
+| 4 | Event listener leak | Quên `removeEventListener` khi unmount — closure giữ mãi | [📄 `05-...leak.js`](examples/05-vi-du-4-event-listener-leak.js) |
+| 5 | Closure giữ data lớn | Closure giữ mảng lớn — fix bằng null khi không cần | [📄 `06-...lon.js`](examples/06-vi-du-5-closure-giu-data-lon.js) |
+| 6 | Timer leak | Quên `clearInterval` — callback chạy mãi sau unmount | [📄 `07-...leak.js`](examples/07-vi-du-6-timer-leak.js) |
+| 7 | Hidden class pattern (V8 optimization) | Cùng shape → tái sử dụng hidden class; sai thứ tự → deopt | [📄 `08-...optimization.js`](examples/08-vi-du-7-hidden-class-pattern-v8-optimization.js) |
+| 8 | Proxy reactivity cơ bản | Trap `set` bắt mọi thay đổi — tự cập nhật UI | [📄 `09-...ban.js`](examples/09-vi-du-8-proxy-reactivity-co-ban.js) |
 
 ## 🔬 So sánh với alternatives
 

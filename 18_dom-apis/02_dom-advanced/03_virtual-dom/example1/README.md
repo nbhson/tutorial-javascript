@@ -68,12 +68,14 @@ Mục này tóm ưu điểm của cơ chế Virtual DOM — từ batch update đ
 
 Mục này chỉ ra Virtual DOM không phải "phép màu miễn phí" — có overhead, và key sai là bẫy kinh điển.
 
-1. **VDOM overhead** — bộ nhớ + CPU cho diffing — không free. App đơn giản có thể fasterdirect DOM.
-2. **Không phải lúc nào cũng nhanh hơn DOM trực tiếp** — cho simple app, DOM manipulation raw nhanh hơn.
-3. **React 18+ có concurrent mode** giảm bớt issue này — time-slicing, progressive rendering.
-4. **Framework không dùng VDOM** (Solid, Svelte, Vue 3 with signals) đang lên ngôi — fine-grained reactivityefficient hơn.
-5. **Key prop sai** — dùng index khi list reorder → wrong updates, lost focus/scroll state.
-6. **Unnecessary re-renders** — parent re-render trigger con re-render dù con props không đổi (React.memo fix).
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **VDOM overhead** | Bộ nhớ + CPU cho diffing — không free | App đơn giản thì direct DOM còn nhanh hơn; đo trước khi tin VDOM |
+| 2 | **Không phải lúc nào cũng nhanh hơn DOM trực tiếp** | Với simple app, DOM manipulation raw nhanh hơn qua VDOM | Chọn theo quy mô app: UI nhỏ dùng direct DOM, UI lớn mới cần VDOM |
+| 3 | **React 18+ có concurrent mode** giảm bớt issue này | Render đồng bộ lớn chặn UI — issue concurrent mode muốn giải quyết | Tận dụng concurrent features của React 18+: time-slicing, progressive rendering |
+| 4 | **Framework không dùng VDOM** (Solid, Svelte, Vue 3 with signals) đang lên ngôi | Diff cấp cây kém hiệu quả hơn fine-grained reactivity | Cân nhắc framework fine-grained (Solid, Svelte, Vue 3 signals) khi ưu tiên hiệu năng |
+| 5 | **Key prop sai** | Dùng index làm key khi list reorder → wrong updates, mất focus/scroll state | Dùng unique ID ổn định làm key; tránh index cho list reorderable |
+| 6 | **Unnecessary re-renders** | Parent re-render kéo con re-render dù props con không đổi | Dùng `React.memo`/memoization để bỏ qua re-render khi props không đổi |
 
 > **Tóm gọn 1 câu:** VDOM có "phí thuê bản vẽ": app nhỏ trả trực tiếp DOM cho rẻ, app lớn mới thấy đáng — và key là thứ quyết định diff đi đúng hay lạc đường.
 
@@ -90,11 +92,10 @@ Mục này chỉ ra các tình huống VDOM tỏa sáng: UI phức tạp nhiều
 
 Mục này gồm hai ví dụ nền tảng: counter với VDOM và list rendering với key — mở file chạy là thấy diff hoạt động.
 
-### Ví dụ 1: Counter với VDOM
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-counter-voi-vdom.js`](examples/05-vi-du-1-counter-voi-vdom.js)
-
-### Ví dụ 2: List rendering với key
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-list-rendering-voi-key.js`](examples/06-vi-du-2-list-rendering-voi-key.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Counter với VDOM | VNode tự dựng, diff và patch — chỉ sửa text counter khi bấm | [📄 `05-...vdom.js`](examples/05-vi-du-1-counter-voi-vdom.js) |
+| 2 | List rendering với key | Render list `<li>` với `key` ổn định để diff chính xác | [📄 `06-...key.js`](examples/06-vi-du-2-list-rendering-voi-key.js) |
 
 ## 🔬 So sánh với alternatives
 

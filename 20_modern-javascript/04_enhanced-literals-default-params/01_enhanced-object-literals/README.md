@@ -31,23 +31,13 @@ Mục này điểm lại những gì bạn "được" khi dùng các cú pháp t
 
 Ba bẫy dưới đây đều là "hệ quả" của việc shortcut hoạt động khác hàm thường. Đọc để tránh ngạc nhiên lúc runtime.
 
-### Bẫy 1: Shorthand method không hoist
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Shorthand method không hoist** | Method shorthand không được hoist — gọi trước khi định nghĩa gây lỗi | Định nghĩa method trước khi gọi, như function expression |
+| 2 | **Super trong regular function property** | `super` chỉ sống trong method shorthand — dùng trong regular function property không hoạt động | Dùng method shorthand `{ foo() {} }` khi cần `super` |
+| 3 | **Computed key eval mỗi lần** | Key từ biểu thức được tính lại mỗi lần tạo object, không cache | Tính trước biểu thức đắt đỏ vào biến rồi dùng lại |
 
-Giống như tên tắt chỉ được "lập hồ sơ" khi đến lượt — method shorthand không được hoist như function declaration, gọi trước khi định nghĩa là lỗi.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-shorthand-method-khong-hoist.js`](examples/01-bay-1-shorthand-method-khong-hoist.js)
-
-### Bẫy 2: Super trong regular function property
-
-`super` chỉ sống trong method shorthand — nhét nó vào regular function property là như mang thẻ nhân viên chính thức đến trụ sở công ty khác: không được chấp nhận.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-super-trong-regular-function-property.js`](examples/02-bay-2-super-trong-regular-function-property.js)
-
-### Bẫy 3: Computed key eval mỗi lần
-
-Key từ biểu thức được tính **mỗi lần** tạo object, không cache — nếu biểu thức tốn kém, bạn đang trả phí mỗi lần mua hàng.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-computed-key-eval-moi-lan.js`](examples/03-bay-3-computed-key-eval-moi-lan.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-shorthand-method-khong-hoist.js) · [Bẫy 2](examples/02-bay-2-super-trong-regular-function-property.js) · [Bẫy 3](examples/03-bay-3-computed-key-eval-moi-lan.js)
 
 > **Tóm gọn 1 câu:** Shorthand method không hoist, `super` chỉ sống trong method shorthand, computed key tính lại mỗi lần — ba điều cần nhớ trước khi dùng đường tắt.
 

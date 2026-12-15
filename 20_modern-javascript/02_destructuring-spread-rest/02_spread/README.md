@@ -36,23 +36,13 @@ Mục này tổng hợp những việc spread làm nhanh nhất — đọc để
 
 Ba cái bẫy dưới đây đều cùng bản chất: spread chỉ "trải lớp ngoài cùng", không đụng vào bên trong. Đọc để tránh mất dữ liệu oan.
 
-### Bẫy 1: Shallow copy only
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Shallow copy only** | Copy nông chỉ copy "trang bìa" — object lồng bên trong vẫn tham chiếu chung | Dùng `structuredClone` hoặc deep copy khi object lồng bên trong |
+| 2 | **Object spread không merge đệ quy** | Gộp hồ sơ chỉ gộp "tờ bìa" — mục lồng bên trong của hồ sau đè mất hồ trước | Dùng deep merge khi cần gộp đệ quy các tầng lồng nhau |
+| 3 | **Spread string thành chars** | Trải string là trải từng ký tự một — đôi khi không phải ý muốn | Chỉ spread string khi thực sự cần từng ký tự, nếu không hãy giữ nguyên |
 
-Giống như photo copy trang bìa cuốn sổ — bạn có bản mới của bìa, nhưng các trang trong vẫn là chung một cuốn. Copy nông nghĩa là object lồng bên trong vẫn được tham chiếu chung.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-shallow-copy-only.js`](examples/01-bay-1-shallow-copy-only.js)
-
-### Bẫy 2: Object spread không merge đệ quy
-
-Tương tự: gộp hai hồ sơ bằng spread chỉ gộp "tờ bìa" — mục lục lồng bên trong của hồ sau đè mất hồ trước, không gộp sâu từng mục.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-object-spread-khong-merge-e-quy.js`](examples/02-bay-2-object-spread-khong-merge-e-quy.js)
-
-### Bẫy 3: Spread string thành chars
-
-Trải một string là trải từng ký tự một — đôi khi bạn muốn vậy, đôi khi thì không.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-spread-string-thanh-chars.js`](examples/03-bay-3-spread-string-thanh-chars.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-shallow-copy-only.js) · [Bẫy 2](examples/02-bay-2-object-spread-khong-merge-e-quy.js) · [Bẫy 3](examples/03-bay-3-spread-string-thanh-chars.js)
 
 > **Tóm gọn 1 câu:** Spread chỉ làm việc ở "lớp mặt" — copy nông, merge không đệ quy, string bung thành chars.
 

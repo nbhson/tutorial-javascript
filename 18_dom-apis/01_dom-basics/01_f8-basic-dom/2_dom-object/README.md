@@ -56,13 +56,15 @@ Mục này liệt kê các thuộc tính chính cùng quyền đọc/ghi — đ�
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`document.URL` có encode `%20` etc** — dùng `document.location.href` cho URL đã decode (readable).
-2. **`document.cookie` chỉ đọc được cookie không có flag `HttpOnly`** — security restriction, không thể đọc/ghi secure cookies từ JS.
-3. **`document.lastModified` có thể sai** — nếu server cache không cập nhật timestamp, hoặc dùng CDN.
-4. **`document.domain` write restricted** — chỉ có thể set về domain cấp cao hơn (same origin policy).
-5. **Setting `document.cookie` ghi đè** — mỗi lần set cookie mới sẽ thêm vào, không merge — cần parse old cookies nếu muốn update.
-6. **`referrer` có thể empty** — direct visit, privacy settings, hoặc HTTPS→HTTP downgrade.
-7. **Cookie size limit ~4KB per cookie, ~20 cookies per domain** — không lưu dữ liệu lớn.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`document.URL` có encode `%20` etc** | URL hiển thị dạng encoded thay vì decode | Dùng `document.location.href` cho URL đã decode (readable) |
+| 2 | **`document.cookie` chỉ đọc được cookie không có flag `HttpOnly`** | Security restriction — không thể đọc/ghi secure cookies từ JS | Accept giới hạn này; xử lý cookie HttpOnly ở phía server |
+| 3 | **`document.lastModified` có thể sai** | Server cache không cập nhật timestamp, hoặc dùng CDN → giá trị cũ | Không tin `lastModified` làm nguồn dữ liệu thời gian thực |
+| 4 | **`document.domain` write restricted** | Chỉ được set về domain cấp cao hơn (same origin policy) | Chỉ set `document.domain` trong phạm vi same-origin được phép |
+| 5 | **Setting `document.cookie` ghi đè** | Mỗi lần set cookie mới sẽ thêm vào, không merge | Parse old cookies trước nếu muốn update |
+| 6 | **`referrer` có thể empty** | Do direct visit, privacy settings, hoặc HTTPS→HTTP downgrade | Xử lý trường hợp referrer rỗng; không phụ thuộc hoàn toàn vào nó |
+| 7 | **Cookie size limit ~4KB per cookie, ~20 cookies per domain** | Lưu dữ liệu lớn sẽ bị từ chối/trượt | Chỉ lưu metadata nhỏ trong cookie; dữ liệu lớn để localStorage/server |
 
 ## 💡 Khi nào dùng — Tình huống thực tế
 
@@ -76,23 +78,14 @@ Mục này liệt kê các thuộc tính chính cùng quyền đọc/ghi — đ�
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Thông tin trang hoàn chỉnh
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-thong-tin-trang-hoan-chinh.js`](examples/06-vi-du-1-thong-tin-trang-hoan-chinh.js)
-
-### Ví dụ 2: Redirect bằng location
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-redirect-bang-location.js`](examples/07-vi-du-2-redirect-bang-location.js)
-
-### Ví dụ 3: Đọc/ghi cookie đầy đủ
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-oc-ghi-cookie-ay-u.js`](examples/08-vi-du-3-oc-ghi-cookie-ay-u.js)
-
-### Ví dụ 4: Dynamic page title với notification count
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-dynamic-page-title-voi-notification.js`](examples/09-vi-du-4-dynamic-page-title-voi-notification.js)
-
-### Ví dụ 5: Referrer-based content
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-referrer-based-content.js`](examples/10-vi-du-5-referrer-based-content.js)
-
-### Ví dụ 6: Check page state on unload
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-check-page-state-on-unload.js`](examples/11-vi-du-6-check-page-state-on-unload.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Thông tin trang hoàn chỉnh | Thu thập metadata của trang bằng `console.table` | [📄 `06-...chinh.js`](examples/06-vi-du-1-thong-tin-trang-hoan-chinh.js) |
+| 2 | Redirect bằng location | Chuyển hướng sau 3s hoặc `location.replace` theo điều kiện | [📄 `07-...location.js`](examples/07-vi-du-2-redirect-bang-location.js) |
+| 3 | Đọc/ghi cookie đầy đủ | Helper `setCookie`/`getCookie`/`deleteCookie` với options | [📄 `08-...u.js`](examples/08-vi-du-3-oc-ghi-cookie-ay-u.js) |
+| 4 | Dynamic page title với notification count | Hiện số tin chưa đọc trên title, revert khi đọc hết | [📄 `09-...notification.js`](examples/09-vi-du-4-dynamic-page-title-voi-notification.js) |
+| 5 | Referrer-based content | Hiển thị nội dung khác nhau theo nguồn referrer | [📄 `10-...content.js`](examples/10-vi-du-5-referrer-based-content.js) |
+| 6 | Check page state on unload | Cảnh báo khi rời trang nếu còn thay đổi chưa lưu (`beforeunload`) | [📄 `11-...unload.js`](examples/11-vi-du-6-check-page-state-on-unload.js) |
 
 > **Tóm gọn 1 câu:** Metadata của `document` là "hồ sơ cá nhân" của trang — đọc để biết nó là ai, ghi (nơi cho phép) để đổi hành vi tức thì.
 

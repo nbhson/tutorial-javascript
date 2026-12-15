@@ -56,12 +56,14 @@ Mục này đi kèm code ví dụ cho từng method — đọc để thấy togg
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **Không thể `classList.add("a b")` thêm 2 class cùng lúc như string** — phải tách rời: `.add('a', 'b')` hoặc `.add(...'a b'.split(' '))`.
-2. **`className` (string) vẫn có ích** khi cần đọc toàn bộ class làm 1 chuỗi ( ví dụ send lên server).
-3. **`toggle(className, force)`** — nếu không truyền force, tự quyết định dựa trên presence. Hiểu rõ behavior này.
-4. **classList là read-only collection** — không thể gán trực tiếp `el.classList = ...`.
-5. **Empty class string** — element không có class nào → `classList.length === 0`, `toArray()` trả `[]`.
-6. **Whitespace trong class name** — `.add("my class")` sẽ thêm token `"my class"` (có space) — thường không phải ý muốn. Dùng `.add('my', 'class')` thay thế.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Không thể `classList.add("a b")` thêm 2 class cùng lúc như string** | Chuỗi có space sẽ bị hiểu sai token | Tách rời: `.add('a', 'b')` hoặc `.add(...'a b'.split(' '))` |
+| 2 | **`className` (string) vẫn có ích** | Khi cần đọc toàn bộ class làm 1 chuỗi (ví dụ send lên server) | Dùng `className` khi cần nguyên chuỗi, còn lại dùng `classList` |
+| 3 | **`toggle(className, force)`** | Nếu không truyền force, tự quyết định dựa trên presence — dễ hiểu sai | Truyền force khi cần ép trạng thái chắc chắn |
+| 4 | **classList là read-only collection** | Không thể gán trực tiếp `el.classList = ...` | Muốn thay toàn bộ thì gán `el.className = ...` |
+| 5 | **Empty class string** | Element không có class nào → `classList.length === 0`, `toArray()` trả `[]` | Check length/contains trước khi giả định có class |
+| 6 | **Whitespace trong class name** | `.add("my class")` sẽ thêm token `"my class"` (có space) — thường không phải ý muốn | Dùng `.add('my', 'class')` thay thế |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -75,29 +77,16 @@ Mục này đi kèm code ví dụ cho từng method — đọc để thấy togg
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Toggle class cơ bản
-> 📄 **Code ví dụ:** [`examples/07-vi-du-1-toggle-class-co-ban.js`](examples/07-vi-du-1-toggle-class-co-ban.js)
-
-### Ví dụ 2: Toggle có force parameter
-> 📄 **Code ví dụ:** [`examples/08-vi-du-2-toggle-co-force-parameter.js`](examples/08-vi-du-2-toggle-co-force-parameter.js)
-
-### Ví dụ 3: Multiple classes và kiểm tra
-> 📄 **Code ví dụ:** [`examples/09-vi-du-3-multiple-classes-va-kiem-tra.js`](examples/09-vi-du-3-multiple-classes-va-kiem-tra.js)
-
-### Ví dụ 4: Dark mode toggle hoàn chỉnh
-> 📄 **Code ví dụ:** [`examples/10-vi-du-4-dark-mode-toggle-hoan-chinh.js`](examples/10-vi-du-4-dark-mode-toggle-hoan-chinh.js)
-
-### Ví dụ 5: Form validation with classList
-> 📄 **Code ví dụ:** [`examples/11-vi-du-5-form-validation-with-classlist.js`](examples/11-vi-du-5-form-validation-with-classlist.js)
-
-### Ví dụ 6: Accordion pattern
-> 📄 **Code ví dụ:** [`examples/12-vi-du-6-accordion-pattern.js`](examples/12-vi-du-6-accordion-pattern.js)
-
-### Ví dụ 7: Reading all classes
-> 📄 **Code ví dụ:** [`examples/13-vi-du-7-reading-all-classes.js`](examples/13-vi-du-7-reading-all-classes.js)
-
-### Ví dụ 8: Conditional class based on data
-> 📄 **Code ví dụ:** [`examples/14-vi-du-8-conditional-class-based-on-data.js`](examples/14-vi-du-8-conditional-class-based-on-data.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Toggle class cơ bản | Bật/tắt class `active` khi click bằng `classList.toggle` | [📄 `07-...ban.js`](examples/07-vi-du-1-toggle-class-co-ban.js) |
+| 2 | Toggle có force parameter | Ép trạng thái open bằng `toggle('open', isOpen)` + aria | [📄 `08-...parameter.js`](examples/08-vi-du-2-toggle-co-force-parameter.js) |
+| 3 | Multiple classes và kiểm tra | Thêm nhiều class, `contains`, `replace` | [📄 `09-...kiem-tra.js`](examples/09-vi-du-3-multiple-classes-va-kiem-tra.js) |
+| 4 | Dark mode toggle hoàn chỉnh | Toggle dark mode, lưu localStorage, restore khi load | [📄 `10-...chinh.js`](examples/10-vi-du-4-dark-mode-toggle-hoan-chinh.js) |
+| 5 | Form validation with classList | Toggle `error`/`success` trên input khi blur | [📄 `11-...classlist.js`](examples/11-vi-du-5-form-validation-with-classlist.js) |
+| 6 | Accordion pattern | Toggle panel, đóng các panel khác khi mở một cái | [📄 `12-...pattern.js`](examples/12-vi-du-6-accordion-pattern.js) |
+| 7 | Reading all classes | Đọc toàn bộ class qua spread, `length`, `item`, `toString` | [📄 `13-...classes.js`](examples/13-vi-du-7-reading-all-classes.js) |
+| 8 | Conditional class based on data | Gán class `status-*` theo trạng thái dữ liệu | [📄 `14-...data.js`](examples/14-vi-du-8-conditional-class-based-on-data.js) |
 
 ## 🔬 So sánh với alternatives
 

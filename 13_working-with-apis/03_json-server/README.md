@@ -91,30 +91,16 @@ Mục này tổng hợp lý do JSON Server là "bàn tập viết" chuẩn của
 
 Mục này nhắc bạn nhớ bản chất: đây là **giả lập** — đọc để tránh tưởng nhầm nó thay được backend thật, và để né các bẫy đặt tên/dữ liệu kinh điển.
 
-### Bẫy 1: Chỉ là giả lập — không dùng được cho production
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Chỉ là giả lập — không dùng được cho production** | Data nằm trong file, không có auth, rate limiting, validation | Chỉ dùng cho prototype/demo/học — production cần backend thật |
+| 2 | **Resource name phải khớp — `coures` ≠ `courses`** | Sai key trong JSON (`coures`) thì route là `/coures` — gọi `/courses` trả 404 | Đối chiếu key trong `server.json` với URL fetch từng lần |
+| 3 | **Tự generate id nếu không cung cấp** | POST không truyền id — server tự sinh id kế tiếp (4, 5, 6...) | Đừng tự truyền id khi POST; dùng id server trả về trong response |
+| 4 | **Không có relationship/foreign key support** | `teacherId` không được tự join — không có nested object | Tự lọc/gộp dữ liệu bằng JS ở client, hoặc dùng DB thật |
+| 5 | **CORS — mặc định enabled nhưng cần để ý** | Custom middleware có thể chặn request — frontend gặp lỗi CORS | Mặc định thì ổn; khi thêm middleware, cấu hình CORS header rõ ràng |
+| 6 | **Database persistence — data mất khi kill server nếu không --watch** | Data chỉ nằm trong file `server.json` — sửa file thủ công phải restart | Luôn chạy `--watch` khi dev; backup `server.json` để không mất dữ liệu |
 
-> 📄 **Code ví dụ:** [`examples/04-bay-1-chi-la-gia-lap-khong-dung.sh`](examples/04-bay-1-chi-la-gia-lap-khong-dung.sh)
-
-### Bẫy 2: Resource name phải khớp — `coures` ≠ `courses`
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-resource-name-phai-khop-coures-courses.json`](examples/05-bay-2-resource-name-phai-khop-coures-courses.json)
-> 📄 **Code ví dụ:** [`examples/06-bay-2-resource-name-phai-khop-coures-courses.js`](examples/06-bay-2-resource-name-phai-khop-coures-courses.js)
-
-### Bẫy 3: Tự generate id nếu không cung cấp
-
-> 📄 **Code ví dụ:** [`examples/07-bay-3-tu-generate-id-neu-khong-cung.js`](examples/07-bay-3-tu-generate-id-neu-khong-cung.js)
-
-### Bẫy 4: Không có relationship/foreign key support
-
-> 📄 **Code ví dụ:** [`examples/08-bay-4-khong-co-relationship-foreign-key-support.json`](examples/08-bay-4-khong-co-relationship-foreign-key-support.json)
-
-### Bẫy 5: CORS — mặc định enabled nhưng cần để ý
-
-> 📄 **Code ví dụ:** [`examples/09-bay-5-cors-mac-inh-enabled-nhung-can.sh`](examples/09-bay-5-cors-mac-inh-enabled-nhung-can.sh)
-
-### Bẫy 6: Database persistence — data mất khi kill server nếu không --watch
-
-> 📄 **Code ví dụ:** [`examples/10-bay-6-database-persistence-data-mat-khi-kill.sh`](examples/10-bay-6-database-persistence-data-mat-khi-kill.sh)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-chi-la-gia-lap-khong-dung.sh) · [Bẫy 2](examples/05-bay-2-resource-name-phai-khop-coures-courses.json) · [Bẫy 2](examples/06-bay-2-resource-name-phai-khop-coures-courses.js) · [Bẫy 3](examples/07-bay-3-tu-generate-id-neu-khong-cung.js) · [Bẫy 4](examples/08-bay-4-khong-co-relationship-foreign-key-support.json) · [Bẫy 5](examples/09-bay-5-cors-mac-inh-enabled-nhung-can.sh) · [Bẫy 6](examples/10-bay-6-database-persistence-data-mat-khi-kill.sh)
 
 > **Tóm gọn 1 câu:** JSON Server là sân tập, không phải sân đấu — đúng tên resource, dùng `--watch`, và đừng bao giờ mang lên production.
 
@@ -134,41 +120,17 @@ Mục này chỉ rõ "sân" nào thì JSON Server là anh hùng — đều là c
 
 Mục này là "phòng tập" 9 ví dụ theo đúng thứ tự học CRUD: cài đặt → GET → POST → PUT → PATCH → DELETE → query → app hoàn chỉnh.
 
-### Ví dụ 1: Cài đặt và chạy
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-cai-at-va-chay.sh`](examples/11-vi-du-1-cai-at-va-chay.sh)
-
-### Ví dụ 2: GET tất cả courses
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-get-tat-ca-courses.js`](examples/12-vi-du-2-get-tat-ca-courses.js)
-
-### Ví dụ 3: GET theo id
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-get-theo-id.js`](examples/13-vi-du-3-get-theo-id.js)
-
-### Ví dụ 4: POST tạo mới
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-post-tao-moi.js`](examples/14-vi-du-4-post-tao-moi.js)
-
-### Ví dụ 5: PUT update toàn bộ
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-put-update-toan-bo.js`](examples/15-vi-du-5-put-update-toan-bo.js)
-
-### Ví dụ 6: PATCH update một phần
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-patch-update-mot-phan.js`](examples/16-vi-du-6-patch-update-mot-phan.js)
-
-### Ví dụ 7: DELETE
-
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-delete.js`](examples/17-vi-du-7-delete.js)
-
-### Ví dụ 8: Query parameters — filter, sort, paginate
-
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-query-parameters-filter-sort-paginate.js`](examples/18-vi-du-8-query-parameters-filter-sort-paginate.js)
-
-### Ví dụ 9: đầy đủ CRUD app
-
-> 📄 **Code ví dụ:** [`examples/19-vi-du-9-ay-u-crud-app.js`](examples/19-vi-du-9-ay-u-crud-app.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Cài đặt và chạy | Chạy `npx json-server --watch`, test endpoint bằng curl | [📄 `11-...chay.sh`](examples/11-vi-du-1-cai-at-va-chay.sh) |
+| 2 | GET tất cả courses | GET toàn bộ mảng qua fetch — check `res.ok` rồi parse JSON | [📄 `12-...courses.js`](examples/12-vi-du-2-get-tat-ca-courses.js) |
+| 3 | GET theo id | GET một resource theo id — `GET /courses/1` | [📄 `13-...id.js`](examples/13-vi-du-3-get-theo-id.js) |
+| 4 | POST tạo mới | POST tạo course mới — server tự sinh id trong response | [📄 `14-...moi.js`](examples/14-vi-du-4-post-tao-moi.js) |
+| 5 | PUT update toàn bộ | PUT thay thế toàn bộ resource — phải gửi đủ mọi field | [📄 `15-...bo.js`](examples/15-vi-du-5-put-update-toan-bo.js) |
+| 6 | PATCH update một phần | PATCH chỉ cập nhật field được gửi, các field khác giữ nguyên | [📄 `16-...phan.js`](examples/16-vi-du-6-patch-update-mot-phan.js) |
+| 7 | DELETE | DELETE xóa resource — xác nhận thành công qua status 200 | [📄 `17-...delete.js`](examples/17-vi-du-7-delete.js) |
+| 8 | Query parameters — filter, sort, paginate | Lọc theo `level`, sắp xếp `_sort`, phân trang `_page` + `_limit` | [📄 `18-...paginate.js`](examples/18-vi-du-8-query-parameters-filter-sort-paginate.js) |
+| 9 | đầy đủ CRUD app | App async hoàn chỉnh với các hàm get/add/delete trên JSON Server | [📄 `19-...app.js`](examples/19-vi-du-9-ay-u-crud-app.js) |
 
 ## 🔬 So sánh với alternatives
 

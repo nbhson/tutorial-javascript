@@ -58,12 +58,15 @@ Mục này đi kèm code ví dụ cho từng option của addEventListener — �
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`e.target` !== `e.currentTarget` khi event bubble từ con lên cha** — target là element click thật, currentTarget là element đang listen.
-2. **`removeEventListener` cần chính xác cùng function reference** — anonymous function không remove được:
-   > 📄 **Code ví dụ:** [`examples/10-bay-thuong-gap-han-che.js`](examples/10-bay-thuong-gap-han-che.js)
-3. **`passive: true` không tương thích với `e.preventDefault()`** — nếu handler gọi preventDefault khi passive, browser sẽ ignore và log warning.
-4. **Event listener trên detached element** — element bị remove khỏi DOM nhưng listener vẫn tồn tại → memory leak.
-5. **Bubble vs Capture order** — capture chạy trước (root→leaf), bubble chạy sau (leaf→root). Hiểu sai thứ tự gây bug.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`e.target` !== `e.currentTarget` khi event bubble từ con lên cha** | Target là element click thật, currentTarget là element đang listen — dễ dùng nhầm | Phân biệt rõ: `target` = nơi phát sự kiện, `currentTarget` = nơi gắn handler |
+| 2 | **`removeEventListener` cần chính xác cùng function reference** | Anonymous function không remove được — listener còn sống | Lưu handler vào biến để có reference khi remove |
+| 3 | **`passive: true` không tương thích với `e.preventDefault()`** | Browser ignore preventDefault và log warning | Chỉ dùng `passive: true` khi handler không gọi preventDefault |
+| 4 | **Event listener trên detached element** | Element bị remove khỏi DOM nhưng listener vẫn tồn tại → memory leak | Remove listeners khi unmount/rời component |
+| 5 | **Bubble vs Capture order** | Capture chạy trước (root→leaf), bubble chạy sau (leaf→root) — hiểu sai thứ tự gây bug | Nhớ thứ tự: capture trước, bubble sau; dùng capture khi cần chặn sớm |
+
+> 📄 **Xem code từng bẫy:** [Bẫy 2](examples/10-bay-thuong-gap-han-che.js)
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -77,29 +80,16 @@ Mục này đi kèm code ví dụ cho từng option của addEventListener — �
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Click handler cơ bản
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-click-handler-co-ban.js`](examples/11-vi-du-1-click-handler-co-ban.js)
-
-### Ví dụ 2: Once option
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-once-option.js`](examples/12-vi-du-2-once-option.js)
-
-### Ví dụ 3: Passive scroll handler
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-passive-scroll-handler.js`](examples/13-vi-du-3-passive-scroll-handler.js)
-
-### Ví dụ 4: Capture để đóng modal click-outside
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-capture-e-ong-modal-click.js`](examples/14-vi-du-4-capture-e-ong-modal-click.js)
-
-### Ví dụ 5: Keyboard events
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-keyboard-events.js`](examples/15-vi-du-5-keyboard-events.js)
-
-### Ví dụ 6: Multiple handlers trên cùng element
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-multiple-handlers-tren-cung-element.js`](examples/16-vi-du-6-multiple-handlers-tren-cung-element.js)
-
-### Ví dụ 7: Touch events cho mobile
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-touch-events-cho-mobile.js`](examples/17-vi-du-7-touch-events-cho-mobile.js)
-
-### Ví dụ 8: Event delegation pattern
-> 📄 **Code ví dụ:** [`examples/18-vi-du-8-event-delegation-pattern.js`](examples/18-vi-du-8-event-delegation-pattern.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Click handler cơ bản | Đọc `e.target`, `currentTarget`, tọa độ chuột, timeStamp | [📄 `11-...ban.js`](examples/11-vi-du-1-click-handler-co-ban.js) |
+| 2 | Once option | Handler tự remove sau lần gọi đầu với `{ once: true }` | [📄 `12-...option.js`](examples/12-vi-du-2-once-option.js) |
+| 3 | Passive scroll handler | Scroll handler `{ passive: true }` để browser optimize | [📄 `13-...handler.js`](examples/13-vi-du-3-passive-scroll-handler.js) |
+| 4 | Capture để đóng modal click-outside | Capture phase trên document, `stopPropagation` khi cần | [📄 `14-...click.js`](examples/14-vi-du-4-capture-e-ong-modal-click.js) |
+| 5 | Keyboard events | Hotkey Escape/Ctrl+S, `preventDefault` khi cần | [📄 `15-...events.js`](examples/15-vi-du-5-keyboard-events.js) |
+| 6 | Multiple handlers trên cùng element | Gắn nhiều handler lên cùng element, chạy theo thứ tự | [📄 `16-...element.js`](examples/16-vi-du-6-multiple-handlers-tren-cung-element.js) |
+| 7 | Touch events cho mobile | Slider kéo bằng touchstart/move/end, `{ passive: true }` | [📄 `17-...mobile.js`](examples/17-vi-du-7-touch-events-cho-mobile.js) |
+| 8 | Event delegation pattern | 1 listener ở list lo mọi button.delete bên trong | [📄 `18-...pattern.js`](examples/18-vi-du-8-event-delegation-pattern.js) |
 
 ## 🔬 So sánh với alternatives
 

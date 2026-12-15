@@ -66,13 +66,15 @@ Mục này đi kèm code ví dụ cho từng phương thức — đọc để th
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`preventDefault` không hủy event** — handler khác vẫn chạy. Chỉ ngăn hành vi mặc định của browser.
-2. **`stopPropagation` không gọi `preventDefault`** — hành vi mặc định vẫn xảy ra. Hai phương thức độc lập.
-3. **Không lạm dụng `stopPropagation`** — có thể phá vỡ event delegation của thư viện bên thứ 3.
-4. **Trong `<form>`, `e.preventDefault()` trong submit handler là pattern chuẩn** — để xử lý async submit.
-5. **`stopImmediatePropagation` chỉ effect trên cùng element** — không ngăn bubbling lên parent.
-6. **Native control default behavior** — một số event không thể preventDefault (ví dụ: `beforeunload` cần `returnValue`).
-7. **Event delegation + stopPropagation** — nếu child stopPropagation, parent delegation listener sẽ không nhận được event.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`preventDefault` không hủy event** | Handler khác vẫn chạy — chỉ ngăn hành vi mặc định của browser | Nhớ rằng preventDefault chỉ chặn default behavior, không chặn propagation |
+| 2 | **`stopPropagation` không gọi `preventDefault`** | Hành vi mặc định vẫn xảy ra — hai phương thức độc lập | Gọi cả hai khi cần vừa chặn default vừa chặn bubble |
+| 3 | **Không lạm dụng `stopPropagation`** | Có thể phá vỡ event delegation của thư viện bên thứ 3 | Chỉ dùng stopPropagation khi thật sự cần |
+| 4 | **Trong `<form>`, `e.preventDefault()` trong submit handler là pattern chuẩn** | Quên preventDefault sẽ reload trang, mất dữ liệu async | Đặt `e.preventDefault()` ở đầu submit handler khi xử lý async |
+| 5 | **`stopImmediatePropagation` chỉ effect trên cùng element** | Không ngăn bubbling lên parent | Dùng stopImmediatePropagation chỉ khi cần chặn handler cùng element |
+| 6 | **Native control default behavior** | Một số event không thể preventDefault (ví dụ: `beforeunload` cần `returnValue`) | Kiểm tra event có hỗ trợ preventDefault không; dùng cách riêng nếu cần |
+| 7 | **Event delegation + stopPropagation** | Nếu child stopPropagation, parent delegation listener sẽ không nhận được event | Tránh stopPropagation trong cây có delegation; kiểm tra kỹ propagation chain |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -87,29 +89,16 @@ Mục này đi kèm code ví dụ cho từng phương thức — đọc để th
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: Form validation pattern
-> 📄 **Code ví dụ:** [`examples/06-vi-du-1-form-validation-pattern.js`](examples/06-vi-du-1-form-validation-pattern.js)
-
-### Ví dụ 2: SPA hash routing
-> 📄 **Code ví dụ:** [`examples/07-vi-du-2-spa-hash-routing.js`](examples/07-vi-du-2-spa-hash-routing.js)
-
-### Ví dụ 3: Nested element — stopPropagation
-> 📄 **Code ví dụ:** [`examples/08-vi-du-3-nested-element-stoppropagation.js`](examples/08-vi-du-3-nested-element-stoppropagation.js)
-
-### Ví dụ 4: Button inside link — both methods
-> 📄 **Code ví dụ:** [`examples/09-vi-du-4-button-inside-link-both-methods.js`](examples/09-vi-du-4-button-inside-link-both-methods.js)
-
-### Ví dụ 5: Custom context menu
-> 📄 **Code ví dụ:** [`examples/10-vi-du-5-custom-context-menu.js`](examples/10-vi-du-5-custom-context-menu.js)
-
-### Ví dụ 6: Keyboard shortcut
-> 📄 **Code ví dụ:** [`examples/11-vi-du-6-keyboard-shortcut.js`](examples/11-vi-du-6-keyboard-shortcut.js)
-
-### Ví dụ 7: stopImmediatePropagation
-> 📄 **Code ví dụ:** [`examples/12-vi-du-7-stopimmediatepropagation.js`](examples/12-vi-du-7-stopimmediatepropagation.js)
-
-### Ví dụ 8: preventDefault trên checkbox
-> 📄 **Code ví dụ:** [`examples/13-vi-du-8-preventdefault-tren-checkbox.js`](examples/13-vi-du-8-preventdefault-tren-checkbox.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Form validation pattern | `preventDefault` khi submit sai, hiện error rồi mới gửi | [📄 `06-...pattern.js`](examples/06-vi-du-1-form-validation-pattern.js) |
+| 2 | SPA hash routing | Chặn reload link `#`, scroll mượt + `history.pushState` | [📄 `07-...routing.js`](examples/07-vi-du-2-spa-hash-routing.js) |
+| 3 | Nested element — stopPropagation | Ngăn bubble để click child không kích hoạt parent | [📄 `08-...stoppropagation.js`](examples/08-vi-du-3-nested-element-stoppropagation.js) |
+| 4 | Button inside link — both methods | Button trong link: stopPropagation + preventDefault để không navigate | [📄 `09-...methods.js`](examples/09-vi-du-4-button-inside-link-both-methods.js) |
+| 5 | Custom context menu | `preventDefault` contextmenu, hiện menu custom theo tọa độ chuột | [📄 `10-...menu.js`](examples/10-vi-du-5-custom-context-menu.js) |
+| 6 | Keyboard shortcut | Override Ctrl+S/Escape/F5 bằng `preventDefault` | [📄 `11-...shortcut.js`](examples/11-vi-du-6-keyboard-shortcut.js) |
+| 7 | stopImmediatePropagation | Chặn các handler sau trên cùng element | [📄 `12-...stopimmediatepropagation.js`](examples/12-vi-du-7-stopimmediatepropagation.js) |
+| 8 | preventDefault trên checkbox | Không cho submit nếu chưa tick đồng ý điều khoản | [📄 `13-...checkbox.js`](examples/13-vi-du-8-preventdefault-tren-checkbox.js) |
 
 ## 🔬 So sánh với alternatives
 

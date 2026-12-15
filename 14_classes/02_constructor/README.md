@@ -65,25 +65,15 @@ Mục này tổng hợp lợi ích của constructor — đọc để thấy nó
 
 Mục này là "bản đồ mìn" quanh constructor — bẫy 1 và 2 đều xoay quanh `super()`, là lỗi phổ biến nhất khi viết subclass.
 
-### Bẫy 1: Quên `super()` trong subclass constructor
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Quên `super()` trong subclass constructor** | Dùng `this` khi chưa gọi `super()` → `ReferenceError: Must call super constructor` | Luôn gọi `super()` ở dòng đầu tiên của subclass constructor |
+| 2 | **Gọi `super()` sau khi dùng `this`** | Chạm `this` trước `super()` → `ReferenceError` — gọi bù sau cũng không cứu được | Đặt `super()` làm statement đầu tiên, trước mọi thao tác với `this` |
+| 3 | **Constructor không overloading — chỉ có một** | Khai báo hai constructor → `SyntaxError: duplicate constructor` | Dùng default parameters hoặc static factory method thay overloading |
+| 4 | **Constructor return object khác — `new` bỏ qua** | Return object khác thay instance — mất dữ liệu `this` đã gán | Không return object từ constructor — để `new` trả về instance |
+| 5 | **Gọi constructor không qua `new` — this = window/undefined** | Quên `new` → `this` trỏ globalThis, làm bẩn global scope | Luôn tạo instance bằng `new Class(...)` |
 
-> 📄 **Code ví dụ:** [`examples/04-bay-1-quen-super-trong-subclass-constructor.js`](examples/04-bay-1-quen-super-trong-subclass-constructor.js)
-
-### Bẫy 2: Gọi `super()` sau khi dùng `this`
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-goi-super-sau-khi-dung-this.js`](examples/05-bay-2-goi-super-sau-khi-dung-this.js)
-
-### Bẫy 3: Constructor không overloading — chỉ có một
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-constructor-khong-overloading-chi-co-mot.js`](examples/06-bay-3-constructor-khong-overloading-chi-co-mot.js)
-
-### Bẫy 4: Constructor return object khác — `new` bỏ qua
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-constructor-return-object-khac-new-bo.js`](examples/07-bay-4-constructor-return-object-khac-new-bo.js)
-
-### Bẫy 5: Gọi constructor không qua `new` — this = window/undefined
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-goi-constructor-khong-qua-new-this.js`](examples/08-bay-5-goi-constructor-khong-qua-new-this.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-quen-super-trong-subclass-constructor.js) · [Bẫy 2](examples/05-bay-2-goi-super-sau-khi-dung-this.js) · [Bẫy 3](examples/06-bay-3-constructor-khong-overloading-chi-co-mot.js) · [Bẫy 4](examples/07-bay-4-constructor-return-object-khac-new-bo.js) · [Bẫy 5](examples/08-bay-5-goi-constructor-khong-qua-new-this.js)
 
 > **Tóm gọn 1 câu:** Constructor nghiêm khắc như thi vào trường: thiếu `super()`, gọi sai thứ tự, hay quên `new` là bị "loại vòng gửi xe" ngay.
 
@@ -103,37 +93,16 @@ Mục này chỉ khi nào nên đẩy logic vào constructor — và khi nào n�
 
 Mục này là "phòng tập" 8 ví dụ — từ constructor cơ bản đến static factory và cách `super()` tự chuyển tiếp tham số.
 
-### Ví dụ 1: Basic constructor
-
-> 📄 **Code ví dụ:** [`examples/09-vi-du-1-basic-constructor.js`](examples/09-vi-du-1-basic-constructor.js)
-
-### Ví dụ 2: Subclass với super()
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-2-subclass-voi-super.js`](examples/10-vi-du-2-subclass-voi-super.js)
-
-### Ví dụ 3: Constructor với default parameters
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-3-constructor-voi-default-parameters.js`](examples/11-vi-du-3-constructor-voi-default-parameters.js)
-
-### Ví dụ 4: Constructor validation
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-4-constructor-validation.js`](examples/12-vi-du-4-constructor-validation.js)
-
-### Ví dụ 5: Default constructor (implicit)
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-5-default-constructor-implicit.js`](examples/13-vi-du-5-default-constructor-implicit.js)
-
-### Ví dụ 6: Constructor với computed property names
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-6-constructor-voi-computed-property-names.js`](examples/14-vi-du-6-constructor-voi-computed-property-names.js)
-
-### Ví dụ 7: Static factory method alternative
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-7-static-factory-method-alternative.js`](examples/15-vi-du-7-static-factory-method-alternative.js)
-
-### Ví dụ 8: Super() không đối số — automatic arguments forwarding
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-8-super-khong-oi-so-automatic.js`](examples/16-vi-du-8-super-khong-oi-so-automatic.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic constructor | Constructor khởi tạo name/age — `new` trả về instance | [📄 `09-...constructor.js`](examples/09-vi-du-1-basic-constructor.js) |
+| 2 | Subclass với super() | Subclass gọi `super(...)` trước, rồi thêm field riêng | [📄 `10-...super.js`](examples/10-vi-du-2-subclass-voi-super.js) |
+| 3 | Constructor với default parameters | Giá trị mặc định cho tham số (`price = 0`, `category = "general"`) | [📄 `11-...parameters.js`](examples/11-vi-du-3-constructor-voi-default-parameters.js) |
+| 4 | Constructor validation | Validate input ngay trong constructor — throw lỗi nếu sai | [📄 `12-...validation.js`](examples/12-vi-du-4-constructor-validation.js) |
+| 5 | Default constructor (implicit) | Không khai báo constructor — JS tự sinh empty constructor | [📄 `13-...implicit.js`](examples/13-vi-du-5-default-constructor-implicit.js) |
+| 6 | Constructor với computed property names | Tên thuộc tính động bằng `this[\`_${key}\`]` từ object settings | [📄 `14-...names.js`](examples/14-vi-du-6-constructor-voi-computed-property-names.js) |
+| 7 | Static factory method alternative | Static method `fromISO`/`fromMs` tạo instance từ dữ liệu thô | [📄 `15-...alternative.js`](examples/15-vi-du-7-static-factory-method-alternative.js) |
+| 8 | Super() không đối số — automatic arguments forwarding | `super(...args)` tự chuyển tiếp toàn bộ tham số lên lớp cha | [📄 `16-...automatic.js`](examples/16-vi-du-8-super-khong-oi-so-automatic.js) |
 
 ## 🔬 So sánh với alternatives
 

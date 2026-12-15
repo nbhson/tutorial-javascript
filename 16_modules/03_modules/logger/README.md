@@ -76,23 +76,16 @@ Mục này tổng hợp 10 lợi ích của cấu trúc module này — đọc �
 
 Mục này là "bản đồ mìn" quanh barrel file — bẫy 1 và bẫy 6 đều xoay quanh default export và circular dependency của barrel.
 
-### Bẫy 1: Barrel file re-export default nên import phải dùng default syntax
-> 📄 **Code ví dụ:** [`examples/05-bay-1-barrel-file-re-export-default-nen.js`](examples/05-bay-1-barrel-file-re-export-default-nen.js)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Barrel file re-export default nên import phải dùng default syntax** | Barrel re-export default — import sai syntax nhận được `undefined` | Import default `import newLogger from './logger/index.js'`, hoặc dùng named alias mà barrel re-export |
+| 2 | **File ESM thuần — không dùng được bằng `require`** | `require` module ESM thuần ném `TypeError: require is not defined` | Chuyển project sang ESM, hoặc dùng `createRequire` |
+| 3 | **Namespace import cần đúng key** | Namespace access sai key trả `undefined` — tên phải khớp chính xác | Đối chiếu tên export trong file nguồn; lỗi chính tả không báo lỗi mà trả `undefined` |
+| 4 | **`console[type]` với type không hợp lệ → runtime error** | `newLogger("test", "nonexistent")` ném `TypeError: console.nonexistent is not a function` | Validate type theo whitelist trước khi gọi; fallback về `log` |
+| 5 | **Circular dependency nguy hiểm** | const.js ← logger.js ← const.js — binding `undefined` theo load order | Chỉ import một chiều: logger.js → const.js, không ngược lại |
+| 6 | **Barrel file có thể gây circular** | File con quay ra import index.js — tạo vòng qua barrel | Giữ dependency graph là DAG; barrel chỉ re-export, không import ngược |
 
-### Bẫy 2: File ESM thuần — không dùng được bằng `require`
-> 📄 **Code ví dụ:** [`examples/06-bay-2-file-esm-thuan-khong-dung-uoc.js`](examples/06-bay-2-file-esm-thuan-khong-dung-uoc.js)
-
-### Bẫy 3: Namespace import cần đúng key
-> 📄 **Code ví dụ:** [`examples/07-bay-3-namespace-import-can-ung-key.js`](examples/07-bay-3-namespace-import-can-ung-key.js)
-
-### Bẫy 4: `console[type]` với type không hợp lệ → runtime error
-> 📄 **Code ví dụ:** [`examples/08-bay-4-console-type-voi-type-khong-hop.js`](examples/08-bay-4-console-type-voi-type-khong-hop.js)
-
-### Bẫy 5: Circular dependency nguy hiểm
-> 📄 **Code ví dụ:** [`examples/09-bay-5-circular-dependency-nguy-hiem.js`](examples/09-bay-5-circular-dependency-nguy-hiem.js)
-
-### Bẫy 6: Barrel file có thể gây circular
-> 📄 **Code ví dụ:** [`examples/10-bay-6-barrel-file-co-the-gay-circular.js`](examples/10-bay-6-barrel-file-co-the-gay-circular.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/05-bay-1-barrel-file-re-export-default-nen.js) · [Bẫy 2](examples/06-bay-2-file-esm-thuan-khong-dung-uoc.js) · [Bẫy 3](examples/07-bay-3-namespace-import-can-ung-key.js) · [Bẫy 4](examples/08-bay-4-console-type-voi-type-khong-hop.js) · [Bẫy 5](examples/09-bay-5-circular-dependency-nguy-hiem.js) · [Bẫy 6](examples/10-bay-6-barrel-file-co-the-gay-circular.js)
 
 > **Tóm gọn 1 câu:** Barrel tiện nhưng có "điểm mù": sai cú pháp import default và vòng phụ trợ circular là hai cú lừa kinh điển.
 
@@ -115,26 +108,15 @@ Mục này chỉ chỗ nào mẫu logger này đáng "copy khuôn" — từ họ
 
 Mục này là "phòng tập" 7 ví dụ — từ full import chain đến unit test pattern cho module.
 
-### Ví dụ 1: Full import chain (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-1-full-import-chain-file-app.js`](examples/11-vi-du-1-full-import-chain-file-app.js)
-
-### Ví dụ 2: Barrel file re-export hai cách viết
-> 📄 **Code ví dụ:** [`examples/12-vi-du-2-barrel-file-re-export-hai.js`](examples/12-vi-du-2-barrel-file-re-export-hai.js)
-
-### Ví dụ 3: Thêm hàm mới vào module
-> 📄 **Code ví dụ:** [`examples/13-vi-du-3-them-ham-moi-vao-module.js`](examples/13-vi-du-3-them-ham-moi-vao-module.js)
-
-### Ví dụ 4: Validate type trước khi log
-> 📄 **Code ví dụ:** [`examples/14-vi-du-4-validate-type-truoc-khi-log.js`](examples/14-vi-du-4-validate-type-truoc-khi-log.js)
-
-### Ví dụ 5: Module với nhiều default export (pattern advanced)
-> 📄 **Code ví dụ:** [`examples/15-vi-du-5-module-voi-nhieu-default-export.js`](examples/15-vi-du-5-module-voi-nhieu-default-export.js)
-
-### Ví dụ 6: Dynamic type selection
-> 📄 **Code ví dụ:** [`examples/16-vi-du-6-dynamic-type-selection.js`](examples/16-vi-du-6-dynamic-type-selection.js)
-
-### Ví dụ 7: Unit test pattern cho module
-> 📄 **Code ví dụ:** [`examples/17-vi-du-7-unit-test-pattern-cho-module.js`](examples/17-vi-du-7-unit-test-pattern-cho-module.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Full import chain (file `app.js`) | Combined named, namespace và default import | [📄 `11-...app.js`](examples/11-vi-du-1-full-import-chain-file-app.js) |
+| 2 | Barrel file re-export hai cách viết | Re-export default và alias — 2 kiểu import từ barrel | [📄 `12-...hai.js`](examples/12-vi-du-2-barrel-file-re-export-hai.js) |
+| 3 | Thêm hàm mới vào module | Thêm `func_4` vào function.js rồi import dùng | [📄 `13-...module.js`](examples/13-vi-du-3-them-ham-moi-vao-module.js) |
+| 4 | Validate type trước khi log | Whitelist type hợp lệ, fallback về `log` | [📄 `14-...log.js`](examples/14-vi-du-4-validate-type-truoc-khi-log.js) |
+| 5 | Module với nhiều default export (pattern advanced) | Default + named config — barrel re-export cả hai | [📄 `15-...export.js`](examples/15-vi-du-5-module-voi-nhieu-default-export.js) |
+| 6 | Dynamic type selection | Map mức severity sang loại log runtime | [📄 `16-...selection.js`](examples/16-vi-du-6-dynamic-type-selection.js) |
+| 7 | Unit test pattern cho module | Mock `console.error` để test logger độc lập | [📄 `17-...module.js`](examples/17-vi-du-7-unit-test-pattern-cho-module.js) |
 
 ## 🔬 So sánh với alternatives
 

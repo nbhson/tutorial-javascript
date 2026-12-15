@@ -99,13 +99,15 @@ Mục này tóm ưu điểm của Performance tab: mọi con số đều định
 
 Mục này cảnh báo kết quả đo phụ thuộc máy, tab, và chính việc record — đọc để tránh tối ưu dựa trên số liệu "ô nhiễm".
 
-1. **Kết quả nhạy với máy hiện tại**: CPU bận/tab khác chạy cũng ảnh hưởng — thử lại vài lần.
-2. **Record lâu/heo làm dữ liệu rối** — nên record **kịch bản ngắn** (vài giây) đúng thao tác bạn muốn đo.
-3. **Long task đầu tiên thường do tải trang** (parse/bundle) — tách biệt với tác vụ runtime.
-4. **Hiểu FPS chưa đủ**: còn cần phân biệt **network** (Memory/Network tab) nếu chậm do tải dữ liệu.
-5. **Performance recording có overhead** — chính việc record làm trang chậm hơn chút.
-6. **Main thread bottleneck không phải lúc nào cũng JS** — có thể là Layout hoặc Paint.
-7. **Mobile simulation qua throttling không chính xác 100%** — test trên device thật vẫn cần thiết.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Kết quả nhạy với máy hiện tại** | CPU bận hoặc tab khác chạy cũng làm số liệu đo nhiễu | Tắt tab khác, thử lại vài lần lấy kết quả ổn định |
+| 2 | **Record lâu/heo làm dữ liệu rối** | Record quá dài floods dữ liệu, khó tìm đúng chỗ cần đo | Chỉ record kịch bản ngắn (vài giây) đúng thao tác cần đo |
+| 3 | **Long task đầu tiên thường do tải trang** | Parse/bundle gây long task ngay đầu — không phải lỗi runtime | Tách biệt long task lúc tải trang khỏi tác vụ runtime |
+| 4 | **Hiểu FPS chưa đủ** | FPS tốt nhưng vẫn chậm — có thể chậm do network/tải dữ liệu | Đối chiếu thêm Memory/Network tab khi nghi do dữ liệu |
+| 5 | **Performance recording có overhead** | Chính việc record làm trang chậm hơn một chút | Nhớ rằng số liệu có overhead — so sánh tương đối giữa các lần |
+| 6 | **Main thread bottleneck không phải lúc nào cũng JS** | Giật có thể đến từ Layout hoặc Paint, không chỉ Scripting | Drill vào flame chart để phân bổ đúng pha đắt tiền |
+| 7 | **Mobile simulation qua throttling không chính xác 100%** | Throttling CPU chỉ mô phỏng gần đúng máy thật | Vẫn cần test trên device thật trước khi kết luận |
 
 > **Tóm gọn 1 câu:** Kết quả đo Performance là "sức khỏe ngày hôm đó của máy" — nhạy với môi trường, có overhead riêng, nên phải lặp lại và so tương đối.
 
@@ -125,42 +127,15 @@ Mục này ghép triệu chứng với việc record: UI giật, nghi layout thr
 
 Mục này gồm bảy ví dụ từ demo hàm nặng, layout thrashing, FPS, cho tới Web Worker và so sánh before/after.
 
-### Ví dụ 1: Heavy function demo (file `app.js`)
-> 📄 **Code ví dụ:** [`examples/01-vi-du-1-heavy-function-demo-file-app.js`](examples/01-vi-du-1-heavy-function-demo-file-app.js)
-
-**Cách áp dụng trong DevTools:**
-1. Mở `index.html`, bấm **● Record** trong **Performance**.
-2. Chờ `heavy()` chạy (100ms sau khi load), giữ 3–5 giây rồi **Stop**.
-3. Trên timeline: tìm **Task** màu vàng đỏ > 50ms; click để xem **self time / underlying call** = `heavy`.
-
-### Ví dụ 2: Layout thrashing demonstration
-> 📄 **Code ví dụ:** [`examples/02-vi-du-2-layout-thrashing-demonstration.js`](examples/02-vi-du-2-layout-thrashing-demonstration.js)
-Performance tab sẽ hiện nhiều "Recalculate Style" + "Layout" bars liên tiếp cho case ❌.
-
-### Ví dụ 3: Measuring FPS
-> 📄 **Code ví dụ:** [`examples/03-vi-du-3-measuring-fps.js`](examples/03-vi-du-3-measuring-fps.js)
-
-### Ví dụ 4: Long task detection
-> 📄 **Code ví dụ:** [`examples/04-vi-du-4-long-task-detection.js`](examples/04-vi-du-4-long-task-detection.js)
-
-### Ví dụ 5: Web Worker để tránh blocking main thread
-> 📄 **Code ví dụ:** [`examples/05-vi-du-5-web-worker-e-tranh-blocking.js`](examples/05-vi-du-5-web-worker-e-tranh-blocking.js)
-
-### Ví dụ 6: Before/After optimization comparison
-```
-// Before optimization
-Performance record → Long task: 120ms (heavy function)
-FPS drop: 60 → 12
-
-// After: move to Web Worker
-Performance record → Main thread idle during computation
-FPS: stable 60
-
-// Kết luận: Worker fix được long task issue
-```
-
-### Ví dụ 7: Measure specific operation duration
-> 📄 **Code ví dụ:** [`examples/06-vi-du-7-measure-specific-operation-duration.js`](examples/06-vi-du-7-measure-specific-operation-duration.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Heavy function demo (file `app.js`) | Record rồi tìm Task >50ms — drill vào thấy `heavy()` là nguồn chặn thread | [📄 `01-...app.js`](examples/01-vi-du-1-heavy-function-demo-file-app.js) |
+| 2 | Layout thrashing demonstration | Vòng đọc/ghi xen kẽ — Performance hiện nhiều "Recalculate Style" + "Layout" liên tiếp | [📄 `02-...demonstration.js`](examples/02-vi-du-2-layout-thrashing-demonstration.js) |
+| 3 | Measuring FPS | Đếm frame mỗi giây bằng `requestAnimationFrame` — mục tiêu ≥60 FPS | [📄 `03-...fps.js`](examples/03-vi-du-3-measuring-fps.js) |
+| 4 | Long task detection | `PerformanceObserver` loại `longtask` tự cảnh báo task >50ms | [📄 `04-...detection.js`](examples/04-vi-du-4-long-task-detection.js) |
+| 5 | Web Worker để tránh blocking main thread | Đẩy tính nặng sang Worker — main thread vẫn responsive | [📄 `05-...blocking.js`](examples/05-vi-du-5-web-worker-e-tranh-blocking.js) |
+| 6 | Before/After optimization comparison | Before: long task 120ms, FPS 60→12; after Worker: FPS ổn định 60 | — |
+| 7 | Measure specific operation duration | `performance.mark/measure` để đo thời gian một operation cụ thể | [📄 `06-...duration.js`](examples/06-vi-du-7-measure-specific-operation-duration.js) |
 
 ## 🔬 So sánh với alternatives
 

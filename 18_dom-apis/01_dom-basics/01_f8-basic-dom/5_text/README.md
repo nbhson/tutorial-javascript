@@ -50,13 +50,15 @@ Mục này đi kèm code ví dụ cho từng cách gán text — đọc để th
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
-1. **`textContent` bao gồm text trong tag ẩn** (`<style>`, `<script>`, `display:none`) — nếu muốn chỉ text hiển thị, dùng `innerText`.
-2. **`innerText` gây layout recalculation** → chậm nếu gọi nhiều lần trong loop. Tránh trong performance-critical code.
-3. **Cả 2 đều escape HTML** — `<b>` hiện thành text literal, không phải in đậm. Để render HTML, dùng `innerHTML`.
-4. **`innerText` có thể không hoạt động đồng nhất trên Safari cũ** — prefer `textContent` cho cross-browser compatibility.
-5. **`outerText` chỉ hỗ trợ trên IE cũ** — không dùng trong code hiện đại.
-6. **Gán `textContent` lên element rỗng vẫn trigger repaint** — dù ít hơn innerText.
-7. **Đọc `innerText` trên element `display:none`** — luôn return empty string, dù child có text.
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **`textContent` bao gồm text trong tag ẩn** | Đọc cả text trong `<style>`, `<script>`, `display:none` | Muốn chỉ text hiển thị thì dùng `innerText` |
+| 2 | **`innerText` gây layout recalculation** | Chậm nếu gọi nhiều lần trong loop | Tránh `innerText` trong performance-critical code |
+| 3 | **Cả 2 đều escape HTML** | `<b>` hiện thành text literal, không phải in đậm | Muốn render HTML thì dùng `innerHTML` (có ý thức XSS) |
+| 4 | **`innerText` có thể không hoạt động đồng nhất trên Safari cũ** | Hành vi khác nhau giữa các browser | Prefer `textContent` cho cross-browser compatibility |
+| 5 | **`outerText` chỉ hỗ trợ trên IE cũ** | Không hoạt động trong browser hiện đại | Không dùng `outerText` trong code hiện đại |
+| 6 | **Gán `textContent` lên element rỗng vẫn trigger repaint** | Dù nhẹ hơn innerText nhưng vẫn có chi phí render | Batch nhiều thay đổi text thành một lần gán |
+| 7 | **Đọc `innerText` trên element `display:none`** | Luôn return empty string, dù child có text | Kiểm tra trạng thái hiển thị trước khi đọc `innerText` |
 
 ## 💡 Khi nào dùng — Tình huống thực tến
 
@@ -70,26 +72,15 @@ Mục này đi kèm code ví dụ cho từng cách gán text — đọc để th
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
-### Ví dụ 1: So sánh textContent vs innerText
-> 📄 **Code ví dụ:** [`examples/05-vi-du-1-so-sanh-textcontent-vs-innertext.js`](examples/05-vi-du-1-so-sanh-textcontent-vs-innertext.js)
-
-### Ví dụ 2: Gán an toàn (chống XSS)
-> 📄 **Code ví dụ:** [`examples/06-vi-du-2-gan-an-toan-chong-xss.js`](examples/06-vi-du-2-gan-an-toan-chong-xss.js)
-
-### Ví dụ 3: Tạo text node thủ công
-> 📄 **Code ví dụ:** [`examples/07-vi-du-3-tao-text-node-thu-cong.js`](examples/07-vi-du-3-tao-text-node-thu-cong.js)
-
-### Ví dụ 4: Dynamic title với textContent
-> 📄 **Code ví dụ:** [`examples/08-vi-du-4-dynamic-title-voi-textcontent.js`](examples/08-vi-du-4-dynamic-title-voi-textcontent.js)
-
-### Ví dụ 5: Reading rendered text for tooltip
-> 📄 **Code ví dụ:** [`examples/09-vi-du-5-reading-rendered-text-for-tooltip.js`](examples/09-vi-du-5-reading-rendered-text-for-tooltip.js)
-
-### Ví dụ 6: Typing animation effect
-> 📄 **Code ví dụ:** [`examples/10-vi-du-6-typing-animation-effect.js`](examples/10-vi-du-6-typing-animation-effect.js)
-
-### Ví dụ 7: Escape HTML helper (cho trường hợp cần innerHTML an toàn)
-> 📄 **Code ví dụ:** [`examples/11-vi-du-7-escape-html-helper-cho-truong.js`](examples/11-vi-du-7-escape-html-helper-cho-truong.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | So sánh textContent vs innerText | `textContent` đọc cả hidden text, `innerText` chỉ text hiển thị | [📄 `05-...innertext.js`](examples/05-vi-du-1-so-sanh-textcontent-vs-innertext.js) |
+| 2 | Gán an toàn (chống XSS) | Gán user input bằng `textContent` — script chỉ hiện literal | [📄 `06-...xss.js`](examples/06-vi-du-2-gan-an-toan-chong-xss.js) |
+| 3 | Tạo text node thủ công | `createTextNode` + `DocumentFragment` để mix text và element | [📄 `07-...cong.js`](examples/07-vi-du-3-tao-text-node-thu-cong.js) |
+| 4 | Dynamic title với textContent | Cập nhật số notification trên badge bằng `textContent` | [📄 `08-...textcontent.js`](examples/08-vi-du-4-dynamic-title-voi-textcontent.js) |
+| 5 | Reading rendered text for tooltip | Đọc `innerText` khi hover để hiện text người dùng thấy | [📄 `09-...tooltip.js`](examples/09-vi-du-5-reading-rendered-text-for-tooltip.js) |
+| 6 | Typing animation effect | Hiệu ứng gõ chữ từng ký tự bằng `textContent` | [📄 `10-...effect.js`](examples/10-vi-du-6-typing-animation-effect.js) |
+| 7 | Escape HTML helper (cho trường hợp cần innerHTML an toàn) | Escape HTML bằng `textContent` → `innerHTML` rồi mới render | [📄 `11-...truong.js`](examples/11-vi-du-7-escape-html-helper-cho-truong.js) |
 
 ## 🔬 So sánh với alternatives
 

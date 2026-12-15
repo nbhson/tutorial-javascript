@@ -36,23 +36,13 @@ Ba pattern trên thực chất là một ý: "kiểm tra bên trái trước, qu
 
 Ba bẫy dưới đây đều đến từ việc quên `&&`/`||` "coi cái gì là falsy" và thứ tự ưu tiên. Đọc để không bị output bất ngờ.
 
-### Bẫy 1: || coi 0, "", false là falsy
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **\|\| coi 0, "", false là falsy** | `\|\|` không phân biệt "không có gì" với "có nhưng rỗng" — `0`, `""` cũng bị thay | Dùng `??` khi `0`/`""` là giá trị hợp lệ |
+| 2 | **&& không short-circuit nếu vế trái truthy** | Vế trái truthy thì vế phải luôn được tính — kể cả khi bạn tưởng nó "an toàn" | Chỉ tin short-circuit khi vế trái chắc chắn falsy ở nhánh dừng |
+| 3 | **Precedence && > \|\|** | `&&` ưu tiên cao hơn `\|\|` — trộn không ngoặc cho kết quả theo quy tắc ưu tiên | Dùng ngoặc rõ ràng khi trộn `&&` với `\|\|` |
 
-`||` không phân biệt "không có gì" với "có nhưng rỗng" — số `0` hay chuỗi `""` cũng bị coi là không đáng tin và bị thay thế. Ví von: nhân viên dễ dãi, thấy quà nào hơi khiêm tốn là lập tức đổi quà khác.
-
-> 📄 **Code ví dụ:** [`examples/01-bay-1-coi-0-false-la-falsy.js`](examples/01-bay-1-coi-0-false-la-falsy.js)
-
-### Bẫy 2: && không short-circuit nếu vế trái truthy
-
-`&&` chỉ dừng khi vế trái falsy — vế trái truthy thì vế phải **luôn được tính**, kể cả khi bạn tưởng nó "an toàn". Hãy hình dung người gác cổng thấy thẻ hợp lệ là mở cửa để vế phải bước vào, dù bạn có muốn hay không.
-
-> 📄 **Code ví dụ:** [`examples/02-bay-2-khong-short-circuit-neu-ve-trai.js`](examples/02-bay-2-khong-short-circuit-neu-ve-trai.js)
-
-### Bẫy 3: Precedence && > ||
-
-`&&` có độ ưu tiên cao hơn `||` — trộn cả hai mà không có ngoặc là như trộn phép cộng trừ nhân chia không ngoặc: kết quả ra theo quy tắc ưu tiên, không theo thứ tự bạn đọc.
-
-> 📄 **Code ví dụ:** [`examples/03-bay-3-precedence.js`](examples/03-bay-3-precedence.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/01-bay-1-coi-0-false-la-falsy.js) · [Bẫy 2](examples/02-bay-2-khong-short-circuit-neu-ve-trai.js) · [Bẫy 3](examples/03-bay-3-precedence.js)
 
 > **Tóm gọn 1 câu:** `||` nuốt cả `0`/`""`/`false`, `&&` chỉ dừng khi vế trái falsy, và `&&` ưu tiên hơn `||` — ba bẫy kinh điển của short-circuit.
 

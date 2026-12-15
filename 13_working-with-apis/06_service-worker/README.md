@@ -61,29 +61,16 @@ Mục này gồm ba code mẫu: đăng ký Service Worker, bản thân script c�
 
 Mục này là "bản đồ mìn" của worker — hai giới hạn lớn nhất: phải HTTPS và không đụng được DOM, mọi bẫy còn lại đều xoay quanh hai điểm này.
 
-### Bẫy 1: Chỉ hoạt động trên HTTPS (trừ localhost)
+| # | Bẫy | Hiện tượng | Cách tránh |
+|---|-----|------------|------------|
+| 1 | **Chỉ hoạt động trên HTTPS (trừ localhost)** | Register SW qua `http://` bị fail — chỉ HTTPS hoặc localhost hoạt động | Production bắt buộc HTTPS; localhost được phép khi dev |
+| 2 | **Không truy cập DOM được** | Dùng `document` trong SW ném `ReferenceError` — không có DOM | Giao tiếp với trang qua `postMessage` / `self.clients` |
+| 3 | **Register path determines scope** | Register tại `/app/` thì SW chỉ control subdirectory đó | Chọn đường dẫn register sao cho scope phủ đúng vùng cần quản lý |
+| 4 | **Lifecycle complexity — install → activate không tự động** | SW cũ vẫn active đến khi mọi client đóng — bản mới chưa chạy | Gọi `self.skipWaiting()` và `self.clients.claim()` |
+| 5 | **Cache không tự invalidate — phải quản lý version** | Cache cũ tồn tại mãi mãi nếu không tự xóa khi deploy bản mới | Tăng version `CACHE_NAME` và xóa cache cũ trong sự kiện `activate` |
+| 6 | **Worker không share memory với main thread** | `postMessage` copy dữ liệu — không chia sẻ reference giữa hai thread | Dùng `SharedArrayBuffer` + Atomics (cần cross-origin isolation headers) |
 
-> 📄 **Code ví dụ:** [`examples/04-bay-1-chi-hoat-ong-tren-https-tru.js`](examples/04-bay-1-chi-hoat-ong-tren-https-tru.js)
-
-### Bẫy 2: Không truy cập DOM được
-
-> 📄 **Code ví dụ:** [`examples/05-bay-2-khong-truy-cap-dom-uoc.js`](examples/05-bay-2-khong-truy-cap-dom-uoc.js)
-
-### Bẫy 3: Register path determines scope
-
-> 📄 **Code ví dụ:** [`examples/06-bay-3-register-path-determines-scope.js`](examples/06-bay-3-register-path-determines-scope.js)
-
-### Bẫy 4: Lifecycle complexity — install → activate không tự động
-
-> 📄 **Code ví dụ:** [`examples/07-bay-4-lifecycle-complexity-install-activate-khong-tu.js`](examples/07-bay-4-lifecycle-complexity-install-activate-khong-tu.js)
-
-### Bẫy 5: Cache không tự invalidate — phải quản lý version
-
-> 📄 **Code ví dụ:** [`examples/08-bay-5-cache-khong-tu-invalidate-phai-quan.js`](examples/08-bay-5-cache-khong-tu-invalidate-phai-quan.js)
-
-### Bẫy 6: Worker không share memory với main thread
-
-> 📄 **Code ví dụ:** [`examples/09-bay-6-worker-khong-share-memory-voi-main.js`](examples/09-bay-6-worker-khong-share-memory-voi-main.js)
+> 📄 **Xem code từng bẫy:** [Bẫy 1](examples/04-bay-1-chi-hoat-ong-tren-https-tru.js) · [Bẫy 2](examples/05-bay-2-khong-truy-cap-dom-uoc.js) · [Bẫy 3](examples/06-bay-3-register-path-determines-scope.js) · [Bẫy 4](examples/07-bay-4-lifecycle-complexity-install-activate-khong-tu.js) · [Bẫy 5](examples/08-bay-5-cache-khong-tu-invalidate-phai-quan.js) · [Bẫy 6](examples/09-bay-6-worker-khong-share-memory-voi-main.js)
 
 > **Tóm gọn 1 câu:** Worker sống trong "căn hộ riêng" — không DOM, không share memory, cần HTTPS — giao tiếp duy nhất là thư `postMessage`.
 
@@ -104,33 +91,15 @@ Mục này ghép từng tình huống với đúng loại worker — đọc đ�
 
 Mục này là "phòng tập" 7 ví dụ — từ đăng ký SW cơ bản đến cache strategy, background sync, push và nhiều worker chạy song song.
 
-### Ví dụ 1: Basic Service Worker registration
-
-> 📄 **Code ví dụ:** [`examples/10-vi-du-1-basic-service-worker-registration.js`](examples/10-vi-du-1-basic-service-worker-registration.js)
-
-### Ví dụ 2: Complete SW with cache strategy
-
-> 📄 **Code ví dụ:** [`examples/11-vi-du-2-complete-sw-with-cache-strategy.js`](examples/11-vi-du-2-complete-sw-with-cache-strategy.js)
-
-### Ví dụ 3: Web Worker — heavy computation
-
-> 📄 **Code ví dụ:** [`examples/12-vi-du-3-web-worker-heavy-computation.js`](examples/12-vi-du-3-web-worker-heavy-computation.js)
-
-### Ví dụ 4: Service Worker + Fetch integration
-
-> 📄 **Code ví dụ:** [`examples/13-vi-du-4-service-worker-fetch-integration.js`](examples/13-vi-du-4-service-worker-fetch-integration.js)
-
-### Ví dụ 5: Background Sync
-
-> 📄 **Code ví dụ:** [`examples/14-vi-du-5-background-sync.js`](examples/14-vi-du-5-background-sync.js)
-
-### Ví dụ 6: Push Notification
-
-> 📄 **Code ví dụ:** [`examples/15-vi-du-6-push-notification.js`](examples/15-vi-du-6-push-notification.js)
-
-### Ví dụ 7: Multiple Workers parallel computation
-
-> 📄 **Code ví dụ:** [`examples/16-vi-du-7-multiple-workers-parallel-computation.js`](examples/16-vi-du-7-multiple-workers-parallel-computation.js)
+| # | Ví dụ | Nội dung | Code |
+|---|-------|----------|------|
+| 1 | Basic Service Worker registration | Register SW kèm kiểm tra hỗ trợ, log scope sau khi đăng ký | [📄 `10-...registration.js`](examples/10-vi-du-1-basic-service-worker-registration.js) |
+| 2 | Complete SW with cache strategy | Precache khi install, cache-first khi fetch, fallback offline | [📄 `11-...strategy.js`](examples/11-vi-du-2-complete-sw-with-cache-strategy.js) |
+| 3 | Web Worker — heavy computation | Đẩy tính toán nặng (sum, fibonacci) sang worker qua postMessage | [📄 `12-...computation.js`](examples/12-vi-du-3-web-worker-heavy-computation.js) |
+| 4 | Service Worker + Fetch integration | Fetch một lần, lần sau SW serve từ cache khi offline | [📄 `13-...integration.js`](examples/13-vi-du-4-service-worker-fetch-integration.js) |
+| 5 | Background Sync | Đăng ký sync và gửi lại các post đang chờ khi có mạng | [📄 `14-...sync.js`](examples/14-vi-du-5-background-sync.js) |
+| 6 | Push Notification | Hiện notification khi nhận push, mở cửa sổ khi được click | [📄 `15-...notification.js`](examples/15-vi-du-6-push-notification.js) |
+| 7 | Multiple Workers parallel computation | Chia dữ liệu cho 4 worker xử lý song song rồi gộp kết quả | [📄 `16-...computation.js`](examples/16-vi-du-7-multiple-workers-parallel-computation.js) |
 
 ## 🔬 So sánh với alternatives
 
