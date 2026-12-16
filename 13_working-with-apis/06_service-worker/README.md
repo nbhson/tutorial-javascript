@@ -48,14 +48,21 @@ Mục này gồm ba code mẫu: đăng ký Service Worker, bản thân script c�
 
 ## ✅ Điểm mạnh — Tại sao nên dùng
 
-1. **Web app chạy offline** — cached resources load từ local.
-2. **Push notifications** — thông báo ngay cả khi app đóng.
-3. **Background sync** — đồng bộ data khi network available.
-4. **Tính toán nặng không đơ UI** — Web Worker tách khỏi main thread.
-5. **Fast repeat visits** — cached assets load instant.
-6. **Intercept network requests** — mock API, modify response.
+### Service Worker
 
-> **Tóm gọn 1 câu:** Offline, push, background sync, tính toán nặng không đơ UI — bốn "đặc sản" mà chỉ worker mới làm được.
+1. **Web app chạy offline** — cached resources load từ local.
+2. **Fast repeat visits** — cached assets load instant (Pinterest: 60% nhanh hơn).
+3. **Push notifications** — thông báo ngay cả khi app đóng.
+4. **Background sync** — đồng bộ data khi network available.
+5. **Intercept network requests** — mock API, modify response, analytics.
+
+### Web Worker
+
+6. **Tính toán nặng không đơ UI** — tách khỏi main thread, UI luôn responsive.
+7. **Parallel execution** — nhiều worker cùng lúc xử lý song song.
+8. **SharedWorker** — sync state giữa nhiều tabs.
+
+> **Tóm gọn 1 câu:** Service Worker = offline/cache/push/sync; Web Worker = tính toán nặng không đơ UI — hai "đặc sản" riêng biệt.
 
 ## ⚠️ Bẫy thường gặp & Hạn chế
 
@@ -78,14 +85,37 @@ Mục này là "bản đồ mìn" của worker — hai giới hạn lớn nhất
 
 Mục này ghép từng tình huống với đúng loại worker — đọc để tránh dùng nhầm "phụ bếp" vào việc "canh cửa".
 
-1. **PWA muốn chạy offline** — blog, docs, mua hàng, app không cần internet.
-2. **Push notification** — thông báo tin tức, alert quan trọng.
-3. **Background sync** — gửi form data khi online, dù user đã đóng tab.
-4. **Tính toán nặng** — xử lý ảnh, video, crypto, large dataset.
-5. **API mocking** — intercept request trong development.
-6. **Performance optimization** — pre-fetch resources, cache strategy.
+### Service Worker — "Canh cửa mạng"
 
-> **Tóm gọn 1 câu:** Cần offline/cache/push → Service Worker; cần tính toán nặng không đơ UI → Web Worker.
+| Tình huống | Ví dụ thực tế |
+|------------|---------------|
+| **PWA chạy offline** | Twitter Lite (compose tweet offline), Google Photos (xem ảnh đã load), Starbucks (order khi mất mạng) |
+| **Tăng tốc độ load** | Pinterest (60% nhanh hơn nhờ cache), Forbes (precache breaking news) |
+| **Push notifications** | VnExpress (tin nóng), Zalo/Facebook Messenger (chat alerts), E-commerce (flash sale) |
+| **Background sync** | Trello (update card offline), Email clients (queue email khi offline) |
+| **API mocking** | Intercept request trong development, test offline behavior |
+| **App shell architecture** | Precache HTML/CSS/JS → app load instant lần sau |
+
+### Web Worker — "Sơ chế nguyên liệu nặng"
+
+| Tình huống | Ví dụ thực tế |
+|------------|---------------|
+| **Xử lý dữ liệu lớn** | Excel/Google Sheets (10k+ cells), Dashboard analytics (millions of rows) |
+| **Image/Video processing** | Photoshop Web, Canva, Figma (image manipulation), Video thumbnails |
+| **Machine Learning** | TensorFlow.js apps, Browser-based ML inference, Real-time image classification |
+| **Real-time data processing** | Trading apps (price processing), Chat apps (encryption), IoT dashboards |
+| **Search & Filtering** | Algolia (client-side search), E-commerce (filter products), Database queries |
+| **Encryption/Decryption** | Password hashing (bcrypt, argon2), File encryption, VPN clients |
+
+### SharedWorker — "Nhiều tab dùng chung"
+
+| Tình huống | Ví dụ thực tế |
+|------------|---------------|
+| **Multi-tab state** | Chat apps đồng bộ giữa các tabs |
+| **Real-time collaboration** | Figma-style collaborative editing |
+| **Shared computation** | Nhiều tabs cùng cần results từ một computation |
+
+> **Tóm gọn 1 câu:** Cần offline/cache/push/background sync → **Service Worker**; cần tính toán nặng không đơ UI → **Web Worker**; cần sync giữa nhiều tabs → **SharedWorker**.
 
 ## 🎯 Ví dụ minh họa — Từ cơ bản đến nâng cao
 
