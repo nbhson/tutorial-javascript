@@ -161,3 +161,28 @@ Mục này là "tắc kíp" làm việc với module: hiệu năng, bundle size,
 - Xem thêm: `15_iterators-and-generators/` — generator export từ module.
 - Xem thêm: `17_memory-management/` — module singleton và memory.
 - Xem thêm: MDN Web Docs — JavaScript modules: import and export.
+
+## 📋 Bảng tra nhanh CJS vs ESM
+
+> Mục này là "từ điển dịch" song ngữ — đọc để chuyển code qua lại giữa hai hệ mà không phải tra từng cú pháp.
+
+| Tính năng | CommonJS | ESM |
+|---|---|---|
+| **Import** | `const mod = require('./mod.js')` | `import mod from './mod.js'` |
+| **Named import** | `const { x } = require('./mod.js')` | `import { x } from './mod.js'` |
+| **Namespace import** | `const ns = require('./mod.js')` | `import * as ns from './mod.js'` |
+| **Side-effect import** | `require('./mod.js')` | `import './mod.js'` |
+| **Default export** | `module.exports = fn` | `export default fn` |
+| **Named export** | `exports.x = ...` | `export const x = ...` |
+| **Re-export** | `module.exports = require('./mod.js')` | `export { x } from './mod.js'` |
+| **Dynamic import** | `require('./mod.js')` (sync) | `import('./mod.js')` (async, Promise) |
+| **Gọi trong hàm/điều kiện** | ✅ Được | ❌ Không (trừ `import()`) |
+| **File extension** | `.js` hoặc `.cjs` | `.js` (khi `"type": "module"`) hoặc `.mjs` |
+| **Browser native** | ❌ Cần bundler/polyfill | ✅ `<script type="module">` |
+| **Node native** | ✅ Mặc định | ✅ Cần `"type": "module"` |
+| **Tree-shaking** | ❌ Không | ✅ Có |
+| **Load** | Đồng bộ (sync) | Bất đồng bộ (async), static |
+| **Hoisting** | ❌ Không | ✅ Import names được hoist |
+| **Cache** | Theo path string | Theo module instance (singleton) |
+
+> **Cách đọc bảng này:** quét từ trên xuống theo cột giữa (CJS) rồi so sang cột phải (ESM) — mỗi hàng là một phép "dịch" tương đương. Hai hàng cuối (Tree-shaking, Load) là khác biệt cốt lõi giải thích vì sao ESM là chuẩn hiện tại.
